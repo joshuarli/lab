@@ -91,4 +91,12 @@ Measured December 11–12, 2026 on AC power in High Power mode. Another project'
 - The earlier oMLX fork carrying [jundot/omlx#5981](https://github.com/jundot/omlx/pull/5981) is unnecessary: the PR was closed, and upstream 0.8.6rc1 decodes at about 49 tok/s at 24K.
 - llama.cpp still has Qwen4 DFlash and PLE support only in open pull requests.
 
+**Interactive session.** On December 12, a 30-minute Pi session on this setup took on an open pytest-parallel ticket (PAR-17) in a scratch clone, over seven turns:
+- Two parallel scouts found that an earlier merge had already fixed the bug, and the parent confirmed it with a reproduction.
+- A mechanic wrote a regression test in a worktree. Asking Pi to stop it ended the child process and removed its worktree. After two Ctrl-C presses and `pi -c`, the session picked up with its context intact.
+- A second mechanic run landed the test. The parent ran `make lint` (clean) and `make test` (214 passed). A scout then drafted the ticket closure.
+- One auto-compaction, at 88% of 48K, went unnoticed in the work.
+- An independent check in a fresh clone agreed: the new test passes on the fix and fails twice against the 0.4.0 sources.
+- Friction: the parent first asked for a nonexistent `general` agent before it switched to `scout`, and moving the mechanic's patch into the main tree took about five minutes.
+
 Raw run summaries and probe output are in [lab/evidence/2026-12/](lab/evidence/2026-12/). The December 3–5 experiment, its tooling and its report remain in [lab/](lab/).

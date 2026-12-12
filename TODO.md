@@ -6,4 +6,4 @@ The setup in [README.md](README.md) is the everyday configuration: oQ4e with FP1
 - [x] Screen precision and speculation: FP16 helps, MTP collapses under concurrency, DFlash helps a single stream, oQ3e is not faster.
 - [x] Configure Pi through an opt-in agent directory using pi-subagents, with local-only model scope.
 - [x] Qualify coding on six frozen historical tasks at 1, 2 and 4 agents, 32K and 48K, low and xhigh, and on Swift.
-- [ ] Finish the 30–60 minute interactive Pi session with delegated scouts and mechanics, cancellation and resume, and record the outcome in the README.
+- [x] Run a 30-minute interactive Pi session with delegated scouts and mechanics, cancellation and resume. The outcome is in the README.
