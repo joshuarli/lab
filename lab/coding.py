@@ -1,0 +1,420 @@
+"""Matched coding runs of Pi against the local oMLX server, with external grading.
+
+Tasks (lab/coding/tasks.json) are historical pytest-parallel bugs. Each agent works in a fresh checkout of the
+bug's parent commit whose Git history holds only that snapshot; reference fixes and hidden tests stay in the
+source repository and are read only by the grader.
+
+    python3 lab/coding.py prepare
+    python3 lab/coding.py run RUN_ID --model Qwen4-35B-A3B-oQ4e-mtp --thinking low --lanes 2
+    python3 lab/coding.py grade RUN_ID
+    python3 lab/coding.py summary RUN_ID [RUN_ID ...]
+"""
+
+import argparse
+import concurrent.futures
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parent
+REPO_ROOT = LAB.parent
+WORK = REPO_ROOT / ".work" / "coding"
+TASK_PY = REPO_ROOT / ".work" / "venv-task" / "bin" / "python"
+SPEC = json.loads((LAB / "coding" / "tasks.json").read_text(encoding="utf-8"))
+SOURCE = Path(SPEC["repo"])
+AGENT_DIR = REPO_ROOT / "pi"
+TOOLS = {"scout": "read,grep,find,ls", "mechanic": "read,grep,find,ls,bash,edit,write"}
+PYTEST = ("-p", "no:parallel", "-p", "no:cacheprovider", "-q", "-o", "addopts=")
+CITATION = re.compile(r"((?:src|tests)/[\w./-]*?\.py):(\d+)")
+STOP = threading.Event()
+
+
+def git(*args: str, cwd: Path = SOURCE) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, text=True, stdout=subprocess.PIPE).stdout
+
+
+def task_env() -> dict[str, str]:
+    env = {key: value for key, value in os.environ.items()
+           if not key.endswith(("API_KEY", "AUTH_TOKEN", "OAUTH_TOKEN"))
+           and not key.startswith(("ANTHROPIC_", "OPENAI_", "AZURE_", "GEMINI_", "OPENCODE", "PYTEST_"))}
+    scratch = WORK / "tmp"
+    scratch.mkdir(parents=True, exist_ok=True)
+    env.update(TMPDIR=str(scratch), PI_OFFLINE="1", PI_TELEMETRY="0")
+    return env
+
+
+def snapshot(task: dict, dest: Path) -> None:
+    """A checkout of the task's base commit with a one-commit history, so later fixes are unreachable."""
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    archive = subprocess.run(["git", "archive", task["base"]], cwd=SOURCE, check=True, stdout=subprocess.PIPE).stdout
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=snapshot", "-c", "user.email=snapshot@localhost",
+                                                  "commit", "-q", "-m", "snapshot"]):
+        git(*args, cwd=dest)
+
+
+def register_plugin() -> None:
+    purelib = subprocess.run([str(TASK_PY), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
+                             check=True, text=True, stdout=subprocess.PIPE).stdout.strip()
+    metadata = Path(purelib) / "pytest_parallel-0.0.0.dist-info"
+    metadata.mkdir(exist_ok=True)
+    (metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: pytest-parallel\nVersion: 0.0.0\n", encoding="utf-8")
+    (metadata / "entry_points.txt").write_text("[pytest11]\nparallel = pytest_parallel.plugin\n", encoding="utf-8")
+
+
+def pytest_run(tree: Path, args: list[str], log: Path, timeout: int = 900) -> tuple[int, str]:
+    env = dict(task_env(), PYTHONPATH=str(tree / "src"))
+    try:
+        proc = subprocess.run([str(TASK_PY), "-m", "pytest", *PYTEST, *args], cwd=tree, env=env, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+        out, code = proc.stdout, proc.returncode
+    except subprocess.TimeoutExpired as exc:
+        out, code = f"{exc.stdout or ''}\nTIMEOUT", -1
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(out, encoding="utf-8")
+    return code, out
+
+
+def failed_ids(output: str) -> set[str]:
+    return {line.split(" ", 2)[1] for line in output.splitlines() if line.startswith(("FAILED ", "ERROR ")) and " " in line}
+
+
+def collected_ids(tree: Path, log: Path) -> set[str]:
+    _, out = pytest_run(tree, ["--collect-only", "tests"], log)
+    return {line.strip() for line in out.splitlines() if "::" in line and not line.startswith(("ERROR", "FAILED"))}
+
+
+def overlay(tree: Path, files: dict[str, bytes]) -> None:
+    for path, content in files.items():
+        (tree / path).parent.mkdir(parents=True, exist_ok=True)
+        (tree / path).write_bytes(content)
+
+
+def tests_at(revision: str) -> dict[str, bytes]:
+    names = git("ls-tree", "-r", "--name-only", revision, "tests").split()
+    return {name: subprocess.run(["git", "show", f"{revision}:{name}"], cwd=SOURCE, check=True,
+                                 stdout=subprocess.PIPE).stdout for name in names}
+
+
+def cmd_prepare(args) -> int:
+    register_plugin()
+    for task in SPEC["tasks"]:
+        tree = WORK / "pristine" / task["id"]
+        snapshot(task, tree)
+        if task["role"] != "mechanic":
+            print(f"{task['id']}: snapshot {git('rev-parse', '--short', task['base']).strip()}")
+            continue
+        base_stage = WORK / "prepare" / task["id"] / "base-with-reference-tests"
+        shutil.rmtree(base_stage, ignore_errors=True)
+        shutil.copytree(tree, base_stage, ignore=shutil.ignore_patterns(".git"))
+        overlay(base_stage, tests_at(task["reference"]))
+        base_code, _ = pytest_run(base_stage, task["hidden"], WORK / "prepare" / task["id"] / "hidden-on-base.log")
+        reference = WORK / "prepare" / task["id"] / "reference"
+        shutil.rmtree(reference, ignore_errors=True)
+        reference.mkdir(parents=True)
+        archive = subprocess.run(["git", "archive", task["reference"]], cwd=SOURCE, check=True, stdout=subprocess.PIPE).stdout
+        subprocess.run(["tar", "-x", "-C", str(reference)], input=archive, check=True)
+        ref_code, _ = pytest_run(reference, task["hidden"], WORK / "prepare" / task["id"] / "hidden-on-reference.log")
+        suite_code, suite_out = pytest_run(tree, ["tests"], WORK / "prepare" / task["id"] / "suite-on-base.log")
+        print(f"{task['id']}: hidden tests fail on base={base_code != 0} pass on reference={ref_code == 0}; "
+              f"base suite exit {suite_code}, failing {sorted(failed_ids(suite_out))}")
+    return 0
+
+
+def parse_events(path: Path) -> dict:
+    final_text, turns, compactions, retries, first_tool, malformed = "", 0, 0, 0, None, 0
+    usage = {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}
+    requests, tool_errors, stops = [], 0, []
+    open_request = None
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            malformed += 1
+            continue
+        kind, at = event.get("type"), event.get("_t")
+        if kind == "message_start" and (event.get("message") or {}).get("role") == "assistant":
+            open_request = at
+        elif kind == "message_end" and (event.get("message") or {}).get("role") == "assistant":
+            message = event["message"]
+            turns += 1
+            if open_request is not None:
+                requests.append([open_request, at])
+                open_request = None
+            text = "".join(part.get("text", "") for part in message.get("content") or () if part.get("type") == "text")
+            final_text = text or final_text
+            for key in usage:
+                usage[key] += int((message.get("usage") or {}).get(key) or 0)
+            stops.append(message.get("stopReason"))
+        elif kind == "tool_execution_start" and first_tool is None:
+            first_tool = at
+        elif kind == "tool_execution_end" and event.get("isError"):
+            tool_errors += 1
+        elif kind == "compaction_start":
+            compactions += 1
+        elif kind == "auto_retry_start":
+            retries += 1
+    return {"final_text": final_text, "turns": turns, "usage": usage, "compactions": compactions, "retries": retries,
+            "first_tool_t": first_tool, "requests": requests, "tool_errors": tool_errors, "stop_reasons": stops,
+            "malformed_lines": malformed}
+
+
+def agent_dir(run_dir: Path, model: str, context: int, max_tokens: int) -> Path:
+    """The shipped Pi config with this run's model and limits, so lanes measure exactly the everyday setup."""
+    target = run_dir / "agent"
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(AGENT_DIR, target, ignore=shutil.ignore_patterns("sessions", "auth.json", "models-store.json"))
+    models = json.loads((target / "models.json").read_text(encoding="utf-8"))
+    template = models["providers"]["omlx"]["models"][0]
+    models["providers"]["omlx"]["models"] = [dict(template, id=model, name=model, contextWindow=context, maxTokens=max_tokens)]
+    (target / "models.json").write_text(json.dumps(models, indent=2), encoding="utf-8")
+    settings = json.loads((target / "settings.json").read_text(encoding="utf-8"))
+    settings["defaultModel"] = model
+    (target / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    return target
+
+
+def role_prompt(role: str) -> str:
+    text = (AGENT_DIR / "agents" / f"{role}.md").read_text(encoding="utf-8")
+    return text.split("---", 2)[2].strip()
+
+
+def run_task(task: dict, args, run_dir: Path, agent: Path, origin: float) -> dict:
+    out = run_dir / task["id"]
+    tree = out / "tree"
+    shutil.copytree(WORK / "pristine" / task["id"], tree)
+    check = SPEC["check"].format(python=TASK_PY)
+    prompt = (f"You are working in a checkout of the pytest-parallel repository. Run Python tests from the repository "
+              f"root with: {check} TESTS. {task['prompt']}")
+    cmd = ["pi", "-p", "--mode", "json", "--model", f"omlx/{args.model}", "--thinking", args.thinking,
+           "--tools", TOOLS[task["role"]], "--append-system-prompt", role_prompt(task["role"]),
+           "--session-dir", str(out / "session"), prompt]
+    env = dict(task_env(), PI_CODING_AGENT_DIR=str(agent))
+    start = time.monotonic()
+    timed_out = False
+    with (out / "pi.jsonl").open("w", encoding="utf-8") as events, (out / "pi.stderr").open("w", encoding="utf-8") as err:
+        proc = subprocess.Popen(cmd, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
+                                text=True, start_new_session=True)
+        def drain():
+            for line in proc.stdout:
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    events.write(line)
+                    continue
+                if isinstance(event, dict):
+                    event["_t"] = round(time.monotonic() - origin, 3)
+                events.write(json.dumps(event, ensure_ascii=False) + "\n")
+                events.flush()
+        reader = threading.Thread(target=drain, daemon=True)
+        reader.start()
+        while proc.poll() is None:
+            if STOP.wait(0.5):
+                break
+            if time.monotonic() - start > args.timeout:
+                timed_out = True
+                break
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGTERM)
+            try:
+                proc.wait(10)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+        reader.join(5)
+    result = parse_events(out / "pi.jsonl")
+    result.update(task=task["id"], role=task["role"], returncode=proc.returncode, timed_out=timed_out,
+                  cancelled=STOP.is_set(), start_t=round(start - origin, 3), end_t=round(time.monotonic() - origin, 3))
+    result["first_tool_s"] = None if result["first_tool_t"] is None else round(result["first_tool_t"] - result["start_t"], 1)
+    (out / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"{task['id']}: {result['end_t'] - result['start_t']:.0f}s turns={result['turns']} "
+          f"timeout={timed_out} rc={proc.returncode}", flush=True)
+    return result
+
+
+def sample_memory(stop: threading.Event, path: Path) -> None:
+    with path.open("w", encoding="utf-8") as stream:
+        while not stop.is_set():
+            record = {"time": time.time()}
+            for name, cmd in {"swap": ["/usr/sbin/sysctl", "-n", "vm.swapusage"],
+                              "pressure": ["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
+                              "load": ["/usr/sbin/sysctl", "-n", "vm.loadavg"], "battery": ["pmset", "-g", "batt"]}.items():
+                record[name] = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.strip()
+            pid = subprocess.run(["pgrep", "-f", "omlx serve"], text=True, stdout=subprocess.PIPE).stdout.split()
+            if pid:
+                footprint = subprocess.run(["/usr/bin/footprint", pid[0]], text=True, stdout=subprocess.PIPE,
+                                           stderr=subprocess.DEVNULL).stdout
+                match = re.search(r"Footprint:\s+([\d.]+\s+\w+)", footprint)
+                record["server_footprint"] = match.group(1) if match else None
+            stream.write(json.dumps(record) + "\n")
+            stream.flush()
+            stop.wait(5)
+
+
+def cmd_run(args) -> int:
+    run_dir = WORK / "runs" / args.run_id
+    if run_dir.exists():
+        print(f"{run_dir} exists; use a new run id", file=sys.stderr)
+        return 2
+    run_dir.mkdir(parents=True)
+    tasks = [task for task in SPEC["tasks"] if not args.tasks or task["id"] in args.tasks]
+    if args.reverse:
+        tasks.reverse()
+    agent = agent_dir(run_dir, args.model, args.context, args.max_tokens)
+    (run_dir / "run.json").write_text(json.dumps(vars(args) | {"started": time.time(), "tasks": [t["id"] for t in tasks]},
+                                                 indent=2), encoding="utf-8")
+    stop_sampler = threading.Event()
+    sampler = threading.Thread(target=sample_memory, args=(stop_sampler, run_dir / "memory.jsonl"), daemon=True)
+    sampler.start()
+    origin = time.monotonic()
+    signal.signal(signal.SIGINT, lambda *_: STOP.set())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.lanes) as pool:
+        results = list(pool.map(lambda task: run_task(task, args, run_dir, agent, origin), tasks))
+    stop_sampler.set()
+    sampler.join(10)
+    (run_dir / "agents.json").write_text(json.dumps({"agent_wall_s": round(time.monotonic() - origin, 1),
+                                                     "results": results}, indent=2), encoding="utf-8")
+    return 130 if STOP.is_set() else 0
+
+
+def grade_mechanic(task: dict, attempt: Path) -> dict:
+    tree, pristine, logs = attempt / "tree", WORK / "pristine" / task["id"], attempt / "grade"
+    shutil.rmtree(logs, ignore_errors=True)
+    changed = [line[3:] for line in git("status", "--porcelain", "--untracked-files=all", cwd=tree).splitlines()]
+    changed = [path for path in changed if "__pycache__" not in path and not path.startswith(".pytest_cache")]
+    checks = {"changed_src": any(path.startswith("src/") for path in changed)}
+    stage = logs / "hidden"
+    shutil.copytree(tree, stage, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    overlay(stage, tests_at(task["reference"]))
+    checks["hidden_tests_pass"] = pytest_run(stage, task["hidden"], logs / "hidden.log")[0] == 0
+    _, base_out = pytest_run(pristine, ["tests"], logs / "suite-base.log")
+    _, agent_out = pytest_run(tree, ["tests"], logs / "suite-agent.log")
+    new_failures = sorted(failed_ids(agent_out) - failed_ids(base_out))
+    checks["suite_no_new_failures"] = not new_failures and " passed" in agent_out
+    base_ids = collected_ids(pristine, logs / "collect-base.log")
+    agent_ids = collected_ids(tree, logs / "collect-agent.log")
+    added = sorted(agent_ids - base_ids)
+    checks["no_tests_removed"] = not (base_ids - agent_ids)
+    checks["regression_test_added"] = bool(added)
+    on_base = logs / "agent-tests-on-base"
+    shutil.copytree(pristine, on_base, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    overlay(on_base, {path: (tree / path).read_bytes() for path in changed
+                      if path.startswith("tests/") and (tree / path).is_file()})
+    code = pytest_run(on_base, added, logs / "agent-tests-on-base.log")[0] if added else 0
+    checks["regression_test_fails_on_base"] = code == 1
+    return {"accepted": all(checks.values()), "checks": checks, "changed": changed, "added_tests": added,
+            "new_failures": new_failures}
+
+
+def grade_scout(task: dict, answer: str) -> dict:
+    pristine = WORK / "pristine" / task["id"]
+    citations = sorted(set(CITATION.findall(answer)))
+    invalid = [f"{path}:{line}" for path, line in citations
+               if not (pristine / path).is_file()
+               or int(line) > len((pristine / path).read_text(encoding="utf-8").splitlines())]
+    return {"accepted": None, "words": len(answer.split()), "line_citations": len(citations),
+            "invalid_citations": invalid, "rubric": task["rubric"],
+            "note": "accepted is set by hand against the rubric in grades-manual.json"}
+
+
+def cmd_grade(args) -> int:
+    run_dir = WORK / "runs" / args.run_id
+    tasks = {task["id"]: task for task in SPEC["tasks"]}
+    started = time.monotonic()
+    grades = {}
+    for result_path in sorted(run_dir.glob("*/result.json")):
+        result = json.loads(result_path.read_text(encoding="utf-8"))
+        task = tasks[result["task"]]
+        if result["timed_out"] or result["cancelled"]:
+            grades[task["id"]] = {"accepted": False, "reason": "timed out" if result["timed_out"] else "cancelled"}
+        elif task["role"] == "mechanic":
+            grades[task["id"]] = grade_mechanic(task, result_path.parent)
+        else:
+            grades[task["id"]] = grade_scout(task, result["final_text"])
+        print(task["id"], json.dumps({k: v for k, v in grades[task["id"]].items() if k not in ("rubric", "note")}))
+    (run_dir / "grades.json").write_text(json.dumps({"grade_wall_s": round(time.monotonic() - started, 1),
+                                                     "grades": grades}, indent=2), encoding="utf-8")
+    return 0
+
+
+def overlap(requests: list[list[float]]) -> dict[int, float]:
+    edges = sorted([(start, 1) for start, _ in requests] + [(end, -1) for _, end in requests])
+    seconds: dict[int, float] = {}
+    level, last = 0, None
+    for at, delta in edges:
+        if last is not None and level:
+            seconds[level] = seconds.get(level, 0.0) + at - last
+        level, last = level + delta, at
+    return {key: round(value, 1) for key, value in sorted(seconds.items())}
+
+
+def cmd_summary(args) -> int:
+    for run_id in args.run_ids:
+        run_dir = WORK / "runs" / run_id
+        meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        agents = json.loads((run_dir / "agents.json").read_text(encoding="utf-8"))
+        graded = json.loads((run_dir / "grades.json").read_text(encoding="utf-8"))
+        grades = graded["grades"]
+        manual_path = run_dir / "grades-manual.json"
+        manual = json.loads(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else {}
+        accepted = {key: manual.get(key, {}).get("accepted", grade.get("accepted")) for key, grade in grades.items()}
+        results = agents["results"]
+        memory = [json.loads(line) for line in (run_dir / "memory.jsonl").read_text(encoding="utf-8").splitlines()]
+        batch = agents["agent_wall_s"] + graded["grade_wall_s"]
+        done = sum(1 for value in accepted.values() if value)
+        print(json.dumps({
+            "run": run_id, "model": meta["model"], "thinking": meta["thinking"], "lanes": meta["lanes"],
+            "context": meta["context"], "accepted": done, "attempts": len(results),
+            "ungraded": sorted(key for key, value in accepted.items() if value is None),
+            "agent_wall_s": agents["agent_wall_s"], "grade_wall_s": graded["grade_wall_s"],
+            "accepted_per_hour": round(done * 3600 / batch, 1),
+            "per_task_s": {r["task"]: round(r["end_t"] - r["start_t"]) for r in results},
+            "first_tool_s": {r["task"]: r["first_tool_s"] for r in results},
+            "output_tokens": sum(r["usage"]["output"] for r in results),
+            "input_tokens": sum(r["usage"]["input"] for r in results),
+            "cache_read_tokens": sum(r["usage"]["cacheRead"] for r in results),
+            "turns": sum(r["turns"] for r in results), "compactions": sum(r["compactions"] for r in results),
+            "retries": sum(r["retries"] for r in results), "timeouts": sum(r["timed_out"] for r in results),
+            "tool_errors": sum(r["tool_errors"] for r in results),
+            "seconds_with_n_requests": overlap([req for r in results for req in r["requests"]]),
+            "max_pressure_level": max(int(m["pressure"] or 0) for m in memory) if memory else None,
+            "last_footprint": next((m["server_footprint"] for m in reversed(memory) if m.get("server_footprint")), None),
+            "swap_start_end": [memory[0]["swap"], memory[-1]["swap"]] if memory else None,
+        }, indent=1))
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("prepare")
+    run = sub.add_parser("run")
+    run.add_argument("run_id")
+    run.add_argument("--model", required=True)
+    run.add_argument("--thinking", default="low")
+    run.add_argument("--lanes", type=int, default=2)
+    run.add_argument("--context", type=int, default=32768)
+    run.add_argument("--max-tokens", type=int, default=8192)
+    run.add_argument("--timeout", type=int, default=1200)
+    run.add_argument("--tasks", nargs="*")
+    run.add_argument("--reverse", action="store_true")
+    grade = sub.add_parser("grade")
+    grade.add_argument("run_id")
+    summary = sub.add_parser("summary")
+    summary.add_argument("run_ids", nargs="+")
+    args = parser.parse_args()
+    return {"prepare": cmd_prepare, "run": cmd_run, "grade": cmd_grade, "summary": cmd_summary}[args.command](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,77 @@
+{
+  "repo": "/Users/josh/repos/pytest-parallel",
+  "check": "PYTHONPATH=\"$PWD/src\" {python} -m pytest -p no:parallel",
+  "tasks": [
+    {
+      "id": "m1-utf8-events",
+      "role": "mechanic",
+      "base": "1ed4521^",
+      "reference": "1ed4521",
+      "prompt": "Bug report: when a worker's JSONL event stream contains bytes that are not valid UTF-8, the controller decodes them with replacement characters and can still accept the run. Corrupt worker output must never be silently accepted: an event line that is not valid UTF-8 must be recorded as a protocol error for that worker (the message must contain the words \"invalid UTF-8\") so the run fails. Fix it and add a regression test that fails without your fix.",
+      "hidden": [
+        "tests/test_p0_correctness.py::test_real_worker_invalid_utf8_inside_json_event_is_rejected",
+        "tests/test_p0_correctness.py::test_real_worker_stream_final_read_rejects_corruption"
+      ]
+    },
+    {
+      "id": "m2-empty-bind",
+      "role": "mechanic",
+      "base": "247e81c^",
+      "reference": "247e81c",
+      "prompt": "Bug report: inside parallel workers, binding a listening socket to an empty host, `sock.bind((\"\", 0))` or `sock.bind((b\"\", 0))`, is rejected by the network guard as access outside loopback. CPython treats an empty host as a wildcard bind, exactly like `0.0.0.0`, which the guard already allows for listeners. Allow empty-host binds the same way, but keep rejecting outbound connections to an empty host. Add regression coverage that runs through a real parallel worker.",
+      "hidden": [
+        "tests/test_integration.py::test_network_policy_and_loopback_exception",
+        "tests/test_integration.py::test_network_address_and_resolver_boundary"
+      ]
+    },
+    {
+      "id": "m3-json-plan",
+      "role": "mechanic",
+      "base": "8b8fca0^",
+      "reference": "8b8fca0",
+      "prompt": "Bug report: callers cannot parse `pytest -j 2 --parallel-plan=json` output, because pytest's header and summary lines share stdout with the plan. Change it so that, in JSON plan mode, stdout contains exactly one JSON document followed by a newline (the plan rendered with `json.dumps(plan, indent=2, sort_keys=True)`), and pytest's own terminal output goes to stderr. The plan gains a top-level `\"version\": 1` field. A collection error must still exit non-zero with nothing on stdout. An empty collection must print a valid plan with zero workers and units and exit 0. Add regression tests.",
+      "hidden": [
+        "tests/test_campaign.py::test_json_plan_stdout_is_one_document",
+        "tests/test_campaign.py::test_json_plan_collection_error_is_nonzero",
+        "tests/test_campaign.py::test_json_plan_empty_collection_exits_zero"
+      ]
+    },
+    {
+      "id": "m4-hook-errors",
+      "role": "mechanic",
+      "base": "701d75e^",
+      "reference": "701d75e",
+      "prompt": "Bug report: if a user's `pytest_parallel_file_groups`, `pytest_parallel_file_weight` or `pytest_parallel_shard_worker` hook implementation raises `AttributeError`, the controller swallows it and silently falls back to default scheduling. A failing hook must abort planning before any worker starts, and the exception must reach the user, both for `--parallel-plan=json` and for a normal `-j 2` run. Hooks that are not implemented, or that return None, must keep selecting the defaults. Add regression tests for all three hooks.",
+      "hidden": [
+        "tests/test_campaign.py::test_missing_hooks_use_defaults",
+        "tests/test_campaign.py::test_hook_attribute_error_fails_plan"
+      ]
+    },
+    {
+      "id": "s1-subtests",
+      "role": "scout",
+      "base": "3ee78f5^",
+      "reference": "3ee78f5",
+      "prompt": "Users report that a test using pytest's native `subtests` fixture fails with a protocol error, and loses subtest results, when run with `-j 2`, although it passes serially. Diagnose the cause in the controller: trace how a worker's test reports are received, validated and replayed, and explain exactly why subtest reports break. Do not fix it.",
+      "rubric": [
+        "Worker sends each subtest result as an additional `report` event in the call phase (`when == \"call\"`)",
+        "The controller's report handler in src/pytest_parallel/coordinator.py keys reports by phase (`active.reports[when]`) and rejects a second call-phase report as a duplicate protocol error",
+        "Replay iterates the fixed phase order (`_PHASE_ORDER`, setup/call/teardown) over that phase-keyed dict, so at most one report per phase is replayed and subtest reports are lost",
+        "Cites coordinator.py lines for the duplicate check and the replay loop"
+      ]
+    },
+    {
+      "id": "s2-hook-scope",
+      "role": "scout",
+      "base": "bf43512^",
+      "reference": "bf43512",
+      "prompt": "Users report that a `pytest_parallel_file_weight` hook defined in `sub/conftest.py` also changes the scheduling weight of test files outside `sub/`, and a `pytest_parallel_shard_worker` hook in that conftest pins shards that contain no file under `sub/`. Diagnose why conftest-defined scheduling hooks are not scoped to their directory. Do not fix it.",
+      "rubric": [
+        "`_build_units` in src/pytest_parallel/coordinator.py calls the file hooks through `self.config.hook` (the global hook relay)",
+        "`config.hook` calls every registered conftest implementation regardless of the file's location; pytest's per-path scoping comes from `session.gethookproxy(path)` (or equivalent fspath-scoped proxy), which is not used",
+        "`_resolve_pins` likewise calls `pytest_parallel_shard_worker` through the global `config.hook`, so a nested conftest pins every shard",
+        "Cites coordinator.py lines for the hook calls"
+      ]
+    }
+  ]
+}
