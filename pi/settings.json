@@ -36,7 +36,7 @@
     "defaultProvider": "omlx",
     "defaultModel": "Qwen4-35B-A3B-oQ4e-mtp",
     "defaultThinking": "low",
-    "maxThinking": "xhigh",
+    "maxThinking": "low",
     "disableBuiltins": true,
     "modelScope": {
       "enforce": true,

@@ -8,7 +8,7 @@ Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBo
 ./setup.sh
 ```
 
-It installs oMLX from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. Rerunning it changes nothing. It needs about 34 GB of disk, `uv` and `jaq`.
+It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. It also ensures the pinned Pi 1.8.0 runtime and its pi-subagents 0.87.0 dependency are installed through `sh sync tools pi` in `~/usr`; it never uses `pi install` or npm. Rerunning it changes nothing. It refuses to continue if `omlx --version` is not 0.8.6rc1, or if the Pi runtime is not 1.8.0 with pi-subagents 0.87.0. It needs about 34 GB of disk, `uv`, `jaq` and an `~/usr` checkout.
 
 ## Start the server
 
@@ -28,11 +28,13 @@ cd /path/to/project
 PI_CODING_AGENT_DIR=/path/to/qwen4/pi pi
 ```
 
-`PI_CODING_AGENT_DIR` points Pi at [pi/](pi/) instead of `~/.pi`, so global Pi settings are untouched. That directory sets the local model, low reasoning effort, a 48K context with an 8K reply limit, and no skills. Its subagent settings allow only `omlx/*` models and run at most two children at once. `pi -c` continues the last session in a directory.
+`PI_CODING_AGENT_DIR` points Pi at [pi/](pi/) instead of `~/.pi`, so global Pi settings are untouched. That directory sets the local model, low reasoning effort, a 48K context with an 8K reply limit, and no skills. Its subagent settings allow only `omlx/*` models, cap every child at low effort, and allow one asynchronous run of at most two children; the parent can keep generating alongside them, for three concurrent requests against the server's limit of four. `pi -c` continues the last session in a directory.
 
-Two child agents are defined in [pi/agents/](pi/agents/): `scout` reads and reports, and `mechanic` edits and tests. Ask for them by name:
+Two child agents are defined in [pi/agents/](pi/agents/): `scout` reads and reports, and `mechanic` edits and tests. [pi/AGENTS.md](pi/AGENTS.md) names those two to the parent, so it does not ask for the nonexistent `general` agent. Ask for them by name:
 
 > Run two scout subagents in parallel: one traces how X is parsed, the other finds the tests for it. Then have a mechanic fix Y in a worktree and add a regression test.
+
+A mechanic launched with `worktree: true` runs in a temporary Git worktree that pi-subagents removes when it finishes. The patch is kept at `worktree-diffs/step-0/task-0-mechanic.patch` under the run's async directory, and `handoff.json` names the same path. Apply it with `git apply <patch>` rather than looking for the removed worktree or copying files by hand.
 
 ## Pins
 
@@ -65,7 +67,7 @@ Measured December 11–12, 2026 on AC power in High Power mode. Another project'
 | Swift 4-bit FP16, low, 2 agents | 5/6 | 11.3 | 5 | 1 |
 | Swift 4-bit FP16, xhigh, 2 agents | 5/6 | 7.4 | 10 | 1 |
 
-- **Two agents** are the knee. One agent leaves the GPU idle between tool calls, and with four the multi-file task ran out of its 20-minute budget.
+- **Two agents** are the knee. One agent leaves the GPU idle between tool calls, and with four the multi-file task ran out of its 20-minute budget. In interactive use the generating parent is a third request, still under the server's four-request limit. A closure probe ran two scouts while the parent answered, and oMLX logged a three-sequence batch; both scouts reported `omlx/Qwen4-35B-A3B-oQ4e-mtp:low`. The subagent config allows one async run of two children, so a second batch waits for the first.
 - **FP16 with DFlash** beat BF16 in both matched pairs. It finished the multi-file task every time in 773–788 seconds; BF16 took 982 seconds once and timed out once. Scout quality did not drop.
 - **48K context** removed compaction at about the same agent time (1,044 s against 980 s), so it is the default for long interactive sessions.
 - **xhigh effort** costs more than it returns: three to five times longer short tasks, many compactions, and more timeouts on both checkpoints.
@@ -97,6 +99,6 @@ Measured December 11–12, 2026 on AC power in High Power mode. Another project'
 - A second mechanic run landed the test. The parent ran `make lint` (clean) and `make test` (214 passed). A scout then drafted the ticket closure.
 - One auto-compaction, at 88% of 48K, went unnoticed in the work.
 - An independent check in a fresh clone agreed: the new test passes on the fix and fails twice against the 0.4.0 sources.
-- Friction: the parent first asked for a nonexistent `general` agent before it switched to `scout`, and moving the mechanic's patch into the main tree took about five minutes.
+- Friction found: the parent first asked for a nonexistent `general` agent before it switched to `scout`, and moving the mechanic's patch into the main tree took about five minutes. [pi/AGENTS.md](pi/AGENTS.md) now names the two agents, and the worktree patch is applied directly with `git apply`.
 
 Raw run summaries and probe output are in [lab/evidence/2026-12/](lab/evidence/2026-12/). The December 3–5 experiment, its tooling and its report remain in [lab/](lab/).

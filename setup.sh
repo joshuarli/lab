@@ -1,18 +1,52 @@
 #!/bin/sh
-# Installs oMLX, downloads the pinned checkpoints and writes their oMLX model settings. Safe to rerun.
 set -eu
 
+OMLX_VERSION=0.8.6rc1
+PI_VERSION=1.8.0
+PI_SUBAGENTS_VERSION=0.87.0
+PI_RUNTIME="${XDG_DATA_HOME:-$HOME/.local/share}/pi-runtime/current"
+USR_ROOT="${USR_ROOT:-$HOME/usr}"
+
+fail() {
+  echo "setup.sh: $*" >&2
+  exit 1
+}
+
 for tool in brew uvx jaq; do
-  command -v "$tool" >/dev/null || { echo "setup.sh: $tool is required" >&2; exit 1; }
+  command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
 MODELS="$HOME/.omlx/models"
 SETTINGS="$HOME/.omlx/model_settings.json"
 
-brew list --formula jundot/omlx/omlx >/dev/null 2>&1 || {
+if ! brew list --formula jundot/omlx/omlx >/dev/null 2>&1; then
   brew tap jundot/omlx
+  formula="$(brew --repository jundot/omlx)/Formula/omlx.rb"
+  grep -q 'refs/tags/v0.8.6rc1.tar.gz' "$formula" ||
+    fail "the jundot/omlx tap no longer builds v0.8.6rc1; check out the tap revision that does, or install $OMLX_VERSION manually"
   brew install jundot/omlx/omlx --with-custom-kernel --with-grammar
+fi
+
+[ "$(omlx --version 2>/dev/null || true)" = "$OMLX_VERSION" ] ||
+  fail "oMLX $OMLX_VERSION is required, found $(omlx --version 2>/dev/null || echo none)"
+
+pi_version() {
+  pi --version 2>/dev/null || true
 }
+
+pi_subagents_version() {
+  jaq -r '.version' "$PI_RUNTIME/node_modules/pi-subagents/package.json" 2>/dev/null || true
+}
+
+if [ "$(pi_version)" != "$PI_VERSION" ] || [ "$(pi_subagents_version)" != "$PI_SUBAGENTS_VERSION" ]; then
+  [ -x "$USR_ROOT/sync" ] ||
+    fail "Pi $PI_VERSION with pi-subagents $PI_SUBAGENTS_VERSION is required; install $USR_ROOT or run 'cd $USR_ROOT && sh sync tools pi'"
+  (cd "$USR_ROOT" && sh sync tools pi)
+  [ "$(pi_version)" = "$PI_VERSION" ] ||
+    fail "Pi $PI_VERSION is required, found $(pi_version)"
+  [ "$(pi_subagents_version)" = "$PI_SUBAGENTS_VERSION" ] ||
+    fail "pi-subagents $PI_SUBAGENTS_VERSION is required, found $(pi_subagents_version)"
+fi
 
 fetch() {
   uvx --from huggingface_hub==2.7.0 hf download "$1" --revision "$2" --local-dir "$MODELS/$3"
