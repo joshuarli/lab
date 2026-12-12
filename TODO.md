@@ -1,15 +1,9 @@
 # Open work
 
-Follow the revised [plan.md](plan.md): minimal oMLX + Pi configuration, with a bounded performance/quality search and real concurrent coding validation. No custom qwen4 CLI or orchestration layer. The original experiment is complete; its evidence remains in [lab/REPORT.md](lab/REPORT.md). Its BF16 recommendation is a reference, not a final constraint.
+The setup in [README.md](README.md) is the everyday configuration: oQ4e with FP16 activations and DFlash, low effort, 48K context, two agents. The measurements behind it are in the README and [lab/evidence/2026-12/](lab/evidence/2026-12/). The December 3–5 experiment remains in [lab/REPORT.md](lab/REPORT.md).
 
-- [ ] **Refresh and restore the stack.** Check latest oMLX/Pi and supported Qwen4 checkpoints/drafters; retire the PR #5981 fork if upstream suffices. Restore local dependencies/model as needed (see recovery note). Pin and smoke-test native low-effort streaming tools, edits and tests on M1 Max.
-- [ ] **Screen precision and speculation.** Compare oQ4e/oQ3e × BF16/FP16 with short fresh/cached serving probes. Qualify no speculation, Lightning MTP and DFlash on promising candidates at 1–4 requests; confirm actual native support. Avoid unsupported M5-only or no-op settings. Keep at most two finalists; accept modest quality loss for substantial useful speed gains.
-- [ ] **Configure Pi directly.** Use the existing provider/configuration and a maintained parallel subagent extension (upstream example first). All children share the local oMLX endpoint; no cloud fallback, no pi-subagent-bridge, no global settings changes. Bound concurrency, isolate writes and verify cancellation/resume. Keep custom glue minimal.
-- [ ] **Qualify useful coding.** Matched checks on real historical bugs, multi-file changes, new regression tests and cross-module scouts; compare 2/4 lanes (1 reference, 3 if worthwhile), 32K/48K context (64K only if justified), concise scout contract and optional no-thinking if useful. Complete a sustained interactive multi-agent session with independent verification. Rank by verified work/hour, latency, quality and repair cost, not tokens/s alone.
-- [ ] **Ship one simple default.** Document ordinary oMLX setup/start and Pi usage, exact pins/config and measured tradeoff. Preserve lab evidence outside the daily path. No additional CLI, scheduler or benchmark framework. Close the campaign once useful and reproducible.
-
-## Recovery / existing work
-
-As of the December 5 pause, untracked model files, `.work/` and raw `lab/results*` were deleted to recover disk space. Committed summaries/evidence remain. The old lab setup needed about 70 GB free; check actual current requirements including drafter/quant downloads, reuse artifacts where possible, and use a charger that sustains load in High Power mode. See [lab/README.md](lab/README.md) for the old reproduction path; do not blindly rebuild obsolete pins.
-
-The untested scout-contract first cut is on `lab/scout-contract` (83c5e8f); inspect and reuse only the relevant prompt improvements rather than merging unnecessary lab changes. Old standalone PR #5981 comparison is superseded unless the refreshed upstream still needs the patch. The previous 48K result was power-confounded, and FP16 had no batch throughput gain with additional scout misses on the old stack; neither settles the new configurations. No fresh measurements have been performed for this revised plan.
+- [x] Refresh the stack: oMLX 0.8.6rc1 from Homebrew. The PR #5981 fork is retired.
+- [x] Screen precision and speculation: FP16 helps, MTP collapses under concurrency, DFlash helps a single stream, oQ3e is not faster.
+- [x] Configure Pi through an opt-in agent directory using pi-subagents, with local-only model scope.
+- [x] Qualify coding on six frozen historical tasks at 1, 2 and 4 agents, 32K and 48K, low and xhigh, and on Swift.
+- [ ] Finish the 30–60 minute interactive Pi session with delegated scouts and mechanics, cancellation and resume, and record the outcome in the README.

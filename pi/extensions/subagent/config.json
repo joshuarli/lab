@@ -1,0 +1,9 @@
+{
+  "maxSubagentDepth": 1,
+  "globalConcurrencyLimit": 2,
+  "parallel": {
+    "maxTasks": 8,
+    "concurrency": 2
+  },
+  "maxActiveAsyncRunsPerSession": 2
+}

@@ -1,0 +1,9 @@
+*
+!.gitignore
+!settings.json
+!models.json
+!agents/
+!agents/*.md
+!extensions/
+!extensions/subagent/
+!extensions/subagent/config.json
