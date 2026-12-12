@@ -8,7 +8,7 @@ Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBo
 ./setup.sh
 ```
 
-It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. It also ensures the pinned Pi 1.8.0 runtime and its pi-subagents 0.87.0 dependency are installed through `sh sync tools pi` in `~/usr`; it never uses `pi install` or npm. Rerunning it changes nothing. It refuses to continue if `omlx --version` is not 0.8.6rc1, or if the Pi runtime is not 1.8.0 with pi-subagents 0.87.0. It needs about 34 GB of disk, `uv`, `jaq` and an `~/usr` checkout.
+It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. It also ensures the pinned Pi 1.10.0 runtime and its pi-subagents 0.90.0 dependency are installed through `sh sync tools pi` in `~/usr`; it never uses `pi install` or npm. Rerunning it changes nothing. It refuses to continue if `omlx --version` is not 0.8.6rc1, or if the Pi runtime is not 1.10.0 with pi-subagents 0.90.0. It needs about 34 GB of disk, `uv`, `jaq` and an `~/usr` checkout.
 
 ## Start the server
 
@@ -43,7 +43,7 @@ A mechanic launched with `worktree: true` runs in a temporary Git worktree that 
 | oMLX | 0.8.6rc1, Homebrew `jundot/omlx/omlx --with-custom-kernel --with-grammar` |
 | Target | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) @ `b2ba2a33a33b9885ec2795ad418bcf54735499d1` |
 | Drafter | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) @ `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8` |
-| Pi | 1.8.0 from the usr pi-build runtime, with pi-subagents 0.87.0 |
+| Pi | 1.10.0 from the usr pi-build runtime, with pi-subagents 0.90.0 |
 
 Settings: FP16 activations, DFlash speculation, MTP off, low reasoning effort, 49,152-token context, 8,192-token replies, temperature 1.0, top-p 0.95, top-k 20, two concurrent agents.
 
@@ -90,6 +90,7 @@ Measured December 11–12, 2026 on AC power in High Power mode. Another project'
 - **oQ3e** saves 6 GB but is not faster, so it is not used.
 
 **Not pursued.**
+- [mlx-serve](https://github.com/ddalcu/mlx-serve) 26.12.2 runs this oQ4e pack and its MTP head, and served Pi with two native subagents at 48K context. On the same code prompts it was slower than this oMLX setup: about 80 tok/s single-stream and 58 tok/s aggregate for two concurrent requests, against 90 and 95 tok/s. It serves the pack without the separate DFlash2 drafter, which needs its `qwen4_exp` plugin. Its 1M-token, eight-user numbers were measured on an M5 Max and do not say what an M1 Max can hold.
 - The earlier oMLX fork carrying [jundot/omlx#5981](https://github.com/jundot/omlx/pull/5981) is unnecessary: the PR was closed, and upstream 0.8.6rc1 decodes at about 49 tok/s at 24K.
 - llama.cpp still has Qwen4 DFlash and PLE support only in open pull requests.
 
