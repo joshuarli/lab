@@ -10,19 +10,24 @@ that token counts are comparable across settings. Results print as one JSON obje
 import argparse
 import concurrent.futures
 import json
+import os
 import pathlib
+import sys
 import time
 import urllib.request
 
-CORPUS_ROOT = pathlib.Path("/opt/homebrew/opt/omlx/libexec/lib/python3.11/site-packages/omlx")
+OMLX_LIB = pathlib.Path("/opt/homebrew/opt/omlx/libexec/lib")
 CHARS_PER_TOKEN = 3.4
 CODE_PROMPT = ("Write a complete, well-structured Python module implementing an LRU cache with TTL expiry, a thread-safe "
                "wrapper, and pytest tests for both. Output only code.")
 
 
 def corpus() -> str:
-    return "".join(f"\n\n### {path.relative_to(CORPUS_ROOT)}\n" + path.read_text(encoding="utf-8")
-                   for path in sorted(CORPUS_ROOT.rglob("*.py")))
+    roots = sorted(OMLX_LIB.glob("python3.*/site-packages/omlx"))
+    if not roots:
+        raise SystemExit(f"serve_probe.py: no omlx package under {OMLX_LIB}")
+    return "".join(f"\n\n### {path.relative_to(roots[-1])}\n" + path.read_text(encoding="utf-8")
+                   for path in sorted(roots[-1].rglob("*.py")))
 
 
 def stream(url: str, model: str, messages: list[dict], max_tokens: int, kwargs: dict) -> dict:
@@ -69,16 +74,25 @@ def lane(url: str, model: str, context: str, kwargs: dict, decode_tokens: int) -
     return [dict(fresh, kind="fresh"), dict(followup, kind="cached-followup"), dict(code, kind="code-decode")]
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("model")
-    parser.add_argument("--url", default="http://127.0.0.1:8000/v1")
-    parser.add_argument("--lanes", type=int, nargs="+", default=[1, 2])
-    parser.add_argument("--tokens", type=int, nargs="+", default=[8000, 28000])
-    parser.add_argument("--decode-tokens", type=int, default=768)
-    parser.add_argument("--label", default="")
+def positive(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("model", help="oMLX model id")
+    parser.add_argument("--url", default="http://127.0.0.1:8000/v1", help="OpenAI-compatible base URL")
+    parser.add_argument("--lanes", type=positive, nargs="+", default=[1, 2], help="concurrent lanes per batch")
+    parser.add_argument("--tokens", type=positive, nargs="+", default=[8000, 28000], help="fresh prompt sizes in tokens")
+    parser.add_argument("--decode-tokens", type=positive, default=768, help="tokens for the code-writing request")
+    parser.add_argument("--label", default="", help="label copied into every output row")
     args = parser.parse_args()
     text = corpus()
+    if int(max(args.tokens) * CHARS_PER_TOKEN) > len(text):
+        parser.error(f"--tokens exceeds the corpus, about {int(len(text) / CHARS_PER_TOKEN)} tokens")
     kwargs = {"enable_thinking": False}
     offset = 0
     for lanes in args.lanes:
@@ -91,13 +105,29 @@ def main() -> None:
                 contexts.append(text[offset:offset + chars])
                 offset += chars
             started = time.monotonic()
+            failed = 0
             with concurrent.futures.ThreadPoolExecutor(max_workers=lanes) as pool:
-                results = list(pool.map(lambda c: lane(args.url, args.model, c, kwargs, args.decode_tokens), contexts))
-            batch = round(time.monotonic() - started, 1)
-            for index, rows in enumerate(results):
-                for row in rows:
-                    print(json.dumps(dict(row, label=args.label, lanes=lanes, lane=index + 1, size=tokens, batch_s=batch)), flush=True)
+                futures = {pool.submit(lane, args.url, args.model, c, kwargs, args.decode_tokens): i
+                           for i, c in enumerate(contexts)}
+                for future in concurrent.futures.as_completed(futures):
+                    base = {"label": args.label, "lanes": lanes, "lane": futures[future] + 1, "size": tokens}
+                    try:
+                        rows = future.result()
+                    except (OSError, RuntimeError, ValueError) as exc:
+                        failed += 1
+                        print(json.dumps(base | {"error": str(exc)}), flush=True)
+                        continue
+                    lane_s = round(time.monotonic() - started, 1)
+                    for row in rows:
+                        print(json.dumps(row | base | {"lane_done_s": lane_s}), flush=True)
+            print(json.dumps({"label": args.label, "lanes": lanes, "size": tokens, "failed_lanes": failed,
+                              "batch_s": round(time.monotonic() - started, 1)}), flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        sys.stdout.flush()
+        os._exit(130)

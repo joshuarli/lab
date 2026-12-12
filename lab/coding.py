@@ -22,18 +22,21 @@ import sys
 import threading
 import time
 from pathlib import Path
+from typing import Any
 
 LAB = Path(__file__).resolve().parent
 REPO_ROOT = LAB.parent
 WORK = REPO_ROOT / ".work" / "coding"
 TASK_PY = REPO_ROOT / ".work" / "venv-task" / "bin" / "python"
 SPEC = json.loads((LAB / "coding" / "tasks.json").read_text(encoding="utf-8"))
-SOURCE = Path(SPEC["repo"])
+SOURCE = Path(SPEC["repo"]).expanduser()
 AGENT_DIR = REPO_ROOT / "pi"
 TOOLS = {"scout": "read,grep,find,ls", "mechanic": "read,grep,find,ls,bash,edit,write"}
 PYTEST = ("-p", "no:parallel", "-p", "no:cacheprovider", "-q", "-o", "addopts=")
 CITATION = re.compile(r"((?:src|tests)/[\w./-]*?\.py):(\d+)")
 STOP = threading.Event()
+RECEIVED: list[int] = []
+Task = dict[str, Any]
 
 
 def git(*args: str, cwd: Path = SOURCE) -> str:
@@ -50,7 +53,7 @@ def task_env() -> dict[str, str]:
     return env
 
 
-def snapshot(task: dict, dest: Path) -> None:
+def snapshot(task: Task, dest: Path) -> None:
     """A checkout of the task's base commit with a one-commit history, so later fixes are unreachable."""
     if dest.exists():
         shutil.rmtree(dest)
@@ -78,7 +81,8 @@ def pytest_run(tree: Path, args: list[str], log: Path, timeout: int = 900) -> tu
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
         out, code = proc.stdout, proc.returncode
     except subprocess.TimeoutExpired as exc:
-        out, code = f"{exc.stdout or ''}\nTIMEOUT", -1
+        partial = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else exc.stdout or ""
+        out, code = f"{partial}\nTIMEOUT", -1
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(out, encoding="utf-8")
     return code, out
@@ -105,7 +109,7 @@ def tests_at(revision: str) -> dict[str, bytes]:
                                  stdout=subprocess.PIPE).stdout for name in names}
 
 
-def cmd_prepare(args) -> int:
+def cmd_prepare(args: argparse.Namespace) -> int:
     register_plugin()
     for task in SPEC["tasks"]:
         tree = WORK / "pristine" / task["id"]
@@ -189,7 +193,9 @@ def role_prompt(role: str) -> str:
     return text.split("---", 2)[2].strip()
 
 
-def run_task(task: dict, args, run_dir: Path, agent: Path, origin: float) -> dict:
+def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, origin: float) -> dict | None:
+    if STOP.is_set():
+        return None
     out = run_dir / task["id"]
     tree = out / "tree"
     shutil.copytree(WORK / "pristine" / task["id"], tree)
@@ -216,21 +222,23 @@ def run_task(task: dict, args, run_dir: Path, agent: Path, origin: float) -> dic
                     event["_t"] = round(time.monotonic() - origin, 3)
                 events.write(json.dumps(event, ensure_ascii=False) + "\n")
                 events.flush()
-        reader = threading.Thread(target=drain, daemon=True)
-        reader.start()
-        while proc.poll() is None:
-            if STOP.wait(0.5):
-                break
-            if time.monotonic() - start > args.timeout:
-                timed_out = True
-                break
-        if proc.poll() is None:
-            os.killpg(proc.pid, signal.SIGTERM)
-            try:
-                proc.wait(10)
-            except subprocess.TimeoutExpired:
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
+        try:
+            reader = threading.Thread(target=drain, daemon=True)
+            reader.start()
+            while proc.poll() is None:
+                if STOP.wait(0.5):
+                    break
+                if time.monotonic() - start > args.timeout:
+                    timed_out = True
+                    break
+        finally:
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGTERM)
+                try:
+                    proc.wait(10)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
         reader.join(5)
     result = parse_events(out / "pi.jsonl")
     result.update(task=task["id"], role=task["role"], returncode=proc.returncode, timed_out=timed_out,
@@ -262,13 +270,20 @@ def sample_memory(stop: threading.Event, path: Path) -> None:
             stop.wait(5)
 
 
-def cmd_run(args) -> int:
+def stop_on(signum: int, _frame: object) -> None:
+    RECEIVED.append(signum)
+    STOP.set()
+
+
+def cmd_run(args: argparse.Namespace) -> int:
     run_dir = WORK / "runs" / args.run_id
     if run_dir.exists():
         print(f"{run_dir} exists; use a new run id", file=sys.stderr)
         return 2
     run_dir.mkdir(parents=True)
     tasks = [task for task in SPEC["tasks"] if not args.tasks or task["id"] in args.tasks]
+    signal.signal(signal.SIGINT, stop_on)
+    signal.signal(signal.SIGTERM, stop_on)
     if args.reverse:
         tasks.reverse()
     agent = agent_dir(run_dir, args.model, args.context, args.max_tokens)
@@ -278,20 +293,22 @@ def cmd_run(args) -> int:
     sampler = threading.Thread(target=sample_memory, args=(stop_sampler, run_dir / "memory.jsonl"), daemon=True)
     sampler.start()
     origin = time.monotonic()
-    signal.signal(signal.SIGINT, lambda *_: STOP.set())
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.lanes) as pool:
-        results = list(pool.map(lambda task: run_task(task, args, run_dir, agent, origin), tasks))
-    stop_sampler.set()
-    sampler.join(10)
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.lanes) as pool:
+            results = [r for r in pool.map(lambda task: run_task(task, args, run_dir, agent, origin), tasks) if r]
+    finally:
+        STOP.set()
+        stop_sampler.set()
+        sampler.join(10)
     (run_dir / "agents.json").write_text(json.dumps({"agent_wall_s": round(time.monotonic() - origin, 1),
                                                      "results": results}, indent=2), encoding="utf-8")
-    if STOP.is_set():
-        signal.signal(signal.SIGINT, signal.SIG_DFL)
-        os.kill(os.getpid(), signal.SIGINT)
+    if RECEIVED:
+        signal.signal(RECEIVED[0], signal.SIG_DFL)
+        os.kill(os.getpid(), RECEIVED[0])
     return 0
 
 
-def grade_mechanic(task: dict, attempt: Path) -> dict:
+def grade_mechanic(task: Task, attempt: Path) -> dict:
     tree, pristine, logs = attempt / "tree", WORK / "pristine" / task["id"], attempt / "grade"
     shutil.rmtree(logs, ignore_errors=True)
     changed = [line[3:] for line in git("status", "--porcelain", "--untracked-files=all", cwd=tree).splitlines()]
@@ -320,7 +337,7 @@ def grade_mechanic(task: dict, attempt: Path) -> dict:
             "new_failures": new_failures}
 
 
-def grade_scout(task: dict, answer: str) -> dict:
+def grade_scout(task: Task, answer: str) -> dict:
     pristine = WORK / "pristine" / task["id"]
     citations = sorted(set(CITATION.findall(answer)))
     invalid = [f"{path}:{line}" for path, line in citations
@@ -331,8 +348,10 @@ def grade_scout(task: dict, answer: str) -> dict:
             "note": "accepted is set by hand against the rubric in grades-manual.json"}
 
 
-def cmd_grade(args) -> int:
+def cmd_grade(args: argparse.Namespace) -> int:
     run_dir = WORK / "runs" / args.run_id
+    if not any(run_dir.glob("*/result.json")):
+        raise RunError(f"no task results in {run_dir}")
     tasks = {task["id"]: task for task in SPEC["tasks"]}
     started = time.monotonic()
     grades = {}
@@ -362,7 +381,7 @@ def overlap(requests: list[list[float]]) -> dict[int, float]:
     return {key: round(value, 1) for key, value in sorted(seconds.items())}
 
 
-def cmd_summary(args) -> int:
+def cmd_summary(args: argparse.Namespace) -> int:
     for run_id in args.run_ids:
         run_dir = WORK / "runs" / run_id
         meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -398,26 +417,51 @@ def cmd_summary(args) -> int:
     return 0
 
 
+class RunError(Exception):
+    pass
+
+
+def lanes_arg(value: str) -> int:
+    lanes = int(value)
+    if lanes < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return lanes
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("prepare")
-    run = sub.add_parser("run")
-    run.add_argument("run_id")
-    run.add_argument("--model", required=True)
-    run.add_argument("--thinking", default="low")
-    run.add_argument("--lanes", type=int, default=2)
-    run.add_argument("--context", type=int, default=32768)
-    run.add_argument("--max-tokens", type=int, default=8192)
-    run.add_argument("--timeout", type=int, default=1200)
-    run.add_argument("--tasks", nargs="*")
-    run.add_argument("--reverse", action="store_true")
-    grade = sub.add_parser("grade")
-    grade.add_argument("run_id")
-    summary = sub.add_parser("summary")
-    summary.add_argument("run_ids", nargs="+")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("prepare", help="snapshot each task's base commit and check the hidden tests fail there",
+                   description="Snapshot each task's base commit and check the hidden tests fail on it and pass on the fix.")
+    run = sub.add_parser("run", help="run every task through Pi against the local server",
+                         description="Run the tasks through Pi against the local oMLX server, two at a time by default.")
+    run.add_argument("run_id", help="new directory name under .work/coding/runs")
+    run.add_argument("--model", required=True, help="oMLX model id, such as Qwen4-35B-A3B-oQ4e-mtp")
+    run.add_argument("--thinking", default="low", help="Pi reasoning effort (default: low)")
+    run.add_argument("--lanes", type=lanes_arg, default=2, help="agents running at once (default: 2)")
+    run.add_argument("--context", type=int, default=32768, help="context window given to Pi (default: 32768)")
+    run.add_argument("--max-tokens", type=int, default=8192, help="reply limit given to Pi (default: 8192)")
+    run.add_argument("--timeout", type=int, default=1200, help="seconds before a task is stopped (default: 1200)")
+    run.add_argument("--tasks", nargs="*", help="task ids to run (default: all)")
+    run.add_argument("--reverse", action="store_true", help="start from the last task")
+    grade = sub.add_parser("grade", help="grade a finished run",
+                           description="Grade mechanics by hidden tests; record scout citation checks for hand grading.")
+    grade.add_argument("run_id", help="run directory name under .work/coding/runs")
+    summary = sub.add_parser("summary", help="print one JSON summary per run",
+                             description="Print accepted tasks, timings, tokens and memory for each graded run.")
+    summary.add_argument("run_ids", nargs="+", help="run directory names under .work/coding/runs")
     args = parser.parse_args()
-    return {"prepare": cmd_prepare, "run": cmd_run, "grade": cmd_grade, "summary": cmd_summary}[args.command](args)
+    if args.command is None:
+        parser.print_help()
+        return 0
+    known = {task["id"] for task in SPEC["tasks"]}
+    if args.command == "run" and args.tasks and set(args.tasks) - known:
+        parser.error(f"unknown task ids: {', '.join(sorted(set(args.tasks) - known))}; known: {', '.join(sorted(known))}")
+    try:
+        return {"prepare": cmd_prepare, "run": cmd_run, "grade": cmd_grade, "summary": cmd_summary}[args.command](args)
+    except (RunError, OSError, subprocess.CalledProcessError) as exc:
+        print(f"coding.py {args.command}: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

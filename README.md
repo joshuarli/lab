@@ -25,7 +25,7 @@ The model loads on the first request, which takes about 20 seconds. The server t
 
 ```sh
 cd /path/to/project
-PI_CODING_AGENT_DIR=/Users/josh/d/qwen4/pi pi
+PI_CODING_AGENT_DIR=/path/to/qwen4/pi pi
 ```
 
 `PI_CODING_AGENT_DIR` points Pi at [pi/](pi/) instead of `~/.pi`, so global Pi settings are untouched. That directory sets the local model, low reasoning effort, a 48K context with an 8K reply limit, and no skills. Its subagent settings allow only `omlx/*` models and run at most two children at once. `pi -c` continues the last session in a directory.

@@ -2,6 +2,10 @@
 # Installs oMLX, downloads the pinned checkpoints and writes their oMLX model settings. Safe to rerun.
 set -eu
 
+for tool in brew uvx jaq; do
+  command -v "$tool" >/dev/null || { echo "setup.sh: $tool is required" >&2; exit 1; }
+done
+
 MODELS="$HOME/.omlx/models"
 SETTINGS="$HOME/.omlx/model_settings.json"
 
@@ -19,6 +23,7 @@ fetch RadixArk/Qwen4-35B-A3B-Dflash2 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 Qw
 mkdir -p "$(dirname "$SETTINGS")"
 [ -f "$SETTINGS" ] || printf '{"version": 3, "models": {}}\n' > "$SETTINGS"
 tmp="$SETTINGS.tmp"
+trap 'rm -f "$tmp"' EXIT INT TERM
 DRAFT="$MODELS/Qwen4-35B-A3B-Dflash2" jaq '
   .version = 3
   | .models["Qwen4-35B-A3B-oQ4e-mtp"] = ((.models["Qwen4-35B-A3B-oQ4e-mtp"] // {}) + {
