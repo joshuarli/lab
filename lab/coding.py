@@ -74,7 +74,7 @@ def register_plugin() -> None:
 def pytest_run(tree: Path, args: list[str], log: Path, timeout: int = 900) -> tuple[int, str]:
     env = dict(task_env(), PYTHONPATH=str(tree / "src"))
     try:
-        proc = subprocess.run([str(TASK_PY), "-m", "pytest", *PYTEST, *args], cwd=tree, env=env, text=True,
+        proc = subprocess.run([str(TASK_PY), "-m", "pytest", *PYTEST, *args], check=False, cwd=tree, env=env, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
         out, code = proc.stdout, proc.returncode
     except subprocess.TimeoutExpired as exc:
@@ -249,10 +249,11 @@ def sample_memory(stop: threading.Event, path: Path) -> None:
             for name, cmd in {"swap": ["/usr/sbin/sysctl", "-n", "vm.swapusage"],
                               "pressure": ["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
                               "load": ["/usr/sbin/sysctl", "-n", "vm.loadavg"], "battery": ["pmset", "-g", "batt"]}.items():
-                record[name] = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.strip()
-            pid = subprocess.run(["pgrep", "-f", "omlx serve"], text=True, stdout=subprocess.PIPE).stdout.split()
+                record[name] = subprocess.run(cmd, check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.strip()
+            pid = subprocess.run(["/usr/sbin/lsof", "-t", "-sTCP:LISTEN", "-iTCP:8000"], check=False, text=True, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL).stdout.split()
             if pid:
-                footprint = subprocess.run(["/usr/bin/footprint", pid[0]], text=True, stdout=subprocess.PIPE,
+                footprint = subprocess.run(["/usr/bin/footprint", pid[0]], check=False, text=True, stdout=subprocess.PIPE,
                                            stderr=subprocess.DEVNULL).stdout
                 match = re.search(r"Footprint:\s+([\d.]+\s+\w+)", footprint)
                 record["server_footprint"] = match.group(1) if match else None
@@ -284,7 +285,10 @@ def cmd_run(args) -> int:
     sampler.join(10)
     (run_dir / "agents.json").write_text(json.dumps({"agent_wall_s": round(time.monotonic() - origin, 1),
                                                      "results": results}, indent=2), encoding="utf-8")
-    return 130 if STOP.is_set() else 0
+    if STOP.is_set():
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        os.kill(os.getpid(), signal.SIGINT)
+    return 0
 
 
 def grade_mechanic(task: dict, attempt: Path) -> dict:
@@ -305,13 +309,13 @@ def grade_mechanic(task: dict, attempt: Path) -> dict:
     agent_ids = collected_ids(tree, logs / "collect-agent.log")
     added = sorted(agent_ids - base_ids)
     checks["no_tests_removed"] = not (base_ids - agent_ids)
-    checks["regression_test_added"] = bool(added)
+    test_files = [path for path in changed if path.startswith("tests/") and (tree / path).is_file()]
+    checks["tests_changed"] = bool(test_files)
     on_base = logs / "agent-tests-on-base"
     shutil.copytree(pristine, on_base, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-    overlay(on_base, {path: (tree / path).read_bytes() for path in changed
-                      if path.startswith("tests/") and (tree / path).is_file()})
-    code = pytest_run(on_base, added, logs / "agent-tests-on-base.log")[0] if added else 0
-    checks["regression_test_fails_on_base"] = code == 1
+    overlay(on_base, {path: (tree / path).read_bytes() for path in test_files})
+    code = pytest_run(on_base, test_files, logs / "agent-tests-on-base.log")[0] if test_files else 0
+    checks["agent_tests_fail_on_base"] = code == 1
     return {"accepted": all(checks.values()), "checks": checks, "changed": changed, "added_tests": added,
             "new_failures": new_failures}
 

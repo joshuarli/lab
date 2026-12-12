@@ -22,7 +22,7 @@ Frozen on 2026-12-11, before any scored run. Change this file only with a new ru
 - the agent changed `src/`;
 - the reference commit's tests for the defect pass against the agent's source;
 - the agent's tree has no test failures beyond those already failing on the base snapshot (`test_installed_wheel_native_worker_coverage` fails on every base here; it needs a wheel build);
-- no base test was removed, at least one test was added, and the added tests fail against the base source.
+- no base test was removed, the agent changed at least one test file, and the agent's changed test files fail against the base source. Tests may be new functions or new cases inside an existing test, including tests embedded in a file that a test runs through a real worker, as the reference fix for `m2-empty-bind` does. (Corrected after the unscored smoke run: requiring new top-level test IDs rejected the reference fix itself.)
 
 **Scout** (by hand, against the rubric in `tasks.json`). Accepted when every rubric claim is stated or clearly implied, no claim contradicts the source, and every cited `path:line` exists. The answer-length contract (200-350 words, 3-6 citations) is recorded, not required.
 

@@ -1,0 +1,3 @@
+{"prompt_tokens": 7065, "cached_tokens": 0, "generated_tokens": 256, "ttft_s": 13.53, "prefill_tok_s": 522.0, "decode_tok_s": 37.4, "wall_s": 20.36, "kind": "fresh", "label": "oq4e-bf16-off-drift-pf", "lanes": 1, "lane": 1, "size": 8000, "batch_s": 33.2}
+{"prompt_tokens": 7348, "cached_tokens": 7060, "generated_tokens": 160, "ttft_s": 1.11, "prefill_tok_s": 6610.9, "decode_tok_s": 36.0, "wall_s": 5.52, "kind": "cached-followup", "label": "oq4e-bf16-off-drift-pf", "lanes": 1, "lane": 1, "size": 8000, "batch_s": 33.2}
+{"prompt_tokens": 56, "cached_tokens": 0, "generated_tokens": 256, "ttft_s": 0.55, "prefill_tok_s": 100.9, "decode_tok_s": 37.9, "wall_s": 7.29, "kind": "code-decode", "label": "oq4e-bf16-off-drift-pf", "lanes": 1, "lane": 1, "size": 8000, "batch_s": 33.2}

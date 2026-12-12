@@ -1,0 +1,29 @@
+{
+  "what": "Prompt rendered by oMLX 0.8.6rc1 (Homebrew, --with-custom-kernel --with-grammar) for one user message 'hi' via /v1/tokenize then /v1/detokenize, for the chat_template_kwargs Pi sends at --thinking low, xhigh and off with pi/models.json.",
+  "model": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp@b2ba2a33a33b9885ec2795ad418bcf54735499d1",
+  "renders": [
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "preserve_thinking": true,
+        "reasoning_effort": "low"
+      },
+      "rendered": "<|im_start|>system\nReasoning effort is set to low.<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n<think>"
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "preserve_thinking": true,
+        "reasoning_effort": "xhigh"
+      },
+      "rendered": "<|im_start|>system\nReasoning effort is set to xhigh.<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n<think>"
+    },
+    {
+      "chat_template_kwargs": {
+        "enable_thinking": false,
+        "preserve_thinking": true
+      },
+      "rendered": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n<think></think>"
+    }
+  ]
+}

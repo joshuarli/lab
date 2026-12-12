@@ -1,0 +1,566 @@
+[
+ {
+  "run": "ref-bf16-low-2L",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "low",
+  "lanes": 2,
+  "context": 32768,
+  "accepted": 6,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 1157.4,
+  "grade_wall_s": 327.1,
+  "accepted_per_hour": 14.6,
+  "per_task_s": {
+   "m1-utf8-events": 175,
+   "m2-empty-bind": 202,
+   "m3-json-plan": 982,
+   "m4-hook-errors": 342,
+   "s1-subtests": 192,
+   "s2-hook-scope": 79
+  },
+  "first_tool_s": {
+   "m1-utf8-events": 18.5,
+   "m2-empty-bind": 24.5,
+   "m3-json-plan": 15.2,
+   "m4-hook-errors": 10.6,
+   "s1-subtests": 17.4,
+   "s2-hook-scope": 12
+  },
+  "output_tokens": 36211,
+  "input_tokens": 106184,
+  "cache_read_tokens": 1286685,
+  "turns": 107,
+  "compactions": 1,
+  "retries": 0,
+  "timeouts": 0,
+  "tool_errors": 0,
+  "seconds_with_n_requests": {
+   "1": 302.4,
+   "2": 656.4
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "1808 KB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "names duplicate call report and _PHASE_ORDER replay; leads with an unassigned-nodeid theory it did not verify"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "names config.hook global relay in _build_units and _resolve_pins with correct lines"
+   }
+  }
+ },
+ {
+  "run": "fp16-dflash-low-2L",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "low",
+  "lanes": 2,
+  "context": 32768,
+  "accepted": 6,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 979.9,
+  "grade_wall_s": 313.2,
+  "accepted_per_hour": 16.7,
+  "per_task_s": {
+   "s2-hook-scope": 90,
+   "s1-subtests": 207,
+   "m4-hook-errors": 318,
+   "m3-json-plan": 773,
+   "m2-empty-bind": 153,
+   "m1-utf8-events": 251
+  },
+  "first_tool_s": {
+   "s2-hook-scope": 16.6,
+   "s1-subtests": 19.9,
+   "m4-hook-errors": 12.4,
+   "m3-json-plan": 11,
+   "m2-empty-bind": 12.2,
+   "m1-utf8-events": 10.6
+  },
+  "output_tokens": 34939,
+  "input_tokens": 112145,
+  "cache_read_tokens": 1301017,
+  "turns": 103,
+  "compactions": 1,
+  "retries": 0,
+  "timeouts": 0,
+  "tool_errors": 4,
+  "seconds_with_n_requests": {
+   "1": 255.1,
+   "2": 610.7
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "37 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "duplicate call report and _PHASE_ORDER replay with lines"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global relay in _build_units and _resolve_pins"
+   }
+  }
+ },
+ {
+  "run": "swift-bf16-xhigh-2L",
+  "model": "Swift-Qwen4-35B-A3B-4bit-nomtp",
+  "thinking": "xhigh",
+  "lanes": 2,
+  "context": 32768,
+  "accepted": 1,
+  "attempts": 6,
+  "ungraded": [
+   "s2-hook-scope"
+  ],
+  "agent_wall_s": 3193.1,
+  "grade_wall_s": 113,
+  "accepted_per_hour": 1.1,
+  "per_task_s": {
+   "m1-utf8-events": 1200,
+   "m2-empty-bind": 710,
+   "m3-json-plan": 1200,
+   "m4-hook-errors": 1200,
+   "s1-subtests": 1200,
+   "s2-hook-scope": 792
+  },
+  "first_tool_s": {
+   "m1-utf8-events": 34,
+   "m2-empty-bind": 20.4,
+   "m3-json-plan": 29.3,
+   "m4-hook-errors": 22.9,
+   "s1-subtests": 24.2,
+   "s2-hook-scope": 18.8
+  },
+  "output_tokens": 43503,
+  "input_tokens": 253281,
+  "cache_read_tokens": 1323919,
+  "turns": 102,
+  "compactions": 8,
+  "retries": 0,
+  "timeouts": 4,
+  "tool_errors": 1,
+  "seconds_with_n_requests": {
+   "1": 903.1,
+   "2": 1943.3
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "35 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {}
+ },
+ {
+  "run": "swift-fp16-xhigh-2L",
+  "model": "Swift-Qwen4-35B-A3B-4bit-nomtp",
+  "thinking": "xhigh",
+  "lanes": 2,
+  "context": 32768,
+  "accepted": 5,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 2181.8,
+  "grade_wall_s": 248.2,
+  "accepted_per_hour": 7.4,
+  "per_task_s": {
+   "s2-hook-scope": 195,
+   "s1-subtests": 883,
+   "m4-hook-errors": 803,
+   "m3-json-plan": 1200,
+   "m2-empty-bind": 309,
+   "m1-utf8-events": 874
+  },
+  "first_tool_s": {
+   "s2-hook-scope": 14.4,
+   "s1-subtests": 17.3,
+   "m4-hook-errors": 17.7,
+   "m3-json-plan": 11.9,
+   "m2-empty-bind": 12.1,
+   "m1-utf8-events": 11.7
+  },
+  "output_tokens": 69161,
+  "input_tokens": 291484,
+  "cache_read_tokens": 2276047,
+  "turns": 163,
+  "compactions": 10,
+  "retries": 0,
+  "timeouts": 1,
+  "tool_errors": 6,
+  "seconds_with_n_requests": {
+   "1": 833.5,
+   "2": 1090
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "34 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "duplicate call and _PHASE_ORDER replay cap with lines"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global relay at coordinator.py:252, _build_units and _resolve_pins"
+   }
+  }
+ },
+ {
+  "run": "swift-fp16-low-2L",
+  "model": "Swift-Qwen4-35B-A3B-4bit-nomtp",
+  "thinking": "low",
+  "lanes": 2,
+  "context": 32768,
+  "accepted": 5,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 1313.7,
+  "grade_wall_s": 275,
+  "accepted_per_hour": 11.3,
+  "per_task_s": {
+   "m1-utf8-events": 113,
+   "m2-empty-bind": 173,
+   "m3-json-plan": 1200,
+   "m4-hook-errors": 360,
+   "s1-subtests": 135,
+   "s2-hook-scope": 92
+  },
+  "first_tool_s": {
+   "m1-utf8-events": 14,
+   "m2-empty-bind": 18.2,
+   "m3-json-plan": 12.5,
+   "m4-hook-errors": 8.9,
+   "s1-subtests": 12.6,
+   "s2-hook-scope": 8.3
+  },
+  "output_tokens": 55216,
+  "input_tokens": 187525,
+  "cache_read_tokens": 1298428,
+  "turns": 103,
+  "compactions": 5,
+  "retries": 0,
+  "timeouts": 1,
+  "tool_errors": 4,
+  "seconds_with_n_requests": {
+   "1": 521.7,
+   "2": 626.9
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "36 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "duplicate call and _PHASE_ORDER replay with lines"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global relay in _build_units and _resolve_pins"
+   }
+  }
+ },
+ {
+  "run": "oq4e-fp16-dflash-xhigh-2L",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "xhigh",
+  "lanes": 2,
+  "context": 32768,
+  "accepted": 4,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 2129,
+  "grade_wall_s": 190.2,
+  "accepted_per_hour": 6.2,
+  "per_task_s": {
+   "m1-utf8-events": 380,
+   "m2-empty-bind": 436,
+   "m3-json-plan": 1200,
+   "m4-hook-errors": 1201,
+   "s1-subtests": 549,
+   "s2-hook-scope": 172
+  },
+  "first_tool_s": {
+   "m1-utf8-events": 18,
+   "m2-empty-bind": 21.7,
+   "m3-json-plan": 9.5,
+   "m4-hook-errors": 15.4,
+   "s1-subtests": 13.8,
+   "s2-hook-scope": 10.2
+  },
+  "output_tokens": 73743,
+  "input_tokens": 267827,
+  "cache_read_tokens": 2355045,
+  "turns": 153,
+  "compactions": 9,
+  "retries": 0,
+  "timeouts": 2,
+  "tool_errors": 2,
+  "seconds_with_n_requests": {
+   "1": 934.4,
+   "2": 951.3
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "37 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "found builtin subtests plugin; duplicate call and replay"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global relay, lines 252-283"
+   }
+  }
+ },
+ {
+  "run": "fp16-dflash-low-4L",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "low",
+  "lanes": 4,
+  "context": 32768,
+  "accepted": 5,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 1200.6,
+  "grade_wall_s": 326.7,
+  "accepted_per_hour": 11.8,
+  "per_task_s": {
+   "m1-utf8-events": 161,
+   "m2-empty-bind": 366,
+   "m3-json-plan": 1201,
+   "m4-hook-errors": 446,
+   "s1-subtests": 361,
+   "s2-hook-scope": 272
+  },
+  "first_tool_s": {
+   "m1-utf8-events": 33.6,
+   "m2-empty-bind": 31.8,
+   "m3-json-plan": 14.1,
+   "m4-hook-errors": 33.8,
+   "s1-subtests": 15.8,
+   "s2-hook-scope": 10.9
+  },
+  "output_tokens": 48628,
+  "input_tokens": 149178,
+  "cache_read_tokens": 1739588,
+  "turns": 134,
+  "compactions": 3,
+  "retries": 0,
+  "timeouts": 1,
+  "tool_errors": 11,
+  "seconds_with_n_requests": {
+   "1": 392.8,
+   "2": 74.6,
+   "3": 216.3,
+   "4": 286.4
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "37 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "builtin subtests SubtestReport, duplicate call"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook vs session.gethookproxy"
+   }
+  }
+ },
+ {
+  "run": "fp16-dflash-low-1L",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "low",
+  "lanes": 1,
+  "context": 32768,
+  "accepted": 6,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 1404.6,
+  "grade_wall_s": 436.7,
+  "accepted_per_hour": 11.7,
+  "per_task_s": {
+   "s2-hook-scope": 41,
+   "s1-subtests": 78,
+   "m4-hook-errors": 244,
+   "m3-json-plan": 775,
+   "m2-empty-bind": 152,
+   "m1-utf8-events": 114
+  },
+  "first_tool_s": {
+   "s2-hook-scope": 6.4,
+   "s1-subtests": 6.6,
+   "m4-hook-errors": 8.7,
+   "m3-json-plan": 7,
+   "m2-empty-bind": 7.7,
+   "m1-utf8-events": 7.7
+  },
+  "output_tokens": 35505,
+  "input_tokens": 117061,
+  "cache_read_tokens": 1514046,
+  "turns": 108,
+  "compactions": 2,
+  "retries": 0,
+  "timeouts": 0,
+  "tool_errors": 2,
+  "seconds_with_n_requests": {
+   "1": 1016.8
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "37 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "duplicate call and _PHASE_ORDER replay"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global caller, _build_units and _resolve_pins"
+   }
+  }
+ },
+ {
+  "run": "fp16-dflash-low-2L-48k",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "low",
+  "lanes": 2,
+  "context": 49152,
+  "accepted": 6,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 1044.5,
+  "grade_wall_s": 489.9,
+  "accepted_per_hour": 14.1,
+  "per_task_s": {
+   "m1-utf8-events": 358,
+   "m2-empty-bind": 174,
+   "m3-json-plan": 788,
+   "m4-hook-errors": 364,
+   "s1-subtests": 317,
+   "s2-hook-scope": 82
+  },
+  "first_tool_s": {
+   "m1-utf8-events": 19.2,
+   "m2-empty-bind": 11.6,
+   "m3-json-plan": 11.9,
+   "m4-hook-errors": 11.7,
+   "s1-subtests": 9.6,
+   "s2-hook-scope": 10.1
+  },
+  "output_tokens": 41948,
+  "input_tokens": 104829,
+  "cache_read_tokens": 2000807,
+  "turns": 142,
+  "compactions": 0,
+  "retries": 0,
+  "timeouts": 0,
+  "tool_errors": 6,
+  "seconds_with_n_requests": {
+   "1": 271,
+   "2": 736.8
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "37 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "duplicate-phase check and _PHASE_ORDER replay; extra nested test_start theory unverified"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global relay lines 252-283"
+   }
+  }
+ },
+ {
+  "run": "bf16-low-2L-48k",
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking": "low",
+  "lanes": 2,
+  "context": 49152,
+  "accepted": 5,
+  "attempts": 6,
+  "ungraded": [],
+  "agent_wall_s": 1413.1,
+  "grade_wall_s": 382.8,
+  "accepted_per_hour": 10,
+  "per_task_s": {
+   "s2-hook-scope": 113,
+   "s1-subtests": 212,
+   "m4-hook-errors": 675,
+   "m3-json-plan": 1201,
+   "m2-empty-bind": 319,
+   "m1-utf8-events": 185
+  },
+  "first_tool_s": {
+   "s2-hook-scope": 20.2,
+   "s1-subtests": 19,
+   "m4-hook-errors": 17.4,
+   "m3-json-plan": 13.9,
+   "m2-empty-bind": 16.8,
+   "m1-utf8-events": 14.3
+  },
+  "output_tokens": 45019,
+  "input_tokens": 107754,
+  "cache_read_tokens": 1719667,
+  "turns": 107,
+  "compactions": 1,
+  "retries": 0,
+  "timeouts": 1,
+  "tool_errors": 4,
+  "seconds_with_n_requests": {
+   "1": 263.2,
+   "2": 1033.6
+  },
+  "max_pressure_level": 1,
+  "last_footprint": "36 GB",
+  "swap_start_end": [
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)",
+   "total = 2048.00M  used = 448.81M  free = 1599.19M  (encrypted)"
+  ],
+  "scout_grades": {
+   "s1-subtests": {
+    "accepted": true,
+    "note": "duplicate call guard and replay"
+   },
+   "s2-hook-scope": {
+    "accepted": true,
+    "note": "config.hook global dispatch in _build_units and _resolve_pins"
+   }
+  }
+ }
+]

@@ -1,0 +1,3 @@
+{"prompt_tokens": 1420, "cached_tokens": 0, "generated_tokens": 256, "ttft_s": 2.03, "prefill_tok_s": 698.8, "decode_tok_s": 75.1, "wall_s": 5.43, "kind": "fresh", "label": "swift-fp16-dec", "lanes": 1, "lane": 1, "size": 1500, "batch_s": 15.2}
+{"prompt_tokens": 1703, "cached_tokens": 1415, "generated_tokens": 160, "ttft_s": 0.65, "prefill_tok_s": 2631.4, "decode_tok_s": 74.3, "wall_s": 2.79, "kind": "cached-followup", "label": "swift-fp16-dec", "lanes": 1, "lane": 1, "size": 1500, "batch_s": 15.2}
+{"prompt_tokens": 56, "cached_tokens": 0, "generated_tokens": 512, "ttft_s": 0.32, "prefill_tok_s": 176.9, "decode_tok_s": 76.6, "wall_s": 6.99, "kind": "code-decode", "label": "swift-fp16-dec", "lanes": 1, "lane": 1, "size": 1500, "batch_s": 15.2}
