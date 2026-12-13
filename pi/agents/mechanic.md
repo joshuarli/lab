@@ -2,6 +2,7 @@
 name: mechanic
 description: Makes a scoped code change in its own working directory, adds or updates tests, and runs them
 tools: read, grep, find, ls, bash, edit, write
+thinking: low
 systemPromptMode: append
 inheritProjectContext: true
 inheritSkills: false

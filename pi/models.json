@@ -11,8 +11,8 @@
           "id": "Qwen4-35B-A3B-oQ4e-mtp",
           "name": "Qwen4 35B-A3B oQ4e (local)",
           "reasoning": true,
-          "contextWindow": 49152,
-          "maxTokens": 8192,
+          "contextWindow": 131072,
+          "maxTokens": 16384,
           "input": [
             "text"
           ],

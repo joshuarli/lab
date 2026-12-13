@@ -2,6 +2,7 @@
 name: scout
 description: Read-only investigation of the current repository; returns a short answer with file:line evidence
 tools: read, grep, find, ls
+thinking: low
 systemPromptMode: append
 inheritProjectContext: true
 inheritSkills: false

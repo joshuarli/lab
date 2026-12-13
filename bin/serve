@@ -68,8 +68,8 @@ fi
 HF_HUB_OFFLINE=1 nohup omlx serve \
   --model-dir "$models" --host "$host" --port "$port" \
   --max-concurrent-requests 4 --memory-guard-gb 48 \
-  --paged-ssd-cache-dir "$cache" --paged-ssd-cache-max-size 12GB \
-  --hot-cache-max-size 2GB --headless --no-hf-cache \
+  --paged-ssd-cache-dir "$cache" --paged-ssd-cache-max-size 32GB \
+  --hot-cache-max-size 4GB --headless --no-hf-cache \
   >>"$log_file" 2>&1 &
 started_pid=$!
 printf '%s\n' "$started_pid" >"$pid_file"
