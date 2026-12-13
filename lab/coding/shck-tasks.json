@@ -1,0 +1,61 @@
+{
+  "repo": "~/repos/shck",
+  "tasks": [
+    {
+      "id": "shck-1-transitive-cache",
+      "role": "worker",
+      "base": "3dc257666b11666e7bff95b53000d57bc2426eff^",
+      "reference": "3dc257666b11666e7bff95b53000d57bc2426eff",
+      "prompt": "Bug report: `shuck check` caches per-file diagnostics, but when `main.sh` sources `a.sh` and `a.sh` transitively sources `b.sh`, editing `b.sh` (or changing files along transitive helper resolution paths) does not invalidate the cached diagnostics for `main.sh`, and `b.sh` is missing from `dependency_paths` for watch targets. Fix transitive source-closure dependency tracking so nested helper resolution dependencies participate in cache validation and watch targets, bump the check cache settings key tag so older incomplete entries are not reused, and add a regression test that fails without your fix.",
+      "hidden_files": [
+        "crates/shuck-cli/src/commands/check/cache.rs"
+      ],
+      "hidden_cmd": [
+        "cargo", "test", "-p", "shuck-cli", "--lib",
+        "commands::check::cache::tests::source_closure_changes_invalidate_cached_diagnostics",
+        "--", "--exact"
+      ],
+      "suite_cmd": [
+        "cargo", "test", "-p", "shuck-semantic", "--lib", "source_closure"
+      ],
+      "agent_test_hint": "cargo test -p shuck-cli --lib commands::check::cache && cargo test -p shuck-semantic --lib source_closure"
+    },
+    {
+      "id": "shck-2-minified-heredoc",
+      "role": "worker",
+      "base": "07e9d0e75f339b75f020a648335e9217bbc8f766^",
+      "reference": "07e9d0e75f339b75f020a648335e9217bbc8f766",
+      "prompt": "Bug report: formatting shell scripts with `--minify` breaks heredocs that appear immediately before compound closers (`fi`, `;;`, `}`, `esac`, `then`) because the compound separator is emitted on the same line as the heredoc delimiter instead of flushing the heredoc body and ending its delimiter line first. Fix the streaming formatter so minified heredocs flush before compound closers and separators, and add a safety guard in `shuck format` that parses/validates minified output before writing it to disk (returning an error if invalid). Add regression tests covering both formatter output and the write guard.",
+      "hidden_files": [
+        "crates/shuck-formatter/tests/format_cases.rs"
+      ],
+      "hidden_cmd": [
+        "cargo", "test", "-p", "shuck-formatter", "--test", "format_cases",
+        "minify_flushes_heredocs_before_compound_closers", "--", "--exact"
+      ],
+      "suite_cmd": [
+        "cargo", "test", "-p", "shuck-formatter", "--test", "format_cases"
+      ],
+      "agent_test_hint": "cargo test -p shuck-formatter --test format_cases && cargo test -p shuck-cli --lib commands::format"
+    },
+    {
+      "id": "shck-3-heredoc-replay",
+      "role": "worker",
+      "base": "8510179f188c82d339bf662e46a8284ee886d7b0^",
+      "reference": "8510179f188c82d339bf662e46a8284ee886d7b0",
+      "prompt": "Bug report: parsing certain malformed inputs with multiple heredocs and an unbalanced quote (for example `<<d \\'<<EOF\\nEOF\\n\\n[[ e = \"`) panics in the parser because an error token's span ends before it starts. Investigate how the lexer's heredoc replay buffer handles a second heredoc whose body is read from an earlier heredoc's leftover multiline replay text, fix the ordering and resume offset handling so offsets remain monotonic and parsing never panics, and add a regression test.",
+      "hidden_files": [
+        "crates/shuck-parser/src/parser/lexer/tests/heredoc.rs"
+      ],
+      "hidden_cmd": [
+        "cargo", "test", "-p", "shuck-parser", "--lib",
+        "parser::lexer::tests::heredoc::test_heredoc_body_read_from_multiline_replay_keeps_offsets_monotonic",
+        "--", "--exact"
+      ],
+      "suite_cmd": [
+        "cargo", "test", "-p", "shuck-parser", "--lib", "parser::lexer::tests::heredoc"
+      ],
+      "agent_test_hint": "cargo test -p shuck-parser --lib parser::lexer::tests::heredoc"
+    }
+  ]
+}

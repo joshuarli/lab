@@ -1,0 +1,89 @@
+{
+  "step": "C2-10-interactive-session",
+  "date": "2026-12-12",
+  "duration_s": 1645,
+  "workflow": "3-turn bin/pi session with pi -c resume, 2 parallel low scouts, 1 high worker in worktree:true, git apply, cargo test",
+  "independent_verification": {
+    "files_changed": [
+      "crates/shuck-parser/src/parser/lexer/heredoc.rs",
+      "crates/shuck-parser/src/parser/lexer/tests/heredoc.rs"
+    ],
+    "diff_stat": "2 files changed, 22 insertions(+), 1 deletion(-)",
+    "cargo_test": "23 passed; 0 failed (including new test_heredoc_replay_leftover_keeps_resume_offset)"
+  },
+  "host": {
+    "footprint_start_end": [
+      "26 GB",
+      "28 GB"
+    ],
+    "pressure_level": 1,
+    "swap_start_end_mb": [
+      1801.5,
+      1801.5
+    ],
+    "ssd_cache_size": "31G / 32GB cap",
+    "battery_note": "AC Power; battery drained 93% -> 6% over ~4h of continuous GPU+CPU runs before/during C2-10 (charger under-provisioned for simultaneous sustained GPU+CPU load)."
+  },
+  "turns": {
+    "turn1": {
+      "turns": 4,
+      "usage": {
+        "input": 12130,
+        "output": 1382,
+        "cacheRead": 24264,
+        "cacheWrite": 0
+      },
+      "compactions": 0,
+      "retries": 0,
+      "first_tool_t": null,
+      "tool_errors": 0,
+      "stop_reasons": [
+        "toolUse",
+        "stop",
+        "toolUse",
+        "stop"
+      ],
+      "malformed_lines": 1
+    },
+    "turn2": {
+      "turns": 6,
+      "usage": {
+        "input": 5542,
+        "output": 1823,
+        "cacheRead": 89028,
+        "cacheWrite": 0
+      },
+      "compactions": 0,
+      "retries": 0,
+      "first_tool_t": null,
+      "tool_errors": 0,
+      "stop_reasons": [
+        "toolUse",
+        "stop",
+        "toolUse",
+        "toolUse",
+        "toolUse",
+        "stop"
+      ],
+      "malformed_lines": 1
+    },
+    "turn3": {
+      "turns": 2,
+      "usage": {
+        "input": 578,
+        "output": 282,
+        "cacheRead": 36024,
+        "cacheWrite": 0
+      },
+      "compactions": 0,
+      "retries": 0,
+      "first_tool_t": null,
+      "tool_errors": 0,
+      "stop_reasons": [
+        "toolUse",
+        "stop"
+      ],
+      "malformed_lines": 1
+    }
+  }
+}

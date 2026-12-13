@@ -1,0 +1,41 @@
+{
+  "step": "C2-01",
+  "date": "2026-12-12",
+  "rollback_commit": "b37ebe609a962cdbbfc747575a03b1264b3ff999",
+  "pins": {
+    "omlx": "0.8.6rc1 (v0.8.6rc1, commit 9f86abb6, latest GitHub release)",
+    "mlx": "0.32.5",
+    "mlx_lm": "0.32.3.dev8+g0d4d3d04f",
+    "mlx_vlm": "0.8.1",
+    "pi": "1.10.0",
+    "pi_subagents": "0.90.0",
+    "target": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp@b2ba2a33a33b9885ec2795ad418bcf54735499d1",
+    "drafter": "RadixArk/Qwen4-35B-A3B-Dflash2@162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+  },
+  "host_preflight": {
+    "chip": "Apple M1 Max (24-core GPU, 64 GB unified memory)",
+    "power": "AC Power, charging (93%), powermode 2 (High Power)",
+    "disk_avail": "100 GiB on /System/Volumes/Data",
+    "swap_start": "total=3072M used=1636M",
+    "swap_post_probe": "total=3072M used=1849M",
+    "server_footprint_loaded": "36 GB (33 GB IOAccelerator + 2.1 GB Malloc Large)",
+    "background_load_note": "Host had unrelated zig/rustc/VM builds (loadavg 14-24); single-lane GPU throughput unaffected (82.6 tok/s code-decode, 676.5 tok/s prefill at 22.4K), 2-lane runs contended on CPU."
+  },
+  "upstream_feature_audit": {
+    "qwen4_ple_ssd_offload": "Implemented in oMLX 0.8.6rc1 (model_settings.qwen4_ple_ssd_offload, mmap mode). Screen in C2-03.",
+    "qwen4_ane_prefill": "ane_prefill_backend('qwen4_moe') == 'qwen'; native extension available (ane_available=True, ane_dual_available=False on M1 Max). Screen in C2-03.",
+    "qsa_kv_quant_5986": "Issue #5986 still OPEN upstream and unfixed in 0.8.6rc1: QSAKVCache.preserve_auxiliary_kv_state=True causes scheduler._turboquant_eligible() to unconditionally return False even for affine4/affine8.",
+    "batched_prefill_6271": "Discussion #6271 open; scheduler still runs prefill_batch_size=1 with chunked prefill interleaving.",
+    "pi_per_role_limits": "pi-subagents 0.90.0 supports per-agent thinking frontmatter (low/high) and global subagents.maxThinking ceiling; contextWindow and maxTokens come from models.json (shared per model entry)."
+  },
+  "effort_render_probe": {
+    "low": {"finish_reason": "stop", "completion_tokens": 968, "reasoning_chars": 3417, "content_chars": 1204, "wall_s": 20.6},
+    "high": {"finish_reason": "length", "completion_tokens": 1024, "reasoning_chars": 4779, "content_chars": 0, "wall_s": 38.7}
+  },
+  "frozen_hard_tasks": {
+    "repo": "~/repos/shck",
+    "spec": "lab/coding/shck-tasks.json",
+    "tasks": ["shck-1-transitive-cache", "shck-2-minified-heredoc", "shck-3-heredoc-replay"],
+    "verified": "All 3 hidden tests fail on base and pass on reference."
+  }
+}
