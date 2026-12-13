@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+agent_dir=$(CDPATH='' cd -- "$here/../pi" && pwd)
+
+"$here/serve"
+
+pi_bin="${PI_BIN:-$HOME/.local/bin/pi}"
+if [ ! -x "$pi_bin" ]; then
+  pi_bin=$(command -v pi || true)
+fi
+self="$here/${0##*/}"
+if [ -z "$pi_bin" ] || [ ! -x "$pi_bin" ] || [ "$pi_bin" = "$self" ]; then
+  echo "pi: set PI_BIN to the Pi executable (Pi 1.10.0 from usr)" >&2
+  exit 127
+fi
+
+PI_CODING_AGENT_DIR="$agent_dir" exec "$pi_bin" "$@"

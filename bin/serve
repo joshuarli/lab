@@ -1,0 +1,95 @@
+#!/bin/sh
+set -eu
+
+host=127.0.0.1
+port=8000
+state="$HOME/.omlx"
+models="$state/models"
+cache="$state/cache"
+pid_file="$state/serve.pid"
+log_file="$state/logs/serve.log"
+url="http://$host:$port/v1/models"
+
+server_up() {
+  curl -fsS --max-time 2 "$url" >/dev/null 2>&1
+}
+
+report() {
+  echo "oMLX is serving $url"
+}
+
+if server_up; then
+  report
+  exit 0
+fi
+
+mkdir -p "$state/logs"
+lock="$state/serve.lock"
+acquired=
+if mkdir "$lock" 2>/dev/null; then
+  acquired=1
+  printf '%s\n' "$$" >"$lock/pid"
+else
+  owner=$(cat "$lock/pid" 2>/dev/null || true)
+  if [ -z "$owner" ] || ! kill -0 "$owner" 2>/dev/null; then
+    rm -rf "$lock"
+    if mkdir "$lock" 2>/dev/null; then
+      acquired=1
+      printf '%s\n' "$$" >"$lock/pid"
+    fi
+  fi
+fi
+
+started_pid=
+trap 'if [ -n "$acquired" ]; then rm -rf "$lock"; fi' EXIT
+trap 'if [ -n "$started_pid" ]; then kill "$started_pid" 2>/dev/null || true; rm -f "$pid_file"; fi; if [ -n "$acquired" ]; then rm -rf "$lock"; fi; trap - INT TERM; kill -s INT "$$"' INT
+trap 'if [ -n "$started_pid" ]; then kill "$started_pid" 2>/dev/null || true; rm -f "$pid_file"; fi; if [ -n "$acquired" ]; then rm -rf "$lock"; fi; trap - INT TERM; kill -s TERM "$$"' TERM
+
+if server_up; then
+  report
+  exit 0
+fi
+
+if [ -z "$acquired" ]; then
+  echo "serve: waiting for another start on $url" >&2
+  i=0
+  while [ "$i" -lt 120 ]; do
+    if server_up; then
+      report
+      exit 0
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+  echo "serve: timed out waiting for oMLX on $url; see $log_file" >&2
+  exit 1
+fi
+
+HF_HUB_OFFLINE=1 nohup omlx serve \
+  --model-dir "$models" --host "$host" --port "$port" \
+  --max-concurrent-requests 4 --memory-guard-gb 48 \
+  --paged-ssd-cache-dir "$cache" --paged-ssd-cache-max-size 12GB \
+  --hot-cache-max-size 2GB --headless --no-hf-cache \
+  >>"$log_file" 2>&1 &
+started_pid=$!
+printf '%s\n' "$started_pid" >"$pid_file"
+
+i=0
+while [ "$i" -lt 120 ]; do
+  if server_up; then
+    report
+    exit 0
+  fi
+  if ! kill -0 "$started_pid" 2>/dev/null; then
+    rm -f "$pid_file"
+    echo "serve: oMLX exited during startup; see $log_file" >&2
+    exit 1
+  fi
+  sleep 1
+  i=$((i + 1))
+done
+
+kill "$started_pid" 2>/dev/null || true
+rm -f "$pid_file"
+echo "serve: oMLX did not answer on $url within 120 s; see $log_file" >&2
+exit 1

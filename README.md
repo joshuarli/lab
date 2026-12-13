@@ -8,27 +8,24 @@ Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBo
 ./setup.sh
 ```
 
-It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. It also ensures the pinned Pi 1.10.0 runtime and its pi-subagents 0.90.0 dependency are installed through `sh sync tools pi` in `~/usr`; it never uses `pi install` or npm. Rerunning it changes nothing. It refuses to continue if `omlx --version` is not 0.8.6rc1, or if the Pi runtime is not 1.10.0 with pi-subagents 0.90.0. It needs about 34 GB of disk, `uv`, `jaq` and an `~/usr` checkout.
+It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. It also ensures the pinned Pi 1.10.0 runtime and its pi-subagents 0.90.0 dependency are installed through `sh sync tools pi` in `~/usr`; it never uses `pi install` or npm. Rerunning it changes nothing. It refuses to continue if `omlx --version` is not 0.8.6rc1, or if the Pi runtime is not 1.10.0 with pi-subagents 0.90.0. It needs about 34 GB of disk, Homebrew, `uv` (for `uvx`), `jaq` and, unless that Pi runtime is already installed, an `~/usr` checkout.
 
 ## Start the server
 
 ```sh
-HF_HUB_OFFLINE=1 omlx serve --model-dir ~/.omlx/models --host 127.0.0.1 --port 8000 \
-  --max-concurrent-requests 4 --memory-guard-gb 48 \
-  --paged-ssd-cache-dir ~/.omlx/cache --paged-ssd-cache-max-size 12GB \
-  --hot-cache-max-size 2GB --headless --no-hf-cache
+make serve
 ```
 
-The model loads on the first request, which takes about 20 seconds. The server then holds about 37 GB.
+It starts `omlx serve` in the background on `127.0.0.1:8000` with the pinned serving settings, waits for the endpoint, and returns. Running it again is a no-op. The model loads on the first request, which takes about 20 seconds; the server then holds about 37 GB. `make status` reports it, `make stop` stops it, and `~/.omlx/logs/serve.log` has the server output. [bin/serve](bin/serve) holds the exact command.
 
 ## Use Pi
 
 ```sh
 cd /path/to/project
-PI_CODING_AGENT_DIR=/path/to/qwen4/pi pi
+/path/to/qwen4/bin/pi
 ```
 
-`PI_CODING_AGENT_DIR` points Pi at [pi/](pi/) instead of `~/.pi`, so global Pi settings are untouched. That directory sets the local model, low reasoning effort, a 48K context with an 8K reply limit, and no skills. Its subagent settings allow only `omlx/*` models, cap every child at low effort, and allow one asynchronous run of at most two children; the parent can keep generating alongside them, for three concurrent requests against the server's limit of four. `pi -c` continues the last session in a directory.
+`bin/pi` starts the server if it is not already up, points `PI_CODING_AGENT_DIR` at [pi/](pi/) instead of `~/.pi`, and runs the installed Pi 1.10.0. Global Pi settings are untouched. That directory sets the local model, low reasoning effort, a 48K context with an 8K reply limit, and no skills. Its subagent settings allow only `omlx/*` models, cap every child at low effort, and allow one asynchronous run of at most two children; the parent can keep generating alongside them, for three concurrent requests against the server's limit of four. `pi -c` continues the last session in a directory.
 
 Two child agents are defined in [pi/agents/](pi/agents/): `scout` reads and reports, and `mechanic` edits and tests. [pi/AGENTS.md](pi/AGENTS.md) names those two to the parent, so it does not ask for the nonexistent `general` agent. Ask for them by name:
 

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+url="http://127.0.0.1:8000/v1/models"
+pid_file="$HOME/.omlx/serve.pid"
+
+if curl -fsS --max-time 2 "$url" >/dev/null 2>&1; then
+  pid=$(cat "$pid_file" 2>/dev/null || true)
+  if [ -n "$pid" ]; then
+    echo "oMLX is serving $url (pid $pid)"
+  else
+    echo "oMLX is serving $url (started outside this repository)"
+  fi
+else
+  echo "oMLX is not serving $url"
+fi
