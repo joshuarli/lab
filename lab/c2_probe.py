@@ -7,12 +7,15 @@ retrieval needles placed at the start, middle, and end of the context.
 
 import argparse
 import concurrent.futures
+import http.client
 import json
 import os
 import pathlib
 import re
 import subprocess
+import threading
 import time
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -135,8 +138,165 @@ def build_needle_prompt(corpus: str, target_tokens: int, offset: int = 0) -> tup
     return text, needles
 
 
+def parse_size_gb(text: str | None) -> float | None:
+    if not text:
+        return None
+    m = re.match(r"([\d.]+)\s*(\w+)", text.strip())
+    if not m:
+        return None
+    val = float(m.group(1))
+    unit = m.group(2).upper()
+    if unit == "GB":
+        return val
+    if unit == "MB":
+        return val / 1024.0
+    if unit == "KB":
+        return val / (1024.0 * 1024.0)
+    if unit == "B":
+        return val / (1024.0 ** 3)
+    return None
+
+
+class FootprintSampler:
+    def __init__(self, interval_s: float = 1.0) -> None:
+        self.interval_s = interval_s
+        self.stop_event = threading.Event()
+        self.samples: list[dict] = []
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self) -> "FootprintSampler":
+        self._thread.start()
+        return self
+
+    def _run(self) -> None:
+        while not self.stop_event.is_set():
+            self.samples.append(host_snapshot())
+            self.stop_event.wait(self.interval_s)
+
+    def stop(self) -> dict:
+        self.stop_event.set()
+        self._thread.join(5.0)
+        fps = [v for s in self.samples if (v := parse_size_gb(s.get("footprint"))) is not None]
+        ioa = [v for s in self.samples if (v := parse_size_gb(s.get("ioaccelerator"))) is not None]
+        pressures = [int(s["pressure"]) for s in self.samples if str(s.get("pressure", "")).isdigit()]
+        return {
+            "sample_count": len(self.samples),
+            "interval_s": self.interval_s,
+            "peak_footprint_gb": round(max(fps), 2) if fps else None,
+            "min_footprint_gb": round(min(fps), 2) if fps else None,
+            "peak_ioaccelerator_gb": round(max(ioa), 2) if ioa else None,
+            "max_pressure": max(pressures) if pressures else None,
+        }
+
+
+def run_cancel_probe(url: str, model: str, corpus: str) -> list[dict]:
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or 8000
+    base_path = parsed.path.rstrip("/")
+    results: list[dict] = []
+
+    text, _ = build_needle_prompt(corpus, 45000, offset=10000)
+    prefill_body = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": "Summarize:\n\n" + text}],
+        "max_tokens": 64,
+        "stream": True,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }).encode()
+    conn = http.client.HTTPConnection(host, port, timeout=5.0)
+    t0 = time.monotonic()
+    aborted_stage = None
+    tokens_before_abort = 0
+    http_status = None
+    try:
+        conn.request("POST", base_path + "/chat/completions", body=prefill_body,
+                     headers={"content-type": "application/json"})
+        resp = conn.getresponse()
+        http_status = resp.status
+        for raw in resp:
+            line = raw.decode(errors="replace").strip()
+            if not line.startswith("data: ") or line == "data: [DONE]":
+                continue
+            chunk = json.loads(line[6:])
+            for choice in chunk.get("choices") or ():
+                delta = choice.get("delta") or {}
+                if delta.get("content") or delta.get("reasoning_content") or delta.get("reasoning"):
+                    tokens_before_abort += 1
+                    break
+            if tokens_before_abort:
+                break
+        aborted_stage = "completed_or_first_token"
+    except TimeoutError:
+        aborted_stage = "mid-prefill"
+    finally:
+        conn.close()
+    abort_elapsed = round(time.monotonic() - t0, 2)
+    time.sleep(1.0)
+    t_rec = time.monotonic()
+    rec1 = stream_req(url, model, [{"role": "user", "content": "Reply with exactly: OK"}], 16, thinking=False)
+    rec1.pop("content", None)
+    results.append({
+        "kind": "active-cancel-mid-prefill",
+        "http_status": http_status,
+        "aborted_stage": aborted_stage,
+        "tokens_before_abort": tokens_before_abort,
+        "abort_elapsed_s": abort_elapsed,
+        "recovery_wall_s": round(time.monotonic() - t_rec, 2),
+        "recovery": rec1,
+        "host": host_snapshot(),
+    })
+
+    decode_body = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": "Write a 1500-word detailed essay explaining how Unix shells parse heredocs, pipelines, and quoting."}],
+        "max_tokens": 2048,
+        "stream": True,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }).encode()
+    conn2 = http.client.HTTPConnection(host, port, timeout=60.0)
+    t0 = time.monotonic()
+    chunks = 0
+    finish_reason = None
+    aborted_decode = False
+    try:
+        conn2.request("POST", base_path + "/chat/completions", body=decode_body,
+                      headers={"content-type": "application/json"})
+        resp2 = conn2.getresponse()
+        for raw in resp2:
+            line = raw.decode(errors="replace").strip()
+            if not line.startswith("data: ") or line == "data: [DONE]":
+                continue
+            chunk = json.loads(line[6:])
+            for choice in chunk.get("choices") or ():
+                if choice.get("finish_reason"):
+                    finish_reason = choice["finish_reason"]
+            chunks += 1
+            if chunks >= 15:
+                aborted_decode = True
+                break
+    finally:
+        conn2.close()
+    abort_decode_s = round(time.monotonic() - t0, 2)
+    time.sleep(0.5)
+    t_rec2 = time.monotonic()
+    rec2 = stream_req(url, model, [{"role": "user", "content": "Reply with exactly: OK"}], 16, thinking=False)
+    rec2.pop("content", None)
+    results.append({
+        "kind": "active-cancel-mid-decode",
+        "aborted_mid_stream": aborted_decode and finish_reason is None,
+        "chunks_before_abort": chunks,
+        "finish_reason_before_abort": finish_reason,
+        "abort_elapsed_s": abort_decode_s,
+        "recovery_wall_s": round(time.monotonic() - t_rec2, 2),
+        "recovery": rec2,
+        "host": host_snapshot(),
+    })
+    return results
+
+
 def run_single(url: str, model: str, corpus: str, target_tokens: int, label: str, offset: int = 0,
-               thinking: bool = False, effort: str = "low") -> dict:
+               thinking: bool = False, effort: str = "low", sample_interval_s: float = 0.0) -> dict:
     text, needles = build_needle_prompt(corpus, target_tokens, offset)
     messages = [{
         "role": "user",
@@ -148,26 +308,33 @@ def run_single(url: str, model: str, corpus: str, target_tokens: int, label: str
         ),
     }]
     before = host_snapshot()
-    cold = stream_req(url, model, messages, 256, thinking=thinking, effort=effort)
-    mid_snap = host_snapshot()
-    cold_text = cold.pop("content")
-    hits = {k: (v in cold_text) for k, v in needles.items()}
+    sampler = FootprintSampler(sample_interval_s).start() if sample_interval_s > 0 else None
+    try:
+        cold = stream_req(url, model, messages, 256, thinking=thinking, effort=effort)
+        mid_snap = host_snapshot()
+        cold_text = cold.pop("content")
+        hits = {k: (v in cold_text) for k, v in needles.items()}
 
-    messages.append({"role": "assistant", "content": cold_text})
-    messages.append({
-        "role": "user",
-        "content": "Repeat only the MID key verbatim and name one function from the early part of the excerpt.",
-    })
-    warm = stream_req(url, model, messages, 128, thinking=thinking, effort=effort)
-    warm_text = warm.pop("content")
-    warm_hit = needles["mid"] in warm_text
-    after = host_snapshot()
-    return {
+        messages.append({"role": "assistant", "content": cold_text})
+        messages.append({
+            "role": "user",
+            "content": "Repeat only the MID key verbatim and name one function from the early part of the excerpt.",
+        })
+        warm = stream_req(url, model, messages, 128, thinking=thinking, effort=effort)
+        warm_text = warm.pop("content")
+        warm_hit = needles["mid"] in warm_text
+        after = host_snapshot()
+    finally:
+        continuous = sampler.stop() if sampler is not None else None
+    out = {
         "label": label, "target_tokens": target_tokens, "thinking": thinking, "effort": effort,
         "cold": cold, "cold_needle_hits": hits, "cold_all_hit": all(hits.values()),
         "warm": warm, "warm_mid_hit": warm_hit,
         "host_before": before, "host_mid": mid_snap, "host_after": after,
     }
+    if continuous is not None:
+        out["continuous_footprint"] = continuous
+    return out
 
 
 def main() -> int:
@@ -180,15 +347,23 @@ def main() -> int:
     parser.add_argument("--effort", default="low")
     parser.add_argument("--concurrent-short", action="store_true",
                         help="Run a concurrent short 512-tok decode lane during the cold prefill")
+    parser.add_argument("--sample-interval", type=float, default=0.0,
+                        help="Continuously sample server footprint every N seconds during the run")
+    parser.add_argument("--cancel-probe", action="store_true",
+                        help="Run active mid-prefill and mid-decode cancellation probes")
     args = parser.parse_args()
 
     corpus = build_corpus()
     print(json.dumps({"corpus_chars": len(corpus), "est_max_tokens": int(len(corpus) / CHARS_PER_TOKEN)}), flush=True)
+    if args.cancel_probe:
+        for entry in run_cancel_probe(args.url, args.model, corpus):
+            print(json.dumps(entry), flush=True)
+        return 0
     for idx, tok in enumerate(args.tokens):
         if args.concurrent_short:
             short_msgs = [{"role": "user", "content": "Write a concise Python implementation of a ring buffer with unit tests."}]
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-                f_long = pool.submit(run_single, args.url, args.model, corpus, tok, args.label, idx * 50000, args.thinking, args.effort)
+                f_long = pool.submit(run_single, args.url, args.model, corpus, tok, args.label, idx * 50000, args.thinking, args.effort, args.sample_interval)
                 time.sleep(2.0)
                 f_short = pool.submit(stream_req, args.url, args.model, short_msgs, 512, False, "low")
                 res_short = f_short.result()
@@ -197,7 +372,7 @@ def main() -> int:
             res_long["concurrent_short"] = res_short
             print(json.dumps(res_long), flush=True)
         else:
-            res = run_single(args.url, args.model, corpus, tok, args.label, idx * 50000, args.thinking, args.effort)
+            res = run_single(args.url, args.model, corpus, tok, args.label, idx * 50000, args.thinking, args.effort, args.sample_interval)
             print(json.dumps(res), flush=True)
     return 0
 

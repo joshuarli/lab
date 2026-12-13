@@ -134,7 +134,180 @@ def cmd_prepare(_args: argparse.Namespace) -> int:
     return 0
 
 
+def run_pi_stage(
+    tree: Path, out: Path, stage_name: str, role_file: str, thinking: str, tools: str,
+    prompt: str, args: argparse.Namespace, agent: Path, origin: float, budget_s: float,
+) -> dict:
+    stage_dir = out / stage_name
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "pi", "-p", "--mode", "json", "--model", f"omlx/{args.model}", "--thinking", thinking,
+        "--tools", tools,
+        "--append-system-prompt", role_prompt(role_file),
+        "--session-dir", str(stage_dir / "session"), prompt,
+    ]
+    env = dict(cargo_env(tree), PI_CODING_AGENT_DIR=str(agent))
+    start = time.monotonic()
+    timed_out = False
+    with (stage_dir / "pi.jsonl").open("w", encoding="utf-8") as events, (stage_dir / "pi.stderr").open("w", encoding="utf-8") as err:
+        proc = subprocess.Popen(
+            cmd, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
+            text=True, start_new_session=True,
+        )
+
+        def drain():
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    events.write(line)
+                    continue
+                if isinstance(event, dict):
+                    event["_t"] = round(time.monotonic() - origin, 3)
+                events.write(json.dumps(event, ensure_ascii=False) + "\n")
+                events.flush()
+
+        try:
+            reader = threading.Thread(target=drain, daemon=True)
+            reader.start()
+            while proc.poll() is None:
+                if STOP.wait(0.5):
+                    break
+                if time.monotonic() - start > budget_s:
+                    timed_out = True
+                    break
+        finally:
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGTERM)
+                try:
+                    proc.wait(10)
+                except subprocess.TimeoutExpired:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
+        reader.join(5)
+    result = parse_events(stage_dir / "pi.jsonl")
+    result.update(
+        stage=stage_name, role=role_file, thinking=thinking, returncode=proc.returncode,
+        timed_out=timed_out, cancelled=STOP.is_set(),
+        start_t=round(start - origin, 3), end_t=round(time.monotonic() - origin, 3),
+    )
+    (stage_dir / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"  [{stage_name}] {result['end_t'] - result['start_t']:.0f}s turns={result['turns']} "
+          f"out={result['usage']['output']} timeout={timed_out} rc={proc.returncode}", flush=True)
+    return result
+
+
+def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, origin: float) -> dict | None:
+    if STOP.is_set():
+        return None
+    out = run_dir / task["id"]
+    tree = out / "tree"
+    shutil.copytree(WORK / "pristine" / task["id"], tree, symlinks=True)
+    start = time.monotonic()
+    deadline = start + args.timeout
+    stages: list[dict] = []
+
+    def remaining() -> float:
+        return max(0.0, deadline - time.monotonic())
+
+    scout_prompt = (
+        f"You are investigating a bug in the shck (shuck) Rust repository. Do not edit files. "
+        f"Locate the exact root cause, every file/function/line that must change, and the relevant existing tests "
+        f"(focused tests run with: {task['agent_test_hint']}). Be concrete and concise.\n\n{task['prompt']}"
+    )
+    s1 = run_pi_stage(tree, out, "01-scout-diagnose", "scout", "low", "read,grep,find,ls",
+                      scout_prompt, args, agent, origin, min(240.0, remaining()))
+    stages.append(s1)
+
+    if not STOP.is_set() and remaining() > 60:
+        worker_prompt = (
+            f"You are working in a checkout of the shck (shuck) Rust repository. "
+            f"Run focused tests from the repository root with: {task['agent_test_hint']}.\n\n"
+            f"Task:\n{task['prompt']}\n\n"
+            f"Scout diagnosis (verify before editing):\n{s1.get('final_text', '')[:6000]}\n\n"
+            f"Design and implement a precisely scoped fix and verify it passes the focused tests."
+        )
+        s2 = run_pi_stage(tree, out, "02-worker-fix", "worker", "high", "read,grep,find,ls,bash,edit,write",
+                          worker_prompt, args, agent, origin, min(540.0, remaining()))
+        stages.append(s2)
+
+    if not STOP.is_set() and remaining() > 60:
+        diff_stat = git("diff", "--stat", cwd=tree).strip()
+        mech_prompt = (
+            f"You are working in a checkout of the shck (shuck) Rust repository. "
+            f"A worker has implemented a fix for the bug below. "
+            f"Review the changed files and existing tests, add or tighten regression tests covering every requirement "
+            f"in the bug report (so the tests fail on the old behavior and pass now), and run: {task['agent_test_hint']}.\n\n"
+            f"Task:\n{task['prompt']}\n\n"
+            f"Current diff summary:\n{diff_stat or '(no diff yet)'}"
+        )
+        s3 = run_pi_stage(tree, out, "03-mechanic-tests", "mechanic", "low", "read,grep,find,ls,bash,edit,write",
+                          mech_prompt, args, agent, origin, min(240.0, remaining()))
+        stages.append(s3)
+
+    if not STOP.is_set() and remaining() > 45:
+        full_diff = git("diff", cwd=tree)[:12000]
+        review_prompt = (
+            f"Perform an independent read-only review of this git diff against the bug report. "
+            f"Check for missed requirements, edge cases, or subtle bugs. "
+            f"If the fix and tests look complete and sound, start your reply with `LGTM`. "
+            f"Otherwise list only concrete defects with file:line references.\n\n"
+            f"Bug report:\n{task['prompt']}\n\nDiff:\n```diff\n{full_diff}\n```"
+        )
+        s4 = run_pi_stage(tree, out, "04-scout-review", "scout", "low", "read,grep,find,ls",
+                          review_prompt, args, agent, origin, min(120.0, remaining()))
+        stages.append(s4)
+
+        review_text = (s4.get("final_text") or "").strip()
+        if not STOP.is_set() and not review_text.startswith("LGTM") and remaining() > 60:
+            fix2_prompt = (
+                f"Address any concrete defects from this independent review in the shck repository, "
+                f"then re-run: {task['agent_test_hint']}.\n\n"
+                f"Bug report:\n{task['prompt']}\n\n"
+                f"Review findings:\n{review_text[:4000]}"
+            )
+            s5 = run_pi_stage(tree, out, "05-worker-remediate", "worker", "high", "read,grep,find,ls,bash,edit,write",
+                              fix2_prompt, args, agent, origin, remaining())
+            stages.append(s5)
+
+    usage = {k: sum(s["usage"][k] for s in stages) for k in ("input", "output", "cacheRead", "cacheWrite")}
+    worker_timed_out = any(s["stage"] == "02-worker-fix" and s["timed_out"] for s in stages)
+    result = {
+        "task": task["id"],
+        "role": "decomposed",
+        "returncode": 0 if not worker_timed_out else -15,
+        "timed_out": worker_timed_out and not git("status", "--porcelain", cwd=tree).strip(),
+        "cancelled": STOP.is_set(),
+        "start_t": round(start - origin, 3),
+        "end_t": round(time.monotonic() - origin, 3),
+        "turns": sum(s["turns"] for s in stages),
+        "compactions": sum(s["compactions"] for s in stages),
+        "tool_errors": sum(s["tool_errors"] for s in stages),
+        "usage": usage,
+        "requests": [req for s in stages for req in s["requests"]],
+        "stop_reasons": [sr for s in stages for sr in s["stop_reasons"]],
+        "first_tool_s": None,
+        "stages": [
+            {
+                "stage": s["stage"], "role": s["role"], "thinking": s["thinking"],
+                "wall_s": round(s["end_t"] - s["start_t"], 1), "turns": s["turns"],
+                "output_tokens": s["usage"]["output"], "cache_read_tokens": s["usage"]["cacheRead"],
+                "compactions": s["compactions"], "tool_errors": s["tool_errors"],
+                "timed_out": s["timed_out"], "returncode": s["returncode"],
+            }
+            for s in stages
+        ],
+    }
+    (out / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"{task['id']} [decomposed]: {result['end_t'] - result['start_t']:.0f}s turns={result['turns']} "
+          f"out={result['usage']['output']} compactions={result['compactions']} stages={len(stages)}", flush=True)
+    return result
+
+
 def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, origin: float) -> dict | None:
+    if args.decomposed:
+        return run_task_decomposed(task, args, run_dir, agent, origin)
     if STOP.is_set():
         return None
     out = run_dir / task["id"]
@@ -324,6 +497,8 @@ def main() -> int:
     run.add_argument("--timeout", type=int, default=1800)
     run.add_argument("--tasks", nargs="*")
     run.add_argument("--reverse", action="store_true")
+    run.add_argument("--decomposed", action="store_true",
+                     help="Run decomposed scout(low)->worker(high)->mechanic(low)->scout(low) workflow")
     grade = sub.add_parser("grade")
     grade.add_argument("run_id")
     summary = sub.add_parser("summary")

@@ -1,0 +1,65 @@
+{
+ "run": "c3-oxil-swift-xhigh-shck1",
+ "model": "Swift-Qwen4-35B-A3B-MLX-4bit",
+ "thinking": "xhigh",
+ "lanes": 1,
+ "context": 131072,
+ "max_tokens": 16384,
+ "accepted": 0,
+ "attempts": 1,
+ "agent_wall_s": 976.7,
+ "grade_wall_s": 21.1,
+ "accepted_per_hour": 0.0,
+ "per_task_s": {
+  "shck-1-transitive-cache": 975
+ },
+ "per_task_accepted": {
+  "shck-1-transitive-cache": false
+ },
+ "output_tokens": 40838,
+ "input_tokens": 78974,
+ "cache_read_tokens": 1527121,
+ "turns": 30,
+ "compactions": 1,
+ "timeouts": 0,
+ "tool_errors": 0,
+ "stop_reasons": {
+  "shck-1-transitive-cache": [
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "toolUse",
+   "length"
+  ]
+ },
+ "seconds_with_n_requests": {
+  "1": 851.3
+ },
+ "max_pressure_level": 1,
+ "last_footprint": "35 GB"
+}
