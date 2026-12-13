@@ -60,13 +60,13 @@ tmp="$SETTINGS.tmp"
 trap 'rm -f "$tmp"' EXIT INT TERM
 DRAFT="$MODELS/Qwen4-35B-A3B-Dflash2" jaq '
   .version = 3
-  | .models["Qwen4-35B-A3B-oQ4e-mtp"] = ((.models["Qwen4-35B-A3B-oQ4e-mtp"] // {}) + {
+  | .models["Qwen4-35B-A3B-oQ4e-mtp"] = {
       is_pinned: true, is_default: true, trust_remote_code: true,
       max_context_window: 131072, max_tokens: 16384,
       temperature: 1.0, top_p: 0.95, top_k: 20, ttl_seconds: null,
       activation_fp16_enabled: true, mtp_enabled: false,
       qwen4_ple_ssd_offload: true, qwen35_ane_prefill_enabled: false,
-      dflash_enabled: true, dflash_draft_model: env.DRAFT})
+      dflash_enabled: true, dflash_draft_model: env.DRAFT}
   | .models["Qwen4-35B-A3B-Dflash2"] = {is_hidden: true}
 ' "$SETTINGS" > "$tmp"
 mv "$tmp" "$SETTINGS"

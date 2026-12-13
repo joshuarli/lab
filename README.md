@@ -30,7 +30,9 @@ cd /path/to/project
 Three child agents are defined in [pi/agents/](pi/agents/):
 - `scout` (`thinking: low`) reads and reports; it cannot edit.
 - `mechanic` (`thinking: low`) makes bounded, scoped edits, adds tests, and runs them.
-- `worker` (`thinking: high`) handles multi-file changes, difficult diagnosis, design tradeoffs, and verification.
+- `worker` (`thinking: high`) handles independently verifiable, reasonably scoped multi-file fixes and difficult diagnosis (avoid unattended architectural rewrites).
+
+For harder bugs, prefer decomposing work across roles rather than handing one large open-ended task to `worker`: `scout` (`low`) to locate root cause and tests → `worker` (`high`) for a precisely scoped fix → `mechanic` (`low`) for regression coverage → `scout` (`low`) for independent review → deterministic verification.
 
 [pi/AGENTS.md](pi/AGENTS.md) names all three to the parent, so it does not ask for the nonexistent `general` agent. Ask for them by name:
 
@@ -40,7 +42,7 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 
 ### Extended 256K mode (opt-in)
 
-128K (`131,072`) is the everyday default. Contexts up to ~219K actual tokens (near 256K with 16K output headroom) were qualified on this machine at 35 GB peak footprint (pressure level 1, zero new swap, 100% distant needle retrieval) for one long-context lane plus a short child. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `contextWindow: 262144` in [pi/models.json](pi/models.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
+128K (`131,072`) is the everyday default. Contexts up to ~219K actual tokens (near 256K with 16K output headroom) were partially qualified on this machine at up to 35 GB max snapshot footprint (pressure level 1, zero new swap, 100% distant needle retrieval) for one long-context lane plus a 36-token short child; two substantial long-context lanes remain untested. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `contextWindow: 262144` in [pi/models.json](pi/models.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
 
 ## Pins
 
@@ -54,7 +56,7 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 Settings: FP16 activations, DFlash2 speculation (official FP16 drafter), MTP off, SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), ANE prefill off, 131,072-token context, 16,384-token replies, temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 4 GB hot RAM cache, 32 GB SSD prefix cache, two concurrent children (`scout`/`mechanic` at `low`, `worker` at `high`).
 
 **Rollback:**
-- To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999` and rerun `./setup.sh && make stop && make serve`.
+- To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
 - To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 
 ## Campaign 2 results (long context, high-effort worker)
@@ -66,9 +68,9 @@ Measured December 12, 2026 on AC power in High Power mode. Raw and compact evide
   - `low`: **0/3 accepted** (3 timeouts, 142 turns, 84,556 output tokens, 6 compactions, 4 tool errors, 2 `length` truncations).
   - `high`: **1/3 accepted** (`shck-3-heredoc-replay` passed hidden tests + heredoc suite in 873s; 107 turns, 63,325 output tokens, 4 compactions, 2 tool errors, **0 `length` truncations**). 16K output ceiling was sufficient without needing 32K.
   - Re-running the two remaining multi-crate `shck` tasks at 128K `high` (40 min total, 85 turns, 4.22M cached tokens) eliminated all compactions (`0`), tool errors (`0`), and truncations (`0`) at `29 GB` footprint and pressure level `1`, though both still hit the 1200s wall limit.
-- **Long-context ladder (PLE offload on, real repository code, distant E/M/L needles + warm continuation):**
+- **Long-context ladder (PLE offload on, real repository code, distant E/M/L needles + warm continuation; footprints are max of before/mid/after `footprint` snapshots, not continuously sampled peaks):**
 
-| Target | Actual tokens | Cold TTFT / prefill | Cold decode | Warm TTFT / decode | Needles | Peak footprint | Pressure / new swap |
+| Target | Actual tokens | Cold TTFT / prefill | Cold decode | Warm TTFT / decode | Needles | Max snapshot footprint | Pressure / new swap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 64K (1 lane) | 59,838 | 91.7 s / 652.7 tok/s | 40.6 tok/s | 1.39 s / 41.1 tok/s | 4/4 | 27 GB | 1 / 0 MB |
 | 128K (1 lane) | 118,399 | 185.0 s / 639.9 tok/s | 40.3 tok/s | 3.07 s / 38.4 tok/s | 4/4 | 30 GB | 1 / 0 MB |
@@ -77,16 +79,19 @@ Measured December 12, 2026 on AC power in High Power mode. Raw and compact evide
 | 256K (1 lane) | 214,720 | 352.2 s / 609.7 tok/s | 36.2 tok/s | 6.71 s / 27.6 tok/s | 4/4 | 35 GB | 1 / 0 MB |
 | 256K + short child | 218,903 + 36 | 358.4 s / 610.7 tok/s | 13.4 + 18.5 | 4.74 s / 23.4 tok/s | 4/4 | 31 GB | 1 / 0 MB |
 
-- **SSD resume & cancellation:** after a full `make stop && make serve` (cold RAM), replaying a 118,707-token prompt restored **118,702 tokens (99.996%)** from SSD in **2.32 s** (51,157 tok/s effective prefill, 47.5 tok/s decode, 27 GB footprint). Post-cancel recovery answered in 0.34 s.
+- **SSD resume & cancellation:** after a full `make stop && make serve` (cold RAM), replaying a 118,707-token prompt restored **118,702 tokens (99.996%)** from SSD in **2.32 s** (51,157 tok/s effective prefill, 47.5 tok/s decode, 27 GB snapshot footprint). In the cancellation probe, the request completed before client cancellation took effect (`cancel_exc: "completed"`), and the follow-up health check answered in 0.34 s; active mid-inference cancellation remains unverified.
 - **Prefix reuse & cache sizing:** shared prefixes across independent lanes hit exact 4096-token blocks (24,576 / 28,190 tokens, 6.9× faster TTFT: `42.5s → 6.2s`). `preserve_thinking: true` kept 98.5% cache hits and was 2× faster on turn 2 than `false` (`3.3s` vs `6.7s`). Upgraded cache limits to **4 GB hot / 32 GB SSD** (100 GiB free on disk).
 - **Concurrency:** 4 concurrent requests (64K cached parent + 1 high worker + 2 low scouts) fit in 30 GB, but dropped interactive decode to `6.0 tok/s` and queued TTFT to `129–137s` because oMLX runs `prefill_batch_size=1`. Retaining the **2-child cap** (up to 3 concurrent requests including parent).
-- **Sustained qualification (67.8 min combined on shipped config):** 40 min of 128K high-effort `shck` runs plus a 27-minute, 3-turn `bin/pi` + `pi -c` workflow on `shck-3-heredoc-replay` (2 parallel `low` scouts → `high` worker in `worktree: true` → `git apply` → `cargo test`). Independent verification confirmed `2 files changed, 22 insertions(+), 1 deletion(-)` and `23 passed; 0 failed` (including new regression test `test_heredoc_replay_leftover_keeps_resume_offset`), with `0` compactions, `0` tool errors, `26 → 28 GB` footprint, pressure level `1`, and `0 MB` new swap. Power note: under 4+ hours of continuous full GPU + concurrent CPU builds, the Mac's battery drained from 93% → 6% while on AC; use a ≥140W charger for multi-hour unattended GPU+CPU runs.
+- **Longer-session & interactive runs on the shipped config:**
+  - *40-minute 128K high-effort `shck` stress run:* the two remaining multi-crate tasks hit the 1200s wall limit without acceptance, but ran with `0` compactions, `0` tool errors, and `0` truncations at `29 GB` footprint and pressure level `1`.
+  - *27-minute interactive workflow (`bin/pi` + `pi -c`):* a separate 3-turn session on `shck-3-heredoc-replay` (2 parallel `low` scouts → `high` worker in `worktree: true` → `git apply` → `cargo test`) succeeded end-to-end; independent verification confirmed `2 files changed, 22 insertions(+), 1 deletion(-)` and `23 passed; 0 failed` (including new regression test `test_heredoc_replay_leftover_keeps_resume_offset`), with `0` compactions, `0` tool errors, `26 → 28 GB` footprint, pressure level `1`, and `0 MB` new swap.
+  - *Power caveat:* under 4+ hours of continuous full GPU + concurrent CPU builds, the Mac's battery drained from 93% → 6% while on AC. Unattended multi-hour GPU+CPU operation is not power-qualified on the current charger; resolve the power budget (e.g., ≥140W charger) before multi-hour unattended runs.
 
-**Rejected or blocked in Campaign 2:**
+**Primary remaining bottleneck & rejected/blocked items in Campaign 2:**
+- **Serial prefill scheduling (`jundot/omlx#6271`) — primary remaining serving bottleneck:** oMLX 0.8.6rc1 runs `prefill_batch_size=1` with no user-facing chunked/decode-priority scheduling knobs, so a cold 64–219K prefill blocks arriving short requests (`85–93s` in mixed-role worker/scout runs, `177s` at 115K, `357s` at 219K). With PLE offload relieving memory pressure, this is higher priority to track upstream than KV quantization. Lossy `specprefill_enabled` was not adopted because exact prefix caching already delivers 98.5–99.996% hit rates on continuing sessions.
 - **ANE prefill (`qwen35_ane_prefill_enabled`):** compiles and runs on M1 Max (70 procedures, 40 MLPs, 30 GDN layers, `dual_ane=False`), but was **2.4–5.3% slower** than GPU-only (`642.7` vs `678.9 tok/s` at 32K, `649.6` vs `665.6 tok/s` at 64K), cost `+2 GB` peak footprint (`+1.12 GB IOSurface`), and added `+5–8s` startup compile time. Left off.
-- **QSA KV quantization (`jundot/omlx#5986`):** blocked upstream in oMLX 0.8.6rc1. Empirically verified that enabling `affine8` logs `KV cache compression enabled for VLM: affine8, 8.0 bits` while leaving `turboquant_kv_bits=None` (bf16) because `QSAKVCache.preserve_auxiliary_kv_state = True` makes `scheduler._turboquant_eligible()` return `False`. Safe fallback: bf16 KV (fits 256K in 35 GB with PLE offload).
+- **QSA KV quantization (`jundot/omlx#5986`):** blocked upstream in oMLX 0.8.6rc1. Empirically verified that enabling `affine8` logs `KV cache compression enabled for VLM: affine8, 8.0 bits` while leaving `turboquant_kv_bits=None` (bf16) because `QSAKVCache.preserve_auxiliary_kv_state = True` makes `scheduler._turboquant_eligible()` return `False`. Safe fallback: bf16 KV (fits 219K in 35 GB with PLE offload).
 - **Quantized DFlash2 drafter (`dflash_draft_quant_enabled`):** oMLX built-in 8-bit and 4-bit drafter quantization saved <0.5 GB (on a 754 MB drafter); 4-bit slightly slowed decode (`83.4` vs `85.9 tok/s` L1), and 8-bit was within noise (`88.8` vs `85.9 tok/s`). Retained the simpler official FP16 drafter.
-- **Batched prefill / SpecPrefill (`jundot/omlx#6271`):** oMLX 0.8.6rc1 has no user-facing chunked/decode-priority scheduling knobs; serial prefill still blocks arriving short requests behind a cold 64–128K prefill (`81s` / `177s`). Lossy `specprefill_enabled` was not adopted because exact prefix caching already delivers 98.5–99.996% hit rates on continuing sessions.
 
 ## Campaign 1 baseline (historical reference, `b37ebe6`)
 

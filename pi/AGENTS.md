@@ -8,9 +8,19 @@ Exactly three agents exist:
 
 - `scout` (`low` effort) reads and reports; it cannot edit.
 - `mechanic` (`low` effort) makes bounded, scoped edits, adds tests, and runs them.
-- `worker` (`high` effort) handles independent multi-file changes, difficult diagnosis, design tradeoffs, and verification.
+- `worker` (`high` effort) handles independently verifiable, reasonably scoped multi-file changes and difficult diagnosis. Do not hand it unattended architectural rewrites.
 
-There is no `general` agent. Use `scout` to investigate, `mechanic` for routine/scoped changes, and `worker` for harder multi-file or deep debugging tasks. If a launch names another agent, Pi returns the available list; switch to one of these instead of retrying the same name.
+There is no `general` agent. Use `scout` to investigate, `mechanic` for routine/scoped changes, and `worker` for harder scoped fixes. If a launch names another agent, Pi returns the available list; switch to one of these instead of retrying the same name.
+
+## Decomposing hard tasks
+
+Instead of sending one open-ended problem to `worker`, decompose difficult tasks across roles:
+
+1. `scout` (`low`) — locate the root cause, affected code, and relevant tests.
+2. `worker` (`high`) — design and implement a precisely scoped fix.
+3. `mechanic` (`low`) — add or tighten regression coverage.
+4. `scout` (`low`) — independent read-only review of the diff.
+5. Deterministic verification — run tests, lint, and regression checks in the main worktree.
 
 ## Delegation ceiling
 
