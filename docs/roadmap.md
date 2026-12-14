@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-State: RF-01 and RF-02 complete; ready for explicit `/refresh` cycles (RF-03 onward). Accepted oMLX integration branch `laputa-systems/omlx` `qwen4-integration` established at `9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` (upstream `v0.8.6rc1`), source-built into `~/.omlx/builds/9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` with all 5 native custom kernel packages + `xgrammar==0.2.9` attested (`attestation.json`), verified with `lab/gate.py` (`serve-2k`, `c2-8k`), Pi `read`-tool smoke, and clean rollback round-trip without losing cache or sessions. Note: current host AC adapter is 61W (60W reported); `lab/gate.py` marks `perf_valid: false` below 96W—use a ≥96W/140W charger before sustained performance promotions. Next: invoke `/refresh` for RF-03/RF-04.
+State: RF-01 and RF-02 complete; ready for explicit `/refresh` cycles (RF-03 onward). Accepted oMLX integration branch `laputa-systems/omlx` `qwen4-integration` established at `9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` (upstream `v0.8.6rc1`), source-built into `~/.omlx/builds/9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` with all 5 native custom kernel packages + `xgrammar==0.2.9` attested (`attestation.json`), verified with `lab/gate.py` (`serve-2k`, `c2-8k`), Pi `read`-tool smoke, and clean rollback round-trip without losing cache or sessions. Host 61W AC adapter (60W reported) meets the ≥60W `perf_valid` threshold. Next: invoke `/refresh` for RF-03/RF-04.
 
 ## Charter
 

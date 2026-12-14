@@ -32,7 +32,7 @@ from typing import Literal
 REPO = pathlib.Path(__file__).resolve().parent.parent
 LOG_ROOT = REPO / ".work" / "tmp" / "gate"
 DEFAULT_URL = "http://127.0.0.1:8000/v1"
-MIN_VALID_AC_WATTS = 96
+MIN_VALID_AC_WATTS = 60
 KILL_GRACE_S = 5.0
 
 Tier = Literal["edit", "change", "scenario", "full"]

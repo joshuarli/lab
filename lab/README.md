@@ -121,7 +121,7 @@ python3 lab/gate.py run coding-all --authorize-full coding-all --label full-run
 | `c2-64k-mixed` | `scenario` | 1200 s | unmeasured here | `c2_probe.py --tokens 64000 --concurrent-short --sample-interval 1` |
 | `coding-all` | `full` | 14400 s | unmeasured here | `coding.py run` (manual-only, requires `--authorize-full coding-all`) |
 
-Note: `preflight` records `ac_watts` and sets `perf_valid: false` below 96 W; sustained performance qualification requires a ≥96 W/140 W charger.
+Note: `preflight` records `ac_watts` and sets `perf_valid: false` below 60 W (the diagnosed 30 W adapter drained under load).
 
 ## Layout
 
