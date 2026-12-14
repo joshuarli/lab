@@ -95,10 +95,40 @@ lab/bin/lab stop
 
 Other GPU work, such as a game, cuts decode speed by half or more. Run measurements on an otherwise idle machine.
 
+## Refresh gates (`lab/gate.py`)
+
+`lab/gate.py` selects and runs bounded Edit, Change, Scenario and Full gates against the shipped stack (`pi/models.json`, `127.0.0.1:8000`) using only the Python standard library and existing probes (`serve_probe.py`, `c2_probe.py`, `coding.py`).
+
+```sh
+python3 lab/gate.py list
+python3 lab/gate.py plan edit serve-2k
+python3 lab/gate.py run edit
+python3 lab/gate.py run serve-2k c2-8k --label RF-01
+python3 lab/gate.py run coding-all --authorize-full coding-all --label full-run
+```
+
+- **Ownership and side effects:** `list` and `plan` have no side effects. `run` writes per-gate stdout/stderr logs under `.work/tmp/gate/<UTC>/` and prints JSONL (`preflight`, one row per gate, `summary`) to stdout. Change/Scenario/Full gates require an already-running server serving the target model; `gate.py` never starts or stops oMLX.
+- **Safety and cleanup:** empty or unknown selectors exit `2` before running anything. The `full` tier cannot be selected as a group or alias; each Full gate requires `--authorize-full NAME`. Each gate runs in its own process group under its time ceiling; nonzero exit (`fail`), timeout (`timeout`), leftover child processes (`leaked`), or an unreachable/mismatched server (`blocked`) all count as nonpass and exit `1`.
+- **Ceilings vs. measured costs (M1 Max, shipped oMLX 0.8.6rc1, 60 W AC):**
+
+| Gate | Tier | Proposed ceiling | Measured (2026-12-14) | What it runs |
+| --- | --- | --- | --- | --- |
+| `shell-syntax` | `edit` | 60 s | 0.03 s | `sh -n` on `setup.sh` and `bin/*` |
+| `lab-unit` | `edit` | 60 s | ~20 s | `test_gate.py`, `test_runner.py`, `test_telemetry.py` |
+| `grading-unit` | `edit` | 60 s | ~37 s | `test_grading.py` (needs `.work/src/omlx` and task venv) |
+| `serve-2k` | `change` | 180 s | 16.1 s | `serve_probe.py --lanes 1 --tokens 2000 --decode-tokens 128` |
+| `c2-8k` | `change` | 180 s | 15.4–17.0 s | `c2_probe.py --tokens 8000 --sample-interval 1` |
+| `c2-64k-mixed` | `scenario` | 1200 s | unmeasured here | `c2_probe.py --tokens 64000 --concurrent-short --sample-interval 1` |
+| `coding-all` | `full` | 14400 s | unmeasured here | `coding.py run` (manual-only, requires `--authorize-full coding-all`) |
+
+Note: `preflight` records `ac_watts` and sets `perf_valid: false` below 96 W; sustained performance qualification requires a ≥96 W/140 W charger.
+
 ## Layout
 
 | Path | Contents |
 | --- | --- |
+| `gate.py`, `test_gate.py` | Bounded refresh gate selector, preflight, process-group timeout/cleanup, and unit tests |
+| `serve_probe.py`, `c2_probe.py` | Serving, needle-retrieval, continuous-footprint, and cancel probes |
 | `lab.py` | Server control, Pi lanes, benchmark, pool, long-context probe, analysis |
 | `grading.py`, `mechanic_check.py` | External evaluators |
 | `telemetry.py` | Memory, battery and request-overlap summaries |

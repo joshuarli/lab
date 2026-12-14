@@ -2,7 +2,8 @@
 
 Each lane gets a distinct slice of oMLX's own Python source, so lanes never share a prefix. A lane sends a fresh
 request (prefill-dominated), a cached follow-up, and a code-writing request (decode-dominated). Thinking is off so
-that token counts are comparable across settings. Results print as one JSON object per request.
+that token counts are comparable across settings. Results print as one JSON object per request; the exit status is 1
+if any lane failed.
 
     python3 lab/serve_probe.py MODEL_ID --lanes 1 2 3 4 --tokens 8000 28000
 """
@@ -95,6 +96,7 @@ def main() -> int:
         parser.error(f"--tokens exceeds the corpus, about {int(len(text) / CHARS_PER_TOKEN)} tokens")
     kwargs = {"enable_thinking": False}
     offset = 0
+    failed_total = 0
     for lanes in args.lanes:
         for tokens in args.tokens:
             chars = int(tokens * CHARS_PER_TOKEN)
@@ -122,7 +124,8 @@ def main() -> int:
                         print(json.dumps(row | base | {"lane_done_s": lane_s}), flush=True)
             print(json.dumps({"label": args.label, "lanes": lanes, "size": tokens, "failed_lanes": failed,
                               "batch_s": round(time.monotonic() - started, 1)}), flush=True)
-    return 0
+            failed_total += failed
+    return 1 if failed_total else 0
 
 
 if __name__ == "__main__":

@@ -2,7 +2,8 @@
 
 Uses real repository source code (oMLX + shck + pytest-parallel) with a unique per-run nonce so
 cold prefill tests genuinely process every token (cached_tokens == 0), plus distant-evidence
-retrieval needles placed at the start, middle, and end of the context.
+retrieval needles placed at the start, middle, and end of the context. The exit status is 1 if any cold or warm
+needle is missed.
 """
 
 import argparse
@@ -359,6 +360,7 @@ def main() -> int:
         for entry in run_cancel_probe(args.url, args.model, corpus):
             print(json.dumps(entry), flush=True)
         return 0
+    missed_needles = False
     for idx, tok in enumerate(args.tokens):
         if args.concurrent_short:
             short_msgs = [{"role": "user", "content": "Write a concise Python implementation of a ring buffer with unit tests."}]
@@ -371,10 +373,12 @@ def main() -> int:
                 res_long = f_long.result()
             res_long["concurrent_short"] = res_short
             print(json.dumps(res_long), flush=True)
+            res = res_long
         else:
             res = run_single(args.url, args.model, corpus, tok, args.label, idx * 50000, args.thinking, args.effort, args.sample_interval)
             print(json.dumps(res), flush=True)
-    return 0
+        missed_needles = missed_needles or not (res["cold_all_hit"] and res["warm_mid_hit"])
+    return 1 if missed_needles else 0
 
 
 if __name__ == "__main__":
