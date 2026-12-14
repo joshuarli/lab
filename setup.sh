@@ -29,12 +29,24 @@ BUILDS="$STATE/builds"
 TARGET="$BUILDS/$OMLX_COMMIT"
 CURRENT="$STATE/current"
 
-installed_commit() {
-  [ -x "$TARGET/bin/omlx" ] && [ -f "$TARGET/attestation.json" ] &&
-    jaq -r '.omlx_commit // ""' "$TARGET/attestation.json" 2>/dev/null || true
+verify_build() {
+  [ -x "$TARGET/bin/omlx" ] &&
+    python3.11 "$here/lab/omlx_build.py" verify "$TARGET" "$OMLX_COMMIT" "$OMLX_VERSION"
 }
 
-if [ "$(installed_commit)" != "$OMLX_COMMIT" ]; then
+select_cached_build() {
+  if verify_build; then
+    return 0
+  fi
+  if [ -d "$TARGET" ] && [ ! -L "$TARGET" ]; then
+    TARGET="$BUILDS/$OMLX_COMMIT.locked"
+    verify_build
+    return $?
+  fi
+  return 1
+}
+
+if ! select_cached_build; then
   mkdir -p "$STATE/src" "$BUILDS"
   if [ ! -d "$SRC/.git" ]; then
     git clone --filter=blob:none --no-checkout "$OMLX_REPO" "$SRC"
@@ -45,16 +57,12 @@ if [ "$(installed_commit)" != "$OMLX_COMMIT" ]; then
   wt="$STATE/src/build-$OMLX_COMMIT.$$"
   trap 'git -C "$SRC" worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"' EXIT INT TERM
   git -C "$SRC" worktree add --detach "$wt" "$OMLX_COMMIT"
-  "$here/bin/build-omlx" "$wt" "$TARGET"
+  "$here/bin/build-omlx" "$wt" "$TARGET" "$OMLX_VERSION"
   git -C "$SRC" worktree remove --force "$wt"
   trap - EXIT INT TERM
 fi
 
-ln -sfn "$TARGET" "$CURRENT"
-
-actual_version=$("$CURRENT/bin/omlx" --version 2>/dev/null || true)
-[ "$actual_version" = "$OMLX_VERSION" ] ||
-  fail "oMLX $OMLX_VERSION ($OMLX_COMMIT) is required, found ${actual_version:-none}"
+python3.11 "$here/lab/omlx_build.py" publish "$TARGET" "$CURRENT"
 
 pi_version() {
   pi --version 2>/dev/null || true

@@ -1,8 +1,10 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 2 ]; then
-  echo "usage: bin/build-omlx <source-dir> <dest-venv>" >&2
+here=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
+version=${3:-}
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  echo "usage: bin/build-omlx <source-dir> <dest-venv> [expected-version]" >&2
   exit 2
 fi
 
@@ -31,16 +33,17 @@ fi
 dest_parent=$(dirname "$dest")
 mkdir -p "$dest_parent"
 dest_abs="$(CDPATH='' cd -- "$dest_parent" && pwd)/$(basename "$dest")"
-tmp_venv="$dest_abs.tmp.$$"
+[ ! -d "$dest_abs" ] || [ -L "$dest_abs" ] || fail "choose a new destination to preserve legacy directory $dest_abs"
+tmp_venv=$(mktemp -d "$dest_parent/omlx.XXXXXXXX")
+tmp_venv=$(CDPATH='' cd -- "$tmp_venv" && pwd -P)
 
 cleanup() {
-  rm -rf "$tmp_venv"
+  [ "$(readlink "$dest_abs" 2>/dev/null || true)" = "$tmp_venv" ] || rm -rf "$tmp_venv"
 }
 trap cleanup EXIT
 trap 'cleanup; trap - INT; kill -s INT "$$"' INT
 trap 'cleanup; trap - TERM; kill -s TERM "$$"' TERM
 
-rm -rf "$tmp_venv"
 python3.11 -m venv "$tmp_venv"
 
 macos_ver=$(sw_vers -productVersion)
@@ -56,15 +59,12 @@ if [ "$macos_major" -ge 27 ]; then
 fi
 
 OMLX_WITH_CUSTOM_KERNEL=1 \
-  uv pip install "$@" "$src"
-
-uv pip install --python "$tmp_venv/bin/python" --no-deps xgrammar==0.2.9 apache-tvm-ffi==0.1.11
+  uv pip install "$@" --no-deps -r "$here/omlx.lock" "$src"
 
 (
   cd /
-  "$tmp_venv/bin/python" - "$commit" "$dirty" "$macos_ver" "$metal_ver" "$tmp_venv" "$dest_abs" "$tmp_venv/attestation.json" <<'PY'
+  "$tmp_venv/bin/python" - "$commit" "$dirty" "$macos_ver" "$metal_ver" "$here/lab" "$tmp_venv/attestation.json" <<'PY'
 import datetime
-import hashlib
 import importlib.metadata
 import json
 import pathlib
@@ -73,7 +73,9 @@ import site
 import subprocess
 import sys
 
-commit, dirty_s, macos_ver, metal_ver, tmp_venv, dest_abs, out_path = sys.argv[1:8]
+commit, dirty_s, macos_ver, metal_ver, lab, out_path = sys.argv[1:]
+sys.path.insert(0, lab)
+from omlx_build import hashes
 site_dir = pathlib.Path(site.getsitepackages()[0])
 
 def add_rpath(binary: pathlib.Path, rpath: str) -> None:
@@ -114,12 +116,6 @@ failed = {name: info.get("import_error") for name, info in status.items() if not
 if not status or failed:
     raise SystemExit(f"native custom kernels unavailable: {failed}")
 
-artifacts = {}
-for path in sorted(kernel_root.rglob("*")):
-    if path.is_file() and path.suffix in {".so", ".dylib", ".metallib"}:
-        rel = str(path.relative_to(site_dir))
-        artifacts[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
-
 def pkg_ver(name: str) -> str | None:
     try:
         return importlib.metadata.version(name)
@@ -136,35 +132,14 @@ attestation = {
     "built_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "packages": {name: pkg_ver(name) for name in ("mlx", "mlx-lm", "mlx-vlm", "mlx-metal", "xgrammar", "apache-tvm-ffi", "transformers")},
     "native_kernels": {name: {"available": info["available"]} for name, info in sorted(status.items())},
-    "kernel_sha256": artifacts,
+    "kernel_sha256": hashes(site_dir),
 }
 pathlib.Path(out_path).write_text(json.dumps(attestation, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-old_prefix = f"#!{tmp_venv}/".encode()
-new_prefix = f"#!{dest_abs}/".encode()
-for script in (pathlib.Path(tmp_venv) / "bin").iterdir():
-    if script.is_symlink() or not script.is_file():
-        continue
-    data = script.read_bytes()
-    if data.startswith(old_prefix):
-        script.write_bytes(new_prefix + data[len(old_prefix):])
 PY
 )
 
-rm -rf "$dest_abs"
-mv "$tmp_venv" "$dest_abs"
+python3.11 "$here/lab/omlx_build.py" verify "$tmp_venv" "$commit" "$version"
+python3.11 "$here/lab/omlx_build.py" publish "$tmp_venv" "$dest_abs"
 trap - EXIT INT TERM
-
-"$dest_abs/bin/omlx" --version >/dev/null
-(
-  cd /
-  "$dest_abs/bin/python" -c "
-import omlx._torch_stub as ts
-ts.install()
-import xgrammar
-from omlx.custom_kernels import native_kernel_status
-s = native_kernel_status()
-assert s and all(v['available'] for v in s.values()), s
-"
-)
 echo "built $dest_abs (omlx $commit)"

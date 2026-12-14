@@ -2,22 +2,11 @@
 set -eu
 
 url="http://127.0.0.1:8000/v1/models"
-pid_file="$HOME/.omlx/serve.pid"
-attest="$HOME/.omlx/current/attestation.json"
-
-if [ -f "$attest" ] && command -v jaq >/dev/null 2>&1; then
-  pin_info=$(jaq -r '"omlx " + (.omlx_version // "?") + " (" + ((.omlx_commit // "?") | .[0:12]) + ")"' "$attest" 2>/dev/null || true)
-else
-  pin_info=""
-fi
-
+here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 if curl -fsS --max-time 2 "$url" >/dev/null 2>&1; then
-  pid=$(cat "$pid_file" 2>/dev/null || true)
-  if [ -n "$pid" ]; then
-    echo "oMLX is serving $url (pid $pid${pin_info:+, $pin_info})"
-  else
-    echo "oMLX is serving $url (started outside this repository)"
-  fi
+  pid=$(cat "$HOME/.omlx/serve.pid" 2>/dev/null || true)
+  live=$(python3.11 "$here/../lab/omlx_build.py" live "$pid" 2>/dev/null) || live="live build unknown"
+  echo "oMLX is serving $url ($live)"
 else
-  echo "oMLX is not serving $url${pin_info:+ (pinned: $pin_info)}"
+  echo "oMLX is not serving $url"
 fi
