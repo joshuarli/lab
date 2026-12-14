@@ -8,7 +8,7 @@ Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBo
 ./setup.sh
 ```
 
-It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`9f86abb63f5c23066933cc9a96e0f35e4b3c40c7`, upstream `v0.8.6rc1`) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models`, writes their entries in `~/.omlx/model_settings.json`, and ensures the pinned Pi 1.10.0 runtime and pi-subagents 0.90.0 are installed through `sh sync tools pi` in `~/usr` (never `pi install` or npm). Rerunning it reuses the verified build and changes nothing. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and unless Pi is already installed, an `~/usr` checkout.
+It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`d476a3ab85904461777f78ad92d289ea9ae9f8dd`, upstream `main` @ `56c40681e21f` + [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models`, writes their entries in `~/.omlx/model_settings.json`, and ensures the pinned Pi 1.10.0 runtime and pi-subagents 0.90.0 are installed through `sh sync tools pi` in `~/usr` (never `pi install` or npm). Rerunning it reuses the verified build and changes nothing. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and unless Pi is already installed, an `~/usr` checkout.
 
 ## Start the server
 
@@ -48,7 +48,7 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 
 | Component | Version |
 | --- | --- |
-| oMLX | 0.8.6rc1, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` (upstream `v0.8.6rc1`), native custom kernels + `xgrammar==0.2.9` |
+| oMLX | 0.8.6rc2, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `d476a3ab85904461777f78ad92d289ea9ae9f8dd` (upstream `main` @ `56c40681e21f` + [#6419](https://github.com/jundot/omlx/pull/6419)), native custom kernels + `xgrammar==0.2.9` |
 | Target | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) @ `b2ba2a33a33b9885ec2795ad418bcf54735499d1` |
 | Drafter | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) @ `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8` |
 | Pi | 1.10.0 from the usr pi-build runtime, with pi-subagents 0.90.0 |

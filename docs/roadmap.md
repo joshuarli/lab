@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-State: RF-01 and RF-02 complete; ready for explicit `/refresh` cycles (RF-03 onward). Accepted oMLX integration branch `laputa-systems/omlx` `qwen4-integration` established at `9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` (upstream `v0.8.6rc1`), source-built into `~/.omlx/builds/9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` with all 5 native custom kernel packages + `xgrammar==0.2.9` attested (`attestation.json`), verified with `lab/gate.py` (`serve-2k`, `c2-8k`), Pi `read`-tool smoke, and clean rollback round-trip without losing cache or sessions. Host 61W AC adapter (60W reported) meets the ≥60W `perf_valid` threshold. Next: invoke `/refresh` for RF-03/RF-04.
+State: RF-01 through RF-04 and RF-06 complete (RF-05 not warranted: no unaddressed local defect beyond upstream `main` and `#6419`/`#6271`). Accepted oMLX integration branch `laputa-systems/omlx` `qwen4-integration` advanced to `d476a3ab85904461777f78ad92d289ea9ae9f8dd` (upstream `main` @ `56c40681e21f` — `0.8.6rc2` + `#6410`/`#6203`/`#6417`/`#6430`/12-row GDN tuning — plus cherry-picked [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)), source-built into `~/.omlx/builds/d476a3ab85904461777f78ad92d289ea9ae9f8dd` with all 5 native custom kernels + `xgrammar==0.2.9` attested, verified via `lab/gate.py`, Pi `read`-tool smoke, and clean rollback round-trip to `9f86abb63f5c`. Receipt: [lab/evidence/refresh/2026-12-14.md](../lab/evidence/refresh/2026-12-14.md). Next: run `/refresh` on demand when upstream lands `#6419`, `#6391`/`#6278`, `#6271` prefill scheduling, or new Qwen4 releases.
 
 ## Charter
 

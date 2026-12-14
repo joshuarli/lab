@@ -40,15 +40,15 @@ Follow authors, maintainers and reviewers, including public technical posts, cro
 
 Revalidate status and exact revisions at execution; not promises or a static backlog. Do not rerun rejected experiments absent new evidence.
 
-| Seed | Cheapest decisive question |
+| Seed | Status / cheapest decisive question |
 | --- | --- |
-| [#6419](https://github.com/jundot/omlx/pull/6419), [#6325](https://github.com/jundot/omlx/issues/6325) | High priority: single-row cache extraction uses views instead of copies. Open at review, head `0b1abe3c3f2af9fabf46f88607e9d2621e2deada`. Contributor reports 3,020 MB extraction allocation eliminated at 131K across ten QSA layers on M1 Ultra; not an M1 Max serving result. Run targeted single/multi-row ownership, copy-on-write, parity and continued decode tests; real 128K extract/settle/restore and mixed-lane peak memory/TTFT. Inspect other #6325 findings. |
-| [rc2](https://github.com/jundot/omlx/releases/tag/v0.8.6rc2) or newer | Verify release changes, adaptive DFlash, batch verification with same oQ4e, actual sampling, one/two lanes, Pi tool smoke. Adopt safe qualified upstream changes first. |
-| [#6271](https://github.com/jundot/omlx/discussions/6271), [#6377](https://github.com/jundot/omlx/pull/6377), [#6391](https://github.com/jundot/omlx/pull/6391), [#6399](https://github.com/jundot/omlx/pull/6399) | Serial prefill/fairness, in-flight prefix reuse, delivery latency, admission; short request during long prefill, exact cache hit and peak memory. Avoid redundant/superseded patches. |
-| [#5986](https://github.com/jundot/omlx/issues/5986) | QSA quantization: actual allocated bytes and parity/quality, not log says enabled. |
-| [Swift oQ4e](https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp) | New compatible revision may justify re-screen at intended high/xhigh (isolated); hard coding outcomes decide. |
-| [Adaptive-Looped Qwen4](https://huggingface.co/rapid-mlx/Adaptive-Looped-Qwen4-35B-A3B-4bit-MLX) | Confirm real adaptive execution and M1 support, then difficult task capability. |
-| Splash-M1, oQh trellis, alternate DFlash | Cheap compatibility/serving screen if material payoff. Oxil revisit on meaningful batching/PLE/capability change. |
+| [#6419](https://github.com/jundot/omlx/pull/6419), [#6325](https://github.com/jundot/omlx/issues/6325) | **Integrated** (`d476a3ab`, cherry-picked `ef4a2519` + `5535493e`) on `qwen4-integration`: 16/16 unit tests pass, -1.0 GB continuous peak footprint at 64K (`26.0 → 25.0 GB`), 4/4 needles, 2-lane multi-row safe. Drop local cherry-pick once merged upstream. Watch remaining #6325 decode-growth copy item. |
+| [v0.8.6rc2](https://github.com/jundot/omlx/releases/tag/v0.8.6rc2) / `main` | **Integrated** via `main @ 56c40681e21f` (skips raw `rc2` which had 4-lane DFlash `KeyError: 2` [#6410](https://github.com/jundot/omlx/issues/6410)). Delivered +22% short/cached decode, +13–18% 64K decode, +5% 8K prefill. Watch next release (`v0.8.6`). |
+| [#6271](https://github.com/jundot/omlx/discussions/6271), [#6391](https://github.com/jundot/omlx/pull/6391), [#6278](https://github.com/jundot/omlx/pull/6278), [#6377](https://github.com/jundot/omlx/pull/6377), [#6399](https://github.com/jundot/omlx/pull/6399) | `#6391` (`ea5ce503`) and `#6278` (`df84c82b`) passed unit tests / 2-lane safety; deferred to upstream merge to keep fork delta minimal. `#6377` (`a93dc2e9`) **rejected** for Qwen4-35B-A3B (`0` cached tokens on 9.8K shared 2-scout prompt; retry if hybrid GDN/QSA boundary reuse lands). `#6399` conflicted with `56c40681`; deferred until rebased. `#6271` remains primary serving bottleneck. |
+| [#6383](https://github.com/jundot/omlx/pull/6383), [#6381](https://github.com/jundot/omlx/pull/6381) | Auto-closed by upstream TL;DR bot (not technical rejection); `#6383` skips masked QSA prefill tiles on M1 Max. Deferred; re-screen if reopened/merged or if cold prefill is targeted next cycle. |
+| [#5986](https://github.com/jundot/omlx/issues/5986) | QSA quantization: still open, no new activity since Dec 5. |
+| [Swift oQ4e](https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp) (`9e870f37`), [Adaptive-Looped Qwen4](https://huggingface.co/rapid-mlx/Adaptive-Looped-Qwen4-35B-A3B-4bit-MLX) (`83f77bb0`) | Both updated Dec 13. Deferred to a dedicated coding/capability Scenario cycle (need ~20 GB download + multi-task `shck` grading). |
+| [Oxil](https://github.com/zach0028/oxil) (`0.1.3` @ `5ee1555`) | Landed Qwen4 PLE NVMe offload (`fb9b3a8`, -10.7 GiB RAM) on Dec 13; still lacks continuous batching. Revisit when continuous batching lands. |
 
 ## Experiment pyramid and economics
 

@@ -5,8 +5,8 @@ here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 
 OMLX_REPO=https://github.com/laputa-systems/omlx.git
 OMLX_BRANCH=qwen4-integration
-OMLX_COMMIT=9f86abb63f5c23066933cc9a96e0f35e4b3c40c7
-OMLX_VERSION=0.8.6rc1
+OMLX_COMMIT=d476a3ab85904461777f78ad92d289ea9ae9f8dd
+OMLX_VERSION=0.8.6rc2
 PI_VERSION=1.10.0
 PI_SUBAGENTS_VERSION=0.90.0
 PI_RUNTIME="${XDG_DATA_HOME:-$HOME/.local/share}/pi-runtime/current"
