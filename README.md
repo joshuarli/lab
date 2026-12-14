@@ -8,7 +8,7 @@ Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBo
 ./setup.sh
 ```
 
-It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap with the custom kernels and grammar support, downloads the two pinned checkpoints into `~/.omlx/models`, and writes their entries in `~/.omlx/model_settings.json`. It also ensures the pinned Pi 1.10.0 runtime and its pi-subagents 0.90.0 dependency are installed through `sh sync tools pi` in `~/usr`; it never uses `pi install` or npm. Rerunning it changes nothing. It refuses to continue if `omlx --version` is not 0.8.6rc1, or if the Pi runtime is not 1.10.0 with pi-subagents 0.90.0. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Homebrew, `uv` (for `uvx`), `jaq` and, unless that Pi runtime is already installed, an `~/usr` checkout.
+It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`9f86abb63f5c23066933cc9a96e0f35e4b3c40c7`, upstream `v0.8.6rc1`) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models`, writes their entries in `~/.omlx/model_settings.json`, and ensures the pinned Pi 1.10.0 runtime and pi-subagents 0.90.0 are installed through `sh sync tools pi` in `~/usr` (never `pi install` or npm). Rerunning it reuses the verified build and changes nothing. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and unless Pi is already installed, an `~/usr` checkout.
 
 ## Start the server
 
@@ -16,7 +16,7 @@ It installs the pinned oMLX 0.8.6rc1 formula from the `jundot/omlx` Homebrew tap
 make serve
 ```
 
-It starts `omlx serve` in the background on `127.0.0.1:8000` with the pinned serving settings (`--max-concurrent-requests 4 --memory-guard-gb 48 --hot-cache-max-size 4GB --paged-ssd-cache-max-size 32GB`), waits for the endpoint, and returns. Running it again is a no-op. With SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), the model loads in ~9 seconds and holds ~22–25 GB idle (~28–30 GB at 128K context, ~35 GB at 219K). `make status` reports it, `make stop` stops it, and `~/.omlx/logs/serve.log` has the server output. [bin/serve](bin/serve) holds the exact command.
+It starts `~/.omlx/current/bin/omlx serve` (overridable via `OMLX_BIN`) in the background on `127.0.0.1:8000` with the pinned serving settings (`--max-concurrent-requests 4 --memory-guard-gb 48 --hot-cache-max-size 4GB --paged-ssd-cache-max-size 32GB`), waits for the endpoint, and returns. Running it again is a no-op. With SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), the model loads in ~9 seconds and holds ~22–25 GB idle (~28–30 GB at 128K context, ~35 GB at 219K). `make status` reports it (including the pinned commit), `make stop` stops it, and `~/.omlx/logs/serve.log` has the server output. [bin/serve](bin/serve) holds the exact command.
 
 ## Use Pi
 
@@ -48,7 +48,7 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 
 | Component | Version |
 | --- | --- |
-| oMLX | 0.8.6rc1, Homebrew `jundot/omlx/omlx --with-custom-kernel --with-grammar` |
+| oMLX | 0.8.6rc1, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` (upstream `v0.8.6rc1`), native custom kernels + `xgrammar==0.2.9` |
 | Target | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) @ `b2ba2a33a33b9885ec2795ad418bcf54735499d1` |
 | Drafter | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) @ `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8` |
 | Pi | 1.10.0 from the usr pi-build runtime, with pi-subagents 0.90.0 |
@@ -56,6 +56,7 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 Settings: FP16 activations, DFlash2 speculation (official FP16 drafter), MTP off, SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), ANE prefill off, 131,072-token context, 16,384-token replies, temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 4 GB hot RAM cache, 32 GB SSD prefix cache, two concurrent children (`scout`/`mechanic` at `low`, `worker` at `high`).
 
 **Rollback:**
+- To an earlier pinned oMLX build: check out the earlier `qwen4` commit and run `./setup.sh && make stop && make serve` (reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or Pi sessions). For a one-off fallback to Homebrew oMLX: `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
 - To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
 - To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 

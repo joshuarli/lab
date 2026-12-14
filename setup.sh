@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+
+OMLX_REPO=https://github.com/laputa-systems/omlx.git
+OMLX_BRANCH=qwen4-integration
+OMLX_COMMIT=9f86abb63f5c23066933cc9a96e0f35e4b3c40c7
 OMLX_VERSION=0.8.6rc1
 PI_VERSION=1.10.0
 PI_SUBAGENTS_VERSION=0.90.0
@@ -12,23 +17,44 @@ fail() {
   exit 1
 }
 
-for tool in brew uvx jaq; do
+for tool in git python3.11 uv uvx jaq xcrun rustc cargo; do
   command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
-MODELS="$HOME/.omlx/models"
-SETTINGS="$HOME/.omlx/model_settings.json"
+STATE="$HOME/.omlx"
+MODELS="$STATE/models"
+SETTINGS="$STATE/model_settings.json"
+SRC="$STATE/src/omlx"
+BUILDS="$STATE/builds"
+TARGET="$BUILDS/$OMLX_COMMIT"
+CURRENT="$STATE/current"
 
-if ! brew list --formula jundot/omlx/omlx >/dev/null 2>&1; then
-  brew tap jundot/omlx
-  formula="$(brew --repository jundot/omlx)/Formula/omlx.rb"
-  grep -q 'refs/tags/v0.8.6rc1.tar.gz' "$formula" ||
-    fail "the jundot/omlx tap no longer builds v0.8.6rc1; check out the tap revision that does, or install $OMLX_VERSION manually"
-  brew install jundot/omlx/omlx --with-custom-kernel --with-grammar
+installed_commit() {
+  [ -x "$TARGET/bin/omlx" ] && [ -f "$TARGET/attestation.json" ] &&
+    jaq -r '.omlx_commit // ""' "$TARGET/attestation.json" 2>/dev/null || true
+}
+
+if [ "$(installed_commit)" != "$OMLX_COMMIT" ]; then
+  mkdir -p "$STATE/src" "$BUILDS"
+  if [ ! -d "$SRC/.git" ]; then
+    git clone --filter=blob:none --no-checkout "$OMLX_REPO" "$SRC"
+  fi
+  if ! git -C "$SRC" cat-file -e "${OMLX_COMMIT}^{commit}" 2>/dev/null; then
+    git -C "$SRC" fetch --filter=blob:none origin "$OMLX_BRANCH" "$OMLX_COMMIT"
+  fi
+  wt="$STATE/src/build-$OMLX_COMMIT.$$"
+  trap 'git -C "$SRC" worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"' EXIT INT TERM
+  git -C "$SRC" worktree add --detach "$wt" "$OMLX_COMMIT"
+  "$here/bin/build-omlx" "$wt" "$TARGET"
+  git -C "$SRC" worktree remove --force "$wt"
+  trap - EXIT INT TERM
 fi
 
-[ "$(omlx --version 2>/dev/null || true)" = "$OMLX_VERSION" ] ||
-  fail "oMLX $OMLX_VERSION is required, found $(omlx --version 2>/dev/null || echo none)"
+ln -sfn "$TARGET" "$CURRENT"
+
+actual_version=$("$CURRENT/bin/omlx" --version 2>/dev/null || true)
+[ "$actual_version" = "$OMLX_VERSION" ] ||
+  fail "oMLX $OMLX_VERSION ($OMLX_COMMIT) is required, found ${actual_version:-none}"
 
 pi_version() {
   pi --version 2>/dev/null || true

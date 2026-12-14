@@ -17,18 +17,21 @@ import sys
 import time
 import urllib.request
 
-OMLX_LIB = pathlib.Path("/opt/homebrew/opt/omlx/libexec/lib")
+OMLX_LIBS = (
+    pathlib.Path.home() / ".omlx" / "current" / "lib",
+    pathlib.Path("/opt/homebrew/opt/omlx/libexec/lib"),
+)
 CHARS_PER_TOKEN = 3.4
 CODE_PROMPT = ("Write a complete, well-structured Python module implementing an LRU cache with TTL expiry, a thread-safe "
                "wrapper, and pytest tests for both. Output only code.")
 
 
 def corpus() -> str:
-    roots = sorted(OMLX_LIB.glob("python3.*/site-packages/omlx"))
+    roots = [root for lib in OMLX_LIBS for root in sorted(lib.glob("python3.*/site-packages/omlx"))]
     if not roots:
-        raise SystemExit(f"serve_probe.py: no omlx package under {OMLX_LIB}")
-    return "".join(f"\n\n### {path.relative_to(roots[-1])}\n" + path.read_text(encoding="utf-8")
-                   for path in sorted(roots[-1].rglob("*.py")))
+        raise SystemExit(f"serve_probe.py: no omlx package under {[str(p) for p in OMLX_LIBS]}")
+    return "".join(f"\n\n### {path.relative_to(roots[0])}\n" + path.read_text(encoding="utf-8")
+                   for path in sorted(roots[0].rglob("*.py")))
 
 
 def stream(url: str, model: str, messages: list[dict], max_tokens: int, kwargs: dict) -> dict:

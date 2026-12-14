@@ -64,7 +64,7 @@ def shipped_model() -> str:
     return models["providers"]["omlx"]["models"][0]["id"]
 
 
-SHELL_SCRIPTS = ("setup.sh", "bin/serve", "bin/stop", "bin/status", "bin/pi")
+SHELL_SCRIPTS = ("setup.sh", "bin/build-omlx", "bin/serve", "bin/stop", "bin/status", "bin/pi")
 LAB_TESTS = ("test_gate.py", "test_runner.py", "test_telemetry.py")
 TASK_PY = REPO / ".work" / "venv-task" / "bin" / "python"
 

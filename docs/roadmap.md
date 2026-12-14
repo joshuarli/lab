@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-State: active; planning committed, implementation and Mac qualification pending. Last accepted qwen4 revision `c4d471292a4a8cfd1ccb1983581d211bbdb12c07` (historical evidence, fresh green unverified). Next RF-01. No new fork branch or runtime pin created by this planning commit. Existing fork laputa-systems/omlx. Adequate charger needed for sustained valid runs. Refresh explicitly invoked, not scheduled.
+State: RF-01 and RF-02 complete; ready for explicit `/refresh` cycles (RF-03 onward). Accepted oMLX integration branch `laputa-systems/omlx` `qwen4-integration` established at `9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` (upstream `v0.8.6rc1`), source-built into `~/.omlx/builds/9f86abb63f5c23066933cc9a96e0f35e4b3c40c7` with all 5 native custom kernel packages + `xgrammar==0.2.9` attested (`attestation.json`), verified with `lab/gate.py` (`serve-2k`, `c2-8k`), Pi `read`-tool smoke, and clean rollback round-trip without losing cache or sessions. Note: current host AC adapter is 61W (60W reported); `lab/gate.py` marks `perf_valid: false` below 96W—use a ≥96W/140W charger before sustained performance promotions. Next: invoke `/refresh` for RF-03/RF-04.
 
 ## Charter
 

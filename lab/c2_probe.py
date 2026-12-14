@@ -25,10 +25,14 @@ CHARS_PER_TOKEN = 3.5
 
 def build_corpus() -> str:
     parts: list[str] = []
-    omlx_roots = sorted(pathlib.Path("/opt/homebrew/opt/omlx/libexec/lib").glob("python3.*/site-packages/omlx"))
+    omlx_roots = [
+        root
+        for lib in (pathlib.Path.home() / ".omlx" / "current" / "lib", pathlib.Path("/opt/homebrew/opt/omlx/libexec/lib"))
+        for root in sorted(lib.glob("python3.*/site-packages/omlx"))
+    ]
     if omlx_roots:
-        for p in sorted(omlx_roots[-1].rglob("*.py")):
-            parts.append(f"\n\n### omlx/{p.relative_to(omlx_roots[-1])}\n" + p.read_text(encoding="utf-8", errors="replace"))
+        for p in sorted(omlx_roots[0].rglob("*.py")):
+            parts.append(f"\n\n### omlx/{p.relative_to(omlx_roots[0])}\n" + p.read_text(encoding="utf-8", errors="replace"))
     shck_root = pathlib.Path("~/repos/shck/crates").expanduser()
     if shck_root.is_dir():
         for p in sorted(shck_root.rglob("*.rs")):

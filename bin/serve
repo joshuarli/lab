@@ -9,6 +9,7 @@ cache="$state/cache"
 pid_file="$state/serve.pid"
 log_file="$state/logs/serve.log"
 url="http://$host:$port/v1/models"
+omlx_bin="${OMLX_BIN:-$state/current/bin/omlx}"
 
 server_up() {
   curl -fsS --max-time 2 "$url" >/dev/null 2>&1
@@ -21,6 +22,11 @@ report() {
 if server_up; then
   report
   exit 0
+fi
+
+if [ ! -x "$omlx_bin" ]; then
+  echo "serve: missing pinned oMLX executable $omlx_bin; run ./setup.sh" >&2
+  exit 1
 fi
 
 mkdir -p "$state/logs"
@@ -65,7 +71,7 @@ if [ -z "$acquired" ]; then
   exit 1
 fi
 
-HF_HUB_OFFLINE=1 nohup omlx serve \
+HF_HUB_OFFLINE=1 nohup "$omlx_bin" serve \
   --model-dir "$models" --host "$host" --port "$port" \
   --max-concurrent-requests 4 --memory-guard-gb 48 \
   --paged-ssd-cache-dir "$cache" --paged-ssd-cache-max-size 32GB \

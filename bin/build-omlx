@@ -1,0 +1,170 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 2 ]; then
+  echo "usage: bin/build-omlx <source-dir> <dest-venv>" >&2
+  exit 2
+fi
+
+src=$(CDPATH='' cd -- "$1" && pwd)
+dest="$2"
+
+fail() {
+  echo "build-omlx: $*" >&2
+  exit 1
+}
+
+for tool in python3.11 uv git xcrun rustc cargo; do
+  command -v "$tool" >/dev/null || fail "$tool is required"
+done
+
+metal_ver=$(/usr/bin/xcrun metal --version 2>/dev/null | head -n 1 || true)
+[ -n "$metal_ver" ] || fail "xcrun metal --version failed; install Xcode MetalToolchain"
+
+[ -d "$src/omlx/custom_kernels" ] || fail "custom kernel sources not found under $src/omlx/custom_kernels"
+commit=$(git -C "$src" rev-parse HEAD)
+dirty=false
+if [ -n "$(git -C "$src" status --porcelain)" ]; then
+  dirty=true
+fi
+
+dest_parent=$(dirname "$dest")
+mkdir -p "$dest_parent"
+dest_abs="$(CDPATH='' cd -- "$dest_parent" && pwd)/$(basename "$dest")"
+tmp_venv="$dest_abs.tmp.$$"
+
+cleanup() {
+  rm -rf "$tmp_venv"
+}
+trap cleanup EXIT
+trap 'cleanup; trap - INT; kill -s INT "$$"' INT
+trap 'cleanup; trap - TERM; kill -s TERM "$$"' TERM
+
+rm -rf "$tmp_venv"
+python3.11 -m venv "$tmp_venv"
+
+macos_ver=$(sw_vers -productVersion)
+macos_major=${macos_ver%%.*}
+
+set -- --python "$tmp_venv/bin/python" --no-binary pydantic-core --no-binary rpds-py --no-binary tiktoken
+if [ "$macos_major" -ge 27 ]; then
+  # macOS 27 dyld rejects 4-byte-aligned prebuilt Rust wheels and broken strip output.
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export MATURIN_STRIP=false
+  export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-C link-arg=-undefined -C link-arg=dynamic_lookup"
+  set -- "$@" --no-binary tokenizers
+fi
+
+OMLX_WITH_CUSTOM_KERNEL=1 \
+  uv pip install "$@" "$src"
+
+uv pip install --python "$tmp_venv/bin/python" --no-deps xgrammar==0.2.9 apache-tvm-ffi==0.1.11
+
+(
+  cd /
+  "$tmp_venv/bin/python" - "$commit" "$dirty" "$macos_ver" "$metal_ver" "$tmp_venv" "$dest_abs" "$tmp_venv/attestation.json" <<'PY'
+import datetime
+import hashlib
+import importlib.metadata
+import json
+import pathlib
+import platform
+import site
+import subprocess
+import sys
+
+commit, dirty_s, macos_ver, metal_ver, tmp_venv, dest_abs, out_path = sys.argv[1:8]
+site_dir = pathlib.Path(site.getsitepackages()[0])
+
+def add_rpath(binary: pathlib.Path, rpath: str) -> None:
+    otool = subprocess.run(["/usr/bin/otool", "-l", str(binary)], check=True, text=True, capture_output=True).stdout
+    if f"path {rpath} " in otool:
+        return
+    subprocess.run(["/usr/bin/install_name_tool", "-add_rpath", rpath, str(binary)], check=True)
+    subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-", str(binary)], check=True)
+
+xgrammar_dylib = site_dir / "xgrammar" / "libxgrammar_bindings.dylib"
+if not xgrammar_dylib.is_file():
+    raise SystemExit(f"missing {xgrammar_dylib}")
+add_rpath(xgrammar_dylib, "@loader_path/../tvm_ffi/lib")
+
+dist_infos = sorted(site_dir.glob("xgrammar-*.dist-info"))
+if not dist_infos:
+    raise SystemExit("missing xgrammar dist-info")
+record = dist_infos[0] / "RECORD"
+existing = record.read_text(encoding="utf-8") if record.is_file() else ""
+if "libxgrammar_bindings.dylib" not in existing:
+    with record.open("a", encoding="utf-8") as handle:
+        handle.write("xgrammar/libxgrammar_bindings.dylib,,\n")
+
+kernel_root = site_dir / "omlx" / "custom_kernels"
+binaries = sorted(list(kernel_root.glob("*/_ext*.so")) + list(kernel_root.glob("*/lib*_kernel_ops.dylib")))
+if not binaries:
+    raise SystemExit(f"no compiled custom kernel binaries under {kernel_root}")
+for binary in binaries:
+    add_rpath(binary, "@loader_path/../../../mlx/lib")
+
+import omlx._torch_stub as torch_stub
+torch_stub.install()
+import xgrammar  # noqa: F401
+from omlx.custom_kernels import native_kernel_status
+
+status = native_kernel_status()
+failed = {name: info.get("import_error") for name, info in status.items() if not info.get("available")}
+if not status or failed:
+    raise SystemExit(f"native custom kernels unavailable: {failed}")
+
+artifacts = {}
+for path in sorted(kernel_root.rglob("*")):
+    if path.is_file() and path.suffix in {".so", ".dylib", ".metallib"}:
+        rel = str(path.relative_to(site_dir))
+        artifacts[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+def pkg_ver(name: str) -> str | None:
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+attestation = {
+    "omlx_commit": commit,
+    "omlx_dirty": dirty_s == "true",
+    "omlx_version": pkg_ver("omlx"),
+    "python_version": platform.python_version(),
+    "macos_version": macos_ver,
+    "metal_version": metal_ver,
+    "built_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "packages": {name: pkg_ver(name) for name in ("mlx", "mlx-lm", "mlx-vlm", "mlx-metal", "xgrammar", "apache-tvm-ffi", "transformers")},
+    "native_kernels": {name: {"available": info["available"]} for name, info in sorted(status.items())},
+    "kernel_sha256": artifacts,
+}
+pathlib.Path(out_path).write_text(json.dumps(attestation, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+old_prefix = f"#!{tmp_venv}/".encode()
+new_prefix = f"#!{dest_abs}/".encode()
+for script in (pathlib.Path(tmp_venv) / "bin").iterdir():
+    if script.is_symlink() or not script.is_file():
+        continue
+    data = script.read_bytes()
+    if data.startswith(old_prefix):
+        script.write_bytes(new_prefix + data[len(old_prefix):])
+PY
+)
+
+rm -rf "$dest_abs"
+mv "$tmp_venv" "$dest_abs"
+trap - EXIT INT TERM
+
+"$dest_abs/bin/omlx" --version >/dev/null
+(
+  cd /
+  "$dest_abs/bin/python" -c "
+import omlx._torch_stub as ts
+ts.install()
+import xgrammar
+from omlx.custom_kernels import native_kernel_status
+s = native_kernel_status()
+assert s and all(v['available'] for v in s.values()), s
+"
+)
+echo "built $dest_abs (omlx $commit)"
