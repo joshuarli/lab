@@ -14,6 +14,8 @@ import json
 import os
 import pathlib
 import sys
+import threading
+import uuid
 import time
 import urllib.request
 
@@ -34,13 +36,16 @@ def corpus() -> str:
                    for path in sorted(roots[0].rglob("*.py")))
 
 
-def stream(url: str, model: str, messages: list[dict], max_tokens: int, kwargs: dict) -> dict:
+def stream(url: str, model: str, messages: list[dict], max_tokens: int, kwargs: dict,
+           started: threading.Event | None = None) -> dict:
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 1.0, "top_p": 0.95,
             "top_k": 20, "stream": True, "stream_options": {"include_usage": True}, "chat_template_kwargs": kwargs}
     request = urllib.request.Request(url + "/chat/completions", data=json.dumps(body).encode(), method="POST",
                                      headers={"content-type": "application/json"})
     start = time.monotonic()
-    first = None
+    arrivals = []
+    if started:
+        started.set()
     text, usage = [], {}
     with urllib.request.urlopen(request, timeout=1800) as response:
         for raw in response:
@@ -53,14 +58,18 @@ def stream(url: str, model: str, messages: list[dict], max_tokens: int, kwargs: 
                 delta = choice.get("delta") or {}
                 piece = delta.get("content") or delta.get("reasoning_content") or delta.get("reasoning")
                 if piece:
-                    first = first if first is not None else time.monotonic()
+                    arrivals.append(time.monotonic())
                     text.append(delta.get("content") or "")
     end = time.monotonic()
-    if first is None or not usage:
+    if not arrivals or not usage:
         raise RuntimeError(f"stream returned no content or usage: {usage}")
+    first = arrivals[0]
+    gaps = sorted((b - a) * 1000 for a, b in zip(arrivals, arrivals[1:]))
     generated = usage["completion_tokens"]
     cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
-    return {"prompt_tokens": usage["prompt_tokens"], "cached_tokens": cached, "generated_tokens": generated,
+    return {"started": start, "first": first, "chunks": len(arrivals),
+            "gap_p95_ms": round(gaps[(95 * len(gaps) - 1) // 100], 3) if gaps else None,
+            "gap_max_ms": round(gaps[-1], 3) if gaps else None, "prompt_tokens": usage["prompt_tokens"], "cached_tokens": cached, "generated_tokens": generated,
             "ttft_s": round(first - start, 2), "prefill_tok_s": round(usage["prompt_tokens"] / (first - start), 1),
             "decode_tok_s": round((generated - 1) / (end - first), 1) if end > first and generated > 1 else None,
             "wall_s": round(end - start, 2), "text": "".join(text)}
@@ -75,7 +84,54 @@ def lane(url: str, model: str, context: str, kwargs: dict, decode_tokens: int) -
     followup.pop("text")
     code = stream(url, model, [{"role": "user", "content": CODE_PROMPT}], decode_tokens, kwargs)
     code.pop("text")
+    for row in (fresh, followup, code):
+        row.pop("started")
+        row.pop("first")
     return [dict(fresh, kind="fresh"), dict(followup, kind="cached-followup"), dict(code, kind="code-decode")]
+
+
+def scheduler(url: str, model: str, text: str, label: str) -> dict:
+    def request(prompt: str, started: threading.Event | None = None) -> dict:
+        message = {"role": "user", "content": f"{uuid.uuid4().hex}\n{prompt}"}
+        return stream(url, model, [message], 128, {"enable_thinking": False}, started)
+
+    idle = request(CODE_PROMPT)
+    started = threading.Event()
+    future: concurrent.futures.Future[dict] = concurrent.futures.Future()
+
+    def prefill() -> None:
+        try:
+            future.set_result(request("Summarize the following code.\n" + text[:int(8000 * CHARS_PER_TOKEN)], started))
+        except Exception as exc:
+            future.set_exception(exc)
+            started.set()
+
+    # A blocked urllib read must not hold the CLI open after interruption.
+    worker = threading.Thread(target=prefill, daemon=True)
+    worker.start()
+    if not started.wait(5):
+        raise RuntimeError("long request did not start")
+    time.sleep(0.5)
+    if future.done():
+        future.result()
+    short = request(CODE_PROMPT)
+    long = future.result()
+    worker.join()
+    if not long["started"] < short["started"] < long["first"]:
+        raise RuntimeError("short request missed the long prefill window")
+    for row in (idle, long, short):
+        if row["chunks"] < 2:
+            raise RuntimeError("too few streamed chunks to measure gaps")
+        row.pop("text")
+        row["ttft_ms"] = round((row["first"] - row["started"]) * 1000, 3)
+    result = {"label": label, "idle": idle, "long": long, "short": short,
+              "short_start_offset_ms": round((short["started"] - long["started"]) * 1000, 3),
+              "short_first_before_long": short["first"] < long["first"],
+              "short_ttft_delta_ms": round(short["ttft_ms"] - idle["ttft_ms"], 3)}
+    for row in (idle, long, short):
+        row.pop("started")
+        row.pop("first")
+    return result
 
 
 def positive(value: str) -> int:
@@ -93,8 +149,12 @@ def main() -> int:
     parser.add_argument("--tokens", type=positive, nargs="+", default=[8000, 28000], help="fresh prompt sizes in tokens")
     parser.add_argument("--decode-tokens", type=positive, default=768, help="tokens for the code-writing request")
     parser.add_argument("--label", default="", help="label copied into every output row")
+    parser.add_argument("--scheduler", action="store_true", help="compare idle and mid-8K-prefill short streams")
     args = parser.parse_args()
     text = corpus()
+    if args.scheduler:
+        print(json.dumps(scheduler(args.url, args.model, text, args.label)))
+        return 0
     if int(max(args.tokens) * CHARS_PER_TOKEN) > len(text):
         parser.error(f"--tokens exceeds the corpus, about {int(len(text) / CHARS_PER_TOKEN)} tokens")
     kwargs = {"enable_thinking": False}

@@ -282,8 +282,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 2
     run_dir.mkdir(parents=True)
     tasks = [task for task in SPEC["tasks"] if not args.tasks or task["id"] in args.tasks]
-    signal.signal(signal.SIGINT, stop_on)
-    signal.signal(signal.SIGTERM, stop_on)
     if args.reverse:
         tasks.reverse()
     agent = agent_dir(run_dir, args.model, args.context, args.max_tokens)
@@ -293,6 +291,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     sampler = threading.Thread(target=sample_memory, args=(stop_sampler, run_dir / "memory.jsonl"), daemon=True)
     sampler.start()
     origin = time.monotonic()
+    handlers = {sig: signal.signal(sig, stop_on) for sig in (signal.SIGINT, signal.SIGTERM)}
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.lanes) as pool:
             results = [r for r in pool.map(lambda task: run_task(task, args, run_dir, agent, origin), tasks) if r]
@@ -300,12 +299,14 @@ def cmd_run(args: argparse.Namespace) -> int:
         STOP.set()
         stop_sampler.set()
         sampler.join(10)
+        for sig, handler in handlers.items():
+            signal.signal(sig, handler)
     (run_dir / "agents.json").write_text(json.dumps({"agent_wall_s": round(time.monotonic() - origin, 1),
                                                      "results": results}, indent=2), encoding="utf-8")
     if RECEIVED:
         signal.signal(RECEIVED[0], signal.SIG_DFL)
         os.kill(os.getpid(), RECEIVED[0])
-    return 0
+    return cmd_grade(args) if args.require_all else 0
 
 
 def grade_mechanic(task: Task, attempt: Path) -> dict:
@@ -348,6 +349,19 @@ def grade_scout(task: Task, answer: str) -> dict:
             "note": "accepted is set by hand against the rubric in grades-manual.json"}
 
 
+def decisions(run_dir: Path, grades: dict) -> dict[str, bool | None]:
+    manual_path = run_dir / "grades-manual.json"
+    manual = json.loads(manual_path.read_text()) if manual_path.exists() else {}
+    scouts = {task["id"] for task in SPEC["tasks"] if task["role"] == "scout"}
+    accepted = {}
+    for key, grade in grades.items():
+        value = grade["accepted"]
+        if value is None and key in scouts:
+            value = manual.get(key, {}).get("accepted")
+        accepted[key] = value if value is None else value is True
+    return accepted
+
+
 def cmd_grade(args: argparse.Namespace) -> int:
     run_dir = WORK / "runs" / args.run_id
     if not any(run_dir.glob("*/result.json")):
@@ -360,6 +374,8 @@ def cmd_grade(args: argparse.Namespace) -> int:
         task = tasks[result["task"]]
         if result["timed_out"] or result["cancelled"]:
             grades[task["id"]] = {"accepted": False, "reason": "timed out" if result["timed_out"] else "cancelled"}
+        elif result["returncode"] != 0:
+            grades[task["id"]] = {"accepted": False, "reason": "Pi failed"}
         elif task["role"] == "mechanic":
             grades[task["id"]] = grade_mechanic(task, result_path.parent)
         else:
@@ -367,6 +383,12 @@ def cmd_grade(args: argparse.Namespace) -> int:
         print(task["id"], json.dumps({k: v for k, v in grades[task["id"]].items() if k not in ("rubric", "note")}))
     (run_dir / "grades.json").write_text(json.dumps({"grade_wall_s": round(time.monotonic() - started, 1),
                                                      "grades": grades}, indent=2), encoding="utf-8")
+    if args.require_all:
+        accepted = decisions(run_dir, grades)
+        pending = [key for key in tasks if accepted.get(key) is not True]
+        if pending:
+            print("Missing, rejected or awaiting review:", *pending, file=sys.stderr)
+            return 1
     return 0
 
 
@@ -388,9 +410,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
         agents = json.loads((run_dir / "agents.json").read_text(encoding="utf-8"))
         graded = json.loads((run_dir / "grades.json").read_text(encoding="utf-8"))
         grades = graded["grades"]
-        manual_path = run_dir / "grades-manual.json"
-        manual = json.loads(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else {}
-        accepted = {key: manual.get(key, {}).get("accepted", grade.get("accepted")) for key, grade in grades.items()}
+        accepted = decisions(run_dir, grades)
         results = agents["results"]
         memory = [json.loads(line) for line in (run_dir / "memory.jsonl").read_text(encoding="utf-8").splitlines()]
         batch = agents["agent_wall_s"] + graded["grade_wall_s"]
@@ -447,6 +467,9 @@ def main() -> int:
     grade = sub.add_parser("grade", help="grade a finished run",
                            description="Grade mechanics by hidden tests; record scout citation checks for hand grading.")
     grade.add_argument("run_id", help="run directory name under .work/coding/runs")
+    for command in (run, grade):
+        command.add_argument("--require-all", action="store_true",
+                             help="grade and require acceptance of every frozen task, including manual scout grades")
     summary = sub.add_parser("summary", help="print one JSON summary per run",
                              description="Print accepted tasks, timings, tokens and memory for each graded run.")
     summary.add_argument("run_ids", nargs="+", help="run directory names under .work/coding/runs")

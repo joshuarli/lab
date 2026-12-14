@@ -19,6 +19,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import shlex
 import signal
 import subprocess
@@ -27,7 +28,9 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Sequence
-from typing import Literal
+from typing import Literal, TypedDict
+
+from telemetry import battery_percent
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 LOG_ROOT = REPO / ".work" / "tmp" / "gate"
@@ -65,7 +68,7 @@ def shipped_model() -> str:
 
 
 SHELL_SCRIPTS = ("setup.sh", "bin/build-omlx", "bin/serve", "bin/stop", "bin/status", "bin/pi")
-LAB_TESTS = ("test_gate.py", "test_runner.py", "test_telemetry.py")
+LAB_TESTS = ("test_gate.py", "test_omlx_build.py", "test_runner.py", "test_telemetry.py")
 TASK_PY = REPO / ".work" / "venv-task" / "bin" / "python"
 
 GATES: tuple[Gate, ...] = (
@@ -81,11 +84,14 @@ GATES: tuple[Gate, ...] = (
     Gate("c2-8k", "change", 180, True, "8K cold/warm needle retrieval with 1 s footprint sampling",
          lambda c: [sys.executable, "lab/c2_probe.py", c.model, "--url", c.url, "--tokens", "8000",
                     "--label", c.label, "--sample-interval", "1"]),
+    Gate("scheduler-8k", "change", 180, True, "short latency and stream gaps during 8K prefill",
+         lambda c: [sys.executable, "lab/serve_probe.py", c.model, "--url", c.url, "--scheduler",
+                    "--label", c.label]),
     Gate("c2-64k-mixed", "scenario", 1200, True, "64K cold prefill with a concurrent short request",
          lambda c: [sys.executable, "lab/c2_probe.py", c.model, "--url", c.url, "--tokens", "64000",
                     "--concurrent-short", "--label", c.label, "--sample-interval", "1"]),
-    Gate("coding-all", "full", 14400, True, "every frozen pytest-parallel coding task through Pi",
-         lambda c: [sys.executable, "lab/coding.py", "run", c.label, "--model", c.model]),
+    Gate("coding-all", "full", 14400, True, "run and independently grade every frozen task",
+         lambda c: [sys.executable, "lab/coding.py", "run", c.label, "--model", c.model, "--require-all"]),
 )
 
 
@@ -142,13 +148,49 @@ def server_block_reason(url: str, model: str) -> str | None:
     return None
 
 
-def ac_watts() -> int | None:
-    output = subprocess.run(["/usr/bin/pmset", "-g", "ac"], check=False, text=True, capture_output=True).stdout
-    for line in output.splitlines():
-        key, _, value = line.partition("=")
-        if key.strip() == "Wattage":
-            return int(value.strip().rstrip("W"))
-    return None
+class HostSample(TypedDict):
+    ac_watts: int | None
+    battery_percent: int | None
+    on_ac: bool
+    thermal_clear: bool
+    gpu_percent: int | None
+
+
+def parse_host(ac: str, batt: str, therm: str, gpu: str) -> HostSample:
+    watts = re.search(r"^\s*Wattage\s*=\s*(\d+)W?\s*$", ac, re.MULTILINE)
+    utilization = re.findall(r'"Device Utilization %"\s*=\s*(\d+)\s*(?=[,}]|$)', gpu)
+    percent = battery_percent(batt)
+    state = re.search(r"\d+%;\s*(charging|charged|AC attached|finishing charge|not charging)(?:;|\s+present:)", batt)
+    clear = therm.strip().splitlines() == [
+        "Note: No thermal warning level has been recorded",
+        "Note: No performance warning level has been recorded",
+        "Note: No CPU power status has been recorded",
+    ]
+    return {"ac_watts": int(watts[1]) if watts else None,
+            "battery_percent": percent if percent is not None and percent <= 100 else None,
+            "on_ac": batt.startswith("Now drawing from 'AC Power'") and state is not None
+                     and "discharging" not in batt.lower(),
+            "thermal_clear": clear, "gpu_percent": max(map(int, utilization), default=None)}
+
+
+def sample_host() -> HostSample:
+    def read(*command: str) -> str:
+        try:
+            return subprocess.check_output(command, text=True, timeout=3, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+    ac = read("/usr/bin/pmset", "-g", "ac")
+    batt = read("/usr/bin/pmset", "-g", "batt")
+    therm = read("/usr/bin/pmset", "-g", "therm")
+    gpu = read("/usr/sbin/ioreg", "-r", "-c", "IOAccelerator", "-d", "1")
+    return parse_host(ac, batt, therm, gpu)
+
+
+def timing_valid(sample: HostSample) -> bool:
+    return ((sample["ac_watts"] or 0) >= MIN_VALID_AC_WATTS and sample["on_ac"]
+            and sample["battery_percent"] is not None and sample["thermal_clear"]
+            and sample["gpu_percent"] is not None and sample["gpu_percent"] <= 5)
 
 
 def group_alive(pgid: int) -> bool:
@@ -206,17 +248,23 @@ def run_selected(gates: Sequence[Gate], context: Context, log_root: pathlib.Path
     log_dir = log_root / datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
     log_dir.mkdir(parents=True, exist_ok=False)
     server_block = server_block_reason(context.url, context.model) if any(g.needs_server for g in gates) else None
-    watts = ac_watts()
+    host = sample_host()
     print(json.dumps({"event": "preflight", "log_dir": str(log_dir), "model": context.model, "url": context.url,
-                      "label": context.label, "ac_watts": watts,
-                      "perf_valid": watts is not None and watts >= MIN_VALID_AC_WATTS,
+                      "label": context.label, **host,
+                      "perf_valid": timing_valid(host),
                       "server_block": server_block, "gates": [g.name for g in gates]}), flush=True)
     results = []
     for gate in gates:
         if gate.needs_server and server_block:
             result = {"gate": gate.name, "tier": gate.tier, "status": "blocked", "reason": server_block}
         else:
+            before = sample_host() if gate.needs_server else None
             result = run_gate(gate, context, log_dir)
+            if before:
+                after = sample_host()
+                result.update(before=before, after=after,
+                              perf_valid=result["status"] == "pass" and timing_valid(before) and timing_valid(after)
+                              and after["battery_percent"] >= before["battery_percent"])
         results.append(result)
         print(json.dumps(result), flush=True)
     failed = [r["gate"] for r in results if r["status"] != "pass"]
@@ -248,6 +296,8 @@ def main(argv: Sequence[str] | None = None, gates: Sequence[Gate] = GATES, log_r
     except SelectionError as exc:
         parser.error(str(exc))
     context = Context(model=args.model or shipped_model(), label=args.label, url=args.url.rstrip("/"))
+    if any(g.name == "coding-all" for g in chosen) and context.url != DEFAULT_URL:
+        parser.error("coding-all uses the local Pi endpoint")
     if args.command == "plan":
         for gate in chosen:
             print(json.dumps(describe(gate, context)))

@@ -155,3 +155,134 @@ def test_sigint_terminates_active_gate_and_dies_by_signal(tmp_path):
     _, err = proc.communicate(timeout=10)
     assert proc.returncode == -signal.SIGINT
     assert "interrupted by signal" in err
+
+
+@pytest.mark.parametrize("change", [{"ac_watts": 30}, {"on_ac": False}, {"thermal_clear": False}, {"gpu_percent": 35},
+                                    {"gpu_percent": None}, {"battery_percent": None}, {"battery_percent": 79}])
+def test_contaminated_measurement_is_still_a_functional_pass(change, tmp_path, monkeypatch, capsys):
+    clean = dict(ac_watts=60, on_ac=True, battery_percent=80, gpu_percent=0,
+                 thermal_clear=True)
+    assert gate.timing_valid(clean)
+    samples = iter([clean, clean, clean | change])
+    monkeypatch.setattr(gate, "sample_host", lambda: next(samples))
+    monkeypatch.setattr(gate, "serving_models", lambda url: ["m"])
+    _, gates = fixture_gates(tmp_path)
+    assert gate.run_selected([gates[4]], gate.Context("m", "test", "u"), tmp_path) == 0
+    assert json.loads(capsys.readouterr().out.splitlines()[1])["perf_valid"] is False
+
+
+def test_coding_requires_independent_acceptance(tmp_path, monkeypatch):
+    import argparse
+    import coding
+    full, = gate.select(gate.GATES, ["coding-all"], ["coding-all"])
+    assert "--require-all" in full.argv(gate.Context("m", "test", gate.DEFAULT_URL))
+    monkeypatch.setattr(coding, "WORK", tmp_path)
+    monkeypatch.setattr(coding, "SPEC", {"tasks": [{"id": "m", "role": "mechanic"},
+                                                  {"id": "s", "role": "scout", "rubric": []}]})
+    monkeypatch.setattr(coding, "grade_mechanic", lambda *args: {"accepted": True})
+    args = argparse.Namespace(run_id="test", require_all=True)
+    root = tmp_path / "runs/test"
+    for key in ("m", "s"):
+        (root / key).mkdir(parents=True)
+        (root / key / "result.json").write_text(json.dumps(dict(task=key, timed_out=False, cancelled=False,
+                                                               returncode=0, final_text="")))
+        assert coding.cmd_grade(args) == 1
+    (root / "grades-manual.json").write_text('{"s":{"accepted":true},"m":{"accepted":true}}')
+    assert coding.cmd_grade(args) == 0
+    monkeypatch.setattr(coding, "grade_mechanic", lambda *args: {"accepted": False})
+    assert coding.cmd_grade(args) == 1
+
+
+def test_stream_delivery_gaps(monkeypatch):
+    import io
+    import serve_probe
+    chunk = b'data: {"choices":[{"delta":{"content":"word"}}]}\n'
+    body = chunk * 3 + b'data: {"usage":{"prompt_tokens":12,"completion_tokens":5}}\ndata: [DONE]\n'
+    monkeypatch.setattr(serve_probe.urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(body))
+    ticks = iter([0, 1, 1.01, 1.09, 1.1])
+    monkeypatch.setattr(serve_probe, "time", type("Clock", (), {"monotonic": ticks.__next__}))
+    row = serve_probe.stream("http://localhost", "m", [], 5, {})
+    assert (row["chunks"], row["gap_p95_ms"], row["gap_max_ms"]) == (3, 80, 80)
+
+
+@pytest.mark.parametrize("long_first", [1.2, 3.0])
+def test_scheduler_requires_overlap(long_first, monkeypatch):
+    import serve_probe
+    def stream(url, model, messages, limit, kwargs, started):
+        if started:
+            started.set()
+            start, first = 1, long_first
+        elif not seen:
+            seen.append(True)
+            start, first = 0, 0.1
+        else:
+            start, first = 1.5, 3.1
+        return dict(started=start, first=first, chunks=2, text="ok")
+    seen = []
+    monkeypatch.setattr(serve_probe, "stream", stream)
+    if long_first < 1.5:
+        with pytest.raises(RuntimeError, match="missed"):
+            serve_probe.scheduler("u", "m", "source", "test")
+    else:
+        result = serve_probe.scheduler("u", "m", "source", "test")
+        assert result["short_ttft_delta_ms"] == 1500
+        assert result["short_first_before_long"] is False
+
+
+def test_host_adapter_rejects_discharging_throttled_and_unknown_samples():
+    ac = " Wattage = 60W\n Current = 3000mA"
+    batt = "Now drawing from 'AC Power'\n -InternalBattery-0 80%; AC attached; not charging present: true"
+    therm = ("Note: No thermal warning level has been recorded\n"
+             "Note: No performance warning level has been recorded\n"
+             "Note: No CPU power status has been recorded\n")
+    gpu = '{"Device Utilization %"=1}'
+    assert gate.timing_valid(gate.parse_host(ac, batt, therm, gpu))
+    for value in ("discharging", "unknown"):
+        assert not gate.timing_valid(gate.parse_host(ac, batt.replace("AC attached", value), therm, gpu))
+    assert not gate.timing_valid(gate.parse_host(ac, batt, therm + "CPU_Speed_Limit = 60", gpu))
+    assert not gate.timing_valid(gate.parse_host(ac, batt, therm, "unavailable"))
+
+
+def test_scheduler_interrupt_does_not_wait_for_prefill(monkeypatch):
+    import serve_probe
+    release = threading.Event()
+    finished = threading.Event()
+    calls = []
+    def stream(url, model, messages, limit, kwargs, started):
+        if started:
+            started.set()
+            release.wait(5)
+            finished.set()
+            return {}
+        if calls:
+            raise KeyboardInterrupt
+        calls.append(True)
+        return {}
+    monkeypatch.setattr(serve_probe, "stream", stream)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            serve_probe.scheduler("u", "m", "source", "test")
+        assert not finished.is_set()
+    finally:
+        release.set()
+        assert finished.wait(2)
+
+
+def test_coding_run_propagates_grading_failure_with_normal_signal_handlers(tmp_path, monkeypatch):
+    import argparse
+    import signal
+    import coding
+    handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+    monkeypatch.setattr(coding, "WORK", tmp_path)
+    monkeypatch.setattr(coding, "STOP", threading.Event())
+    monkeypatch.setattr(coding, "agent_dir", lambda *args: tmp_path)
+    monkeypatch.setattr(coding, "sample_memory", lambda *args: None)
+    monkeypatch.setattr(coding, "run_task", lambda *args: {"returncode": 0})
+    def reject(args):
+        assert all(signal.getsignal(sig) == handler for sig, handler in handlers.items())
+        assert (tmp_path / "runs" / args.run_id / "agents.json").is_file()
+        return 1
+    monkeypatch.setattr(coding, "cmd_grade", reject)
+    args = argparse.Namespace(run_id="test", require_all=True, model="m", context=100, max_tokens=10,
+                              tasks=None, reverse=False, lanes=1)
+    assert coding.cmd_run(args) == 1

@@ -114,14 +114,19 @@ python3 lab/gate.py run coding-all --authorize-full coding-all --label full-run
 | Gate | Tier | Proposed ceiling | Measured (2026-12-14) | What it runs |
 | --- | --- | --- | --- | --- |
 | `shell-syntax` | `edit` | 60 s | 0.03 s | `sh -n` on `setup.sh` and `bin/*` |
-| `lab-unit` | `edit` | 60 s | ~20 s | `test_gate.py`, `test_runner.py`, `test_telemetry.py` |
+| `lab-unit` | `edit` | 60 s | ~20 s | `test_gate.py`, `test_omlx_build.py`, `test_runner.py`, `test_telemetry.py` |
 | `grading-unit` | `edit` | 60 s | ~37 s | `test_grading.py` (needs `.work/src/omlx` and task venv) |
 | `serve-2k` | `change` | 180 s | 16.1 s | `serve_probe.py --lanes 1 --tokens 2000 --decode-tokens 128` |
 | `c2-8k` | `change` | 180 s | 15.4–17.0 s | `c2_probe.py --tokens 8000 --sample-interval 1` |
+| `scheduler-8k` | `change` | 180 s | unmeasured | `serve_probe.py --scheduler` |
 | `c2-64k-mixed` | `scenario` | 1200 s | unmeasured here | `c2_probe.py --tokens 64000 --concurrent-short --sample-interval 1` |
-| `coding-all` | `full` | 14400 s | unmeasured here | `coding.py run` (manual-only, requires `--authorize-full coding-all`) |
+| `coding-all` | `full` | 14400 s | unmeasured here | `coding.py run --require-all` (manual-only, requires `--authorize-full coding-all`) |
 
-Note: `preflight` records `ac_watts` and sets `perf_valid: false` below 60 W (the diagnosed 30 W adapter drained under load).
+Use each server gate’s `perf_valid` for timing decisions. Preflight is provisional. Before and after samples require ≥60 W AC, no discharge or battery percentage loss, clear thermal and performance warnings, and ≤5% GPU utilization. This conservative idle threshold screens for competing work. Missing signals invalidate timings. Snapshots can miss transient contention, so keep the host quiet. Functional outcomes remain separate.
+
+Run `python3 lab/gate.py run scheduler-8k --label ID` to compare a short code stream alone and 500 ms into an approximately 8K prompt. Fresh identifiers discourage cache hits. Inspect actual prompt and cached tokens, arrival offset, first-output ordering, short TTFT delta and p95/max gaps between nonempty SSE chunks. A chunk may bundle tokens. The client uses the interval before first output as a prefill proxy and rejects missed overlaps or insufficient chunks. Repeat paired trials before attributing delays to scheduling.
+
+`coding-all` requires a fresh label, prepared tasks and the local Pi endpoint. It grades mechanics and records scout rubrics in `.work/coding/runs/ID/grades.json`. A pending scout makes the gate fail. After reviewing each answer, write `grades-manual.json` alongside it with entries like `{"scout-task-id":{"accepted":true}}` and run `python3 lab/coding.py grade ID --require-all` to check all six without repeating inference. Manual decisions apply only to pending scouts.
 
 ## Layout
 
