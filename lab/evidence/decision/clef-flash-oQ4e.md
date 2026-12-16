@@ -30,9 +30,24 @@ Probe: `lab/decision_probe.py` (8 labeled tickets cycled; `urgent` noul, `catego
 - Misses: `short-3q` 6 `severity` and 2 `category` (tickets 7 and 15, the SSO-session bug); `2k-3q` 4 `severity`. Severity labels are subjective, so this is a small-sample screen and says nothing about small accuracy gaps. `urgent` and `category` otherwise correct.
 - Footprint: 6.9 GB after load, 9.5 GB peak. Host swap used rose from 7.4 GB to 12.3 GB (of 13.3 GB) while co-resident with the 21 GB daily server and stayed there after the spike server stopped; pressure level stayed 2 (warn) throughout and was already 2 before the spike.
 
-## Verdict so far
+## Standalone rerun
 
-Not qualified against the DM-05 heuristic: p95 is above ~1 s for a 386-token three-question state (0.69 s for one question at 167 tokens) and 7–8 s at 2K tokens; the 250–290 tokens/s is below the 640 tokens/s Qwen4 cold prefill in the baseline, though that figure is at 118K and not matched. Timings were taken co-resident with the daily server under memory pressure and were not gated by `perf_valid`, so they are an upper bound; a standalone rerun is needed before rejecting on speed. Not measured: coding interference, Qwen4-low baseline, a compact challenger, multimodal input, concurrency.
+The daily model was unloaded through `POST /v1/models/Qwen4-35B-A3B-oQ4e-mtp/unload` (daily server left up, 0 requests), leaving swap used at 4.4 GB of 6.1 GB and pressure level 1. AC 60 W, same four shapes, 15 measured requests each (`standalone/`).
+
+| Shape | p50 s | p95 s | max s | Decisions/s | Accuracy |
+| --- | --- | --- | --- | --- | --- |
+| short-1q | 0.694 | 0.742 | 0.742 | 1.41 | 15/15 |
+| short-3q | 1.493 | 1.548 | 1.548 | 2.00 | 37/45 |
+| 2k-1q | 7.362 | 7.463 | 7.463 | 0.14 | 15/15 |
+| 2k-3q | 8.162 | 8.326 | 8.326 | 0.37 | 41/45 |
+
+Footprint 7.0 GB, peak 9.5 GB; no swap growth. Latency matches the co-resident run within 3%, so the speed is intrinsic to this model on this host (about 250-290 input tokens/s), not contention.
+
+## Verdict
+
+Rejected for adoption as an always-available co-resident decision model on speed. It fails the DM-05 heuristic (short warm p95 around 1 s or less) for every shape except a single question on a ~170-token state, and it costs 7 GB resident, 9.5 GB peak. Functionally it is sound: native typed answers, normalized probabilities, zero autoregressive output, correct on `urgent` and (nearly) `category`.
+
+Retry triggers: an oMLX decision-engine prefill speedup (it reaches only 250-290 tokens/s, below Qwen4 cold prefill), or a workload of single-question states under ~200 tokens where 0.7 s is acceptable. Not measured, and not worth measuring on this evidence: the Qwen4-low baseline, a compact challenger (`d3-lite`/`d3-mini`), Clef 2, concurrency, coding interference.
 
 ## Reproduce
 
