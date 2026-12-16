@@ -55,6 +55,10 @@ Revalidate status and exact revisions at execution; not promises or a static bac
 | [Swift oQ4e](https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp) (`9e870f37`), [Adaptive-Looped Qwen4](https://huggingface.co/rapid-mlx/Adaptive-Looped-Qwen4-35B-A3B-4bit-MLX) (`83f77bb0`) | Both updated Dec 13. Prioritize in the next coding/capability Scenario cycle (need ~20 GB download + multi-task `shck` grading). |
 | [Oxil](https://github.com/zach0028/oxil) (`0.1.3` @ `5ee1555`) | Landed Qwen4 PLE NVMe offload (`fb9b3a8`, -10.7 GiB RAM) on Dec 13; still lacks continuous batching. Revisit when continuous batching lands. |
 
+### Decision-model radar
+
+Track [Cloudflare Clef releases](https://huggingface.co/Cloudflare), Jundot's native decision-model quantizations, oMLX SystemOne/Decisions discovery, engine and scheduler changes, Clef 2 Qwen4 compatibility, and compact D3/native alternatives. Watch for head-preserving quantization, calibrated typed outputs, low warm latency and shared-server residency without disturbing coding agents. See the immediate decision-model spike in [roadmap.md](roadmap.md); re-screen only on meaningful new evidence, not every new quant upload. Native decisions must never be mistaken for chat fallback or used as deterministic verification.
+
 ## Experiment pyramid and economics
 
 Adapt usr test-pyramid/bench-pyramid: cheap, relevant gates by default; costly proof deliberate. Rank impact, confidence, cost-to-decision, regression risk and maintainability. Prefer direct bottleneck fixes and independent oracle over raw speed. Reuse immutable downloads/builds and matched reference observations within a session; invalidate when inputs/host drift. Change one factor until interactions matter. Batch compatible tests; serialize GPU trials. Distinguish build/setup/teardown and inference cost.
