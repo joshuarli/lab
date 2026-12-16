@@ -1,0 +1,121 @@
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-12-15 16:33:37,917 - omlx.settings - INFO - Saved settings to /Users/josh/.omlx/decision-spike/settings.json
+2026-12-15 16:33:37,917 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: server.port: 8000 -> 8001
+2026-12-15 16:33:37,922 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: model.model_dirs: [] -> ['/Users/josh/.omlx/decision-models']
+2026-12-15 16:33:37,922 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: model.model_dir: None -> '/Users/josh/.omlx/decision-models'
+2026-12-15 16:33:37,922 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: memory.memory_guard_tier: 'balanced' -> 'custom'
+2026-12-15 16:33:37,922 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: memory.memory_guard_custom_ceiling_gb: 0.0 -> 12.0
+2026-12-15 16:33:37,922 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: cache.enabled: True -> False
+2026-12-15 16:33:37,922 - omlx.cli - INFO - CLI flag changed a saved setting, it also applies to future runs: cache.gdn_ssd_split_enabled: True -> False
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+2026-12-15 16:33:39,115 - omlx.scheduler - INFO - ChunkedKVCache patch: methods already present upstream, skipped: size
+2026-12-15 16:33:40,750 - omlx.server - INFO - Headless mode: serving the API without the web UI
+2026-12-15 16:33:40,759 - omlx.settings - INFO - Saved settings to /Users/josh/.omlx/decision-spike/settings.json
+2026-12-15 16:33:40,760 - omlx.server - INFO - Generated and saved new auth secret key
+2026-12-15 16:33:40,760 - omlx.server - INFO - CORS origins: ['*']
+2026-12-15 16:33:40,807 - omlx.model_discovery - INFO - Discovered model: clef-flash-oQ4e (type: decision, engine: decision, size: 6.43GB)
+2026-12-15 16:33:40,808 - omlx.engine_pool - INFO - Discovered 1 models
+2026-12-15 16:33:40,820 - omlx.server - INFO - Server initialized with 1 models
+2026-12-15 16:33:40,820 - omlx.server - INFO - Default model: clef-flash-oQ4e
+2026-12-15 16:33:40,820 - omlx.server - INFO - Memory guard tier: custom (guard on)
+2026-12-15 16:33:40,820 - omlx.server - INFO - Default max tokens: 32768
+2026-12-15 16:33:40,821 - omlx.server - INFO - HF Downloader initialized
+2026-12-15 16:33:40,822 - omlx.server - INFO - ModelScope SDK not installed, MS downloader disabled
+2026-12-15 16:33:40,825 - omlx.server - INFO - oQ Quantizer initialized
+2026-12-15 16:33:40,834 - omlx.server - INFO - HF Uploader initialized
+INFO:     Started server process [65406]
+INFO:     Waiting for application startup.
+2026-12-15 16:33:43,014 - omlx.settings - INFO - Saved settings to /Users/josh/.omlx/decision-spike/settings.json
+2026-12-15 16:33:43,014 - omlx.server - INFO - Auto-detected server aliases: ['localhost', '127.0.0.1', 'joshs-MacBook-Pro.local', '100.67.125.73', '10.0.1.2', '192.168.64.1']
+2026-12-15 16:33:43,040 - omlx.process_memory_enforcer - WARNING - Metal cap (51.8GB, Apple max_recommended_working_set_size) is below the oMLX static ceiling (62.0GB); leaving Apple's default Metal cap active because iogpu.wired_limit_mb is unset. Raise it with: sudo sysctl iogpu.wired_limit_mb=62259
+2026-12-15 16:33:43,041 - omlx.process_memory_enforcer - INFO - Process memory enforcer started (tier=custom, ceiling=12.0GB, interval=1.0s)
+INFO:     Application startup complete.
+2026-12-15 16:34:01,244 - omlx.engine_pool - INFO - Loading model: clef-flash-oQ4e
+2026-12-15 16:34:01,245 - omlx.engine.decision - INFO - Starting decision engine (clef): /Users/josh/.omlx/decision-models/clef-flash-oQ4e
+2026-12-15 16:34:01,252 - omlx.utils.model_loading - INFO - M5 sorted gather_qmm reroute installed (issue #2267)
+2026-12-15 16:34:01,255 - omlx.patches.qwen35_gdn_prework - INFO - mlx-vlm Qwen3.5 GDN q/k normalization follows mlx-lm normalize_qk
+2026-12-15 16:34:08,622 - omlx.engine.decision - INFO - Decision engine started: /Users/josh/.omlx/decision-models/clef-flash-oQ4e
+2026-12-15 16:34:08,626 - omlx.engine_pool - INFO - Loaded model: clef-flash-oQ4e (actual: 6.53GB, local estimate: 6.43GB, full model: 6.43GB, total: 6.43GB)
+2026-12-15 16:34:12,170 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 2 questions, 256 tokens in 3.538s
+2026-12-15 16:34:18,434 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 174 tokens in 0.863s
+2026-12-15 16:34:19,132 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 172 tokens in 0.693s
+2026-12-15 16:34:19,816 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 166 tokens in 0.681s
+2026-12-15 16:34:20,504 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.680s
+2026-12-15 16:34:21,187 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.679s
+2026-12-15 16:34:21,880 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.679s
+2026-12-15 16:34:22,562 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 166 tokens in 0.679s
+2026-12-15 16:34:23,249 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.683s
+2026-12-15 16:34:23,938 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 174 tokens in 0.681s
+2026-12-15 16:34:24,624 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 172 tokens in 0.682s
+2026-12-15 16:34:25,308 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 166 tokens in 0.680s
+2026-12-15 16:34:25,992 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.680s
+2026-12-15 16:34:26,675 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.679s
+2026-12-15 16:34:27,358 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.680s
+2026-12-15 16:34:28,041 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 166 tokens in 0.679s
+2026-12-15 16:34:28,724 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 167 tokens in 0.679s
+2026-12-15 16:34:29,410 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 174 tokens in 0.682s
+2026-12-15 16:34:31,095 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 393 tokens in 1.602s
+2026-12-15 16:34:32,610 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 391 tokens in 1.510s
+2026-12-15 16:34:34,120 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 385 tokens in 1.505s
+2026-12-15 16:34:35,628 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.503s
+2026-12-15 16:34:37,121 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.489s
+2026-12-15 16:34:38,616 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.491s
+2026-12-15 16:34:40,128 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 385 tokens in 1.508s
+2026-12-15 16:34:41,646 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.511s
+2026-12-15 16:34:43,162 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 393 tokens in 1.509s
+2026-12-15 16:34:44,684 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 391 tokens in 1.502s
+2026-12-15 16:34:46,189 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 385 tokens in 1.498s
+2026-12-15 16:34:47,694 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.499s
+2026-12-15 16:34:49,197 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.497s
+2026-12-15 16:34:50,711 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.506s
+2026-12-15 16:34:52,216 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 385 tokens in 1.498s
+2026-12-15 16:34:53,725 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 386 tokens in 1.504s
+2026-12-15 16:34:55,233 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 393 tokens in 1.503s
+2026-12-15 16:35:02,795 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2111 tokens in 7.470s
+2026-12-15 16:35:10,097 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2109 tokens in 7.287s
+2026-12-15 16:35:17,398 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2103 tokens in 7.295s
+2026-12-15 16:35:24,737 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.332s
+2026-12-15 16:35:32,026 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.284s
+2026-12-15 16:35:39,337 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.302s
+2026-12-15 16:35:46,656 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2103 tokens in 7.314s
+2026-12-15 16:35:53,961 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.298s
+2026-12-15 16:36:01,323 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2111 tokens in 7.356s
+2026-12-15 16:36:08,705 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2109 tokens in 7.376s
+2026-12-15 16:36:16,060 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2103 tokens in 7.346s
+2026-12-15 16:36:23,336 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.269s
+2026-12-15 16:36:30,618 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.276s
+2026-12-15 16:36:37,932 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.305s
+2026-12-15 16:36:45,235 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2103 tokens in 7.297s
+2026-12-15 16:36:52,526 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2104 tokens in 7.284s
+2026-12-15 16:36:59,815 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 1 questions, 2111 tokens in 7.283s
+2026-12-15 16:37:08,083 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2330 tokens in 8.125s
+2026-12-15 16:37:16,200 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2328 tokens in 8.110s
+2026-12-15 16:37:24,329 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2322 tokens in 8.120s
+2026-12-15 16:37:32,377 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.041s
+2026-12-15 16:37:40,456 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.066s
+2026-12-15 16:37:48,547 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.085s
+2026-12-15 16:37:56,666 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2322 tokens in 8.110s
+2026-12-15 16:38:04,780 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.108s
+2026-12-15 16:38:12,886 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2330 tokens in 8.099s
+2026-12-15 16:38:20,991 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2328 tokens in 8.097s
+2026-12-15 16:38:29,077 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2322 tokens in 8.080s
+2026-12-15 16:38:37,168 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.085s
+2026-12-15 16:38:45,294 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.120s
+2026-12-15 16:38:53,414 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.104s
+2026-12-15 16:39:01,532 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2322 tokens in 8.112s
+2026-12-15 16:39:09,643 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2323 tokens in 8.104s
+2026-12-15 16:39:17,726 - omlx.server - INFO - SystemOne: model=clef-flash-oQ4e, 3 questions, 2330 tokens in 8.072s
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-12-15 16:39:31,434 - omlx.process_memory_enforcer - INFO - Process memory enforcer stopped
+2026-12-15 16:39:31,434 - omlx.server - INFO - Process memory enforcer stopped
+2026-12-15 16:39:31,434 - omlx.admin.hf_downloader - INFO - HF Downloader shut down
+2026-12-15 16:39:31,434 - omlx.server - INFO - HF Downloader stopped
+2026-12-15 16:39:31,434 - omlx.engine_pool - INFO - Unloading model: clef-flash-oQ4e (immediate abort)
+2026-12-15 16:39:31,435 - omlx.engine.decision - INFO - Stopping decision engine: /Users/josh/.omlx/decision-models/clef-flash-oQ4e
+2026-12-15 16:39:31,767 - omlx.engine.decision - INFO - Decision engine stopped: /Users/josh/.omlx/decision-models/clef-flash-oQ4e
+2026-12-15 16:39:31,820 - omlx.engine_pool - INFO - Unloaded model: clef-flash-oQ4e, freed=6.12GB (expected>=4.43GB), active_memory: 198.61KB (settled)
+2026-12-15 16:39:31,963 - omlx.engine_pool - INFO - Engine pool shutdown complete
+2026-12-15 16:39:31,963 - omlx.server - INFO - Engine pool shutdown
+INFO:     Application shutdown complete.
+INFO:     Finished server process [65406]
