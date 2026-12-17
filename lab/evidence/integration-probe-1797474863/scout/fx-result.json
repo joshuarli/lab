@@ -1,0 +1,32 @@
+{
+  "assistant_turns": 3,
+  "compactions": 0,
+  "elapsed": 4.533667250012513,
+  "error": null,
+  "events": 8,
+  "exit_code": 0,
+  "final_text": "- Fact: \"alpha fact\" \u2014 /Users/josh/repos/qwen4/.work/tmp/fx-probe/one.txt:1\n- Fact: \"beta fact\" \u2014 /Users/josh/repos/qwen4/.work/tmp/fx-probe/two.txt:1",
+  "finish_reasons": [
+    "completed"
+  ],
+  "first_generated_elapsed": null,
+  "first_tool_elapsed": 2.518,
+  "malformed_events": 0,
+  "retries": 0,
+  "returncode": 0,
+  "session_id": "5-PhYo51Xv6y",
+  "steps": 3,
+  "timed_out": false,
+  "tool_errors": 0,
+  "tool_seconds": 0.003,
+  "turn_exceeded": false,
+  "turn_starts": 1,
+  "usage": {
+    "cacheRead": 11560,
+    "cacheWrite": 0,
+    "input": 17559,
+    "output": 262,
+    "reasoning": 0
+  },
+  "usage_responses": 1
+}

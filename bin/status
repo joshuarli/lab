@@ -5,7 +5,7 @@ url="http://127.0.0.1:8000/v1/models"
 here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 if curl -fsS --max-time 2 "$url" >/dev/null 2>&1; then
   pid=$(cat "$HOME/.omlx/serve.pid" 2>/dev/null || true)
-  live=$(python3.11 "$here/../lab/omlx_build.py" live "$pid" 2>/dev/null) || live="live build unknown"
+  live=$(python3 "$here/../lab/omlx_build.py" live "$pid" 2>/dev/null) || live="live build unknown"
   echo "oMLX is serving $url ($live)"
 else
   echo "oMLX is not serving $url"

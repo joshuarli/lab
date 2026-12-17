@@ -2,6 +2,7 @@ import http.server
 import json
 import os
 import shlex
+import shutil
 import threading
 import signal
 import subprocess
@@ -14,16 +15,16 @@ import pytest
 import lab
 
 
-def test_pi_attempt_does_not_wait_on_the_runner_stdin(tmp_path, monkeypatch):
-    fake = tmp_path / "pi"
+def test_fx_attempt_does_not_wait_on_the_runner_stdin(tmp_path, monkeypatch):
+    fake = tmp_path / "fx"
     fake.write_text("#!/bin/sh\ncat >/dev/null\necho '{\"type\":\"turn_start\"}'\n")
     fake.chmod(0o755)
-    monkeypatch.setattr(lab, "PI", fake)
+    monkeypatch.setattr(lab, "FX", fake)
     read_end, write_end = os.pipe()
     saved = os.dup(0)
     os.dup2(read_end, 0)
     try:
-        result = lab.run_pi("scout", 1, lab.PROFILES["baseline"], tmp_path, "prompt", tmp_path / "out", timeout_s=5)
+        result = lab.run_fx("scout", 1, lab.PROFILES["baseline"], tmp_path, "prompt", tmp_path / "out", timeout_s=5)
     finally:
         os.dup2(saved, 0)
         for fd in (saved, read_end, write_end):
@@ -43,14 +44,14 @@ def test_analysis_never_pools_a_labelled_adjustment_into_primary_conditions(tmp_
     for run_id, accepted, throughput in (("primary", True, 30.0), ("adjust", False, 10.0)):
         condition = tmp_path / "results" / run_id / "rep1" / "c2"
         (condition / "attempts" / "s").mkdir(parents=True)
-        (condition / "attempts" / "s" / "pi.jsonl").write_text("")
+        (condition / "attempts" / "s" / "fx.jsonl").write_text("")
         (condition / "monitor.jsonl").write_text("")
         (condition / "server.log").write_text("")
         lab.write_json(condition / "results.json", {
             "run_id": run_id, "repetition": 1, "concurrency": 2, "verified_tasks_per_hour": throughput, "wall_start": 0.0,
             "batch_elapsed_seconds": 1.0, "agent_loop_elapsed_seconds": 1.0,
             "attempts": {"s": {"task": {"role": "scout"}, "outdir": str(tmp_path / "moved-checkout" / "attempts" / "s"),
-                               "pi": {"elapsed": 1.0, "dispatch_offset": 0.0}}},
+                               "fx": {"elapsed": 1.0, "dispatch_offset": 0.0}}},
             "evaluations": {"s": {"accepted": accepted}}})
     monkeypatch.setattr(lab, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(lab, "ROOT", tmp_path)
@@ -74,7 +75,7 @@ from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import lab
 tmp = Path(sys.argv[2])
-lab.PI, lab.ROOT, lab.WORK = tmp / "pi", tmp / "root", tmp / "work"
+lab.FX, lab.ROOT, lab.WORK = tmp / "fx", tmp / "root", tmp / "work"
 lab.server_pid = lambda: 1
 lab.serving_profile = lambda: ("baseline", lab.PROFILES["baseline"])
 sys.argv = ["lab", "pool", str(tmp / "jobs.tsv"), "--concurrency", "1"]
@@ -83,7 +84,7 @@ raise SystemExit(lab.main())
 
 
 def test_interrupt_stops_the_running_agent_and_starts_no_further_job(tmp_path):
-    fake = tmp_path / "pi"
+    fake = tmp_path / "fx"
     fake.write_text(f"#!/bin/sh\necho $$ >> '{tmp_path}/started'\nexec sleep 60\n")
     fake.chmod(0o755)
     (tmp_path / "jobs.tsv").write_text(f"scout\t{tmp_path}\tone\nscout\t{tmp_path}\ttwo\n")
@@ -133,8 +134,16 @@ class CapturingServer(http.server.ThreadingHTTPServer):
 class Capture(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.server.bodies.append(json.loads(self.rfile.read(int(self.headers["content-length"]))))
-        self.send_response(500)
+        self.send_response(200)
+        self.send_header("content-type", "text/event-stream")
         self.end_headers()
+        chunks = [
+            {"id": "c", "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"role": "assistant", "content": "ok"}, "finish_reason": None}]},
+            {"id": "c", "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}},
+        ]
+        for chunk in chunks:
+            self.wfile.write(b"data: " + json.dumps(chunk).encode() + b"\n\n")
+        self.wfile.write(b"data: [DONE]\n\n")
 
     def log_message(self, *args):
         pass
@@ -145,27 +154,58 @@ class Capture(http.server.BaseHTTPRequestHandler):
     ("low", "mechanic", {"enable_thinking": True, "preserve_thinking": True, "reasoning_effort": "low"}),
     ("low-scout-nothink", "scout", {"enable_thinking": False, "preserve_thinking": True}),
 ])
-def test_pinned_pi_sends_the_profile_reasoning_controls(tmp_path, monkeypatch, profile, role, kwargs):
+def test_pinned_fx_sends_the_profile_reasoning_controls(tmp_path, monkeypatch, profile, role, kwargs):
     server = CapturingServer(("127.0.0.1", 0), Capture)
     server.bodies = []
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(lab, "BASE_URL", f"http://127.0.0.1:{server.server_address[1]}/v1")
     monkeypatch.setattr(lab, "ROOT", tmp_path)
     monkeypatch.setattr(lab, "WORK", tmp_path / "work")
-    lab.write_pi_agents(lab.PROFILES[profile], workers=1)
+    lab.write_fx_agents(lab.PROFILES[profile], workers=1)
     try:
-        lab.run_pi(role, 1, lab.PROFILES[profile], tmp_path, "say hi", tmp_path / "out", timeout_s=60)
+        lab.run_fx(role, 1, lab.PROFILES[profile], tmp_path, "say hi", tmp_path / "out", timeout_s=60)
     finally:
         server.shutdown()
     body = server.bodies[0]
     assert body["chat_template_kwargs"] == kwargs
-    assert body.get("thinking_budget") == (2048 if kwargs["enable_thinking"] else None)
+    assert (body["temperature"], body["top_p"], body["top_k"], body["max_tokens"]) == (1, 0.95, 20, 16384)
+    assert "thinking_budget" not in body
 
 
-def test_a_drifted_pi_install_refuses_to_start(tmp_path, monkeypatch):
-    fake = tmp_path / "pi"
+def test_a_drifted_fx_install_refuses_to_start(tmp_path, monkeypatch):
+    fake = tmp_path / "fx"
     fake.write_text("#!/bin/sh\necho 9.9.9\n")
     fake.chmod(0o755)
-    monkeypatch.setattr(lab, "PI", fake)
-    with pytest.raises(lab.UsageError, match="pins Pi"):
+    monkeypatch.setattr(lab, "FX", fake)
+    with pytest.raises(lab.UsageError, match="pins FX"):
         lab.verify_stack()
+
+
+@pytest.mark.parametrize(("role", "effort", "tools"), [
+    ("scout", "low", ["read_file", "glob_files", "grep_files"]),
+    ("worker", "high", ["read_file", "glob_files", "grep_files", "shell", "edit_file", "write_file"]),
+])
+def test_shipped_fx_config_sends_the_local_contract(tmp_path, role, effort, tools):
+    server = CapturingServer(("127.0.0.1", 0), Capture)
+    server.bodies = []
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    fxhome = tmp_path / "fx"
+    shutil.copytree(Path(lab.__file__).parent.parent / "fx", fxhome)
+    settings_path = fxhome / "settings.json"
+    settings = json.loads(settings_path.read_text())
+    settings["providers"]["omlx"]["base_url"] = f"http://127.0.0.1:{server.server_address[1]}/v1"
+    settings_path.write_text(json.dumps(settings))
+    try:
+        result = subprocess.run(
+            [str(lab.FX), "--profile", role, "ask", "--no-save", "--json", "--stream-events", "say hi"],
+            cwd=tmp_path, env=dict(os.environ, FX_HOME=str(fxhome)),
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
+        )
+    finally:
+        server.shutdown()
+    assert result.returncode == 0, result.stderr
+    body = server.bodies[0]
+    assert sorted(tool["function"]["name"] for tool in body["tools"]) == sorted(tools)
+    assert body["chat_template_kwargs"] == {
+        "enable_thinking": True, "preserve_thinking": True, "reasoning_effort": effort}
+    assert (body["temperature"], body["top_p"], body["top_k"], body["max_tokens"]) == (1, 0.95, 20, 16384)

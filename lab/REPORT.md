@@ -1,3 +1,5 @@
+> Historical report: measured on the previous M1 Max host with Pi. The current stack is FX + oMLX on the M5 Max host; see [README.md](../README.md) and [lab/README.md](README.md).
+
 # Qwen4-35B-A3B on an M1 Max: local scout and mechanic lanes
 
 Measured 2026-12-03 and 2026-12-04. 48 scored attempts in the primary comparison.

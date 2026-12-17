@@ -42,7 +42,7 @@ def inference_intervals(events: Path, offset: float) -> list[tuple[float, float]
         event = json.loads(line) if line.startswith("{") else {}
         if event.get("type") == "turn_start":
             start = event["_elapsed"]
-        elif event.get("type") == "message_end" and start is not None and event.get("message", {}).get("role") == "assistant":
+        elif event.get("type") == "result" and start is not None:
             intervals.append((offset + start, offset + event["_elapsed"]))
             start = None
     return intervals

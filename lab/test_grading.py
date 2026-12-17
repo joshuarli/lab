@@ -141,7 +141,7 @@ def test_regrade_rebuilds_the_attempt_from_its_recorded_patch(attempt, tmp_path,
     task = next(t for t in lab.tasks_manifest() if t["id"] == "m1-weight-zero")
     lab.write_json(condition / "results.json", {
         "tasks": 1, "accepted": 0, "batch_elapsed_seconds": 1800, "verified_tasks_per_hour": 0,
-        "attempts": {"m1-weight-zero": {"task": task, "pi": {"final_text": ""}}},
+        "attempts": {"m1-weight-zero": {"task": task, "fx": {"final_text": ""}}},
         "evaluations": {"m1-weight-zero": {"accepted": False}}})
     monkeypatch.setattr(lab, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(lab, "WORK", tmp_path / "work-root")

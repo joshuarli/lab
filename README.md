@@ -1,6 +1,6 @@
-# Qwen4 coding on an M1 Max
+# Qwen4 coding on the M5 Max host
 
-Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBook Pro (M1 Max, 24-core GPU, 64 GB). Nothing leaves the machine.
+Local Qwen4-35B-A3B for coding with the native FX CLI (laputa-systems/fx fork), served by one oMLX process on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1). Nothing leaves the machine.
 
 ## Setup
 
@@ -8,8 +8,7 @@ Local Qwen4-35B-A3B for coding with Pi, served by one oMLX process on this MacBo
 ./setup.sh
 ```
 
-It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`d476a3ab85904461777f78ad92d289ea9ae9f8dd`, upstream `main` @ `56c40681e21f` + [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models`, writes their entries in `~/.omlx/model_settings.json`, and ensures the pinned Pi 1.10.0 runtime and pi-subagents 0.90.0 are installed through `sh sync tools pi` in `~/usr` (never `pi install` or npm). Before reuse, setup verifies the clean source pin, executable version, complete installed runtime against [omlx.lock](omlx.lock), and the full native kernel file set and hashes against the local attestation. The lock covers Python runtime packages including Git revisions. Build isolation tools and Xcode remain host inputs. New builds stay at their original paths so console scripts keep working. Setup atomically switches links after validation and preserves older directories for rollback. A failed legacy directory check uses a sibling `<sha>.locked` link. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and unless Pi is already installed, an `~/usr` checkout.
-
+It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`d476a3ab85904461777f78ad92d289ea9ae9f8dd`, upstream `main` @ `56c40681e21f` + [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models` and writes their entries in `~/.omlx/model_settings.json`. It also requires the pinned FX fork commit from `~/repos/laputa-systems/fx` (override with `FX_REPO`), builds it with `zig build -Doptimize=ReleaseSafe`, checks it reports `0.0.20`, and installs it at `~/.local/share/qwen4/fx/releases/<commit>/bin/fx` with `~/.local/share/qwen4/fx/current` pointing at that release. Before reuse, setup verifies the clean source pin, executable version, complete installed oMLX runtime against [omlx.lock](omlx.lock), and the full native kernel file set and hashes against the local attestation. The lock covers Python runtime packages including Git revisions. Build isolation tools and Xcode remain host inputs. New builds stay at their original paths so console scripts keep working. Setup atomically switches links after validation and preserves older directories for rollback. A failed legacy directory check uses a sibling `<sha>.locked` link. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and `zig` unless the pinned FX release is already installed.
 ## Start the server
 
 ```sh
@@ -18,31 +17,30 @@ make serve
 
 It starts `~/.omlx/current/bin/omlx serve` (overridable via `OMLX_BIN`) in the background on `127.0.0.1:8000` with the pinned serving settings (`--max-concurrent-requests 4 --memory-guard-gb 48 --hot-cache-max-size 4GB --paged-ssd-cache-max-size 32GB`), waits for the endpoint, and returns. Running it again is a no-op. With SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), the model loads in ~9 seconds and holds ~22–25 GB idle (~28–30 GB at 128K context, ~35 GB at 219K). `make status` reports the live commit from the listener’s mapped native libraries, or `live build unknown` when ownership or build identity is unclear, `make stop` stops it, and `~/.omlx/logs/serve.log` has the server output. [bin/serve](bin/serve) holds the exact command.
 
-## Use Pi
+## Use FX
 
 ```sh
 cd /path/to/project
-/path/to/qwen4/bin/pi
+/path/to/qwen4/bin/fx
 ```
 
-`bin/pi` starts the server if it is not already up, points `PI_CODING_AGENT_DIR` at [pi/](pi/) instead of `~/.pi`, and runs the installed Pi 1.10.0. Global Pi settings are untouched. That directory sets the local model, `low` default parent reasoning effort (selectable `low`/`high`; never `xhigh`), a **128K context** (`131,072`) with a **16K reply limit** (`16,384`) and `16,384` compaction reserve, and no skills. Its subagent settings allow only `omlx/*` models, cap delegated effort at `high` (rejecting `:xhigh`), and allow one asynchronous run of at most two children; the parent can keep generating alongside them, for three concurrent requests against the server's limit of four. `pi -c` continues the last session in a directory.
+`bin/fx` starts the server if it is not already up, points `FX_HOME` at [fx/](fx/) instead of `~/.fx`, sets `FX_MAX_CONCURRENT_SUBAGENTS=2`, and runs the pinned FX 0.0.20 release. Global FX settings are untouched. That directory sets the local `omlx` provider only (`http://127.0.0.1:8000/v1`), `low` default parent reasoning effort (selectable `low`/`high`; never `xhigh`), a **128K context** (`131,072`) with a **16K reply limit** (`16,384`), temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 900 s timeouts, no automatic upgrades, session titles or cache warming, and 80% auto-compaction. Its subagent settings allow only local `omlx` profiles, cap delegated effort at `high`, and allow at most two running children via `FX_MAX_CONCURRENT_SUBAGENTS=2`; the parent can keep generating alongside them, for three concurrent requests against the server's limit of four. Saved FX sessions resume interactively with `fx session resume last` (or an explicit id/folder); `fx ask --resume last` resumes the last session headlessly.
 
-Three child agents are defined in [pi/agents/](pi/agents/):
-- `scout` (`thinking: low`) reads and reports; it cannot edit.
-- `mechanic` (`thinking: low`) makes bounded, scoped edits, adds tests, and runs them.
-- `worker` (`thinking: high`) handles independently verifiable, reasonably scoped multi-file fixes and difficult diagnosis (avoid unattended architectural rewrites).
+Three child profiles are defined in [fx/agents/](fx/agents/):
+- `scout` (`low` effort, `read_file`/`glob_files`/`grep_files` only) reads and reports; it cannot edit or run shell commands.
+- `mechanic` (`low` effort, bounded edits and shell) makes scoped changes, adds tests, and runs them.
+- `worker` (`high` effort, bounded edits and shell) handles independently verifiable, reasonably scoped multi-file fixes and difficult diagnosis (avoid unattended architectural rewrites).
 
 For harder bugs, prefer decomposing work across roles rather than handing one large open-ended task to `worker`: `scout` (`low`) to locate root cause and tests → `worker` (`high`) for a precisely scoped fix → `mechanic` (`low`) for regression coverage → `scout` (`low`) for independent review → deterministic verification.
 
-[pi/AGENTS.md](pi/AGENTS.md) names all three to the parent, so it does not ask for the nonexistent `general` agent. Ask for them by name:
+[fx/AGENTS.md](fx/AGENTS.md) names all three profiles to the parent, so it does not ask for the nonexistent `general` agent. Ask for them by name:
 
 > Run two scout subagents in parallel: one traces how X is parsed, the other finds the tests for it. Then have a worker fix Y in a worktree and add a regression test.
 
-A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git worktree that pi-subagents removes when it finishes. The patch is kept at `worktree-diffs/step-0/task-0-<agent>.patch` under the run's async directory, and `handoff.json` names the same path. Apply it with `git apply <patch>` rather than looking for the removed worktree or copying files by hand.
-
+A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git worktree based on HEAD. FX removes that worktree when the run ends and writes the diff to `$FX_HOME/worktree-diffs/<agent>.patch` (with this repository's `bin/fx`, `fx/worktree-diffs/<agent>.patch`). Apply it with `git apply <patch>` rather than looking for the removed worktree or copying files by hand.
 ### Extended 256K mode (opt-in)
 
-128K (`131,072`) is the everyday default. Contexts up to ~219K actual tokens (near 256K with 16K output headroom) were partially qualified on this machine at up to 35 GB max snapshot footprint (pressure level 1, zero new swap, 100% distant needle retrieval) for one long-context lane plus a 36-token short child; two substantial long-context lanes remain untested. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `contextWindow: 262144` in [pi/models.json](pi/models.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
+128K (`131,072`) is the everyday default. Historical M1 Max measurements qualified contexts up to ~219K actual tokens (near 256K with 16K output headroom) at up to 35 GB max snapshot footprint; the new M5 Max host has not yet repeated that ladder. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `context_window: 262144` under `providers.omlx.model_metadata` in [fx/settings.json](fx/settings.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
 
 ## Pins
 
@@ -51,16 +49,36 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 | oMLX | 0.8.6rc2, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `d476a3ab85904461777f78ad92d289ea9ae9f8dd` (upstream `main` @ `56c40681e21f` + [#6419](https://github.com/jundot/omlx/pull/6419)), native custom kernels + `xgrammar==0.2.9` |
 | Target | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) @ `b2ba2a33a33b9885ec2795ad418bcf54735499d1` |
 | Drafter | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) @ `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8` |
-| Pi | 1.10.0 from the usr pi-build runtime, with pi-subagents 0.90.0 |
+| FX | 0.0.20 from the `laputa-systems/fx` fork at `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7` |
 
 Settings: FP16 activations, DFlash2 speculation (official FP16 drafter), MTP off, SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), ANE prefill off, 131,072-token context, 16,384-token replies, temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 4 GB hot RAM cache, 32 GB SSD prefix cache, two concurrent children (`scout`/`mechanic` at `low`, `worker` at `high`).
 
 **Rollback:**
-- To an earlier pinned oMLX build: check out the earlier `qwen4` commit and run `./setup.sh && make stop && make serve` (reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or Pi sessions). For a one-off fallback to Homebrew oMLX: `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
+- To an earlier pinned oMLX build: check out the earlier `qwen4` commit and run `./setup.sh && make stop && make serve` (reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or FX sessions). For a one-off fallback to Homebrew oMLX: `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
 - To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
 - To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 
-## Campaign 2 results (long context, high-effort worker)
+## M5 Max baseline (shipped FX + oMLX stack, provisional)
+
+Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`e52ee16e054b`). Receipt: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU-heavy work during measurement and pre-existing swap was in use, so treat these as initial serving-baseline numbers, not a clean isolated sweep.
+
+| Probe | Result |
+| --- | --- |
+| `serve-2k` fresh (1,850 tokens, 0 cached) | TTFT 0.40 s, 4,679 tok/s prefill, 141.0 tok/s decode |
+| `serve-2k` cached follow-up (2,048 cached) | TTFT 0.23 s, 137.7 tok/s decode |
+| `serve-2k` code decode (128 tokens) | 139.2 tok/s decode |
+| `c2-8k` cold (7,363 tokens) | TTFT 1.92 s, 3,826 tok/s prefill, 143.5 tok/s decode, 3/3 needles |
+| `c2-8k` warm (7,358 cached) | TTFT 0.22 s, 33,773 effective prefill tok/s, 109.4 tok/s decode |
+| `c2-8k` footprint | 22–23 GB sampled peak, pressure level 1, no new swap |
+| `scheduler-8k` | idle TTFT 0.193 s; 7,081-token request TTFT 1.963 s; short request during prefill TTFT 2.015 s (delta 1.822 s, max gap 1.229 s) |
+
+Coding sample (shipped 131,072 context / 16,384 reply limit, low effort, 2 lanes, 3 tasks): `m1-utf8-events` accepted in 168 s (19 turns), `m2-empty-bind` accepted in 217 s (14 turns), `s1-subtests` pending manual rubric in 173 s (21 turns); 54 turns, 24,326 output tokens, 807,290 cache-read tokens, 0 compactions/retries/timeouts/tool errors; last footprint 27 GB, max pressure level 2, swap used 4,870 → 8,594 MiB while other workloads shared the host. This is a provisional sample, not the full 6-task matrix; recheck memory/swap on a quiet host before long two-lane sessions on 48 GB.
+
+## Historical M1 Max results (Pi stack, superseded)
+
+The Campaign 2 and Oxil/Campaign 1 measurements below were recorded on the previous M1 Max host using Pi. They are retained as historical evidence only; the new M5 Max/FX host rebaselines separately (see [lab/README.md](lab/README.md)).
+
+### Campaign 2 results (long context, high-effort worker)
 
 Measured December 12, 2026 on AC power in High Power mode. Raw and compact evidence is in [lab/evidence/2026-12/c2/](lab/evidence/2026-12/c2/).
 
@@ -89,7 +107,7 @@ Measured December 12, 2026 on AC power in High Power mode. Raw and compact evide
   - *27-minute interactive workflow (`bin/pi` + `pi -c`):* a separate 3-turn session on `shck-3-heredoc-replay` (2 parallel `low` scouts → `high` worker in `worktree: true` → `git apply` → `cargo test`) succeeded end-to-end; independent verification confirmed `2 files changed, 22 insertions(+), 1 deletion(-)` and `23 passed; 0 failed` (including new regression test `test_heredoc_replay_leftover_keeps_resume_offset`), with `0` compactions, `0` tool errors, `26 → 28 GB` footprint, pressure level `1`, and `0 MB` new swap.
   - *Power caveat (diagnosed):* under 4+ hours of continuous full GPU + concurrent CPU builds, the Mac's battery drained from 93% → 6% while on AC because the machine was connected to a **30W USB-C Power Adapter** (`ioreg -rn AppleSmartBattery`), well below the M1 Max's ~60–90W sustained GPU+CPU draw. Use a ≥96W/140W charger for unattended multi-hour GPU+CPU runs.
 
-## Oxil conservative spike (`zach0028/oxil` @ `4ae4c1f`, Dec 13 2026)
+### Oxil conservative spike (`zach0028/oxil` @ `4ae4c1f`, Dec 13 2026)
 
 Evaluated [zach0028/oxil](https://github.com/zach0028/oxil) (`4ae4c1f`, Apache 2.0, `libmlx 0.32.5`, TQ4 KV + DFlash2 + native MTP) on the same M1 Max against the shipped `oMLX 0.8.6rc1` setup ([lab/evidence/2026-12/c3-oxil-spike/](lab/evidence/2026-12/c3-oxil-spike/)).
 
@@ -112,7 +130,7 @@ Evaluated [zach0028/oxil](https://github.com/zach0028/oxil) (`4ae4c1f`, Apache 2
 - **QSA KV quantization (`jundot/omlx#5986`):** blocked upstream in oMLX 0.8.6rc1. Empirically verified that enabling `affine8` logs `KV cache compression enabled for VLM: affine8, 8.0 bits` while leaving `turboquant_kv_bits=None` (bf16) because `QSAKVCache.preserve_auxiliary_kv_state = True` makes `scheduler._turboquant_eligible()` return `False`. Safe fallback: bf16 KV (fits 219K in 35 GB with PLE offload).
 - **Quantized DFlash2 drafter (`dflash_draft_quant_enabled`):** oMLX built-in 8-bit and 4-bit drafter quantization saved <0.5 GB (on a 754 MB drafter); 4-bit slightly slowed decode (`83.4` vs `85.9 tok/s` L1), and 8-bit was within noise (`88.8` vs `85.9 tok/s`). Retained the simpler official FP16 drafter.
 
-## Campaign 1 baseline (historical reference, `b37ebe6`)
+### Campaign 1 baseline (historical reference, `b37ebe6`)
 
 Measured December 11–12, 2026 on AC power in High Power mode. Six frozen historical tasks from pytest-parallel ([lab/coding/](lab/coding/)). Four mechanics are judged by the hidden reference tests plus a check that the new tests fail on the old code. Two scouts are graded by hand against a rubric.
 

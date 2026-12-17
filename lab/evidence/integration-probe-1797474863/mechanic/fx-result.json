@@ -1,0 +1,32 @@
+{
+  "assistant_turns": 3,
+  "compactions": 0,
+  "elapsed": 5.546939791995101,
+  "error": null,
+  "events": 8,
+  "exit_code": 0,
+  "final_text": "Done.\n\n- Changed: one.txt \u2014 from alpha fact to exactly alpha integrated (no trailing newline; 16 bytes).\n- Proof: ran the given command; it exited 0 and printed PROOF_OK (the assertion Path('one.txt').read_text() == 'alpha integrated' passed).",
+  "finish_reasons": [
+    "completed"
+  ],
+  "first_generated_elapsed": null,
+  "first_tool_elapsed": 2.308,
+  "malformed_events": 0,
+  "retries": 0,
+  "returncode": 0,
+  "session_id": "_FwCsQNHJ_kB",
+  "steps": 3,
+  "timed_out": false,
+  "tool_errors": 0,
+  "tool_seconds": 0.175,
+  "turn_exceeded": false,
+  "turn_starts": 1,
+  "usage": {
+    "cacheRead": 20619,
+    "cacheWrite": 0,
+    "input": 27738,
+    "output": 332,
+    "reasoning": 0
+  },
+  "usage_responses": 1
+}

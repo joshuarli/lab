@@ -1,0 +1,5 @@
+[notice] 56 skill descriptions were cut to the skill_description_bytes limit set by default
+81 skill descriptions were shortened to fit 10484 bytes, the skill_catalog_bytes limit set by default
+Matching **/*.txt
+Reading /Users/josh/repos/qwen4/.work/tmp/fx-probe/one.txt
+Reading /Users/josh/repos/qwen4/.work/tmp/fx-probe/two.txt

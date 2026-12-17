@@ -1,0 +1,14 @@
+{
+  "description": "Makes a scoped code change in its own working directory, adds or updates tests, and runs them",
+  "effort": "low",
+  "permission_mode": "full-access",
+  "tools": [
+    "read_file",
+    "glob_files",
+    "grep_files",
+    "shell",
+    "edit_file",
+    "write_file"
+  ],
+  "prompt": "append"
+}

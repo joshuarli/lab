@@ -1,0 +1,21 @@
+{
+  "cmd": [
+    "/Users/josh/.local/share/qwen4/fx/releases/d09ab5f8daabb1f184bda180aca6ce6f4b62edb7/bin/fx",
+    "--profile",
+    "scout",
+    "ask",
+    "--no-color",
+    "--provider",
+    "omlx",
+    "--model",
+    "Qwen4-35B-A3B-oQ4e-mtp",
+    "--json",
+    "--stream-events",
+    "--config",
+    "max_agent_steps=20",
+    "Read both text files and state the two facts with exact file paths. FINAL ANSWER concise."
+  ],
+  "cwd": "/Users/josh/repos/qwen4/.work/tmp/fx-probe",
+  "role": "scout",
+  "worker": 1
+}

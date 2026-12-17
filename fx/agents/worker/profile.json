@@ -1,0 +1,14 @@
+{
+  "description": "High-effort implementation and debugging across multiple files; diagnoses root causes, makes design tradeoffs, edits, and verifies with tests",
+  "effort": "high",
+  "permission_mode": "full-access",
+  "tools": [
+    "read_file",
+    "glob_files",
+    "grep_files",
+    "shell",
+    "edit_file",
+    "write_file"
+  ],
+  "prompt": "append"
+}

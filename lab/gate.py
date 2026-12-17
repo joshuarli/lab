@@ -63,11 +63,11 @@ class Gate:
 
 
 def shipped_model() -> str:
-    models = json.loads((REPO / "pi" / "models.json").read_text(encoding="utf-8"))
-    return models["providers"]["omlx"]["models"][0]["id"]
+    settings = json.loads((REPO / "fx" / "settings.json").read_text(encoding="utf-8"))
+    return settings["models"][settings["provider"]]
 
 
-SHELL_SCRIPTS = ("setup.sh", "bin/build-omlx", "bin/serve", "bin/stop", "bin/status", "bin/pi")
+SHELL_SCRIPTS = ("setup.sh", "bin/build-omlx", "bin/serve", "bin/stop", "bin/status", "bin/fx")
 LAB_TESTS = ("test_gate.py", "test_omlx_build.py", "test_runner.py", "test_telemetry.py")
 TASK_PY = REPO / ".work" / "venv-task" / "bin" / "python"
 
@@ -282,7 +282,7 @@ def main(argv: Sequence[str] | None = None, gates: Sequence[Gate] = GATES, log_r
         command.add_argument("selectors", nargs="*", help="gate names or tiers: edit, change, scenario")
         command.add_argument("--authorize-full", action="append", default=[], metavar="NAME",
                              help="authorize one named Full gate; repeat per gate")
-        command.add_argument("--model", default=None, help="oMLX model id (default: the model in pi/models.json)")
+        command.add_argument("--model", default=None, help="oMLX model id (default: the model in fx/settings.json)")
         command.add_argument("--label", default="gate", help="label passed to probes and used as the coding run id")
         command.add_argument("--url", default=DEFAULT_URL, help="OpenAI-compatible base URL")
     args = parser.parse_args(argv)
@@ -297,7 +297,7 @@ def main(argv: Sequence[str] | None = None, gates: Sequence[Gate] = GATES, log_r
         parser.error(str(exc))
     context = Context(model=args.model or shipped_model(), label=args.label, url=args.url.rstrip("/"))
     if any(g.name == "coding-all" for g in chosen) and context.url != DEFAULT_URL:
-        parser.error("coding-all uses the local Pi endpoint")
+        parser.error("coding-all uses the local FX endpoint")
     if args.command == "plan":
         for gate in chosen:
             print(json.dumps(describe(gate, context)))

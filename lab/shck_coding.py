@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from coding import agent_dir, overlap, parse_events, role_prompt, sample_memory, task_env
+from coding import FX, agent_dir, overlap, parse_events, role_prompt, sample_memory, task_env
 
 LAB = Path(__file__).resolve().parent
 REPO_ROOT = LAB.parent
@@ -134,22 +134,20 @@ def cmd_prepare(_args: argparse.Namespace) -> int:
     return 0
 
 
-def run_pi_stage(
-    tree: Path, out: Path, stage_name: str, role_file: str, thinking: str, tools: str,
+def run_fx_stage(
+    tree: Path, out: Path, stage_name: str, role_file: str, thinking: str,
     prompt: str, args: argparse.Namespace, agent: Path, origin: float, budget_s: float,
 ) -> dict:
     stage_dir = out / stage_name
     stage_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
-        "pi", "-p", "--mode", "json", "--model", f"omlx/{args.model}", "--thinking", thinking,
-        "--tools", tools,
-        "--append-system-prompt", role_prompt(role_file),
-        "--session-dir", str(stage_dir / "session"), prompt,
+        str(FX), "--profile", role_file, "ask", "--no-color", "--json", "--stream-events",
+        "--provider", "omlx", "--model", args.model, "--effort", thinking, prompt,
     ]
-    env = dict(cargo_env(tree), PI_CODING_AGENT_DIR=str(agent))
+    env = dict(cargo_env(tree), FX_HOME=str(agent))
     start = time.monotonic()
     timed_out = False
-    with (stage_dir / "pi.jsonl").open("w", encoding="utf-8") as events, (stage_dir / "pi.stderr").open("w", encoding="utf-8") as err:
+    with (stage_dir / "fx.jsonl").open("w", encoding="utf-8") as events, (stage_dir / "fx.stderr").open("w", encoding="utf-8") as err:
         proc = subprocess.Popen(
             cmd, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
             text=True, start_new_session=True,
@@ -186,7 +184,7 @@ def run_pi_stage(
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
         reader.join(5)
-    result = parse_events(stage_dir / "pi.jsonl")
+    result = parse_events(stage_dir / "fx.jsonl")
     result.update(
         stage=stage_name, role=role_file, thinking=thinking, returncode=proc.returncode,
         timed_out=timed_out, cancelled=STOP.is_set(),
@@ -216,7 +214,7 @@ def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, age
         f"Locate the exact root cause, every file/function/line that must change, and the relevant existing tests "
         f"(focused tests run with: {task['agent_test_hint']}). Be concrete and concise.\n\n{task['prompt']}"
     )
-    s1 = run_pi_stage(tree, out, "01-scout-diagnose", "scout", "low", "read,grep,find,ls",
+    s1 = run_fx_stage(tree, out, "01-scout-diagnose", "scout", "low",
                       scout_prompt, args, agent, origin, min(240.0, remaining()))
     stages.append(s1)
 
@@ -228,7 +226,7 @@ def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, age
             f"Scout diagnosis (verify before editing):\n{s1.get('final_text', '')[:6000]}\n\n"
             f"Design and implement a precisely scoped fix and verify it passes the focused tests."
         )
-        s2 = run_pi_stage(tree, out, "02-worker-fix", "worker", "high", "read,grep,find,ls,bash,edit,write",
+        s2 = run_fx_stage(tree, out, "02-worker-fix", "worker", "high",
                           worker_prompt, args, agent, origin, min(540.0, remaining()))
         stages.append(s2)
 
@@ -242,7 +240,7 @@ def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, age
             f"Task:\n{task['prompt']}\n\n"
             f"Current diff summary:\n{diff_stat or '(no diff yet)'}"
         )
-        s3 = run_pi_stage(tree, out, "03-mechanic-tests", "mechanic", "low", "read,grep,find,ls,bash,edit,write",
+        s3 = run_fx_stage(tree, out, "03-mechanic-tests", "mechanic", "low",
                           mech_prompt, args, agent, origin, min(240.0, remaining()))
         stages.append(s3)
 
@@ -255,7 +253,7 @@ def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, age
             f"Otherwise list only concrete defects with file:line references.\n\n"
             f"Bug report:\n{task['prompt']}\n\nDiff:\n```diff\n{full_diff}\n```"
         )
-        s4 = run_pi_stage(tree, out, "04-scout-review", "scout", "low", "read,grep,find,ls",
+        s4 = run_fx_stage(tree, out, "04-scout-review", "scout", "low",
                           review_prompt, args, agent, origin, min(120.0, remaining()))
         stages.append(s4)
 
@@ -267,7 +265,7 @@ def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, age
                 f"Bug report:\n{task['prompt']}\n\n"
                 f"Review findings:\n{review_text[:4000]}"
             )
-            s5 = run_pi_stage(tree, out, "05-worker-remediate", "worker", "high", "read,grep,find,ls,bash,edit,write",
+            s5 = run_fx_stage(tree, out, "05-worker-remediate", "worker", "high",
                               fix2_prompt, args, agent, origin, remaining())
             stages.append(s5)
 
@@ -318,17 +316,15 @@ def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, o
         f"Run focused tests from the repository root with: {task['agent_test_hint']}. "
         f"{task['prompt']}"
     )
-    role_file = "worker" if (REPO_ROOT / "pi" / "agents" / "worker.md").exists() else "mechanic"
+    role_file = "worker" if (REPO_ROOT / "fx" / "agents" / "worker" / "prompt.md").exists() else "mechanic"
     cmd = [
-        "pi", "-p", "--mode", "json", "--model", f"omlx/{args.model}", "--thinking", args.thinking,
-        "--tools", "read,grep,find,ls,bash,edit,write",
-        "--append-system-prompt", role_prompt(role_file),
-        "--session-dir", str(out / "session"), prompt,
+        str(FX), "--profile", role_file, "ask", "--no-color", "--json", "--stream-events",
+        "--provider", "omlx", "--model", args.model, "--effort", args.thinking, prompt,
     ]
-    env = dict(cargo_env(tree), PI_CODING_AGENT_DIR=str(agent))
+    env = dict(cargo_env(tree), FX_HOME=str(agent))
     start = time.monotonic()
     timed_out = False
-    with (out / "pi.jsonl").open("w", encoding="utf-8") as events, (out / "pi.stderr").open("w", encoding="utf-8") as err:
+    with (out / "fx.jsonl").open("w", encoding="utf-8") as events, (out / "fx.stderr").open("w", encoding="utf-8") as err:
         proc = subprocess.Popen(
             cmd, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
             text=True, start_new_session=True,
@@ -365,7 +361,7 @@ def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, o
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
         reader.join(5)
-    result = parse_events(out / "pi.jsonl")
+    result = parse_events(out / "fx.jsonl")
     result.update(
         task=task["id"], role=task["role"], returncode=proc.returncode, timed_out=timed_out,
         cancelled=STOP.is_set(), start_t=round(start - origin, 3), end_t=round(time.monotonic() - origin, 3),

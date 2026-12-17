@@ -1,4 +1,4 @@
-"""Matched coding runs of Pi against the local oMLX server, with external grading.
+"""Matched coding runs of FX against the local oMLX server, with external grading.
 
 Tasks (lab/coding/tasks.json) are historical pytest-parallel bugs. Each agent works in a fresh checkout of the
 bug's parent commit whose Git history holds only that snapshot; reference fixes and hidden tests stay in the
@@ -30,8 +30,9 @@ WORK = REPO_ROOT / ".work" / "coding"
 TASK_PY = REPO_ROOT / ".work" / "venv-task" / "bin" / "python"
 SPEC = json.loads((LAB / "coding" / "tasks.json").read_text(encoding="utf-8"))
 SOURCE = Path(SPEC["repo"]).expanduser()
-AGENT_DIR = REPO_ROOT / "pi"
-TOOLS = {"scout": "read,grep,find,ls", "mechanic": "read,grep,find,ls,bash,edit,write"}
+AGENT_DIR = REPO_ROOT / "fx"
+PINS = json.loads((LAB / "config" / "pins.json").read_text(encoding="utf-8"))
+FX = Path.home() / ".local" / "share" / "qwen4" / "fx" / "releases" / PINS["fx_commit"] / "bin" / "fx"
 PYTEST = ("-p", "no:parallel", "-p", "no:cacheprovider", "-q", "-o", "addopts=")
 CITATION = re.compile(r"((?:src|tests)/[\w./-]*?\.py):(\d+)")
 STOP = threading.Event()
@@ -49,7 +50,7 @@ def task_env() -> dict[str, str]:
            and not key.startswith(("ANTHROPIC_", "OPENAI_", "AZURE_", "GEMINI_", "OPENCODE", "PYTEST_"))}
     scratch = WORK / "tmp"
     scratch.mkdir(parents=True, exist_ok=True)
-    env.update(TMPDIR=str(scratch), PI_OFFLINE="1", PI_TELEMETRY="0")
+    env.update(TMPDIR=str(scratch), FX_MAX_CONCURRENT_SUBAGENTS="2")
     return env
 
 
@@ -146,51 +147,47 @@ def parse_events(path: Path) -> dict:
             malformed += 1
             continue
         kind, at = event.get("type"), event.get("_t")
-        if kind == "message_start" and (event.get("message") or {}).get("role") == "assistant":
+        if kind == "turn_start":
             open_request = at
-        elif kind == "message_end" and (event.get("message") or {}).get("role") == "assistant":
-            message = event["message"]
-            turns += 1
+        elif kind == "result":
             if open_request is not None:
                 requests.append([open_request, at])
                 open_request = None
-            text = "".join(part.get("text", "") for part in message.get("content") or () if part.get("type") == "text")
-            final_text = text or final_text
-            for key in usage:
-                usage[key] += int((message.get("usage") or {}).get(key) or 0)
-            stops.append(message.get("stopReason"))
-        elif kind == "tool_execution_start" and first_tool is None:
+            turns = int(event.get("steps") or 0)
+            final_text = event.get("final_output") or event.get("output") or final_text
+            service_usage = event.get("usage") or {}
+            usage["input"] += int(service_usage.get("input_tokens") or 0)
+            usage["output"] += int(service_usage.get("output_tokens") or 0)
+            usage["cacheRead"] += int(service_usage.get("cache_read_tokens") or 0)
+            usage["cacheWrite"] += int(service_usage.get("cache_write_tokens") or 0)
+            stops.append(event.get("error") or "completed")
+        elif kind == "tool_start" and first_tool is None:
             first_tool = at
-        elif kind == "tool_execution_end" and event.get("isError"):
+        elif kind == "tool_end" and event.get("status") not in (None, "completed"):
             tool_errors += 1
-        elif kind == "compaction_start":
-            compactions += 1
-        elif kind == "auto_retry_start":
-            retries += 1
     return {"final_text": final_text, "turns": turns, "usage": usage, "compactions": compactions, "retries": retries,
             "first_tool_t": first_tool, "requests": requests, "tool_errors": tool_errors, "stop_reasons": stops,
             "malformed_lines": malformed}
 
 
 def agent_dir(run_dir: Path, model: str, context: int, max_tokens: int) -> Path:
-    """The shipped Pi config with this run's model and limits, so lanes measure exactly the everyday setup."""
+    """The shipped FX config with this run's model and limits, so lanes measure exactly the everyday setup."""
     target = run_dir / "agent"
     if target.exists():
         shutil.rmtree(target)
-    shutil.copytree(AGENT_DIR, target, ignore=shutil.ignore_patterns("sessions", "auth.json", "models-store.json"))
-    models = json.loads((target / "models.json").read_text(encoding="utf-8"))
-    template = models["providers"]["omlx"]["models"][0]
-    models["providers"]["omlx"]["models"] = [dict(template, id=model, name=model, contextWindow=context, maxTokens=max_tokens)]
-    (target / "models.json").write_text(json.dumps(models, indent=2), encoding="utf-8")
+    shutil.copytree(AGENT_DIR, target, ignore=shutil.ignore_patterns("sessions", "worktrees", "worktree-diffs", "auth.json"))
     settings = json.loads((target / "settings.json").read_text(encoding="utf-8"))
-    settings["defaultModel"] = model
+    metadata = settings["providers"]["omlx"]["model_metadata"]
+    template = next(iter(metadata.values()))
+    metadata.clear()
+    metadata[model] = dict(template, context_window=context, max_output_tokens=max_tokens)
+    settings["models"] = {"omlx": model}
     (target / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     return target
 
 
 def role_prompt(role: str) -> str:
-    text = (AGENT_DIR / "agents" / f"{role}.md").read_text(encoding="utf-8")
-    return text.split("---", 2)[2].strip()
+    return (AGENT_DIR / "agents" / role / "prompt.md").read_text(encoding="utf-8").strip()
 
 
 def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, origin: float) -> dict | None:
@@ -202,13 +199,12 @@ def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, o
     check = SPEC["check"].format(python=TASK_PY)
     prompt = (f"You are working in a checkout of the pytest-parallel repository. Run Python tests from the repository "
               f"root with: {check} TESTS. {task['prompt']}")
-    cmd = ["pi", "-p", "--mode", "json", "--model", f"omlx/{args.model}", "--thinking", args.thinking,
-           "--tools", TOOLS[task["role"]], "--append-system-prompt", role_prompt(task["role"]),
-           "--session-dir", str(out / "session"), prompt]
-    env = dict(task_env(), PI_CODING_AGENT_DIR=str(agent))
+    cmd = [str(FX), "--profile", task["role"], "ask", "--no-color", "--json", "--stream-events", "--provider", "omlx",
+           "--model", args.model, "--effort", args.thinking, prompt]
+    env = dict(task_env(), FX_HOME=str(agent))
     start = time.monotonic()
     timed_out = False
-    with (out / "pi.jsonl").open("w", encoding="utf-8") as events, (out / "pi.stderr").open("w", encoding="utf-8") as err:
+    with (out / "fx.jsonl").open("w", encoding="utf-8") as events, (out / "fx.stderr").open("w", encoding="utf-8") as err:
         proc = subprocess.Popen(cmd, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
                                 text=True, start_new_session=True)
         def drain():
@@ -240,7 +236,7 @@ def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, o
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
         reader.join(5)
-    result = parse_events(out / "pi.jsonl")
+    result = parse_events(out / "fx.jsonl")
     result.update(task=task["id"], role=task["role"], returncode=proc.returncode, timed_out=timed_out,
                   cancelled=STOP.is_set(), start_t=round(start - origin, 3), end_t=round(time.monotonic() - origin, 3))
     result["first_tool_s"] = None if result["first_tool_t"] is None else round(result["first_tool_t"] - result["start_t"], 1)
@@ -375,7 +371,7 @@ def cmd_grade(args: argparse.Namespace) -> int:
         if result["timed_out"] or result["cancelled"]:
             grades[task["id"]] = {"accepted": False, "reason": "timed out" if result["timed_out"] else "cancelled"}
         elif result["returncode"] != 0:
-            grades[task["id"]] = {"accepted": False, "reason": "Pi failed"}
+            grades[task["id"]] = {"accepted": False, "reason": "FX failed"}
         elif task["role"] == "mechanic":
             grades[task["id"]] = grade_mechanic(task, result_path.parent)
         else:
@@ -453,14 +449,14 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("prepare", help="snapshot each task's base commit and check the hidden tests fail there",
                    description="Snapshot each task's base commit and check the hidden tests fail on it and pass on the fix.")
-    run = sub.add_parser("run", help="run every task through Pi against the local server",
-                         description="Run the tasks through Pi against the local oMLX server, two at a time by default.")
+    run = sub.add_parser("run", help="run every task through FX against the local server",
+                         description="Run the tasks through FX against the local oMLX server, two at a time by default.")
     run.add_argument("run_id", help="new directory name under .work/coding/runs")
     run.add_argument("--model", required=True, help="oMLX model id, such as Qwen4-35B-A3B-oQ4e-mtp")
-    run.add_argument("--thinking", default="low", help="Pi reasoning effort (default: low)")
+    run.add_argument("--thinking", default="low", help="FX reasoning effort (default: low)")
     run.add_argument("--lanes", type=lanes_arg, default=2, help="agents running at once (default: 2)")
-    run.add_argument("--context", type=int, default=32768, help="context window given to Pi (default: 32768)")
-    run.add_argument("--max-tokens", type=int, default=8192, help="reply limit given to Pi (default: 8192)")
+    run.add_argument("--context", type=int, default=131072, help="context window given to FX (default: 131072)")
+    run.add_argument("--max-tokens", type=int, default=16384, help="reply limit given to FX (default: 16384)")
     run.add_argument("--timeout", type=int, default=1200, help="seconds before a task is stopped (default: 1200)")
     run.add_argument("--tasks", nargs="*", help="task ids to run (default: all)")
     run.add_argument("--reverse", action="store_true", help="start from the last task")

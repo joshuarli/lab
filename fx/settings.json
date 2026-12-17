@@ -1,0 +1,64 @@
+{
+  "provider": "omlx",
+  "models": {
+    "omlx": "Qwen4-35B-A3B-oQ4e-mtp"
+  },
+  "effort": "low",
+  "permission_mode": "full-access",
+  "yolo_acknowledged": true,
+  "auto_upgrade": false,
+  "session_titles": false,
+  "cache_warming": false,
+  "auto_compact_percent": 80,
+  "max_agent_steps": 0,
+  "context": true,
+  "providers": {
+    "omlx": {
+      "protocol": "openai-chat-completions",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "auth": {
+        "type": "none"
+      },
+      "timeouts": {
+        "connect_ms": 5000,
+        "first_response_ms": 900000,
+        "stall_ms": 900000
+      },
+      "model_metadata": {
+        "Qwen4-35B-A3B-oQ4e-mtp": {
+          "context_window": 131072,
+          "max_output_tokens": 16384,
+          "supports_tool_use": true,
+          "supports_vision": false,
+          "output_limit_field": "max_tokens",
+          "request": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "chat_template_kwargs": {
+              "enable_thinking": true,
+              "preserve_thinking": true,
+              "reasoning_effort": "low"
+            }
+          },
+          "reasoning_efforts": {
+            "low": {
+              "chat_template_kwargs": {
+                "enable_thinking": true,
+                "preserve_thinking": true,
+                "reasoning_effort": "low"
+              }
+            },
+            "high": {
+              "chat_template_kwargs": {
+                "enable_thinking": true,
+                "preserve_thinking": true,
+                "reasoning_effort": "high"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Read-only investigation of the current repository; returns a short answer with file:line evidence",
+  "effort": "low",
+  "permission_mode": "full-access",
+  "tools": [
+    "read_file",
+    "glob_files",
+    "grep_files"
+  ],
+  "prompt": "append"
+}

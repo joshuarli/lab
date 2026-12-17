@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+fx_home=$(CDPATH='' cd -- "$here/../fx" && pwd)
+
+"$here/serve" >&2
+
+fx_bin="${FX_BIN:-$HOME/.local/share/qwen4/fx/current/bin/fx}"
+if [ ! -x "$fx_bin" ]; then
+  fx_bin=$(command -v fx || true)
+fi
+self="$here/${0##*/}"
+if [ -z "$fx_bin" ] || [ ! -x "$fx_bin" ] || [ "$fx_bin" = "$self" ]; then
+  echo "fx: set FX_BIN to the FX executable (built from laputa-systems/fx)" >&2
+  exit 127
+fi
+
+FX_HOME="$fx_home" FX_MAX_CONCURRENT_SUBAGENTS=2 exec "$fx_bin" "$@"

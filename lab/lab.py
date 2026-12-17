@@ -27,28 +27,29 @@ from telemetry import battery_percent, inference_intervals, memory_summary, over
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 WORK = REPO / ".work"
-OMLX = WORK / "venv-omlx" / "bin" / "omlx"
+OMLX_STATE = Path.home() / ".omlx"
+OMLX = OMLX_STATE / "current" / "bin" / "omlx"
 TASK_PY = WORK / "venv-task" / "bin" / "python"
 PORT = 18123
 BASE_URL = f"http://127.0.0.1:{PORT}/v1"
-MODEL_DIR = ROOT / "models" / "Qwen4-35B-A3B-oQ4e-mtp"
 MODEL_ID = "Qwen4-35B-A3B-oQ4e-mtp"
-PROVIDER = "omlx-qwen4-local"
+MODEL_DIR = OMLX_STATE / "models" / MODEL_ID
+DRAFT_DIR = OMLX_STATE / "models" / "Qwen4-35B-A3B-Dflash2"
+PROVIDER = "omlx"
 RUN = ROOT / "run"
 SOURCE_REPO = Path.home() / "repos" / "pytest-parallel"
 SOURCE_REV = "e978e89"
 BASE_FIXTURE = ROOT / "tasks" / "base" / "pytest-parallel"
 RESULTS = ROOT / "results"
-DEFAULT_CONTEXT = 32768
+DEFAULT_CONTEXT = 131072
 WORKSPACES = WORK / "workspaces"
-CORPUS = WORK / "src" / "omlx" / "omlx"
+CORPUS = OMLX_STATE / "current" / "lib" / "python3.11" / "site-packages" / "omlx"
 LONGCTX_CHARS = 104_000
 MIN_BATTERY_PERCENT = 20
 SSD_CACHE_GB = 12
 MIN_FREE_GB_BEYOND_CACHE = 16
 PINS = json.loads((ROOT / "config" / "pins.json").read_text(encoding="utf-8"))
-PI = Path.home() / ".local" / "share" / "pi-runtime" / "releases" / PINS["pi_runtime_release"] / "bin" / "pi"
-OMLX_SOURCE = WORK / "src" / "omlx"
+FX = Path.home() / ".local" / "share" / "qwen4" / "fx" / "releases" / PINS["fx_commit"] / "bin" / "fx"
 
 
 @dataclass(frozen=True)
@@ -57,7 +58,8 @@ class Profile:
     scout_thinking: bool = True
     mtp: bool = False
     context: int = DEFAULT_CONTEXT
-    activation_fp16: bool = False
+    activation_fp16: bool = True
+    dflash: bool = True
     ple_ssd_offload: bool = True
     chunked_prefill: bool = False
     concurrent_priority: Literal["balanced", "decode"] = "balanced"
@@ -67,7 +69,7 @@ PROFILES = {
     "baseline": Profile(),
     "low": Profile(effort="low"),
     "low-scout-nothink": Profile(effort="low", scout_thinking=False),
-    "low-fp16": Profile(effort="low", activation_fp16=True),
+    "low-bf16": Profile(effort="low", activation_fp16=False),
     "low-ple-resident": Profile(effort="low", ple_ssd_offload=False),
     "low-mtp": Profile(effort="low", mtp=True),
     "low-chunked-prefill": Profile(effort="low", chunked_prefill=True),
@@ -161,14 +163,20 @@ def serving_profile() -> tuple[str, Profile]:
 
 def verify_stack() -> None:
     try:
-        reported = subprocess.run([str(PI), "--version"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip()
+        reported = subprocess.run([str(FX), "--version"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip()
     except OSError as exc:
-        raise UsageError(f"cannot run pinned Pi {PI}: {exc}") from exc
-    if reported != PINS["pi_version"]:
-        raise UsageError(f"{PI} reports {reported!r}; config/pins.json pins Pi {PINS['pi_version']}")
-    revision = subprocess.run(["git", "-C", str(OMLX_SOURCE), "rev-parse", "HEAD"], text=True, stdout=subprocess.PIPE).stdout.strip()
-    if revision != PINS["omlx_revision"]:
-        raise UsageError(f"{OMLX_SOURCE} is at {revision or 'nothing'}; config/pins.json pins oMLX {PINS['omlx_revision']}")
+        raise UsageError(f"cannot run pinned FX {FX}: {exc}") from exc
+    if reported != PINS["fx_version"]:
+        raise UsageError(f"{FX} reports {reported!r}; config/pins.json pins FX {PINS['fx_version']}")
+    if not OMLX.exists():
+        raise UsageError(f"missing oMLX executable {OMLX}; run ./setup.sh")
+    try:
+        attestation = read_json(OMLX.resolve().parent.parent / "attestation.json")
+        version = subprocess.run([str(OMLX), "--version"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip()
+    except (OSError, ValueError, KeyError) as exc:
+        raise UsageError(f"cannot verify installed oMLX {OMLX}: {exc}") from exc
+    if attestation.get("omlx_commit") != PINS["omlx_revision"] or version != PINS["omlx_version"]:
+        raise UsageError(f"{OMLX} reports {version!r} from {attestation.get('omlx_commit')}; config/pins.json pins oMLX {PINS['omlx_version']} {PINS['omlx_revision']}")
 
 
 def configure_omlx(profile: Profile) -> None:
@@ -190,7 +198,9 @@ def configure_omlx(profile: Profile) -> None:
             "is_pinned": True, "is_default": True, "trust_remote_code": True,
             "qwen4_ple_ssd_offload": profile.ple_ssd_offload, "mtp_enabled": profile.mtp,
             "activation_fp16_enabled": profile.activation_fp16,
-            "max_context_window": profile.context, "max_tokens": 8192,
+            "dflash_enabled": profile.dflash, "dflash_draft_model": str(DRAFT_DIR),
+            "qwen35_ane_prefill_enabled": False,
+            "max_context_window": profile.context, "max_tokens": 16384,
             "temperature": 1.0, "top_p": 0.95, "top_k": 20,
             "ttl_seconds": None,
         }},
@@ -201,7 +211,7 @@ def cmd_setup(args) -> int:
     ROOT.joinpath("evidence").mkdir(parents=True, exist_ok=True)
     cmd_host(args)
     cmd_prepare_tasks(args)
-    write_pi_agents(PROFILES["baseline"], workers=4)
+    write_fx_agents(PROFILES["baseline"], workers=4)
     configure_omlx(PROFILES["baseline"])
     print("setup complete")
     return 0
@@ -227,7 +237,7 @@ def cmd_start(args) -> int:
     env = os.environ.copy()
     env["OMLX_BASE_PATH"] = str(ROOT / "omlx-state")
     env["HF_HUB_OFFLINE"] = "1"
-    cmd = [str(OMLX), "serve", "--model-dir", str(ROOT / "models"), "--host", "127.0.0.1", "--port", str(PORT),
+    cmd = [str(OMLX), "serve", "--model-dir", str(OMLX_STATE / "models"), "--host", "127.0.0.1", "--port", str(PORT),
            "--max-concurrent-requests", "4", "--memory-guard-gb", "48", "--paged-ssd-cache-dir", str(ROOT / "omlx-state" / "cache"),
            "--paged-ssd-cache-max-size", f"{SSD_CACHE_GB}GB", "--hot-cache-max-size", "2GB", "--initial-cache-blocks", "256",
            "--log-level", "info", "--headless", "--no-hf-cache"]
@@ -272,49 +282,72 @@ def cmd_stop(args) -> int:
     return 0
 
 
-def thinking_compat(profile: Profile) -> dict:
+def fx_reasoning(profile: Profile) -> tuple[dict, dict]:
+    base = {"enable_thinking": True, "preserve_thinking": True}
+    high = {"chat_template_kwargs": {**base, "reasoning_effort": "high"}}
     if profile.effort == "template-default":
-        return {"thinkingFormat": "qwen-chat-template"}
-    return {"thinkingFormat": "chat-template", "chatTemplateKwargs": {
-        "enable_thinking": {"$var": "thinking.enabled"}, "preserve_thinking": True,
-        "reasoning_effort": {"$var": "thinking.effort", "omitWhenOff": True}}}
+        return base, {"high": high}
+    if profile.scout_thinking:
+        low = {"chat_template_kwargs": {**base, "reasoning_effort": "low"}}
+    else:
+        low = {"chat_template_kwargs": {"enable_thinking": False, "preserve_thinking": True}}
+    return base, {"low": low, "high": high}
 
 
-def pi_agent_config(model_id: str, profile: Profile) -> dict:
-    return {
-        "$schema": "https://pi.dev/schemas/models.schema.json",
-        "providers": {PROVIDER: {
-            "name": "local oMLX Qwen4", "baseUrl": BASE_URL, "api": "openai-completions", "apiKey": "local-qwen4", "authHeader": True,
-            "models": [{
-                "id": model_id, "name": "Qwen4 35B A3B oQ4e local", "reasoning": True,
-                "contextWindow": profile.context, "maxTokens": 8192, "input": ["text"],
-                "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
-                "samplingParams": {"temperature": 1.0, "top_p": 0.95, "top_k": 20},
-                "compat": {"supportsStore": False, "supportsReasoningEffort": False, **thinking_compat(profile),
-                           "thinkingTokenBudgetField": "thinking_budget", "maxTokensField": "max_tokens"},
-            }],
+def fx_agent_config(model_id: str, profile: Profile) -> dict:
+    base_kwargs, efforts = fx_reasoning(profile)
+    metadata = {
+        "context_window": profile.context,
+        "max_output_tokens": 16384,
+        "supports_tool_use": True,
+        "supports_vision": False,
+        "output_limit_field": "max_tokens",
+        "request": {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "chat_template_kwargs": base_kwargs},
+    }
+    metadata["reasoning_efforts"] = efforts
+    settings = {
+        "provider": "omlx",
+        "models": {"omlx": model_id},
+        "effort": None if profile.effort == "template-default" else "low",
+        "permission_mode": "full-access",
+        "yolo_acknowledged": True,
+        "auto_upgrade": False,
+        "session_titles": False,
+        "cache_warming": False,
+        "auto_compact_percent": 80,
+        "context": True,
+        "providers": {"omlx": {
+            "protocol": "openai-chat-completions",
+            "base_url": BASE_URL,
+            "auth": {"type": "none"},
+            "timeouts": {"connect_ms": 5000, "first_response_ms": 900000, "stall_ms": 900000},
+            "model_metadata": {model_id: metadata},
         }},
     }
+    return settings
 
 
-PI_SETTINGS = {
-    "defaultThinkingLevel": "low",
-    "thinkingBudgets": {"minimal": 1024, "low": 2048, "medium": 4096, "high": 8192},
-    "cacheWarming": "off", "quietStartup": True, "defaultProjectTrust": "never",
-    "compaction": {"enabled": True, "reserveTokens": 6144, "keepRecentTokens": 8192},
-    "retry": {"enabled": True, "maxRetries": 2, "baseDelayMs": 1000, "provider": {"maxRetries": 0}},
-    "packages": [], "extensions": [], "skills": [], "prompts": [],
-}
+def write_fx_agent(directory: Path, profile: Profile) -> None:
+    write_json(directory / "settings.json", fx_agent_config(MODEL_ID, profile))
+    effort = None if profile.effort == "template-default" else "low"
+    roles = {
+        "scout": ["read_file", "glob_files", "grep_files"],
+        "mechanic": ["read_file", "glob_files", "grep_files", "shell", "edit_file", "write_file"],
+        "worker": ["read_file", "glob_files", "grep_files", "shell", "edit_file", "write_file"],
+    }
+    for role, tools in roles.items():
+        prompt = role_text(role)
+        meta = {"description": prompt.splitlines()[0], "permission_mode": "full-access", "tools": tools, "prompt": "append"}
+        profile_effort = "high" if role == "worker" else effort
+        if profile_effort is not None:
+            meta["effort"] = profile_effort
+        write_json(directory / "agents" / role / "profile.json", meta)
+        (directory / "agents" / role / "prompt.md").write_text(prompt + "\n", encoding="utf-8")
 
 
-def write_pi_agent(directory: Path, profile: Profile) -> None:
-    write_json(directory / "models.json", pi_agent_config(MODEL_ID, profile))
-    write_json(directory / "settings.json", PI_SETTINGS)
-
-
-def write_pi_agents(profile: Profile, workers: int = 4) -> None:
+def write_fx_agents(profile: Profile, workers: int = 4) -> None:
     for index in range(workers):
-        write_pi_agent(ROOT / "pi-agents" / f"w{index + 1}", profile)
+        write_fx_agent(ROOT / "fx-agents" / f"w{index + 1}", profile)
 
 
 def clean_env() -> dict[str, str]:
@@ -325,105 +358,79 @@ def clean_env() -> dict[str, str]:
     scratch = WORK / "tmp" / "agent"
     scratch.mkdir(parents=True, exist_ok=True)
     env["TMPDIR"] = str(scratch)
-    env["PI_OFFLINE"] = "1"
-    env["PI_TELEMETRY"] = "0"
+    env["FX_MAX_CONCURRENT_SUBAGENTS"] = "2"
     return env
 
 
 def role_text(role: str) -> str:
-    if role == "scout":
-        return ("You are a scout: read-only inventory and evidence gathering. Never edit, write, run shell commands, or commit. "
-                "Inspect the repository and return a precise answer grounded in exact file paths and symbols. Keep scope fixed.")
-    return ("You are a mechanic: apply only the specified change in the current repository, run the named focused check, and report exact proof. "
-            "Do not commit, reformat unrelated code, weaken tests, or expand scope.")
+    return (REPO / "fx" / "agents" / role / "prompt.md").read_text(encoding="utf-8").strip()
 
 
-def pi_command(role: str, profile: Profile, session_dir: Path, prompt: str, mode: tuple[str, ...] = ("--mode", "json")) -> list[str]:
-    tools = "read,grep,find,ls" if role == "scout" else "read,bash,edit,write,grep,find,ls"
-    thinking = "off" if role == "scout" and not profile.scout_thinking else "low"
-    return [str(PI), "--session-dir", str(session_dir), *mode, "--offline",
-            "--no-extensions", "--no-mcp", "--no-skills", "--no-context-files", "--no-approve", "--provider", PROVIDER,
-            "--model", MODEL_ID, "--thinking", thinking, "--tools", tools, "--append-system-prompt", role_text(role), prompt]
+def fx_command(role: str, profile: Profile, prompt: str, turn_limit: int | None = None, json_events: bool = True) -> list[str]:
+    cmd = [str(FX), "--profile", role, "ask", "--no-color", "--provider", PROVIDER, "--model", MODEL_ID]
+    if json_events:
+        cmd += ["--json", "--stream-events"]
+    if turn_limit is not None:
+        cmd += ["--config", f"max_agent_steps={turn_limit}"]
+    cmd += [prompt]
+    return cmd
 
 
-def extract_text(message) -> str:
-    if not isinstance(message, dict):
-        return ""
-    content = message.get("content")
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(part.get("text", "") for part in content if isinstance(part, dict) and part.get("type") == "text")
-    return ""
-
-
-def parse_pi_jsonl(path: Path) -> dict:
+def parse_fx_jsonl(path: Path) -> dict:
     events = []
+    malformed_lines = 0
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
+            malformed_lines += 1
             continue
         if isinstance(event, dict):
             events.append(event)
     final_text = ""
-    usages = []
+    totals = {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "reasoning": 0}
     first_generated = None
     first_tool = None
     tool_start = {}
     tool_seconds = 0.0
     assistant_turns = 0
     turn_starts = 0
-    retries = compactions = malformed = 0
+    tool_errors = 0
+    usage_responses = 0
     finish_reasons = []
+    result = {}
     for event in events:
         typ = event.get("type")
         if typ == "turn_start":
             turn_starts += 1
-        elif typ == "message_update":
-            update = event.get("assistantMessageEvent", {})
-            if first_generated is None and update.get("type") in {"text_delta", "thinking_delta", "toolcall_delta"}:
-                first_generated = event.get("_elapsed")
-            usage = event.get("usage") or (event.get("message") or {}).get("usage")
-            if usage and usage not in usages:
-                pass
-        elif typ == "tool_execution_start":
+        elif typ == "tool_start":
             if first_tool is None:
                 first_tool = event.get("_elapsed")
-            tool_start[event.get("toolCallId", "")] = float(event.get("_elapsed") or 0.0)
-        elif typ == "tool_execution_end":
-            start = tool_start.pop(event.get("toolCallId", ""), None)
+            tool_start[event.get("call_id", "")] = float(event.get("_elapsed") or 0.0)
+        elif typ == "tool_end":
+            start = tool_start.pop(event.get("call_id", ""), None)
             if start is not None:
                 tool_seconds += max(0.0, float(event.get("_elapsed") or 0.0) - start)
-        elif typ == "message_end":
-            message = event.get("message", {})
-            if message.get("role") == "assistant":
-                assistant_turns += 1
-                text = extract_text(message)
-                if text:
-                    final_text = text
-                usage = message.get("usage") or event.get("usage")
-                if usage:
-                    usages.append(usage)
-                stop = message.get("stopReason") or event.get("stopReason")
-                if stop:
-                    finish_reasons.append(stop)
-        elif typ == "auto_retry_start":
-            retries += 1
-        elif typ == "compaction_start":
-            compactions += 1
-        elif typ == "extension_error":
-            malformed += 1
-    totals = {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "reasoning": 0}
-    for usage in usages:
-        for key in totals:
-            value = usage.get(key, 0)
-            if isinstance(value, int | float):
-                totals[key] += value
-    return {"events": len(events), "final_text": final_text, "usage": totals, "usage_responses": len(usages),
-            "assistant_turns": assistant_turns, "turn_starts": turn_starts, "first_generated_elapsed": first_generated, "first_tool_elapsed": first_tool,
-            "tool_seconds": round(tool_seconds, 3), "retries": retries, "compactions": compactions,
-            "finish_reasons": finish_reasons, "malformed_events": malformed}
+            if event.get("status") not in (None, "completed"):
+                tool_errors += 1
+        elif typ == "result":
+            result = event
+            final_text = event.get("final_output") or event.get("output") or ""
+            usage = event.get("usage") or {}
+            if usage:
+                usage_responses = 1
+                totals["input"] += int(usage.get("input_tokens") or 0)
+                totals["output"] += int(usage.get("output_tokens") or 0)
+                totals["cacheRead"] += int(usage.get("cache_read_tokens") or 0)
+                totals["cacheWrite"] += int(usage.get("cache_write_tokens") or 0)
+            assistant_turns = int(event.get("steps") or 0)
+            finish_reasons.append(event.get("error") or "completed")
+    return {"events": len(events), "final_text": final_text, "usage": totals, "usage_responses": usage_responses,
+            "assistant_turns": assistant_turns, "turn_starts": turn_starts, "first_generated_elapsed": first_generated,
+            "first_tool_elapsed": first_tool, "tool_seconds": round(tool_seconds, 3), "retries": 0, "compactions": 0,
+            "tool_errors": tool_errors, "finish_reasons": finish_reasons, "malformed_events": malformed_lines,
+            "steps": assistant_turns, "exit_code": result.get("exit_code"), "session_id": result.get("session_id"),
+            "error": result.get("error")}
 
 
 def stop_process_group(proc: subprocess.Popen) -> None:
@@ -440,20 +447,19 @@ def stop_process_group(proc: subprocess.Popen) -> None:
         proc.wait()
 
 
-def run_pi(role: str, worker: int, profile: Profile, cwd: Path, prompt: str, outdir: Path, timeout_s: int = 480, turn_limit: int = 20) -> dict:
+def run_fx(role: str, worker: int, profile: Profile, cwd: Path, prompt: str, outdir: Path, timeout_s: int = 480, turn_limit: int = 20) -> dict:
     if CANCEL.is_set():
         raise Cancelled
     outdir.mkdir(parents=True, exist_ok=True)
-    session_dir = outdir / "session"
-    cmd = pi_command(role, profile, session_dir, prompt)
+    cmd = fx_command(role, profile, prompt, turn_limit=turn_limit)
     write_json(outdir / "command.json", {"cmd": cmd, "cwd": str(cwd), "role": role, "worker": worker})
-    stdout_path = outdir / "pi.jsonl"
-    stderr_path = outdir / "pi.stderr"
+    stdout_path = outdir / "fx.jsonl"
+    stderr_path = outdir / "fx.stderr"
     start = time.monotonic()
     timed_out = turn_exceeded = False
     with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open("w", encoding="utf-8") as stderr:
         env = clean_env()
-        env["PI_CODING_AGENT_DIR"] = str(ROOT / "pi-agents" / f"w{worker}")
+        env["FX_HOME"] = str(ROOT / "fx-agents" / f"w{worker}")
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=stderr, text=True, bufsize=1, start_new_session=True)
         assert proc.stdout is not None
         def drain():
@@ -475,7 +481,7 @@ def run_pi(role: str, worker: int, profile: Profile, cwd: Path, prompt: str, out
                 if time.monotonic() - start > timeout_s:
                     timed_out = True
                     break
-                parsed = parse_pi_jsonl(stdout_path)
+                parsed = parse_fx_jsonl(stdout_path)
                 if max(parsed["assistant_turns"], parsed["turn_starts"]) > turn_limit:
                     turn_exceeded = True
                     break
@@ -486,9 +492,11 @@ def run_pi(role: str, worker: int, profile: Profile, cwd: Path, prompt: str, out
     if CANCEL.is_set():
         raise Cancelled
     elapsed = time.monotonic() - start
-    parsed = parse_pi_jsonl(stdout_path)
+    parsed = parse_fx_jsonl(stdout_path)
+    if parsed["assistant_turns"] > turn_limit:
+        turn_exceeded = True
     parsed.update({"returncode": proc.returncode, "elapsed": elapsed, "timed_out": timed_out, "turn_exceeded": turn_exceeded})
-    write_json(outdir / "pi-result.json", parsed)
+    write_json(outdir / "fx-result.json", parsed)
     return parsed
 
 
@@ -567,11 +575,11 @@ def grader() -> Grader:
     return Grader(task_python=TASK_PY, mechanic_check=ROOT / "mechanic_check.py", pristine=BASE_FIXTURE, scratch=WORK / "tmp")
 
 
-def evaluate_task(task: dict, cwd: Path, pi_result: dict, outdir: Path) -> dict:
-    if pi_result.get("timed_out") or pi_result.get("turn_exceeded"):
+def evaluate_task(task: dict, cwd: Path, fx_result: dict, outdir: Path) -> dict:
+    if fx_result.get("timed_out") or fx_result.get("turn_exceeded"):
         return {"accepted": False, "error": "timeout or turn limit"}
     if task["role"] == "scout":
-        return grader().scout(task["required"], pi_result.get("final_text", ""))
+        return grader().scout(task["required"], fx_result.get("final_text", ""))
     defective = outdir / "defective"
     if defective.exists():
         shutil.rmtree(defective)
@@ -658,11 +666,11 @@ def run_condition(concurrency: int, repetition: int, run_id: str, profile: Profi
             if require_server and not server_pid():
                 raise RuntimeError("serving process died; condition is incomplete")
             dispatched = time.monotonic() - first_dispatch
-            result = run_pi(task["role"], index, profile, attempt["cwd"], task["prompt"], attempt["outdir"], timeout_s=480, turn_limit=20)
+            result = run_fx(task["role"], index, profile, attempt["cwd"], task["prompt"], attempt["outdir"], timeout_s=480, turn_limit=20)
             result["dispatch_offset"] = dispatched
             (attempt["outdir"] / "patch.diff").write_text(patch_text(attempt["cwd"]), encoding="utf-8")
             with results_lock:
-                results[task["id"]] = {"task": task, "pi": result, "cwd": str(attempt["cwd"]), "outdir": str(attempt["outdir"])}
+                results[task["id"]] = {"task": task, "fx": result, "cwd": str(attempt["cwd"]), "outdir": str(attempt["outdir"])}
             work.task_done()
     threads = [threading.Thread(target=worker, args=(i + 1,), daemon=True) for i in range(concurrency)]
     first_dispatch = time.monotonic()
@@ -678,7 +686,7 @@ def run_condition(concurrency: int, repetition: int, run_id: str, profile: Profi
         for attempt in attempts:
             task = attempt["task"]
             result = results[task["id"]]
-            evaluations[task["id"]] = evaluate_task(task, attempt["cwd"], result["pi"], attempt["outdir"] / "evaluation")
+            evaluations[task["id"]] = evaluate_task(task, attempt["cwd"], result["fx"], attempt["outdir"] / "evaluation")
         end_batch = time.monotonic()
     finally:
         for thread in threads:
@@ -735,7 +743,7 @@ def measurement_preflight() -> dict:
 
 def cmd_benchmark(args) -> int:
     profile = resolve_profile(args)
-    write_pi_agents(profile, workers=4)
+    write_fx_agents(profile, workers=4)
     register_task_plugin()
     log_offset = server_log_size()
     status = restart_with_empty_cache(args.profile)
@@ -777,7 +785,7 @@ def read_jobs(path: Path) -> list[tuple[str, Path, str]]:
 def cmd_pool(args) -> int:
     jobs = read_jobs(Path(args.jobs))
     _, profile = serving_profile()
-    write_pi_agents(profile, workers=args.concurrency)
+    write_fx_agents(profile, workers=args.concurrency)
     outdir = ROOT / "sessions" / f"pool-{int(time.time())}"
     free = queue.Queue()
     for worker in range(1, args.concurrency + 1):
@@ -787,7 +795,7 @@ def cmd_pool(args) -> int:
         number, (role, cwd, prompt) = numbered
         worker = free.get()
         try:
-            result = run_pi(role, worker, profile, cwd, prompt, outdir / f"job{number}-{role}", timeout_s=args.timeout)
+            result = run_fx(role, worker, profile, cwd, prompt, outdir / f"job{number}-{role}", timeout_s=args.timeout)
         finally:
             free.put(worker)
         done = result["returncode"] == 0 and not result["timed_out"] and not result["turn_exceeded"]
@@ -802,11 +810,11 @@ def cmd_pool(args) -> int:
 
 def cmd_lane(args) -> int:
     _, profile = serving_profile()
-    agent_dir = ROOT / "pi-agents" / f"manual-{args.role}"
-    write_pi_agent(agent_dir, profile)
+    agent_dir = ROOT / "fx-agents" / f"manual-{args.role}"
+    write_fx_agent(agent_dir, profile)
     env = clean_env()
-    env["PI_CODING_AGENT_DIR"] = str(agent_dir)
-    cmd = pi_command(args.role, profile, ROOT / "sessions" / f"manual-{args.role}", " ".join(args.prompt), mode=("--mode", "text", "--print"))
+    env["FX_HOME"] = str(agent_dir)
+    cmd = fx_command(args.role, profile, " ".join(args.prompt), json_events=False)
     status = subprocess.run(cmd, env=env).returncode
     if status < 0:
         die_by(-status)
@@ -815,7 +823,7 @@ def cmd_lane(args) -> int:
 
 def cmd_probe(args) -> int:
     _, profile = serving_profile()
-    write_pi_agents(profile, workers=1)
+    write_fx_agents(profile, workers=1)
     warm = warm_server()
     if not warm.get("ok"):
         print(json.dumps({"warmup": warm}, indent=2), file=sys.stderr)
@@ -823,16 +831,16 @@ def cmd_probe(args) -> int:
     outdir = ROOT / "evidence" / f"integration-probe-{int(time.time())}"
     write_json(outdir / "warmup.json", warm)
     prepare_fixture()
-    probe = WORK / "tmp" / "pi-probe"
+    probe = WORK / "tmp" / "fx-probe"
     if probe.exists():
         shutil.rmtree(probe)
     probe.mkdir(parents=True)
     (probe / "one.txt").write_text("alpha fact\n", encoding="utf-8")
     (probe / "two.txt").write_text("beta fact\n", encoding="utf-8")
-    scout = run_pi("scout", 1, profile, probe, "Read both text files and state the two facts with exact file paths. FINAL ANSWER concise.", outdir / "scout", timeout_s=240)
+    scout = run_fx("scout", 1, profile, probe, "Read both text files and state the two facts with exact file paths. FINAL ANSWER concise.", outdir / "scout", timeout_s=240)
     mechdir = probe / "mech"
     shutil.copytree(probe, mechdir, dirs_exist_ok=True)
-    mechanic = run_pi("mechanic", 1, profile, mechdir, f"Change one.txt so it contains exactly `alpha integrated`. Then run `{TASK_PY} -c \"from pathlib import Path; assert Path('one.txt').read_text() == 'alpha integrated'\"` and report proof.", outdir / "mechanic", timeout_s=300)
+    mechanic = run_fx("mechanic", 1, profile, mechdir, f"Change one.txt so it contains exactly `alpha integrated`. Then run `{TASK_PY} -c \"from pathlib import Path; assert Path('one.txt').read_text() == 'alpha integrated'\"` and report proof.", outdir / "mechanic", timeout_s=300)
     return 0 if scout["final_text"] and mechanic["returncode"] == 0 else 1
 
 
@@ -920,7 +928,7 @@ def cmd_regrade(args) -> int:
                     git(cwd, "apply", str(patch.resolve()))
                 except subprocess.CalledProcessError as exc:
                     raise RuntimeError(f"{patch} does not apply to the {task_id} fixture") from exc
-            summary["evaluations"][task_id] = evaluate_task(attempt["task"], cwd, attempt["pi"], outdir / "evaluation")
+            summary["evaluations"][task_id] = evaluate_task(attempt["task"], cwd, attempt["fx"], outdir / "evaluation")
         summary["accepted"] = sum(1 for value in summary["evaluations"].values() if value.get("accepted"))
         summary["verified_tasks_per_hour"] = summary["accepted"] / (summary["batch_elapsed_seconds"] / 3600)
         write_json(path, summary)
@@ -935,23 +943,23 @@ def cmd_analyze(args) -> int:
         summary = read_json(path)
         summaries.append(summary)
         intervals = [i for task_id, a in summary["attempts"].items()
-                     for i in inference_intervals(path.parent / "attempts" / task_id / "pi.jsonl", a["pi"]["dispatch_offset"])]
+                     for i in inference_intervals(path.parent / "attempts" / task_id / "fx.jsonl", a["fx"]["dispatch_offset"])]
         summary["inference_overlap_seconds"] = overlap_seconds(intervals)
         summary["memory"] = memory_summary(path.parent / "monitor.jsonl")
         summary["serving"] = request_rates(path.parent / "server.log", summary["wall_start"], summary["agent_loop_elapsed_seconds"])
         for task_id, attempt in sorted(summary["attempts"].items()):
-            pi = attempt["pi"]
+            fx = attempt["fx"]
             evaluation = summary["evaluations"].get(task_id, {})
             rows.append({
                 "run_id": summary["run_id"], "repetition": summary["repetition"], "concurrency": summary["concurrency"],
                 "task": task_id, "role": attempt["task"]["role"], "accepted": evaluation.get("accepted", False),
-                "queue_wait": pi.get("dispatch_offset"), "first_generated": pi.get("first_generated_elapsed"),
-                "first_tool": pi.get("first_tool_elapsed"), "tool_seconds": pi.get("tool_seconds"),
-                "reasoning_tokens": pi.get("usage", {}).get("reasoning"),
-                "elapsed": pi.get("elapsed"), "timed_out": pi.get("timed_out"), "turn_exceeded": pi.get("turn_exceeded"),
-                "assistant_turns": pi.get("assistant_turns"), "input_tokens": pi.get("usage", {}).get("input"),
-                "output_tokens": pi.get("usage", {}).get("output"), "cache_read_tokens": pi.get("usage", {}).get("cacheRead"),
-                "retries": pi.get("retries"), "compactions": pi.get("compactions"), "returncode": pi.get("returncode"),
+                "queue_wait": fx.get("dispatch_offset"), "first_generated": fx.get("first_generated_elapsed"),
+                "first_tool": fx.get("first_tool_elapsed"), "tool_seconds": fx.get("tool_seconds"),
+                "reasoning_tokens": fx.get("usage", {}).get("reasoning"),
+                "elapsed": fx.get("elapsed"), "timed_out": fx.get("timed_out"), "turn_exceeded": fx.get("turn_exceeded"),
+                "assistant_turns": fx.get("assistant_turns"), "input_tokens": fx.get("usage", {}).get("input"),
+                "output_tokens": fx.get("usage", {}).get("output"), "cache_read_tokens": fx.get("usage", {}).get("cacheRead"),
+                "retries": fx.get("retries"), "compactions": fx.get("compactions"), "returncode": fx.get("returncode"),
                 "verified_tasks_per_hour": summary["verified_tasks_per_hour"], "batch_elapsed_seconds": summary["batch_elapsed_seconds"],
             })
     runs = {}

@@ -1,25 +1,25 @@
-# Local Qwen4 lanes on this M1 Max
+# Local Qwen4 lanes on the M5 Max host
 
-Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent Pi processes. Results and the recommendation are in [REPORT.md](REPORT.md). Exact revisions are in [config/pins.json](config/pins.json).
+Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.2.1) and rebaselines separately from the historical M1 Max numbers.
 
-Run every command below from the repository root. Nothing here changes global Pi or oMLX settings.
+Run every command below from the repository root. Nothing here changes global oMLX or FX settings.
 
-**Power first.** Use a charger that can hold the battery level during inference. The 30 W adapter used for the first sweep could not: the battery drained and request speed fell by more than half. `benchmark` refuses to start below 20% battery.
+**Power first.** Use a charger that can hold the battery level during inference; the original sweep's 30 W adapter could not. `benchmark` refuses to start below 20% battery.
 
-**Profiles.** `--profile` selects every serving and lane setting that experiments vary: reasoning effort, scout thinking, MTP, context, FP16 activations, n-gram table offload and scheduler policy. They are defined in `PROFILES` in `lab.py`; `benchmark` records the full profile and `config/pins.json` with each result. `lab start` rewrites the oMLX settings from the profile, so change settings there, not in the oMLX admin page. `pool`, `lane` and `probe` use the profile the running server was started with.
+**Profiles.** `--profile` selects every serving and lane setting that experiments vary: reasoning effort, scout thinking, MTP, context, FP16/BF16 activations, DFlash, PLE offload and scheduler policy. They are defined in `PROFILES` in `lab.py`; `benchmark` records the full profile and `config/pins.json` with each result. `lab start` rewrites the isolated oMLX settings under `lab/omlx-state` from the profile, so change settings there, not in the oMLX admin page. `pool`, `lane` and `probe` use the profile the running server was started with.
 
 | Profile | Differs from `baseline` |
 | --- | --- |
-| `baseline` | Pi `qwen-chat-template` format: thinking on, no effort sent, so Qwen4 renders **high** effort; 2048-token thinking budget |
-| `low` | sends `reasoning_effort: "low"`, which renders "Reasoning effort is set to low." ([evidence](evidence/effort-render.json)) |
+| `baseline` | Template-default thinking: thinking on, no explicit effort sent; FP16 activations, DFlash2 on |
+| `low` | sends `reasoning_effort: "low"` for scout/mechanic; worker stays high |
 | `low-scout-nothink` | `low`, and scouts run with thinking off |
-| `low-fp16` | `low`, FP16 activations |
+| `low-bf16` | `low`, BF16 activations |
 | `low-ple-resident` | `low`, n-gram table kept in memory instead of offloaded to SSD |
 | `low-mtp` | `low`, MTP on |
 | `low-chunked-prefill` | `low`, chunked prefill |
 | `low-decode-priority` | `low`, scheduler gives decode priority over prefill |
 
-**Pinned stack.** Lanes run the Pi release named in `config/pins.json` from `~/.local/share/pi-runtime/releases/`, never the mutable `~/.local/bin/pi`. `start` refuses to run when that Pi or the oMLX checkout does not match the pins.
+**Pinned stack.** Lanes run the FX release named in `config/pins.json` from `~/.local/share/qwen4/fx/releases/`, never a mutable `fx` on `PATH`. `start` refuses to run when that FX binary or the installed oMLX build in `~/.omlx/current` does not match the pins. The isolated lab server uses the host-built oMLX binary and the host model checkpoints in `~/.omlx/models`, with its own settings/cache state under `lab/omlx-state` on `127.0.0.1:18123`.
 
 ## Everyday use
 
@@ -33,8 +33,8 @@ One scout or one mechanic, run from the directory it should work on. A mechanic 
 
 ```sh
 cd /path/to/checkout
-/Users/josh/d/qwen4/lab/bin/pi-scout "Where is X configured? Cite files and lines."
-/Users/josh/d/qwen4/lab/bin/pi-mechanic "Reject empty names in Y, add a test, run it."
+/Users/josh/repos/qwen4/lab/bin/fx-scout "Where is X configured? Cite files and lines."
+/Users/josh/repos/qwen4/lab/bin/fx-mechanic "Reject empty names in Y, add a test, run it."
 ```
 
 A pool at the recommended concurrency of two. The job file has one `role<TAB>directory<TAB>prompt` line per job. Give each mechanic its own directory.
@@ -47,33 +47,17 @@ lab/bin/lab pool jobs.tsv --concurrency 2
 
 The pool does not verify answers. Check them yourself. Ctrl-C stops the running agents and leaves the server up.
 
-## Rebuild from nothing
+## Setup and task venv
 
-Needs an arm64 Mac, Xcode with the Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`), Python 3.13, `uv`, `gh`, about 70 GB of free disk, and the Pi release pinned in `config/pins.json` (1.8.0) installed under `~/.local/share/pi-runtime/releases/`.
-
-oMLX is upstream `main` at `020e17c` with the open pull request [jundot/omlx#5981](https://github.com/jundot/omlx/pull/5981) (deferred logprob commit on the Qwen4 decode path) merged in. The merge commit lives on branch `qwen4-lab/main-020e17c-pr5981` of `laputa-systems/omlx`. Its kernels need CMake, taken from the `laputa-systems/cmake-build` release named in the pins.
+`./setup.sh` builds or reuses the pinned oMLX integration build, downloads both pinned checkpoints into `~/.omlx/models`, writes `~/.omlx/model_settings.json`, and builds/installs the pinned FX fork release. It needs Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and `zig` unless the FX release is already installed. The task venv used by `lab.py`, `coding.py` and the unit tests needs pytest:
 
 ```sh
-gh release download release-973009dec3f690c9d41122d27c6e8f93ef7f7e70 -R laputa-systems/cmake-build \
-  -p 'cmake-4.4.5-aarch64-apple-darwin.tar.xz' -p SHA256SUMS -D .work/dl/cmake
-(cd .work/dl/cmake && grep aarch64-apple-darwin.tar.xz SHA256SUMS | shasum -a 256 -c)
-mkdir -p .work/tools/cmake && tar -xJf .work/dl/cmake/cmake-4.4.5-aarch64-apple-darwin.tar.xz -C .work/tools/cmake
-git clone -b qwen4-lab/main-020e17c-pr5981 https://github.com/laputa-systems/omlx .work/src/omlx
-git -C .work/src/omlx checkout 77f71f3afd7631a16eb5a94b433b42f70f4a65fd
-python3.13 -m venv .work/venv-omlx
-(cd .work/src/omlx && PATH="$OLDPWD/.work/tools/cmake/usr/bin:$PATH" make install PYTHON="$OLDPWD/.work/venv-omlx/bin/python")
-uv pip install --python .work/venv-omlx/bin/python --no-deps xgrammar==0.2.9 apache-tvm-ffi==0.1.11
 uv venv --python 3.15 .work/venv-task
 uv pip install --python .work/venv-task/bin/python pytest==9.2.0
-(cd lab && ../.work/venv-omlx/bin/python download_model.py)   # 35 GB
 lab/bin/lab setup
-lab/bin/lab start --wait 600
-lab/bin/lab probe                                             # scout and mechanic tool-call check
 ```
 
-The checkpoint's tokenizer imports `xgrammar`, which oMLX's default install omits. `--no-deps` installs oMLX's own pins for it without pulling in PyTorch.
-
-`lab setup` also registers the task repository's pytest plugin in `.work/venv-task`; without it, 14 of the task repository's tests fail on unmodified code. These steps were replayed on 2026-12-04 after `.work/` was lost, except the model download, which was still present.
+`lab setup` also registers the task repository's pytest plugin in `.work/venv-task`; without it, 14 of the task repository's tests fail on unmodified code. `lab start` uses the isolated server state under `lab/omlx-state`; the daily `bin/fx` launcher uses `bin/serve` and `~/.omlx`.
 
 ## Repeat the benchmark
 
@@ -87,7 +71,7 @@ lab/bin/lab analyze
 lab/bin/lab stop
 ```
 
-`benchmark` restarts the server with an empty prefix cache, writes the Pi lane configs, and leaves raw logs in `lab/results/NAME/rep*/c*/`. `analyze` reports each run id separately in `lab/analysis/`. Use a new `NAME`: reusing `primary` overwrites the recorded results. Give each profile its own run id.
+`benchmark` restarts the server with an empty prefix cache, writes the FX lane configs, and leaves raw logs in `lab/results/NAME/rep*/c*/`. `analyze` reports each run id separately in `lab/analysis/`. Use a new `NAME`: reusing `primary` overwrites the recorded results. Give each profile its own run id.
 
 ## Fast checks
 
@@ -97,7 +81,7 @@ Other GPU work, such as a game, cuts decode speed by half or more. Run measureme
 
 ## Refresh gates (`lab/gate.py`)
 
-`lab/gate.py` selects and runs bounded Edit, Change, Scenario and Full gates against the shipped stack (`pi/models.json`, `127.0.0.1:8000`) using only the Python standard library and existing probes (`serve_probe.py`, `c2_probe.py`, `coding.py`).
+`lab/gate.py` selects and runs bounded Edit, Change, Scenario and Full gates against the shipped stack (`fx/settings.json`, `127.0.0.1:8000`) using only the Python standard library and existing probes (`serve_probe.py`, `c2_probe.py`, `coding.py`).
 
 ```sh
 python3 lab/gate.py list
@@ -109,24 +93,24 @@ python3 lab/gate.py run coding-all --authorize-full coding-all --label full-run
 
 - **Ownership and side effects:** `list` and `plan` have no side effects. `run` writes per-gate stdout/stderr logs under `.work/tmp/gate/<UTC>/` and prints JSONL (`preflight`, one row per gate, `summary`) to stdout. Change/Scenario/Full gates require an already-running server serving the target model; `gate.py` never starts or stops oMLX.
 - **Safety and cleanup:** empty or unknown selectors exit `2` before running anything. The `full` tier cannot be selected as a group or alias; each Full gate requires `--authorize-full NAME`. Each gate runs in its own process group under its time ceiling; nonzero exit (`fail`), timeout (`timeout`), leftover child processes (`leaked`), or an unreachable/mismatched server (`blocked`) all count as nonpass and exit `1`.
-- **Ceilings vs. measured costs (M1 Max, shipped oMLX 0.8.6rc1, 60 W AC):**
+- **Ceilings vs. measured costs:** historical M1 Max costs are recorded in prior receipts; measure again on the M5 Max host before treating timings as current.
 
-| Gate | Tier | Proposed ceiling | Measured (2026-12-14) | What it runs |
-| --- | --- | --- | --- | --- |
-| `shell-syntax` | `edit` | 60 s | 0.03 s | `sh -n` on `setup.sh` and `bin/*` |
-| `lab-unit` | `edit` | 60 s | ~20 s | `test_gate.py`, `test_omlx_build.py`, `test_runner.py`, `test_telemetry.py` |
-| `grading-unit` | `edit` | 60 s | ~37 s | `test_grading.py` (needs `.work/src/omlx` and task venv) |
-| `serve-2k` | `change` | 180 s | 16.1 s | `serve_probe.py --lanes 1 --tokens 2000 --decode-tokens 128` |
-| `c2-8k` | `change` | 180 s | 15.4–17.0 s | `c2_probe.py --tokens 8000 --sample-interval 1` |
-| `scheduler-8k` | `change` | 180 s | unmeasured | `serve_probe.py --scheduler` |
-| `c2-64k-mixed` | `scenario` | 1200 s | unmeasured here | `c2_probe.py --tokens 64000 --concurrent-short --sample-interval 1` |
-| `coding-all` | `full` | 14400 s | unmeasured here | `coding.py run --require-all` (manual-only, requires `--authorize-full coding-all`) |
+| Gate | Tier | Proposed ceiling | What it runs |
+| --- | --- | --- | --- |
+| `shell-syntax` | `edit` | 60 s | `sh -n` on `setup.sh` and `bin/*` |
+| `lab-unit` | `edit` | 60 s | `test_gate.py`, `test_omlx_build.py`, `test_runner.py`, `test_telemetry.py` |
+| `grading-unit` | `edit` | 60 s | `test_grading.py` (needs the task venv and task fixture) |
+| `serve-2k` | `change` | 180 s | `serve_probe.py --lanes 1 --tokens 2000 --decode-tokens 128` |
+| `c2-8k` | `change` | 180 s | `c2_probe.py --tokens 8000 --sample-interval 1` |
+| `scheduler-8k` | `change` | 180 s | `serve_probe.py --scheduler` |
+| `c2-64k-mixed` | `scenario` | 1200 s | `c2_probe.py --tokens 64000 --concurrent-short --sample-interval 1` |
+| `coding-all` | `full` | 14400 s | `coding.py run --require-all` (manual-only, requires `--authorize-full coding-all`) |
 
 Use each server gate’s `perf_valid` for timing decisions. Preflight is provisional. Before and after samples require ≥60 W AC, no discharge or battery percentage loss, clear thermal and performance warnings, and ≤5% GPU utilization. This conservative idle threshold screens for competing work. Missing signals invalidate timings. Snapshots can miss transient contention, so keep the host quiet. Functional outcomes remain separate.
 
 Run `python3 lab/gate.py run scheduler-8k --label ID` to compare a short code stream alone and 500 ms into an approximately 8K prompt. Fresh identifiers discourage cache hits. Inspect actual prompt and cached tokens, arrival offset, first-output ordering, short TTFT delta and p95/max gaps between nonempty SSE chunks. A chunk may bundle tokens. The client uses the interval before first output as a prefill proxy and rejects missed overlaps or insufficient chunks. Repeat paired trials before attributing delays to scheduling.
 
-`coding-all` requires a fresh label, prepared tasks and the local Pi endpoint. It grades mechanics and records scout rubrics in `.work/coding/runs/ID/grades.json`. A pending scout makes the gate fail. After reviewing each answer, write `grades-manual.json` alongside it with entries like `{"scout-task-id":{"accepted":true}}` and run `python3 lab/coding.py grade ID --require-all` to check all six without repeating inference. Manual decisions apply only to pending scouts.
+`coding-all` requires a fresh label, prepared tasks and the local FX endpoint. It grades mechanics and records scout rubrics in `.work/coding/runs/ID/grades.json`. A pending scout makes the gate fail. After reviewing each answer, write `grades-manual.json` alongside it with entries like `{"scout-task-id":{"accepted":true}}` and run `python3 lab/coding.py grade ID --require-all` to check all six without repeating inference. Manual decisions apply only to pending scouts.
 
 ## Layout
 
@@ -134,12 +118,12 @@ Run `python3 lab/gate.py run scheduler-8k --label ID` to compare a short code st
 | --- | --- |
 | `gate.py`, `test_gate.py` | Bounded refresh gate selector, preflight, process-group timeout/cleanup, and unit tests |
 | `serve_probe.py`, `c2_probe.py` | Serving, needle-retrieval, continuous-footprint, and cancel probes |
-| `lab.py` | Server control, Pi lanes, benchmark, pool, long-context probe, analysis |
+| `lab.py` | Server control, FX lanes, benchmark, pool, long-context probe, analysis |
 | `grading.py`, `mechanic_check.py` | External evaluators |
 | `telemetry.py` | Memory, battery and request-overlap summaries |
 | `tasks/` | Frozen manifest and base snapshot of the task repository |
 | `analysis/` | `summary.json`, `results.csv`, and per-condition result files |
 | `evidence/` | Host record, model checksums, preflights, integration probe, MTP calibration |
-| `results/` (not in Git) | Raw Pi JSONL, server logs, monitor samples, patches, evaluator logs |
+| `results/` (not in Git) | Raw FX JSONL, server logs, monitor samples, patches, evaluator logs |
 
 Tests: `cd lab && ../.work/venv-task/bin/python -m pytest -q`.

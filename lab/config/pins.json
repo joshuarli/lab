@@ -2,29 +2,16 @@
   "model_base_repo": "Qwen/Qwen4-35B-A3B",
   "model_base_revision": "849378c8db0d4537b7c6731738147378729d8920",
   "model_repo": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
-  "model_revision": "1818a053e7a73515b84be7661dd628c4db7e375f",
-  "omlx_extra_packages": [
-    "xgrammar==0.2.9",
-    "apache-tvm-ffi==0.1.11"
-  ],
-  "omlx_revision": "77f71f3afd7631a16eb5a94b433b42f70f4a65fd",
-  "omlx_version": "0.8.5",
-  "pi_runtime_release": "7a98c97c90bcab3ed8afe750ae8ab7dc4da915ca29fcfc67fa74c80c7f2ceddf",
-  "pi_version": "1.8.0",
-  "pytest_version": "9.2.0",
+  "model_revision": "b2ba2a33a33b9885ec2795ad418bcf54735499d1",
+  "draft_repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+  "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+  "omlx_repository": "https://github.com/laputa-systems/omlx",
+  "omlx_branch": "qwen4-integration",
+  "omlx_revision": "d476a3ab85904461777f78ad92d289ea9ae9f8dd",
+  "omlx_version": "0.8.6rc2",
+  "fx_commit": "d09ab5f8daabb1f184bda180aca6ce6f4b62edb7",
+  "fx_version": "0.0.20",
   "task_revision": "e978e89",
   "task_source": "/Users/josh/repos/pytest-parallel",
-  "omlx_source": {
-    "repository": "https://github.com/laputa-systems/omlx",
-    "branch": "qwen4-lab/main-020e17c-pr5981",
-    "upstream_base": "020e17c5b327fd263f30bf9251e6922b940ae366",
-    "merged_pull_requests": [
-      "https://github.com/jundot/omlx/pull/5981 @ c7fc45061d4ca112d023c151892993d179967f0f"
-    ]
-  },
-  "cmake": {
-    "repository": "laputa-systems/cmake-build",
-    "release": "release-973009dec3f690c9d41122d27c6e8f93ef7f7e70",
-    "version": "4.4.5"
-  }
+  "pytest_version": "9.2.0"
 }

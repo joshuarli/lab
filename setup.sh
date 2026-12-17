@@ -3,23 +3,43 @@ set -eu
 
 here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 
-OMLX_REPO=https://github.com/laputa-systems/omlx.git
-OMLX_BRANCH=qwen4-integration
-OMLX_COMMIT=d476a3ab85904461777f78ad92d289ea9ae9f8dd
-OMLX_VERSION=0.8.6rc2
-PI_VERSION=1.10.0
-PI_SUBAGENTS_VERSION=0.90.0
-PI_RUNTIME="${XDG_DATA_HOME:-$HOME/.local/share}/pi-runtime/current"
-USR_ROOT="${USR_ROOT:-$HOME/usr}"
+PINS="$here/lab/config/pins.json"
+FX_REPO="${FX_REPO:-$HOME/repos/laputa-systems/fx}"
+FX_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/qwen4/fx"
+FX_RUNTIME="$FX_DATA/current"
+FX_RELEASES="$FX_DATA/releases"
 
 fail() {
   echo "setup.sh: $*" >&2
   exit 1
 }
 
-for tool in git python3.11 uv uvx jaq xcrun rustc cargo; do
+for tool in git uv uvx jaq xcrun rustc cargo; do
   command -v "$tool" >/dev/null || fail "$tool is required"
 done
+
+pin() {
+  jaq -er "$1" "$PINS"
+}
+
+OMLX_REPO=$(pin '.omlx_repository')
+OMLX_BRANCH=$(pin '.omlx_branch')
+OMLX_COMMIT=$(pin '.omlx_revision')
+OMLX_VERSION=$(pin '.omlx_version')
+FX_VERSION=$(pin '.fx_version')
+FX_COMMIT=$(pin '.fx_commit')
+MODEL_REPO=$(pin '.model_repo')
+MODEL_REVISION=$(pin '.model_revision')
+MODEL_ID=Qwen4-35B-A3B-oQ4e-mtp
+DRAFT_REPO=$(pin '.draft_repo')
+DRAFT_REVISION=$(pin '.draft_revision')
+DRAFT_ID=Qwen4-35B-A3B-Dflash2
+
+PY311="${PYTHON3_11:-$(command -v python3.11 || true)}"
+if [ -z "$PY311" ]; then
+  PY311=$(uv python find 3.11 2>/dev/null || true)
+fi
+[ -n "$PY311" ] && [ -x "$PY311" ] || fail "python3.11 is required (install it or uv python install 3.11)"
 
 STATE="$HOME/.omlx"
 MODELS="$STATE/models"
@@ -31,7 +51,7 @@ CURRENT="$STATE/current"
 
 verify_build() {
   [ -x "$TARGET/bin/omlx" ] &&
-    python3.11 "$here/lab/omlx_build.py" verify "$TARGET" "$OMLX_COMMIT" "$OMLX_VERSION"
+    "$PY311" "$here/lab/omlx_build.py" verify "$TARGET" "$OMLX_COMMIT" "$OMLX_VERSION"
 }
 
 select_cached_build() {
@@ -62,45 +82,56 @@ if ! select_cached_build; then
   trap - EXIT INT TERM
 fi
 
-python3.11 "$here/lab/omlx_build.py" publish "$TARGET" "$CURRENT"
+"$PY311" "$here/lab/omlx_build.py" publish "$TARGET" "$CURRENT"
 
-pi_version() {
-  pi --version 2>/dev/null || true
+fx_version() {
+  "$1" --version 2>/dev/null || true
 }
 
-pi_subagents_version() {
-  jaq -r '.version' "$PI_RUNTIME/node_modules/pi-subagents/package.json" 2>/dev/null || true
-}
-
-if [ "$(pi_version)" != "$PI_VERSION" ] || [ "$(pi_subagents_version)" != "$PI_SUBAGENTS_VERSION" ]; then
-  [ -x "$USR_ROOT/sync" ] ||
-    fail "Pi $PI_VERSION with pi-subagents $PI_SUBAGENTS_VERSION is required; install $USR_ROOT or run 'cd $USR_ROOT && sh sync tools pi'"
-  (cd "$USR_ROOT" && sh sync tools pi)
-  [ "$(pi_version)" = "$PI_VERSION" ] ||
-    fail "Pi $PI_VERSION is required, found $(pi_version)"
-  [ "$(pi_subagents_version)" = "$PI_SUBAGENTS_VERSION" ] ||
-    fail "pi-subagents $PI_SUBAGENTS_VERSION is required, found $(pi_subagents_version)"
+released_fx="$FX_RELEASES/$FX_COMMIT/bin/fx"
+if [ ! -x "$released_fx" ] || [ "$(fx_version "$released_fx")" != "$FX_VERSION" ]; then
+  [ -d "$FX_REPO/.git" ] || fail "FX fork checkout is required at $FX_REPO (set FX_REPO)"
+  actual_commit=$(git -C "$FX_REPO" rev-parse HEAD 2>/dev/null || true)
+  [ "$actual_commit" = "$FX_COMMIT" ] ||
+    fail "FX fork $FX_REPO is at ${actual_commit:-nothing}; expected $FX_COMMIT"
+  [ -z "$(git -C "$FX_REPO" status --porcelain)" ] ||
+    fail "FX fork $FX_REPO has uncommitted changes; clean it before setup"
+  command -v zig >/dev/null || fail "zig is required to build FX $FX_VERSION"
+  (cd "$FX_REPO" && zig build -Doptimize=ReleaseSafe)
+  built_fx="$FX_REPO/zig-out/bin/fx"
+  [ -x "$built_fx" ] && [ "$(fx_version "$built_fx")" = "$FX_VERSION" ] ||
+    fail "built FX at $built_fx does not report $FX_VERSION"
+  mkdir -p "$FX_RELEASES/$FX_COMMIT/bin"
+  cp "$built_fx" "$released_fx"
+  chmod 755 "$released_fx"
 fi
+[ "$(fx_version "$released_fx")" = "$FX_VERSION" ] ||
+  fail "FX $FX_VERSION is required, found $(fx_version "$released_fx")"
+mkdir -p "$FX_DATA"
+ln -sfn "$FX_RELEASES/$FX_COMMIT" "$FX_RUNTIME"
 
 fetch() {
   uvx --from huggingface_hub==2.7.0 hf download "$1" --revision "$2" --local-dir "$MODELS/$3"
 }
-fetch mlx-community/Qwen4-35B-A3B-oQ4e-mtp b2ba2a33a33b9885ec2795ad418bcf54735499d1 Qwen4-35B-A3B-oQ4e-mtp
-fetch RadixArk/Qwen4-35B-A3B-Dflash2 162f0a55c9d0649a91eaf7d4514df15f6c5c95c8 Qwen4-35B-A3B-Dflash2
+fetch "$MODEL_REPO" "$MODEL_REVISION" "$MODEL_ID"
+fetch "$DRAFT_REPO" "$DRAFT_REVISION" "$DRAFT_ID"
 
 mkdir -p "$(dirname "$SETTINGS")"
 [ -f "$SETTINGS" ] || printf '{"version": 3, "models": {}}\n' > "$SETTINGS"
 tmp="$SETTINGS.tmp"
 trap 'rm -f "$tmp"' EXIT INT TERM
-DRAFT="$MODELS/Qwen4-35B-A3B-Dflash2" jaq '
+model_id="$MODEL_ID"
+draft_id="$DRAFT_ID"
+draft_path="$MODELS/$draft_id"
+MODEL_ID="$model_id" DRAFT_ID="$draft_id" DRAFT="$draft_path" jaq '
   .version = 3
-  | .models["Qwen4-35B-A3B-oQ4e-mtp"] = {
+  | .models[env.MODEL_ID] = {
       is_pinned: true, is_default: true, trust_remote_code: true,
       max_context_window: 131072, max_tokens: 16384,
       temperature: 1.0, top_p: 0.95, top_k: 20, ttl_seconds: null,
       activation_fp16_enabled: true, mtp_enabled: false,
       qwen4_ple_ssd_offload: true, qwen35_ane_prefill_enabled: false,
       dflash_enabled: true, dflash_draft_model: env.DRAFT}
-  | .models["Qwen4-35B-A3B-Dflash2"] = {is_hidden: true}
+  | .models[env.DRAFT_ID] = {is_hidden: true}
 ' "$SETTINGS" > "$tmp"
 mv "$tmp" "$SETTINGS"
