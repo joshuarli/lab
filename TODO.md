@@ -7,4 +7,5 @@ The previous M1 Max/Pi stack's Campaign 2 follow-ups and Oxil spike are complete
 - **Optional — decision-model spike:** DM-01..DM-05 remain deferred behind the new-host rebaseline; Clef-Flash oQ4e speed was already rejected on the previous host.
 - **Upstream oMLX watch:** prioritize [jundot/omlx#6271](https://github.com/jundot/omlx/discussions/6271) (concurrent/chunked prefill scheduling) ahead of [jundot/omlx#5986](https://github.com/jundot/omlx/issues/5986) (QSA KV quantization).
 - **Upstream FX watch:** track upstream fx releases and keep the `laputa-systems/fx` fork delta small; verify the three-route provider specialization plan in `docs/roadmap.md`.
+- **FX local-only enforcement:** qwen4 config/launcher pins `omlx` and uses no external credentials, but upstream FX still compiles built-in providers and accepts CLI provider overrides; enforce local-only provider admission in the FX fork under the F5 specialization plan.
 - **Upstream Oxil watch:** revisit [zach0028/oxil](https://github.com/zach0028/oxil) if continuous batching (or PLE offload) lands, or if single-lane >256K context sessions become a regular need.
