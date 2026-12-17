@@ -60,7 +60,7 @@ Settings: FP16 activations, DFlash2 speculation (official FP16 drafter), MTP off
 
 ## M5 Max baseline (shipped FX + oMLX stack, provisional)
 
-Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`e52ee16e054b`). Receipt: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU-heavy work during measurement and pre-existing swap was in use, so treat these as initial serving-baseline numbers, not a clean isolated sweep.
+Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`d09ab5f8daab`). Receipt: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU-heavy work during measurement and pre-existing swap was in use, so treat these as initial serving-baseline numbers, not a clean isolated sweep.
 
 | Probe | Result |
 | --- | --- |

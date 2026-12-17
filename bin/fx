@@ -16,4 +16,4 @@ if [ -z "$fx_bin" ] || [ ! -x "$fx_bin" ] || [ "$fx_bin" = "$self" ]; then
   exit 127
 fi
 
-FX_HOME="$fx_home" FX_MAX_CONCURRENT_SUBAGENTS=2 exec "$fx_bin" "$@"
+FX_HOME="$fx_home" FX_PROVIDER=omlx FX_MAX_CONCURRENT_SUBAGENTS=2 exec "$fx_bin" "$@"
