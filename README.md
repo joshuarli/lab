@@ -40,7 +40,7 @@ For harder bugs, prefer decomposing work across roles rather than handing one la
 A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git worktree based on HEAD. FX removes that worktree when the run ends and writes the diff to `$FX_HOME/worktree-diffs/<agent>.patch` (with this repository's `bin/fx`, `fx/worktree-diffs/<agent>.patch`). Apply it with `git apply <patch>` rather than looking for the removed worktree or copying files by hand.
 ### Extended 256K mode (opt-in)
 
-128K (`131,072`) is the everyday default. Historical M1 Max measurements qualified contexts up to ~219K actual tokens (near 256K with 16K output headroom) at up to 35 GB max snapshot footprint; the new M5 Max host has not yet repeated that ladder. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `context_window: 262144` under `providers.omlx.model_metadata` in [fx/settings.json](fx/settings.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
+128K (`131,072`) is the everyday default. Historical M1 Max measurements qualified contexts up to ~219K actual tokens (near 256K with 16K output headroom) at up to 35 GB max snapshot footprint. The M5 Max host has repeated a 128K-class single-lane probe (125,771 actual tokens, 3/3 needles, 32 GB sampled peak, pressure level 2 and swap growth on the shared 48 GB host); 192K/256K opt-in has not been repeated on M5 Max. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `context_window: 262144` under `providers.omlx.model_metadata` in [fx/settings.json](fx/settings.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
 
 ## Pins
 
@@ -58,21 +58,26 @@ Settings: FP16 activations, DFlash2 speculation (official FP16 drafter), MTP off
 - To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
 - To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 
-## M5 Max baseline (shipped FX + oMLX stack, provisional)
+## M5 Max baseline (shipped FX + oMLX stack)
 
-Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`d09ab5f8daab`). Receipt: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU-heavy work during measurement and pre-existing swap was in use, so treat these as initial serving-baseline numbers, not a clean isolated sweep.
+Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`d09ab5f8daab`). Receipt and full methods: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU work and pre-existing swap was in use, so these are shared-host baseline numbers, not an isolated sweep.
 
 | Probe | Result |
 | --- | --- |
-| `serve-2k` fresh (1,850 tokens, 0 cached) | TTFT 0.40 s, 4,679 tok/s prefill, 141.0 tok/s decode |
-| `serve-2k` cached follow-up (2,048 cached) | TTFT 0.23 s, 137.7 tok/s decode |
-| `serve-2k` code decode (128 tokens) | 139.2 tok/s decode |
-| `c2-8k` cold (7,363 tokens) | TTFT 1.92 s, 3,826 tok/s prefill, 143.5 tok/s decode, 3/3 needles |
-| `c2-8k` warm (7,358 cached) | TTFT 0.22 s, 33,773 effective prefill tok/s, 109.4 tok/s decode |
+| `serve-2k` fresh (1,850 tokens, 0 cached) | TTFT 0.89 s, 2,076 tok/s prefill, 132.7 tok/s decode |
+| `serve-2k` cached follow-up (2,048 cached) | TTFT 0.25 s, 126.5 tok/s decode |
+| `serve-2k` code decode (128 tokens) | 161.4 tok/s decode |
+| `c2-8k` cold (7,361 tokens) | TTFT 2.04 s, 3,611 tok/s prefill, 114.7 tok/s decode, 3/3 needles |
+| `c2-8k` warm (7,356 cached) | TTFT 0.25 s, 30,531 effective prefill tok/s, 97.9 tok/s decode |
 | `c2-8k` footprint | 22–23 GB sampled peak, pressure level 1, no new swap |
-| `scheduler-8k` | idle TTFT 0.193 s; 7,081-token request TTFT 1.963 s; short request during prefill TTFT 2.015 s (delta 1.822 s, max gap 1.229 s) |
+| `scheduler-8k` | idle TTFT 0.187 s; 7,081-token request TTFT 1.881 s; short request during prefill TTFT 1.746 s (delta 1.558 s, max gap 0.680 s) |
+| `c2-64k-mixed` (54,762 tokens) | cold TTFT 19.73 s, 2,776 tok/s prefill, 3/3 needles; peak 29 GB, pressure 2; concurrent short TTFT 18.83 s |
+| 128K-class long context (125,771 tokens, 1 lane) | cold TTFT 58.44 s, 2,152 tok/s prefill, 54.7 tok/s decode, 3/3 needles; warm TTFT 4.43 s; peak 32 GB, pressure 2, swap grew |
+| Two lanes, ~105K tokens each | both completed (batch 125.9 s); queued second TTFT 116.4 s, overlapped decode 10.7–22 tok/s; peak 36 GB, pressure 2, swap used peaked 10.6 GiB |
 
-Coding sample (shipped 131,072 context / 16,384 reply limit, low effort, 2 lanes, 3 tasks): `m1-utf8-events` accepted in 168 s (19 turns), `m2-empty-bind` accepted in 217 s (14 turns), `s1-subtests` pending manual rubric in 173 s (21 turns); 54 turns, 24,326 output tokens, 807,290 cache-read tokens, 0 compactions/retries/timeouts/tool errors; last footprint 27 GB, max pressure level 2, swap used 4,870 → 8,594 MiB while other workloads shared the host. This is a provisional sample, not the full 6-task matrix; recheck memory/swap on a quiet host before long two-lane sessions on 48 GB.
+Coding matrix (shipped 131,072 context / 16,384 reply limit, low effort, 2 lanes, all 6 frozen tasks): 3/6 accepted — `m1-utf8-events` (172 s, 20 turns) and `m2-empty-bind` (304 s, 19 turns) mechanics accepted, `s1-subtests` scout accepted by manual rubric (213 s, 19 turns); `m3-json-plan` timed out at 600 s with no changes, `m4-hook-errors` rejected for removing/merging an existing test, and `s2-hook-scope` scout rejected by manual rubric for missing the per-path hook-proxy mechanism. 985.1 s agent wall, 9.4 accepted tasks/hour, 117 turns, 67,286 output tokens, 0 compactions/retries, 1 timeout, 10 tool errors; 22–33 GB sampled server footprint, max pressure level 2, swap used 7,042 → 8,576 → 5,262 MiB (m3 token usage uncounted because it timed out before emitting a result).
+
+Long-context guidance: near-128K single-lane retrieval is reliable (3/3 needles), but even one such request pushes this 48 GB shared host to pressure level 2 and grows swap; two concurrent ~105K lanes still complete but queue the second prefill for ~2 minutes and cut overlapped decode to ~11–22 tok/s. Keep the shipped two-child cap for ordinary coding, and run contexts near 128K one lane at a time on 48 GB.
 
 ## Historical M1 Max results (Pi stack, superseded)
 
