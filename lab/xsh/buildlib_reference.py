@@ -110,6 +110,26 @@ def main() -> None:
         from buildlib import dag, hashing, locks, project, release, targets
 
         match request["entry"]:
+            case "quoted":
+                source = inspect.getsource(targets.target_for_triple)
+                expected = []
+                for value in cases:
+                    try:
+                        targets.target_for_triple(value)
+                    except targets.UnsupportedTargetError as exc:
+                        expected.append([repr(value), repr([value, "plain"]), str(exc)])
+            case "lock_numbers":
+                source = inspect.getsource(locks._read_object)
+                expected = []
+                path = Path(tmp) / "budgets.json"
+                for text in cases:
+                    path.write_text(text, encoding="utf-8")
+                    try:
+                        locks.load_budgets(path)
+                    except locks.LockError as exc:
+                        if exc.path != path or not isinstance(exc.__cause__, json.JSONDecodeError):
+                            raise ValueError("expected malformed JSON") from exc
+                        expected.append([exc.reason, exc.reason])
             case "native_target":
                 source = inspect.getsource(targets.native_target)
                 source += f"\n_MACHINE_ALIASES = {targets._MACHINE_ALIASES!r}\n"

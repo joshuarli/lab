@@ -24,14 +24,15 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
-from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, SETTLE_FILE
+from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE
 from xsh_port import BINDING, DOC_RULE, LINT_TRACKS, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
 REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
-MODULES = {Task.SETTLE: SETTLE_FILE, Task.CAUSES: CAUSES_FILE, Task.JSON: JSON_FILE}
-IMPORTS = {Task.CAUSES: SETTLE_FILE, Task.JSON: IMAGE_FILE}
+MODULES = {Task.SETTLE: SETTLE_FILE, Task.CAUSES: CAUSES_FILE, Task.JSON: JSON_FILE,
+           Task.QUOTED: TARGETS_FILE, Task.NUMBERS: LOCK_TEXT_FILE}
+IMPORTS = {Task.CAUSES: SETTLE_FILE, Task.JSON: IMAGE_FILE, Task.NUMBERS: TARGETS_FILE}
 SAMPLE_SECONDS = 1.0
 
 

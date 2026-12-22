@@ -141,7 +141,8 @@ for JSON, symlink and process supervision tasks.
 The [binary log and text replacement ports](evidence/refresh/2026-12-22-log-files.md)
 use synthetic files, byte-level comparisons and the original Python functions.
 The [Buildlib ports and dependency feature](evidence/refresh/2026-12-22-fleet.md)
-and the [manifest repair](evidence/refresh/2026-12-22-manifest.md)
+and the [manifest](evidence/refresh/2026-12-22-manifest.md) and
+[diagnostic repairs](evidence/refresh/2026-12-22-diagnostics.md)
 require Python 3.15 for their pinned Python references. The Buildlib checkout
 must include the named historical Git objects. Other tickets keep the
 Python 3.11 minimum.
@@ -155,8 +156,9 @@ gives FX the entire graph module. The [settle_tests ticket](evidence/refresh/202
 asks for a new regression in the live graph test suite. It also supplies
 the graph module so the guest can check its import. The `python_json`
 repair uses the full renderer and an independent caller in the release
-module. All 25 named tasks
-are for development. Run a small named subset.
+module. The `quoted` and `lock_numbers` repairs give the agent a full
+caller for context and grade both direct and caller behavior. All 27
+named tasks are for development. Run a small named subset.
 
 ```sh
 python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both
@@ -164,7 +166,8 @@ python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both
 
 The output directory must be new. Keep it private. Each ticket writes a
 `result.json`. Accepted tickets also produce a `proposal.patch`. For
-`settle`, `settle_tests` and `python_json` this edits the original Buildlib path against its frozen parent.
+`settle`, `settle_tests`, `python_json`, `quoted` and `lock_numbers` this
+edits the original Buildlib path against its frozen parent.
 Other tickets add one standalone file under `proposals/`.
 Review source before use. No patch
 is applied to a checkout. For historical edits, check the entire affected

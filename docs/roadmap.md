@@ -53,6 +53,8 @@ both passed all 18 graph and task runner tests and detected seven mutations.
 **Next** — Track [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142)
 and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
 through human review. Ticket 25 is a [current Buildlib manifest defect](../lab/evidence/refresh/2026-12-22-manifest.md).
+Tickets 26 and 27 cover [target and budget diagnostics](../lab/evidence/refresh/2026-12-22-diagnostics.md)
+in the original modules with callers.
 The [third pair](../lab/evidence/refresh/2026-12-22-binding.md) detected
 the missed immutable binding. Test actual use on fresh development work.
 Keep the held-out split sealed.

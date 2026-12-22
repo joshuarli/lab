@@ -10,7 +10,8 @@ import pytest
 from xsh.buildlib_reference import REVISION
 from xsh_cli import Task, prepare_cli
 from xsh_history import (CAPTURE, CAUSES_FILE, CHANGES, DOCUMENT, FLEET_BASE, GRAPH, IMAGE_FILE, JSON_FILE,
-                         LOGS, REPLY, REQUIRED, SETTLE_FILE, SETTLE_FIX, Change, buildlib_file)
+                         LOCK_TEXT_FILE, LOGS, REPLY, REQUIRED, SETTLE_FILE, SETTLE_FIX, TARGETS_FILE,
+                         Change, buildlib_file)
 from xsh_port import grade, verify_track
 
 
@@ -29,10 +30,49 @@ def assert_verdict(driver: Path, stage: Path, expected: list[object], source: st
     subprocess.run([driver, "module", stage], check=True)
     record = json.loads((stage / "execution.json").read_text())
     assert record["exit"] == 0 and not record["stderr"], record["stderr"]
-    observed = [json.loads(line) for line in record["stdout"].splitlines()]
+    observed = [json.loads(line) for line in record["stdout"].removesuffix("\n").split("\n")]
     mismatches = [i for i, (a, b) in enumerate(zip(observed, expected, strict=True)) if a != b]
     assert mismatches == broken, (observed, expected)
     assert grade(stage, expected) == (not broken)
+
+
+def test_quoted_diagnostics(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "public guide", "", True, Task.QUOTED)
+    parent = buildlib_file(FLEET_BASE, TARGETS_FILE)
+    assert len(expected) == 267 and expected[7][0] == "'\\x07'"
+    assert buildlib_file(FLEET_BASE, LOCK_TEXT_FILE) in (stage / "prompt.md").read_text()
+    bad = [n for n in range(256) if not chr(n).isprintable() and n not in (9, 10, 13)]
+    bad.extend(range(261, 267))
+    assert_verdict(driver, stage, expected, parent, bad)
+    escaped = r'''  let digits = "0123456789abcdef"
+  var parts: List[Str] = []
+  for letter in escaped {
+    let n = letter.ord() ?? 0
+    if n < 32 or (n >= 127 and n <= 160) or n == 173 {
+      parts += ["\\x" + digits[n / 16..n / 16 + 1] + digits[n % 16..n % 16 + 1]]
+    } else {
+      parts += [letter]
+    }
+  }
+  quote + parts.join(separator: "").replace'''
+    fixed = parent.replace("  quote + escaped.replace", escaped)
+    assert_verdict(driver, stage, expected, fixed, [])
+    assert_verdict(driver, stage, expected, fixed.replace("n == 173", "n == 7"), [173, 264, 266])
+
+
+def test_lock_numbers(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "public guide", "", True, Task.NUMBERS)
+    parent = buildlib_file(FLEET_BASE, LOCK_TEXT_FILE)
+    assert len(expected) == 69 and expected[0] == ["invalid JSON: Extra data: line 1 column 2 (char 1)"] * 2
+    assert buildlib_file(FLEET_BASE, "locks.xsh") in (stage / "prompt.md").read_text()
+    nested = [i for base in (24, 36, 48) for i in range(base + 9, base + 12)]
+    assert_verdict(driver, stage, expected, parent, [*range(24), *nested, 68])
+    fixed = parent.replace("  let problem = match kind", r'''  let delimiter = if rx"^[ \t\r\n]*-?[0-9]".matches(text) {
+    "Extra data"
+  } else { "Expecting ',' delimiter" }
+  let problem = match kind''').replace('message: "Expecting \',\' delimiter"', 'message: delimiter')
+    assert_verdict(driver, stage, expected, fixed, [9, 10, 11, 21, 22, 23, *nested])
+    assert_verdict(driver, stage, expected, fixed.replace(r"[^\r\n]?$", r"[\s\S]?$"), [])
 
 
 def test_python_json_rendering(driver: Path, tmp_path: Path) -> None:

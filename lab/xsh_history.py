@@ -190,6 +190,8 @@ FLEET_BASE = "a8dee71a38360e7cddea279087b05653615a4d54"
 CAUSES_FILE = "check_graph_test.xsh"
 JSON_FILE = "python_json.xsh"
 IMAGE_FILE = "image_bytes.xsh"
+TARGETS_FILE = "targets.xsh"
+LOCK_TEXT_FILE = "lock_text.xsh"
 
 
 def buildlib_file(revision: str, path: str) -> str:
@@ -198,6 +200,58 @@ def buildlib_file(revision: str, path: str) -> str:
     root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
     return subprocess.check_output(["git", "--no-replace-objects", "show",
                                     f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+
+
+def prepare_diagnostic(stage: Path, guide: str) -> tuple[Path, list[object]]:
+    files = {name: buildlib_file(FLEET_BASE, name) for name in ("targets_test.xsh", "lock_text_test.xsh")}
+    files["xsht-config.ini"] = "test_roots = .\nmodule_path = .\n"
+    dependency = ""
+    cases: list[object]
+    if stage.name == "quoted":
+        name = TARGETS_FILE
+        caller = LOCK_TEXT_FILE
+        instructions = (
+            "Fix quoted in targets.xsh. Buildlib diagnostics currently include raw control characters. "
+            "Match Python repr for every Latin-1 character, including in mixed strings. For example a "
+            "bell should appear as \\x07. Preserve printable Unicode, quote selection and all public "
+            "APIs. Keep targets.xsh standalone. No external programs.")
+        cases = [chr(code) for code in range(256)]
+        cases.extend(["", "café 火 😀", "can't", "a'\"\\b", "a\n\tb\r", "\0a\x1b[0m",
+                      "π\x7f\x85", "'\xa0'", "é\xadé", "\a'\\\"\b\f", "".join(map(chr, range(256)))])
+    elif stage.name == "lock_numbers":
+        name = LOCK_TEXT_FILE
+        caller = "locks.xsh"
+        files.update({file: buildlib_file(FLEET_BASE, file) for file in (TARGETS_FILE, "hashing.xsh", "http_status.xsh")})
+        dependency = files[TARGETS_FILE]
+        instructions = (
+            "Fix malformed number diagnostics in lock_text.xsh to match Python json.loads. For example "
+            "0. at the top level should report Extra data, and [0e followed by a newline should point "
+            "at the e, not the next line. Cover leading zeroes, missing fractional digits and truncated "
+            "exponents, including nested values. Preserve character coordinates, the typed errors, valid "
+            "documents and other diagnostics. Keep all public APIs. No external programs. "
+            "The imported targets.xsh precedes lock_text.xsh.")
+        numbers = ["01", "-03", "2.", "-0.e", "1e", "-0E+", "2.50e-", "1e--", "3eé", "1e\n", "-2E+\n", "0.4e-\n"]
+        cases = [prefix + number + suffix
+                 for prefix, suffix in [("", ""), (" \n\t", " "), ("[", "]"), ('{"é": ', "}"), ('[1,\n{"火":[', "]}]")]
+                 for number in numbers]
+        cases.extend(["[1 2]", "[1.2.3]", "2e2e", "[-]", "true false", '{"x":01}', '{"x": 2,}', "[.5]", "0."])
+    else:
+        raise ValueError("unknown diagnostic ticket")
+    files[caller] = buildlib_file(FLEET_BASE, caller)
+    parent = buildlib_file(FLEET_BASE, name)
+    _, expected = reference(stage.name, cases)
+    data = dict(name=name, files=files, tests=[], external=True, inputs=json.dumps(cases),
+                caller=(DRIVERS / f"{stage.name}_driver.xsh").read_text())
+    stage.mkdir()
+    (stage / "parent.xsh").write_text(parent)
+    if dependency:
+        (stage / TARGETS_FILE).write_text(dependency)
+    (stage / "prompt.md").write_text(
+        instructions + "\n" + guide + f"\nRead-only caller {caller}:\n" + files[caller]
+        + f"\nEdit only {name} copied into solution.xsh.\n" + dependency + parent)
+    (stage / "main.xsh").write_bytes((DRIVERS / "integration_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+    return stage, expected
 
 
 def prepare_json(stage: Path, guide: str) -> tuple[Path, list[object]]:

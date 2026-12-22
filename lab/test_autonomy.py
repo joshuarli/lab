@@ -579,7 +579,7 @@ def test_module_seed_is_not_an_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert unchanged == [runner.Edit(2, hashlib.sha256(parent).hexdigest(), False, True)]
 
 
-@pytest.mark.parametrize("task", [Task.SETTLE, Task.CAUSES, Task.JSON])
+@pytest.mark.parametrize("task", list(runner.MODULES))
 def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task: Task) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
@@ -595,11 +595,25 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, t
         fixed = parent + "\ntest test_settle_preserves_typed_causes { assert true }\n"
         prefix = parent[:parent.index("test test_shared_resources")]
         copy = "tail -c 21427 task.md | head -c 9889 > check_graph.xsh && tail -c 11538 task.md > solution.xsh"
-    else:
+    elif task is Task.JSON:
         parent = buildlib_file(FLEET_BASE, JSON_FILE)
         fixed = parent.replace("json.encode(number)?", 'json.encode(number)?.replace("0.00001", with: "1e-05")')
         prefix = parent[:parent.index("    number is Float =>")]
         copy = "tail -c 5597 task.md | head -c 2593 > image_bytes.xsh && tail -c 3004 task.md > solution.xsh"
+    elif task is Task.QUOTED:
+        parent = buildlib_file(FLEET_BASE, "targets.xsh")
+        fixed = parent.replace("escaped.replace(quote", r'escaped.replace("\u{7}", with: "\\x07").replace(quote')
+        prefix = parent[:parent.index("  quote + escaped")]
+        copy = "tail -c 3573 task.md > solution.xsh"
+    elif task is Task.NUMBERS:
+        parent = buildlib_file(FLEET_BASE, "lock_text.xsh")
+        fixed = parent.replace('    "expected a digit" => {',
+                               '    "expected a digit" if text == "0." => {message: "Extra data", offset: 1}\n'
+                               '    "expected a digit" => {')
+        prefix = parent[:parent.index('    "expected a digit" => {')]
+        copy = "tail -c 9365 task.md | head -c 3573 > targets.xsh && tail -c 5792 task.md > solution.xsh"
+    else:
+        pytest.fail(f"missing scripted edit for {task}")
     assert fixed.startswith(prefix)
     root = tmp_path / "scripted"
     stage = root / task
@@ -639,6 +653,17 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, t
     assert result["edits"][0]["sha256"] == hashlib.sha256(fixed.encode()).hexdigest()
     assert (stage / "solution.xsh").read_text() == fixed
     assert not (stage / "guest.cpio").exists() and not (root / "serve.log").exists()
+    if task in (Task.QUOTED, Task.NUMBERS):
+        assert not result["accepted"] and not result["first_observed_pass"]
+        output = json.loads((stage / "execution.json").read_text())
+        assert output["exit"] == 0 and not output["stderr"]
+        rows = list(map(json.loads, output["stdout"].split("\n")[:-1]))
+        if task is Task.QUOTED:
+            assert len(rows) == 267 and rows[7][0] == "'\\x07'"
+        else:
+            assert len(rows) == 69 and rows[-1][0] == "invalid JSON: Extra data: line 1 column 2 (char 1)"
+        assert not (stage / "proposal.patch").exists()
+        return
     if task is Task.JSON:
         assert not result["accepted"] and not result["first_observed_pass"] and result["cases"] == 75
         output = json.loads((stage / "execution.json").read_text())
