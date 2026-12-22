@@ -7,6 +7,32 @@ import pytest
 import omlx_build as build
 
 
+def test_checkpoint_requires_every_indexed_shard(tmp_path: Path):
+    name = "first.safetensors"
+    second = "second.safetensors"
+    index = "model.safetensors.index.json"
+    records = tmp_path / ".cache/huggingface/download"
+    records.mkdir(parents=True)
+
+    def install(filename: str, contents: bytes) -> None:
+        (tmp_path / filename).write_bytes(contents)
+        (records / (filename + ".metadata")).write_text("revision\netag\n")
+
+    install("config.json", b"{}")
+    install(index, json.dumps({"weight_map": {"one": name, "also": name, "two": second}}).encode())
+    install(name, b"example")
+    with pytest.raises(ValueError, match="incomplete"):
+        build.verify_model(tmp_path, "revision")
+    install(second, b"")
+    with pytest.raises(ValueError, match="incomplete"):
+        build.verify_model(tmp_path, "revision")
+    install(second, b"example")
+    build.verify_model(tmp_path, "revision")
+    install(index, b'{"weight_map":{"bad":[]}}')
+    with pytest.raises(ValueError, match="weight map"):
+        build.verify_model(tmp_path, "revision")
+
+
 def test_live_tracks_listener_mapping_after_switch(tmp_path: Path, monkeypatch):
     old, new = tmp_path / "old", tmp_path / "new"
     old.mkdir()

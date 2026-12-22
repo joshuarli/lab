@@ -14,7 +14,7 @@ fail() {
   exit 1
 }
 
-for tool in git uv uvx jaq xcrun rustc cargo; do
+for tool in git uv jaq xcrun rustc cargo; do
   command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
@@ -30,10 +30,10 @@ FX_VERSION=$(pin '.fx_version')
 FX_COMMIT=$(pin '.fx_commit')
 MODEL_REPO=$(pin '.model_repo')
 MODEL_REVISION=$(pin '.model_revision')
-MODEL_ID=Qwen4-35B-A3B-oQ4e-mtp
+MODEL_ID=${MODEL_REPO##*/}
 DRAFT_REPO=$(pin '.draft_repo')
 DRAFT_REVISION=$(pin '.draft_revision')
-DRAFT_ID=Qwen4-35B-A3B-Dflash2
+DRAFT_ID=${DRAFT_REPO##*/}
 
 PY311="${PYTHON3_11:-$(command -v python3.11 || true)}"
 if [ -z "$PY311" ]; then
@@ -82,8 +82,6 @@ if ! select_cached_build; then
   trap - EXIT INT TERM
 fi
 
-"$PY311" "$here/lab/omlx_build.py" publish "$TARGET" "$CURRENT"
-
 fx_version() {
   "$1" --version 2>/dev/null || true
 }
@@ -107,30 +105,30 @@ if [ ! -x "$released_fx" ] || [ "$(fx_version "$released_fx")" != "$FX_VERSION" 
 fi
 [ "$(fx_version "$released_fx")" = "$FX_VERSION" ] ||
   fail "FX $FX_VERSION is required, found $(fx_version "$released_fx")"
-mkdir -p "$FX_DATA"
-ln -sfn "$FX_RELEASES/$FX_COMMIT" "$FX_RUNTIME"
 
 fetch() {
-  uvx --from huggingface_hub==2.7.0 hf download "$1" --revision "$2" --local-dir "$MODELS/$3"
+  "$TARGET/bin/hf" download "$1" --revision "$2" --local-dir "$MODELS/$3"
+  "$PY311" "$here/lab/omlx_build.py" verify-model "$MODELS/$3" "$2"
 }
 fetch "$MODEL_REPO" "$MODEL_REVISION" "$MODEL_ID"
 fetch "$DRAFT_REPO" "$DRAFT_REVISION" "$DRAFT_ID"
 
 mkdir -p "$(dirname "$SETTINGS")"
 [ -f "$SETTINGS" ] || printf '{"version": 4, "models": {}}\n' > "$SETTINGS"
-tmp="$SETTINGS.tmp"
+tmp=$(mktemp "$STATE/.model_settings.XXXXXXXX")
 trap 'rm -f "$tmp"' EXIT INT TERM
-model_id="$MODEL_ID"
-draft_id="$DRAFT_ID"
-draft_path="$MODELS/$draft_id"
-MODEL_ID="$model_id" DRAFT_ID="$draft_id" DRAFT="$draft_path" jaq '
-  .models[env.MODEL_ID] = {
+MODEL_ID="$MODEL_ID" DRAFT_ID="$DRAFT_ID" DRAFT="$MODELS/$DRAFT_ID" jaq -e '
+  if .models["Qwen4-35B-A3B-oQ4e-mtp"].is_default == true then
+    .models["Qwen4-35B-A3B-oQ4e-mtp"] += {is_default: false, is_pinned: false}
+  end
+  | .models[env.MODEL_ID] = {
       is_pinned: true, is_default: true, trust_remote_code: false,
       max_context_window: 131072, max_tokens: 16384,
       temperature: 1.0, top_p: 0.95, top_k: 20, ttl_seconds: null,
-      activation_fp16_enabled: true, mtp_enabled: false,
-      qwen4_ple_ssd_offload: true, qwen35_ane_prefill_enabled: false,
-      dflash_enabled: true, dflash_draft_model: env.DRAFT}
+      skip_vision_encoder: true, mtp_enabled: false, qwen35_ane_prefill_enabled: false,
+      dflash_enabled: false, dflash_draft_model: env.DRAFT}
   | .models[env.DRAFT_ID] = {is_hidden: true}
 ' "$SETTINGS" > "$tmp"
+"$PY311" "$here/lab/omlx_build.py" publish "$TARGET" "$CURRENT"
+ln -sfn "$FX_RELEASES/$FX_COMMIT" "$FX_RUNTIME"
 mv "$tmp" "$SETTINGS"

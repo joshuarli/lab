@@ -175,11 +175,11 @@ def test_pin_all_model_files(tmp_path: Path, model: link.Model) -> None:
         root = tmp_path / name
         download = root / ".cache/huggingface/download"
         download.mkdir(parents=True)
-        for file in ("config.json", "weights.safetensors"):
-            (root / file).touch()
+        for file in ("config.json", "model.safetensors"):
+            (root / file).write_bytes(b"test")
             (download / f"{file}.metadata").write_text(revision + "\n")
     runner.verify_models(tmp_path, model)
-    metadata = tmp_path / model.draft / ".cache/huggingface/download/weights.safetensors.metadata"
+    metadata = tmp_path / model.draft / ".cache/huggingface/download/model.safetensors.metadata"
     metadata.write_text("other\n")
     with pytest.raises(ValueError):
         runner.verify_models(tmp_path, model)

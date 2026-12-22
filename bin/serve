@@ -10,13 +10,24 @@ pid_file="$state/serve.pid"
 log_file="$state/logs/serve.log"
 url="http://$host:$port/v1/models"
 omlx_bin="${OMLX_BIN:-$state/current/bin/omlx}"
+here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+model=$(jaq -er '.models[.provider]' "$here/../fx/settings.json")
+started_pid=
 
 server_up() {
-  curl -fsS --max-time 2 "$url" >/dev/null 2>&1
+  inventory=$(curl -q -fsS --noproxy '*' --max-time 2 "$url" 2>/dev/null)
 }
 
 report() {
-  echo "oMLX is serving $url"
+  if ! printf '%s\n' "$inventory" | MODEL_ID="$model" jaq -e 'any(.data[]; .id == env.MODEL_ID)' >/dev/null; then
+    echo "serve: $url does not offer $model. Check the listener and run ./setup.sh" >&2
+    if [ -n "$started_pid" ]; then
+      kill "$started_pid" 2>/dev/null || true
+      rm "$pid_file"
+    fi
+    exit 1
+  fi
+  echo "oMLX is serving $model at $url"
 }
 
 if server_up; then
@@ -46,7 +57,6 @@ else
   fi
 fi
 
-started_pid=
 trap 'if [ -n "$acquired" ]; then rm -rf "$lock"; fi' EXIT
 trap 'if [ -n "$started_pid" ]; then kill "$started_pid" 2>/dev/null || true; rm -f "$pid_file"; fi; if [ -n "$acquired" ]; then rm -rf "$lock"; fi; trap - INT TERM; kill -s INT "$$"' INT
 trap 'if [ -n "$started_pid" ]; then kill "$started_pid" 2>/dev/null || true; rm -f "$pid_file"; fi; if [ -n "$acquired" ]; then rm -rf "$lock"; fi; trap - INT TERM; kill -s TERM "$$"' TERM

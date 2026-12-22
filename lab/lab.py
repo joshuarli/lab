@@ -21,6 +21,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Literal
 
+import omlx_build
 from grading import Grader, git, patch_text, snapshot
 from telemetry import battery_percent, inference_intervals, memory_summary, overlap_seconds, request_rates
 
@@ -32,9 +33,10 @@ OMLX = OMLX_STATE / "current" / "bin" / "omlx"
 TASK_PY = WORK / "venv-task" / "bin" / "python"
 PORT = 18123
 BASE_URL = f"http://127.0.0.1:{PORT}/v1"
-MODEL_ID = "Qwen4-35B-A3B-oQ4e-mtp"
+PINS = json.loads((ROOT / "config" / "pins.json").read_text(encoding="utf-8"))
+MODEL_ID = PINS["model_repo"].rsplit("/", 1)[-1]
 MODEL_DIR = OMLX_STATE / "models" / MODEL_ID
-DRAFT_DIR = OMLX_STATE / "models" / "Qwen4-35B-A3B-Dflash2"
+DRAFT_DIR = OMLX_STATE / "models" / PINS["draft_repo"].rsplit("/", 1)[-1]
 PROVIDER = "omlx"
 RUN = ROOT / "run"
 SOURCE_REPO = Path.home() / "repos" / "pytest-parallel"
@@ -48,7 +50,6 @@ LONGCTX_CHARS = 104_000
 MIN_BATTERY_PERCENT = 20
 SSD_CACHE_GB = 12
 MIN_FREE_GB_BEYOND_CACHE = 16
-PINS = json.loads((ROOT / "config" / "pins.json").read_text(encoding="utf-8"))
 FX = Path.home() / ".local" / "share" / "qwen4" / "fx" / "releases" / PINS["fx_commit"] / "bin" / "fx"
 
 
@@ -56,11 +57,8 @@ FX = Path.home() / ".local" / "share" / "qwen4" / "fx" / "releases" / PINS["fx_c
 class Profile:
     effort: Literal["template-default", "low"] = "template-default"
     scout_thinking: bool = True
-    mtp: bool = False
     context: int = DEFAULT_CONTEXT
-    activation_fp16: bool = True
-    dflash: bool = True
-    ple_ssd_offload: bool = True
+    dflash: bool = False
     chunked_prefill: bool = False
     concurrent_priority: Literal["balanced", "decode"] = "balanced"
 
@@ -69,9 +67,7 @@ PROFILES = {
     "baseline": Profile(),
     "low": Profile(effort="low"),
     "low-scout-nothink": Profile(effort="low", scout_thinking=False),
-    "low-bf16": Profile(effort="low", activation_fp16=False),
-    "low-ple-resident": Profile(effort="low", ple_ssd_offload=False),
-    "low-mtp": Profile(effort="low", mtp=True),
+    "low-dflash": Profile(effort="low", dflash=True),
     "low-chunked-prefill": Profile(effort="low", chunked_prefill=True),
     "low-decode-priority": Profile(effort="low", concurrent_priority="decode"),
 }
@@ -196,8 +192,7 @@ def configure_omlx(profile: Profile) -> None:
         "version": 4,
         "models": {MODEL_ID: {
             "is_pinned": True, "is_default": True, "trust_remote_code": False,
-            "qwen4_ple_ssd_offload": profile.ple_ssd_offload, "mtp_enabled": profile.mtp,
-            "activation_fp16_enabled": profile.activation_fp16,
+            "skip_vision_encoder": True, "mtp_enabled": False,
             "dflash_enabled": profile.dflash, "dflash_draft_model": str(DRAFT_DIR),
             "qwen35_ane_prefill_enabled": False,
             "max_context_window": profile.context, "max_tokens": 16384,
@@ -224,13 +219,14 @@ def cmd_start(args) -> int:
     if not OMLX.exists():
         print(f"missing omlx executable: {OMLX}", file=sys.stderr)
         return 2
-    required = ["config.json", "tokenizer_config.json", "model.safetensors.index.json"] + [f"model-0000{i}-of-00007.safetensors" for i in range(1, 8)]
-    missing = [name for name in required if not (MODEL_DIR / name).exists()]
-    if missing:
-        print("model download incomplete; missing: " + ", ".join(missing), file=sys.stderr)
-        return 2
-    verify_stack()
     profile = resolve_profile(args)
+    try:
+        omlx_build.verify_model(MODEL_DIR, PINS["model_revision"])
+        if profile.dflash:
+            omlx_build.verify_model(DRAFT_DIR, PINS["draft_revision"])
+    except (OSError, ValueError) as exc:
+        raise UsageError(f"model verification failed ({exc}), run ./setup.sh") from exc
+    verify_stack()
     configure_omlx(profile)
     RUN.mkdir(parents=True, exist_ok=True)
     log = open(RUN / "server.log", "ab", buffering=0)
@@ -1185,7 +1181,7 @@ COMMANDS = (
 def build_parser() -> argparse.ArgumentParser:
     examples = "\n".join(f"  {command.example}" for command in COMMANDS)
     parser = argparse.ArgumentParser(
-        prog="lab", description="Local Qwen4 scout and mechanic lanes", formatter_class=argparse.RawDescriptionHelpFormatter,
+        prog="lab", description="Local Glimmer scout and mechanic lanes", formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=f"examples:\n{examples}\n\nCtrl-C stops running agents and keeps finished results; a second Ctrl-C forces exit.\n"
                "The server keeps running until `lab stop`. Exit status: 0 success, 1 failure, 2 usage error.")
     sub = parser.add_subparsers(dest="command")

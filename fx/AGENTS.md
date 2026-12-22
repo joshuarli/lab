@@ -1,4 +1,4 @@
-# Local Qwen4 FX profile
+# Local Glimmer FX profile
 
 This profile runs only the local oMLX model. The parent defaults to `low` effort and may switch between `low` and `high`; do not use `xhigh`.
 

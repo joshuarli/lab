@@ -12,9 +12,11 @@ Keep the [original X0 and X1 results](../lab/evidence/refresh/2026-12-22-xsh.md)
 as history. The [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md)
 pins language binaries, generated context and API signatures together. On four development tasks
 Glimmer passed 1/4 base and 3/4 guided. Qwen4 passed 0/4 and 1/4.
-Each cell is a single sample. Keep Qwen4 and FP16 KV as daily defaults,
-Glimmer as leading challenger and earlier Python and Rust benchmarks
-as historical controls. R8-04 remains parked.
+Each cell is a single sample. [Glimmer oQ4e](../lab/evidence/refresh/2026-12-22-glimmer.md)
+is now the daily model following the decision to remove Qwen4. Leave
+native DFlash2 off. The two assistant starts reached pressure level 2.
+The Python and Rust benchmarks remain historical controls. R8-04 is parked.
+
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
 now covers 21 completed queues. Eighteen of 24 distinct tickets passed at
@@ -54,11 +56,9 @@ through human review. Test the missed case of an immutable binding
 between a capture and a match. Keep the held-out split sealed.
 [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-deliveries)
 passed three development tasks and live guest cancellation on a single
-32K lane. The oQ4e attempt stopped on pressure before any live task.
-Wait for more memory headroom before comparing the two routes.
-Consider retiring Qwen4 once a replacement passes the daily FX and
-context checks and has a tested rollback. Keep the daily weights for now.
-INT8 projection prefill remains unproven for this checkpoint.
+32K lane. Compare it to the daily native route without the assistant in
+a guest. Wait for more headroom before retrying native speculation.
+INT8 projection prefill remains unproven for official INT4.
 [DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md) needs a compatible
 indexer and a measured bottleneck.
 
@@ -79,11 +79,11 @@ Both scouts missed pytest's per-path hook proxy. In a [separate diagnostic](../l
 
 R8-05 [screened both QSA changes](../lab/evidence/refresh/2026-12-22.md#r8-05-isolated-qsa-screens). #6798 restored singleton dispatch but showed no consistent speed gain. #6809 failed SSD serialization. No pin changes. The [draft checks](../lab/evidence/refresh/2026-12-22.md#r8-05-draft-regression-checks) reproduced #6812 and #6278. Both need live model validation. #6278 currently contains only its test.
 
-Shipped stack: oMLX 0.8.8 from laputa-systems/omlx `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (v0.8.8 plus [#6419](https://github.com/jundot/omlx/pull/6419) at 7f449705), Qwen4 oQ4e with DFlash2, trust_remote_code off, FX 0.0.20 @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7`, 128K context, 16K replies, two children.
+Shipped stack: oMLX 0.8.8 from laputa-systems/omlx `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (v0.8.8 plus [#6419](https://github.com/jundot/omlx/pull/6419) at 7f449705), Glimmer 1.5 30B oQ4e with DFlash2 off, trust_remote_code off, FX 0.0.20 @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7`, 128K context, 16K replies, two children.
 
 Complete: RF-01 to RF-04 and RF-06 (RF-05 not warranted), MX-01 and MX-02. Receipts: [2026-12-14](../lab/evidence/refresh/2026-12-14.md) (M1 Max, Pi, historical) and [2026-12-16](../lab/evidence/refresh/2026-12-16.md) (M5 Max, FX, pre-R8 baseline). DM-01 to DM-05 stay optional and deferred; earlier Clef-Flash results are in [clef-flash-oQ4e.md](../lab/evidence/decision/clef-flash-oQ4e.md).
 
-Open concern from MX-02: the coding matrix accepted 3/6 tasks, against 6/6 for the earlier Pi configuration on the M1 Max. Harness, context settings, timeouts, host load and swap all differed, so the cause is not isolated. Near-128K contexts are accurate (3/3 needles) but reach pressure level 2 and grow swap on 48 GB; run them one lane at a time.
+Historical Qwen4 result from MX-02 — the coding matrix accepted 3/6 tasks, against 6/6 for the earlier Pi configuration on the M1 Max. Harness, context settings, timeouts, host load and swap all differed, so the cause is not isolated. Near-128K contexts are accurate (3/3 needles) but reach pressure level 2 and grow swap on 48 GB; run them one lane at a time.
 
 ## Charter
 
@@ -177,20 +177,21 @@ Present on sentry:
 
 | Item | State |
 | --- | --- |
-| Shipped oQ4e target and DFlash2 drafter | already there; SHA-256 matches the M1 Max copies |
-| oMLX 5a4b2262 and rollback d476a3ab | both verified live on macOS 27.3. The server was stopped after testing |
-| FX release `d09ab5f8` | installed; reports `0.0.20` |
-| `Qwen4-35B-A3B-oQ3e-mtp` @ `95e250a4` and `Swift-Qwen4-35B-A3B-MLX-4bit` @ `128dfe69` | downloaded to `~/.omlx/models`; SHA-256 matches the M1 Max copies. Historical comparison only |
-| `Swift-Qwen4-35B-A3B-4bit-nomtp` | symlinks into the Swift checkpoint plus a local index file |
+| Native Glimmer oQ4e and assistant | Pinned under `~/.omlx/models`. DFlash2 off. Existing R8 paths are symlinks |
+| Official Glimmer INT4 pair | Experimental checkpoints in `~/.omlx/r8-models` for the dedicated Splash guest route |
+| oMLX 5a4b2262 and historical d476a3ab | Both verified live with Qwen4 on macOS 27.3. Glimmer passed on 5a4b2262. Server stopped |
+| FX release `d09ab5f8` | Installed, reports `0.0.20` |
 | `.work/m1-max-archive` (139 MB) | raw M1 Max Pi sessions, run logs and patches. Disposable; conclusions are in `lab/evidence/2026-12/` |
 
-Discovery created default entries for the historical checkpoints on first launch. The shipped model remains the pinned default.
+All local oMLX Qwen4 checkpoints and the Swift alias were retired on
+December 22. Reproducing those results requires a fresh download with the
+corresponding historical lab pin.
+
 
 Not copied, because it is obsolete or can be rebuilt: prefix caches, Cargo targets, PR virtual environments, older oMLX builds, source clones, the rejected 8-bit drafter and M1 Max server state.
 
 R8-01 host setup completed on Dec 22 UTC.
 - The [task venv](../lab/README.md#setup-and-task-venv) and snapshots are ready. Repeat setup if disposable state is removed.
-- Both Glimmer checkpoints, Swift oQ4e and oQ3h passed checksum verification in `~/.omlx/r8-models/` at the [pinned revisions](../lab/evidence/refresh/2026-12-22.md#follow-up-on-sentry). Keep them outside daily discovery until qualification.
 - `setup.sh` reuses the installed FX release. The FX checkout in `~/repos/laputa-systems/fx` is on current `main`, so rebuilding the old pin needs a separate checkout passed as `FX_REPO`.
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency

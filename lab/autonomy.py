@@ -231,13 +231,7 @@ def loaded(model: inference.Model) -> bool:
 
 def verify_models(models: Path, model: inference.Model) -> None:
     for name, revision in model.pins.items():
-        root = models / name
-        download = root / ".cache/huggingface/download"
-        files = {file.name for file in root.iterdir() if file.name != ".cache"}
-        records = {file.name.removesuffix(".metadata"): file for file in download.glob("*.metadata")}
-        if (files != records.keys() or "config.json" not in files or not any(f.endswith(".safetensors") for f in files)
-                or any(record.read_text().split("\n", 1)[0] != revision for record in records.values())):
-            raise ValueError(f"unexpected {name} file inventory or revision")
+        omlx_build.verify_model(models / name, revision)
 
 
 async def prepare_splash(state: Path, archive: Path) -> None:
@@ -271,8 +265,8 @@ async def serving(root: Path, archive: Path | None) -> AsyncIterator[inference.A
     home = Path.home() / ".omlx"
     build = home / "builds" / BUILD
     omlx_build.verify(build, BUILD, "0.8.8")
-    models = home / "r8-models"
     model = inference.INT4 if archive is not None else inference.OQ4E
+    models = home / ("r8-models" if archive is not None else "models")
     verify_models(models, model)
     config = dict(is_pinned=True, is_default=True, trust_remote_code=False,
                   max_context_window=model.context, max_tokens=16384, temperature=1.0, top_p=0.95, top_k=20,

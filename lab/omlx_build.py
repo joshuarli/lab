@@ -37,6 +37,27 @@ def verify(root: Path, commit: str, version: str) -> None:
         raise ValueError("oMLX executable version mismatch")
 
 
+def verify_model(root: Path, revision: str) -> None:
+    download = root / ".cache/huggingface/download"
+    files = {file.name for file in root.iterdir() if file.name != ".cache"}
+    records = {file.name.removesuffix(".metadata"): file for file in download.glob("*.metadata")}
+    if (files != records.keys() or "config.json" not in files
+            or any(record.read_text().split("\n", 1)[0] != revision for record in records.values())):
+        raise ValueError(f"unexpected {root.name} file inventory or revision")
+    weights = {name for name in files if name.endswith(".safetensors")}
+    index = root / "model.safetensors.index.json"
+    expected = {"model.safetensors"}
+    if index.exists():
+        manifest = json.loads(index.read_text())
+        if (not isinstance(manifest, dict) or not isinstance(manifest.get("weight_map"), dict)
+                or not all(isinstance(name, str) for name in manifest["weight_map"].values())):
+            raise ValueError(f"invalid {root.name} weight map")
+        expected = set(manifest["weight_map"].values())
+    if (not weights or weights != expected
+            or any(not (root / name).is_file() or not (root / name).stat().st_size for name in weights)):
+        raise ValueError(f"incomplete {root.name} weights")
+
+
 def publish(root: Path, dest: Path) -> None:
     link = dest.with_name(f".link-{uuid.uuid4().hex}")
     link.symlink_to(root.resolve(strict=True))
@@ -74,6 +95,8 @@ if __name__ == "__main__":
             print(live_build(*args))
         elif command == "verify":
             verify(Path(args[0]), *args[1:])
+        elif command == "verify-model":
+            verify_model(Path(args[0]), args[1])
         elif command == "publish":
             publish(*map(Path, args))
         else:

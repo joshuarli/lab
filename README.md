@@ -7,16 +7,20 @@ is to leave 20 Laputa fleet tickets overnight and wake up to 15 verified patches
 ready for human review.
 
 - **Research** uses Python-to-XSH ports, historical repairs and new features.
-  Glimmer 1.5 is the leading challenger. See the [evidence](docs/roadmap.md#status)
-  and [manual queue](lab/README.md#manual-guest-queue). Use stateless authors or
-  disposable Buildlib guests. Keep evaluation agents and generated code off the host.
-- **Daily use** still runs Qwen4-35B-A3B, native FX and one oMLX process
-  on the M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3). A change
-  of default requires a separate qualification decision.
+  Compare native Glimmer with official INT4 under the same independent judges.
+  See the [evidence](docs/roadmap.md#status) and the [manual queue](lab/README.md#manual-guest-queue).
+  Use stateless authors or disposable Buildlib guests. Keep evaluation agents
+  and generated code off the host.
+- **Daily use** runs Muse Glimmer 1.5 30B oQ4e, native FX and one oMLX
+  process on the M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3).
+  [Startup and retrieval checks](lab/evidence/refresh/2026-12-22-glimmer.md)
+  support this configuration. The overnight queue is still unqualified.
 
 This repository moved from `joshuarli/qwen4` to [joshuarli/lab](https://github.com/joshuarli/lab).
-Existing installations keep the same FX release directory, sessions, model
-paths and oMLX integration branch. No reinstall is needed.
+The FX release directory, sessions and oMLX integration branch kept their
+names. Run setup for the model change. Existing installs need to restart
+the server when idle.
+
 
 ## Setup
 
@@ -24,14 +28,42 @@ paths and oMLX integration branch. No reinstall is needed.
 ./setup.sh
 ```
 
-It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`5a4b22628d5b209bab020c29ee951bf2add16c44`, upstream `v0.8.8` @ `9e7ef0703f90` + [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models` and writes their entries in `~/.omlx/model_settings.json`. It also requires the pinned FX fork commit from `~/repos/laputa-systems/fx` (override with `FX_REPO`), builds it with `zig build -Doptimize=ReleaseSafe`, checks it reports `0.0.20`, and installs it at `~/.local/share/qwen4/fx/releases/<commit>/bin/fx` with `~/.local/share/qwen4/fx/current` pointing at that release. Before reuse, setup verifies the clean source pin, executable version, complete installed oMLX runtime against [omlx.lock](omlx.lock), and the full native kernel file set and hashes against the local attestation. The lock covers Python runtime packages including Git revisions. Build isolation tools and Xcode remain host inputs. New builds stay at their original paths so console scripts keep working. Setup atomically switches links after validation and preserves older directories for rollback. A failed legacy directory check uses a sibling `<sha>.locked` link. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and `zig` unless the pinned FX release is already installed.
+Setup builds or verifies [the pinned oMLX runtime](#pins) with native Metal
+kernels and `xgrammar` via [bin/build-omlx](bin/build-omlx). Reuse requires
+a clean build record, executable version, kernel hashes and the exact Python
+environment in [omlx.lock](omlx.lock). Xcode and build tools remain host inputs.
+
+Setup uses the runtime's pinned Hugging Face CLI to fetch the target and
+assistant under `~/.omlx/models`. It checks file inventories, download revision
+metadata and nonempty weight shards against the index. It does not rehash
+every checkpoint. It writes the Glimmer entries in `~/.omlx/model_settings.json`
+and unpins the previous managed Qwen4 default. Setup never deletes weights.
+
+FX comes from `~/repos/laputa-systems/fx` (override with `FX_REPO`). A fresh
+install requires a clean checkout at the pinned commit and `zig build
+-Doptimize=ReleaseSafe`. Setup verifies the release version before switching
+`~/.local/share/qwen4/fx/current` and `~/.omlx/current`. Builds stay in
+place so their console scripts keep working.
+
+Allow about 25 GiB for the checkpoints and up to 32 GB for the SSD prefix
+cache. Install Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`,
+`uv`, `jaq`, `git` and `zig` unless the pinned FX release is already installed.
+
+
 ## Start the server
 
 ```sh
 make serve
 ```
 
-It starts `~/.omlx/current/bin/omlx serve` (overridable via `OMLX_BIN`) in the background on `127.0.0.1:8000` with the pinned serving settings (`--max-concurrent-requests 4 --memory-guard-gb 48 --hot-cache-max-size 4GB --paged-ssd-cache-max-size 32GB`), waits for the endpoint, and returns. Running it again is a no-op. With SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), the model loads in ~9 seconds and holds ~22–25 GB idle (~28–30 GB at 128K context, ~35 GB at 219K). `make status` reports the live commit from the listener’s mapped native libraries, or `live build unknown` when ownership or build identity is unclear, `make stop` stops it, and `~/.omlx/logs/serve.log` has the server output. [bin/serve](bin/serve) holds the exact command.
+[bin/serve](bin/serve) starts `~/.omlx/current/bin/omlx serve` on
+`127.0.0.1:8000` with four request slots, a 48 GB memory guard, a 4 GB hot
+cache and a 32 GB SSD cache. It checks that the endpoint offers the FX
+model, including when reusing a listener. `make status` reports the live
+commit from the mapped native libraries or `live build unknown` when it
+cannot identify the build. Use `make stop` to stop this installation.
+Server output goes to `~/.omlx/logs/serve.log`.
+
 
 ## Use FX
 
@@ -54,30 +86,39 @@ For harder bugs, prefer decomposing work across roles rather than handing one la
 > Run two scout subagents in parallel: one traces how X is parsed, the other finds the tests for it. Then have a worker fix Y in a worktree and add a regression test.
 
 A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git worktree based on HEAD. FX removes that worktree when the run ends and writes the diff to `$FX_HOME/worktree-diffs/<agent>.patch` (with this repository's `bin/fx`, `fx/worktree-diffs/<agent>.patch`). Apply it with `git apply <patch>` rather than looking for the removed worktree or copying files by hand.
-### Extended 256K mode (opt-in)
 
-128K (`131,072`) is the everyday default. Historical M1 Max measurements qualified contexts up to ~219K actual tokens (near 256K with 16K output headroom) at up to 35 GB max snapshot footprint. The M5 Max host has repeated a 128K-class single-lane probe (125,771 actual tokens, 3/3 needles, 32 GB sampled peak, pressure level 2 and swap growth on the shared 48 GB host); 192K/256K opt-in has not been repeated on M5 Max. To opt in to 256K, set `max_context_window: 262144` in `~/.omlx/model_settings.json` and `context_window: 262144` under `providers.omlx.model_metadata` in [fx/settings.json](fx/settings.json), then restart the server (`make stop && make serve`). Do not expect two concurrent 256K lanes to fit simultaneously; start long contexts one at a time.
+**Context and containment.** The 128K setting is a ceiling. On the shared
+48 GB Mac, Glimmer retrieved three distant values at 66,281 tokens. Keep
+long requests to one lane until mixed-context memory pressure and latency
+are measured. The older Qwen4 128K and 256K probes do not qualify Glimmer.
+Interactive FX has host access. A Git worktree does not contain an agent.
+Use the [guest queue](lab/README.md#manual-guest-queue) for evaluations.
+
 
 ## Pins
 
 | Component | Version |
 | --- | --- |
 | oMLX | 0.8.8, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (upstream `v0.8.8` @ `9e7ef0703f90` + [#6419](https://github.com/jundot/omlx/pull/6419)), native custom kernels + `xgrammar==0.2.9` |
-| Target | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) @ `b2ba2a33a33b9885ec2795ad418bcf54735499d1` |
-| Drafter | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) @ `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8` |
+| Target | [mlx-community/Muse-Glimmer-1.5-30B-oQ4e](https://huggingface.co/mlx-community/Muse-Glimmer-1.5-30B-oQ4e) @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165` |
+| Assistant (off by default) | [meta-models/Muse-Glimmer-1.5-30B-assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant) @ `f8417c127ef82fd30337acd210ea2a89c9f9f65c` |
 | FX | 0.0.20 from the `laputa-systems/fx` fork at `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7` |
 
-Settings: FP16 activations, DFlash2 speculation (official checkpoint with 47 linear layers quantized to 4 bits at load), `trust_remote_code: false` (oMLX checks local tokenizer code against its SHA-256 allowlist), MTP off, SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), ANE prefill off, 131,072-token context, 16,384-token replies, temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 4 GB hot RAM cache, 32 GB SSD prefix cache, two concurrent children (`scout`/`mechanic` at `low`, `worker` at `high`).
+The daily text profile skips the vision encoder and disables remote code,
+MTP and DFlash2. Two native assistant launches reached memory pressure
+level 2. Official INT4 with its own assistant uses a separate experimental
+route. See [the cutover record](lab/evidence/refresh/2026-12-22-glimmer.md).
 
-[R8-01 qualification](lab/evidence/refresh/2026-12-22.md) on macOS 27.3 verified that the second of two overlapping scouts reused 8,192 of 9,064 prompt tokens. Both builds retrieved all three needles at 8K. Shared-host timings do not establish a speedup.
+**Rollback** requires downloading the retired Qwen4 pair again on sentry.
+Use the previous [lab revision](https://github.com/joshuarli/lab/tree/0cbad9d74106eddb4b55f004c9f4924b823adee2)
+with its settings, setup script and lock together. Stop the idle server,
+save `~/.omlx/model_settings.json`, clear `is_default` and `is_pinned` on the
+Glimmer target and run the previous setup. Verify a single pinned default,
+then start with that revision's launcher and verify the model and live build.
+The engine stays at 0.8.8. This rollback has not been exercised after removal.
 
-**Rollback:**
-- For the previous release use commit `7befa1af` and its lock and setup script together. This restores oMLX `d476a3ab` and its tokenizer trust setting.
-- For an earlier pinned oMLX build, check out that lab commit and run `./setup.sh && make stop && make serve`. This reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or FX sessions. For a one-off fallback to Homebrew oMLX run `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
-- To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
-- To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 
-## December 16 M5 Max baseline (previous oMLX build)
+## December 16 Qwen4 baseline on M5 Max (historical)
 
 Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`d09ab5f8daab`). Receipt and full methods: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU work and pre-existing swap was in use, so these are shared-host baseline numbers, not an isolated sweep.
 
@@ -100,7 +141,7 @@ Long-context guidance: near-128K single-lane retrieval is reliable (3/3 needles)
 
 ## Historical M1 Max results (Pi stack, superseded)
 
-The Campaign 2 and Oxil/Campaign 1 measurements below were recorded on the previous M1 Max host using Pi. They are retained as historical evidence only; the new M5 Max/FX host rebaselines separately (see [lab/README.md](lab/README.md)).
+The Qwen4 Campaign 2 and Oxil/Campaign 1 measurements below were recorded on the previous M1 Max host using Pi. They are retained as historical evidence only; the new M5 Max/FX host rebaselines separately (see [lab/README.md](lab/README.md)).
 
 ### Campaign 2 results (long context, high-effort worker)
 

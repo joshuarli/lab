@@ -74,8 +74,10 @@ python3 lab/autonomy.py .work/tmp/check-guest --fixture
 
 The fixture uses scripted replies only. A live run requires an idle daily
 listener port, the pinned oMLX build and the selected target and drafter
-under `~/.omlx/r8-models`. The default is [Glimmer oQ4e](evidence/refresh/2026-12-22.md)
-with its assistant. To use [official Glimmer INT4](evidence/refresh/2026-12-22-int4.md#server-protocol),
+under `~/.omlx/models` for native Glimmer or `~/.omlx/r8-models` for
+INT4. The guest default is [Glimmer oQ4e](evidence/refresh/2026-12-22.md)
+with its assistant. This remains an experiment with DFlash2 enabled,
+while the daily profile leaves it off. To use [official Glimmer INT4](evidence/refresh/2026-12-22-int4.md#server-protocol),
 add `--int4 PATH_TO_ARCHIVE` to a named queue. Supply the verified
 Splash 1.9.1 arm64 macOS 26 tarball. The runner checks its digest before
 extracting it into private per-run storage. This route uses one 32K lane
@@ -167,22 +169,23 @@ and inspect the named discrepancy. A fixture alone has no ticket report.
 
 ## Serving and manual FX lanes
 
-Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3) and rebaselines separately from the historical M1 Max numbers.
+These host commands have workspace access. Use them only for trusted
+interactive work. Keep evaluations in the [guest queue](#manual-guest-queue).
+
+Runs Muse Glimmer 1.5 oQ4e on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3) and rebaselines separately from the historical M1 Max numbers.
 
 Run every command below from the repository root. Nothing here changes global oMLX or FX settings.
 
 **Power first.** Use a charger that can hold the battery level during inference. The original sweep's 30 W adapter could not.
 
-**Profiles.** `--profile` selects every serving and lane setting that experiments vary: reasoning effort, scout thinking, MTP, context, FP16/BF16 activations, DFlash, PLE offload and scheduler policy. They are defined in `PROFILES` in `lab.py`; `benchmark` records the full profile and `config/pins.json` with each result. `lab start` rewrites the isolated oMLX settings under `lab/omlx-state` from the profile, so change settings there, not in the oMLX admin page. `pool`, `lane` and `probe` use the profile the running server was started with.
+**Profiles.** `--profile` selects every serving and lane setting that experiments vary: reasoning effort, scout thinking, context, DFlash and scheduler policy. They are defined in `PROFILES` in `lab.py`; `benchmark` records the full profile and `config/pins.json` with each result. `lab start` rewrites the isolated oMLX settings under `lab/omlx-state` from the profile, so change settings there, not in the oMLX admin page. `pool`, `lane` and `probe` use the profile the running server was started with.
 
 | Profile | Differs from `baseline` |
 | --- | --- |
-| `baseline` | Template-default thinking: thinking on, no explicit effort sent; FP16 activations, DFlash2 on |
+| `baseline` | Thinking on, no explicit effort sent, DFlash2 off |
 | `low` | sends `reasoning_effort: "low"` for scout/mechanic; worker stays high |
-| `low-scout-nothink` | `low`, and scouts run with thinking off |
-| `low-bf16` | `low`, BF16 activations |
-| `low-ple-resident` | `low`, n-gram table kept in memory instead of offloaded to SSD |
-| `low-mtp` | `low`, MTP on |
+| `low-scout-nothink` | `low`, scouts request thinking off. Verify actual usage before drawing conclusions |
+| `low-dflash` | `low` with the pinned Glimmer assistant. Check available memory first |
 | `low-chunked-prefill` | `low`, chunked prefill |
 | `low-decode-priority` | `low`, scheduler gives decode priority over prefill |
 

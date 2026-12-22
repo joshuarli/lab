@@ -490,7 +490,7 @@ def main() -> int:
     run = sub.add_parser("run", help="run every task through FX against the local server",
                          description="Run the tasks through FX against the local oMLX server, two at a time by default.")
     run.add_argument("run_id", help="new directory name under .work/coding/runs")
-    run.add_argument("--model", required=True, help="oMLX model id, such as Qwen4-35B-A3B-oQ4e-mtp")
+    run.add_argument("--model", required=True, help="oMLX model id, such as Muse-Glimmer-1.5-30B-oQ4e")
     run.add_argument("--thinking", default="low", help="FX reasoning effort (default: low)")
     run.add_argument("--lanes", type=lanes_arg, default=2, help="agents running at once (default: 2)")
     run.add_argument("--context", type=int, default=131072, help="context window given to FX (default: 131072)")

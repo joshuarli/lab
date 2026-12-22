@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import coding
+import guest_inference
 import lab
 
 
@@ -56,11 +57,37 @@ def test_missing_fx_usage_is_incomplete(tmp_path, session_id):
 
 
 def test_local_checkpoint_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fx = lab.read_json(lab.REPO / "fx/settings.json")
+    native = guest_inference.OQ4E
+    assert fx["models"] == {"omlx": lab.MODEL_ID} == {"omlx": native.name}
+    assert {lab.MODEL_ID: lab.PINS["model_revision"], lab.DRAFT_DIR.name: lab.PINS["draft_revision"]} == native.pins
+    assert list(fx["providers"]["omlx"]["model_metadata"]) == [native.name]
+    metadata = fx["providers"]["omlx"]["model_metadata"][native.name]
     monkeypatch.setattr(lab, "ROOT", tmp_path)
     lab.configure_omlx(lab.PROFILES["low"])
     settings = lab.read_json(tmp_path / "omlx-state" / "model_settings.json")
     assert settings["version"] == 4
-    assert settings["models"][lab.MODEL_ID]["trust_remote_code"] is False
+    target = settings["models"][lab.MODEL_ID]
+    assert target["trust_remote_code"] is False and target["skip_vision_encoder"] is True
+    assert target["max_context_window"] == metadata["context_window"] == native.context
+    assert target["max_tokens"] == metadata["max_output_tokens"] == 16384
+    assert not target["dflash_enabled"] and target["dflash_draft_model"] == str(lab.DRAFT_DIR)
+    lab.configure_omlx(lab.PROFILES["low-dflash"])
+    speculative = lab.read_json(tmp_path / "omlx-state" / "model_settings.json")
+    assert speculative["models"][native.name]["dflash_enabled"] is True
+
+
+@pytest.mark.parametrize(("models", "expected"), [([lab.MODEL_ID], 0), (["other"], 1), ([], 1)])
+def test_serve_rejects_an_unrelated_listener(tmp_path: Path, models: list[str], expected: int) -> None:
+    curl = tmp_path / "curl"
+    curl.write_text('#!/bin/sh\nprintf "%s\\n" "$INVENTORY"\n')
+    curl.chmod(0o700)
+    inventory = json.dumps({"data": [{"id": name} for name in models]})
+    env = dict(PATH=f"{tmp_path}:{os.environ['PATH']}", HOME=str(tmp_path), INVENTORY=inventory)
+    result = subprocess.run([lab.REPO / "bin/serve"], env=env, text=True, capture_output=True, timeout=5)
+    assert result.returncode == expected
+    assert lab.MODEL_ID in (result.stderr if expected else result.stdout)
+    assert not (tmp_path / ".omlx").exists()
 
 
 def test_fx_attempt_does_not_wait_on_the_runner_stdin(tmp_path, monkeypatch):
@@ -253,6 +280,7 @@ def test_shipped_fx_config_sends_the_local_contract(tmp_path, role, effort, tool
         server.shutdown()
     assert result.returncode == 0, result.stderr
     body = server.bodies[0]
+    assert body["model"] == lab.MODEL_ID
     assert sorted(tool["function"]["name"] for tool in body["tools"]) == sorted(tools)
     assert body["chat_template_kwargs"] == {
         "enable_thinking": True, "preserve_thinking": True, "reasoning_effort": effort}
