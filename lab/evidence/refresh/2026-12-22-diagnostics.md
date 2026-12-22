@@ -141,3 +141,20 @@ For example, it escaped both a bullet and an em dash as `\x80`. The
 original four-lane solution and #149 passed all 15. Reproduce all three
 archived model outcomes with the replay command above. Preserve the
 frozen grade and reject the serial proposal at integration.
+
+## Numeric follow-up
+
+One further INT4 guest on `lock_numbers` used `--tools discover --aid none`
+on the paired track. FX exited 1 after 12 calls and four edits. The
+last edit failed XSHT on an ignored string. No submission. The queue
+took 111.91 s with 3,993 output tokens including 1,991 reasoning.
+
+[Buildlib #152](https://github.com/laputa-systems/buildlib/pull/152)
+is a separate handwritten repair. It distinguishes top-level trailing
+data from a missing delimiter inside a collection and includes line
+breaks when locating incomplete exponents. On the original revision
+both the decoder and typed budget caller tests failed. The revision
+`c64b617470b53231846b8a66fa3a466280b3c0ff` passed the 69 frozen and
+767 additional CPython 3.15.2 comparisons. All 89 release tests passed
+alone and again together with #149 and a mixed quoting caller check.
+Seven modules checked. Lint still exits 1 with unchanged warnings.

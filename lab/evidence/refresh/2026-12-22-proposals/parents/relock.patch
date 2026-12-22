@@ -1,0 +1,72 @@
+diff --git a/src/buildlib/xsh/tool_lock.xsh b/src/buildlib/xsh/tool_lock.xsh
+index 9621e4e..2e5c8d0 100644
+--- a/src/buildlib/xsh/tool_lock.xsh
++++ b/src/buildlib/xsh/tool_lock.xsh
+@@ -174,14 +174,15 @@ export proc lock_entry(tool: Str, tag: Str, fetch: Fetch) -> Result[LockedEntry,
+   Ok(LockedEntry(repository: rules.repository, product: tool, tag:, version: versions.to_list()[0], assets: pins))
+ }
+
+-## Add or replace the entry for `tool` in the lock at `destination`, then validate the result.
++## Add or replace the entry for `tool` in the lock at `destination`.
+ ##
+-## The existing lock must be valid. The file is written atomically with sorted keys.
++## The resulting lock is validated with `tool_cache.updated_lock` before anything is
++## written, so an invalid document, sibling entry, or replacement leaves the original
++## bytes intact (or a new path absent). An obsolete entry for `tool` itself is replaced
++## without being validated. The file is written atomically with sorted keys and mode 0644.
+ export proc write_lock(destination: Path, tool: Str, entry: LockedEntry) -> Result[Unit, Error] {
+-  var entries: Map[Any] = if destination.exists()? { tool_cache.validated_entries(destination)? } else { {} }
+-  entries = entries.set(tool, entry)
+-  let document: Map[Any] = {schema: 1, tools: entries}
+-  let text = python_json.render(document)? + "\n"
++  let lock = tool_cache.updated_lock(destination, tool, entry)?
++  let text = python_json.render(lock)? + "\n"
+   destination.parent().mkdir(parents: true)?
+   let staged = fs.temp_sibling(destination)?
+   defer staged.remove(missing_ok: true)
+@@ -189,6 +190,5 @@ export proc write_lock(destination: Path, tool: Str, entry: LockedEntry) -> Resu
+   fs.fsync(staged)?
+   staged.chmod(0o644)?
+   staged.rename(to: destination, overwrite: true)?
+-  let _ = tool_cache.validated_entries(destination)?
+   Ok()
+ }
+diff --git a/src/buildlib/xsh/tool_lock_test.xsh b/src/buildlib/xsh/tool_lock_test.xsh
+index 0855f64..16d0926 100644
+--- a/src/buildlib/xsh/tool_lock_test.xsh
++++ b/src/buildlib/xsh/tool_lock_test.xsh
+@@ -256,3 +256,34 @@ test test_lock_entry_reports_disagreeing_versions { |ctx|
+     else => fail "disagreeing versions were locked"
+   }
+ }
++
++test test_relock { |ctx|
++  let directory = test.temp_dir(ctx, name: "lock-relock")?
++  let path = fp"{directory}/tools.lock.json"
++  let fd = tool_lock.LockedEntry(repository: "laputa-systems/fd", product: "fd", tag: "t2", version: "",
++    assets: {[DARWIN]: tool_lock.Pin(name: "fd-aarch64-apple-darwin.tar.xz", size: 2, sha256: DIGEST_B)})
++  let obsolete = tool_lock.LockedEntry(repository: "laputa-systems/rg", product: "rg", tag: "old", version: "",
++    assets: {[DARWIN]: tool_lock.Pin(name: "rg-obsolete.tar.xz", size: 1, sha256: "not-hex")})
++  path.write(json.encode({schema: 1, tools: {fd: fd, rg: obsolete}})?)
++  let replacement = tool_lock.LockedEntry(repository: "laputa-systems/rg", product: "rg", tag: "t3", version: "",
++    assets: {[DARWIN]: tool_lock.Pin(name: "rg-aarch64-apple-darwin.tar.xz", size: 1, sha256: DIGEST_A)})
++  tool_lock.write_lock(path, "rg", replacement)?
++  let entries = tool_cache.validated_entries(path)?
++  assert entries.get("rg")?.require(tool_lock.LockedEntry)?.tag == "t3"
++  assert entries.get("fd")?.require(tool_lock.LockedEntry)?.tag == "t2"
++  assert fs.stat(path, follow_symlinks: false)?.mode.bit_and(0o777) == 420
++  let before = path.read_text()?
++  let invalid = tool_lock.LockedEntry(repository: "laputa-systems/rg", product: "rg", tag: "bad", version: "",
++    assets: {[DARWIN]: tool_lock.Pin(name: "rg-wrong.tar.xz", size: 1, sha256: DIGEST_A)})
++  match tool_lock.write_lock(path, "rg", invalid) {
++    Err(tool_cache.CacheError.Invalid {..}) => ()
++    else => fail "an invalid replacement was published"
++  }
++  assert path.read_text()? == before
++  let absent = fp"{directory}/absent.lock.json"
++  match tool_lock.write_lock(absent, "rg", invalid) {
++    Err(tool_cache.CacheError.Invalid {..}) => ()
++    else => fail "an invalid replacement created a new lock"
++  }
++  assert !absent.exists()?
++}
