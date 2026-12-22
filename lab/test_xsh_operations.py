@@ -13,7 +13,7 @@ from guest_inference import LINT_COMMAND
 import telemetry
 from xsh_cli import DRIVER, LOG, Task, file_cases, prepare_cli
 from xsh_history import CAUSES_FILE, HISTORY, SETTLE_FILE, reference
-from xsh_port import BINDING, LINT_TRACKS, Track, grade, selected_track, verify_track
+from xsh_port import BINDING_TRACKS, LINT_TRACKS, Track, grade, selected_track, verify_track
 
 
 HOST = DRIVER.with_name("parse_host_control.xsh").read_text()
@@ -160,7 +160,7 @@ def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str,
 
 @pytest.mark.parametrize(("good", "bad", "diagnoses"), [
     *(pytest.param(good, bad, LINT_TRACKS, id=task.value) for task, good, bad, _ in NESTED_RESULTS),
-    pytest.param(BOUND_RESULT, BOUND_BAD, (BINDING,), id="replace_once-binding"),
+    pytest.param(BOUND_RESULT, BOUND_BAD, BINDING_TRACKS, id="replace_once-binding"),
 ])
 def test_nested_result_diagnostic(driver: Path, tmp_path: Path, good: str, bad: str,
                                   diagnoses: tuple[Track, ...]) -> None:

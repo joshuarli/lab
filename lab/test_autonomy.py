@@ -18,7 +18,7 @@ import pytest
 import autonomy as runner
 import guest_inference as link
 from xsh_cli import Task
-from xsh_port import BINDING, CONTROL, GUIDANCE, Track
+from xsh_port import BINDING, CONTROL, GUIDANCE, PAIRED, Track
 
 
 @pytest.fixture
@@ -39,6 +39,9 @@ def test_text_only_local_request(request_body: dict) -> None:
     assert fixed["messages"] == [dict(role="user", content="hello")]
     assert fixed["max_tokens"] == 2048 and fixed["temperature"] == 1 and fixed["stream_options"]["include_usage"]
     assert [t["function"]["name"] for t in fixed["tools"]] == sorted(link.TOOLS)
+    assert link.request(json.dumps(body).encode(), link.OQ4E, prompt="hello") == (data, shells)
+    with pytest.raises(ValueError, match="initial FX prompt"):
+        link.request(json.dumps(body).encode(), link.OQ4E, prompt="other")
     assert "base_url" not in fixed and "credentials" not in fixed
     for changed in (dict(model="other"), dict(stream=1), dict(messages=[]), dict(messages=[None]),
                     dict(tools=[]), dict(tools=[{}]), dict(messages=[dict(role="user", content=[])]),
@@ -103,6 +106,7 @@ def test_lint_receipt(command: str, output: str | None, expected: bool | None) -
 
 def test_lint_requires_guidance_before_boot(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("CODEMODE_MODULE_REVISION", CONTROL.module_revision)
+    monkeypatch.delenv("CODEMODE_HARNESS_REVISION", raising=False)
     out = tmp_path / "rejected"
     with pytest.raises(ValueError, match="guidance track"):
         asyncio.run(runner.queue(out, [Task.SAVE], runner.Aid.NONE, runner.ToolUse.LINT))
@@ -160,7 +164,8 @@ def test_serial_limits() -> None:
 
         writer = Writer()
         with pytest.raises((ValueError, asyncio.IncompleteReadError)):
-            await link.exchange(reader, writer, 0, calls, link.Author(link.OQ4E, unused_stream))
+            await link.exchange(reader, writer, 0, calls, link.Author(link.OQ4E, unused_stream),
+                                prompt="hello", paired=False)
         assert not calls and writer.closed
 
     for frame in (b"0 -\n", b"1048577 -\n", b"20 !\n{}", b"2 *\n{}", b"2 \n{}", b"2 -\n{}"):
@@ -901,7 +906,7 @@ def test_report_read_only(records: Path) -> None:
     assert json.loads(report(records).stdout)["tasks"][0]["patch"] is None
 
 
-@pytest.mark.parametrize("track", [GUIDANCE, BINDING], ids=["guidance", "binding"])
+@pytest.mark.parametrize("track", [GUIDANCE, BINDING, PAIRED], ids=["guidance", "binding", "paired"])
 def test_report_guidance_track(records: Path, track: Track) -> None:
     file = records / "plan.json"
     plan = json.loads(file.read_bytes()) | asdict(track) | {"tools": "lint"}
@@ -971,7 +976,7 @@ def test_real_interrupt_reaps_preparation(tmp_path: Path, sig: int) -> None:
     start = "import autonomy; autonomy.verify_track = lambda *args: ''; autonomy.main()"
     env = os.environ | dict(BUILDLIB_VM=".", GUEST_KERNEL=".", FX_GUEST_BIN=".",
                             CODEMODE_ROOT=str(tmp_path), CODEMODE_XSH=sys.executable,
-                            CODEMODE_MODULE_REVISION=CONTROL.module_revision,
+                            CODEMODE_MODULE_REVISION=CONTROL.module_revision, CODEMODE_HARNESS_REVISION=CONTROL.harness,
                             PYTHONPATH=str(Path(runner.__file__).parent))
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/agent-context.md").touch()

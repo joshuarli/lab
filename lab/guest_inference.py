@@ -43,6 +43,8 @@ INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d96
 CALL_LIMIT = 12
 TOKEN_LIMIT = 2048
 GUEST_SECONDS = 225
+PAIR_FILE_LIMIT = 32768
+PAIR_HEADER_LIMIT = 7 + 1 + 2 * (4 * ((PAIR_FILE_LIMIT + 2) // 3)) + 1 + 1
 HOST_PORT = 18124
 TOOLS = {"read_file", "edit_file", "write_file", "shell"}
 SCHEMA = "2b5ff3280ae1c018136a45074200f64b2c879dde74bfb9d2145ca213b0c2110b"
@@ -144,7 +146,7 @@ def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
     return tuple(observed)
 
 
-def request(payload: bytes, model: Model) -> tuple[bytes, tuple[Shell, ...]]:
+def request(payload: bytes, model: Model, *, prompt: str | None = None) -> tuple[bytes, tuple[Shell, ...]]:
     try:
         body = json.loads(payload)
         if body["model"] != model.name or body["stream"] is not True:
@@ -152,6 +154,8 @@ def request(payload: bytes, model: Model) -> tuple[bytes, tuple[Shell, ...]]:
         if not isinstance(body["messages"], list) or not body["messages"]:
             raise ValueError("empty conversation")
         messages = [message(item) for item in body["messages"]]
+        if prompt is not None and messages[-1] != {"role": "user", "content": prompt}:
+            raise ValueError("unexpected initial FX prompt")
         tools = [tool for tool in body["tools"] if tool["function"]["name"] in TOOLS]
     except (KeyError, AttributeError, TypeError, RecursionError) as exc:
         raise ValueError("malformed FX request") from exc
@@ -258,8 +262,27 @@ async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[byt
             raise RuntimeError("incomplete oMLX stream")
 
 
+def pair_source(module: bytes, tests: bytes) -> bytes:
+    return json.dumps([module.decode(), tests.decode()], ensure_ascii=False).encode()
+
+
+def artifact(frame: bytes, *, paired: bool) -> bytes:
+    fields = frame.split(b" ")
+    if len(fields) != (2 if paired else 1):
+        raise ValueError("unexpected number of guest files")
+    limit = PAIR_FILE_LIMIT if paired else 16384
+    files = [base64.b64decode(field, validate=True) for field in fields]
+    for source in files:
+        if not 0 < len(source) <= limit or b"\0" in source:
+            raise ValueError(f"expected each XSH file to contain 1 to {limit} bytes without NULs")
+    if paired:
+        return pair_source(files[0], files[1])
+    files[0].decode()
+    return files[0]
+
+
 async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, origin: float,
-                   calls: list[Call], author: Author) -> None:
+                   calls: list[Call], author: Author, *, prompt: str, paired: bool) -> None:
     try:
         while header := await reader.readline():
             count, sep, snapshot = header.removesuffix(b"\n").partition(b" ")
@@ -273,10 +296,8 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
             elif snapshot == b"!":
                 source = b""
             else:
-                source = base64.b64decode(snapshot, validate=True)
-                if len(source) > 16384:
-                    source = b""
-            body, shells = request(await reader.readexactly(length), author.model)
+                source = artifact(snapshot, paired=paired)
+            body, shells = request(await reader.readexactly(length), author.model, prompt=None if calls else prompt)
             started = time.monotonic()
             call = Call(started - origin, source, shells=shells)
             calls.append(call)
@@ -294,6 +315,8 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
 
 async def guest(kit: Path, xsh: Path, stage: Path, calls: list[Call], author: Author) -> int:
     origin = time.monotonic()
+    prompt = (stage / "payload/work/task.md").read_text().rstrip("\n")
+    paired = (stage / "payload/pair").is_file()
     with tempfile.TemporaryDirectory(dir=Path.home() / ".s") as tmp, socket.socket(socket.AF_UNIX) as server:
         address = str(Path(tmp) / "author")
         server.bind(address)
@@ -307,8 +330,8 @@ async def guest(kit: Path, xsh: Path, stage: Path, calls: list[Call], author: Au
                 except TimeoutError as exc:
                     raise RuntimeError("guest did not open its serial connection") from exc
                 server.close()
-                reader, writer = await asyncio.open_unix_connection(sock=conn)
-                lane = asyncio.create_task(exchange(reader, writer, origin, calls, author))
+                reader, writer = await asyncio.open_unix_connection(sock=conn, limit=PAIR_HEADER_LIMIT if paired else 65536)
+                lane = asyncio.create_task(exchange(reader, writer, origin, calls, author, prompt=prompt, paired=paired))
                 stopped = asyncio.create_task(vm.wait())
                 try:
                     async with asyncio.timeout(origin + GUEST_SECONDS - time.monotonic()):

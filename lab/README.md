@@ -13,6 +13,13 @@ extends the checker to an error matched through a local `let`.
 | Control | `aadc9cab8a6330712048ff75741599877cec728c` | `61a68cd9f4e18931cd198e584bf93bf8f06a10f1` |
 | Guidance | `5c0abaf4a9b504b2652282c23b03820ea9ee052f` | `b5a8b69a29b1f8e3aa75ed0c177e92cccfe6a808` |
 | Binding | `0f3e2d89418541f4f89400f3fb8b79508b53693f` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
+| Paired edits | `c0c57e85ab45ef6f301e60360e0037e45a520442` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
+
+For paired edits select the new checkout and also set
+`CODEMODE_HARNESS_REVISION=c0c57e85ab45ef6f301e60360e0037e45a520442`.
+Set `LAPUTA_ROOT` to the local Laputa repository when running
+`watch_lines`. Omit the harness variable to reproduce the earlier
+tracks. The paired harness keeps the binding tools, guide and signatures.
 
 Use the [arm64 build recipe](evidence/refresh/2026-12-22-guidance.md#reproduce)
 for the selected pair. `xsh_port.py` and `autonomy.py` require Python 3.11+.
@@ -157,7 +164,10 @@ asks for a new regression in the live graph test suite. It also supplies
 the graph module so the guest can check its import. The `python_json`
 repair uses the full renderer and an independent caller in the release
 module. The `quoted` and `lock_numbers` repairs give the agent a full
-caller for context and grade both direct and caller behavior. All 27
+caller for context and grade both direct and caller behavior.
+The [watch_lines ticket](evidence/refresh/2026-12-22-watch.md) edits
+the complete VM module and its test together. It requires paired edits,
+the default aid and the default checking instruction. All 28
 named tasks are for development. Run a small named subset.
 
 ```sh
@@ -168,7 +178,13 @@ The output directory must be new. Keep it private. Each ticket writes a
 `result.json`. Accepted tickets also produce a `proposal.patch`. For
 `settle`, `settle_tests`, `python_json`, `quoted` and `lock_numbers` this
 edits the original Buildlib path against its frozen parent.
+For `watch_lines` it edits only `src/buildlib/xsh/vm.xsh` and
+`src/buildlib/xsh/vm_test.xsh`. The `solution.xsh` file for this
+task stores the ordered JSON pair of UTF-8 texts, up to 32 KiB each.
 Other tickets add one standalone file under `proposals/`.
+The runner verifies the first user message against the task with
+terminal newlines stripped by the guest shell. `prompt_sha256` covers
+the task file and `fx_prompt_sha256` covers the message.
 Review source before use. No patch
 is applied to a checkout. For historical edits, check the entire affected
 module and the original regressions before calling an edit reviewable.

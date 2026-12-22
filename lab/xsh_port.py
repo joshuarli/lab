@@ -1,7 +1,7 @@
 """Grade stateless XSH ports and maintenance edits in offline Code Mode."""
 
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
 import hashlib
 import inspect
@@ -47,16 +47,19 @@ BINDING = Track(
     guide=GUIDANCE.guide,
     api=GUIDANCE.api,
 )
-LINT_TRACKS = (GUIDANCE, BINDING)
+PAIRED = replace(BINDING, harness="c0c57e85ab45ef6f301e60360e0037e45a520442")
+BINDING_TRACKS = (BINDING, PAIRED)
+LINT_TRACKS = (GUIDANCE, *BINDING_TRACKS)
 TRACKS = (CONTROL, *LINT_TRACKS)
 
 
 def selected_track() -> Track:
     revision = os.environ.get("CODEMODE_MODULE_REVISION")
+    harness = os.environ.get("CODEMODE_HARNESS_REVISION")
     for track in TRACKS:
-        if track.module_revision == revision:
+        if track.module_revision == revision and (harness is None or harness == track.harness):
             return track
-    raise ValueError("set CODEMODE_MODULE_REVISION to a qualified XSH commit")
+    raise ValueError("expected a qualified CODEMODE_MODULE_REVISION and matching harness in CODEMODE_HARNESS_REVISION")
 
 
 class Guidance(StrEnum):
@@ -235,7 +238,7 @@ def grade(stage: Path, expected: list[object]) -> bool:
 
 
 def replay(root: Path, xsh: Path, task: Task, stream: BinaryIO) -> bool:
-    source = submission(stream)
+    source = submission(stream, paired=task is Task.WATCH)
     root.mkdir(mode=0o700)
     driver = xsh / "bench/codemode/codemode"
     guide = (xsh / "docs/agent-context.md").read_text()

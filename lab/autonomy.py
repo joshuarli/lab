@@ -24,8 +24,8 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
-from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE
-from xsh_port import BINDING, DOC_RULE, LINT_TRACKS, TRACKS, grade, selected_track, verify_track
+from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE, WATCH_FILES
+from xsh_port import BINDING_TRACKS, DOC_RULE, LINT_TRACKS, PAIRED, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
@@ -172,7 +172,7 @@ async def fixture(stage: Path, kit: Path, host: Path, model: inference.Model, la
     output = 41 + lane
     program = f"print {output}\n"
     if candidate:
-        capture = "let result = try { failing() }\nmatch result" if track == BINDING else "match try { failing() }"
+        capture = "let result = try { failing() }\nmatch result" if track in BINDING_TRACKS else "match try { failing() }"
         program = ('proc failing() -> Result[Int] { Err(error.failure("bad")) }\n'
                    + capture + f" {{\n  Ok(_) => print {output}\n  Err(_) => print 0\n}}\n")
 
@@ -427,34 +427,51 @@ async def revisions(driver: Path, stage: Path, expected: list[object], calls: li
     return observations
 
 
+def watch_files(source: bytes) -> dict[str, bytes]:
+    module, tests = json.loads(source)
+    if inference.pair_source(module.encode(), tests.encode()) != source:
+        raise ValueError("expected a module and its test")
+    return {WATCH_FILES[0]: module.encode(), WATCH_FILES[1]: tests.encode()}
+
+
 def proposal(stage: Path, source: bytes) -> str:
     task = Task(stage.name)
     with tempfile.TemporaryDirectory(dir=stage) as work:
         tree = Path(work)
         env = dict(PATH=os.environ["PATH"], GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                    GIT_CEILING_DIRECTORIES=str(stage.resolve()))
-        if task in MODULES:
-            target = Path("src/buildlib/xsh") / MODULES[task]
+        if task in MODULES or task is Task.WATCH:
+            parent = (stage / "parent.xsh").read_bytes()
+            if task is Task.WATCH:
+                original, revised = watch_files(parent), watch_files(source)
+            else:
+                original, revised = {MODULES[task]: parent}, {MODULES[task]: source}
+            base = Path("src/buildlib/xsh")
             before = tree / "a"
-            (before / target).parent.mkdir(parents=True)
-            (before / target).write_bytes((stage / "parent.xsh").read_bytes())
-            file = tree / "b" / target
+            (before / base).mkdir(parents=True)
+            for name, data in original.items():
+                (before / base / name).write_bytes(data)
+            changed = tree / "b"
+            targets = {base / name: data for name, data in revised.items()}
             paths = ["--no-prefix", "--", "a", "b"]
         else:
             target = Path("proposals") / f"{task}.xsh"
-            before = tree
-            file = tree / target
+            before = changed = tree
+            targets = {target: source}
             paths = ["--", os.devnull, str(target)]
-        file.parent.mkdir(parents=True)
-        file.write_bytes(source)
+        for target, data in targets.items():
+            file = changed / target
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
         diff = subprocess.run(["git", "diff", "--no-index", "--no-ext-diff", "--no-textconv", *paths],
                               cwd=tree, env=env, stdout=subprocess.PIPE)
         if diff.returncode != 1:
             raise RuntimeError("cannot create proposal")
-        file.unlink()
+        for target in targets:
+            (changed / target).unlink()
         subprocess.run(["git", "apply", "--no-index", "--whitespace=nowarn", "-"], cwd=before, env=env,
                        input=diff.stdout, check=True)
-        if (before / target).read_bytes() != source:
+        if any((before / target).read_bytes() != data for target, data in targets.items()):
             raise ValueError("proposal changed verified bytes")
         patch = tree / "proposal.patch"
         patch.write_bytes(diff.stdout)
@@ -466,7 +483,7 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
     data = console(stage)
     [rc] = re.findall(rb"^FX-STATUS ([0-9]{1,3})\r?$", data, re.MULTILINE)
     if status == 0 and int(rc) == 0:
-        return Outcome.SUBMITTED, submission(io.BytesIO(data))
+        return Outcome.SUBMITTED, submission(io.BytesIO(data), paired=stage.name == Task.WATCH)
     if status != 0 and data.splitlines()[-1] == b"VM-FAILED":
         return (Outcome.FAILED if int(rc) else Outcome.NO_ARTIFACT), None
     raise RuntimeError(f"unexpected guest termination in {stage.name}")
@@ -480,11 +497,17 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     name = IMPORTS.get(task)
     dependency = (name, (stage / name).read_bytes()) if name else None
     body = (stage / "prompt.md").read_text()
-    prompt = focus(tools, parent, dependency) + (extra + "\n" + body if parent is not None else body + extra)
+    prompt = body if task is Task.WATCH else focus(tools, parent, dependency) + (
+        extra + "\n" + body if parent is not None else body + extra)
     imported = dependency[1] if dependency else b""
     if parent is not None and (not parent or not prompt.encode().endswith(imported + parent)):
         raise ValueError("expected the complete parent at the end of the task file")
     payload(stage, prompt, author.model)
+    if task is Task.WATCH:
+        parent = (stage / "parent.xsh").read_bytes()
+        (stage / "payload/pair").write_text("vm")
+        for file, data in watch_files(parent).items():
+            (stage / "payload/work" / file).write_bytes(data)
     calls: list[inference.Call] = []
     started = time.monotonic()
     try:
@@ -503,7 +526,8 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
                     edits[0].accepted if edits else None,
                     next((edit.observed_s for edit in edits if edit.accepted), None),
                     hashlib.sha256(prompt.encode()).hexdigest(), elapsed, time.monotonic() - started, calls, patch)
-    record = result.record() | dict(lane=lane, start_s=started - origin)
+    record = result.record() | dict(lane=lane, start_s=started - origin,
+                                    fx_prompt_sha256=hashlib.sha256(prompt.rstrip("\n").encode()).hexdigest())
     save(stage / "result.json", record)
     print(json.dumps(record), flush=True)
     return result
@@ -546,6 +570,8 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     validate_lanes(lanes, tasks, int4)
     started = time.monotonic()
     track = selected_track()
+    if Task.WATCH in tasks and (track != PAIRED or tools is not ToolUse.CHECK or aid is not Aid.NONE):
+        raise ValueError("watch_lines requires the paired harness, --tools check and --aid none")
     if tools is ToolUse.LINT and track not in LINT_TRACKS:
         raise ValueError("--tools lint requires the guidance track or binding track")
     xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
@@ -636,6 +662,8 @@ def parse(argv: list[str]) -> argparse.Namespace:
 For a read-only JSON report on a completed ticket queue set only CODEMODE_XSH.
 For guest runs set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MODULE_REVISION,
 BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
+For watch_lines also set CODEMODE_HARNESS_REVISION to the paired harness and LAPUTA_ROOT
+to the local Laputa checkout. Use the default aid and tools for this task.
 Ctrl-C cancels active guests and lets bounded offline judges finish. A second forces exit.
 Always retry in a fresh directory. Exit 0 for a complete run even with failed
 tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.

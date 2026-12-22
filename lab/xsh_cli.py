@@ -1,6 +1,5 @@
 """Development tickets graded against trusted references on synthetic data."""
 
-import base64
 from enum import StrEnum
 import hashlib
 import inspect
@@ -15,6 +14,7 @@ from unittest.mock import patch
 import coding
 import gate
 import grading
+import guest_inference
 import lab
 import omlx_build
 import telemetry
@@ -50,6 +50,7 @@ class Task(StrEnum):
     JSON = "python_json"
     QUOTED = "quoted"
     NUMBERS = "lock_numbers"
+    WATCH = "watch_lines"
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
     SUMS = xsh_history.SUMS.entry
@@ -59,18 +60,14 @@ class Task(StrEnum):
     MEMORY = "memory_summary"
 
 
-def submission(stream: BinaryIO) -> bytes:
+def submission(stream: BinaryIO, *, paired: bool = False) -> bytes:
     transcript = stream.read(262145)
     if len(transcript) > 262144 or transcript.count(b"ARTIFACT ") != 1:
         raise ValueError("expected one artifact within a 256 KiB console capture")
-    frame = re.search(rb"^ARTIFACT ([A-Za-z0-9+/=]{4,21848})\r?\nVM-LINKED\r?\n?\Z", transcript, re.MULTILINE)
+    frame = re.search(rb"^ARTIFACT ([A-Za-z0-9+/= ]+)\r?\nVM-LINKED\r?\n?\Z", transcript, re.MULTILINE)
     if not frame:
         raise ValueError("missing complete guest result")
-    source = base64.b64decode(frame[1], validate=True)
-    if not 0 < len(source) <= 16384 or b"\0" in source:
-        raise ValueError("expected a nonempty XSH program up to 16 KiB without NULs")
-    source.decode("utf-8")
-    return source
+    return guest_inference.artifact(frame[1], paired=paired)
 
 
 def prepare_tree(root: Path, guide: str) -> tuple[Path, list[object]]:
@@ -131,6 +128,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [xsh_history.prepare_json(root / task, guide)]
     if task in (Task.QUOTED, Task.NUMBERS):
         return [xsh_history.prepare_diagnostic(root / task, guide)]
+    if task is Task.WATCH:
+        return [xsh_history.prepare_watch(root / task, guide)]
     if task in (Task.HOST, Task.MEMORY):
         return [xsh_telemetry.prepare(root, task, guide)]
     if task is not None and task in xsh_history.TICKETS:

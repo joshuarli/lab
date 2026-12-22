@@ -54,7 +54,10 @@ both passed all 18 graph and task runner tests and detected seven mutations.
 and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
 through human review. Ticket 25 is a [current Buildlib manifest defect](../lab/evidence/refresh/2026-12-22-manifest.md).
 Tickets 26 and 27 cover [target and budget diagnostics](../lab/evidence/refresh/2026-12-22-diagnostics.md)
-in the original modules with callers.
+in the original modules with callers. Ticket 28 covers
+[BLIB-22 and its DHCP caller](../lab/evidence/refresh/2026-12-22-watch.md).
+Its two-file route passed scripted guests and independent replay.
+Qualify the new guest with live cancellation before authoring.
 The [third pair](../lab/evidence/refresh/2026-12-22-binding.md) detected
 the missed immutable binding. Test actual use on fresh development work.
 Keep the held-out split sealed.

@@ -9,6 +9,8 @@ import subprocess
 import sys
 from typing import Literal
 
+from guest_inference import pair_source
+
 
 DRIVERS = Path(__file__).with_name("xsh")
 
@@ -192,6 +194,8 @@ JSON_FILE = "python_json.xsh"
 IMAGE_FILE = "image_bytes.xsh"
 TARGETS_FILE = "targets.xsh"
 LOCK_TEXT_FILE = "lock_text.xsh"
+WATCH_FILES = ("vm.xsh", "vm_test.xsh")
+DHCP_REVISION = "23734a5e9dc0619d9e23facc7a501f7a8dcb12a2"
 
 
 def buildlib_file(revision: str, path: str) -> str:
@@ -200,6 +204,51 @@ def buildlib_file(revision: str, path: str) -> str:
     root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
     return subprocess.check_output(["git", "--no-replace-objects", "show",
                                     f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+
+
+def prepare_watch(stage: Path, guide: str) -> tuple[Path, list[object]]:
+    if "LAPUTA_ROOT" not in os.environ:
+        raise ValueError("set LAPUTA_ROOT to the Laputa checkout with the DHCP caller")
+    module, tests = (buildlib_file(FLEET_BASE, name) for name in WATCH_FILES)
+    fake = buildlib_file(FLEET_BASE, "fixtures/vm/fake-qemu")
+    caller = subprocess.check_output(["git", "--no-replace-objects", "show",
+                                      f"{DHCP_REVISION}:xinit/tests/fixtures/dhcp_vm_host.xsh"],
+                                     cwd=os.environ["LAPUTA_ROOT"], text=True)
+    instructions = (
+        "Implement Buildlib BLIB-22 in /work/vm.xsh and /work/vm_test.xsh, already present. "
+        "Read and edit those two files only. Use shell only for xsht check vm.xsh vm_test.xsh. "
+        "No delegation. Stop with a short answer once checked. You have twelve requests. "
+        "Extend vm.watch with a final optional console_lines: Int? = null. When omitted keep the current "
+        "substring behavior on both logs. A positive count waits for that many complete LF-terminated "
+        "console lines equal to the ready marker after trimming ASCII whitespace. Ignore matching QEMU "
+        "lines and partial or longer lines. Reject nonpositive counts. Keep failure priority on both logs, "
+        "incremental reads, split writes, deadlines, final scan and exit status. Do not reread the full log. "
+        "Append a test named test_watch_console_lines using existing helpers and the fake QEMU. It must "
+        "detect an implementation that returns on the first match. Keep all original test bytes. "
+        "No new dependencies. Read-only references follow.\n")
+    needle = "  deadline: Int,\n) [fs, process, time, error] -> Result[Ready, Error]"
+    if module.count(needle) != 1 or caller.count("wait_for_count(console,") != 3:
+        raise ValueError("unexpected watch or DHCP caller")
+    legacy = module.replace(needle, needle.replace("\n)", "\n  console_lines: Int? = null,\n)"))
+    migrated = (caller[:caller.index("proc occurrences(")] + (DRIVERS / "dhcp_wait.xsh").read_text()
+                + "\n" + caller[caller.index("proc line_with("):])
+    migrated = migrated.replace("  let console = guest.console_log\n", "").replace(
+        "wait_for_count(console,", "wait_for_count(guest,")
+    checks = ["test_a_failure_marker_beats_the_ready_marker", "test_an_early_exit_is_reported_at_once",
+              "test_a_ready_marker_printed_before_the_exit_still_counts_and_the_status_survives",
+              "test_watch_stops_at_its_deadline", "test_a_marker_split_between_two_writes_is_seen",
+              "test_markers_are_found_past_the_first_read_of_a_long_log"]
+    independent = (DRIVERS / "watch_checks.xsh").read_text()
+    checks.extend(line.split()[1] for line in independent.splitlines() if line.startswith("test "))
+    data = dict(tests=tests, checks=checks, independent=independent, fake=fake, legacy=legacy,
+                original=caller, migrated=migrated)
+    stage.mkdir()
+    (stage / "parent.xsh").write_bytes(pair_source(module.encode(), tests.encode()))
+    (stage / "prompt.md").write_text(instructions + guide + "\nfixtures/vm/fake-qemu\n" + fake
+                                     + "\nLaputa dhcp_vm_host.xsh\n" + caller)
+    (stage / "main.xsh").write_bytes((DRIVERS / "watch_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+    return stage, ["callers", *checks, "passed", "failed"]
 
 
 def prepare_diagnostic(stage: Path, guide: str) -> tuple[Path, list[object]]:
