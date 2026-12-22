@@ -19,10 +19,11 @@ as historical controls. R8-04 remains parked.
 **Next** — A2 passed three historical Buildlib repairs and two of three
 distinct fresh lab ports across development conditions. Only one repair
 passed on the first observed edit. [On-demand discovery](../lab/evidence/refresh/2026-12-22-discovery.md)
-rescued replacement once but exhausted the process ticket's budget.
-Reverse the order and feed the missed nested Result back to XSH. The JSON proposal
+rescued replacement once. Neither instruction passed the reverse pair.
+Keep discovery optional. Address the repeated nested Result in XSH.
+The JSON proposal
 passed 80 wider cases but differs from Python on some floats. Keep
-the Python writer. Add feature work and more fleet ports.
+the Python writer. Evaluate [fleet ports and graph diagnostics](../lab/evidence/refresh/2026-12-22-fleet.md).
 Keep the held-out split sealed. Official Glimmer INT4 and its DFlash2
 assistant passed file verification and Splash discovery only. Defer more
 inference work until the port corpus expands.

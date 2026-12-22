@@ -89,3 +89,36 @@ the publish result repeats without a regression on the process ticket.
 python3 lab/autonomy.py "$OUT-discover" --tasks run_gate publish --tools discover
 python3 lab/autonomy.py "$OUT-check" --tasks run_gate publish --tools check
 ```
+
+## Repeat verdict
+
+Keep discovery opt-in. Neither instruction produced an accepted final
+in the [reverse pair](https://github.com/joshuarli/qwen4/commit/93ad54cbc4fe).
+Both supervisor guests used all 12 requests. The checking instruction
+alone did not prevent exploration. The matched guide itself encourages
+API lookups. These are instruction comparisons with identical tools.
+They cannot estimate the effect of having access to the API.
+
+| Instruction | Ticket | Final | Edits | API observations | Last prompt | Calls | Output | Reasoning |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| discover | run_gate | No delivery | 2 | 5 | 20,499 | 12 | 2,179 | 684 |
+| discover | publish | 3/6 | 1 | 3 | 16,499 | 6 | 1,292 | 615 |
+| check | run_gate | No delivery | 1 | 7 | 27,174 | 12 | 2,639 | 1,066 |
+| check | publish | No delivery | 6 | 0 | 9,948 | 12 | 2,851 | 1,442 |
+
+None of the intermediate snapshots passed. Both queues have complete
+usage and took 187.69 and 292.91 s respectively. The Mac had other
+work, with 27% GPU use at the first preflight. Do not rank speed.
+The last observed publish edit under the check instruction omitted
+overwrite again. Its direct checker status was zero.
+
+Discovery again produced the correct replacement operation. Its private
+helper returned a Result and the outer `match try { publish(root, dest) }`
+claimed success on all three filesystem errors. Adding only `?` after
+that call in an offline copy passed all six. Keep the original 3/6.
+The independent PUBLISH_TRY control reproduces this error on the frozen
+pair with the same three failure indices. Run
+`python3 -m pytest -q lab/test_xsh_operations.py -k 'operation_controls and publish'`.
+This repeats the [JSON writer's error](2026-12-22-operations.md#mechanisms-and-replays)
+on a second task and with an inferred helper result. Teach the difference
+between handling an existing Result and wrapping it in a new one.

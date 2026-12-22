@@ -40,6 +40,21 @@ tmp.symlink(to: source.resolve()?)?
 defer tmp.remove()
 tmp.rename(to: dest, overwrite: true)?
 '''
+PUBLISH_TRY = '''proc swap(source: Path, dest: Path) {
+  let target = source.resolve()?
+  let pending = fs.temp_sibling(dest)?
+  pending.symlink(to: target)?
+  defer pending.remove()
+  pending.rename(to: dest, overwrite: true)?
+}
+let source = fp"{args[0]}"
+let dest = fp"{args[1]}"
+match try { swap(source, dest)? } {
+  Ok(_) => exit 0
+  Err(e) => eprint $e.message
+}
+exit 3
+'''
 DEADLINE = '''let logs = fp"{args[0]}"
 let child = spawn process.command_argv(args[1], args[1..], stdin: b"", stdout: logs / "check.out",
   stderr: logs / "check.err", new_session: true)?
@@ -69,6 +84,7 @@ def driver(tmp_path_factory: pytest.TempPathFactory) -> Path:
     (Task.SAVE, SAVE_TRY, SAVE_TRY.replace('")?', '")'), [5]),
     (Task.PUBLISH, PUBLISH, PUBLISH.replace("defer tmp.remove()", ""), [4]),
     (Task.PUBLISH, PUBLISH, PUBLISH.replace(", overwrite: true", ""), [1, 2]),
+    (Task.PUBLISH, PUBLISH_TRY, PUBLISH_TRY.replace("swap(source, dest)?", "swap(source, dest)"), [3, 4, 5]),
     (Task.DEADLINE, DEADLINE, DEADLINE.replace("new_session: true", "same_group: true"), [3]),
 ])
 def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str, bad: str, broken: list[int]) -> None:
