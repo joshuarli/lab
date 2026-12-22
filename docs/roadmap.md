@@ -17,8 +17,13 @@ Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-matched 15 completed queues. Ten of 13 distinct tickets passed at least
-once across different conditions. The 32 attempts include repeats. Keep
+matched 17 completed queues. Thirteen of 19 distinct tickets passed at
+least once across different conditions. Of 38 attempts including repeats,
+18 delivered passing programs and nine passed on the first observed edit.
+The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
+yielded three verified deliveries in 571 s. One further edit passed
+without a final submission. Neither the mixed development set nor these
+standalone proposals satisfy the overnight demonstration. Keep
 the [JSON writer](../lab/evidence/refresh/2026-12-22-operations.md) in Python
 because some floats differ. [Discovery](../lab/evidence/refresh/2026-12-22-discovery.md)
 rescued replacement once and failed the reverse pair. Keep it optional.
@@ -27,12 +32,14 @@ can revisit nodes. The module reminder helped both Buildlib ports in
 both orders. It did not transfer to [lab telemetry](../lab/evidence/refresh/2026-12-22-telemetry.md),
 where both conditions scored 0/2.
 
-**Next** — Expand the fleet development set, test typed parsing guidance
-on fresh tasks and address the repeated nested Result in XSH. Keep the
-held-out split sealed. Official Glimmer INT4 and its DFlash2 assistant
-passed file verification and Splash discovery only. Test local compatibility
-before comparing quality. [DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md)
-needs a compatible indexer and a measured bottleneck.
+**Next** — Qualify the [candidate XSH lint and guide](https://github.com/laputa-systems/xsh/commit/96409324d1b523928ec083b8d95d777e57a2f56b)
+together. Test typed parsing guidance on fresh work. Keep the held-out
+split sealed. [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md)
+served two stateless requests on the same development task. Verify the
+server's tool protocol and cancellation before any guest comparison.
+INT8 projection prefill remains unproven for this checkpoint.
+[DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md) needs a compatible
+indexer and a measured bottleneck.
 
 **Containment comes first.** Never run eval agents, generated code or
 generated tests directly on this host. The macOS sandbox allowed broad
