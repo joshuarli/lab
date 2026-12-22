@@ -23,9 +23,11 @@ import time
 import gate
 import guest_inference as inference
 import omlx_build
-from xsh_cli import LOCK_TASKS, PAIRS, Task, prepare_cli, submission
+from xsh_cli import LOCK_TASKS, PAIRS, PAIR_STEMS, Task, prepare_cli, submission
 from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE, lock_imports
-from xsh_port import BINDING_TRACKS, DOC_RULE, LINT_TRACKS, PAIRED, TRACKS, WITH_IMPORTS, grade, selected_track, verify_track
+from xsh_port import (
+    BINDING_TRACKS, DOC_RULE, LINT_TRACKS, PACKAGES, PAIRED, TRACKS, WITH_IMPORTS, grade, selected_track, verify_track,
+)
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
@@ -429,11 +431,10 @@ async def revisions(driver: Path, stage: Path, expected: list[object], calls: li
 
 
 def pair_files(task: Task, source: bytes) -> dict[str, bytes]:
-    module, tests = json.loads(source)
-    if inference.pair_source(module.encode(), tests.encode()) != source:
-        raise ValueError("expected a module and its test")
-    stem = PAIRS[task]
-    return {f"{stem}.xsh": module.encode(), f"{stem}_test.xsh": tests.encode()}
+    first, second = (text.encode() for text in json.loads(source))
+    if inference.pair_source(first, second) != source:
+        raise ValueError("expected a canonical pair of sources")
+    return dict(zip(PAIRS[task], (first, second), strict=True))
 
 
 def proposal(stage: Path, source: bytes) -> str:
@@ -448,10 +449,10 @@ def proposal(stage: Path, source: bytes) -> str:
                 original, revised = pair_files(task, parent), pair_files(task, source)
             else:
                 original, revised = {MODULES[task]: parent}, {MODULES[task]: source}
-            base = Path("src/buildlib/xsh")
+            base = Path() if task is Task.ROOTFS else Path("src/buildlib/xsh")
             before = tree / "a"
-            (before / base).mkdir(parents=True)
             for name, data in original.items():
+                (before / base / name).parent.mkdir(parents=True, exist_ok=True)
                 (before / base / name).write_bytes(data)
             changed = tree / "b"
             targets = {base / name: data for name, data in revised.items()}
@@ -507,13 +508,15 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     payload(stage, prompt, author.model)
     if task in PAIRS:
         parent = (stage / "parent.xsh").read_bytes()
-        (stage / "payload/pair").write_text(PAIRS[task])
+        selector = PAIR_STEMS[task] if task in PAIR_STEMS else "\n".join(PAIRS[task])
+        (stage / "payload/pair").write_text(selector)
         for file, data in pair_files(task, parent).items():
+            (stage / "payload/work" / file).parent.mkdir(parents=True, exist_ok=True)
             (stage / "payload/work" / file).write_bytes(data)
         if task in LOCK_TASKS:
             modules = stage / "payload/modules"
             modules.mkdir()
-            for file in lock_imports(PAIRS[task]):
+            for file in lock_imports(LOCK_TASKS[task]):
                 (modules / file).write_bytes((stage / file).read_bytes())
     calls: list[inference.Call] = []
     started = time.monotonic()
@@ -586,6 +589,8 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
         raise ValueError("watch_lines requires the paired harness, --tools check and --aid none")
     if LOCK_TASKS.keys() & set(tasks) and (track != WITH_IMPORTS or tools is not ToolUse.CHECK or aid is not Aid.NONE):
         raise ValueError("lock tasks require the imports harness, --tools check and --aid none")
+    if Task.ROOTFS in tasks and (track != PACKAGES or tools is not ToolUse.CHECK or aid is not Aid.NONE):
+        raise ValueError("rootfs requires the package harness, --tools check and --aid none")
     if tools is ToolUse.LINT and track not in LINT_TRACKS:
         raise ValueError("--tools lint requires the guidance track or binding track")
     xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
@@ -679,6 +684,7 @@ BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
 For watch_lines also set CODEMODE_HARNESS_REVISION to the paired harness and LAPUTA_ROOT
 to the local Laputa checkout. Use the default aid and tools for this task.
 For mold_lock and relock select the harness with read-only imports and use the default aid and tools.
+For rootfs select the package harness, set LAPUTA_ROOT and use the default aid and tools.
 Ctrl-C cancels active guests and lets bounded offline judges finish. A second forces exit.
 Always retry in a fresh directory. Exit 0 for a complete run even with failed
 tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.

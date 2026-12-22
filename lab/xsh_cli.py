@@ -53,6 +53,7 @@ class Task(StrEnum):
     WATCH = "watch_lines"
     MOLD = "mold_lock"
     RELOCK = "relock"
+    ROOTFS = "rootfs"
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
     SUMS = xsh_history.SUMS.entry
@@ -63,7 +64,9 @@ class Task(StrEnum):
 
 
 LOCK_TASKS = {Task.MOLD: "tool_cache", Task.RELOCK: "tool_lock"}
-PAIRS = {Task.WATCH: "vm", **LOCK_TASKS}
+PAIR_STEMS = {Task.WATCH: "vm", **LOCK_TASKS}
+PAIRS = {task: (f"{stem}.xsh", f"{stem}_test.xsh") for task, stem in PAIR_STEMS.items()}
+PAIRS[Task.ROOTFS] = xsh_history.ROOTFS_FILES
 
 
 def submission(stream: BinaryIO, *, paired: bool = False) -> bytes:
@@ -137,7 +140,9 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
     if task is Task.WATCH:
         return [xsh_history.prepare_watch(root / task, guide)]
     if task in LOCK_TASKS:
-        return [xsh_history.prepare_lock(root / task, guide, PAIRS[task])]
+        return [xsh_history.prepare_lock(root / task, guide, LOCK_TASKS[task])]
+    if task is Task.ROOTFS:
+        return [xsh_history.prepare_rootfs(root / task, guide)]
     if task in (Task.HOST, Task.MEMORY):
         return [xsh_telemetry.prepare(root, task, guide)]
     if task is not None and task in xsh_history.TICKETS:

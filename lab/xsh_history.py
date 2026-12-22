@@ -198,6 +198,8 @@ TARGETS_FILE = "targets.xsh"
 LOCK_TEXT_FILE = "lock_text.xsh"
 WATCH_FILES = ("vm.xsh", "vm_test.xsh")
 DHCP_REVISION = "23734a5e9dc0619d9e23facc7a501f7a8dcb12a2"
+ROOTFS_FILES = ("system/image.xsh", "installer/rootfs_size.xsh")
+ROOTFS_REVISION = "23734a5e9dc0619d9e23facc7a501f7a8dcb12a2"
 
 
 def buildlib_file(revision: str, path: str) -> str:
@@ -206,6 +208,57 @@ def buildlib_file(revision: str, path: str) -> str:
     root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
     return subprocess.check_output(["git", "--no-replace-objects", "show",
                                     f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+
+
+def prepare_rootfs(stage: Path, guide: str) -> tuple[Path, list[object]]:
+    if "LAPUTA_ROOT" not in os.environ:
+        raise ValueError("set LAPUTA_ROOT to use the Laputa history")
+    pair = [subprocess.check_output(["git", "--no-replace-objects", "show", f"{ROOTFS_REVISION}:{name}"],
+                                    cwd=os.environ["LAPUTA_ROOT"]) for name in ROOTFS_FILES]
+    instructions = (
+        "Fix Laputa LAP-118. The growable QEMU rootfs can end in an ext4 group too small for "
+        "the formatter's metadata. Extract the installer's existing final-group padding into "
+        "export pure ext4_growable_mib(required_mib: Int) -> Int in installer/rootfs_size.xsh. "
+        "Share that rule with system/image.xsh via use installer.rootfs_size. "
+        "Preserve QEMU's 25% plus 64 MiB margin, MiB rounding and 256 MiB floor. "
+        "Only grow short tails to the smallest usable whole MiB. Leave exact boundaries, "
+        "sufficient tails, installer estimates and fixed partitions unchanged. "
+        "Preserve the rest of both modules. Only edit the two files already present. "
+        "Use shell only for xsht check system/image.xsh installer/rootfs_size.xsh. "
+        "No delegation. You have twelve requests. Finish with a short answer once checked.\n")
+    mib = 1 << 20
+    group = 32768
+    metadata = 516
+
+    def padded(size: int) -> int:
+        base, tail = divmod(size, 128)
+        return base * 128 + max(3, tail) if tail else size
+
+    cases = []
+    expected: list[object] = []
+    for n in (1, 2, 3, 4, 7, 16, 33):
+        for tail in (-1, 0, 1, 2, 3, 4):
+            required = n * 128 + tail
+            boundary = (required - 64) * mib * 4 // 5
+            for delta in (-1, 0, 1):
+                used = boundary + delta
+                blocks = n * (group - metadata) + delta
+                sectors = (n * group + metadata + tail - 2) * 8 + delta
+                cases.append([required, used, blocks, sectors])
+    cases += [[n, n * mib, n, n] for n in (0, 1, 2, 3, 128, 153, 154, 155, 256, 257, 258)]
+    for required, used, blocks, sectors in cases:
+        rounded = max(256, -(-(used * 5 // 4) // mib) + 64)
+        groups = -(-blocks // (group - metadata))
+        estimate = -(-(blocks + groups * metadata) // 256) + 1
+        full, tail_blocks = divmod(sectors // 8, group)
+        fixed = (full * group + (tail_blocks if tail_blocks >= metadata else 0)) * 8
+        expected.append([padded(required), padded(rounded) * mib, max(8, padded(estimate)), fixed])
+    stage.mkdir()
+    (stage / "parent.xsh").write_bytes(pair_source(pair[0], pair[1]))
+    (stage / "prompt.md").write_text(instructions + guide)
+    (stage / "main.xsh").write_bytes((DRIVERS / "rootfs_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(cases))
+    return stage, expected
 
 
 def prepare_watch(stage: Path, guide: str) -> tuple[Path, list[object]]:

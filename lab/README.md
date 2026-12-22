@@ -15,12 +15,15 @@ extends the checker to an error matched through a local `let`.
 | Binding | `0f3e2d89418541f4f89400f3fb8b79508b53693f` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
 | Paired edits | `c0c57e85ab45ef6f301e60360e0037e45a520442` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
 | Read-only imports | `7c99d4a59ca1ee77392682c5a91c2aa22f8c44df` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
+| Package pair | `5cbc5dcfff4fc23d504f5dfc888b1a51a606d6c1` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
 
 For the VM pair use the paired checkout and set
 `CODEMODE_HARNESS_REVISION=c0c57e85ab45ef6f301e60360e0037e45a520442`.
 Set `LAPUTA_ROOT` to the local Laputa repository when running
 `watch_lines`. For `mold_lock` and `relock` select the imports checkout and set
 `CODEMODE_HARNESS_REVISION=7c99d4a59ca1ee77392682c5a91c2aa22f8c44df`.
+For [`rootfs`](evidence/refresh/2026-12-22-rootfs.md) set `LAPUTA_ROOT`
+and select the package pair checkout and its exact harness revision.
 Omit the harness variable to reproduce the earlier
 tracks. The paired harness keeps the binding tools, guide and signatures.
 
@@ -189,7 +192,8 @@ The [watch_lines ticket](evidence/refresh/2026-12-22-watch.md) edits
 the complete VM module and its test together. It requires paired edits,
 the default aid and the default checking instruction. The
 [lock tickets](evidence/refresh/2026-12-22-locks.md) use the same
-limits with read-only Buildlib imports and callers. All 30
+limits with read-only Buildlib imports and callers. The Laputa
+`rootfs` task edits two modules in separate packages. All 31
 named tasks are for development. Run a small named subset.
 
 ```sh
@@ -203,7 +207,8 @@ edits the original Buildlib path against its frozen parent.
 For `watch_lines` it edits only `src/buildlib/xsh/vm.xsh` and
 `src/buildlib/xsh/vm_test.xsh`. For `mold_lock` it edits `tool_cache.xsh`
 and `tool_cache_test.xsh` in the same directory. For `relock` it edits
-`tool_lock.xsh` and `tool_lock_test.xsh`. The `solution.xsh` file for a paired
+`tool_lock.xsh` and `tool_lock_test.xsh`. For `rootfs` it edits Laputa's
+`system/image.xsh` and `installer/rootfs_size.xsh`. The `solution.xsh` file for a paired
 task stores the ordered JSON pair of UTF-8 texts, up to 32 KiB each.
 Other tickets add one standalone file under `proposals/`.
 The runner verifies the first user message against the task with

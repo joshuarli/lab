@@ -4,6 +4,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
+**Resume at the [agent handoff](#agent-handoff) from 2026-12-22 23:18 UTC.**
+
 **Active campaign — [XSH Autonomy](#xsh-autonomy)** on the 48 GB M5 Max.
 Start with the [Buildlib repairs](../lab/evidence/refresh/2026-12-22-buildlib.md),
 [lab ports](../lab/evidence/refresh/2026-12-22-operations.md) and
@@ -19,9 +21,11 @@ The Python and Rust benchmarks remain historical controls. R8-04 is parked.
 
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-covers 28 completed queues through the low-effort comparison. Twenty of 28 distinct tickets passed at
-least once across different conditions. Of 71 attempts including repeats,
-29 delivered passing programs and 12 passed on the first observed edit.
+covers 32 completed queues through BLIB-15. Twenty-one of 30 distinct
+tickets passed at least once across different conditions. Of 78 attempts
+including repeats, 30 delivered passing programs and 12 passed on the
+first observed edit. This includes assisted work. The incomplete
+two-lane effort run and scripted Laputa fixture earn no credit.
 The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
 yielded three verified deliveries in 571 s. One further edit passed
 without a final submission. Neither the mixed development set nor these
@@ -50,12 +54,9 @@ new caller. [Ticket 22](../lab/evidence/refresh/2026-12-22-fleet-tests.md#propos
 produced a live regression test. The model edit and the revised proposal
 both passed all 18 graph and task runner tests and detected seven mutations.
 
-**Next** — Start with unclaimed P3 fleet work. [BLIB-14](https://github.com/laputa-systems/buildlib/issues/114)
-needs a check from release selection through installation. Track
-[Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142),
-[Buildlib #149](https://github.com/laputa-systems/buildlib/pull/149)
-and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
-through human review. Joshua merged the handwritten [manifest repair](../lab/evidence/refresh/2026-12-22-manifest.md#independently-merged-repair)
+**Next** — Resolve the [lock integration](../lab/evidence/refresh/2026-12-22-locks.md)
+and resume the [Laputa image repair](../lab/evidence/refresh/2026-12-22-rootfs.md).
+Joshua merged the handwritten [manifest repair](../lab/evidence/refresh/2026-12-22-manifest.md#independently-merged-repair)
 in [Buildlib #148](https://github.com/laputa-systems/buildlib/pull/148).
 Keep ticket 25 as an independent replay.
 Tickets 26 and 27 cover [target and budget diagnostics](../lab/evidence/refresh/2026-12-22-diagnostics.md)
@@ -66,8 +67,9 @@ Its two-file route passed scripted guests and independent replay.
 passed with one, two and four guests sharing a resident model.
 The [low-effort runs](../lab/evidence/refresh/2026-12-22-lanes.md#completed-low-effort-runs)
 scored 2/8, 1/8 and 1/8. Extra printable-symbol cases rejected one
-serial pass. Keep one lane as the control. Test the [effort setting](../lab/evidence/refresh/2026-12-22-effort.md)
-against these same tasks before choosing a configuration.
+serial pass. Keep one lane and low effort as the control. The
+[effort comparison](../lab/evidence/refresh/2026-12-22-effort.md#delivery-result)
+scored 0/4 on one lane and stopped on pressure at two.
 The [third pair](../lab/evidence/refresh/2026-12-22-binding.md) detected
 the missed immutable binding. Test actual use on fresh development work.
 Keep the held-out split sealed.
@@ -104,6 +106,77 @@ Shipped stack: oMLX 0.8.8 from laputa-systems/omlx `qwen4-integration` @ `5a4b22
 Complete: RF-01 to RF-04 and RF-06 (RF-05 not warranted), MX-01 and MX-02. Receipts: [2026-12-14](../lab/evidence/refresh/2026-12-14.md) (M1 Max, Pi, historical) and [2026-12-16](../lab/evidence/refresh/2026-12-16.md) (M5 Max, FX, pre-R8 baseline). DM-01 to DM-05 stay optional and deferred; earlier Clef-Flash results are in [clef-flash-oQ4e.md](../lab/evidence/decision/clef-flash-oQ4e.md).
 
 Historical Qwen4 result from MX-02 — the coding matrix accepted 3/6 tasks, against 6/6 for the earlier Pi configuration on the M1 Max. Harness, context settings, timeouts, host load and swap all differed, so the cause is not isolated. Near-128K contexts are accurate (3/3 needles) but reach pressure level 2 and grow swap on 48 GB; run them one lane at a time.
+
+## Agent handoff
+
+Take ownership of the lab and its active fleet proposals. Work from
+`~/repos/lab` on sentry. The outcome is independently accepted XSH
+tickets per machine-hour. The [overnight goal](#xsh-autonomy) remains
+15 review-ready changes from 20 genuine tickets. The sealed evaluation
+has not run. Prefer useful unclaimed small P3 work in any tier, including
+real ports, regressions and repairs with independent checks. Keep human
+review and merge decisions separate from guest acceptance. Joshua
+merged Buildlib #148 independently. None of the six PRs below had
+merged at handoff.
+
+### Take over the open changes
+
+First refresh GitHub, the fleet claim service and actual branches.
+The previous agent released Buildlib #114, #115 and Laputa #54. Use
+the existing PR branches and obtain a fresh claim before resuming issue
+work. Run `fleet/fleet claim --help` from `~/repos/laputa-systems/stuff`.
+Check local instructions, active agents and other owners before editing.
+Avoid the primary checkout of another active campaign. Each worktree
+below is under its repository's `.work/wt/` and is reproducible from Git.
+Check `pr-watch OWNER/REPO#N` for changes since the handoff.
+
+| PR and worktree | Branch and verified revision | State at handoff and next check |
+| --- | --- | --- |
+| [Buildlib #150](https://github.com/laputa-systems/buildlib/pull/150) · `lab-mold` | `fix/mold-lock-assets` · `8e398ed27fa9` | **First priority.** Both Linux differential jobs failed. Python rejects the legacy gzip pin that XSH installs. See [reproduction](../lab/evidence/refresh/2026-12-22-locks.md#result). |
+| [Buildlib #151](https://github.com/laputa-systems/buildlib/pull/151) · `lab-relock` | `fix/replace-tool-lock` · `0dce1be18364` | Assisted INT4 writer and tests. 40/40 locally. Check the same Python boundary and pending jobs. |
+| [Buildlib #149](https://github.com/laputa-systems/buildlib/pull/149) · `quoted` | `fix/target-repr` · `27ed81ce19c2` | INT4-derived quoting repair. Follow pending and cancelled jobs. |
+| [Buildlib #152](https://github.com/laputa-systems/buildlib/pull/152) · `lock-numbers` | `fix/json-number-diagnostics` · `c64b617470b5` | Separately written numeric repair. 836 comparisons, 89 release tests. Follow pending jobs and check integration with #149. |
+| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) · `settlement-causes` | `test/settlement-causes` · `e650045b262a` | Glimmer-derived regression tests. 18 caller tests and seven mutations. Five cancelled jobs. |
+| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `0c8200a3484f` | Diagnostic for discarded nested Results. Three failed checks, including a prior registry fetch timeout. Recheck actual logs and coordinate with XSH owners. |
+
+For #150 check [Buildlib #145](https://github.com/laputa-systems/buildlib/pull/145)
+first. If Python still ships, align the live validators and test
+`make test-xsh` including `tools install mold`. If removal has landed,
+rebase and prove both archive paths on the remaining implementation.
+Keep the behavioral differential intact while it applies. Do not count
+hosted failures as passed because focused checks passed. Refresh all
+affected contracts before proposing a merge. No CI changes or merges
+were authorized by this handoff.
+
+### Resume the next real ticket
+
+[Laputa #54](https://github.com/laputa-systems/laputa/issues/54) is
+reproduced. The clean local `qemu-tail` worktree on `fix/qemu-rootfs-tail`
+is at `23734a5e9dc0`. No product edits, model run or PR yet. Use the
+[complete fixture, commands and integration plan](../lab/evidence/refresh/2026-12-22-rootfs.md).
+The XSH harness branch `feat/codemode-module-pairs` at `5cbc5dcfff4f`
+is pushed as an experimental pin. It has no PR. The scripted guest
+passed. Check the actual installer layout as well as the real formatter
+and e2fsck. Look for overlap with Laputa #105. After this ticket repeat
+fleet triage for fresh P3 work, retaining independently tested proposals
+and recording failures as well as successes.
+
+### Operating constraints
+
+- Use **ctrs** for Docker on sentry. Leave Colima stopped. Keep every
+  FX author inside the disposable, diskless Buildlib guest with its
+  fixed serial inference link. No host agent runs or unrestricted
+  checkouts. Grade offline, then review changes before integration.
+- No lab inference or guest was left running. At handoff `make status`
+  reported an unrelated SSH listener on port 8000. Preserve it. Check
+  ownership and current status before any daily service operation.
+  Use the dedicated INT4 route for research. Keep native oQ4e daily
+  with speculation off. Qwen4 weights were retired.
+- Serialize GPU measurements. Keep pressure, swap and power stops.
+  Sentry is shared. The [width study](../lab/evidence/refresh/2026-12-22-lanes.md#completed-low-effort-runs)
+  already saturated most active samples. Prioritize useful completions
+  over synthetic utilization. Defer new kernels and model changes.
+  Do not schedule unattended workloads until stability is proved.
 
 ## Charter
 
