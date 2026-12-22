@@ -569,8 +569,11 @@ def validate_lanes(lanes: int, tasks: list[Task], int4: Path | None) -> None:
 
 
 async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK,
-                int4: Path | None = None, *, dflash: bool = False, lanes: int = 1) -> None:
+                int4: Path | None = None, *, dflash: bool = False, lanes: int = 1,
+                no_thinking: bool = False) -> None:
     validate_lanes(lanes, tasks, int4)
+    if no_thinking and int4 is None:
+        raise ValueError("--no-thinking requires --int4")
     started = time.monotonic()
     track = selected_track()
     if Task.WATCH in tasks and (track != PAIRED or tools is not ToolUse.CHECK or aid is not Aid.NONE):
@@ -587,11 +590,11 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     extra = hints(xsh, aid)
     model = inference.OQ4E_DFLASH if dflash else inference.OQ4E
     if int4 is not None or lanes > 1:
-        model = inference.INT4
+        model = inference.INT4_NO_THINKING if no_thinking else inference.INT4
     plan = dict(tasks=tasks, lanes=lanes, aid=aid, tools=tools, **asdict(track),
                 tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
                 max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
-                sampling=inference.SAMPLING, build=BUILD if tasks else None, models=model.pins if tasks else {})
+                sampling=model.sampling, build=BUILD if tasks else None, models=model.pins if tasks else {})
     if int4 is not None:
         plan.update(splash_sha256=SPLASH_SHA256)
     if tasks:
@@ -693,12 +696,17 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
                         help="add the native oQ4e assistant (default: oQ4e alone). Requires memory headroom")
     engine.add_argument("--int4", type=Path, metavar="ARCHIVE", action="append",
                         help="use official Glimmer INT4 and its assistant with the pinned Splash 1.9.1 archive")
+    parser.add_argument("--no-thinking", action="count", default=0,
+                        help="disable thinking at the local inference bridge for --int4 (default low)")
     args = parser.parse_args(argv or ["--help"])
-    if max(args.fixture or 0, args.report or 0, args.dflash or 0) > 1 or any(
+    if max(args.fixture or 0, args.report or 0, args.dflash or 0, args.no_thinking) > 1 or any(
             len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools, args.int4, args.lanes)):
         parser.error("options can only be supplied once, see -h")
     if args.report and args.lanes:
         parser.error("--lanes requires --tasks or --fixture, see -h")
+    if args.no_thinking and not args.int4:
+        parser.error("--no-thinking requires --int4, see -h")
+    args.no_thinking = bool(args.no_thinking)
     if not args.tasks and (args.aid or args.tools or args.int4 or args.dflash):
         parser.error("--aid, --tools, --dflash and --int4 require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
@@ -733,7 +741,8 @@ async def run(args: argparse.Namespace) -> None:
         if args.report:
             await review(args.out)
         else:
-            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash, lanes=args.lanes)
+            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash,
+                        lanes=args.lanes, no_thinking=args.no_thinking)
     finally:
         for sig in signals:
             loop.remove_signal_handler(sig)

@@ -50,6 +50,21 @@ def test_text_only_local_request(request_body: dict) -> None:
             link.request(json.dumps(body | changed).encode(), link.OQ4E)
 
 
+def test_host_selects_thinking_without_changing_fx(request_body: dict) -> None:
+    request_body.update(model=link.INT4.name, reasoning_effort="high",
+                        chat_template_kwargs={"enable_thinking": True})
+    raw = json.dumps(request_body).encode()
+    standard, _, _ = link.request(raw, link.INT4)
+    disabled, _, _ = link.request(raw, link.INT4_NO_THINKING)
+    expected = json.loads(standard)
+    assert expected["chat_template_kwargs"] == link.SAMPLING["chat_template_kwargs"]
+    assert "reasoning_effort" not in expected
+    expected["chat_template_kwargs"] = dict(enable_thinking=False)
+    assert json.loads(disabled) == expected
+    assert link.settings(link.INT4_NO_THINKING) == link.settings(link.INT4)
+    assert link.INT4_NO_THINKING.pins == link.INT4.pins
+
+
 def test_only_pinned_followup_compaction_can_omit_tools() -> None:
     system = dict(role="system", content=link.COMPACTION_SYSTEM)
     user = dict(role="user", content="[Turn in progress]\nWork so far")
@@ -776,8 +791,9 @@ def test_failed_lane_stops_siblings() -> None:
     assert stopped == [1]
 
 
-@pytest.mark.parametrize("exhaust", [False, True])
-def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exhaust: bool) -> None:
+@pytest.mark.parametrize(("exhaust", "off"), [(False, False), (True, False), (False, True)])
+def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                         exhaust: bool, off: bool) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
     root = tmp_path / "trial"
@@ -793,6 +809,7 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
 
     async def stream(body: bytes, call: link.Call):
         nonlocal attempts
+        assert json.loads(body)["chat_template_kwargs"]["enable_thinking"] is not off
         action = None
         if call.snapshot is None:
             prompt = json.loads(body)["messages"][-1]["content"]
@@ -808,18 +825,21 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
 
     @asynccontextmanager
     async def serve(directory: Path, model: link.Model, archive: Path, lanes: int):
-        assert directory == root and model == link.INT4 and lanes == 2
+        assert directory == root and model == (link.INT4_NO_THINKING if off else link.INT4) and lanes == 2
         starts.append(archive)
         yield link.Author(model, stream)
 
     monkeypatch.setattr(runner, "serving", serve)
     archive = tmp_path / "pinned.tgz"
-    asyncio.run(asyncio.wait_for(runner.queue(root, list(sources), runner.Aid.NONE, int4=archive, lanes=2), 60))
+    args = runner.parse([str(root), "--tasks", *sources, "--int4", str(archive), "--lanes", "2",
+                         *(["--no-thinking"] if off else [])])
+    asyncio.run(asyncio.wait_for(runner.run(args), 60))
     assert starts == [archive]
     result = report(root)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
     assert data["config"]["lanes"] == 2 and data["summary"]["verified"] == (1 if exhaust else 2)
+    assert data["config"]["enable_thinking"] is not off
     assert [row["task"] for row in data["tasks"]] == list(sources)
     for task, source in sources.items():
         if task == Task.HOST and exhaust:
@@ -856,6 +876,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
                   ["--report", "--fixture"], ["--report", "--tasks", "overlay"], ["--report", "--report"],
                   ["--report", "--int4", "a"], ["--fixture", "--int4", "a"],
                   ["--report", "--dflash"], ["--fixture", "--dflash"],
+                  ["--tasks", "publish", "--no-thinking"], ["--fixture", "--no-thinking"],
+                  ["--tasks", "settle", "--int4", "a", "--no-thinking", "--no-thinking"],
+                  ["--report", "--no-thinking"], ["--tasks", "settle", "--dflash", "--no-thinking"],
                   ["--tasks", "settle", "--dflash", "--dflash"],
                   ["--tasks", "settle", "--dflash", "--int4", "a"],
                   ["--tasks", "settle", "--int4", "a", "--int4", "b"],
@@ -877,7 +900,8 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     speculative = runner.parse(["out", "--tasks", "settle", "--dflash"])
     assert speculative.int4 is None and speculative.dflash
     official = runner.parse(["out", "--tasks", "settle", "--int4", "splash.tgz"])
-    assert official.int4 == Path("splash.tgz")
+    assert official.int4 == Path("splash.tgz") and not official.no_thinking
+    assert runner.parse(["out", "--tasks", "settle", "--int4", "a", "--no-thinking"]).no_thinking
     discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])
     lint = runner.parse(["out", "--tasks", "publish", "--tools=lint"])
     assert runner.focus(lint.tools) == runner.focus(baseline.tools).replace(

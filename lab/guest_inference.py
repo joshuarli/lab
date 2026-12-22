@@ -26,6 +26,7 @@ class Model(Checkpoint):
     context: int
     external_engine: Literal["splash"] | None
     draft: Checkpoint | None = None
+    thinking: bool = True
 
     @property
     def pins(self) -> dict[str, str]:
@@ -34,12 +35,19 @@ class Model(Checkpoint):
             pins[self.draft.name] = self.draft.revision
         return pins
 
+    @property
+    def sampling(self) -> dict:
+        if self.thinking:
+            return SAMPLING
+        return SAMPLING | dict(chat_template_kwargs=dict(enable_thinking=False))
+
 
 OQ4E = Model("Muse-Glimmer-1.5-30B-oQ4e", "a1db109ecb5c61a0d95db69aa093311d5c7a0165", 131072, None)
 OQ4E_DFLASH = replace(OQ4E, draft=Checkpoint("Muse-Glimmer-1.5-30B-assistant",
                                             "f8417c127ef82fd30337acd210ea2a89c9f9f65c"))
 INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d968bf", 32768, "splash",
              Checkpoint("Muse-Glimmer-1.5-30B-INT4-assistant", "1966a87abdb368b106ae19d1382667ecf6d0b928"))
+INT4_NO_THINKING = replace(INT4, thinking=False)
 CALL_LIMIT = 12
 TOKEN_LIMIT = 2048
 GUEST_SECONDS = 225
@@ -171,7 +179,7 @@ def request(payload: bytes, model: Model, *, prompt: str | None = None) -> tuple
     except (KeyError, AttributeError, TypeError, RecursionError) as exc:
         raise ValueError("malformed FX request") from exc
     fixed = dict(model=model.name, stream=True, stream_options=dict(include_usage=True),
-                 max_tokens=TOKEN_LIMIT, tools=tools, messages=messages, **SAMPLING)
+                 max_tokens=TOKEN_LIMIT, tools=tools, messages=messages, **model.sampling)
     if tools is None:
         del fixed["tools"]
     else:

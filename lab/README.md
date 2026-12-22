@@ -117,6 +117,13 @@ extracting it into private per-run storage. This route defaults to one 32K lane
 with INT8 KV. Its engine logs remain under the private output directory.
 FX can request only the selected checkpoint.
 
+For the [reasoning comparison](evidence/refresh/2026-12-22-effort.md),
+add `--no-thinking` to `--int4`. The guest and its FX request stay at
+low effort. The bridge replaces the template settings with
+`enable_thinking=false` on every request, including summaries.
+Confirm the engine effort and returned usage before interpreting a run.
+The default and daily settings are unchanged.
+
 For the [concurrency experiment](evidence/refresh/2026-12-22-lanes.md)
 use `--lanes 2` or `--lanes 4` with `--fixture` or a live `--int4`
 queue. Supply at least one distinct ticket per lane for a live run.
@@ -227,7 +234,9 @@ observed pass, first correct time in seconds, acceptance and token totals.
 Missing usage makes the totals lower bounds. A correct intermediate edit earns
 no delivery credit. An unobserved first edit is unknown.
 
-Queues with `config.lanes` include a `timing` object. It gives recorded
+Queues with `config.lanes` include a `timing` object. When the plan includes
+sampling, `config.enable_thinking` reports the setting sent by the bridge.
+It does not prove how the backend handled it. The timing object gives recorded
 output tokens per wall second and per second with at least one active
 agent. The per-ticket rows in `timing.agents` show lane, start time
 relative to queue launch, effective output rate and seconds to first

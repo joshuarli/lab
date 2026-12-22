@@ -1,8 +1,10 @@
 ##! Check completed development queues and locate independently verified submissions.
 
 type Track = {harness: Str, module_revision: Str, guide: Str, api: Str}
+type Template = {enable_thinking: Bool}
+type Sampling = {chat_template_kwargs: Template}
 type Plan = {tasks: List[Str], lanes: Int?, aid: Str, tools: Str?, calls: Int, max_tokens: Int, harness: Str,
-  module_revision: Str, guide: Str, api: Str, build: Str, models: Map[Str], timing_preflight: Bool?}
+  module_revision: Str, guide: Str, api: Str, build: Str, models: Map[Str], timing_preflight: Bool?, sampling: Sampling?}
 type Call = {output: Int?, reasoning: Int?, prompt_tokens: Int?, seconds: Float?, first_output_s: Float?}
 type Agent = {task: Str, lane: Int, start_s: Float, recorded_output_per_s: Float, first_output_s: List[Float]}
 type Edit = {observed_s: Float, sha256: Str, accepted: Bool, final: Bool}
@@ -186,7 +188,11 @@ proc report(root: Path, known: List[Str], tracks: List[Track]) -> Result[Str, Er
     guard ends.len() == lanes else { fail "unused lane" }
     let timing = {active_s, recorded_output_per_active_s: output.float() / active_s,
                   recorded_output_per_wall_s: output.float() / saved.wall_s, agents}
-    return json.encode({config: config.set("lanes", lanes), summary, tasks, timing})
+    var options = config.set("lanes", lanes)
+    if let sampling = plan.sampling {
+      options = options.set("enable_thinking", sampling.chat_template_kwargs.enable_thinking)
+    }
+    return json.encode({config: options, summary, tasks, timing})
   }
   json.encode({config, summary, tasks})
 }
