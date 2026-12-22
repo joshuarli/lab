@@ -10,7 +10,6 @@ serving the model; the gate never starts or stops it. Logs go to .work/tmp/gate/
     python3 lab/gate.py plan edit serve-2k
     python3 lab/gate.py run edit
     python3 lab/gate.py run serve-2k --label RF-01
-    python3 lab/gate.py run coding-all --authorize-full coding-all
 """
 
 import argparse
@@ -90,7 +89,7 @@ GATES: tuple[Gate, ...] = (
     Gate("c2-64k-mixed", "scenario", 1200, True, "64K cold prefill with a concurrent short request",
          lambda c: [sys.executable, "lab/c2_probe.py", c.model, "--url", c.url, "--tokens", "64000",
                     "--concurrent-short", "--label", c.label, "--sample-interval", "1"]),
-    Gate("coding-all", "full", 14400, True, "run and independently grade every frozen task",
+    Gate("coding-all", "full", 14400, True, "historical control disabled pending agent and patch containment",
          lambda c: [sys.executable, "lab/coding.py", "run", c.label, "--model", c.model, "--require-all"]),
 )
 
@@ -305,6 +304,8 @@ def main(argv: Sequence[str] | None = None, gates: Sequence[Gate] = GATES, log_r
                           "ceiling_total_s": sum(g.ceiling_s for g in chosen),
                           "needs_server": any(g.needs_server for g in chosen)}))
         return 0
+    if any(g.name == "coding-all" for g in chosen):
+        parser.error("coding-all lacks containment for agents and patches")
     return run_selected(chosen, context, log_root)
 
 

@@ -5,8 +5,7 @@ bug's parent commit whose Git history holds only that snapshot; reference fixes 
 source repository and are read only by the grader.
 
     python3 lab/coding.py prepare
-    python3 lab/coding.py run RUN_ID --model Qwen4-35B-A3B-oQ4e-mtp --thinking low --lanes 2
-    python3 lab/coding.py grade RUN_ID
+    Host execution of historical agents and generated patches is disabled.
     python3 lab/coding.py summary RUN_ID [RUN_ID ...]
 """
 
@@ -515,6 +514,8 @@ def main() -> int:
     known = {task["id"] for task in SPEC["tasks"]}
     if args.command == "run" and args.tasks and set(args.tasks) - known:
         parser.error(f"unknown task ids: {', '.join(sorted(set(args.tasks) - known))}; known: {', '.join(sorted(known))}")
+    if args.command in ("run", "grade"):
+        parser.error("historical evaluator lacks containment for agents and patches. Use summary for saved results")
     try:
         return {"prepare": cmd_prepare, "run": cmd_run, "grade": cmd_grade, "summary": cmd_summary}[args.command](args)
     except (RunError, OSError, subprocess.CalledProcessError) as exc:

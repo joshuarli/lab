@@ -62,23 +62,25 @@ python3 lab/coding.py prepare
 
 `lab start` uses the isolated server state under `lab/omlx-state`. The daily `bin/fx` launcher uses `bin/serve` and `~/.omlx`.
 
-## Repeat the benchmark
+## Historical controls
+
+The host FX evaluation commands are disabled. Use `coding.py summary`,
+`shck_coding.py summary` and `lab analyze` for saved evidence. The everyday
+`lane` and `pool` commands have host access and must stay out of evaluations.
+Use [XSH qualification](../docs/roadmap.md#xsh-qualification) for active work.
 
 ```sh
-for cond in 1:1 2:1 4:1 4:2 2:2 1:2; do
-  lab/bin/lab benchmark --concurrency "${cond%:*}" --repetition "${cond#*:}" --run-id NAME --profile PROFILE
-done
 lab/bin/lab longctx --concurrency 1
 lab/bin/lab longctx --concurrency 2
 lab/bin/lab analyze
 lab/bin/lab stop
 ```
 
-`benchmark` restarts the server with an empty prefix cache, writes the FX lane configs, and leaves raw logs in `lab/results/NAME/rep*/c*/`. `analyze` reports each run id separately in `lab/analysis/`. Use a new `NAME`: reusing `primary` overwrites the recorded results. Give each profile its own run id.
+`analyze` reports historical run IDs separately in `lab/analysis/`.
 
 ## Fast checks
 
-`lab/bin/lab speed --profile PROFILE` measures serving speed alone in about six minutes: prefill, cached follow-up and decode at one and two lanes, from an empty cache. Use it to screen serving settings before spending an agent condition on them. `lab/bin/lab regrade RUN_ID` regrades a run's recorded patches and answers with the current grader. `lab/bin/lab analyze` also reports per-condition token rates from the server log.
+`lab/bin/lab speed --profile PROFILE` measures serving speed alone in about six minutes. It covers prefill, cached follow-up and decode at one and two lanes, from an empty cache.
 
 Other GPU work, such as a game, cuts decode speed by half or more. Run measurements on an otherwise idle machine.
 
@@ -91,7 +93,6 @@ python3 lab/gate.py list
 python3 lab/gate.py plan edit serve-2k
 python3 lab/gate.py run edit
 python3 lab/gate.py run serve-2k c2-8k --label RF-01
-python3 lab/gate.py run coding-all --authorize-full coding-all --label full-run
 ```
 
 - **Ownership and side effects:** `list` and `plan` have no side effects. `run` writes per-gate stdout/stderr logs under `.work/tmp/gate/<UTC>/` and prints JSONL (`preflight`, one row per gate, `summary`) to stdout. Change/Scenario/Full gates require an already-running server serving the target model; `gate.py` never starts or stops oMLX.
@@ -107,13 +108,11 @@ python3 lab/gate.py run coding-all --authorize-full coding-all --label full-run
 | `c2-8k` | `change` | 180 s | `c2_probe.py --tokens 8000 --sample-interval 1` |
 | `scheduler-8k` | `change` | 180 s | `serve_probe.py --scheduler` |
 | `c2-64k-mixed` | `scenario` | 1200 s | `c2_probe.py --tokens 64000 --concurrent-short --sample-interval 1` |
-| `coding-all` | `full` | 14400 s | `coding.py run --require-all` (manual-only, requires `--authorize-full coding-all`) |
+| `coding-all` | `full` | 14400 s | Historical only. Execution disabled pending agent and patch isolation. |
 
 Use each server gate’s `perf_valid` for timing decisions. Preflight is provisional. Before and after samples require ≥60 W AC, no discharge or battery percentage loss, clear thermal and performance warnings, and ≤5% GPU utilization. This conservative idle threshold screens for competing work. Missing signals invalidate timings. Snapshots can miss transient contention, so keep the host quiet. Functional outcomes remain separate.
 
 Run `python3 lab/gate.py run scheduler-8k --label ID` to compare a short code stream alone and 500 ms into an approximately 8K prompt. Fresh identifiers discourage cache hits. Inspect actual prompt and cached tokens, arrival offset, first-output ordering, short TTFT delta and p95/max gaps between nonempty SSE chunks. A chunk may bundle tokens. The client uses the interval before first output as a prefill proxy and rejects missed overlaps or insufficient chunks. Repeat paired trials before attributing delays to scheduling.
-
-`coding-all` requires a fresh label, prepared tasks and the local FX endpoint. It grades mechanics and records scout rubrics in `.work/coding/runs/ID/grades.json`. A pending scout makes the gate fail. After reviewing each answer, write `grades-manual.json` alongside it with entries like `{"scout-task-id":{"accepted":true}}` and run `python3 lab/coding.py grade ID --require-all` to check all six without repeating inference. Manual decisions apply only to pending scouts.
 
 Both coding runners use the FX result for token counts. If FX exits before reporting output usage, the runner reads the last cumulative usage saved in that attempt's private FX session. The summary lists affected tasks in `partial_usage_tasks`. Treat totals as lower bounds when this list is nonempty. An interrupted call may have no saved usage, and recovering earlier calls does not change the grade.
 

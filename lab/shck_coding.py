@@ -1,8 +1,7 @@
 """Hard multi-module Rust coding runs (shck) against the local oMLX server, with external grading.
 
     python3 lab/shck_coding.py prepare
-    python3 lab/shck_coding.py run RUN_ID --model Qwen4-35B-A3B-oQ4e-mtp --thinking high --context 49152 --max-tokens 16384
-    python3 lab/shck_coding.py grade RUN_ID
+    Host execution of historical agents and generated patches is disabled.
     python3 lab/shck_coding.py summary RUN_ID [RUN_ID ...]
 """
 
@@ -505,7 +504,9 @@ def main() -> int:
     if args.command is None:
         parser.print_help()
         return 0
-    return {"prepare": cmd_prepare, "run": cmd_run, "grade": cmd_grade, "summary": cmd_summary}[args.command](args)
+    if args.command in ("run", "grade"):
+        parser.error("historical evaluator lacks containment for agents and patches. Use summary for saved results")
+    return {"prepare": cmd_prepare, "summary": cmd_summary}[args.command](args)
 
 
 if __name__ == "__main__":

@@ -286,3 +286,21 @@ def test_coding_run_propagates_grading_failure_with_normal_signal_handlers(tmp_p
     args = argparse.Namespace(run_id="test", require_all=True, model="m", context=100, max_tokens=10,
                               tasks=None, reverse=False, lanes=1)
     assert coding.cmd_run(args) == 1
+
+
+@pytest.mark.parametrize("script,argv", [
+    ("gate.py", ["run", "coding-all", "--authorize-full", "coding-all"]),
+    ("coding.py", ["run", "trial", "--model", "local"]),
+    ("coding.py", ["grade", "trial"]),
+    ("shck_coding.py", ["run", "trial", "--model", "local"]),
+    ("shck_coding.py", ["grade", "trial"]),
+    ("lab.py", ["probe"]),
+    ("lab.py", ["benchmark", "--concurrency", "2", "--repetition", "1", "--run-id", "trial", "--profile", "low"]),
+    ("lab.py", ["regrade", "trial"]),
+])
+def test_historical_evaluators_refuse_host_execution(script: str, argv: list[str]) -> None:
+    import subprocess
+
+    result = subprocess.run([sys.executable, gate.REPO / "lab" / script, *argv], capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "lacks containment" in result.stderr

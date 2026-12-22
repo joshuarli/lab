@@ -1204,6 +1204,8 @@ def main() -> int:
     if args.command is None:
         parser.print_help()
         return 0
+    if args.command in ("benchmark", "regrade", "probe"):
+        parser.error("historical evaluator lacks containment for agents and patches. Use analyze for saved results")
     signal.signal(signal.SIGINT, interrupt)
     signal.signal(signal.SIGTERM, interrupt)
     try:
