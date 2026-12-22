@@ -1,5 +1,6 @@
 ##! Check completed development queues and locate independently verified submissions.
 
+type Track = {harness: Str, module_revision: Str, guide: Str, api: Str}
 type Plan = {tasks: List[Str], aid: Str, tools: Str?, calls: Int, max_tokens: Int, harness: Str,
   module_revision: Str, guide: Str, api: Str, build: Str, models: Map[Str], timing_preflight: Bool?}
 type Call = {output: Int?, reasoning: Int?, prompt_tokens: Int?}
@@ -90,9 +91,11 @@ proc review(dir: Path, name: Str, ticket: Ticket, plan: Plan) -> Result[Review, 
     source:, patch:, output:, reasoning:, missing_output:, missing_reasoning:, max_prompt:)
 }
 
-proc report(root: Path, known: List[Str]) -> Result[Str, Error] {
+proc report(root: Path, known: List[Str], tracks: List[Track]) -> Result[Str, Error] {
   guard root.is_dir() else { fail "expected a local queue directory" }
   let plan = read(root / "plan.json")?.require(Plan)?
+  let track = Track(harness: plan.harness, module_revision: plan.module_revision, guide: plan.guide, api: plan.api)
+  guard track in tracks else { fail "unknown XSH development track" }
   let saved = read(root / "complete.json")?.require(Summary)?
   if !saved.fixture or saved.wall_s <= 0.0 or plan.tasks.is_empty() {
     fail "expected a completed ticket queue"
@@ -132,12 +135,12 @@ proc report(root: Path, known: List[Str]) -> Result[Str, Error] {
     wall_s: saved.wall_s, verified_per_hour: saved.verified_per_hour, completed: tasks.len(),
     verified:, first_observed_pass:, unobserved:, output:, reasoning:, missing_output:, missing_reasoning:)
   if summary != saved { fail "queue totals disagree with ticket records" }
-  let config = {aid: plan.aid, tools: plan.tools, harness: plan.harness, module_revision: plan.module_revision,
-    guide: plan.guide, api: plan.api, build: plan.build, models: plan.models, timing_preflight: plan.timing_preflight}
+  let config = {aid: plan.aid, tools: plan.tools, harness: track.harness, module_revision: track.module_revision,
+    guide: track.guide, api: track.api, build: plan.build, models: plan.models, timing_preflight: plan.timing_preflight}
   json.encode({config, summary, tasks})
 }
 
-match report(fp"{args[0]}", json.decode(args[1])?.require()?) {
+match report(fp"{args[0]}", json.decode(args[1])?.require()?, json.decode(args[2])?.require()?) {
   Ok(line) => print $line
   Err(problem) => {
     eprint $problem.message

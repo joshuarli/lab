@@ -9,9 +9,10 @@ import subprocess
 
 import pytest
 
+from guest_inference import LINT_COMMAND
 from xsh_cli import DRIVER, Task, file_cases, prepare_cli
 from xsh_history import HISTORY, reference
-from xsh_port import grade, verify_track
+from xsh_port import GUIDANCE, grade, selected_track, verify_track
 
 
 HOST = DRIVER.with_name("parse_host_control.xsh").read_text()
@@ -82,15 +83,20 @@ def driver(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return command
 
 
+NESTED_RESULTS = [
+    (Task.SAVE, SAVE_TRY, SAVE_TRY.replace('")?', '")'), [5]),
+    (Task.PUBLISH, PUBLISH_TRY, PUBLISH_TRY.replace("swap(source, dest)?", "swap(source, dest)"), [3, 4, 5]),
+]
+
+
 @pytest.mark.parametrize(("task", "good", "bad", "broken"), [
+    *NESTED_RESULTS,
     (Task.HOST, HOST, HOST.replace(' and !("discharging" in batt.lower())', ""), [11]),
     (Task.MEMORY, MEMORY, MEMORY.replace("start ?? used", "used"), [3]),
     (Task.MEMORY, MEMORY, MEMORY.replace('"K" => 1048576.0', '"K" => 1024.0'), [7]),
     (Task.SAVE, SAVE, SAVE.replace(".write_atomic(", ".write("), [3]),
-    (Task.SAVE, SAVE_TRY, SAVE_TRY.replace('")?', '")'), [5]),
     (Task.PUBLISH, PUBLISH, PUBLISH.replace("defer tmp.remove()", ""), [4]),
     (Task.PUBLISH, PUBLISH, PUBLISH.replace(", overwrite: true", ""), [1, 2]),
-    (Task.PUBLISH, PUBLISH_TRY, PUBLISH_TRY.replace("swap(source, dest)?", "swap(source, dest)"), [3, 4, 5]),
     (Task.DEADLINE, DEADLINE, DEADLINE.replace("new_session: true", "same_group: true"), [3]),
 ])
 def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str, bad: str, broken: list[int]) -> None:
@@ -113,6 +119,25 @@ def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str,
         actual = [json.loads(line) for line in execution["stdout"].splitlines()]
         assert actual[3] == expected[3] | {"deadline": False}
         assert not grade(stage, expected)
+
+
+@pytest.mark.parametrize(("good", "bad"), [(good, bad) for _, good, bad, _ in NESTED_RESULTS], ids=["json", "publish"])
+def test_nested_result_diagnostic(driver: Path, tmp_path: Path, good: str, bad: str) -> None:
+    candidate = selected_track() == GUIDANCE
+    command = LINT_COMMAND if candidate else "xsht lint solution.xsh"
+    (tmp_path / "input.json").write_text("[]")
+    (tmp_path / "main.xsh").write_text(f"let out = run.capture --text {command}\n"
+                                      "print (json.encode({status: out.status.exit_code()?, text: out.stderr})?)\n")
+    for source, diagnosed in ((bad, candidate), (good, False)):
+        (tmp_path / "solution.xsh").write_text(source)
+        subprocess.run([driver, "module", tmp_path], check=True)
+        ran = json.loads((tmp_path / "execution.json").read_text())
+        assert ran["exit"] == 0 and not ran["stderr"], ran["stderr"]
+        lint = json.loads(ran["stdout"])
+        assert lint["status"] in ((0,) if candidate else (0, 1)), lint
+        assert lint["text"].count("note[lint.try-result-match]:") == int(diagnosed), lint
+        if diagnosed:
+            assert "add `?` to the call inside `try`" in lint["text"]
 
 
 def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:

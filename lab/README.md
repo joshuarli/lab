@@ -2,17 +2,33 @@
 
 ## Active XSH evaluation
 
-Use the [matched development track](evidence/refresh/2026-12-22-transfer.md)
-for current qualification. The [original track](evidence/refresh/2026-12-22-xsh.md)
-is historical. `xsh_port.py` requires Python 3.11+, the exact module revision,
-its generated guide and the API probe from that same Linux binary pair.
+Choose one row for a development run. The [control](evidence/refresh/2026-12-22-transfer.md)
+preserves earlier results. The [guidance candidate](evidence/refresh/2026-12-22-guidance.md)
+adds advice about private comments, nested errors and path defaults.
+
+| Track | Clean XSH checkout for CODEMODE_ROOT | Linux pair and CODEMODE_MODULE_REVISION |
+| --- | --- | --- |
+| Control | `aadc9cab8a6330712048ff75741599877cec728c` | `61a68cd9f4e18931cd198e584bf93bf8f06a10f1` |
+| Guidance | `5c0abaf4a9b504b2652282c23b03820ea9ee052f` | `b5a8b69a29b1f8e3aa75ed0c177e92cccfe6a808` |
+
+Use the [arm64 build recipe](evidence/refresh/2026-12-22-guidance.md#reproduce)
+for either pair. `xsh_port.py` and `autonomy.py` require Python 3.11+.
+Before authoring they check the harness commit, local changes to the
+harness and guides, the generated context digest, the two Linux
+executables and a live API probe in the offline judge. The [original
+comparison](evidence/refresh/2026-12-22-xsh.md) is historical.
+
+### Stateless ports
+
+`xsh_port.py` takes the clean checkout as `--xsh`.
 It runs pure telemetry ports by default.
 `--cli base` and `--cli guided` grade event parsing and process logging.
 `--tree` grades a filesystem overlay against the entire resulting tree.
 `--transfer base` and `--transfer guided` grade a failure parser and a fence fix.
 For a static failure, repeat the same options with a new output directory
 and `--repair-from PREVIOUS`. Matching passes are skipped. A mismatched track,
-model, effort, prompt or fixture stops repair.
+model, effort, prompt or fixture stops repair. Older results without
+the harness commit remain evidence only.
 `--maintenance` runs a reduced historical scoring bug. Only public text goes
 to the local author. Compile and run submissions in the offline container.
 The loopback adapter expects port 8000. Do not substitute the host FX commands
@@ -41,11 +57,9 @@ python3 lab/xsh_port.py "$OUT" --xsh "$CODEMODE_ROOT" --guest overlay < "$CONSOL
 `autonomy.py` runs one disposable Linux guest for each FX ticket on arm64
 macOS. The [fleet fixture](https://github.com/laputa-systems/xsh/tree/aadc9cab8a6330712048ff75741599877cec728c/bench/codemode/guest)
 owns the VM. Follow its preparation instructions for the exact FX build,
-Buildlib, kernel and local Docker images. Use a clean XSH checkout at
-`aadc9cab8a6330712048ff75741599877cec728c` for CODEMODE_ROOT and the
-[arm64 development tools](evidence/refresh/2026-12-22-transfer.md#reproduce)
-for CODEMODE_XSH and CODEMODE_TOOLCHAIN. Provide absolute paths and a
-private socket directory at `~/.s`. Use Python 3.11 or later.
+Buildlib, kernel and local Docker images. Use one [matched pair](#active-xsh-evaluation).
+Provide absolute paths and a private socket directory at `~/.s`.
+This example selects the control.
 
 ```sh
 export CODEMODE_ROOT="$XSH_CANDIDATE" CODEMODE_XSH="$NATIVE_XSH"
@@ -67,8 +81,15 @@ in the order given. Select each ticket at most once. Use `--aid none`
 Use `--aid module` for a separate reminder about exports and documentation.
 Use `--tools check` (default) for the original checking instruction.
 `--tools discover` asks for on-demand `xsht api` lookups inside the same
-guest. This changes guidance only. Either way, the scripted preflight
-checks the pinned API with a lookup before the first model guest boots.
+guest. On the guidance track, `--tools lint` asks for
+`xsht lint --only lint.try-result-match solution.xsh`. The rule warns
+about discarding a call's error inside `match try`. Notes alone exit 0.
+These choices change the prompt. They grant no additional access.
+The scripted preflight checks the API on both tracks. It also verifies
+delivery of the diagnostic on the guidance track. Shell observations
+record `nested_result_note` only as true, false or null for unavailable
+evidence. The [guidance receipt](evidence/refresh/2026-12-22-guidance.md)
+describes what this measures.
 The [discovery screen](evidence/refresh/2026-12-22-discovery.md)
 defines how to interpret its shell observations.
 See the [lab operation contracts](evidence/refresh/2026-12-22-operations.md)

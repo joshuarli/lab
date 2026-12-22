@@ -1,5 +1,6 @@
 import asyncio
 import base64
+from dataclasses import asdict
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ import pytest
 import autonomy as runner
 import guest_inference as link
 from xsh_cli import Task
+from xsh_port import CONTROL, GUIDANCE
 
 
 @pytest.fixture
@@ -65,6 +67,29 @@ def test_shell_accounting(request_body: dict) -> None:
                         link.Shell(link.Command.CHECK, 0), link.Shell(link.Command.SOLUTION, 2))
     messages.append(dict(role="user", content="next"))
     assert link.shell_results(messages) == ()
+
+
+@pytest.mark.parametrize(("command", "output", "expected"), [
+    (link.LINT_COMMAND, "note[lint.try-result-match]: discarded\nprivate", True),
+    (link.LINT_COMMAND, "example note[lint.try-result-match]: private", False),
+    (link.LINT_COMMAND, "note[lint.other]: private", False),
+    (link.LINT_COMMAND, None, None),
+    ("xsht lint solution.xsh", "note[lint.try-result-match]: discarded", None),
+])
+def test_lint_receipt(command: str, output: str | None, expected: bool | None) -> None:
+    call = dict(id="a", function=dict(name="shell", arguments=json.dumps(dict(command=command))))
+    result = dict(role="tool", tool_call_id="a", content=json.dumps(dict(exit_code=0, output_delta=output)))
+    [observation] = link.shell_results([dict(role="assistant", tool_calls=[call]), result])
+    kind = link.Command.LINT if command == link.LINT_COMMAND else link.Command.OTHER
+    assert asdict(observation) == dict(command=kind, status=0, nested_result_note=expected)
+
+
+def test_lint_requires_guidance_before_boot(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("CODEMODE_MODULE_REVISION", CONTROL.module_revision)
+    out = tmp_path / "rejected"
+    with pytest.raises(ValueError, match="guidance track"):
+        asyncio.run(runner.queue(out, [Task.SAVE], runner.Aid.NONE, runner.ToolUse.LINT))
+    assert not out.exists()
 
 
 def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -263,6 +288,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     assert stop.value.code == 0 and "(source " in capsys.readouterr().out
     baseline = runner.parse(["out", "--tasks", "publish"])
     discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])
+    lint = runner.parse(["out", "--tasks", "publish", "--tools=lint"])
+    assert runner.focus(lint.tools) == runner.focus(baseline.tools).replace(
+        "xsht check", "xsht lint --only lint.try-result-match")
     assert "xsht api" not in runner.focus(baseline.tools)
     assert "xsht api" in runner.focus(discovery.tools)
     exports = runner.parse(["out", "--tasks", "native_target", "checksum_assets", "--aid", "module"])
@@ -278,8 +306,7 @@ def records(tmp_path: Path) -> Path:
         pytest.skip("requires the trusted native XSH reader")
     root = tmp_path / "queue records"
     plan = dict(tasks=[Task.CHILD, Task.TREE, Task.SAVE], aid="both", calls=link.CALL_LIMIT, max_tokens=link.TOKEN_LIMIT,
-                harness=runner.HARNESS, module_revision=runner.TRANSFER_REVISION,
-                guide=runner.GUIDE, api=runner.API, build=runner.BUILD, models=runner.CHECKPOINTS,
+                **asdict(CONTROL), build=runner.BUILD, models=runner.CHECKPOINTS,
                 host={"private": "unreported"})
     for name in plan["tasks"]:
         (root / name).mkdir(parents=True)
@@ -323,7 +350,7 @@ def test_report_read_only(records: Path) -> None:
     assert data["summary"]["verified_per_hour"] == 20
     assert data["summary"]["unobserved"] == 1 and data["summary"]["missing_output"] == 1
     assert data["summary"]["missing_reasoning"] == 2 and data["summary"]["output"] == 16
-    assert data["config"]["tools"] is None and data["config"]["guide"] == runner.GUIDE
+    assert data["config"]["tools"] is None and data["config"]["guide"] == CONTROL.guide
     assert "unreported" not in line and "never execute" not in line
     delivered, timeout, missing = data["tasks"]
     assert delivered["source"] == "returncode/solution.xsh" and delivered["patch"] == "returncode/proposal.patch"
@@ -338,8 +365,18 @@ def test_report_read_only(records: Path) -> None:
     assert json.loads(report(records).stdout)["tasks"][0]["patch"] is None
 
 
+def test_report_guidance_track(records: Path) -> None:
+    file = records / "plan.json"
+    plan = json.loads(file.read_bytes()) | asdict(GUIDANCE) | {"tools": "lint"}
+    runner.save(file, plan)
+    config = json.loads(report(records).stdout)["config"]
+    assert config["tools"] == "lint"
+    assert {key: config[key] for key in asdict(GUIDANCE)} == asdict(GUIDANCE)
+
+
 @pytest.mark.parametrize(("problem", "diagnostic"), [
     ("incomplete", "complete.json"), ("duplicate", "duplicate task"), ("unknown", "unknown or duplicate"),
+    ("track", "unknown XSH development track"),
     ("grade", "grade disagrees"), ("total", "queue totals disagree"), ("rate", "inconsistent throughput"),
     ("time", "inconsistent queue wall time"), ("charge", "invalid token counts"),
     ("excess", "invalid token counts"), ("final", "multiple final edits"),
@@ -349,6 +386,11 @@ def test_report_rejects_inconsistent_records(records: Path, problem: str, diagno
     stage = records / Task.CHILD
     if problem == "incomplete":
         (records / "complete.json").unlink()
+    elif problem == "track":
+        file = records / "plan.json"
+        plan = json.loads(file.read_bytes())
+        plan["guide"] = GUIDANCE.guide
+        runner.save(file, plan)
     elif problem == "link":
         source = stage / "solution.xsh"
         source.symlink_to(source.rename(records / "original"))
@@ -389,9 +431,10 @@ def test_real_interrupt_reaps_preparation(tmp_path: Path, sig: int) -> None:
     script = tmp_path / "bench/codemode/guest/prepare.xsh"
     script.parent.mkdir(parents=True)
     script.write_text("import os, signal\nprint(os.getpid(), flush=True)\nsignal.pause()\n")
-    start = ("import autonomy, sys; from pathlib import Path; "
-             "autonomy.checkout = lambda: (Path.cwd(), Path(sys.executable)); autonomy.main()")
+    start = "import autonomy; autonomy.verify_track = lambda *args: ''; autonomy.main()"
     env = os.environ | dict(BUILDLIB_VM=".", GUEST_KERNEL=".", FX_GUEST_BIN=".",
+                            CODEMODE_ROOT=str(tmp_path), CODEMODE_XSH=sys.executable,
+                            CODEMODE_MODULE_REVISION=CONTROL.module_revision,
                             PYTHONPATH=str(Path(runner.__file__).parent))
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/agent-context.md").touch()

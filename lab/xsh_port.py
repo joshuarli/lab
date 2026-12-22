@@ -1,7 +1,7 @@
 """Grade stateless XSH ports and maintenance edits in offline Code Mode."""
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import StrEnum
 import hashlib
 import inspect
@@ -18,10 +18,38 @@ import coding
 import telemetry
 from xsh_cli import Task, prepare_cli, prepare_tree, submission
 
-TRANSFER_REVISION = "61a68cd9f4e18931cd198e584bf93bf8f06a10f1"
-API = "a656511bf21c3aea9e160a409ab83aefb4d2031de8d6dc1cce28ea63dbdfec67"
-GUIDE = "047e0ddece6a8bd2c344f33f9743fa55838175bca24d802025497a4909ef324f"
 DOC_RULE = "\nUse ##! for module documentation, ## immediately before an export, and ordinary # comments for private helpers.\n"
+
+
+@dataclass(frozen=True)
+class Track:
+    module_revision: str
+    harness: str
+    guide: str
+    api: str
+
+
+CONTROL = Track(
+    module_revision="61a68cd9f4e18931cd198e584bf93bf8f06a10f1",
+    harness="aadc9cab8a6330712048ff75741599877cec728c",
+    guide="047e0ddece6a8bd2c344f33f9743fa55838175bca24d802025497a4909ef324f",
+    api="a656511bf21c3aea9e160a409ab83aefb4d2031de8d6dc1cce28ea63dbdfec67",
+)
+GUIDANCE = Track(
+    module_revision="b5a8b69a29b1f8e3aa75ed0c177e92cccfe6a808",
+    harness="5c0abaf4a9b504b2652282c23b03820ea9ee052f",
+    guide="a8a2413ff4f03316a9dec2f09a19fd1f475802e282edfd8829eb31397dc20e44",
+    api=CONTROL.api,
+)
+TRACKS = (CONTROL, GUIDANCE)
+
+
+def selected_track() -> Track:
+    revision = os.environ.get("CODEMODE_MODULE_REVISION")
+    for track in TRACKS:
+        if track.module_revision == revision:
+            return track
+    raise ValueError("set CODEMODE_MODULE_REVISION to a qualified XSH commit")
 
 
 class Guidance(StrEnum):
@@ -54,7 +82,8 @@ PORTS = (
 def prepare(task: Port, stage: Path, guide: str) -> list[object]:
     reference = getattr(telemetry, task.name)
     source = inspect.getsource(reference)
-    if hashlib.sha256(source.encode()).hexdigest() != task.digest or hashlib.sha256(guide.encode()).hexdigest() != GUIDE:
+    if (hashlib.sha256(source.encode()).hexdigest() != task.digest
+            or hashlib.sha256(guide.encode()).hexdigest() != selected_track().guide):
         raise ValueError("frozen reference or XSH guide changed")
     prompt = (f"Port the Python function below to one XSH module. {task.contract}\n"
               f"Signature: export pure {task.name}(value: {task.argument}) -> {task.result}\n"
@@ -76,7 +105,7 @@ for item in cases {{
 
 
 def prepare_maintenance(stage: Path, guide: str, doc_rule: bool = False) -> list[object]:
-    if hashlib.sha256(guide.encode()).hexdigest() != GUIDE:
+    if hashlib.sha256(guide.encode()).hexdigest() != selected_track().guide:
         raise ValueError("frozen XSH guide changed")
     source = Path(__file__).with_name("xsh").joinpath("first_executed.xsh").read_text()
     prompt = ("Fix this XSH module. The first-executed metric forgives only static checker rejections. "
@@ -102,7 +131,7 @@ def prepare_transfer(root: Path, guide: str, guided: bool) -> list[tuple[Path, l
     source = inspect.getsource(coding.failed_ids)
     if hashlib.sha256(source.encode()).hexdigest() != "56c54f62febd52278d58f9fe5313d6df2979742ef32b6b66560748baff7c1675":
         raise ValueError("failure parser changed")
-    if hashlib.sha256(guide.encode()).hexdigest() != GUIDE:
+    if hashlib.sha256(guide.encode()).hexdigest() != selected_track().guide:
         raise ValueError("frozen XSH guide changed")
     port = root / "failed_ids"
     defect = root / "fence"
@@ -145,10 +174,16 @@ for item in json.decode(args[0])?.require(List[Str])? {{
 
 
 def verify_track(driver: Path, stage: Path, guide: str) -> str:
-    if os.environ.get("CODEMODE_MODULE_REVISION") != TRANSFER_REVISION:
-        raise ValueError(f"set CODEMODE_MODULE_REVISION={TRANSFER_REVISION}")
-    if hashlib.sha256(guide.encode()).hexdigest() != GUIDE:
+    track = selected_track()
+    if hashlib.sha256(guide.encode()).hexdigest() != track.guide:
         raise ValueError("frozen XSH guide changed")
+    xsh = driver.parents[2]
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=xsh, text=True).strip()
+    status = subprocess.check_output(["git", "status", "--porcelain", "--", "bench/codemode/guest",
+                                      "bench/codemode/harness_xsh", "bench/codemode/codemode",
+                                      "docs/agent-context.md", "docs/python-porting-guide.md"], cwd=xsh)
+    if rev != track.harness or status:
+        raise ValueError(f"expected clean Code Mode harness and guides at {track.harness}")
     stage.mkdir()
     (stage / "input.json").write_text("[]")
     (stage / "solution.xsh").touch()
@@ -157,7 +192,7 @@ def verify_track(driver: Path, stage: Path, guide: str) -> str:
     subprocess.run([driver, "module", stage], check=True)
     ran = json.loads((stage / "execution.json").read_text())
     if (ran["exit"] != 0 or ran["timed_out"] or ran["stderr"]
-            or hashlib.sha256(ran["stdout"].encode()).hexdigest() != API):
+            or hashlib.sha256(ran["stdout"].encode()).hexdigest() != track.api):
         raise ValueError("XSH API changed")
     return "\n".join(line for line in ran["stdout"].splitlines() if line.startswith("signature:"))
 
@@ -202,8 +237,8 @@ def replay(root: Path, xsh: Path, task: Task, stream: BinaryIO) -> bool:
     (stage / "solution.xsh").write_bytes(source)
     subprocess.run([driver, "module", stage], check=True)
     accepted = grade(stage, expected)
-    result = dict(task=task, cases=len(expected), accepted=accepted, module_revision=TRANSFER_REVISION,
-                  guide=GUIDE, api=API, source_sha256=hashlib.sha256(source).hexdigest())
+    result = dict(task=task, cases=len(expected), accepted=accepted, **asdict(selected_track()),
+                  source_sha256=hashlib.sha256(source).hexdigest())
     partial = stage / "result.tmp"
     partial.write_text(json.dumps(result, indent=2))
     partial.rename(stage / "result.json")
@@ -245,7 +280,7 @@ def main() -> None:
     guide = (args.xsh / "docs/agent-context.md").read_text()
     if args.out.exists():
         parser.error("choose a fresh output directory")
-    revision = os.environ.get("CODEMODE_MODULE_REVISION")
+    track = selected_track()
     args.out.mkdir(mode=0o700)
     signatures = verify_track(driver, args.out / "api", guide)
     if args.tree:
@@ -268,7 +303,7 @@ def main() -> None:
             previous = args.repair_from / stage.name
             first = json.loads((previous / "result.json").read_text())
             request = json.loads((previous / "reply.json").read_text())["attestation"]["requested"]
-            if first.get("module_revision") != revision or first.get("api") != API:
+            if any(first.get(key) != value for key, value in asdict(track).items()):
                 raise ValueError("repair requires the same development track")
             if request["model"] != args.model or request["reasoning"] != "low" or first["repair"] or any(
                 (previous / name).read_bytes() != (stage / name).read_bytes()
@@ -282,8 +317,8 @@ def main() -> None:
         subprocess.run([driver, "module", stage, args.model, *(["--off"] if args.off else [])], check=True)
         reply = json.loads((stage / "reply.json").read_text())
         answered = (stage / "solution.xsh").exists()
-        result = dict(model=args.model, task=stage.name, guide=GUIDE, maintenance=args.maintenance,
-                      cli=args.cli, transfer=args.transfer, module_revision=revision, api=API, cases=len(expected),
+        result = dict(model=args.model, task=stage.name, maintenance=args.maintenance,
+                      cli=args.cli, transfer=args.transfer, **asdict(track), cases=len(expected),
                       prompt=hashlib.sha256((stage / "prompt.md").read_bytes()).hexdigest(),
                       usage=reply["usage"], seconds=reply["wall_seconds"], answered=answered,
                       effort=reply["attestation"]["requested"]["reasoning"],

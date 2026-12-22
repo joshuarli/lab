@@ -24,9 +24,8 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
-from xsh_port import API, DOC_RULE, GUIDE, TRANSFER_REVISION, grade, verify_track
+from xsh_port import DOC_RULE, GUIDANCE, TRACKS, grade, selected_track, verify_track
 
-HARNESS = "aadc9cab8a6330712048ff75741599877cec728c"
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 DRAFT = "Muse-Glimmer-1.5-30B-assistant"
 CHECKPOINTS = {inference.MODEL: "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
@@ -37,12 +36,17 @@ REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
 class ToolUse(StrEnum):
     CHECK = "check"
     DISCOVER = "discover"
+    LINT = "lint"
 
 
 def focus(tools: ToolUse) -> str:
-    policy = ("Use shell only for xsht check solution.xsh. " if tools is ToolUse.CHECK else
-              "Use shell only for xsht api and xsht check solution.xsh. "
-              "Look up unfamiliar contracts and defaults with xsht api before writing. ")
+    if tools is ToolUse.DISCOVER:
+        policy = ("Use shell only for xsht api and xsht check solution.xsh. "
+                  "Look up unfamiliar contracts and defaults with xsht api before writing. ")
+    elif tools is ToolUse.LINT:
+        policy = f"Use shell only for {inference.LINT_COMMAND}. "
+    else:
+        policy = "Use shell only for xsht check solution.xsh. "
     return ("Write /work/solution.xsh with write_file. " + policy
             + "Once it checks, stop with a short answer. No delegation or other files. You have twelve requests. ")
 
@@ -135,6 +139,13 @@ def console(stage: Path) -> bytes:
 async def fixture(stage: Path, kit: Path, host: Path) -> None:
     payload(stage, "Run the scripted checks.")
     calls: list[inference.Call] = []
+    candidate = selected_track() == GUIDANCE
+    program = """proc failing() -> Result[Int] { Err(error.failure("bad")) }
+match try { failing() } {
+  Ok(_) => print 42
+  Err(_) => print 0
+}
+""" if candidate else "print 42\n"
 
     async def scripted(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
         messages = json.loads(body)["messages"]
@@ -145,14 +156,18 @@ async def fixture(stage: Path, kit: Path, host: Path) -> None:
         elif index == 2:
             result = json.loads(messages[-1]["content"])
             if (call.shells != (inference.Shell(inference.Command.API, 0),)
-                    or "Path.rename(to: Path, overwrite: Bool" not in result["output_delta"]):
+                    or "Path.rename(to: Path, overwrite: Bool" not in result["output_delta"]
+                    or candidate != ("overwrite option defaults to false" in result["output_delta"])):
                 raise ValueError("guest did not return the expected API")
-            tool, arguments = "write_file", dict(path="solution.xsh", content="print 42\n")
+            tool, arguments = "write_file", dict(path="solution.xsh", content=program)
         elif index == 3:
-            tool, arguments = "shell", dict(action="run", command="xsht check solution.xsh")
+            command = inference.LINT_COMMAND if candidate else "xsht check solution.xsh"
+            tool, arguments = "shell", dict(action="run", command=command)
         elif index == 4:
-            if call.shells != (inference.Shell(inference.Command.SOLUTION, 0),):
-                raise ValueError("guest shell failed to check the program")
+            expected = (inference.Shell(inference.Command.LINT, 0, True) if candidate
+                        else inference.Shell(inference.Command.SOLUTION, 0))
+            if call.shells != (expected,):
+                raise ValueError(f"unexpected guest diagnostics: {call.shells}")
             tool, arguments = "shell", dict(action="run", command="xsh solution.xsh")
         elif index == 5:
             result = json.loads(messages[-1]["content"])
@@ -171,9 +186,9 @@ async def fixture(stage: Path, kit: Path, host: Path) -> None:
             yield b"data: " + json.dumps(event).encode() + b"\n"
 
     status = await inference.guest(kit, host, stage, calls, scripted)
-    program = b"print 42\n"
-    if (status or [call.snapshot for call in calls] != [None, None, program, program, program]
-            or submission(io.BytesIO(console(stage))) != program):
+    source = program.encode()
+    if (status or [call.snapshot for call in calls] != [None, None, source, source, source]
+            or submission(io.BytesIO(console(stage))) != source):
         raise ValueError("scripted guest failed")
 
 
@@ -364,28 +379,21 @@ def summary(results: list[Result], elapsed: float) -> dict:
                 missing_reasoning=sum(c.reasoning is None for c in calls))
 
 
-def checkout() -> tuple[Path, Path]:
-    xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
-    host = Path(os.environ["CODEMODE_XSH"]).resolve(strict=True)
-    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=xsh, text=True).strip()
-    status = subprocess.check_output(["git", "status", "--porcelain", "--", "bench/codemode/guest",
-                                      "bench/codemode/harness_xsh", "bench/codemode/codemode",
-                                      "docs/agent-context.md", "docs/python-porting-guide.md"], cwd=xsh)
-    if rev != HARNESS or status:
-        raise ValueError(f"expected clean Code Mode harness at {HARNESS}")
-    return xsh, host
-
-
 async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK) -> None:
     started = time.monotonic()
-    xsh, host = checkout()
+    track = selected_track()
+    if tools is ToolUse.LINT and track != GUIDANCE:
+        raise ValueError("--tools lint requires the guidance track")
+    xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
+    host = Path(os.environ["CODEMODE_XSH"]).resolve(strict=True)
     root = root.absolute()
     root.mkdir(mode=0o700)
     driver = xsh / "bench/codemode/codemode"
     guide = (xsh / "docs/agent-context.md").read_text()
+    signatures = verify_track(driver, root / "api", guide)
     extra = hints(xsh, aid)
-    plan = dict(tasks=tasks, aid=aid, tools=tools, harness=HARNESS, module_revision=TRANSFER_REVISION,
-                guide=GUIDE, api=API, tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
+    plan = dict(tasks=tasks, aid=aid, tools=tools, **asdict(track),
+                tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
                 max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
                 sampling=inference.SAMPLING, build=BUILD if tasks else None, models=CHECKPOINTS if tasks else {})
     if tasks:
@@ -400,7 +408,6 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
                                    cwd=xsh, stdout=sys.stderr) as prep:
             if await asyncio.wait_for(prep.wait(), 150):
                 raise RuntimeError("guest preparation failed")
-        signatures = verify_track(driver, root / "api", guide)
         await fixture(root / "fixture", kit, host)
         prepared = []
         for task in tasks:
@@ -424,6 +431,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
 async def review(root: Path) -> None:
     host = Path(os.environ["CODEMODE_XSH"]).resolve(strict=True)
     async with inference.child(host, REPORT, "--", root.absolute(), json.dumps(list(Task)),
+                               json.dumps([asdict(track) for track in TRACKS]),
                                cwd=REPORT.parent, stdin=asyncio.subprocess.DEVNULL) as process:
         if await asyncio.wait_for(process.wait(), 30):
             raise ValueError("cannot report this queue, check the records and diagnostics above")
@@ -464,7 +472,7 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append",
                         help="add porting guide rows or module export guidance (default none)")
     parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
-                        help="prompt for checking only (default) or on-demand API discovery")
+                        help="prompt for checking (default), API discovery or targeted lint (guidance track only)")
     args = parser.parse_args(argv or ["--help"])
     if max(args.fixture or 0, args.report or 0) > 1 or any(
             len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools)):

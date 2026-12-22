@@ -1,6 +1,6 @@
 """Offline integration checks require the qualified Code Mode image and toolchain."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from itertools import combinations, product
 import json
 import os
@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from xsh_port import PORTS, grade, prepare
+from xsh_port import PORTS, grade, prepare, selected_track
 
 BATTERY = r'''##! Read battery state.
 ## Read a percentage.
@@ -168,7 +168,9 @@ def test_maintenance_guidance_only_changes_the_prompt(tmp_path: Path, xsh: Path)
     assert (variant / "prompt.md").read_text() == (base / "prompt.md").read_text() + DOC_RULE
 
 
-def test_repair_rejects_other_model_before_authoring(tmp_path: Path, xsh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(("missing", "error"), [(None, "same model"), ("harness", "same development track")])
+def test_repair_rejects_drift_before_authoring(tmp_path: Path, xsh: Path, monkeypatch: pytest.MonkeyPatch,
+                                              missing: str | None, error: str) -> None:
     import sys
     from xsh_port import main
 
@@ -176,12 +178,14 @@ def test_repair_rejects_other_model_before_authoring(tmp_path: Path, xsh: Path, 
     first = previous / PORTS[0].name
     previous.mkdir()
     prepare(PORTS[0], first, (xsh / "docs/agent-context.md").read_text())
-    from xsh_port import API, TRANSFER_REVISION
-    (first / "result.json").write_text(json.dumps(dict(accepted=False, api=API, module_revision=TRANSFER_REVISION)))
+    pins = asdict(selected_track())
+    if missing:
+        del pins[missing]
+    (first / "result.json").write_text(json.dumps(dict(accepted=False, **pins)))
     (first / "reply.json").write_text('{"attestation":{"requested":{"model":"other","reasoning":"low"}}}')
     monkeypatch.setattr(sys, "argv", ["xsh_port", str(tmp_path / "repair"), "--model", "local",
                                       "--xsh", str(xsh), "--repair-from", str(previous)])
-    with pytest.raises(ValueError, match="same model"):
+    with pytest.raises(ValueError, match=error):
         main()
 
 
@@ -243,13 +247,18 @@ def test_track(tmp_path: Path, xsh: Path, monkeypatch: pytest.MonkeyPatch) -> No
     driver = xsh / "bench/codemode/codemode"
     guide = (xsh / "docs/agent-context.md").read_text()
     stage = tmp_path / "api"
+    track = selected_track()
     monkeypatch.delenv("CODEMODE_MODULE_REVISION", raising=False)
     with pytest.raises(ValueError, match="MODULE_REVISION"):
         xsh_port.verify_track(driver, stage, guide)
-    monkeypatch.setenv("CODEMODE_MODULE_REVISION", xsh_port.TRANSFER_REVISION)
+    monkeypatch.setenv("CODEMODE_MODULE_REVISION", track.module_revision)
     with pytest.raises(ValueError, match="guide"):
         xsh_port.verify_track(driver, stage, guide + "changed")
-    monkeypatch.setattr(xsh_port, "API", "stale")
+    monkeypatch.setattr(xsh_port, "TRACKS", (replace(track, harness="other"),))
+    with pytest.raises(ValueError, match="harness"):
+        xsh_port.verify_track(driver, stage, guide)
+    assert not stage.exists()
+    monkeypatch.setattr(xsh_port, "TRACKS", (replace(track, api="stale"),))
     with pytest.raises(ValueError, match="API"):
         xsh_port.verify_track(driver, stage, guide)
 
@@ -306,14 +315,13 @@ exit out.status.exit_code()?
 
 def test_repair_skips_passes_and_rejects_fixture_drift(tmp_path: Path, xsh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import sys
-    from xsh_port import API, TRANSFER_REVISION, main, prepare_cli
+    from xsh_port import main, prepare_cli
 
     previous = tmp_path / "previous"
     previous.mkdir()
     guide = (xsh / "docs/agent-context.md").read_text()
     for stage, _ in prepare_cli(previous, guide, "", False):
-        (stage / "result.json").write_text(json.dumps(dict(accepted=True, repair=False, api=API,
-                                                            module_revision=TRANSFER_REVISION)))
+        (stage / "result.json").write_text(json.dumps(dict(accepted=True, repair=False, **asdict(selected_track()))))
         (stage / "reply.json").write_text('{"attestation":{"requested":{"model":"local","reasoning":"low"}}}')
     (previous / "returncode/input.json").write_text("[]")
     monkeypatch.setattr(sys, "argv", ["xsh_port", str(tmp_path / "repair"), "--model", "local", "--cli", "base",

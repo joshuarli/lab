@@ -32,8 +32,14 @@ can revisit nodes. The module reminder helped both Buildlib ports in
 both orders. It did not transfer to [lab telemetry](../lab/evidence/refresh/2026-12-22-telemetry.md),
 where both conditions scored 0/2.
 
-**Next** — Qualify the [candidate XSH lint and guide](https://github.com/laputa-systems/xsh/commit/96409324d1b523928ec083b8d95d777e57a2f56b)
-together. Test typed parsing guidance on fresh work. Keep the held-out
+**Tooling** — The [second matched pair](../lab/evidence/refresh/2026-12-22-guidance.md)
+passed the scripted FX guest and 114 offline checks. The new XSH lint
+located both known discarded errors and flagged neither passing example.
+Broad lint exited 1 on all four. Keep the single rule optional.
+
+**Next** — Check historical edits inside their original modules. Compare
+focused feedback and typed parsing guidance separately on fresh work.
+Keep the held-out
 split sealed. [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md)
 served two stateless requests on the same development task. Verify the
 server's tool protocol and cancellation before any guest comparison.

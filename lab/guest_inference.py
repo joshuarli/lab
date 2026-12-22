@@ -60,9 +60,13 @@ def message(item: dict) -> dict:
     return result
 
 
+LINT_COMMAND = "xsht lint --only lint.try-result-match solution.xsh"
+
+
 class Command(StrEnum):
     API = "api"
     SOLUTION = "check_solution"
+    LINT = "lint_solution"
     CHECK = "check"
     OTHER = "other"
 
@@ -71,6 +75,7 @@ class Command(StrEnum):
 class Shell:
     command: Command
     status: int | None
+    nested_result_note: bool | None = None
 
 
 def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
@@ -88,6 +93,7 @@ def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
             continue
         kind = Command.OTHER
         status = None
+        note = None
         try:
             args = json.loads(function["arguments"])
             command = args.get("command", "")
@@ -96,14 +102,19 @@ def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
                 kind = Command.API
             elif command == "xsht check solution.xsh":
                 kind = Command.SOLUTION
+            elif command == LINT_COMMAND:
+                kind = Command.LINT
             elif prefix == ["xsht", "check"]:
                 kind = Command.CHECK
-            value = json.loads(responses[call["id"]]).get("exit_code")
+            result = json.loads(responses[call["id"]])
+            value = result.get("exit_code")
             if type(value) is int:
                 status = value
+            if kind is Command.LINT and isinstance(output := result.get("output_delta"), str):
+                note = any(line.startswith("note[lint.try-result-match]:") for line in output.splitlines())
         except (ValueError, AttributeError, TypeError, RecursionError):
             status = None
-        observed.append(Shell(kind, status))
+        observed.append(Shell(kind, status, note))
     return tuple(observed)
 
 
