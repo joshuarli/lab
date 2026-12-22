@@ -4,7 +4,9 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Next: R8-07 on sentry.** Capture a real FX edit and a novel-code control on 5a4b2262 before comparing #6161 and #5958 separately. Keep uncompressed FP16 KV pending coding evidence. R8-03 is blocked on local provider enforcement. R8-04's three selected tasks remain pending on both FX pins.
+**Next on sentry is R8-06.** Compare Glimmer to the [R8-04 reference](../lab/evidence/refresh/2026-12-22.md#r8-04-old-fx-arm) on FX d09ab5f8. Qwen timed out twice and missed the scout's per-path relay. The late m3 patch passed all six checks separately. R8-03 blocks the second FX arm until the provider restriction is fixed.
+
+[R8-07](../lab/evidence/refresh/2026-12-22.md#r8-07-edit-comparison) reduced verification cycles on greedy edits with both PRs. Neither established a reliable gain on sampled FX edits. [R8-08](../lab/evidence/refresh/2026-12-22.md#r8-08-oxil) confirmed concurrent Qwen4 decode on Oxil. oMLX completed both pairs sooner. Keep 5a4b2262 and uncompressed FP16 KV.
 
 R8-05 [screened both QSA changes](../lab/evidence/refresh/2026-12-22.md#r8-05-isolated-qsa-screens). #6798 restored singleton dispatch but showed no consistent speed gain. #6809 failed SSD serialization. No pin changes. The [draft checks](../lab/evidence/refresh/2026-12-22.md#r8-05-draft-regression-checks) reproduced #6812 and #6278. Both need live model validation. #6278 currently contains only its test.
 
@@ -73,7 +75,7 @@ R8-01 host setup completed on Dec 22 UTC.
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 
-**Goal / state:** R8-01, R8-02 and R8-05 complete. R8-03 blocked. Raise verified coding outcomes on the 48 GB M5 Max. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
+**Goal / state:** R8-01, R8-02, R8-05, R8-07 and R8-08 complete. R8-03 blocks the second half of R8-04. Raise verified coding outcomes on the 48 GB M5 Max. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
 
 **Decisions:** owner direction, 2026-12-21. Adopt 0.8.8 first and freeze it as the reference before any experiment. Prioritize memory-efficient concurrency over M1-specific kernels. Treat Muse Glimmer 1.5 as a serious alternative to Qwen4. Run the refresh (R8-01 to R8-05, R8-07) and the capability comparison (R8-06, R8-09) as separate cycles.
 
@@ -94,7 +96,7 @@ R8-01 host setup completed on Dec 22 UTC.
 
 **R8-04 — coding regression.** Run the three failed tasks before and after R8-03 with the same time budget. Do not start another full matrix first.
 
-R8-03 blocked on a76258a9. The [offline probe](../lab/evidence/refresh/2026-12-22.md#r8-03-offline-rejection) selected opencode-go through a config addition and an explicit agent flag despite FX_PROVIDER=omlx. Require a consumer-specific provider restriction before live qualification. Keep d09ab5f8 and run the old arm before switching.
+R8-03 blocked on a76258a9. The [offline probe](../lab/evidence/refresh/2026-12-22.md#r8-03-offline-rejection) selected opencode-go through a config addition and an explicit agent flag despite FX_PROVIDER=omlx. Require a consumer-specific provider restriction before live qualification. Keep d09ab5f8. The old arm scored 0/3 with two lanes and 600 seconds per task.
 
 **R8-05 — open QSA PRs (15–20 min).**
 - [#6798](https://github.com/jundot/omlx/pull/6798) (`6b34308f`) returns a request to the singleton QSA cache after a short neighbor finishes. Measure a long parent's decode rate before a short child joins and after it leaves.
