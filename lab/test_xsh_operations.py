@@ -195,6 +195,7 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str, *, patch: str | None
 
 @pytest.mark.parametrize(("task", "patch", "digest"), [
     (Task.SETTLE, "settle", "8b960d01b6dbe61b1b5ad36ecda41f047e050a6eab1930172bea1d41a565d47e"),
+    (Task.SETTLE, "settle-native", "10a73ce6aff60dd23e40c82f624bfd6b06b88651321a67afec157386c27b759a"),
     (Task.CAUSES, "settle_tests", "b5e7ae7b7a11953f4dbe476b8441a31385353fdfcd6e9551df1a1d642b41a001"),
     (Task.CAUSES, "settle_tests-reviewed", "0fb9a49d246b45acb7c56e46213ea6af33165dbc8b1b91fbaefbc5370b5c7286"),
 ])

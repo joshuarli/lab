@@ -19,9 +19,9 @@ The Python and Rust benchmarks remain historical controls. R8-04 is parked.
 
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-now covers 21 completed queues. Eighteen of 24 distinct tickets passed at
-least once across different conditions. Of 45 attempts including repeats,
-24 delivered passing programs and 11 passed on the first observed edit.
+now covers 22 completed queues. Eighteen of 24 distinct tickets passed at
+least once across different conditions. Of 47 attempts including repeats,
+25 delivered passing programs and 12 passed on the first observed edit.
 The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
 yielded three verified deliveries in 571 s. One further edit passed
 without a final submission. Neither the mixed development set nor these
@@ -56,8 +56,9 @@ through human review. Test the missed case of an immutable binding
 between a capture and a match. Keep the held-out split sealed.
 [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-deliveries)
 passed three development tasks and live guest cancellation on a single
-32K lane. Compare it to the daily native route without the assistant in
-a guest. Wait for more headroom before retrying native speculation.
+32K lane. On two repeated tickets [native Glimmer alone](../lab/evidence/refresh/2026-12-22-native.md#guest-deliveries)
+passed 1/2 against 2/2 for INT4. A duplicate newline cost one delivery.
+Wait for more headroom before retrying native speculation.
 INT8 projection prefill remains unproven for official INT4.
 [DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md) needs a compatible
 indexer and a measured bottleneck.
