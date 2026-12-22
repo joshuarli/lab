@@ -67,11 +67,22 @@ def publish(root: Path, dest: Path) -> None:
         link.unlink(missing_ok=True)
 
 
-def live_attestation(pid: str, *, port: int = 8000) -> tuple[str, str]:
-    listeners = subprocess.check_output(["/usr/sbin/lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
-                                        text=True, stderr=subprocess.DEVNULL).split()
+def owns_listener(pid: str, port: int) -> bool:
+    try:
+        listeners = subprocess.check_output(["/usr/sbin/lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
+                                            text=True, stderr=subprocess.PIPE).split()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 1 and not exc.output and not exc.stderr:
+            return False
+        raise
     if not pid.isdecimal() or set(listeners) != {pid}:
-        raise ValueError("unmanaged listener")
+        raise ValueError(f"port {port} has an unmanaged listener")
+    return True
+
+
+def live_attestation(pid: str, *, port: int = 8000) -> tuple[str, str]:
+    if not owns_listener(pid, port):
+        raise ValueError(f"no listener on port {port}")
     files = subprocess.check_output(["/usr/sbin/lsof", "-nP", "-p", pid, "-Fn"], text=True)
     marker = f"/{SITE / KERNELS}/"
     roots = {Path(line[1:].split(marker)[0]) for line in files.splitlines()
@@ -93,6 +104,8 @@ if __name__ == "__main__":
     try:
         if command == "live":
             print(live_build(*args))
+        elif command == "listener":
+            print("owned" if owns_listener(args[0], 8000) else "free")
         elif command == "verify":
             verify(Path(args[0]), *args[1:])
         elif command == "verify-model":

@@ -14,17 +14,27 @@ here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 model=$(jaq -er '.models[.provider]' "$here/../fx/settings.json")
 started_pid=
 
+abandon_start() {
+  if [ -n "$started_pid" ]; then
+    kill "$started_pid" 2>/dev/null || true
+    rm "$pid_file"
+  fi
+}
+
 server_up() {
+  pid=$(cat "$pid_file" 2>/dev/null || true)
+  if ! owner=$(python3 "$here/../lab/omlx_build.py" listener "$pid"); then
+    abandon_start
+    exit 1
+  fi
+  [ "$owner" = owned ] || return 1
   inventory=$(curl -q -fsS --noproxy '*' --max-time 2 "$url" 2>/dev/null)
 }
 
 report() {
   if ! printf '%s\n' "$inventory" | MODEL_ID="$model" jaq -e 'any(.data[]; .id == env.MODEL_ID)' >/dev/null; then
     echo "serve: $url does not offer $model. Check the listener and run ./setup.sh" >&2
-    if [ -n "$started_pid" ]; then
-      kill "$started_pid" 2>/dev/null || true
-      rm "$pid_file"
-    fi
+    abandon_start
     exit 1
   fi
   echo "oMLX is serving $model at $url"

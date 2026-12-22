@@ -80,6 +80,12 @@ def test_local_checkpoint_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPat
 
 @pytest.mark.parametrize(("models", "expected"), [([lab.MODEL_ID], 0), (["other"], 1), ([], 1)])
 def test_serve_rejects_an_unrelated_listener(tmp_path: Path, models: list[str], expected: int) -> None:
+    state = tmp_path / ".omlx"
+    state.mkdir()
+    (state / "serve.pid").write_text("42\n")
+    probe = tmp_path / "python3"
+    probe.write_text('#!/bin/sh\n[ "$2" = listener ] && [ "$3" = 42 ] && echo owned\n')
+    probe.chmod(0o700)
     curl = tmp_path / "curl"
     curl.write_text('#!/bin/sh\nprintf "%s\\n" "$INVENTORY"\n')
     curl.chmod(0o700)
@@ -88,6 +94,21 @@ def test_serve_rejects_an_unrelated_listener(tmp_path: Path, models: list[str], 
     result = subprocess.run([lab.REPO / "bin/serve"], env=env, text=True, capture_output=True, timeout=5)
     assert result.returncode == expected
     assert lab.MODEL_ID in (result.stderr if expected else result.stdout)
+    assert (state / "serve.pid").read_text() == "42\n"
+
+
+@pytest.mark.parametrize("launcher", ["serve", "status"])
+def test_foreign_listener_gets_no_http_request(tmp_path: Path, launcher: str) -> None:
+    probe = tmp_path / "python3"
+    probe.write_text('#!/bin/sh\n[ "$2" = listener ] && echo "unmanaged listener" >&2\nexit 1\n')
+    probe.chmod(0o700)
+    curl = tmp_path / "curl"
+    curl.write_text('#!/bin/sh\ntouch "$HOME/request"\n')
+    curl.chmod(0o700)
+    env = dict(PATH=f"{tmp_path}:{os.environ['PATH']}", HOME=str(tmp_path))
+    result = subprocess.run([lab.REPO / "bin" / launcher], env=env, text=True, capture_output=True, timeout=5)
+    assert result.returncode == 1 and "unmanaged listener" in result.stderr
+    assert not (tmp_path / "request").exists()
     assert not (tmp_path / ".omlx").exists()
 
 

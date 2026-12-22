@@ -58,6 +58,28 @@ def test_live_tracks_listener_mapping_after_switch(tmp_path: Path, monkeypatch):
         build.live_build("41")
 
 
+def test_listener_distinguishes_free_foreign_and_probe_failure(monkeypatch):
+    def no_listener(cmd, **kw):
+        raise subprocess.CalledProcessError(1, cmd, output="", stderr="")
+
+    monkeypatch.setattr(subprocess, "check_output", no_listener)
+    assert not build.owns_listener("", 8000)
+    with pytest.raises(ValueError, match="no listener"):
+        build.live_build("42")
+    for owners in ("57\n", "42\n57\n"):
+        monkeypatch.setattr(subprocess, "check_output", lambda *a, **kw: owners)
+        for pid in ("", "42"):
+            with pytest.raises(ValueError, match="unmanaged listener"):
+                build.owns_listener(pid, 8000)
+
+    def broken(cmd, **kw):
+        raise subprocess.CalledProcessError(1, cmd, output="", stderr="inspection failed")
+
+    monkeypatch.setattr(subprocess, "check_output", broken)
+    with pytest.raises(subprocess.CalledProcessError):
+        build.owns_listener("42", 8000)
+
+
 def test_reuse_checks_full_lock_and_artifacts(tmp_path: Path, monkeypatch):
     lock = tmp_path / "lock"
     lock.write_text("pkg==1\n")

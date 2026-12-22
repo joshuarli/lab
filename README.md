@@ -58,7 +58,10 @@ make serve
 
 [bin/serve](bin/serve) starts `~/.omlx/current/bin/omlx serve` on
 `127.0.0.1:8000` with four request slots, a 48 GB memory guard, a 4 GB hot
-cache and a 32 GB SSD cache. It checks that the endpoint offers the FX
+cache and a 32 GB SSD cache. Both the launcher and `make status` check
+that the listener belongs to the recorded server PID before using HTTP.
+If another process owns the port, both refuse it. The launcher also
+checks that the endpoint offers the FX
 model, including when reusing a listener. `make status` reports the live
 commit from the mapped native libraries or `live build unknown` when it
 cannot identify the build. Use `make stop` to stop this installation.
