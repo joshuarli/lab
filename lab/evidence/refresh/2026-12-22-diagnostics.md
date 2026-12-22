@@ -83,3 +83,50 @@ covers the judge's `input.json`.
 Recheck every passing edit against Buildlib's own release and review the
 patch. The two tickets share a dependency. Verify the combined tree
 before proposing that both changes ship together.
+
+## From a verified edit to a fleet fix
+
+In the [reverse four-lane trial](2026-12-22-lanes.md), the second
+observed edit on `quoted` passed after 130.14 s. The guest submitted it
+after 135.13 s. Replay the [original proposal](2026-12-22-proposals/parents/quoted.patch)
+and the [timed-out numeric snapshot](2026-12-22-proposals/parents/lock_numbers-timeout.patch)
+against the original parents with the [manual queue prerequisites](../../README.md#manual-guest-queue).
+The tests check the exact source hashes after applying each diff.
+
+```sh
+.work/venv-task/bin/python -m pytest -q lab/test_xsh_operations.py \
+  -k 'int4_module_proposal and (quoted or lock_numbers)'
+```
+
+Both replay tests passed. They keep the extra inputs out of prompts
+and initial grades. Each diagnostic has independent observations from
+the helper and callers. One input still counts as one comparison.
+
+The quoting proposal matched 267 frozen and 1,024 additional Python
+comparisons. It manually decoded UTF-8 bytes, indexed individual
+characters and grew one string. [Buildlib #149](https://github.com/laputa-systems/buildlib/pull/149)
+uses character iteration, `ord()` and a single join. The new tests
+failed in both original files on Buildlib `93ea1d6a5ee610aa62fca07248cabe176c433766`.
+The raw proposal and revision `27ed81ce19c2c08805c3443480d7ec771dc21159`
+each passed all 89 tests in the seven affected suites with the same
+release as above. The revision matched the same 1,291 comparisons.
+The three changed files retained the same 14 lint warnings. The PR
+includes the independent Linux reproduction.
+
+```sh
+xsht test -j 1 ./python_json_test.xsh ./release_assets_test.xsh ./tool_lock_test.xsh \
+  ./lock_text_test.xsh ./locks_test.xsh ./targets_test.xsh ./tool_cache_test.xsh
+```
+
+## Why a passing snapshot is insufficient
+
+The third lock edit first passed all 69 frozen checks at 224.965 s.
+The deadline was 225 s and no proposal arrived. Of 767 additional
+malformed inputs, it missed 18. For example, in `{"💡":\n0e-}`
+the incomplete exponent is inside an object. At line 2 column 2 the
+model returned `Extra data`. Python expects `Expecting ',' delimiter`.
+The patch indexes characters up to a byte offset. On this input its
+depth counter reads the closing brace too. The release regression
+also rejected this edit with exactly that discrepancy, with 30 other
+tests passing. Keep the snapshot as a negative control. It earns no
+delivery.

@@ -1,0 +1,50 @@
+diff --git a/src/buildlib/xsh/targets.xsh b/src/buildlib/xsh/targets.xsh
+index 0f3f714..0c05494 100644
+--- a/src/buildlib/xsh/targets.xsh
++++ b/src/buildlib/xsh/targets.xsh
+@@ -54,11 +54,43 @@ pure listed_triples() -> Str {
+   "[" + [f"'{triple}'" for triple in TRIPLES].join(separator: ", ") + "]"
+ }
+
++pure hex_digit(n: Int) -> Str {
++  match n {
++    0 => "0", 1 => "1", 2 => "2", 3 => "3", 4 => "4", 5 => "5", 6 => "6", 7 => "7",
++    8 => "8", 9 => "9", 10 => "a", 11 => "b", 12 => "c", 13 => "d", 14 => "e", else => "f"
++  }
++}
++
++pure char_codepoint(ch: Str) -> Int {
++  let data = bytes.from_text(ch)
++  if data.len() == 1 {
++    bytes.unpack_be(data.slice(0, 1), 1)?
++  } else if data.len() == 2 {
++    (bytes.unpack_be(data.slice(0, 1), 1)? - 192) * 64 + (bytes.unpack_be(data.slice(1, 1), 1)? - 128)
++  } else if data.len() == 3 {
++    (bytes.unpack_be(data.slice(0, 1), 1)? - 224) * 4096 + (bytes.unpack_be(data.slice(1, 1), 1)? - 128) * 64 + (bytes.unpack_be(data.slice(2, 1), 1)? - 128)
++  } else {
++    (bytes.unpack_be(data.slice(0, 1), 1)? - 240) * 262144 + (bytes.unpack_be(data.slice(1, 1), 1)? - 128) * 4096 + (bytes.unpack_be(data.slice(2, 1), 1)? - 128) * 64 + (bytes.unpack_be(data.slice(3, 1), 1)? - 128)
++  }
++}
++
++pure escape_char(ch: Str, quote: Str) -> Str {
++  if ch == "\\" { "\\\\" } else if ch == "\n" { "\\n" } else if ch == "\r" { "\\r" } else if ch == "\t" { "\\t" } else if ch == quote { "\\" + quote } else {
++    let cp = char_codepoint(ch)
++    if cp < 32 or (cp >= 127 and cp <= 160) or cp == 173 {
++      "\\x" + hex_digit(cp / 16) + hex_digit(cp % 16)
++    } else { ch }
++  }
++}
++
+ ## Render a value the way Python's `repr` renders a string.
+ export pure quoted(value: Str) -> Str {
+   let quote = if "'" in value and !("\"" in value) { "\"" } else { "'" }
+-  let escaped = value.replace("\\", with: "\\\\").replace("\n", with: "\\n").replace("\r", with: "\\r").replace("\t", with: "\\t")
+-  quote + escaped.replace(quote, with: "\\" + quote) + quote
++  var out = quote
++  for i in range(value.count_chars()) {
++    out += escape_char(value[i..i + 1], quote)
++  }
++  out + quote
+ }
+
+ ## Return the description of a supported triple.

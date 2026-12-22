@@ -1,0 +1,49 @@
+diff --git a/src/buildlib/xsh/lock_text.xsh b/src/buildlib/xsh/lock_text.xsh
+index f7c1f75..930a12c 100644
+--- a/src/buildlib/xsh/lock_text.xsh
++++ b/src/buildlib/xsh/lock_text.xsh
+@@ -28,6 +28,19 @@ proc character_boundary(data: Bytes, offset: Int) -> Result[Int, Error] {
+   Ok(boundary)
+ }
+
++proc depth_at(text: Str, pos: Int) -> Int {
++  var depth = 0
++  var in_string = false
++  var escaped = false
++  for i in range(pos) {
++    let ch = text[i..i + 1]
++    if in_string {
++      if escaped { escaped = false } else if ch == "\\" { escaped = true } else if ch == "\"" { in_string = false }
++    } else if ch == "\"" { in_string = true } else if ch == "[" or ch == "{" { depth += 1 } else if ch == "]" or ch == "}" { depth -= 1 }
++  }
++  depth
++}
++
+ proc syntax_detail(text: Str, message: Str, offset: Int) -> Result[Str, Error] {
+   let data = bytes.from_text(text)
+   let boundary = character_boundary(data, offset)?
+@@ -49,14 +62,21 @@ proc syntax_detail(text: Str, message: Str, offset: Int) -> Result[Str, Error] {
+     }
+     "expected colon" => {message: "Expecting ':' delimiter", offset: offset}
+     "garbage after input" => {message: "Extra data", offset: offset}
+-    "expected a comma" | "unexpected end of seq" | "unexpected end of map" | "only a single leading 0 is allowed" => {
++    "expected a comma" | "unexpected end of seq" | "unexpected end of map" => {
+       {message: "Expecting ',' delimiter", offset: offset}
+     }
++    "only a single leading 0 is allowed" => {
++      let found = rx"0[0-9][ \t\r\n]*$".find(prefix)
++      let pos = if found.len() == 0 { offset } else { found[0].start + 1 }
++      if depth_at(prefix, pos) == 0 { {message: "Extra data", offset: pos} } else { {message: "Expecting ',' delimiter", offset: pos} }
++    }
+     "expected a digit" => {
+-      {message: "Expecting ',' delimiter", offset: suffix_start(rx"\.$", prefix, offset)}
++      let pos = suffix_start(rx"\.[ \t\r\n]*$", prefix, offset)
++      if depth_at(prefix, pos) == 0 { {message: "Extra data", offset: pos} } else { {message: "Expecting ',' delimiter", offset: pos} }
+     }
+     "expected digit after exponent" => {
+-      {message: "Expecting ',' delimiter", offset: suffix_start(rx"[eE][+-]?[^\r\n]?$", prefix, offset)}
++      let pos = suffix_start(rx"[eE][+-]?[^\r\n]*[\r\n]*$", prefix, offset)
++      if depth_at(prefix, pos) == 0 { {message: "Extra data", offset: pos} } else { {message: "Expecting ',' delimiter", offset: pos} }
+     }
+     "unexpected character in string" => {message: "Invalid control character at", offset: boundary}
+     "invalid hex escape" => {

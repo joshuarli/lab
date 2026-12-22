@@ -205,6 +205,8 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str, *, patch: str | None
     (Task.CAUSES, "settle_tests", "b5e7ae7b7a11953f4dbe476b8441a31385353fdfcd6e9551df1a1d642b41a001"),
     (Task.CAUSES, "settle_tests-reviewed", "0fb9a49d246b45acb7c56e46213ea6af33165dbc8b1b91fbaefbc5370b5c7286"),
     (Task.JSON, "python_json", "3bb8ef344d0552813dab2682e3f33bfa25c053d9eeaf0472b8d87033a5ac75da"),
+    (Task.QUOTED, "quoted", "5b169c7fa393402adead1e298ebbaceec46b89a7977990ff0b9dd3fb5b12536a"),
+    (Task.NUMBERS, "lock_numbers-timeout", "7f3a1104f16649ed3262f61ee115c0501009b54f0ac5fac7851d13170ee80b31"),
 ])
 def test_int4_module_proposal(driver: Path, tmp_path: Path, task: Task, patch: str, digest: str) -> None:
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
@@ -217,6 +219,47 @@ def test_int4_module_proposal(driver: Path, tmp_path: Path, task: Task, patch: s
     (stage / "solution.xsh").write_bytes(source)
     subprocess.run([driver, "module", stage], check=True)
     assert grade(stage, expected)
+    if task is Task.QUOTED:
+        pairs = [("a'", "\\"), ('"😀', "'"), ("未\\\n", '"é'), ("\\x0", "\u0301Ω")]
+        cases = [left + chr(n) + right for left, right in pairs for n in range(256)]
+        assert diagnostic_misses(driver, stage, task, cases, 1024) == []
+    if task is Task.NUMBERS:
+        heads = ("0", "-0", "12", "-91", "0.5", "-7.2")
+        endings = ("E", "e+", "e-", "e?", "e\r", "E+\r\n", "e-\n", "E\t", "e+😀", "E-火",
+                   "eE+", "e++", "e--", "e-+", "e 9", "ex", "e0.", "e-1E")
+        numbers = [head + end for head in heads for end in endings]
+        numbers.extend(head + end for head in ("0", "-0", "400", "-10")
+                       for end in (".", ".🔥", ".e1", ".\n", ".\r\n", ".\t", ".+", ".?", ".3."))
+        numbers.extend(["00", "-01", "0094", "-02e3", "-", "-e", "-?", "-.3", "+\n", ".5"])
+        contexts = [("", ""), (" \n\t", " "), ("[", "]"), ('{"💡":\n', "}"), ('[null, \n{"未":[', "]}]")]
+        cases = [prefix + n + suffix for prefix, suffix in contexts for n in numbers]
+        misses = diagnostic_misses(driver, stage, task, cases, 767)
+        assert misses == ['{"💡":\n' + head + end + "}" for head in heads for end in ("E", "e+", "e-")]
+
+
+def diagnostic_misses(driver: Path, stage: Path, task: Task, cases: list[str], count: int) -> list[str]:
+    data = json.loads((stage / "input.json").read_text())
+    original = set(json.loads(data["inputs"]))
+    extra = list(dict.fromkeys(case for case in cases if case not in original))
+    assert len(extra) == count
+    _, expected = reference(task, extra)
+    if task is Task.NUMBERS:
+        for text, row in zip(extra, expected, strict=True):
+            with pytest.raises(json.JSONDecodeError) as exc:
+                json.loads(text)
+            assert row[0] == f"invalid JSON: {exc.value}"
+    misses = []
+    for start in range(0, len(extra), 144):
+        sample = extra[start:start + 144]
+        (stage / "input.json").write_text(json.dumps(data | dict(inputs=json.dumps(sample)), ensure_ascii=False))
+        subprocess.run([driver, "module", stage], check=True)
+        answers = expected[start:start + len(sample)]
+        if not grade(stage, answers):
+            record = json.loads((stage / "execution.json").read_text())
+            assert record["exit"] == 0 and not record["stderr"] and not record["timed_out"], record
+            actual = [json.loads(s) for s in record["stdout"].removesuffix("\n").split("\n")]
+            misses.extend(s for s, a, b in zip(sample, answers, actual, strict=True) if a != b)
+    return misses
 
 
 def test_int4_intervals_proposal(driver: Path, tmp_path: Path) -> None:
