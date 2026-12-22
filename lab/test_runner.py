@@ -12,7 +12,47 @@ from pathlib import Path
 
 import pytest
 
+import coding
 import lab
+
+
+def test_interrupted_fx_usage_is_the_last_complete_snapshot(tmp_path):
+    session = tmp_path / "sessions/v2/abc_12-X"
+    session.mkdir(parents=True)
+    (session / "log.jsonl").write_text(
+        '{"kind":"set","key":"usage","value":{"input_tokens":2,"output_tokens":1}}\n'
+        '{"kind":"set","key":"usage","value":{"input_tokens":8,"output_tokens":5,'
+        '"cache_read_tokens":3,"cache_write_tokens":null}}\n'
+        '{"kind":"set","key":"usage","value":null}\n'
+        '{"kind":"set","key":"usage","value":{"output_tokens":-2}}\n'
+        '{"kind":"set","key":"usage","value":'
+    )
+    events = tmp_path / "fx.jsonl"
+    start = '{"type":"turn_start","session_id":"abc_12-X","_t":1}\n'
+    events.write_text(start)
+    result = coding.parse_events(events, tmp_path)
+    assert result["usage"] == {"input": 8, "output": 5, "cacheRead": 3, "cacheWrite": 0}
+    assert result["usage_partial"]
+    assert not result["stop_reasons"] and not result["final_text"]
+    events.write_text(start + '{"type":"result","usage":{"output_tokens":null},"error":"cancelled"}\n')
+    result = coding.parse_events(events, tmp_path)
+    assert result["usage_partial"] and result["usage"]["output"] == 5
+    events.write_text(start + '{"type":"result","usage":{"output_tokens":9},"_t":3}\n')
+    result = coding.parse_events(events, tmp_path)
+    assert result["usage"]["output"] == 9
+    assert not result["usage_partial"]
+
+
+@pytest.mark.parametrize("session_id", ["missing", "../outside", None])
+def test_missing_fx_usage_is_incomplete(tmp_path, session_id):
+    (tmp_path / "sessions/v2").mkdir(parents=True)
+    outside = tmp_path / "sessions/outside"
+    outside.mkdir()
+    (outside / "log.jsonl").write_text('{"kind":"set","key":"usage","value":{"output_tokens":77}}')
+    events = tmp_path / "fx.jsonl"
+    events.write_text(json.dumps({"type": "turn_start", "session_id": session_id}))
+    result = coding.parse_events(events, tmp_path)
+    assert result["usage_partial"] and result["usage"]["output"] == 0
 
 
 def test_local_checkpoint_uses_pinned_tokenizer_code(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

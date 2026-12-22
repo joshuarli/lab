@@ -184,7 +184,7 @@ def run_fx_stage(
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
         reader.join(5)
-    result = parse_events(stage_dir / "fx.jsonl")
+    result = parse_events(stage_dir / "fx.jsonl", agent)
     result.update(
         stage=stage_name, role=role_file, thinking=thinking, returncode=proc.returncode,
         timed_out=timed_out, cancelled=STOP.is_set(),
@@ -283,6 +283,7 @@ def run_task_decomposed(task: Task, args: argparse.Namespace, run_dir: Path, age
         "compactions": sum(s["compactions"] for s in stages),
         "tool_errors": sum(s["tool_errors"] for s in stages),
         "usage": usage,
+        "usage_partial": any(s["usage_partial"] for s in stages),
         "requests": [req for s in stages for req in s["requests"]],
         "stop_reasons": [sr for s in stages for sr in s["stop_reasons"]],
         "first_tool_s": None,
@@ -361,7 +362,7 @@ def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, o
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
         reader.join(5)
-    result = parse_events(out / "fx.jsonl")
+    result = parse_events(out / "fx.jsonl", agent)
     result.update(
         task=task["id"], role=task["role"], returncode=proc.returncode, timed_out=timed_out,
         cancelled=STOP.is_set(), start_t=round(start - origin, 3), end_t=round(time.monotonic() - origin, 3),
@@ -465,6 +466,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
             "per_task_s": {r["task"]: round(r["end_t"] - r["start_t"]) for r in results},
             "per_task_accepted": {k: v.get("accepted") for k, v in grades.items()},
             "output_tokens": sum(r["usage"]["output"] for r in results),
+            "partial_usage_tasks": [r["task"] for r in results if r.get("usage_partial", not r["stop_reasons"])],
             "input_tokens": sum(r["usage"]["input"] for r in results),
             "cache_read_tokens": sum(r["usage"]["cacheRead"] for r in results),
             "turns": sum(r["turns"] for r in results),

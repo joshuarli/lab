@@ -135,11 +135,40 @@ def cmd_prepare(args: argparse.Namespace) -> int:
     return 0
 
 
-def parse_events(path: Path) -> dict:
+def last_session_usage(agent: Path, session_id: str | None) -> dict[str, int | None]:
+    if not isinstance(session_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", session_id):
+        return {}
+    path = agent / "sessions" / "v2" / session_id / "log.jsonl"
+    latest = {}
+    try:
+        with path.open(encoding="utf-8", errors="replace") as log:
+            for line in log:
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(entry, dict) or entry.get("kind") != "set" or entry.get("key") != "usage":
+                    continue
+                value = entry.get("value")
+                if not isinstance(value, dict) or value.get("output_tokens") is None:
+                    continue
+                counts = {k: value.get(k) for k in (
+                    "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"
+                )}
+                if all(n is None or (type(n) is int and n >= 0) for n in counts.values()):
+                    latest = counts
+    except FileNotFoundError:
+        return {}
+    return latest
+
+
+def parse_events(path: Path, agent: Path) -> dict:
     final_text, turns, compactions, retries, first_tool, malformed = "", 0, 0, 0, None, 0
     usage = {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}
     requests, tool_errors, stops = [], 0, []
     open_request = None
+    session_id = None
+    receipts = []
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
@@ -149,23 +178,32 @@ def parse_events(path: Path) -> dict:
         kind, at = event.get("type"), event.get("_t")
         if kind == "turn_start":
             open_request = at
+            session_id = event.get("session_id")
         elif kind == "result":
             if open_request is not None:
                 requests.append([open_request, at])
                 open_request = None
             turns = int(event.get("steps") or 0)
             final_text = event.get("final_output") or event.get("output") or final_text
-            service_usage = event.get("usage") or {}
-            usage["input"] += int(service_usage.get("input_tokens") or 0)
-            usage["output"] += int(service_usage.get("output_tokens") or 0)
-            usage["cacheRead"] += int(service_usage.get("cache_read_tokens") or 0)
-            usage["cacheWrite"] += int(service_usage.get("cache_write_tokens") or 0)
+            if event.get("usage"):
+                receipts.append(event["usage"])
             stops.append(event.get("error") or "completed")
         elif kind == "tool_start" and first_tool is None:
             first_tool = at
         elif kind == "tool_end" and event.get("status") not in (None, "completed"):
             tool_errors += 1
-    return {"final_text": final_text, "turns": turns, "usage": usage, "compactions": compactions, "retries": retries,
+    partial = not receipts or receipts[-1].get("output_tokens") is None
+    if partial:
+        saved = last_session_usage(agent, session_id)
+        if saved:
+            receipts = [saved]
+    for receipt in receipts:
+        usage["input"] += int(receipt.get("input_tokens") or 0)
+        usage["output"] += int(receipt.get("output_tokens") or 0)
+        usage["cacheRead"] += int(receipt.get("cache_read_tokens") or 0)
+        usage["cacheWrite"] += int(receipt.get("cache_write_tokens") or 0)
+    return {"final_text": final_text, "turns": turns, "usage": usage, "usage_partial": partial,
+            "compactions": compactions, "retries": retries,
             "first_tool_t": first_tool, "requests": requests, "tool_errors": tool_errors, "stop_reasons": stops,
             "malformed_lines": malformed}
 
@@ -236,7 +274,7 @@ def run_task(task: Task, args: argparse.Namespace, run_dir: Path, agent: Path, o
                     os.killpg(proc.pid, signal.SIGKILL)
                     proc.wait()
         reader.join(5)
-    result = parse_events(out / "fx.jsonl")
+    result = parse_events(out / "fx.jsonl", agent)
     result.update(task=task["id"], role=task["role"], returncode=proc.returncode, timed_out=timed_out,
                   cancelled=STOP.is_set(), start_t=round(start - origin, 3), end_t=round(time.monotonic() - origin, 3))
     result["first_tool_s"] = None if result["first_tool_t"] is None else round(result["first_tool_t"] - result["start_t"], 1)
@@ -420,6 +458,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
             "per_task_s": {r["task"]: round(r["end_t"] - r["start_t"]) for r in results},
             "first_tool_s": {r["task"]: r["first_tool_s"] for r in results},
             "output_tokens": sum(r["usage"]["output"] for r in results),
+            "partial_usage_tasks": [r["task"] for r in results if r.get("usage_partial", not r["stop_reasons"])],
             "input_tokens": sum(r["usage"]["input"] for r in results),
             "cache_read_tokens": sum(r["usage"]["cacheRead"] for r in results),
             "turns": sum(r["turns"] for r in results), "compactions": sum(r["compactions"] for r in results),

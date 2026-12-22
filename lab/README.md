@@ -115,6 +115,8 @@ Run `python3 lab/gate.py run scheduler-8k --label ID` to compare a short code st
 
 `coding-all` requires a fresh label, prepared tasks and the local FX endpoint. It grades mechanics and records scout rubrics in `.work/coding/runs/ID/grades.json`. A pending scout makes the gate fail. After reviewing each answer, write `grades-manual.json` alongside it with entries like `{"scout-task-id":{"accepted":true}}` and run `python3 lab/coding.py grade ID --require-all` to check all six without repeating inference. Manual decisions apply only to pending scouts.
 
+Both coding runners use the FX result for token counts. If FX exits before reporting output usage, the runner reads the last cumulative usage saved in that attempt's private FX session. The summary lists affected tasks in `partial_usage_tasks`. Treat totals as lower bounds when this list is nonempty. An interrupted call may have no saved usage, and recovering earlier calls does not change the grade.
+
 ## Layout
 
 | Path | Contents |
