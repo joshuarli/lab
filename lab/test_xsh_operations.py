@@ -208,13 +208,50 @@ def test_publish_proposal(driver: Path, tmp_path: Path) -> None:
     assert grade(stage, expected)
 
 
-@pytest.mark.parametrize(("task", "digest"), [
-    (Task.TARGET, "3638c4aca58517d0ef994bc7650f35d8abbdbeb2d477ff8fe91520da739ccdbb"),
-    (Task.ASSETS, "0371677aae8808d9944146b5b85ae1860ac5597f4bcaa9f14279c20537513540"),
-    (Task.BUDGETS, "303d1250717ad08b0ee0e42e8d28880488bf0cd78ee272e5388644783275f619"),
+def check_process_effect(driver: Path, stage: Path, source: bytes, call: str) -> dict:
+    stage.mkdir()
+    (stage / "solution.xsh").write_bytes(source)
+    (stage / "input.json").write_text("[]")
+    (stage / "main.xsh").write_text(f"""use solution
+without process {{
+  tempdir room {{
+    let _ = solution.{call}
+  }}
+}}
+""")
+    subprocess.run([driver, "module", stage], check=True)
+    return json.loads((stage / "execution.json").read_text())
+
+
+@pytest.mark.parametrize("source", [b'''##! Test a helper called through an imported module.
+proc helper() {
+  let _ = run.capture --text true
+}
+## Return a fixed value.
+export proc answer() -> Int {
+  helper()
+  42
+}
+''', b'''##! Test a declared effect bound.
+## Return a fixed value.
+export proc answer() [io] -> Int { 42 }
+'''], ids=["helper", "broad-declaration"])
+def test_transitive_process_effect(driver: Path, tmp_path: Path, source: bytes) -> None:
+    record = check_process_effect(driver, tmp_path / "indirect", source, "answer()")
+    assert record["exit"] == 2 and not record["stdout"]
+    assert "err[check.effect-violation]" in record["stderr"]
+    assert "solution.answer" in record["stderr"] and "without process" in record["stderr"]
+
+
+@pytest.mark.parametrize(("task", "digest", "call"), [
+    (Task.TARGET, "3638c4aca58517d0ef994bc7650f35d8abbdbeb2d477ff8fe91520da739ccdbb", 'native_target("Linux", "arm64")'),
+    (Task.ASSETS, "0371677aae8808d9944146b5b85ae1860ac5597f4bcaa9f14279c20537513540", 'checksum_assets(room, "sha")'),
+    (Task.BUDGETS, "303d1250717ad08b0ee0e42e8d28880488bf0cd78ee272e5388644783275f619", 'load_budgets(room / "absent")'),
 ])
-def test_fleet_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
+def test_fleet_proposal(driver: Path, tmp_path: Path, task: Task, digest: str, call: str) -> None:
     source = apply_proposal(tmp_path, task, digest)
+    record = check_process_effect(driver, tmp_path / "effects", source, call)
+    assert record["exit"] == 0 and not record["stderr"] and not record["timed_out"], record["stderr"]
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
     (stage / "solution.xsh").write_bytes(source)
     cases = json.loads((stage / "input.json").read_text())
