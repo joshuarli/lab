@@ -17,9 +17,9 @@ Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-now covers 19 completed queues. Sixteen of 22 distinct tickets passed at
-least once across different conditions. Of 41 attempts including repeats,
-21 delivered passing programs and 11 passed on the first observed edit.
+now covers 21 completed queues. Eighteen of 24 distinct tickets passed at
+least once across different conditions. Of 45 attempts including repeats,
+24 delivered passing programs and 11 passed on the first observed edit.
 The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
 yielded three verified deliveries in 571 s. One further edit passed
 without a final submission. Neither the mixed development set nor these
@@ -35,7 +35,9 @@ where both conditions scored 0/2.
 **Tooling** — The [second matched pair](../lab/evidence/refresh/2026-12-22-guidance.md)
 passed the scripted FX guest and 114 offline checks. The new XSH lint
 located both known discarded errors and flagged neither passing example.
-Broad lint exited 1 on all four. Keep the single rule optional.
+Broad lint exited 1 on all four. In [two new file ports](../lab/evidence/refresh/2026-12-22-log-files.md#results),
+the check prompt yielded 2/2 and focused lint 1/2. No confirmed advisory
+reached the agent. Keep the single rule optional.
 
 **Integration** — [Five of six archived historical edits](../lab/evidence/refresh/2026-12-22-integration.md)
 passed in their parent files with the original regression tests. The
@@ -48,8 +50,8 @@ both passed all 18 graph and task runner tests and detected seven mutations.
 
 **Next** — Track [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142)
 and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
-through human review. Compare focused feedback on fresh work without
-adding task-specific hints. Keep the held-out split sealed.
+through human review. Test the missed case of an immutable binding
+between a capture and a match. Keep the held-out split sealed.
 [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-deliveries)
 passed three development tasks and live guest cancellation on a single
 32K lane. The oQ4e attempt stopped on pressure before any live task.

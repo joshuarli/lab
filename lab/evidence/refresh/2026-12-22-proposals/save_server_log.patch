@@ -1,0 +1,37 @@
+diff --git a/proposals/save_server_log.xsh b/proposals/save_server_log.xsh
+new file mode 100644
+index 0000000..476a417
+--- /dev/null
++++ b/proposals/save_server_log.xsh
+@@ -0,0 +1,31 @@
++proc do_save(source_dir: Path, outdir: Path, offset: Int) {
++  guard let run_kind = source_dir.kind(follow_symlinks: true)? else { fail "RUN is not a directory" }
++  guard let out_kind = outdir.kind(follow_symlinks: true)? else { fail "OUTDIR is not a directory" }
++  exit 3 if run_kind != "dir"
++  exit 3 if out_kind != "dir"
++  let data = (source_dir / "server.log").read_bytes()?
++  (outdir / "server.log").write(data[offset..])?
++}
++
++if args.len() != 3 {
++  eprint "usage: solution.xsh RUN OUTDIR OFFSET"
++  exit 3
++}
++
++var digits = args[2]
++while digits.byte_len() > 1 and digits[0..1] == "0" {
++  digits = digits[1..]
++}
++let offset = digits.parse_int_decimal() ?? -1
++if offset < 0 {
++  eprint "error: OFFSET must be a nonnegative decimal integer"
++  exit 3
++}
++
++match try { do_save(args[0] as Path, args[1] as Path, offset)? } {
++  Ok(_) => exit 0
++  Err(e) => {
++    eprint f"error: {e.message}"
++    exit 3
++  }
++}

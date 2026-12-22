@@ -86,6 +86,7 @@ match try { change()? } {
 }
 exit 3
 '''
+BOUND_RESULT = REPLACE.replace("match try { change()? }", "let result = try { change()? }\nmatch result")
 DEADLINE = '''let logs = fp"{args[0]}"
 let child = spawn process.command_argv(args[1], args[1..], stdin: b"", stdout: logs / "check.out",
   stderr: logs / "check.err", new_session: true)?
@@ -120,6 +121,7 @@ NESTED_RESULTS = [
 
 @pytest.mark.parametrize(("task", "good", "bad", "broken"), [
     *NESTED_RESULTS,
+    (Task.REPLACE, BOUND_RESULT, BOUND_RESULT.replace("change()?", "change()"), [5, 6, 7, 8]),
     (Task.TAIL, TAIL, TAIL.replace("data[offset..]", "data"), [2, 3, 4, 5]),
     (Task.REPLACE, REPLACE, REPLACE.replace("parts.join(args[2])", "text.replace(old, with: args[2])"), [0, 1, 2, 3]),
     (Task.REPLACE, REPLACE, REPLACE.replace("path.write(parts.join(args[2]))",
@@ -184,8 +186,8 @@ def apply_patch(tmp_path: Path, patch: Path) -> None:
     subprocess.run(["git", "apply", "--no-index", patch.resolve()], cwd=tmp_path, env=env, check=True)
 
 
-def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
-    apply_patch(tmp_path, PROPOSALS / f"{task}.patch")
+def apply_proposal(tmp_path: Path, task: Task, digest: str, *, patch: str | None = None) -> bytes:
+    apply_patch(tmp_path, PROPOSALS / f"{patch or task}.patch")
     source = (tmp_path / f"proposals/{task}.xsh").read_bytes()
     assert hashlib.sha256(source).hexdigest() == digest
     return source
@@ -228,6 +230,19 @@ def test_int4_intervals_proposal(driver: Path, tmp_path: Path) -> None:
                 pairs = telemetry.inference_intervals(events, float(offset))
                 expected.append(["0", json.dumps(pairs) + "\n", "", text, LOG, "input file,run.log"])
     (stage / "input.json").write_text(json.dumps(inputs))
+    subprocess.run([driver, "module", stage], check=True)
+    assert grade(stage, expected)
+
+
+@pytest.mark.parametrize(("task", "patch", "digest"), [
+    (Task.TAIL, "save_server_log", "587a2415020f0f6f211e00780f707b9e9f5263f46de4ab3c896fe91665aa9747"),
+    (Task.TAIL, "save_server_log-lint", "c8c6d5ab97790d80eb751a51d300f30e27e0e6d5a78647c3ade62c080f576d00"),
+    (Task.REPLACE, "replace_once", "8e9f0f99f3684f828b3a8566d876a7c0e7b687d8f4c0522704c6b385f59efa2c"),
+])
+def test_int4_log_proposal(driver: Path, tmp_path: Path, task: Task, patch: str, digest: str) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
+    source = apply_proposal(tmp_path, task, digest, patch=patch)
+    (stage / "solution.xsh").write_bytes(source)
     subprocess.run([driver, "module", stage], check=True)
     assert grade(stage, expected)
 

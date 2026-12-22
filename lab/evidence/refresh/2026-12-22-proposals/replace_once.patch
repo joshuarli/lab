@@ -1,0 +1,37 @@
+diff --git a/proposals/replace_once.xsh b/proposals/replace_once.xsh
+new file mode 100644
+index 0000000..e1f73bd
+--- /dev/null
++++ b/proposals/replace_once.xsh
+@@ -0,0 +1,31 @@
++if args.len() != 3 {
++  eprint "usage: solution.xsh PATH OLD NEW"
++  exit 3
++}
++
++let path = fp"{args[0]}"
++let old = args[1]
++let new = args[2]
++
++if old == "" {
++  eprint "error: OLD must be nonempty"
++  exit 3
++}
++
++match try {
++  let target = path.resolve()?
++  let text = target.read_bytes()?.utf8()?
++  let normalized = text.replace("\r\n", with: "\n").replace("\r", with: "\n")
++  let parts = normalized.split(old, maxsplit: 1)
++  if parts.len() != 2 {
++    eprint f"error: injection target absent in {path}: {old[..80]}"
++    exit 3
++  }
++  target.write_atomic(parts[0] + new + parts[1])?
++} {
++  Ok(_) => ()
++  Err(error) => {
++    eprint f"error: {error.message}"
++    exit 3
++  }
++}

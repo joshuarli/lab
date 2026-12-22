@@ -1,0 +1,35 @@
+diff --git a/proposals/save_server_log.xsh b/proposals/save_server_log.xsh
+new file mode 100644
+index 0000000..9d79d36
+--- /dev/null
++++ b/proposals/save_server_log.xsh
+@@ -0,0 +1,29 @@
++proc run_main() {
++  if args.len() != 3 {
++    fail "usage: solution.xsh RUN OUTDIR OFFSET"
++  }
++  let run_dir = fp"{args[0]}"
++  let out_dir = fp"{args[1]}"
++  let offset = args[2].parse_int()?
++  if offset < 0 {
++    fail "offset must be a nonnegative decimal integer"
++  }
++  if !(run_dir.is_dir() ?? false) {
++    fail "RUN is not a directory"
++  }
++  if !(out_dir.is_dir() ?? false) {
++    fail "OUTDIR is not a directory"
++  }
++  let source = run_dir / "server.log"
++  let data = source.read_bytes()?
++  let rest: Bytes = if offset >= data.len() { data[0..0] } else { data[offset..] }
++  (out_dir / "server.log").write(rest)?
++}
++
++match try { run_main()? } {
++  Ok(_) => exit 0
++  Err(error) => {
++    eprint f"error: {error.message}"
++    exit 3
++  }
++}
