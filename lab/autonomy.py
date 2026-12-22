@@ -24,12 +24,13 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
-from xsh_history import SETTLE_FILE
+from xsh_history import CAUSES_FILE, SETTLE_FILE
 from xsh_port import DOC_RULE, GUIDANCE, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
 REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
+MODULES = {Task.SETTLE: SETTLE_FILE, Task.CAUSES: CAUSES_FILE}
 
 
 class ToolUse(StrEnum):
@@ -38,7 +39,7 @@ class ToolUse(StrEnum):
     LINT = "lint"
 
 
-def focus(tools: ToolUse, parent: bytes | None = None) -> str:
+def focus(tools: ToolUse, parent: bytes | None = None, dependency: bytes = b"") -> str:
     if tools is ToolUse.DISCOVER:
         policy = ("Use shell only for xsht api and xsht check solution.xsh. "
                   "Look up unfamiliar contracts and defaults with xsht api before writing. ")
@@ -46,10 +47,15 @@ def focus(tools: ToolUse, parent: bytes | None = None) -> str:
         policy = f"Use shell only for {inference.LINT_COMMAND}. "
     else:
         policy = "Use shell only for xsht check solution.xsh. "
-    start = ("Write /work/solution.xsh with write_file. " if parent is None else
-             f"First run `tail -c {len(parent)} task.md > solution.xsh` once in shell to copy the module below. "
-             "Then use read_file and edit_file on /work/solution.xsh. For the rest of the task, "
-             "follow these rules. ")
+    if parent is None:
+        start = "Write /work/solution.xsh with write_file. "
+    else:
+        copy = f"tail -c {len(parent)} task.md > solution.xsh"
+        if dependency:
+            copy = f"tail -c {len(dependency) + len(parent)} task.md | head -c {len(dependency)} > {SETTLE_FILE} && " + copy
+        start = (f"First run `{copy}` once in shell to copy the module below. "
+                 "Then use read_file and edit_file on /work/solution.xsh. For the rest of the task, "
+                 "follow these rules. ")
     return (start + policy
             + "Once it checks, stop with a short answer. No delegation or other files. You have twelve requests. ")
 
@@ -360,8 +366,8 @@ def proposal(stage: Path, source: bytes) -> str:
         tree = Path(work)
         env = dict(PATH=os.environ["PATH"], GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                    GIT_CEILING_DIRECTORIES=str(stage.resolve()))
-        if task == Task.SETTLE:
-            target = Path("src/buildlib/xsh") / SETTLE_FILE
+        if task in MODULES:
+            target = Path("src/buildlib/xsh") / MODULES[task]
             before = tree / "a"
             (before / target).parent.mkdir(parents=True)
             (before / target).write_bytes((stage / "parent.xsh").read_bytes())
@@ -401,10 +407,11 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
 
 async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: list[object],
                  extra: str, author: inference.Author, tools: ToolUse = ToolUse.CHECK) -> Result:
-    parent = (stage / "parent.xsh").read_bytes() if stage.name == Task.SETTLE else None
+    parent = (stage / "parent.xsh").read_bytes() if stage.name in MODULES else None
+    dependency = (stage / SETTLE_FILE).read_bytes() if stage.name == Task.CAUSES else b""
     body = (stage / "prompt.md").read_text()
-    prompt = focus(tools, parent) + (extra + "\n" + body if parent is not None else body + extra)
-    if parent is not None and (not parent or not prompt.encode().endswith(parent)):
+    prompt = focus(tools, parent, dependency) + (extra + "\n" + body if parent is not None else body + extra)
+    if parent is not None and (not parent or not prompt.encode().endswith(dependency + parent)):
         raise ValueError("expected the complete parent at the end of the task file")
     payload(stage, prompt, author.model)
     calls: list[inference.Call] = []

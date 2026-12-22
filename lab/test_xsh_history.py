@@ -9,7 +9,8 @@ import pytest
 
 from xsh.buildlib_reference import REVISION
 from xsh_cli import Task, prepare_cli
-from xsh_history import CAPTURE, CHANGES, DOCUMENT, GRAPH, LOGS, REPLY, REQUIRED, SETTLE_FILE, SETTLE_FIX, Change, buildlib_file
+from xsh_history import (CAPTURE, CAUSES_BASE, CAUSES_FILE, CHANGES, DOCUMENT, GRAPH, LOGS, REPLY, REQUIRED,
+                         SETTLE_FILE, SETTLE_FIX, Change, buildlib_file)
 from xsh_port import grade, verify_track
 
 
@@ -66,6 +67,42 @@ def test_settlement_contract(driver: Path, tmp_path: Path) -> None:
     execute = "match execute(name, tasks.get(name)?)"
     repeated = fixed.replace(execute, "let _ = execute(name, tasks.get(name)?)\n    " + execute)
     assert_verdict(driver, stage, expected, repeated, list(range(2, 10)))
+
+
+CAUSES = """
+test test_settle_preserves_typed_causes {
+  let needs: Map[List[Str]] = {probe: [], apply: [], occupied: [], ready: [], later: ["probe"]}
+  let tasks: Map[check_graph.Task] = {
+    probe: task(broken), apply: task(absent), occupied: task(conflicting),
+    ready: task(satisfied), later: task(satisfied),
+  }
+  let graph = check_graph.prepare(needs.keys(), needs, needs.keys())?
+  for jobs in [1, 3] {
+    let result = check_graph.settle(graph, tasks, jobs)?
+    assert result.outcomes == check_graph.reconcile(graph, tasks, jobs)?
+    assert result.causes.len() == 2
+    let first = result.causes.get("probe")?
+    let second = result.causes.get("apply")?
+    assert first is TaskError.Probe {..}
+    assert second is TaskError.Forbidden {..}
+    assert first.message == "bad probe"
+    assert second.message == "apply must not be applied"
+  }
+}
+"""
+
+
+def test_causes_contract(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "guide", "", True, Task.CAUSES)
+    tests = buildlib_file(CAUSES_BASE, CAUSES_FILE)
+    module = buildlib_file(CAUSES_BASE, SETTLE_FILE)
+    prompt = (stage / "prompt.md").read_text()
+    assert prompt.endswith(module + tests) and CAUSES not in prompt
+    assert "error.failure(failure.message)" not in prompt
+    assert_verdict(driver, stage, expected, tests + CAUSES, [])
+    weak = CAUSES.replace("    assert first is TaskError.Probe {..}\n", "").replace(
+        "    assert second is TaskError.Forbidden {..}\n", "")
+    assert_verdict(driver, stage, expected, tests + weak, [2])
 
 
 TARGET = """##! Buildlib target control.

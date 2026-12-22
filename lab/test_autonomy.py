@@ -343,18 +343,25 @@ def test_module_seed_is_not_an_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert unchanged == [runner.Edit(2, hashlib.sha256(parent).hexdigest(), False, True)]
 
 
-def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("task", [Task.SETTLE, Task.CAUSES])
+def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task: Task) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
-    from xsh_history import SETTLE_FILE, SETTLE_FIX, buildlib_file
+    from xsh_history import CAUSES_BASE, CAUSES_FILE, SETTLE_FILE, SETTLE_FIX, buildlib_file
 
-    parent = buildlib_file(SETTLE_FIX + "^", SETTLE_FILE)
-    fixed = buildlib_file(SETTLE_FIX, SETTLE_FILE)
-    prefix = parent[:parent.index("## Run typed callbacks")]
+    if task is Task.SETTLE:
+        parent = buildlib_file(SETTLE_FIX + "^", SETTLE_FILE)
+        fixed = buildlib_file(SETTLE_FIX, SETTLE_FILE)
+        prefix = parent[:parent.index("## Run typed callbacks")]
+        copy = f"tail -c {len(parent.encode())} task.md > solution.xsh"
+    else:
+        parent = buildlib_file(CAUSES_BASE, CAUSES_FILE)
+        fixed = parent + "\ntest test_settle_preserves_typed_causes { assert true }\n"
+        prefix = parent[:parent.index("test test_shared_resources")]
+        copy = "tail -c 21427 task.md | head -c 9889 > check_graph.xsh && tail -c 11538 task.md > solution.xsh"
     assert fixed.startswith(prefix)
     root = tmp_path / "scripted"
-    stage = root / Task.SETTLE
-    copy = f"tail -c {len(parent.encode())} task.md > solution.xsh"
+    stage = root / task
     calls = [
         ("shell", dict(action="run", command=copy)),
         ("read_file", dict(path="solution.xsh")),
@@ -379,20 +386,25 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         yield link.Author(link.INT4, scripted)
 
     monkeypatch.setattr(runner, "serving", fixture)
-    asyncio.run(runner.queue(root, [Task.SETTLE], runner.Aid.MODULE, int4=tmp_path / "pinned.tgz"))
+    asyncio.run(runner.queue(root, [task], runner.Aid.NONE, int4=tmp_path / "pinned.tgz"))
     plan = json.loads((root / "plan.json").read_text())
     assert plan["models"] == link.INT4.pins and plan["splash_sha256"] == runner.SPLASH_SHA256
     assert snapshots == [None, parent.encode(), parent.encode(), fixed.encode(), fixed.encode()]
     result = json.loads((stage / "result.json").read_text())
-    assert result["accepted"] and result["first_observed_pass"] and len(result["edits"]) == 1
-    assert result["cases"] == 11 and len(result["calls"]) == 5
+    assert len(result["edits"]) == 1 and len(result["calls"]) == 5
     assert result["edits"][0]["sha256"] == hashlib.sha256(fixed.encode()).hexdigest()
     assert (stage / "solution.xsh").read_text() == fixed
+    assert not (stage / "guest.cpio").exists() and not (root / "serve.log").exists()
+    if task is Task.CAUSES:
+        assert not result["accepted"] and not result["first_observed_pass"] and result["cases"] == 8
+        assert json.loads((stage / "execution.json").read_text())["stdout"] == '"passed"\n' * 8
+        assert not (stage / "proposal.patch").exists()
+        return
+    assert result["accepted"] and result["first_observed_pass"] and result["cases"] == 11
     patch = (stage / "proposal.patch").read_text()
     assert result["proposal_sha256"] == hashlib.sha256(patch.encode()).hexdigest()
     assert f"--- a/src/buildlib/xsh/{SETTLE_FILE}\n+++ b/src/buildlib/xsh/{SETTLE_FILE}\n" in patch
     assert len(patch) < len(fixed)
-    assert not (stage / "guest.cpio").exists() and not (root / "serve.log").exists()
     assert json.loads(report(root).stdout)["tasks"][0]["patch"] == "settle/proposal.patch"
 
 

@@ -186,6 +186,8 @@ def reply_cases() -> tuple[list[object], list[object]]:
 
 SETTLE_FIX = "818def82d52a4aac89e23cf5fb8b27bee11f9b8b"
 SETTLE_FILE = "check_graph.xsh"
+CAUSES_BASE = "a8dee71a38360e7cddea279087b05653615a4d54"
+CAUSES_FILE = "check_graph_test.xsh"
 
 
 def buildlib_file(revision: str, path: str) -> str:
@@ -241,6 +243,45 @@ def prepare_settlement(stage: Path, guide: str) -> tuple[Path, list[object]]:
     (stage / "main.xsh").write_bytes((DRIVERS / "integration_driver.xsh").read_bytes())
     (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
     return stage, expected
+
+
+def prepare_causes(stage: Path, guide: str) -> tuple[Path, list[object]]:
+    parent = buildlib_file(CAUSES_BASE, CAUSES_FILE)
+    module = buildlib_file(CAUSES_BASE, SETTLE_FILE)
+    name = "test_settle_preserves_typed_causes"
+    instructions = (
+        f"Append a native test named {name} to {CAUSES_FILE}. Keep all existing bytes. "
+        "Cover the public check_graph.settle contract relied on by the task runner. Check the original "
+        "error variants and messages are keyed by the task that raised them, including probe and apply "
+        "errors. A conflict, a blocked dependent and a current task must not get causes. Check ordered "
+        "outcomes agree with reconcile. Exercise one and multiple jobs without relying on completion order. "
+        "Reuse existing helpers. No external programs or filesystem operations in the new test. "
+        f"The reference module {SETTLE_FILE} comes first, followed by the test file.\n")
+    changes = [
+        ("cause: failure)", "cause: null)"),
+        ("cause: failure)", "cause: error.failure(failure.message))"),
+        ("causes.set(item.name, failure)", 'causes.set("other", failure)'),
+        ("Ok(settle(graph, tasks, jobs)?.outcomes)", "Ok([])"),
+    ]
+    for state in ("failed", "blocked", "current"):
+        changes.append(("  Ok(Settlement(", "  for item in state.finished.values() {\n"
+                        f'    if item.state == "{state}" and item.name not in causes {{\n'
+                        "      causes = causes.set(item.name, error.failure(item.detail))\n"
+                        "    }\n  }\n  Ok(Settlement("))
+    variants = [module]
+    for original, replacement in changes:
+        if module.count(original) != 1:
+            raise ValueError("Buildlib settlement source changed")
+        variants.append(module.replace(original, replacement))
+    data = dict(parent=parent, variants=variants, test=f"./{CAUSES_FILE}::{name}",
+                config=buildlib_file(CAUSES_BASE, "xsht-config.ini"))
+    stage.mkdir()
+    (stage / "parent.xsh").write_text(parent)
+    (stage / SETTLE_FILE).write_text(module)
+    (stage / "prompt.md").write_text(instructions + guide + "\n" + module + parent)
+    (stage / "main.xsh").write_bytes((DRIVERS / "causes_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+    return stage, ["passed"] + ["failed"] * len(changes)
 
 
 @dataclass(frozen=True)
