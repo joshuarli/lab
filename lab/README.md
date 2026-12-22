@@ -72,6 +72,9 @@ The [Buildlib ports and dependency feature](evidence/refresh/2026-12-22-fleet.md
 require Python 3.15 for their pinned Python references. The Buildlib checkout
 must include the named historical Git objects. Other tickets keep the
 Python 3.11 minimum.
+The [telemetry ports](evidence/refresh/2026-12-22-telemetry.md)
+use synthetic records and two handwritten controls. The Python lab
+remains the reference for the results.
 
 ```sh
 python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both

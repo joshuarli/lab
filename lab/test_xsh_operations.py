@@ -14,6 +14,8 @@ from xsh_history import HISTORY, reference
 from xsh_port import grade, verify_track
 
 
+HOST = DRIVER.with_name("parse_host_control.xsh").read_text()
+MEMORY = DRIVER.with_name("memory_summary_control.xsh").read_text()
 SAVE = r'''let path = fp"{args[0]}"
 path.parent().mkdir(parents: true)?
 let value = json.decode(args[1])?
@@ -81,6 +83,9 @@ def driver(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.mark.parametrize(("task", "good", "bad", "broken"), [
+    (Task.HOST, HOST, HOST.replace(' and !("discharging" in batt.lower())', ""), [11]),
+    (Task.MEMORY, MEMORY, MEMORY.replace("start ?? used", "used"), [3]),
+    (Task.MEMORY, MEMORY, MEMORY.replace('"K" => 1048576.0', '"K" => 1024.0'), [7]),
     (Task.SAVE, SAVE, SAVE.replace(".write_atomic(", ".write("), [3]),
     (Task.SAVE, SAVE_TRY, SAVE_TRY.replace('")?', '")'), [5]),
     (Task.PUBLISH, PUBLISH, PUBLISH.replace("defer tmp.remove()", ""), [4]),
@@ -175,6 +180,31 @@ def test_publish_proposal(driver: Path, tmp_path: Path) -> None:
     expected = file_cases(stage, Task.PUBLISH, cases)
     subprocess.run([driver, "module", stage], check=True)
     assert grade(stage, expected)
+
+
+@pytest.mark.parametrize(("task", "digest"), [
+    (Task.TARGET, "3638c4aca58517d0ef994bc7650f35d8abbdbeb2d477ff8fe91520da739ccdbb"),
+    (Task.ASSETS, "0371677aae8808d9944146b5b85ae1860ac5597f4bcaa9f14279c20537513540"),
+])
+def test_fleet_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
+    source = apply_proposal(tmp_path, task, digest)
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
+    (stage / "solution.xsh").write_bytes(source)
+    cases = json.loads((stage / "input.json").read_text())
+    extra: list[object] = []
+    if task is Task.TARGET:
+        for system in ("Darwin", "dArWiN", "Linux", "LINUX", "linux ", "Windows", "FreeBSD", "东方"):
+            for machine in ("x86_64", "amd64", "AMD64", "X86_64", "arm64", "ARM64", "AARCH64", "aarch64", "",
+                            " x86_64", "x86-64", "riscv64", "arm64\n", "💻"):
+                extra.append([system, machine])
+    else:
+        for name in (" file", "tail ", "ß", "装", ".hidden", "a\tb", "z\n", "a\\b", "two words", "📦"):
+            for kind in ("file", "link", "dir"):
+                entries = [dict(name=name, kind=kind), dict(name="target", kind="file")]
+                extra.extend(dict(entries=entries, skip=skip) for skip in (name, "absent"))
+    (stage / "input.json").write_text(json.dumps(cases + extra))
+    subprocess.run([driver, "module", stage], check=True)
+    assert grade(stage, expected + reference(task, extra)[1])
 
 
 @pytest.mark.parametrize("destination", ["old", "empty/item.json", "abc def/中文/.item", "live"])

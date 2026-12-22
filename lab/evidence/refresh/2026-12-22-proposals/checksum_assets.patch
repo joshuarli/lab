@@ -1,0 +1,26 @@
+diff --git a/proposals/checksum_assets.xsh b/proposals/checksum_assets.xsh
+new file mode 100644
+index 0000000..03ce259
+--- /dev/null
++++ b/proposals/checksum_assets.xsh
+@@ -0,0 +1,20 @@
++##! Checksums release assets.
++##
++## Lists regular asset basenames in byte order.
++export proc checksum_assets(directory: Path, name: Str) -> Result[List[Str], Error] {
++    var assets: List[Str] = []
++    let sorted = fs.children(directory)? |> sort-by .name
++    for entry in sorted {
++        if entry.name == name {
++            continue
++        }
++        if entry.kind != "file" {
++            fail f"release asset is not a regular file: {entry.name}"
++        }
++        if "\n" in entry.name or "\\" in entry.name {
++            fail f"release asset name cannot be listed in {name}: {entry.name}"
++        }
++        assets += [entry.name]
++    }
++    assets
++}

@@ -18,6 +18,7 @@ import lab
 import omlx_build
 import telemetry
 import xsh_history
+import xsh_telemetry
 
 DRIVER = Path(__file__).with_name("xsh") / "cli_driver.xsh"
 LOG = "stale\n"
@@ -40,6 +41,8 @@ class Task(StrEnum):
     GRAPH = xsh_history.GRAPH.entry
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
+    HOST = "parse_host"
+    MEMORY = "memory_summary"
 
 
 def submission(stream: BinaryIO) -> bytes:
@@ -104,6 +107,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [prepare_files(root, task, guide, signatures if guided else "")]
     if task is Task.DEADLINE:
         return [prepare_deadline(root, guide)]
+    if task in (Task.HOST, Task.MEMORY):
+        return [xsh_telemetry.prepare(root, task, guide)]
     if task is not None and task in xsh_history.TICKETS:
         return [xsh_history.prepare(root, xsh_history.TICKETS[task], guide)]
     events = inspect.getsource(telemetry.inference_intervals)

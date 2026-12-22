@@ -1,0 +1,36 @@
+diff --git a/proposals/native_target.xsh b/proposals/native_target.xsh
+new file mode 100644
+index 0000000..b08d9f5
+--- /dev/null
++++ b/proposals/native_target.xsh
+@@ -0,0 +1,30 @@
++##! Native target lookup by system and machine.
++type Target = {triple: Str, os: Str, machine: Str}
++
++const TARGETS: List[Target] = [
++  Target(triple: "aarch64-apple-darwin", os: "darwin", machine: "arm64"),
++  Target(triple: "x86_64-unknown-linux-musl", os: "linux", machine: "x86_64"),
++  Target(triple: "aarch64-unknown-linux-musl", os: "linux", machine: "aarch64"),
++]
++
++pure machine_alias(machine: Str) -> Str {
++  if machine == "amd64" {
++    "x86_64"
++  } else if machine == "arm64" {
++    "aarch64"
++  } else {
++    machine
++  }
++}
++
++## Return the target matching the given system and machine, or an error for unsupported input.
++export proc native_target(system: Str, machine: Str) -> Result[Str, Error] {
++  let architecture = machine_alias(machine.lower())
++  let host_os = system.lower()
++  for target in TARGETS {
++    if target.os == host_os and machine_alias(target.machine) == architecture {
++      return target.triple
++    }
++  }
++  fail f"no target for host {system} {machine}; supported: ['aarch64-apple-darwin', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-musl']"
++}
