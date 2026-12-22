@@ -9,8 +9,8 @@ import pytest
 
 from xsh.buildlib_reference import REVISION
 from xsh_cli import Task, prepare_cli
-from xsh_history import (CAPTURE, CAUSES_BASE, CAUSES_FILE, CHANGES, DOCUMENT, GRAPH, LOGS, REPLY, REQUIRED,
-                         SETTLE_FILE, SETTLE_FIX, Change, buildlib_file)
+from xsh_history import (CAPTURE, CAUSES_FILE, CHANGES, DOCUMENT, FLEET_BASE, GRAPH, IMAGE_FILE, JSON_FILE,
+                         LOGS, REPLY, REQUIRED, SETTLE_FILE, SETTLE_FIX, Change, buildlib_file)
 from xsh_port import grade, verify_track
 
 
@@ -33,6 +33,22 @@ def assert_verdict(driver: Path, stage: Path, expected: list[object], source: st
     mismatches = [i for i, (a, b) in enumerate(zip(observed, expected, strict=True)) if a != b]
     assert mismatches == broken, (observed, expected)
     assert grade(stage, expected) == (not broken)
+
+
+def test_python_json_rendering(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "public guide", "", True, Task.JSON)
+    parent = buildlib_file(FLEET_BASE, JSON_FILE)
+    assert len(expected) == 75
+    assert (stage / "prompt.md").read_text().endswith(buildlib_file(FLEET_BASE, IMAGE_FILE) + parent)
+    assert_verdict(driver, stage, expected, parent, [*range(16, 24), 68, 69, 71, 72, 73])
+    control = r'''number is Float => {
+      let raw = json.encode(number)?
+      let single = rx"^(-?)0\.0000([1-9])$".replace(raw, with: r"""${1}${2}e-05""")
+      let many = rx"^(-?)0\.0000([1-9])([0-9]+)$".replace(single, with: r"""${1}${2}.${3}e-05""")
+      Ok(rx"e([+-])([0-9])$".replace(many, with: r"""e${1}0${2}"""))
+    }'''
+    row = next(line.strip() for line in parent.splitlines() if "number is Float =>" in line)
+    assert_verdict(driver, stage, expected, parent.replace(row, control), [])
 
 
 @pytest.mark.parametrize(("change", "failures"), [
@@ -94,8 +110,8 @@ test test_settle_preserves_typed_causes {
 
 def test_causes_contract(driver: Path, tmp_path: Path) -> None:
     [(stage, expected)] = prepare_cli(tmp_path, "guide", "", True, Task.CAUSES)
-    tests = buildlib_file(CAUSES_BASE, CAUSES_FILE)
-    module = buildlib_file(CAUSES_BASE, SETTLE_FILE)
+    tests = buildlib_file(FLEET_BASE, CAUSES_FILE)
+    module = buildlib_file(FLEET_BASE, SETTLE_FILE)
     prompt = (stage / "prompt.md").read_text()
     assert prompt.endswith(module + tests) and CAUSES not in prompt
     assert "error.failure(failure.message)" not in prompt

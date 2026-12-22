@@ -24,13 +24,14 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
-from xsh_history import CAUSES_FILE, SETTLE_FILE
+from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, SETTLE_FILE
 from xsh_port import BINDING, DOC_RULE, LINT_TRACKS, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
 REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
-MODULES = {Task.SETTLE: SETTLE_FILE, Task.CAUSES: CAUSES_FILE}
+MODULES = {Task.SETTLE: SETTLE_FILE, Task.CAUSES: CAUSES_FILE, Task.JSON: JSON_FILE}
+IMPORTS = {Task.CAUSES: SETTLE_FILE, Task.JSON: IMAGE_FILE}
 
 
 class ToolUse(StrEnum):
@@ -39,7 +40,7 @@ class ToolUse(StrEnum):
     LINT = "lint"
 
 
-def focus(tools: ToolUse, parent: bytes | None = None, dependency: bytes = b"") -> str:
+def focus(tools: ToolUse, parent: bytes | None = None, dependency: tuple[str, bytes] | None = None) -> str:
     if tools is ToolUse.DISCOVER:
         policy = ("Use shell only for xsht api and xsht check solution.xsh. "
                   "Look up unfamiliar contracts and defaults with xsht api before writing. ")
@@ -51,8 +52,9 @@ def focus(tools: ToolUse, parent: bytes | None = None, dependency: bytes = b"") 
         start = "Write /work/solution.xsh with write_file. "
     else:
         copy = f"tail -c {len(parent)} task.md > solution.xsh"
-        if dependency:
-            copy = f"tail -c {len(dependency) + len(parent)} task.md | head -c {len(dependency)} > {SETTLE_FILE} && " + copy
+        if dependency is not None:
+            name, data = dependency
+            copy = f"tail -c {len(data) + len(parent)} task.md | head -c {len(data)} > {name} && " + copy
         start = (f"First run `{copy}` once in shell to copy the module below. "
                  "Then use read_file and edit_file on /work/solution.xsh. For the rest of the task, "
                  "follow these rules. ")
@@ -410,11 +412,14 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
 
 async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: list[object],
                  extra: str, author: inference.Author, tools: ToolUse = ToolUse.CHECK) -> Result:
-    parent = (stage / "parent.xsh").read_bytes() if stage.name in MODULES else None
-    dependency = (stage / SETTLE_FILE).read_bytes() if stage.name == Task.CAUSES else b""
+    task = Task(stage.name)
+    parent = (stage / "parent.xsh").read_bytes() if task in MODULES else None
+    name = IMPORTS.get(task)
+    dependency = (name, (stage / name).read_bytes()) if name else None
     body = (stage / "prompt.md").read_text()
     prompt = focus(tools, parent, dependency) + (extra + "\n" + body if parent is not None else body + extra)
-    if parent is not None and (not parent or not prompt.encode().endswith(dependency + parent)):
+    imported = dependency[1] if dependency else b""
+    if parent is not None and (not parent or not prompt.encode().endswith(imported + parent)):
         raise ValueError("expected the complete parent at the end of the task file")
     payload(stage, prompt, author.model)
     calls: list[inference.Call] = []
@@ -431,7 +436,7 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     edits = await revisions(driver, stage, expected, calls, final, elapsed, parent)
     accepted = any(edit.accepted and edit.final for edit in edits)
     patch = proposal(stage, final) if accepted and final is not None else None
-    result = Result(Task(stage.name), len(expected), outcome, accepted, edits,
+    result = Result(task, len(expected), outcome, accepted, edits,
                     edits[0].accepted if edits else None,
                     next((edit.observed_s for edit in edits if edit.accepted), None),
                     hashlib.sha256(prompt.encode()).hexdigest(), elapsed, time.monotonic() - started, calls, patch)

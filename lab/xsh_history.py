@@ -186,8 +186,10 @@ def reply_cases() -> tuple[list[object], list[object]]:
 
 SETTLE_FIX = "818def82d52a4aac89e23cf5fb8b27bee11f9b8b"
 SETTLE_FILE = "check_graph.xsh"
-CAUSES_BASE = "a8dee71a38360e7cddea279087b05653615a4d54"
+FLEET_BASE = "a8dee71a38360e7cddea279087b05653615a4d54"
 CAUSES_FILE = "check_graph_test.xsh"
+JSON_FILE = "python_json.xsh"
+IMAGE_FILE = "image_bytes.xsh"
 
 
 def buildlib_file(revision: str, path: str) -> str:
@@ -196,6 +198,47 @@ def buildlib_file(revision: str, path: str) -> str:
     root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
     return subprocess.check_output(["git", "--no-replace-objects", "show",
                                     f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+
+
+def prepare_json(stage: Path, guide: str) -> tuple[Path, list[object]]:
+    parent = buildlib_file(FLEET_BASE, JSON_FILE)
+    dependency = buildlib_file(FLEET_BASE, IMAGE_FILE)
+    instructions = (
+        "Fix the complete python_json.xsh module below. Release manifests must match Python json.dumps "
+        "byte for byte. The current renderer emits 0.00001 where Python writes 1e-05. Match Python's "
+        "notation for finite floats of either sign, preserving precision, including nested values. "
+        "Keep the public API, indentation, object ordering, escaping and existing errors unchanged. "
+        "No external programs. The imported image_bytes.xsh comes first, followed by python_json.xsh.\n")
+    values: list[object] = [
+        sign * float(f"{digits}e{exponent}")
+        for exponent in (-7, -6, -5, -4, -3, 0, 15, 16)
+        for digits in ("1", "2.5", "4.00001", "9.87654321012345")
+        for sign in (1, -1)
+    ]
+    values.extend([0.0, -0.0, 5e-324, 1.7976931348623157e308, 1.0000000000000003e-5,
+                   -9.999999999999999e-5, "0.00001", {"z": [1e-5, {"b": -8.13e-5, "a": True}], "a": "café"}])
+    manifests: list[object] = [
+        dict(product="cpython", version="3.15.1", target="aarch64-apple-darwin",
+             source_revision="a" * 40, sources_lock_sha256="b" * 64, schema_version=1, **extra)
+        for extra in ({"ratio": 1e-5}, {"z": {"times": [0.0001, -3.14159e-5]}, "a": "µs"}, {"count": 3})
+    ]
+    _, written = reference("write_manifest", manifests)
+    expected: list[object] = [json.dumps(value, sort_keys=True, indent=2) for value in values]
+    expected.extend(written)
+    inputs = dict(values=[json.dumps(v) for v in values], manifests=[json.dumps(m) for m in manifests])
+    files = {name: buildlib_file(FLEET_BASE, name) for name in (
+        "python_json_test.xsh", "release_assets.xsh", "hashing.xsh", "lock_text.xsh", "targets.xsh")}
+    files[IMAGE_FILE] = dependency
+    files["xsht-config.ini"] = "test_roots = .\nmodule_path = .\n"
+    data = dict(name=JSON_FILE, files=files, tests=[], external=True,
+                caller=(DRIVERS / "python_json_driver.xsh").read_text(), inputs=json.dumps(inputs))
+    stage.mkdir()
+    (stage / "parent.xsh").write_text(parent)
+    (stage / IMAGE_FILE).write_text(dependency)
+    (stage / "prompt.md").write_text(instructions + guide + "\n" + dependency + parent)
+    (stage / "main.xsh").write_bytes((DRIVERS / "integration_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+    return stage, expected
 
 
 def settlement_cases() -> tuple[list[dict], list[object]]:
@@ -246,8 +289,8 @@ def prepare_settlement(stage: Path, guide: str) -> tuple[Path, list[object]]:
 
 
 def prepare_causes(stage: Path, guide: str) -> tuple[Path, list[object]]:
-    parent = buildlib_file(CAUSES_BASE, CAUSES_FILE)
-    module = buildlib_file(CAUSES_BASE, SETTLE_FILE)
+    parent = buildlib_file(FLEET_BASE, CAUSES_FILE)
+    module = buildlib_file(FLEET_BASE, SETTLE_FILE)
     name = "test_settle_preserves_typed_causes"
     instructions = (
         f"Append a native test named {name} to {CAUSES_FILE}. Keep all existing bytes. "
@@ -274,7 +317,7 @@ def prepare_causes(stage: Path, guide: str) -> tuple[Path, list[object]]:
             raise ValueError("Buildlib settlement source changed")
         variants.append(module.replace(original, replacement))
     data = dict(parent=parent, variants=variants, test=f"./{CAUSES_FILE}::{name}",
-                config=buildlib_file(CAUSES_BASE, "xsht-config.ini"))
+                config=buildlib_file(FLEET_BASE, "xsht-config.ini"))
     stage.mkdir()
     (stage / "parent.xsh").write_text(parent)
     (stage / SETTLE_FILE).write_text(module)

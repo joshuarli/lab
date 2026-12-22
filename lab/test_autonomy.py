@@ -390,22 +390,27 @@ def test_module_seed_is_not_an_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert unchanged == [runner.Edit(2, hashlib.sha256(parent).hexdigest(), False, True)]
 
 
-@pytest.mark.parametrize("task", [Task.SETTLE, Task.CAUSES])
+@pytest.mark.parametrize("task", [Task.SETTLE, Task.CAUSES, Task.JSON])
 def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task: Task) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
-    from xsh_history import CAUSES_BASE, CAUSES_FILE, SETTLE_FILE, SETTLE_FIX, buildlib_file
+    from xsh_history import CAUSES_FILE, FLEET_BASE, JSON_FILE, SETTLE_FILE, SETTLE_FIX, buildlib_file
 
     if task is Task.SETTLE:
         parent = buildlib_file(SETTLE_FIX + "^", SETTLE_FILE)
         fixed = buildlib_file(SETTLE_FIX, SETTLE_FILE)
         prefix = parent[:parent.index("## Run typed callbacks")]
         copy = f"tail -c {len(parent.encode())} task.md > solution.xsh"
-    else:
-        parent = buildlib_file(CAUSES_BASE, CAUSES_FILE)
+    elif task is Task.CAUSES:
+        parent = buildlib_file(FLEET_BASE, CAUSES_FILE)
         fixed = parent + "\ntest test_settle_preserves_typed_causes { assert true }\n"
         prefix = parent[:parent.index("test test_shared_resources")]
         copy = "tail -c 21427 task.md | head -c 9889 > check_graph.xsh && tail -c 11538 task.md > solution.xsh"
+    else:
+        parent = buildlib_file(FLEET_BASE, JSON_FILE)
+        fixed = parent.replace("json.encode(number)?", 'json.encode(number)?.replace("0.00001", with: "1e-05")')
+        prefix = parent[:parent.index("    number is Float =>")]
+        copy = "tail -c 5597 task.md | head -c 2593 > image_bytes.xsh && tail -c 3004 task.md > solution.xsh"
     assert fixed.startswith(prefix)
     root = tmp_path / "scripted"
     stage = root / task
@@ -444,6 +449,14 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, t
     assert result["edits"][0]["sha256"] == hashlib.sha256(fixed.encode()).hexdigest()
     assert (stage / "solution.xsh").read_text() == fixed
     assert not (stage / "guest.cpio").exists() and not (root / "serve.log").exists()
+    if task is Task.JSON:
+        assert not result["accepted"] and not result["first_observed_pass"] and result["cases"] == 75
+        output = json.loads((stage / "execution.json").read_text())
+        assert output["exit"] == 0 and not output["stderr"]
+        rows = list(map(json.loads, output["stdout"].splitlines()))
+        assert rows[16:19] == ["1e-05", "-1e-05", "0.000025"]
+        assert not (stage / "proposal.patch").exists()
+        return
     if task is Task.CAUSES:
         assert not result["accepted"] and not result["first_observed_pass"] and result["cases"] == 8
         assert json.loads((stage / "execution.json").read_text())["stdout"] == '"passed"\n' * 8

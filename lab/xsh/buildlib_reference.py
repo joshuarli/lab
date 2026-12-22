@@ -128,6 +128,13 @@ def main() -> None:
                 source = inspect.getsource(release.write_sha256sums) + "\n" + inspect.getsource(release._checksum_assets)
                 source += "\n" + inspect.getsource(hashing.sha256_file) + inspect.getsource(hashing.digest_file)
                 expected = [checksums(release, case) for case in cases]
+            case "write_manifest":
+                source = inspect.getsource(release.write_manifest)
+                expected = []
+                for case in cases:
+                    with tempfile.TemporaryDirectory() as directory:
+                        written = release.write_manifest(Path(directory), case)
+                        expected.append(written.read_bytes().decode("utf-8"))
             case "load_budgets":
                 source = inspect.getsource(locks.load_budgets) + "\n" + inspect.getsource(locks._read_object)
                 source += f"\nSCHEMA_VERSION = {locks.SCHEMA_VERSION}\nSupported triples: {list(targets.TARGETS)!r}\n"
