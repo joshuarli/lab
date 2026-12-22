@@ -378,13 +378,13 @@ async def serving(root: Path, model: inference.Model, archive: Path | None,
                 if process.returncode is not None:
                     raise RuntimeError("dedicated server stopped during startup")
                 try:
-                    attest(process)
+                    await asyncio.to_thread(attest, process)
                 except (ValueError, subprocess.CalledProcessError):
                     await asyncio.sleep(1)
                     continue
-                if loaded(model):
+                if await asyncio.to_thread(loaded, model):
                     yield inference.Author(model, author)
-                    attest(process)
+                    await asyncio.to_thread(attest, process)
                     return
                 await asyncio.sleep(1)
             raise TimeoutError("unable to attest dedicated oMLX server")

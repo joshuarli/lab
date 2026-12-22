@@ -332,6 +332,47 @@ def test_refuse_pressure_before_server_start(tmp_path: Path, monkeypatch: pytest
     assert not (tmp_path / "complete.json").exists()
 
 
+@pytest.mark.parametrize("waiting_on", ["attest", "loaded"])
+def test_pressure_cancels_server_while_probing_startup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                     waiting_on: str) -> None:
+    probing = threading.Event()
+    stopped = threading.Event()
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(link, "HOST_PORT", 0)
+    monkeypatch.setattr(runner.omlx_build, "verify", lambda *args: None)
+    monkeypatch.setattr(runner, "verify_models", lambda *args: None)
+    monkeypatch.setattr(runner, "SAMPLE_SECONDS", 0.01)
+    monkeypatch.setattr(runner, "memory_sample", lambda: (2 if probing.is_set() else 1, 42))
+
+    class Process:
+        returncode = None
+
+    @asynccontextmanager
+    async def server(*command, **kwargs):
+        try:
+            yield Process()
+        finally:
+            stopped.set()
+
+    def stalled(_):
+        probing.set()
+        if not stopped.wait(2):
+            raise AssertionError("startup stalled the pressure monitor")
+        return True
+
+    monkeypatch.setattr(link, "child", server)
+    monkeypatch.setattr(runner, "attest", lambda process: None)
+    monkeypatch.setattr(runner, waiting_on, stalled)
+
+    async def attempt() -> None:
+        async with runner.serving(tmp_path, link.OQ4E, None):
+            pytest.fail("became ready under pressure")
+
+    with pytest.raises(RuntimeError, match="pressure level 2"):
+        asyncio.run(attempt())
+    assert stopped.is_set()
+
+
 @pytest.mark.parametrize(("samples", "reason"), [
     ([(1, 9), (2, 9)], "pressure level 2"),
     ([(1, n) for n in (0, 1, 2, 3, 3, 4, 5, 6, 7)], "four consecutive"),
