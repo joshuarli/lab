@@ -55,10 +55,11 @@ def test_missing_fx_usage_is_incomplete(tmp_path, session_id):
     assert result["usage_partial"] and result["usage"]["output"] == 0
 
 
-def test_local_checkpoint_uses_pinned_tokenizer_code(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_local_checkpoint_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(lab, "ROOT", tmp_path)
     lab.configure_omlx(lab.PROFILES["low"])
     settings = lab.read_json(tmp_path / "omlx-state" / "model_settings.json")
+    assert settings["version"] == 4
     assert settings["models"][lab.MODEL_ID]["trust_remote_code"] is False
 
 

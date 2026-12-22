@@ -193,7 +193,7 @@ def configure_omlx(profile: Profile) -> None:
         "usage": {"usage_history": True},
     })
     write_json(state / "model_settings.json", {
-        "version": 3,
+        "version": 4,
         "models": {MODEL_ID: {
             "is_pinned": True, "is_default": True, "trust_remote_code": False,
             "qwen4_ple_ssd_offload": profile.ple_ssd_offload, "mtp_enabled": profile.mtp,
