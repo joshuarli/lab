@@ -92,3 +92,17 @@ def test_fleet_port(driver: Path, tmp_path: Path, task: Task, good: str, bad: st
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
     assert_verdict(driver, stage, expected, good, [])
     assert_verdict(driver, stage, expected, bad, failures)
+
+
+@pytest.mark.parametrize(("task", "source"), [(Task.TARGET, TARGET), (Task.ASSETS, ASSETS)])
+def test_module_declarations(driver: Path, tmp_path: Path, task: Task, source: str) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
+    private = source[source.index("proc "):]
+    for prefix, codes in [("", ["check.unknown-method"]),
+                          ("export ", ["check.missing-module-doc", "check.missing-public-doc"])]:
+        (stage / "solution.xsh").write_text(prefix + private)
+        subprocess.run([driver, "module", stage], check=True)
+        record = json.loads((stage / "execution.json").read_text())
+        assert record["exit"] == 2 and not record["stdout"]
+        assert all(f"err[{code}]" in record["stderr"] for code in codes), record["stderr"]
+        assert not grade(stage, expected)

@@ -24,7 +24,7 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
-from xsh_port import API, GUIDE, TRANSFER_REVISION, grade, verify_track
+from xsh_port import API, DOC_RULE, GUIDE, TRANSFER_REVISION, grade, verify_track
 
 HARNESS = "aadc9cab8a6330712048ff75741599877cec728c"
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
@@ -50,6 +50,7 @@ class Aid(StrEnum):
     PATH = "path"
     MKDIR = "mkdir"
     BOTH = "both"
+    MODULE = "module"
 
 
 class Outcome(StrEnum):
@@ -91,6 +92,8 @@ class Result:
 def hints(xsh: Path, aid: Aid) -> str:
     if aid is Aid.NONE:
         return ""
+    if aid is Aid.MODULE:
+        return "\nUse `export proc` for a procedure called by another module. A bare `proc` is private." + DOC_RULE
     guide = (xsh / "docs/python-porting-guide.md").read_text().splitlines()
     rows = []
     for kind, prefix in [(Aid.PATH, "Path(sys.argv[1])"), (Aid.MKDIR, "path.mkdir(parents=True, exist_ok=True)")]:
@@ -443,7 +446,8 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     mode.add_argument("--fixture", action="count", help="run only scripted FX, without a model")
     mode.add_argument("--tasks", type=Task, choices=list(Task), nargs="+", action="append",
                       help="ordered, distinct development tickets using local Glimmer")
-    parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append", help="extra porting guide rows (default none)")
+    parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append",
+                        help="add porting guide rows or module export guidance (default none)")
     parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
                         help="prompt for checking only (default) or on-demand API discovery")
     args = parser.parse_args(argv or ["--help"])

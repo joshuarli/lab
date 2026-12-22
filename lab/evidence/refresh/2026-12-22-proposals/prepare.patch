@@ -1,0 +1,186 @@
+diff --git a/proposals/prepare.xsh b/proposals/prepare.xsh
+new file mode 100644
+index 0000000..21ec78f
+--- /dev/null
++++ b/proposals/prepare.xsh
+@@ -0,0 +1,180 @@
++##! Buildlib maintenance exercise.
++## A validated selected graph in Python graphlib report order.
++export type Graph = {order: List[Str], needs: Map[List[Str]], priority: Map[Int]}
++
++error InvalidGraph = Invalid
++
++proc ordered(declared: List[Str], needs: Map[List[Str]]) -> Result[List[Str], Error] {
++  var discovered: List[Str] = []
++  var seen: Set[Str] = set.empty()
++  var incoming: Map[Int] = {}
++  var outgoing: Map[List[Str]] = {}
++  for name in declared {
++    if name not in seen {
++      seen = seen.add(name)
++      discovered += [name]
++    }
++    let parents = needs.get(name)?
++    incoming = incoming.set(name, parents.len())
++    for parent in parents {
++      if parent not in needs {
++        return Err(InvalidGraph.Invalid(f"missing prerequisite {parent}"))
++      }
++      if parent not in seen {
++        seen = seen.add(parent)
++        discovered += [parent]
++      }
++      outgoing = outgoing.set(parent, (outgoing.get(parent) ?? []) + [name])
++    }
++  }
++  var wave: List[Str] = []
++  for name in discovered {
++    if incoming.get(name)? == 0 {
++      wave += [name]
++    }
++  }
++  var order: List[Str] = []
++  while wave.len() > 0 {
++    var next: List[Str] = []
++    for name in wave {
++      for child in outgoing.get(name) ?? [] {
++        let remaining = incoming.get(child)? - 1
++        incoming = incoming.set(child, remaining)
++        if remaining == 0 {
++          next += [child]
++        }
++      }
++    }
++    order += wave
++    wave = next
++  }
++  if order.len() != declared.len() {
++    return Err(InvalidGraph.Invalid("check dependency cycle"))
++  }
++  Ok(order)
++}
++
++pure dfs_cycle(node: Str, outgoing: Map[List[Str]], stack: List[Str]) -> List[Str]? {
++  for child in outgoing.get(node) ?? [] {
++    if child in stack {
++      var start = 0
++      var found = false
++      for i in range(stack.len()) {
++        if stack[i] == child {
++          start = i
++          found = true
++        }
++      }
++      if found {
++        return stack[start..] + [child]
++      }
++    }
++    if child not in stack {
++      let found_cycle = dfs_cycle(child, outgoing, stack + [child])
++      if found_cycle != null {
++        return found_cycle
++      }
++    }
++  }
++  null
++}
++
++## Validate the full declaration graph and select the requested predecessor closure.
++export proc prepare(declared: List[Str], needs: Map[List[Str]], targets: List[Str]) -> Result[Graph, Error] {
++  var seen: Set[Str] = set.empty()
++  for name in declared {
++    if name in seen {
++      return Err(InvalidGraph.Invalid("duplicate task name"))
++    }
++    seen = seen.add(name)
++  }
++  var missing: Set[Str] = set.empty()
++  for name in declared {
++    for parent in needs.get(name) ?? [] {
++      if parent not in needs {
++        missing = missing.add(parent)
++      }
++    }
++  }
++  if missing.len() > 0 {
++    let missing_list = missing.to_list() |> sort()
++    return Err(InvalidGraph.Invalid(f"missing task prerequisites: {missing_list.join(", ")}"))
++  }
++  var outgoing: Map[List[Str]] = {}
++  for name in declared {
++    for parent in needs.get(name) ?? [] {
++      outgoing = outgoing.set(parent, (outgoing.get(parent) ?? []) + [name])
++    }
++  }
++  var cycle: List[Str]? = null
++  for name in declared {
++    if cycle == null {
++      cycle = dfs_cycle(name, outgoing, [name])
++    }
++  }
++  if cycle != null {
++    let raw = cycle?
++    let members = raw[0..raw.len() - 1]
++    var best = 0
++    var best_index = declared.len()
++    for i in range(members.len()) {
++      var idx = declared.len()
++      for j in range(declared.len()) {
++        if declared[j] == members[i] {
++          idx = j
++        }
++      }
++      if idx < best_index {
++        best_index = idx
++        best = i
++      }
++    }
++    let rotated = members[best..] + members[0..best] + [members[best]]
++    let quoted = ["'" + name + "'" for name in rotated]
++    return Err(InvalidGraph.Invalid(f"task dependency cycle: [{quoted.join(", ")}]"))
++  }
++  let declared_set = declared.to_set()
++  for name in targets {
++    if name not in declared_set {
++      return Err(InvalidGraph.Invalid(f"unknown task '{name}'"))
++    }
++  }
++  if targets.len() == 0 {
++    return Err(InvalidGraph.Invalid("invalid declarations or empty selection"))
++  }
++  let _ = ordered(declared, needs)?
++  var selected: Set[Str] = set.empty()
++  var pending = targets
++  var cursor = 0
++  while cursor < pending.len() {
++    let name = pending[cursor]
++    if name not in selected {
++      selected = selected.add(name)
++      pending += needs.get(name)?
++    }
++    cursor += 1
++  }
++  var names: List[Str] = []
++  var dependencies: Map[List[Str]] = {}
++  for name in declared {
++    if name in selected {
++      names += [name]
++      dependencies = dependencies.set(name, needs.get(name)?)
++    }
++  }
++  let order = ordered(names, dependencies)?
++  var priority: Map[Int] = {}
++  var index = order.len()
++  while index > 0 {
++    index -= 1
++    let name = order[index]
++    let height = priority.get(name) ?? 0
++    priority = priority.set(name, height)
++    for parent in dependencies.get(name)? {
++      if (priority.get(parent) ?? 0) < height + 1 {
++        priority = priority.set(parent, height + 1)
++      }
++    }
++  }
++  Ok(Graph(order: order, needs: dependencies, priority: priority))
++}

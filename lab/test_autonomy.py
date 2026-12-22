@@ -257,6 +257,11 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])
     assert "xsht api" not in runner.focus(baseline.tools)
     assert "xsht api" in runner.focus(discovery.tools)
+    exports = runner.parse(["out", "--tasks", "native_target", "checksum_assets", "--aid", "module"])
+    assert exports.tasks == [Task.TARGET, Task.ASSETS]
+    assert runner.hints(Path.cwd(), baseline.aid) == ""
+    hint = runner.hints(Path.cwd(), exports.aid)
+    assert "`export proc`" in hint and hint.endswith(runner.DOC_RULE)
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])

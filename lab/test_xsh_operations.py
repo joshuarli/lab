@@ -1,6 +1,7 @@
 """Offline controls for lab operations. No author and no inference endpoint."""
 
 import hashlib
+from itertools import permutations
 import json
 import os
 from pathlib import Path
@@ -9,7 +10,7 @@ import subprocess
 import pytest
 
 from xsh_cli import DRIVER, Task, file_cases, prepare_cli
-from xsh_history import HISTORY
+from xsh_history import HISTORY, reference
 from xsh_port import grade, verify_track
 
 
@@ -123,6 +124,7 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
     (Task.LOGS, "49924a69c5c5e54ddf68ed610173d0b4c404ee1ee2642adea7c351f204f816c2"),
     (Task.CHANGES, "be4b6923cdd3f01216392b1042d4285a4785460f0d0dd83a8ca3344bcfcd0d57"),
     (Task.CAPTURE, "2e9f29415706fad816f7beb603cbe2aa23af31571776d5b6f32560f885d82bc0"),
+    (Task.GRAPH, "845a11a9aaff7daff05643840101aafd51479725d5c2ef1e46a61284cfd566c1"),
 ])
 def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
     change = HISTORY[task]
@@ -137,6 +139,23 @@ def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str
                 files = [prefix + "a", "  internal space ", "z" + suffix]
                 cases.append(dict(output="\n".join(files) + "\n", code="0"))
                 expected.append(files)
+    if task is Task.GRAPH:
+        extra: list[object] = []
+        names = ["parse", "lint", "test", "pack"]
+        edges = [(child, parent) for i, child in enumerate(names) for parent in names[:i]]
+        for bits in range(1 << len(edges)):
+            needs = {name: [] for name in names}
+            for index, (child, parent) in enumerate(edges):
+                if bits & (1 << index):
+                    needs[child].append(parent)
+            extra.append(dict(declared=names[::-1], needs=needs, targets=["pack", "test"]))
+        for order in permutations("abc"):
+            extra.append(dict(declared=order, needs=dict(a=["c"], b=["a"], c=["b"]), targets=["b"]))
+        names = [f"step{i}" for i in range(32)]
+        extra.append(dict(declared=names, needs={n: names[max(0, i - 1):i] for i, n in enumerate(names)},
+                          targets=names[-1:]))
+        cases.extend(extra)
+        expected.extend(reference(task, extra)[1])
     (tmp_path / "solution.xsh").write_bytes(apply_proposal(tmp_path, task, digest))
     (tmp_path / "input.json").write_text(json.dumps(cases))
     (tmp_path / "main.xsh").write_bytes(DRIVER.with_name(change.driver).read_bytes())

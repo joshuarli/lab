@@ -59,6 +59,7 @@ Each manual queue also runs the fixture before starting a dedicated server.
 The server has temporary settings and caches. Tickets share the warm model
 in the order given. Select each ticket at most once. Use `--aid none`
 (default), `path`, `mkdir` or `both` to control the two porting guide rows.
+Use `--aid module` for a separate reminder about exports and documentation.
 Use `--tools check` (default) for the original checking instruction.
 `--tools discover` asks for on-demand `xsht api` lookups inside the same
 guest. This changes guidance only. Either way, the scripted preflight
