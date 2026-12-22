@@ -1,5 +1,7 @@
 """Offline integration checks require the qualified Code Mode image and toolchain."""
 
+from dataclasses import replace
+from itertools import combinations, product
 import json
 import os
 from pathlib import Path
@@ -148,3 +150,19 @@ def test_repair_rejects_other_model_before_authoring(tmp_path: Path, xsh: Path, 
                                       "--xsh", str(xsh), "--repair-from", str(previous)])
     with pytest.raises(ValueError, match="same model"):
         main()
+
+
+def test_extended_port_oracles(tmp_path: Path, xsh: Path) -> None:
+    guide = (xsh / "docs/agent-context.md").read_text()
+    battery = ["".join(parts) for parts in product(
+        ["", "x", "7%; ", "\n"], ["", "0", "00023", "999999999", "53"], ["%;", "% ;", ";", "%", "%; 77%;"]
+    )]
+    intervals = [list(pair) for pair in combinations([i * 0.5 for i in range(6)], 2)]
+    pairs = [list(pair) for pair in product(intervals, repeat=2)]
+    for port, source in [(replace(PORTS[0], cases=battery), BATTERY), (replace(PORTS[1], cases=pairs), OVERLAP)]:
+        stage = tmp_path / port.name
+        expected = prepare(port, stage, guide)
+        (stage / "solution.xsh").write_text(source)
+        subprocess.run([xsh / "bench/codemode/codemode", "module", stage], check=True)
+        assert grade(stage, expected)
+    assert expected[pairs.index([[0.5, 1.0], [0.0, 0.5]])] == {1: 1.0}
