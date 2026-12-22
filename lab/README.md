@@ -72,12 +72,18 @@ export FX_GUEST_BIN="$FX_CANDIDATE/zig-out/bin/fx"
 python3 lab/autonomy.py .work/tmp/check-guest --fixture
 ```
 
-The fixture uses scripted replies only. A live run requires an idle daily
-listener port, the pinned oMLX build and the selected target and drafter
-under `~/.omlx/models` for native Glimmer or `~/.omlx/r8-models` for
-INT4. The guest default is [Glimmer oQ4e](evidence/refresh/2026-12-22.md)
-with its assistant. This remains an experiment with DFlash2 enabled,
-while the daily profile leaves it off. To use [official Glimmer INT4](evidence/refresh/2026-12-22-int4.md#server-protocol),
+The fixture uses scripted replies only. A live run needs a free listener
+port, the pinned oMLX build and the selected weights. The default matches
+the [daily Glimmer oQ4e target](evidence/refresh/2026-12-22-glimmer.md)
+under `~/.omlx/models`. This guest uses one lane and private caches.
+For the earlier native speculative configuration, add `--dflash`.
+Two native assistant loads reached pressure level 2 on the shared Mac.
+Wait for headroom before trying that option. The plan records the context,
+speculation setting and only the checkpoints in use. A one-entry model
+inventory in a report means native oQ4e alone.
+
+To use [official Glimmer INT4](evidence/refresh/2026-12-22-int4.md#server-protocol)
+and its own assistant under `~/.omlx/r8-models`, omit `--dflash` and
 add `--int4 PATH_TO_ARCHIVE` to a named queue. Supply the verified
 Splash 1.9.1 arm64 macOS 26 tarball. The runner checks its digest before
 extracting it into private per-run storage. This route uses one 32K lane

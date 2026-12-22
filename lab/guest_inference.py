@@ -4,7 +4,7 @@ import asyncio
 import base64
 from collections.abc import AsyncIterator, Callable
 from contextlib import aclosing, asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 import hashlib
 import json
@@ -16,23 +16,30 @@ from typing import Literal
 
 
 @dataclass(frozen=True)
-class Model:
+class Checkpoint:
     name: str
     revision: str
-    draft: str
-    draft_revision: str
+
+
+@dataclass(frozen=True)
+class Model(Checkpoint):
     context: int
     external_engine: Literal["splash"] | None
+    draft: Checkpoint | None = None
 
     @property
     def pins(self) -> dict[str, str]:
-        return {self.name: self.revision, self.draft: self.draft_revision}
+        pins = {self.name: self.revision}
+        if self.draft:
+            pins[self.draft.name] = self.draft.revision
+        return pins
 
 
-OQ4E = Model("Muse-Glimmer-1.5-30B-oQ4e", "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
-             "Muse-Glimmer-1.5-30B-assistant", "f8417c127ef82fd30337acd210ea2a89c9f9f65c", 131072, None)
-INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
-             "Muse-Glimmer-1.5-30B-INT4-assistant", "1966a87abdb368b106ae19d1382667ecf6d0b928", 32768, "splash")
+OQ4E = Model("Muse-Glimmer-1.5-30B-oQ4e", "a1db109ecb5c61a0d95db69aa093311d5c7a0165", 131072, None)
+OQ4E_DFLASH = replace(OQ4E, draft=Checkpoint("Muse-Glimmer-1.5-30B-assistant",
+                                            "f8417c127ef82fd30337acd210ea2a89c9f9f65c"))
+INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d968bf", 32768, "splash",
+             Checkpoint("Muse-Glimmer-1.5-30B-INT4-assistant", "1966a87abdb368b106ae19d1382667ecf6d0b928"))
 CALL_LIMIT = 12
 TOKEN_LIMIT = 2048
 GUEST_SECONDS = 225

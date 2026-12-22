@@ -60,7 +60,8 @@ def test_local_checkpoint_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     fx = lab.read_json(lab.REPO / "fx/settings.json")
     native = guest_inference.OQ4E
     assert fx["models"] == {"omlx": lab.MODEL_ID} == {"omlx": native.name}
-    assert {lab.MODEL_ID: lab.PINS["model_revision"], lab.DRAFT_DIR.name: lab.PINS["draft_revision"]} == native.pins
+    assert native.pins == {lab.MODEL_ID: lab.PINS["model_revision"]}
+    assert guest_inference.OQ4E_DFLASH.pins == {**native.pins, lab.DRAFT_DIR.name: lab.PINS["draft_revision"]}
     assert list(fx["providers"]["omlx"]["model_metadata"]) == [native.name]
     metadata = fx["providers"]["omlx"]["model_metadata"][native.name]
     monkeypatch.setattr(lab, "ROOT", tmp_path)

@@ -169,7 +169,7 @@ def test_status_delivery(tmp_path: Path) -> None:
         runner.returned(tmp_path, 1)
 
 
-@pytest.mark.parametrize("model", [link.OQ4E, link.INT4])
+@pytest.mark.parametrize("model", [link.OQ4E, link.OQ4E_DFLASH, link.INT4])
 def test_pin_all_model_files(tmp_path: Path, model: link.Model) -> None:
     for name, revision in model.pins.items():
         root = tmp_path / name
@@ -179,7 +179,19 @@ def test_pin_all_model_files(tmp_path: Path, model: link.Model) -> None:
             (root / file).write_bytes(b"test")
             (download / f"{file}.metadata").write_text(revision + "\n")
     runner.verify_models(tmp_path, model)
-    metadata = tmp_path / model.draft / ".cache/huggingface/download/model.safetensors.metadata"
+    config = runner.model_settings(tmp_path, model)
+    assert config["dflash_enabled"] is (model is not link.OQ4E)
+    assert config["max_context_window"] == model.context
+    assert config.get("external_engine") == model.external_engine
+    if model.draft:
+        assert config["dflash_draft_model"] == str(tmp_path / model.draft.name)
+        assert len(model.pins) == 2
+    else:
+        assert "dflash_draft_model" not in config and len(model.pins) == 1
+        with pytest.raises(FileNotFoundError):
+            runner.verify_models(tmp_path, link.OQ4E_DFLASH)
+    checkpoint = model.draft or model
+    metadata = tmp_path / checkpoint.name / ".cache/huggingface/download/model.safetensors.metadata"
     metadata.write_text("other\n")
     with pytest.raises(ValueError):
         runner.verify_models(tmp_path, model)
@@ -381,14 +393,16 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, t
             yield event
 
     @asynccontextmanager
-    async def fixture(directory: Path, archive: Path):
+    async def fixture(directory: Path, model: link.Model, archive: Path):
         assert directory == root and archive == tmp_path / "pinned.tgz"
-        yield link.Author(link.INT4, scripted)
+        assert model == link.INT4
+        yield link.Author(model, scripted)
 
     monkeypatch.setattr(runner, "serving", fixture)
     asyncio.run(runner.queue(root, [task], runner.Aid.NONE, int4=tmp_path / "pinned.tgz"))
     plan = json.loads((root / "plan.json").read_text())
     assert plan["models"] == link.INT4.pins and plan["splash_sha256"] == runner.SPLASH_SHA256
+    assert plan["dflash"] is True and plan["context"] == link.INT4.context
     assert snapshots == [None, parent.encode(), parent.encode(), fixed.encode(), fixed.encode()]
     result = json.loads((stage / "result.json").read_text())
     assert len(result["edits"]) == 1 and len(result["calls"]) == 5
@@ -425,6 +439,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
                   ["--tasks", "overlay", "--aid", "path", "--aid", "none"], ["--fixture", "--fixture"],
                   ["--report", "--fixture"], ["--report", "--tasks", "overlay"], ["--report", "--report"],
                   ["--report", "--int4", "a"], ["--fixture", "--int4", "a"],
+                  ["--report", "--dflash"], ["--fixture", "--dflash"],
+                  ["--tasks", "settle", "--dflash", "--dflash"],
+                  ["--tasks", "settle", "--dflash", "--int4", "a"],
                   ["--tasks", "settle", "--int4", "a", "--int4", "b"],
                   ["--report", "--tools", "check"], ["--report", "--aid", "none"]):
         with pytest.raises(SystemExit) as stop:
@@ -434,7 +451,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
         runner.parse(["--version"])
     assert stop.value.code == 0 and "(source " in capsys.readouterr().out
     baseline = runner.parse(["out", "--tasks", "publish"])
-    assert baseline.int4 is None
+    assert baseline.int4 is None and not baseline.dflash
+    speculative = runner.parse(["out", "--tasks", "settle", "--dflash"])
+    assert speculative.int4 is None and speculative.dflash
     official = runner.parse(["out", "--tasks", "settle", "--int4", "splash.tgz"])
     assert official.int4 == Path("splash.tgz")
     discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])

@@ -257,21 +257,28 @@ exec "$root/python/bin/python3" -B -s -u "$root/install/launcher.py" "$@"
         splash_max_concurrent_requests=1)))
 
 
+def model_settings(models: Path, model: inference.Model) -> dict:
+    config = dict(is_pinned=True, is_default=True, trust_remote_code=False,
+                  max_context_window=model.context, max_tokens=16384, temperature=1.0, top_p=0.95, top_k=20,
+                  dflash_enabled=model.draft is not None, mtp_enabled=False,
+                  qwen35_ane_prefill_enabled=False, skip_vision_encoder=True)
+    if model.draft:
+        config["dflash_draft_model"] = str(models / model.draft.name)
+    if model.external_engine:
+        config["external_engine"] = model.external_engine
+    return config
+
+
 @asynccontextmanager
-async def serving(root: Path, archive: Path | None) -> AsyncIterator[inference.Author]:
+async def serving(root: Path, model: inference.Model, archive: Path | None) -> AsyncIterator[inference.Author]:
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(("127.0.0.1", 8000))
     home = Path.home() / ".omlx"
     build = home / "builds" / BUILD
     omlx_build.verify(build, BUILD, "0.8.8")
-    model = inference.INT4 if archive is not None else inference.OQ4E
     models = home / ("r8-models" if archive is not None else "models")
     verify_models(models, model)
-    config = dict(is_pinned=True, is_default=True, trust_remote_code=False,
-                  max_context_window=model.context, max_tokens=16384, temperature=1.0, top_p=0.95, top_k=20,
-                  dflash_enabled=True, mtp_enabled=False, dflash_draft_model=str(models / model.draft),
-                  qwen35_ane_prefill_enabled=False, skip_vision_encoder=True)
     with tempfile.TemporaryDirectory(dir=root) as tmp, (root / "serve.log").open("xb") as log:
         state = Path(tmp)
         directory = state / "models"
@@ -282,9 +289,8 @@ async def serving(root: Path, archive: Path | None) -> AsyncIterator[inference.A
                    TRANSFORMERS_OFFLINE="1", HF_HUB_OFFLINE="1", PYTHONNOUSERSITE="1")
         if archive is not None:
             await prepare_splash(state, archive)
-            config["external_engine"] = model.external_engine
             env["SPLASH_DATA_DIR"] = str(state / "splash-data")
-        save(state / "model_settings.json", dict(version=3, models={model.name: config}))
+        save(state / "model_settings.json", dict(version=3, models={model.name: model_settings(models, model)}))
         command = [build / "bin/omlx", "serve", "--base-path", state, "--model-dir", directory,
                    "--host", "127.0.0.1", "--port", "8000", "--memory-guard-gb", "48",
                    "--max-concurrent-requests", "1", "--hot-cache-max-size", "4GB",
@@ -445,7 +451,7 @@ def summary(results: list[Result], elapsed: float) -> dict:
 
 
 async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK,
-                int4: Path | None = None) -> None:
+                int4: Path | None = None, *, dflash: bool = False) -> None:
     started = time.monotonic()
     track = selected_track()
     if tools is ToolUse.LINT and track != GUIDANCE:
@@ -458,16 +464,19 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     guide = (xsh / "docs/agent-context.md").read_text()
     signatures = verify_track(driver, root / "api", guide)
     extra = hints(xsh, aid)
-    model = inference.INT4 if int4 is not None else inference.OQ4E
+    model = inference.OQ4E_DFLASH if dflash else inference.OQ4E
+    if int4 is not None:
+        model = inference.INT4
     plan = dict(tasks=tasks, aid=aid, tools=tools, **asdict(track),
                 tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
                 max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
                 sampling=inference.SAMPLING, build=BUILD if tasks else None, models=model.pins if tasks else {})
     if int4 is not None:
-        plan.update(splash_sha256=SPLASH_SHA256, context=model.context)
+        plan.update(splash_sha256=SPLASH_SHA256)
     if tasks:
         sample = gate.sample_host()
-        plan.update(host=sample, timing_preflight=gate.timing_valid(sample))
+        plan.update(host=sample, timing_preflight=gate.timing_valid(sample),
+                    context=model.context, dflash=model.draft is not None)
     save(root / "plan.json", plan)
     results: list[Result] = []
     with tempfile.TemporaryDirectory(dir=root) as tmp:
@@ -485,7 +494,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
         setup = time.monotonic() - started
         loading = 0.0
         if tasks:
-            async with serving(root, int4) as author:
+            async with serving(root, model, int4) as author:
                 loading = time.monotonic() - started - setup
                 for stage, expected in prepared:
                     results.append(await ticket(kit, host, driver, stage, expected, extra, author, tools))
@@ -542,20 +551,24 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
                         help="add porting guide rows or module export guidance (default none)")
     parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
                         help="prompt for checking (default), API discovery or targeted lint (guidance track only)")
-    parser.add_argument("--int4", type=Path, metavar="ARCHIVE", action="append",
+    engine = parser.add_mutually_exclusive_group()
+    engine.add_argument("--dflash", action="count",
+                        help="add the native oQ4e assistant (default: oQ4e alone). Requires memory headroom")
+    engine.add_argument("--int4", type=Path, metavar="ARCHIVE", action="append",
                         help="use official Glimmer INT4 and its assistant with the pinned Splash 1.9.1 archive")
     args = parser.parse_args(argv or ["--help"])
-    if max(args.fixture or 0, args.report or 0) > 1 or any(
+    if max(args.fixture or 0, args.report or 0, args.dflash or 0) > 1 or any(
             len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools, args.int4)):
         parser.error("options can only be supplied once, see -h")
-    if not args.tasks and (args.aid or args.tools or args.int4):
-        parser.error("--aid, --tools and --int4 require --tasks, see -h")
+    if not args.tasks and (args.aid or args.tools or args.int4 or args.dflash):
+        parser.error("--aid, --tools, --dflash and --int4 require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
     if len(set(args.tasks)) != len(args.tasks):
         parser.error("--tasks must be distinct, see -h")
     args.aid = args.aid[0] if args.aid else Aid.NONE
     args.tools = args.tools[0] if args.tools else ToolUse.CHECK
     args.int4 = args.int4[0] if args.int4 else None
+    args.dflash = bool(args.dflash)
     return args
 
 
@@ -576,7 +589,7 @@ async def run(args: argparse.Namespace) -> None:
         if args.report:
             await review(args.out)
         else:
-            await queue(args.out, args.tasks, args.aid, args.tools, args.int4)
+            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash)
     finally:
         for sig in signals:
             loop.remove_signal_handler(sig)
