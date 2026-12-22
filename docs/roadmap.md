@@ -16,17 +16,23 @@ Each cell is a single sample. Keep Qwen4 and FP16 KV as daily defaults,
 Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
-**Next** — A2 passed three historical Buildlib repairs and two of three
-distinct fresh lab ports across development conditions. Only one repair
-passed on the first observed edit. [On-demand discovery](../lab/evidence/refresh/2026-12-22-discovery.md)
-rescued replacement once. Neither instruction passed the reverse pair.
-Keep discovery optional. Address the repeated nested Result in XSH.
-The JSON proposal
-passed 80 wider cases but differs from Python on some floats. Keep
-the Python writer. Evaluate [fleet ports and graph diagnostics](../lab/evidence/refresh/2026-12-22-fleet.md).
-Keep the held-out split sealed. Official Glimmer INT4 and its DFlash2
-assistant passed file verification and Splash discovery only. Defer more
-inference work until the port corpus expands.
+**Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
+matched 15 completed queues. Ten of 13 distinct tickets passed at least
+once across different conditions. The 32 attempts include repeats. Keep
+the [JSON writer](../lab/evidence/refresh/2026-12-22-operations.md) in Python
+because some floats differ. [Discovery](../lab/evidence/refresh/2026-12-22-discovery.md)
+rescued replacement once and failed the reverse pair. Keep it optional.
+The [graph feature](../lab/evidence/refresh/2026-12-22-fleet.md) passed but
+can revisit nodes. The module reminder helped both Buildlib ports in
+both orders. It did not transfer to [lab telemetry](../lab/evidence/refresh/2026-12-22-telemetry.md),
+where both conditions scored 0/2.
+
+**Next** — Expand the fleet development set, test typed parsing guidance
+on fresh tasks and address the repeated nested Result in XSH. Keep the
+held-out split sealed. Official Glimmer INT4 and its DFlash2 assistant
+passed file verification and Splash discovery only. Test local compatibility
+before comparing quality. [DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md)
+needs a compatible indexer and a measured bottleneck.
 
 **Containment comes first.** Never run eval agents, generated code or
 generated tests directly on this host. The macOS sandbox allowed broad
