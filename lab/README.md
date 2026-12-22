@@ -125,9 +125,13 @@ its own VM, temporary storage, tools and serial socket. A lane picks
 up the next ticket after grading. A harness failure cancels the
 remaining guests. Confirm memory headroom before a live run.
 
-The bridge allows 12 inference calls per ticket. If FX sends another
-valid request, the bridge closes without forwarding it, tears down that
-guest and records `call_limit`. Earlier snapshots remain available for
+The bridge allows 12 inference calls per ticket, including compaction.
+After the initial tool request, FX can also send its pinned summary
+instruction and one text transcript without tools. The bridge records
+that form as `compaction` and uses the same model and output limit.
+If FX sends a thirteenth valid request, the bridge closes without
+forwarding it, tears down that guest and records `call_limit`.
+Earlier snapshots remain available for
 grading but earn no delivery credit. An invalid frame, request or
 snapshot still stops the whole queue, including at the boundary.
 

@@ -194,6 +194,52 @@ def test_watch_judge(paired: tuple[Path, Path, list[object]]) -> None:
     assert not grade(stage, expected)
 
 
+def test_guest_compaction(paired: tuple[Path, Path, list[object]], tmp_path: Path,
+                          monkeypatch: pytest.MonkeyPatch) -> None:
+    if "FX_GUEST_BIN" not in os.environ:
+        pytest.skip("requires the arm64 FX guest")
+    _, prepared, _ = paired
+    original = (prepared / "parent.xsh").read_bytes()
+    observed = []
+
+    async def stream(body: bytes, call: link.Call):
+        observed.append(call.compaction)
+        n = len(observed)
+        assert call.snapshot == original
+        data = json.loads(body)
+        action = None
+        if n == 4:
+            system, transcript = data["messages"]
+            assert call.compaction and "tools" not in data
+            assert system == dict(role="system", content=link.COMPACTION_SYSTEM)
+            assert transcript["content"].startswith("[Turn in progress]")
+        else:
+            assert data["tools"] and not call.compaction
+            if n < 4:
+                path = "vm.xsh" if n % 2 else "vm_test.xsh"
+                action = "read_file", dict(path=path, start_line=n, line_count=480)
+        call.output = 127
+        call.prompt_tokens = [13100, 18100, 27600, 22000, 8400][n - 1]
+        for event in runner.scripted_reply(n, action, link.INT4):
+            chunk = json.loads(event[6:])
+            if chunk["choices"][0]["finish_reason"]:
+                chunk["usage"] = dict(prompt_tokens=call.prompt_tokens, completion_tokens=call.output,
+                                      total_tokens=call.prompt_tokens + call.output)
+            yield b"data: " + json.dumps(chunk).encode() + b"\n"
+
+    @asynccontextmanager
+    async def scripted(*args):
+        yield link.Author(link.INT4, stream)
+
+    monkeypatch.setattr(runner, "serving", scripted)
+    root = tmp_path / "compact"
+    asyncio.run(runner.queue(root, [Task.WATCH], runner.Aid.NONE, int4=tmp_path / "unused"))
+    result = json.loads((root / Task.WATCH / "result.json").read_text())
+    assert observed == [False, False, False, True, False]
+    assert [call["compaction"] for call in result["calls"]] == observed
+    assert result["outcome"] == "submitted" and not result["accepted"]
+
+
 def test_scripted_watch(paired: tuple[Path, Path, list[object]], tmp_path: Path,
                         monkeypatch: pytest.MonkeyPatch) -> None:
     if "FX_GUEST_BIN" not in os.environ:

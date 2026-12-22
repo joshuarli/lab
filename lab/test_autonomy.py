@@ -33,13 +33,13 @@ def test_text_only_local_request(request_body: dict) -> None:
     body = request_body | dict(max_tokens=99999, temperature=0, base_url="ignored", credentials="ignored")
     body["tools"].append(dict(function=dict(name="delegate")))
     body["messages"][0]["url"] = "ignored"
-    data, shells = link.request(json.dumps(body).encode(), link.OQ4E)
+    data, shells, compaction = link.request(json.dumps(body).encode(), link.OQ4E)
     fixed = json.loads(data)
-    assert not shells
+    assert not shells and not compaction
     assert fixed["messages"] == [dict(role="user", content="hello")]
     assert fixed["max_tokens"] == 2048 and fixed["temperature"] == 1 and fixed["stream_options"]["include_usage"]
     assert [t["function"]["name"] for t in fixed["tools"]] == sorted(link.TOOLS)
-    assert link.request(json.dumps(body).encode(), link.OQ4E, prompt="hello") == (data, shells)
+    assert link.request(json.dumps(body).encode(), link.OQ4E, prompt="hello") == (data, shells, False)
     with pytest.raises(ValueError, match="initial FX prompt"):
         link.request(json.dumps(body).encode(), link.OQ4E, prompt="other")
     assert "base_url" not in fixed and "credentials" not in fixed
@@ -50,6 +50,28 @@ def test_text_only_local_request(request_body: dict) -> None:
             link.request(json.dumps(body | changed).encode(), link.OQ4E)
 
 
+def test_only_pinned_followup_compaction_can_omit_tools() -> None:
+    system = dict(role="system", content=link.COMPACTION_SYSTEM)
+    user = dict(role="user", content="[Turn in progress]\nWork so far")
+    messages = [system, user]
+    body = dict(messages=messages, stream=True, model=link.INT4.name, max_tokens=9000,
+                base_url="ignored", tool_choice="required", temperature=0)
+    data, shells, compaction = link.request(json.dumps(body).encode(), link.INT4)
+    assert compaction and not shells
+    assert json.loads(data) == dict(messages=messages, model=link.INT4.name, stream=True,
+                                    stream_options=dict(include_usage=True), max_tokens=2048, **link.SAMPLING)
+    with pytest.raises(ValueError, match="compaction"):
+        link.request(json.dumps(body).encode(), link.INT4, prompt=user["content"])
+    for change in [dict(model=link.OQ4E.name), dict(stream=False), dict(tools=[]), dict(tools=None),
+                   dict(messages=[user]), dict(messages=[system, user, user]),
+                   dict(messages=[system | {"content": "other"}, user]),
+                   dict(messages=[system, user | {"role": "tool"}]),
+                   dict(messages=[system, user | {"tool_call_id": "a"}]),
+                   dict(messages=[system, user | {"content": ""}])]:
+        with pytest.raises(ValueError):
+            link.request(json.dumps(body | change).encode(), link.INT4)
+
+
 @pytest.mark.parametrize("selected,other", [(link.INT4, link.OQ4E), (link.OQ4E, link.INT4)])
 def test_guest_cannot_switch_model(request_body: dict, selected: link.Model, other: link.Model) -> None:
     settings = link.settings(selected)
@@ -58,7 +80,7 @@ def test_guest_cannot_switch_model(request_body: dict, selected: link.Model, oth
     metadata = settings["providers"]["omlx"]["model_metadata"]
     assert list(metadata) == [selected.name] and metadata[selected.name]["context_window"] == selected.context
     body = json.dumps(request_body | dict(model=selected.name)).encode()
-    fixed, _ = link.request(body, selected)
+    fixed, _, _ = link.request(body, selected)
     assert json.loads(fixed)["model"] == selected.name
     with pytest.raises(ValueError, match="unexpected inference route"):
         link.request(body, other)
@@ -81,7 +103,7 @@ def test_shell_accounting(request_body: dict) -> None:
         dict(role="tool", tool_call_id="g", content='{"exit_code":2}'),
         dict(role="tool", tool_call_id="f", content='{"exit_code":0}'),
     ])
-    _, observed = link.request(json.dumps(request_body).encode(), link.OQ4E)
+    _, observed, _ = link.request(json.dumps(request_body).encode(), link.OQ4E)
     assert observed == (link.Shell(link.Command.API, 0), link.Shell(link.Command.CHECK, 2),
                         link.Shell(link.Command.API, None), link.Shell(link.Command.OTHER, None),
                         link.Shell(link.Command.CHECK, 0), link.Shell(link.Command.SOLUTION, 2))
