@@ -52,8 +52,9 @@ both passed all 18 graph and task runner tests and detected seven mutations.
 
 **Next** — Track [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142)
 and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
-through human review. Test the missed case of an immutable binding
-between a capture and a match. Keep the held-out split sealed.
+through human review. The [third pair](../lab/evidence/refresh/2026-12-22-binding.md) detected
+the missed immutable binding. Test actual use on fresh development work.
+Keep the held-out split sealed.
 [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-deliveries)
 passed three development tasks and live guest cancellation on a single
 32K lane. On two repeated tickets [native Glimmer alone](../lab/evidence/refresh/2026-12-22-native.md#guest-deliveries)

@@ -18,7 +18,7 @@ import pytest
 import autonomy as runner
 import guest_inference as link
 from xsh_cli import Task
-from xsh_port import CONTROL, GUIDANCE
+from xsh_port import BINDING, CONTROL, GUIDANCE, Track
 
 
 @pytest.fixture
@@ -569,13 +569,14 @@ def test_report_read_only(records: Path) -> None:
     assert json.loads(report(records).stdout)["tasks"][0]["patch"] is None
 
 
-def test_report_guidance_track(records: Path) -> None:
+@pytest.mark.parametrize("track", [GUIDANCE, BINDING], ids=["guidance", "binding"])
+def test_report_guidance_track(records: Path, track: Track) -> None:
     file = records / "plan.json"
-    plan = json.loads(file.read_bytes()) | asdict(GUIDANCE) | {"tools": "lint"}
+    plan = json.loads(file.read_bytes()) | asdict(track) | {"tools": "lint"}
     runner.save(file, plan)
     config = json.loads(report(records).stdout)["config"]
     assert config["tools"] == "lint"
-    assert {key: config[key] for key in asdict(GUIDANCE)} == asdict(GUIDANCE)
+    assert {key: config[key] for key in asdict(track)} == asdict(track)
 
 
 @pytest.mark.parametrize(("problem", "diagnostic"), [

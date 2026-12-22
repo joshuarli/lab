@@ -5,14 +5,17 @@
 Choose one row for a development run. The [control](evidence/refresh/2026-12-22-transfer.md)
 preserves earlier results. The [guidance candidate](evidence/refresh/2026-12-22-guidance.md)
 adds advice about private comments, nested errors and path defaults.
+The [binding candidate](evidence/refresh/2026-12-22-binding.md)
+extends the checker to an error matched through a local `let`.
 
 | Track | Clean XSH checkout for CODEMODE_ROOT | Linux pair and CODEMODE_MODULE_REVISION |
 | --- | --- | --- |
 | Control | `aadc9cab8a6330712048ff75741599877cec728c` | `61a68cd9f4e18931cd198e584bf93bf8f06a10f1` |
 | Guidance | `5c0abaf4a9b504b2652282c23b03820ea9ee052f` | `b5a8b69a29b1f8e3aa75ed0c177e92cccfe6a808` |
+| Binding | `0f3e2d89418541f4f89400f3fb8b79508b53693f` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
 
 Use the [arm64 build recipe](evidence/refresh/2026-12-22-guidance.md#reproduce)
-for either pair. `xsh_port.py` and `autonomy.py` require Python 3.11+.
+for the selected pair. `xsh_port.py` and `autonomy.py` require Python 3.11+.
 Before authoring they check the harness commit, local changes to the
 harness and guides, the generated context digest, the two Linux
 executables and a live API probe in the offline judge. The [original
@@ -103,12 +106,12 @@ in the order given. Select each ticket at most once. Use `--aid none`
 Use `--aid module` for a separate reminder about exports and documentation.
 Use `--tools check` (default) for the original checking instruction.
 `--tools discover` asks for on-demand `xsht api` lookups inside the same
-guest. On the guidance track, `--tools lint` asks for
+guest. On guidance and binding, `--tools lint` asks for
 `xsht lint --only lint.try-result-match solution.xsh`. The rule warns
 about discarding a call's error inside `match try`. Notes alone exit 0.
 These choices change the prompt. They grant no additional access.
-The scripted preflight checks the API on both tracks. It also verifies
-delivery of the diagnostic on the guidance track. Shell observations
+The scripted preflight checks the API on every track. It verifies
+the direct match note on guidance and the bound match note on binding. Shell observations
 record `nested_result_note` only as true, false or null for unavailable
 evidence. The [guidance receipt](evidence/refresh/2026-12-22-guidance.md)
 describes what this measures.

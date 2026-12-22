@@ -25,7 +25,7 @@ import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
 from xsh_history import CAUSES_FILE, SETTLE_FILE
-from xsh_port import DOC_RULE, GUIDANCE, TRACKS, grade, selected_track, verify_track
+from xsh_port import BINDING, DOC_RULE, LINT_TRACKS, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
@@ -162,13 +162,13 @@ def scripted_reply(index: int, action: tuple[str, dict] | None, model: inference
 async def fixture(stage: Path, kit: Path, host: Path, model: inference.Model) -> None:
     payload(stage, "Run the scripted checks.", model)
     calls: list[inference.Call] = []
-    candidate = selected_track() == GUIDANCE
-    program = """proc failing() -> Result[Int] { Err(error.failure("bad")) }
-match try { failing() } {
-  Ok(_) => print 42
-  Err(_) => print 0
-}
-""" if candidate else "print 42\n"
+    track = selected_track()
+    candidate = track in LINT_TRACKS
+    program = "print 42\n"
+    if candidate:
+        capture = "let result = try { failing() }\nmatch result" if track == BINDING else "match try { failing() }"
+        program = ('proc failing() -> Result[Int] { Err(error.failure("bad")) }\n'
+                   + capture + " {\n  Ok(_) => print 42\n  Err(_) => print 0\n}\n")
 
     async def scripted(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
         messages = json.loads(body)["messages"]
@@ -457,8 +457,8 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
                 int4: Path | None = None, *, dflash: bool = False) -> None:
     started = time.monotonic()
     track = selected_track()
-    if tools is ToolUse.LINT and track != GUIDANCE:
-        raise ValueError("--tools lint requires the guidance track")
+    if tools is ToolUse.LINT and track not in LINT_TRACKS:
+        raise ValueError("--tools lint requires the guidance track or binding track")
     xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
     host = Path(os.environ["CODEMODE_XSH"]).resolve(strict=True)
     root = root.absolute()

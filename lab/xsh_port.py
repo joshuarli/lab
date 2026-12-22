@@ -41,7 +41,14 @@ GUIDANCE = Track(
     guide="a8a2413ff4f03316a9dec2f09a19fd1f475802e282edfd8829eb31397dc20e44",
     api=CONTROL.api,
 )
-TRACKS = (CONTROL, GUIDANCE)
+BINDING = Track(
+    module_revision="bcdf9b71c45a7617005ab7ddee4e40a87d749646",
+    harness="0f3e2d89418541f4f89400f3fb8b79508b53693f",
+    guide=GUIDANCE.guide,
+    api=GUIDANCE.api,
+)
+LINT_TRACKS = (GUIDANCE, BINDING)
+TRACKS = (CONTROL, *LINT_TRACKS)
 
 
 def selected_track() -> Track:

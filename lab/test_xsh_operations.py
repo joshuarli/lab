@@ -13,7 +13,7 @@ from guest_inference import LINT_COMMAND
 import telemetry
 from xsh_cli import DRIVER, LOG, Task, file_cases, prepare_cli
 from xsh_history import CAUSES_FILE, HISTORY, SETTLE_FILE, reference
-from xsh_port import GUIDANCE, grade, selected_track, verify_track
+from xsh_port import BINDING, LINT_TRACKS, Track, grade, selected_track, verify_track
 
 
 HOST = DRIVER.with_name("parse_host_control.xsh").read_text()
@@ -87,6 +87,7 @@ match try { change()? } {
 exit 3
 '''
 BOUND_RESULT = REPLACE.replace("match try { change()? }", "let result = try { change()? }\nmatch result")
+BOUND_BAD = BOUND_RESULT.replace("change()?", "change()")
 DEADLINE = '''let logs = fp"{args[0]}"
 let child = spawn process.command_argv(args[1], args[1..], stdin: b"", stdout: logs / "check.out",
   stderr: logs / "check.err", new_session: true)?
@@ -121,7 +122,7 @@ NESTED_RESULTS = [
 
 @pytest.mark.parametrize(("task", "good", "bad", "broken"), [
     *NESTED_RESULTS,
-    (Task.REPLACE, BOUND_RESULT, BOUND_RESULT.replace("change()?", "change()"), [5, 6, 7, 8]),
+    (Task.REPLACE, BOUND_RESULT, BOUND_BAD, [5, 6, 7, 8]),
     (Task.TAIL, TAIL, TAIL.replace("data[offset..]", "data"), [2, 3, 4, 5]),
     (Task.REPLACE, REPLACE, REPLACE.replace("parts.join(args[2])", "text.replace(old, with: args[2])"), [0, 1, 2, 3]),
     (Task.REPLACE, REPLACE, REPLACE.replace("path.write(parts.join(args[2]))",
@@ -157,15 +158,19 @@ def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str,
         assert not grade(stage, expected)
 
 
-@pytest.mark.parametrize(("good", "bad"), [(good, bad) for _, good, bad, _ in NESTED_RESULTS],
-                         ids=[task.value for task, *_ in NESTED_RESULTS])
-def test_nested_result_diagnostic(driver: Path, tmp_path: Path, good: str, bad: str) -> None:
-    candidate = selected_track() == GUIDANCE
+@pytest.mark.parametrize(("good", "bad", "diagnoses"), [
+    *(pytest.param(good, bad, LINT_TRACKS, id=task.value) for task, good, bad, _ in NESTED_RESULTS),
+    pytest.param(BOUND_RESULT, BOUND_BAD, (BINDING,), id="replace_once-binding"),
+])
+def test_nested_result_diagnostic(driver: Path, tmp_path: Path, good: str, bad: str,
+                                  diagnoses: tuple[Track, ...]) -> None:
+    track = selected_track()
+    candidate = track in LINT_TRACKS
     command = LINT_COMMAND if candidate else "xsht lint solution.xsh"
     (tmp_path / "input.json").write_text("[]")
     (tmp_path / "main.xsh").write_text(f"let out = run.capture --text {command}\n"
                                       "print (json.encode({status: out.status.exit_code()?, text: out.stderr})?)\n")
-    for source, diagnosed in ((bad, candidate), (good, False)):
+    for source, diagnosed in ((bad, track in diagnoses), (good, False)):
         (tmp_path / "solution.xsh").write_text(source)
         subprocess.run([driver, "module", tmp_path], check=True)
         ran = json.loads((tmp_path / "execution.json").read_text())
