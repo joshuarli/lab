@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Coroutine, Iterator
 from contextlib import aclosing, asynccontextmanager, closing
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -162,21 +162,25 @@ def scripted_reply(index: int, action: tuple[str, dict] | None, model: inference
         yield b"data: " + json.dumps(event).encode() + b"\n"
 
 
-async def fixture(stage: Path, kit: Path, host: Path, model: inference.Model) -> None:
-    payload(stage, "Run the scripted checks.", model)
+async def fixture(stage: Path, kit: Path, host: Path, model: inference.Model, lane: int = 1) -> None:
+    prompt = f"Run the scripted checks for guest {lane}."
+    payload(stage, prompt, model)
     calls: list[inference.Call] = []
     track = selected_track()
     candidate = track in LINT_TRACKS
-    program = "print 42\n"
+    output = 41 + lane
+    program = f"print {output}\n"
     if candidate:
         capture = "let result = try { failing() }\nmatch result" if track == BINDING else "match try { failing() }"
         program = ('proc failing() -> Result[Int] { Err(error.failure("bad")) }\n'
-                   + capture + " {\n  Ok(_) => print 42\n  Err(_) => print 0\n}\n")
+                   + capture + f" {{\n  Ok(_) => print {output}\n  Err(_) => print 0\n}}\n")
 
     async def scripted(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
         messages = json.loads(body)["messages"]
         index = len(calls)
         if index == 1:
+            if messages[-1]["content"] != prompt:
+                raise ValueError("unexpected scripted guest prompt")
             action = "shell", dict(action="run", command="xsht api --strict method:Path.rename")
         elif index == 2:
             result = json.loads(messages[-1]["content"])
@@ -197,7 +201,7 @@ async def fixture(stage: Path, kit: Path, host: Path, model: inference.Model) ->
         elif index == 5:
             result = json.loads(messages[-1]["content"])
             if (call.shells != (inference.Shell(inference.Command.OTHER, 0),)
-                    or "42" not in result["output_delta"].splitlines()):
+                    or str(output) not in result["output_delta"].splitlines()):
                 raise ValueError("guest shell failed to run the checked program")
             action = None
         else:
@@ -238,7 +242,7 @@ def verify_models(models: Path, model: inference.Model) -> None:
         omlx_build.verify_model(models / name, revision)
 
 
-async def prepare_splash(state: Path, archive: Path) -> None:
+async def prepare_splash(state: Path, archive: Path, lanes: int = 1) -> None:
     if not archive.is_file():
         raise ValueError("--int4 requires a local Splash archive")
     with archive.open("rb") as data:
@@ -258,7 +262,7 @@ exec "$root/python/bin/python3" -B -s -u "$root/install/launcher.py" "$@"
     save(state / "settings.json", dict(logging=dict(log_dir=str(state.parent / "logs")), integrations=dict(
         splash_path=str(launcher), splash_kv_format="int8", splash_activations="auto",
         splash_max_memory_gb=28, splash_ane_prefill=False, splash_ssd_cache_gb=0,
-        splash_max_concurrent_requests=1)))
+        splash_max_concurrent_requests=lanes)))
 
 
 def model_settings(models: Path, model: inference.Model) -> dict:
@@ -305,24 +309,31 @@ async def monitor_memory(root: Path, ready: asyncio.Event) -> None:
 
 
 @asynccontextmanager
-async def memory_guard(root: Path) -> AsyncIterator[None]:
-    ready = asyncio.Event()
+async def supervised() -> AsyncIterator[asyncio.TaskGroup]:
     try:
         async with asyncio.TaskGroup() as group:
-            monitor = group.create_task(monitor_memory(root, ready))
-            try:
-                await ready.wait()
-                yield
-            finally:
-                monitor.cancel()
+            yield group
     except ExceptionGroup as failures:
         if len(failures.exceptions) == 1:
             raise failures.exceptions[0] from None
-        raise
+        raise RuntimeError(", ".join(str(error) for error in failures.exceptions)) from failures
 
 
 @asynccontextmanager
-async def serving(root: Path, model: inference.Model, archive: Path | None) -> AsyncIterator[inference.Author]:
+async def memory_guard(root: Path) -> AsyncIterator[None]:
+    ready = asyncio.Event()
+    async with supervised() as group:
+        monitor = group.create_task(monitor_memory(root, ready))
+        try:
+            await ready.wait()
+            yield
+        finally:
+            monitor.cancel()
+
+
+@asynccontextmanager
+async def serving(root: Path, model: inference.Model, archive: Path | None,
+                  lanes: int = 1) -> AsyncIterator[inference.Author]:
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(("127.0.0.1", inference.HOST_PORT))
@@ -342,20 +353,20 @@ async def serving(root: Path, model: inference.Model, archive: Path | None) -> A
                    XDG_CACHE_HOME=str(state / "xdg"), HF_HOME=str(state / "hf"),
                    TRANSFORMERS_OFFLINE="1", HF_HUB_OFFLINE="1", PYTHONNOUSERSITE="1")
         if archive is not None:
-            await prepare_splash(state, archive)
+            await prepare_splash(state, archive, lanes)
             env["SPLASH_DATA_DIR"] = str(state / "splash-data")
         save(state / "model_settings.json", dict(version=3, models={model.name: model_settings(models, model)}))
         command = [build / "bin/omlx", "serve", "--base-path", state, "--model-dir", directory,
                    "--host", "127.0.0.1", "--port", str(inference.HOST_PORT), "--memory-guard-gb", "48",
-                   "--max-concurrent-requests", "1", "--hot-cache-max-size", "4GB",
+                   "--max-concurrent-requests", str(lanes), "--hot-cache-max-size", "4GB",
                    "--paged-ssd-cache-dir", state / "cache", "--paged-ssd-cache-max-size", "4GB",
                    "--headless", "--no-hf-cache"]
         async with (memory_guard(root),
                     inference.child(*command, stdin=asyncio.subprocess.DEVNULL, stdout=log,
                                     stderr=log, cwd=state, env=env, shutdown=30) as process):
             async def author(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
-                attest(process)
-                if not loaded(model):
+                await asyncio.to_thread(attest, process)
+                if not await asyncio.to_thread(loaded, model):
                     raise RuntimeError("lost the selected oMLX model")
                 async with aclosing(inference.completion(body, call, model)) as stream:
                     async for event in stream:
@@ -461,7 +472,8 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
 
 
 async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: list[object],
-                 extra: str, author: inference.Author, tools: ToolUse = ToolUse.CHECK) -> Result:
+                 extra: str, author: inference.Author, tools: ToolUse = ToolUse.CHECK,
+                 *, lane: int, origin: float) -> Result:
     task = Task(stage.name)
     parent = (stage / "parent.xsh").read_bytes() if task in MODULES else None
     name = IMPORTS.get(task)
@@ -490,8 +502,9 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
                     edits[0].accepted if edits else None,
                     next((edit.observed_s for edit in edits if edit.accepted), None),
                     hashlib.sha256(prompt.encode()).hexdigest(), elapsed, time.monotonic() - started, calls, patch)
-    save(stage / "result.json", result.record())
-    print(json.dumps(result.record()), flush=True)
+    record = result.record() | dict(lane=lane, start_s=started - origin)
+    save(stage / "result.json", record)
+    print(json.dumps(record), flush=True)
     return result
 
 
@@ -508,8 +521,28 @@ def summary(results: list[Result], elapsed: float) -> dict:
                 missing_reasoning=sum(c.reasoning is None for c in calls))
 
 
+async def run_lanes(count: int, work: Callable[[int], Coroutine[None, None, None]]) -> None:
+    if count == 1:
+        await work(1)
+        return
+    async with supervised() as group:
+        for lane in range(1, count + 1):
+            group.create_task(work(lane))
+
+
+def validate_lanes(lanes: int, tasks: list[Task], int4: Path | None) -> None:
+    if lanes not in (1, 2, 4):
+        raise ValueError("expected one, two or four lanes")
+    if tasks and lanes > 1:
+        if int4 is None:
+            raise ValueError("concurrent guests require --int4")
+        if len(tasks) < lanes:
+            raise ValueError("supply at least one distinct task per lane")
+
+
 async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK,
-                int4: Path | None = None, *, dflash: bool = False) -> None:
+                int4: Path | None = None, *, dflash: bool = False, lanes: int = 1) -> None:
+    validate_lanes(lanes, tasks, int4)
     started = time.monotonic()
     track = selected_track()
     if tools is ToolUse.LINT and track not in LINT_TRACKS:
@@ -523,9 +556,9 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     signatures = verify_track(driver, root / "api", guide)
     extra = hints(xsh, aid)
     model = inference.OQ4E_DFLASH if dflash else inference.OQ4E
-    if int4 is not None:
+    if int4 is not None or lanes > 1:
         model = inference.INT4
-    plan = dict(tasks=tasks, aid=aid, tools=tools, **asdict(track),
+    plan = dict(tasks=tasks, lanes=lanes, aid=aid, tools=tools, **asdict(track),
                 tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
                 max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
                 sampling=inference.SAMPLING, build=BUILD if tasks else None, models=model.pins if tasks else {})
@@ -544,7 +577,12 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
                                    cwd=xsh, stdout=sys.stderr) as prep:
             if await asyncio.wait_for(prep.wait(), 150):
                 raise RuntimeError("guest preparation failed")
-        await fixture(root / "fixture", kit, host, model)
+
+        async def scripted(lane: int) -> None:
+            stage = root / ("fixture" if lane == 1 else f"fixture-{lane}")
+            await fixture(stage, kit, host, model, lane)
+
+        await run_lanes(lanes, scripted)
         prepared = []
         for task in tasks:
             [trial] = prepare_cli(root, guide, signatures, True, task)
@@ -552,10 +590,16 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
         setup = time.monotonic() - started
         loading = 0.0
         if tasks:
-            async with serving(root, model, int4) as author:
+            async with serving(root, model, int4, lanes) as author:
                 loading = time.monotonic() - started - setup
-                for stage, expected in prepared:
-                    results.append(await ticket(kit, host, driver, stage, expected, extra, author, tools))
+                pending = iter(prepared)
+
+                async def consume(lane: int) -> None:
+                    for stage, expected in pending:
+                        results.append(await ticket(kit, host, driver, stage, expected, extra, author, tools,
+                                                    lane=lane, origin=started))
+
+                await run_lanes(lanes, consume)
     elapsed = time.monotonic() - started
     report = dict(fixture=True, setup_s=setup, server_start_s=loading, wall_s=elapsed)
     if tasks:
@@ -586,11 +630,12 @@ def parse(argv: list[str]) -> argparse.Namespace:
                                      epilog=f"""Examples
   python3 lab/autonomy.py .work/tmp/trial --tasks returncode overlay --aid both
   python3 lab/autonomy.py .work/tmp/trial --report
+  python3 lab/autonomy.py .work/tmp/paired --fixture --lanes 2
 
 For a read-only JSON report on a completed ticket queue set only CODEMODE_XSH.
 For guest runs set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MODULE_REVISION,
 BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
-Ctrl-C stops after the active offline judge or cancels a guest. A second forces exit.
+Ctrl-C cancels active guests and lets bounded offline judges finish. A second forces exit.
 Always retry in a fresh directory. Exit 0 for a complete run even with failed
 tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
 
@@ -605,10 +650,12 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     mode.add_argument("--report", action="count", help="check saved results and list verified submissions offline")
     mode.add_argument("--tasks", type=Task, choices=list(Task), nargs="+", action="append",
                       help="ordered, distinct development tickets using local Glimmer")
+    parser.add_argument("--lanes", type=int, choices=(1, 2, 4), action="append",
+                        help="simultaneous guests on one INT4 server, or scripted fixtures (default 1)")
     parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append",
                         help="add porting guide rows or module export guidance (default none)")
     parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
-                        help="prompt for checking (default), API discovery or targeted lint (guidance track only)")
+                        help="prompt for checking (default), API discovery or focused lint (guidance or binding)")
     engine = parser.add_mutually_exclusive_group()
     engine.add_argument("--dflash", action="count",
                         help="add the native oQ4e assistant (default: oQ4e alone). Requires memory headroom")
@@ -616,8 +663,10 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
                         help="use official Glimmer INT4 and its assistant with the pinned Splash 1.9.1 archive")
     args = parser.parse_args(argv or ["--help"])
     if max(args.fixture or 0, args.report or 0, args.dflash or 0) > 1 or any(
-            len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools, args.int4)):
+            len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools, args.int4, args.lanes)):
         parser.error("options can only be supplied once, see -h")
+    if args.report and args.lanes:
+        parser.error("--lanes requires --tasks or --fixture, see -h")
     if not args.tasks and (args.aid or args.tools or args.int4 or args.dflash):
         parser.error("--aid, --tools, --dflash and --int4 require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
@@ -627,6 +676,11 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     args.tools = args.tools[0] if args.tools else ToolUse.CHECK
     args.int4 = args.int4[0] if args.int4 else None
     args.dflash = bool(args.dflash)
+    args.lanes = args.lanes[0] if args.lanes else 1
+    try:
+        validate_lanes(args.lanes, args.tasks, args.int4)
+    except ValueError as exc:
+        parser.error(f"{exc}, see -h")
     return args
 
 
@@ -647,7 +701,7 @@ async def run(args: argparse.Namespace) -> None:
         if args.report:
             await review(args.out)
         else:
-            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash)
+            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash, lanes=args.lanes)
     finally:
         for sig in signals:
             loop.remove_signal_handler(sig)

@@ -1,13 +1,14 @@
 ##! Check completed development queues and locate independently verified submissions.
 
 type Track = {harness: Str, module_revision: Str, guide: Str, api: Str}
-type Plan = {tasks: List[Str], aid: Str, tools: Str?, calls: Int, max_tokens: Int, harness: Str,
+type Plan = {tasks: List[Str], lanes: Int?, aid: Str, tools: Str?, calls: Int, max_tokens: Int, harness: Str,
   module_revision: Str, guide: Str, api: Str, build: Str, models: Map[Str], timing_preflight: Bool?}
-type Call = {output: Int?, reasoning: Int?, prompt_tokens: Int?}
+type Call = {output: Int?, reasoning: Int?, prompt_tokens: Int?, seconds: Float?, first_output_s: Float?}
+type Agent = {task: Str, lane: Int, start_s: Float, recorded_output_per_s: Float, first_output_s: List[Float]}
 type Edit = {observed_s: Float, sha256: Str, accepted: Bool, final: Bool}
 type Ticket = {task: Str, cases: Int, outcome: Str, accepted: Bool, edits: List[Edit],
   first_correct_s: Float?, first_observed_pass: Bool?, agent_s: Float, total_s: Float,
-  calls: List[Call], proposal_sha256: Str?}
+  calls: List[Call], proposal_sha256: Str?, lane: Int?, start_s: Float?}
 type Summary = {fixture: Bool, setup_s: Float, server_start_s: Float, wall_s: Float,
   completed: Int, verified: Int, verified_per_hour: Float, first_observed_pass: Int,
   unobserved: Int, output: Int, reasoning: Int, missing_output: Int, missing_reasoning: Int}
@@ -101,7 +102,16 @@ proc report(root: Path, known: List[Str], tracks: List[Track]) -> Result[Str, Er
     fail "expected a completed ticket queue"
   }
   var tasks: List[Review] = []
-  var elapsed = saved.setup_s + saved.server_start_s
+  let ready = saved.setup_s + saved.server_start_s
+  var elapsed = ready
+  var previous = ready
+  var ends: Map[Float] = {}
+  var active_s = 0.0
+  var active_until = 0.0
+  var agents: List[Agent] = []
+  if let lanes = plan.lanes {
+    if lanes not in [1, 2, 4] or lanes > plan.tasks.len() { fail "invalid lane count" }
+  }
   var verified = 0
   var first_observed_pass = 0
   var unobserved = 0
@@ -117,7 +127,39 @@ proc report(root: Path, known: List[Str], tracks: List[Track]) -> Result[Str, Er
     let row = review(dir, name, ticket, plan)?
     tasks += [row]
     if ticket.agent_s < 0.0 or ticket.total_s < ticket.agent_s { fail f"{name} has invalid times" }
-    elapsed += ticket.total_s
+    if let lanes = plan.lanes {
+      let lane = ticket.lane ?? 0
+      let start = ticket.start_s ?? -1.0
+      if lane < 1 or lane > lanes or start < previous or start < (ends.get(f"{lane}") ?? ready) {
+        fail f"{name} has an inconsistent lane or start time"
+      }
+      let finish = start + ticket.total_s
+      ends = ends.set(f"{lane}", finish)
+      previous = start
+      if finish > elapsed { elapsed = finish }
+      guard ticket.agent_s > 0.0 else { fail f"{name} has no agent interval" }
+      let stop = start + ticket.agent_s
+      if stop > active_until {
+        let begin = if start > active_until { start } else { active_until }
+        active_s += stop - begin
+        active_until = stop
+      }
+      let latencies = collect {
+        for call in ticket.calls {
+          if let first = call.first_output_s {
+            if first < 0.0 or first > (call.seconds ?? ticket.agent_s) or first > ticket.agent_s {
+              fail f"{name} has invalid first output timing"
+            }
+            yield first
+          }
+        }
+      }
+      agents += [Agent(task: name, lane:, start_s: start, recorded_output_per_s: row.output.float() / ticket.agent_s,
+                       first_output_s: latencies)]
+    } else {
+      if ticket.lane != null or ticket.start_s != null { fail "missing lane count" }
+      elapsed += ticket.total_s
+    }
     if row.accepted { verified += 1 }
     if row.first_observed_pass == true { first_observed_pass += 1 }
     if row.first_observed_pass == null { unobserved += 1 }
@@ -135,8 +177,14 @@ proc report(root: Path, known: List[Str], tracks: List[Track]) -> Result[Str, Er
     wall_s: saved.wall_s, verified_per_hour: saved.verified_per_hour, completed: tasks.len(),
     verified:, first_observed_pass:, unobserved:, output:, reasoning:, missing_output:, missing_reasoning:)
   if summary != saved { fail "queue totals disagree with ticket records" }
-  let config = {aid: plan.aid, tools: plan.tools, harness: track.harness, module_revision: track.module_revision,
+  let config: Map[Any] = {aid: plan.aid, tools: plan.tools, harness: track.harness, module_revision: track.module_revision,
     guide: track.guide, api: track.api, build: plan.build, models: plan.models, timing_preflight: plan.timing_preflight}
+  if let lanes = plan.lanes {
+    guard ends.len() == lanes else { fail "unused lane" }
+    let timing = {active_s, recorded_output_per_active_s: output.float() / active_s,
+                  recorded_output_per_wall_s: output.float() / saved.wall_s, agents}
+    return json.encode({config: config.set("lanes", lanes), summary, tasks, timing})
+  }
   json.encode({config, summary, tasks})
 }
 

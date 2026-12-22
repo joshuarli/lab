@@ -172,6 +172,7 @@ class Call:
     reasoning: int | None = None
     shells: tuple[Shell, ...] = ()
     prompt_tokens: int | None = None
+    first_output_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -212,6 +213,7 @@ async def child(*command, shutdown: float = 5, **options) -> AsyncIterator[async
 
 
 async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[bytes]:
+    sent = time.monotonic()
     command = ["curl", "-q", "--silent", "--show-error", "--fail", "--no-buffer", "--noproxy", "*",
                "--connect-timeout", "3", "--max-time", "120", "--max-filesize", "2097152",
                "--header", "Content-Type: application/json", "--data-binary", "@-",
@@ -234,6 +236,14 @@ async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[byt
             event = json.loads(line[6:])
             if event.get("model") != model.name or "error" in event:
                 raise ValueError("unexpected oMLX completion")
+            if call.first_output_s is None:
+                for choice in event.get("choices", []):
+                    delta = choice.get("delta") or {}
+                    if (delta.get("content") or delta.get("reasoning") or delta.get("reasoning_content")
+                            or any(tool.get("function", {}).get("name") or tool.get("function", {}).get("arguments")
+                                   for tool in delta.get("tool_calls") or [])):
+                        call.first_output_s = time.monotonic() - sent
+                        break
             if usage := event.get("usage"):
                 call.output = usage["completion_tokens"]
                 call.reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")

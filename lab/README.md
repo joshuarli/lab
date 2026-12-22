@@ -106,12 +106,21 @@ To use [official Glimmer INT4](evidence/refresh/2026-12-22-int4.md#server-protoc
 and its own assistant under `~/.omlx/r8-models`, omit `--dflash` and
 add `--int4 PATH_TO_ARCHIVE` to a named queue. Supply the verified
 Splash 1.9.1 arm64 macOS 26 tarball. The runner checks its digest before
-extracting it into private per-run storage. This route uses one 32K lane
+extracting it into private per-run storage. This route defaults to one 32K lane
 with INT8 KV. Its engine logs remain under the private output directory.
 FX can request only the selected checkpoint.
+
+For the [concurrency experiment](evidence/refresh/2026-12-22-lanes.md)
+use `--lanes 2` or `--lanes 4` with `--fixture` or a live `--int4`
+queue. Supply at least one distinct ticket per lane for a live run.
+One server shares its model across the guests. Every ticket gets
+its own VM, temporary storage, tools and serial socket. A lane picks
+up the next ticket after grading. A harness failure cancels the
+remaining guests. Confirm memory headroom before a live run.
+
 Each manual queue also runs the fixture before starting a dedicated server.
 The server has temporary settings and caches. Tickets share the warm model
-in the order given. Select each ticket at most once. Use `--aid none`
+in dispatch order. Select each ticket at most once. Use `--aid none`
 (default), `path`, `mkdir` or `both` to control the two porting guide rows.
 Use `--aid module` for a separate reminder about exports and documentation.
 Use `--tools check` (default) for the original checking instruction.
@@ -164,8 +173,8 @@ See [six parent diffs and the replay command](evidence/refresh/2026-12-22-integr
 The [queue evidence](evidence/refresh/2026-12-22-autonomy.md)
 explains coverage and the limits of edit observations. Each stdout line
 is JSON. Exit 0 means the queue finished, including failed tickets. Exit
-1 means a harness failure and 2 means bad arguments. Ctrl-C cancels a guest
-or lets one bounded offline judge finish cleanup. Treat any run missing
+1 means a harness failure and 2 means bad arguments. Ctrl-C cancels active guests
+and allows bounded offline judges to finish cleanup. Treat any run missing
 `complete.json` as incomplete and rerun
 in a new directory. Never use partial results to claim throughput.
 
@@ -188,6 +197,15 @@ It describes this run only. Check host load separately before comparing rates.
 observed pass, first correct time in seconds, acceptance and token totals.
 Missing usage makes the totals lower bounds. A correct intermediate edit earns
 no delivery credit. An unobserved first edit is unknown.
+
+Queues with `config.lanes` include a `timing` object. It gives recorded
+output tokens per wall second and per second with at least one active
+agent. The per-ticket rows in `timing.agents` show lane, start time
+relative to queue launch, effective output rate and seconds to first
+nonempty output for calls with observations. These are end-to-end
+measurements. A guest can be active while waiting for tools or a model.
+The reader checks that each lane is sequential and fits the queue
+clock. Older serial queues retain the original report shape.
 
 `source` and `patch` are relative to the queue and appear as paths only for
 accepted results with matching digests. Older results without a patch digest

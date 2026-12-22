@@ -112,9 +112,9 @@ def test_lint_requires_guidance_before_boot(monkeypatch: pytest.MonkeyPatch, tmp
 def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
     child = link.child
 
-    async def stream(prompt: object, model: link.Model = link.OQ4E) -> link.Call:
+    async def stream(prompt: object, model: link.Model = link.OQ4E, delta: dict | None = None) -> link.Call:
         usage = dict(completion_tokens=12, completion_tokens_details=dict(reasoning_tokens=5), prompt_tokens=prompt)
-        data = "data: " + json.dumps(dict(model=link.OQ4E.name, usage=usage)) + "\n\ndata: [DONE]\n"
+        data = "data: " + json.dumps(dict(model=link.OQ4E.name, choices=[dict(delta=delta)], usage=usage)) + "\n\ndata: [DONE]\n"
         def reply(*args, **kw):
             assert args[-1] == "http://127.0.0.1:18124/v1/chat/completions"
             return child(sys.executable, "-c", "import sys; sys.stdin.read(); print(sys.argv[1])", data, **kw)
@@ -127,6 +127,10 @@ def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert asyncio.run(stream(4312)).prompt_tokens == 4312
     assert asyncio.run(stream(None)).prompt_tokens is None
+    assert asyncio.run(stream(42, delta={"role": "assistant", "content": ""})).first_output_s is None
+    for delta in ({"content": "ok"}, {"reasoning_content": "a"}, {"tool_calls": [{"function": {"name": "shell"}}]}):
+        delay = asyncio.run(stream(42, delta=delta)).first_output_s
+        assert delay is not None and delay > 0
     with pytest.raises(ValueError, match="unexpected oMLX completion"):
         asyncio.run(stream(4312, link.INT4))
     for invalid in (-1, True, "100"):
@@ -214,6 +218,47 @@ def test_unverified_splash_is_never_unpacked(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="pinned arm64"):
         asyncio.run(runner.prepare_splash(tmp_path, archive))
     assert list(tmp_path.iterdir()) == [archive]
+
+
+@pytest.mark.parametrize("width", [1, 2, 4])
+def test_int4_sets_both_request_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, width: int) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(link, "HOST_PORT", 0)
+    monkeypatch.setattr(runner.omlx_build, "verify", lambda *args: None)
+    monkeypatch.setattr(runner, "verify_models", lambda *args: None)
+    monkeypatch.setattr(runner, "memory_sample", lambda: (1, 12))
+    monkeypatch.setattr(runner, "attest", lambda *args: None)
+    monkeypatch.setattr(runner, "loaded", lambda model: model == link.INT4)
+    archive = tmp_path / "archive"
+    archive.write_bytes(b"fixture")
+    monkeypatch.setattr(runner, "SPLASH_SHA256", hashlib.sha256(archive.read_bytes()).hexdigest())
+    commands = []
+
+    class Process:
+        returncode = None
+
+        async def wait(self):
+            return 0
+
+    @asynccontextmanager
+    async def fake(*command, cwd, **kwargs):
+        commands.append(command[1])
+        if command[1] == "serve":
+            assert command[command.index("--max-concurrent-requests") + 1] == str(width)
+            settings = json.loads((cwd / "settings.json").read_bytes())["integrations"]
+            assert settings["splash_max_concurrent_requests"] == width
+            assert settings["splash_max_memory_gb"] == 28
+            assert list((cwd / "models").iterdir()) == [cwd / "models" / link.INT4.name]
+        yield Process()
+
+    monkeypatch.setattr(link, "child", fake)
+
+    async def attempt() -> None:
+        async with runner.serving(tmp_path, link.INT4, archive, width) as author:
+            assert author.model == link.INT4
+
+    asyncio.run(attempt())
+    assert commands == ["-xzf", "serve"]
 
 
 def test_dedicated_server_refuses_conflicts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -345,21 +390,26 @@ def test_cancel_during_child_shutdown(tmp_path: Path, monkeypatch: pytest.Monkey
     asyncio.run(exercise())
 
 
-def test_pressure_cancels_disposable_guest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("width", [1, 2, 4])
+def test_pressure_cancels_disposable_guest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, width: int) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
     root = tmp_path / "trial"
     active = threading.Event()
+    barrier = asyncio.Barrier(width)
+    tasks = [Task.CHILD, Task.TREE, Task.HOST, Task.MEMORY, Task.SAVE]
     monkeypatch.setattr(runner, "SAMPLE_SECONDS", 0.05)
     monkeypatch.setattr(runner, "memory_sample", lambda: (2 if active.is_set() else 1, 41))
 
     async def stream(body, call):
+        yield next(runner.scripted_reply(1, None, link.INT4))
+        await barrier.wait()
         active.set()
-        yield b'data: {"choices":[]}\n\n'
         await asyncio.Event().wait()
 
     @asynccontextmanager
-    async def scripted(directory: Path, model: link.Model, archive: Path | None):
+    async def scripted(directory: Path, model: link.Model, archive: Path | None, lanes: int):
+        assert lanes == width and model == link.INT4
         async with runner.memory_guard(directory):
             yield link.Author(model, stream)
 
@@ -367,14 +417,16 @@ def test_pressure_cancels_disposable_guest(tmp_path: Path, monkeypatch: pytest.M
 
     async def work() -> None:
         async with asyncio.timeout(60):
-            await runner.queue(root, [Task.CHILD, Task.TREE], runner.Aid.NONE)
+            await runner.queue(root, tasks, runner.Aid.NONE, int4=tmp_path / "archive", lanes=width)
 
     with pytest.raises(RuntimeError, match="pressure level 2"):
         asyncio.run(work())
-    stage = root / Task.CHILD
-    assert active.is_set() and "terminating on signal 15" in (stage / "qemu.log").read_text()
-    assert not (stage / "guest.cpio").exists() and not (stage / "result.json").exists()
-    assert not (root / Task.TREE / "payload").exists()
+    assert active.is_set()
+    for task in tasks[:width]:
+        stage = root / task
+        assert "terminating on signal 15" in (stage / "qemu.log").read_text()
+        assert not (stage / "guest.cpio").exists() and not (stage / "result.json").exists()
+    assert not (root / tasks[width] / "payload").exists()
     assert not (root / "complete.json").exists()
 
 
@@ -492,7 +544,7 @@ def test_score_only_delivered_final(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(link, "guest", guest)
     monkeypatch.setattr(runner, "judge", judge)
     author = link.Author(link.OQ4E, unused_stream)
-    result = asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", author))
+    result = asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", author, lane=1, origin=0))
     assert result.accepted == (final == b"good")
     assert result.first_observed_pass is False and result.first_correct_s == 2
     assert graded == ([b"bad", b"good", final] if final == b"regression" else [b"bad", b"good"])
@@ -518,7 +570,7 @@ def test_module_seed_is_not_an_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     (stage / "prompt.md").write_bytes(parent + b"trailing text")
     with pytest.raises(ValueError, match="complete parent"):
         author = link.Author(link.OQ4E, unused_stream)
-        asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", author))
+        asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", author, lane=1, origin=0))
     assert not (stage / "payload").exists()
     calls = [link.Call(0, None), link.Call(1, parent)]
     assert not asyncio.run(runner.revisions(tmp_path, stage, [], calls, None, 2, parent))
@@ -570,7 +622,8 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, t
             yield event
 
     @asynccontextmanager
-    async def fixture(directory: Path, model: link.Model, archive: Path):
+    async def fixture(directory: Path, model: link.Model, archive: Path, lanes: int):
+        assert lanes == 1
         assert directory == root and archive == tmp_path / "pinned.tgz"
         assert model == link.INT4
         yield link.Author(model, scripted)
@@ -607,6 +660,71 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, t
     assert json.loads(report(root).stdout)["tasks"][0]["patch"] == "settle/proposal.patch"
 
 
+def test_failed_lane_stops_siblings() -> None:
+    started = asyncio.Event()
+    stopped = []
+
+    async def visit(lane: int) -> None:
+        if lane == 2:
+            await started.wait()
+            raise RuntimeError("lost inference")
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.append(lane)
+
+    with pytest.raises(RuntimeError, match="lost inference"):
+        asyncio.run(asyncio.wait_for(runner.run_lanes(2, visit), 5))
+    assert stopped == [1]
+
+
+def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if "FX_GUEST_BIN" not in os.environ:
+        pytest.skip("requires Buildlib and the pinned arm64 tools")
+    root = tmp_path / "trial"
+    sources = {task: (runner.REPORT.parent / f"{task}_control.xsh").read_text()
+               for task in (Task.HOST, Task.MEMORY)}
+    sources[Task.TREE] = "print 0\n"
+    barrier = asyncio.Barrier(2)
+    starts = []
+
+    async def stream(body: bytes, call: link.Call):
+        action = None
+        if call.snapshot is None:
+            prompt = json.loads(body)["messages"][-1]["content"]
+            [task] = [t for t in sources if (root / t / "prompt.md").read_text().strip() in prompt]
+            if task != Task.TREE:
+                await barrier.wait()
+            action = "write_file", dict(path="solution.xsh", content=sources[task])
+        for event in runner.scripted_reply(1, action, link.INT4):
+            yield event
+
+    @asynccontextmanager
+    async def serve(directory: Path, model: link.Model, archive: Path, lanes: int):
+        assert directory == root and model == link.INT4 and lanes == 2
+        starts.append(archive)
+        yield link.Author(model, stream)
+
+    monkeypatch.setattr(runner, "serving", serve)
+    archive = tmp_path / "pinned.tgz"
+    asyncio.run(asyncio.wait_for(runner.queue(root, list(sources), runner.Aid.NONE, int4=archive, lanes=2), 60))
+    assert starts == [archive]
+    result = report(root)
+    assert result.returncode == 0, result.stderr
+    data = json.loads(result.stdout)
+    assert data["config"]["lanes"] == 2 and data["summary"]["verified"] == 2
+    assert [row["task"] for row in data["tasks"]] == list(sources)
+    for task, source in sources.items():
+        assert (root / task / "solution.xsh").read_text() == source
+        assert (root / task / "proposal.patch").exists() == (task != Task.TREE)
+    first, second, third = [json.loads((root / task / "result.json").read_text()) for task in sources]
+    assert (first["lane"], second["lane"]) == (1, 2)
+    assert second["start_s"] < first["start_s"] + first["agent_s"]
+    prior = [first, second][third["lane"] - 1]
+    assert third["start_s"] >= prior["start_s"] + prior["total_s"]
+
+
 def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     for flags in ([], ["-h"], ["--help"]):
         with pytest.raises(SystemExit) as stop:
@@ -628,6 +746,10 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
                   ["--tasks", "settle", "--dflash", "--dflash"],
                   ["--tasks", "settle", "--dflash", "--int4", "a"],
                   ["--tasks", "settle", "--int4", "a", "--int4", "b"],
+                  ["--report", "--lanes", "1"], ["--fixture", "--lanes", "3"],
+                  ["--fixture", "--lanes", "2", "--lanes", "2"],
+                  ["--tasks", "returncode", "overlay", "--lanes", "2"],
+                  ["--tasks", "overlay", "--lanes", "2", "--int4", "a"],
                   ["--report", "--tools", "check"], ["--report", "--aid", "none"]):
         with pytest.raises(SystemExit) as stop:
             runner.parse(["unused", *flags])
@@ -636,7 +758,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
         runner.parse(["--version"])
     assert stop.value.code == 0 and "(source " in capsys.readouterr().out
     baseline = runner.parse(["out", "--tasks", "publish"])
-    assert baseline.int4 is None and not baseline.dflash
+    assert baseline.int4 is None and not baseline.dflash and baseline.lanes == 1
+    assert runner.parse(["out", "--fixture", "--lanes", "4"]).lanes == 4
+    assert runner.parse(["out", "--tasks", "returncode", "overlay", "--int4", "a", "--lanes", "2"]).lanes == 2
     speculative = runner.parse(["out", "--tasks", "settle", "--dflash"])
     assert speculative.int4 is None and speculative.dflash
     official = runner.parse(["out", "--tasks", "settle", "--int4", "splash.tgz"])
@@ -692,6 +816,39 @@ def report(root: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, runner.__file__, root, "--report"], cwd=root.parent,
                           env={"CODEMODE_XSH": os.environ["CODEMODE_XSH"]},
                           capture_output=True, text=True, timeout=10)
+
+
+def test_report_parallel_times(records: Path) -> None:
+    plan = records / "plan.json"
+    runner.save(plan, json.loads(plan.read_bytes()) | dict(lanes=2, models=link.INT4.pins))
+    summary = records / "complete.json"
+    runner.save(summary, json.loads(summary.read_bytes()) | dict(wall_s=15.0, verified_per_hour=240.0))
+    for task, lane, start in [(Task.CHILD, 1, 8.0), (Task.TREE, 2, 8.0), (Task.SAVE, 1, 12.0)]:
+        target = records / task / "result.json"
+        runner.save(target, json.loads(target.read_bytes()) | dict(lane=lane, start_s=start))
+    result = report(records)
+    assert result.returncode == 0, result.stderr
+    data = json.loads(result.stdout)
+    assert data["summary"]["verified_per_hour"] == 240.0
+    assert data["timing"]["active_s"] == 5
+    assert data["timing"]["recorded_output_per_active_s"] == 16 / 5
+    assert data["timing"]["recorded_output_per_wall_s"] == 16 / 15
+    assert data["timing"]["agents"][0] == dict(task=Task.CHILD, lane=1, start_s=8,
+                                              recorded_output_per_s=16 / 3, first_output_s=[])
+    first = records / Task.CHILD / "result.json"
+    ticket = json.loads(first.read_bytes())
+    ticket["calls"][0].update(first_output_s=0.05, seconds=0.3)
+    runner.save(first, ticket)
+    assert json.loads(report(records).stdout)["timing"]["agents"][0]["first_output_s"] == [0.05]
+    ticket["calls"][0]["first_output_s"] = 0.31
+    runner.save(first, ticket)
+    assert "first output timing" in report(records).stderr
+    ticket["calls"][0]["first_output_s"] = 0.01
+    runner.save(first, ticket)
+    row = records / Task.SAVE / "result.json"
+    for lane, start in [(2, 12.0), (1, 11.9), (1, 14.1), (3, 12.0), (1, None)]:
+        runner.save(row, json.loads(row.read_bytes()) | dict(lane=lane, start_s=start))
+        assert report(records).returncode != 0
 
 
 def test_report_read_only(records: Path) -> None:

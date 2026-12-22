@@ -121,7 +121,7 @@ still decides what to merge. Keep unreviewed code out of live workspaces.
 Prioritize open fleet defects with executable oracles. Supply complete
 modules, their required imports and affected callers for new interface
 changes. Bound exactly which files can be proposed. Never mount a
-checkout. Run one, two and four fresh guests against a single resident
+checkout. Run [one, two and four fresh guests](../lab/evidence/refresh/2026-12-22-lanes.md) against a single resident
 official INT4 model per queue. Keep the tasks, budgets and pins matched.
 Record actual overlap, scheduling delay, aggregate and per-agent output
 rates, pressure and swapouts. Treat the number of agents as a hypothesis
