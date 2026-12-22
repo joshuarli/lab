@@ -82,6 +82,16 @@ startup. The runner checks ownership and build before each inference call.
 The guest still directs FX to its own port 8000. It cannot select the host
 endpoint. See the [cancellation replay](evidence/refresh/2026-12-22-native.md#dedicated-listener).
 
+For live runs the Mac checks memory before launching oMLX and about
+once per second until the dedicated server exits. The private
+`pressure.jsonl` records elapsed seconds `t`, the system pressure level
+`pressure` and the host's cumulative page count `swapouts`. Level 1 is
+normal. Any other level, four consecutive swapout increases, a counter
+reset or an unreadable sample stops the run. Earlier ticket files stay
+available for diagnosis. There is no `complete.json` or throughput
+credit. These counters include other workloads. Leave enough room
+before launching, even when pressure is normal.
+
 A live run needs a free dedicated listener
 port, the pinned oMLX build and the selected weights. The default matches
 the [daily Glimmer oQ4e target](evidence/refresh/2026-12-22-glimmer.md)

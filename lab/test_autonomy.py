@@ -241,6 +241,143 @@ def test_dedicated_server_refuses_conflicts(tmp_path: Path, monkeypatch: pytest.
     assert not (tmp_path / "serve.log").exists()
 
 
+@pytest.mark.parametrize(("pressure", "stats", "expected"), [
+    ("1\n", "Swapins: 24.\nSwapouts:         17.\n", (1, 17)),
+    ("2", "Swapouts: 0\n", (2, 0)),
+    ("", "Swapouts: 9.\n", None),
+    ("1", "Swapins: 200.\n", None),
+    ("1", "Swapouts: 9x.\n", None),
+    ("1", "Swapouts: 1.\nSwapouts: 2.\n", None),
+])
+def test_memory_sample(monkeypatch: pytest.MonkeyPatch, pressure: str, stats: str,
+                       expected: tuple[int, int] | None) -> None:
+    def probe(command, *, timeout, text):
+        assert timeout == 2 and text
+        return {("/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"): pressure,
+                ("/usr/bin/vm_stat",): stats}[tuple(command)]
+
+    monkeypatch.setattr(subprocess, "check_output", probe)
+    if expected is None:
+        with pytest.raises(RuntimeError, match="cannot determine"):
+            runner.memory_sample()
+    else:
+        assert runner.memory_sample() == expected
+
+
+def test_refuse_pressure_before_server_start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(link, "HOST_PORT", 0)
+    monkeypatch.setattr(runner.omlx_build, "verify", lambda *args: None)
+    monkeypatch.setattr(runner, "verify_models", lambda *args: None)
+    monkeypatch.setattr(runner, "memory_sample", lambda: (2, 41))
+    monkeypatch.setattr(link, "child", lambda *args, **kwargs: pytest.fail("spawned server"))
+
+    async def attempt() -> None:
+        async with runner.serving(tmp_path, link.OQ4E, None):
+            pytest.fail("started server")
+
+    with pytest.raises(RuntimeError, match="pressure level 2"):
+        asyncio.run(attempt())
+    assert json.loads((tmp_path / "pressure.jsonl").read_bytes())["swapouts"] == 41
+    assert not (tmp_path / "complete.json").exists()
+
+
+@pytest.mark.parametrize(("samples", "reason"), [
+    ([(1, 9), (2, 9)], "pressure level 2"),
+    ([(1, n) for n in (0, 1, 2, 3, 3, 4, 5, 6, 7)], "four consecutive"),
+    ([(1, 7), (1, 6)], "backwards"),
+])
+def test_pressure_stops_active_work(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                    samples: list[tuple[int, int]], reason: str) -> None:
+    stream = iter(samples)
+    monkeypatch.setattr(runner, "SAMPLE_SECONDS", 0)
+    monkeypatch.setattr(runner, "memory_sample", lambda: next(stream))
+    events = []
+
+    async def work() -> None:
+        async with asyncio.timeout(5), runner.memory_guard(tmp_path):
+            events.append("started")
+            try:
+                await asyncio.Event().wait()
+            finally:
+                events.append("stopped")
+
+    with pytest.raises(RuntimeError, match=reason):
+        asyncio.run(work())
+    assert events == ["started", "stopped"]
+    rows = [json.loads(line) for line in (tmp_path / "pressure.jsonl").read_text().splitlines()]
+    assert [(row["pressure"], row["swapouts"]) for row in rows] == samples
+
+
+def test_cancel_during_child_shutdown(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "memory_sample", lambda: (1, 9))
+    stopping = link.stop_child
+
+    async def exercise() -> None:
+        closing = asyncio.Event()
+
+        async def notify(process, shutdown):
+            closing.set()
+            await stopping(process, shutdown)
+
+        monkeypatch.setattr(link, "stop_child", notify)
+
+        async def run() -> None:
+            code = ("import os, signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                    "print(os.getpid(), flush=True); signal.pause()")
+            async with (runner.memory_guard(tmp_path),
+                        link.child(sys.executable, "-c", code, shutdown=0.2, stdout=asyncio.subprocess.PIPE) as child):
+                assert child.stdout
+                pid = int(await child.stdout.readline())
+                assert pid == child.pid
+                process.append(child)
+
+        process: list[asyncio.subprocess.Process] = []
+        task = asyncio.create_task(run())
+        async with asyncio.timeout(5):
+            await closing.wait()
+            task.cancel(signal.SIGINT)
+            with pytest.raises(asyncio.CancelledError) as caught:
+                await task
+        assert caught.value.args == (signal.SIGINT,)
+        assert process[0].returncode == -signal.SIGKILL
+
+    asyncio.run(exercise())
+
+
+def test_pressure_cancels_disposable_guest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if "FX_GUEST_BIN" not in os.environ:
+        pytest.skip("requires Buildlib and the pinned arm64 tools")
+    root = tmp_path / "trial"
+    active = threading.Event()
+    monkeypatch.setattr(runner, "SAMPLE_SECONDS", 0.05)
+    monkeypatch.setattr(runner, "memory_sample", lambda: (2 if active.is_set() else 1, 41))
+
+    async def stream(body, call):
+        active.set()
+        yield b'data: {"choices":[]}\n\n'
+        await asyncio.Event().wait()
+
+    @asynccontextmanager
+    async def scripted(directory: Path, model: link.Model, archive: Path | None):
+        async with runner.memory_guard(directory):
+            yield link.Author(model, stream)
+
+    monkeypatch.setattr(runner, "serving", scripted)
+
+    async def work() -> None:
+        async with asyncio.timeout(60):
+            await runner.queue(root, [Task.CHILD, Task.TREE], runner.Aid.NONE)
+
+    with pytest.raises(RuntimeError, match="pressure level 2"):
+        asyncio.run(work())
+    stage = root / Task.CHILD
+    assert active.is_set() and "terminating on signal 15" in (stage / "qemu.log").read_text()
+    assert not (stage / "guest.cpio").exists() and not (stage / "result.json").exists()
+    assert not (root / Task.TREE / "payload").exists()
+    assert not (root / "complete.json").exists()
+
+
 def test_live_model_requires_expected_engine_and_context(monkeypatch: pytest.MonkeyPatch) -> None:
     class Status:
         status = 200

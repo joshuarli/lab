@@ -60,7 +60,9 @@ Keep the held-out split sealed.
 passed three development tasks and live guest cancellation on a single
 32K lane. On two repeated tickets [native Glimmer alone](../lab/evidence/refresh/2026-12-22-native.md#guest-deliveries)
 passed 1/2 against 2/2 for INT4. A duplicate newline cost one delivery.
-Wait for more headroom before retrying native speculation.
+Use native oQ4e for interactive work. Prioritize official INT4 with its
+assistant for autonomous work. Keep native speculation, other models
+and new kernels parked until the development comparison finishes.
 INT8 projection prefill remains unproven for official INT4.
 [DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md) needs a compatible
 indexer and a measured bottleneck.
@@ -115,6 +117,15 @@ still decides what to merge. Keep unreviewed code out of live workspaces.
 | A3 · Tooling | Isolate recurring XSH and FX mistakes. Test remedies on fresh development cases. Restore the control between comparisons. Only promote improvements with repeat evidence. |
 | A4 · Qualification | Preregister 100 fresh tasks, split by workload, budgets, judge, prompt and tool pins. Keep existing held-out data sealed. Aim for 80% ports, 70% defects, 60% new features, at least 50% first-attempt acceptance and six verified tickets/hour. |
 | A5 · Fleet adoption | Review proposals, track 25 actual merged contributions and port suitable lab utilities behind their existing Python behavior tests. Run the overnight demonstration on a distinct queue. |
+
+Prioritize open fleet defects with executable oracles. Supply complete
+modules, their required imports and affected callers for new interface
+changes. Bound exactly which files can be proposed. Never mount a
+checkout. Run one, two and four fresh guests against a single resident
+official INT4 model per queue. Keep the tasks, budgets and pins matched.
+Record actual overlap, scheduling delay, aggregate and per-agent output
+rates, pressure and swapouts. Treat the number of agents as a hypothesis
+about throughput until the measurements establish a safe choice.
 
 The primary measure is accepted XSH tasks per machine-hour. Use the number
 of independently verified final submissions divided by the whole queue's

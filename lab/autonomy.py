@@ -32,6 +32,7 @@ SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df9
 REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
 MODULES = {Task.SETTLE: SETTLE_FILE, Task.CAUSES: CAUSES_FILE, Task.JSON: JSON_FILE}
 IMPORTS = {Task.CAUSES: SETTLE_FILE, Task.JSON: IMAGE_FILE}
+SAMPLE_SECONDS = 1.0
 
 
 class ToolUse(StrEnum):
@@ -272,6 +273,54 @@ def model_settings(models: Path, model: inference.Model) -> dict:
     return config
 
 
+def memory_sample() -> tuple[int, int]:
+    pressure = subprocess.check_output(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
+                                       text=True, timeout=2).strip()
+    stats = subprocess.check_output(["/usr/bin/vm_stat"], text=True, timeout=2)
+    pages = re.findall(r"^Swapouts:[ \t]+([0-9]+)\.?[ \t]*$", stats, re.MULTILINE)
+    if not pressure.isdecimal() or len(pages) != 1:
+        raise RuntimeError("cannot determine host pressure and swapouts")
+    return int(pressure), int(pages[0])
+
+
+async def monitor_memory(root: Path, ready: asyncio.Event) -> None:
+    started = time.monotonic()
+    previous = None
+    increases = 0
+    with (root / "pressure.jsonl").open("x") as log:
+        while True:
+            level, pages = await asyncio.to_thread(memory_sample)
+            print(json.dumps(dict(t=time.monotonic() - started, pressure=level, swapouts=pages)), file=log, flush=True)
+            if level != 1:
+                raise RuntimeError(f"host memory pressure level {level}, stopping guest inference")
+            if previous is not None:
+                if pages < previous:
+                    raise RuntimeError("host swapout counter went backwards")
+                increases = increases + 1 if pages > previous else 0
+                if increases >= 4:
+                    raise RuntimeError("host swapouts rose in four consecutive intervals, stopping guest inference")
+            previous = pages
+            ready.set()
+            await asyncio.sleep(SAMPLE_SECONDS)
+
+
+@asynccontextmanager
+async def memory_guard(root: Path) -> AsyncIterator[None]:
+    ready = asyncio.Event()
+    try:
+        async with asyncio.TaskGroup() as group:
+            monitor = group.create_task(monitor_memory(root, ready))
+            try:
+                await ready.wait()
+                yield
+            finally:
+                monitor.cancel()
+    except ExceptionGroup as failures:
+        if len(failures.exceptions) == 1:
+            raise failures.exceptions[0] from None
+        raise
+
+
 @asynccontextmanager
 async def serving(root: Path, model: inference.Model, archive: Path | None) -> AsyncIterator[inference.Author]:
     with socket.socket() as probe:
@@ -301,8 +350,9 @@ async def serving(root: Path, model: inference.Model, archive: Path | None) -> A
                    "--max-concurrent-requests", "1", "--hot-cache-max-size", "4GB",
                    "--paged-ssd-cache-dir", state / "cache", "--paged-ssd-cache-max-size", "4GB",
                    "--headless", "--no-hf-cache"]
-        async with inference.child(*command, stdin=asyncio.subprocess.DEVNULL, stdout=log,
-                                   stderr=log, cwd=state, env=env, shutdown=30) as process:
+        async with (memory_guard(root),
+                    inference.child(*command, stdin=asyncio.subprocess.DEVNULL, stdout=log,
+                                    stderr=log, cwd=state, env=env, shutdown=30) as process):
             async def author(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
                 attest(process)
                 if not loaded(model):

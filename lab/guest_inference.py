@@ -184,6 +184,18 @@ class GuestDeadline(TimeoutError):
     pass
 
 
+async def stop_child(process: asyncio.subprocess.Process, shutdown: float) -> None:
+    try:
+        process.terminate()
+        try:
+            await asyncio.wait_for(process.wait(), shutdown)
+        except TimeoutError:
+            process.kill()
+    except ProcessLookupError:
+        pass
+    await process.wait()
+
+
 @asynccontextmanager
 async def child(*command, shutdown: float = 5, **options) -> AsyncIterator[asyncio.subprocess.Process]:
     process = await asyncio.create_subprocess_exec(*command, **options)
@@ -191,15 +203,12 @@ async def child(*command, shutdown: float = 5, **options) -> AsyncIterator[async
         yield process
     finally:
         if process.returncode is None:
+            stopping = asyncio.create_task(stop_child(process, shutdown))
             try:
-                process.terminate()
-                await asyncio.wait_for(process.wait(), shutdown)
-            except TimeoutError:
-                if process.returncode is None:
-                    process.kill()
-            except ProcessLookupError:
-                pass
-            await process.wait()
+                await asyncio.shield(stopping)
+            except asyncio.CancelledError:
+                await stopping
+                raise
 
 
 async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[bytes]:
