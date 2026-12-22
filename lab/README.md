@@ -222,11 +222,13 @@ The pool does not verify answers. Check them yourself. Ctrl-C stops the running 
 `./setup.sh` builds or reuses the pinned oMLX integration build, downloads both pinned checkpoints into `~/.omlx/models`, writes `~/.omlx/model_settings.json`, and builds/installs the pinned FX fork release. It needs Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and `zig` unless the FX release is already installed. The task venv used by `lab.py`, `coding.py` and the unit tests needs pytest:
 
 ```sh
-uv venv --python 3.15 .work/venv-task
+uv venv --relocatable --python 3.15 .work/venv-task
 uv pip install --python .work/venv-task/bin/python pytest==9.2.0 coverage==7.17.3
 lab/bin/lab setup
 python3 lab/coding.py prepare
 ```
+
+If the checkout moves, run `lab/bin/lab prepare-tasks` to refresh the interpreter path in the generated manifest. Rebuild older virtual environments with `--relocatable` before retiring the old checkout path.
 
 `lab setup` registers the task repository's pytest plugin in `.work/venv-task`. The frozen worker coverage test also needs the task repository's `coverage` pin. Check the output of `prepare` for four clean base suites and hidden tests that fail on each base and pass on its reference. The command can exit successfully even when a base suite fails.
 
