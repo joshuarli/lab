@@ -90,3 +90,40 @@ configuration and the leading `./` in the exact test IDs. The final
 checks require the expected parent failure, including its diagnostic.
 Keep the original queue timings and grades intact. This separate review
 was performed later and adds no tasks to the throughput numerator.
+
+## Editing a complete module
+
+The new `settle` development ticket starts with all 9,226 bytes of
+[`check_graph.xsh` at 25d935e](https://github.com/laputa-systems/buildlib/blob/25d935e29eb0ede01e056b798cb14c4d7f64850c/src/buildlib/xsh/check_graph.xsh).
+It asks for an exported settlement result with ordered outcomes and the
+original typed callback failures. The author gets the parent, the
+interface and the pinned guide. The regression tests, new caller and
+[upstream answer](https://github.com/laputa-systems/buildlib/commit/818def82d52a4aac89e23cf5fb8b27bee11f9b8b)
+stay outside the guest.
+
+The existing guest accepts one task file. Its last bytes are the parent,
+SHA-256 `3b612d4f1da62a5754a75719ca2eed65c73db95fa380066681058d567b906e25`.
+The initial shell copy and read count toward the 12 calls. A copy of
+the parent is excluded from intermediate edit counts. Returning that
+copy as the final submission still fails. The grader checks the whole
+file, runs four original tests including resource exclusion, and then
+invokes a [separate caller](../../xsh/settle_driver.xsh) through the
+public interface. A successful diff must apply to the parent in an empty
+private tree and reproduce the graded file byte for byte.
+
+The old module failed on the missing type. The reference passed all 11
+cases. Three different error types carry identical messages. Dropping
+the causes failed four cases. Repeating callbacks failed eight even
+with matching outcomes, detected by counting events in a temporary
+directory. The remaining checks cover legacy parity, conflicts, blocked
+tasks, failed postconditions and job counts of zero, one and three.
+
+Run the following with the [guest inputs](../../README.md#manual-guest-queue).
+The scripted FX test issues a copy, read, known edit and check before
+returning the module on call five. It also exercises the report reader.
+This is a harness check with no inference or delivery credit.
+
+```sh
+.work/venv-task/bin/python -m pytest -q lab/test_autonomy.py lab/test_xsh_history.py \
+  -k 'module_seed or scripted_module_edit or settlement'
+```

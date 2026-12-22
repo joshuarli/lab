@@ -102,16 +102,20 @@ The [telemetry ports](evidence/refresh/2026-12-22-telemetry.md)
 use synthetic records and two handwritten controls. The Python lab
 remains the reference for the results.
 The [release and readiness set](evidence/refresh/2026-12-22-release.md)
-adds three Buildlib ports, two historical repairs and a feature. The
-20 named tasks are for development only. Run a small named subset.
+adds three Buildlib ports, two historical repairs and a feature.
+The [settle feature](evidence/refresh/2026-12-22-integration.md#editing-a-complete-module)
+gives FX the entire graph module. All 21 named tasks are for development.
+Run a small named subset.
 
 ```sh
 python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both
 ```
 
 The output directory must be new. Keep it private. Each ticket writes a
-`result.json` and accepted tickets also produce a `proposal.patch` adding
-one standalone file under `proposals/`. Review source before use. No patch
+`result.json`. Accepted tickets also produce a `proposal.patch`. For
+`settle` this edits the original Buildlib path against its frozen parent.
+Other tickets add one standalone file under `proposals/`.
+Review source before use. No patch
 is applied to a checkout. For historical edits, check the entire affected
 module and the original regressions before calling an edit reviewable.
 See [six parent diffs and the replay command](evidence/refresh/2026-12-22-integration.md).

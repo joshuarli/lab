@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from contextlib import aclosing, asynccontextmanager, closing
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -24,6 +24,7 @@ import gate
 import guest_inference as inference
 import omlx_build
 from xsh_cli import Task, prepare_cli, submission
+from xsh_history import SETTLE_FILE
 from xsh_port import DOC_RULE, GUIDANCE, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
@@ -39,7 +40,7 @@ class ToolUse(StrEnum):
     LINT = "lint"
 
 
-def focus(tools: ToolUse) -> str:
+def focus(tools: ToolUse, parent: bytes | None = None) -> str:
     if tools is ToolUse.DISCOVER:
         policy = ("Use shell only for xsht api and xsht check solution.xsh. "
                   "Look up unfamiliar contracts and defaults with xsht api before writing. ")
@@ -47,7 +48,11 @@ def focus(tools: ToolUse) -> str:
         policy = f"Use shell only for {inference.LINT_COMMAND}. "
     else:
         policy = "Use shell only for xsht check solution.xsh. "
-    return ("Write /work/solution.xsh with write_file. " + policy
+    start = ("Write /work/solution.xsh with write_file. " if parent is None else
+             f"First run `tail -c {len(parent)} task.md > solution.xsh` once in shell to copy the module below. "
+             "Then use read_file and edit_file on /work/solution.xsh. For the rest of the task, "
+             "follow these rules. ")
+    return (start + policy
             + "Once it checks, stop with a short answer. No delegation or other files. You have twelve requests. ")
 
 
@@ -136,6 +141,20 @@ def console(stage: Path) -> bytes:
     return data
 
 
+def scripted_reply(index: int, action: tuple[str, dict] | None) -> Iterator[bytes]:
+    delta: dict = {"role": "assistant"}
+    if action is None:
+        delta["content"] = "done"
+    else:
+        tool, arguments = action
+        delta["tool_calls"] = [dict(index=0, id=f"call_{index}", type="function",
+                                    function=dict(name=tool, arguments=json.dumps(arguments)))]
+    for part, finish in [(delta, None), ({}, "stop" if action is None else "tool_calls")]:
+        event = dict(id="fixture", object="chat.completion.chunk", model=inference.MODEL,
+                     choices=[dict(index=0, delta=part, finish_reason=finish)])
+        yield b"data: " + json.dumps(event).encode() + b"\n"
+
+
 async def fixture(stage: Path, kit: Path, host: Path) -> None:
     payload(stage, "Run the scripted checks.")
     calls: list[inference.Call] = []
@@ -150,40 +169,34 @@ match try { failing() } {
     async def scripted(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
         messages = json.loads(body)["messages"]
         index = len(calls)
-        delta: dict = {"role": "assistant"}
         if index == 1:
-            tool, arguments = "shell", dict(action="run", command="xsht api --strict method:Path.rename")
+            action = "shell", dict(action="run", command="xsht api --strict method:Path.rename")
         elif index == 2:
             result = json.loads(messages[-1]["content"])
             if (call.shells != (inference.Shell(inference.Command.API, 0),)
                     or "Path.rename(to: Path, overwrite: Bool" not in result["output_delta"]
                     or candidate != ("overwrite option defaults to false" in result["output_delta"])):
                 raise ValueError("guest did not return the expected API")
-            tool, arguments = "write_file", dict(path="solution.xsh", content=program)
+            action = "write_file", dict(path="solution.xsh", content=program)
         elif index == 3:
             command = inference.LINT_COMMAND if candidate else "xsht check solution.xsh"
-            tool, arguments = "shell", dict(action="run", command=command)
+            action = "shell", dict(action="run", command=command)
         elif index == 4:
             expected = (inference.Shell(inference.Command.LINT, 0, True) if candidate
                         else inference.Shell(inference.Command.SOLUTION, 0))
             if call.shells != (expected,):
                 raise ValueError(f"unexpected guest diagnostics: {call.shells}")
-            tool, arguments = "shell", dict(action="run", command="xsh solution.xsh")
+            action = "shell", dict(action="run", command="xsh solution.xsh")
         elif index == 5:
             result = json.loads(messages[-1]["content"])
             if (call.shells != (inference.Shell(inference.Command.OTHER, 0),)
                     or "42" not in result["output_delta"].splitlines()):
                 raise ValueError("guest shell failed to run the checked program")
-            delta["content"] = "done"
+            action = None
         else:
             raise ValueError("unexpected extra fixture request")
-        if index < 5:
-            delta["tool_calls"] = [dict(index=0, id=f"call_{index}", type="function",
-                                        function=dict(name=tool, arguments=json.dumps(arguments)))]
-        for part, finish in [(delta, None), ({}, "stop" if index == 5 else "tool_calls")]:
-            event = dict(id="fixture", object="chat.completion.chunk", model=inference.MODEL,
-                         choices=[dict(index=0, delta=part, finish_reason=finish)])
-            yield b"data: " + json.dumps(event).encode() + b"\n"
+        for event in scripted_reply(index, action):
+            yield event
 
     status = await inference.guest(kit, host, stage, calls, scripted)
     source = program.encode()
@@ -283,10 +296,10 @@ def judge(driver: Path, stage: Path, expected: list[object], source: bytes) -> b
 
 
 async def revisions(driver: Path, stage: Path, expected: list[object], calls: list[inference.Call],
-                    final: bytes | None, elapsed: float) -> list[Edit]:
+                    final: bytes | None, elapsed: float, parent: bytes | None = None) -> list[Edit]:
     seen: set[str] = set()
     observations: list[Edit] = []
-    snapshots = [(call.started, call.snapshot) for call in calls]
+    snapshots = [(call.started, call.snapshot) for call in calls if call.snapshot != parent]
     for seconds, code in snapshots + [(elapsed, final)]:
         if code is None:
             continue
@@ -307,21 +320,33 @@ async def revisions(driver: Path, stage: Path, expected: list[object], calls: li
 
 
 def proposal(stage: Path, source: bytes) -> str:
-    target = Path("proposals") / f"{Task(stage.name)}.xsh"
+    task = Task(stage.name)
     with tempfile.TemporaryDirectory(dir=stage) as work:
         tree = Path(work)
         env = dict(PATH=os.environ["PATH"], GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                    GIT_CEILING_DIRECTORIES=str(stage.resolve()))
-        file = tree / target
-        file.parent.mkdir()
+        if task == Task.SETTLE:
+            target = Path("src/buildlib/xsh") / SETTLE_FILE
+            before = tree / "a"
+            (before / target).parent.mkdir(parents=True)
+            (before / target).write_bytes((stage / "parent.xsh").read_bytes())
+            file = tree / "b" / target
+            paths = ["--no-prefix", "--", "a", "b"]
+        else:
+            target = Path("proposals") / f"{task}.xsh"
+            before = tree
+            file = tree / target
+            paths = ["--", os.devnull, str(target)]
+        file.parent.mkdir(parents=True)
         file.write_bytes(source)
-        diff = subprocess.run(["git", "diff", "--no-index", "--no-ext-diff", "--no-textconv",
-                               "--", os.devnull, target], cwd=tree, env=env, stdout=subprocess.PIPE)
+        diff = subprocess.run(["git", "diff", "--no-index", "--no-ext-diff", "--no-textconv", *paths],
+                              cwd=tree, env=env, stdout=subprocess.PIPE)
         if diff.returncode != 1:
             raise RuntimeError("cannot create proposal")
         file.unlink()
-        subprocess.run(["git", "apply", "--whitespace=nowarn", "-"], cwd=tree, env=env, input=diff.stdout, check=True)
-        if file.read_bytes() != source:
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=nowarn", "-"], cwd=before, env=env,
+                       input=diff.stdout, check=True)
+        if (before / target).read_bytes() != source:
             raise ValueError("proposal changed verified bytes")
         patch = tree / "proposal.patch"
         patch.write_bytes(diff.stdout)
@@ -341,7 +366,11 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
 
 async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: list[object],
                  extra: str, author: inference.Author, tools: ToolUse = ToolUse.CHECK) -> Result:
-    prompt = focus(tools) + (stage / "prompt.md").read_text() + extra
+    parent = (stage / "parent.xsh").read_bytes() if stage.name == Task.SETTLE else None
+    body = (stage / "prompt.md").read_text()
+    prompt = focus(tools, parent) + (extra + "\n" + body if parent is not None else body + extra)
+    if parent is not None and (not parent or not prompt.encode().endswith(parent)):
+        raise ValueError("expected the complete parent at the end of the task file")
     payload(stage, prompt)
     calls: list[inference.Call] = []
     started = time.monotonic()
@@ -354,7 +383,7 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     if not calls:
         raise RuntimeError(f"no inference requests from {stage.name}")
     elapsed = time.monotonic() - started
-    edits = await revisions(driver, stage, expected, calls, final, elapsed)
+    edits = await revisions(driver, stage, expected, calls, final, elapsed, parent)
     accepted = any(edit.accepted and edit.final for edit in edits)
     patch = proposal(stage, final) if accepted and final is not None else None
     result = Result(Task(stage.name), len(expected), outcome, accepted, edits,

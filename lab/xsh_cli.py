@@ -42,6 +42,7 @@ class Task(StrEnum):
     REQUIRED = xsh_history.REQUIRED.entry
     DOCUMENT = xsh_history.DOCUMENT.entry
     REPLY = xsh_history.REPLY.entry
+    SETTLE = "settle"
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
     SUMS = xsh_history.SUMS.entry
@@ -113,6 +114,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [prepare_files(root, task, guide, signatures if guided else "")]
     if task is Task.DEADLINE:
         return [prepare_deadline(root, guide)]
+    if task is Task.SETTLE:
+        return [xsh_history.prepare_settlement(root / task, guide)]
     if task in (Task.HOST, Task.MEMORY):
         return [xsh_telemetry.prepare(root, task, guide)]
     if task is not None and task in xsh_history.TICKETS:

@@ -1,5 +1,6 @@
 import asyncio
 import base64
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 import hashlib
 import json
@@ -261,6 +262,73 @@ def test_score_only_delivered_final(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert report["verified_per_hour"] == (20 if result.accepted else 0)
     assert report["missing_output"] == report["missing_reasoning"] == 3
     assert report["output"] == 25 and report["reasoning"] == 10
+
+
+def test_module_seed_is_not_an_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stage = tmp_path / Task.SETTLE
+    stage.mkdir()
+    parent = b"# unchanged\n"
+    (stage / "parent.xsh").write_bytes(parent)
+    (stage / "prompt.md").write_bytes(parent + b"trailing text")
+    with pytest.raises(ValueError, match="complete parent"):
+        asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", link.completion))
+    assert not (stage / "payload").exists()
+    calls = [link.Call(0, None), link.Call(1, parent)]
+    assert not asyncio.run(runner.revisions(tmp_path, stage, [], calls, None, 2, parent))
+    monkeypatch.setattr(runner, "judge", lambda *args: False)
+    unchanged = asyncio.run(runner.revisions(tmp_path, stage, [], calls, parent, 2, parent))
+    assert unchanged == [runner.Edit(2, hashlib.sha256(parent).hexdigest(), False, True)]
+
+
+def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if "FX_GUEST_BIN" not in os.environ:
+        pytest.skip("requires Buildlib and the pinned arm64 tools")
+    from xsh_history import SETTLE_FILE, SETTLE_FIX, buildlib_file
+
+    parent = buildlib_file(SETTLE_FIX + "^", SETTLE_FILE)
+    fixed = buildlib_file(SETTLE_FIX, SETTLE_FILE)
+    prefix = parent[:parent.index("## Run typed callbacks")]
+    assert fixed.startswith(prefix)
+    root = tmp_path / "scripted"
+    stage = root / Task.SETTLE
+    copy = f"tail -c {len(parent.encode())} task.md > solution.xsh"
+    calls = [
+        ("shell", dict(action="run", command=copy)),
+        ("read_file", dict(path="solution.xsh")),
+        ("edit_file", dict(path="solution.xsh", old_string=parent[len(prefix):], new_string=fixed[len(prefix):])),
+        ("shell", dict(action="run", command="xsht check solution.xsh")),
+    ]
+    snapshots = []
+
+    async def scripted(body: bytes, call: link.Call):
+        index = len(snapshots)
+        snapshots.append(call.snapshot)
+        if index == 0:
+            assert copy in json.loads(body)["messages"][-1]["content"]
+        if index == len(calls):
+            assert call.shells == (link.Shell(link.Command.SOLUTION, 0),)
+        for event in runner.scripted_reply(index, None if index == len(calls) else calls[index]):
+            yield event
+
+    @asynccontextmanager
+    async def fixture(directory: Path):
+        assert directory == root
+        yield scripted
+
+    monkeypatch.setattr(runner, "serving", fixture)
+    asyncio.run(runner.queue(root, [Task.SETTLE], runner.Aid.MODULE))
+    assert snapshots == [None, parent.encode(), parent.encode(), fixed.encode(), fixed.encode()]
+    result = json.loads((stage / "result.json").read_text())
+    assert result["accepted"] and result["first_observed_pass"] and len(result["edits"]) == 1
+    assert result["cases"] == 11 and len(result["calls"]) == 5
+    assert result["edits"][0]["sha256"] == hashlib.sha256(fixed.encode()).hexdigest()
+    assert (stage / "solution.xsh").read_text() == fixed
+    patch = (stage / "proposal.patch").read_text()
+    assert result["proposal_sha256"] == hashlib.sha256(patch.encode()).hexdigest()
+    assert f"--- a/src/buildlib/xsh/{SETTLE_FILE}\n+++ b/src/buildlib/xsh/{SETTLE_FILE}\n" in patch
+    assert len(patch) < len(fixed)
+    assert not (stage / "guest.cpio").exists() and not (root / "serve.log").exists()
+    assert json.loads(report(root).stdout)["tasks"][0]["patch"] == "settle/proposal.patch"
 
 
 def test_queue_usage(capsys: pytest.CaptureFixture) -> None:

@@ -1,6 +1,6 @@
 ##! Check a complete Buildlib file and run exact historical tests before calling the edited function.
 
-type Trial = {name: Str, files: Map[Str], tests: List[Str], caller: Str, inputs: Str}
+type Trial = {name: Str, files: Map[Str], tests: List[Str], external: Bool, caller: Str, inputs: Str}
 let trial = json.decode(args[0])?.require(Trial)?
 tempdir room {
   for {key, value} in trial.files {
@@ -29,7 +29,13 @@ tempdir room {
     exit tests.status.exit_code()?
   }
 
-  # Invoke private helpers in file scope and finish before the CLI's own main runs.
-  file.write(source + "\n" + trial.caller + "\nexit 0\n")
-  run xsh $file -- $trial.inputs
+  if trial.external {
+    let caller = room / "main.xsh"
+    caller.write(trial.caller)
+    run xsh $caller -- $trial.inputs
+  } else {
+    # Invoke private helpers in file scope and finish before the CLI's own main runs.
+    file.write(source + "\n" + trial.caller + "\nexit 0\n")
+    run xsh $file -- $trial.inputs
+  }
 }

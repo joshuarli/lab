@@ -40,14 +40,19 @@ Broad lint exited 1 on all four. Keep the single rule optional.
 **Integration** — [Five of six archived historical edits](../lab/evidence/refresh/2026-12-22-integration.md)
 passed in their parent files with the original regression tests. The
 QMP repair passed all 77 excerpt cases but broke a caller the author
-could neither see nor edit. No fleet merge credit.
+could neither see nor edit. [Ticket 21](../lab/evidence/refresh/2026-12-22-integration.md#editing-a-complete-module)
+now exercises a complete module, its old callers and an independent
+new caller. The scripted FX rehearsal earns no model or merge credit.
 
-**Next** — Include affected callers in future interface changes. Compare
-focused feedback and typed parsing guidance separately on fresh work.
-Keep the held-out split sealed.
+**Next** — Bring a live fleet change through its original module,
+surrounding tests and human review. Track [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
+as a tooling contribution. Compare focused feedback on fresh work without
+adding task-specific hints. Keep the held-out split sealed.
 [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md)
 served two stateless requests on the same development task. Verify the
 server's tool protocol and cancellation before any guest comparison.
+Consider retiring Qwen4 once a replacement passes the daily FX and
+context checks and has a tested rollback. Keep the daily weights for now.
 INT8 projection prefill remains unproven for this checkpoint.
 [DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md) needs a compatible
 indexer and a measured bottleneck.

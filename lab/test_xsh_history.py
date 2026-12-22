@@ -9,7 +9,7 @@ import pytest
 
 from xsh.buildlib_reference import REVISION
 from xsh_cli import Task, prepare_cli
-from xsh_history import CAPTURE, CHANGES, DOCUMENT, GRAPH, LOGS, REPLY, REQUIRED, Change
+from xsh_history import CAPTURE, CHANGES, DOCUMENT, GRAPH, LOGS, REPLY, REQUIRED, SETTLE_FILE, SETTLE_FIX, Change, buildlib_file
 from xsh_port import grade, verify_track
 
 
@@ -46,6 +46,26 @@ def test_historical_verdict(driver: Path, tmp_path: Path, change: Change, failur
     assert before in prompt and after not in prompt
     assert_verdict(driver, stage, expected, before, failures)
     assert_verdict(driver, stage, expected, after, [])
+
+
+def test_settlement_contract(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "public guide", "", True, Task.SETTLE)
+    original = buildlib_file(SETTLE_FIX + "^", SETTLE_FILE)
+    fixed = buildlib_file(SETTLE_FIX, SETTLE_FILE)
+    prompt = (stage / "prompt.md").read_text()
+    assert len(expected) == 11 and prompt.endswith(original) and fixed not in prompt
+    assert original == (stage / "parent.xsh").read_text()
+    assert "Step.Probe" not in prompt and "test_outcomes_keep_states" not in prompt
+    (stage / "solution.xsh").write_text(original)
+    subprocess.run([driver, "module", stage], check=True)
+    record = json.loads((stage / "execution.json").read_text())
+    assert not record["timed_out"] and record["exit"] and "check.unknown-type" in record["stderr"]
+    assert not grade(stage, expected)
+    assert_verdict(driver, stage, expected, fixed, [])
+    assert_verdict(driver, stage, expected, fixed.replace("cause: failure)", "cause: null)"), [6, 7, 8, 9])
+    execute = "match execute(name, tasks.get(name)?)"
+    repeated = fixed.replace(execute, "let _ = execute(name, tasks.get(name)?)\n    " + execute)
+    assert_verdict(driver, stage, expected, repeated, list(range(2, 10)))
 
 
 TARGET = """##! Buildlib target control.

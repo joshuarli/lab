@@ -184,6 +184,65 @@ def reply_cases() -> tuple[list[object], list[object]]:
     return cases, expected
 
 
+SETTLE_FIX = "818def82d52a4aac89e23cf5fb8b27bee11f9b8b"
+SETTLE_FILE = "check_graph.xsh"
+
+
+def buildlib_file(revision: str, path: str) -> str:
+    if "BUILDLIB_VM" not in os.environ:
+        raise ValueError("set BUILDLIB_VM to use the local Buildlib history")
+    root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
+    return subprocess.check_output(["git", "--no-replace-objects", "show",
+                                    f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+
+
+def settlement_cases() -> tuple[list[dict], list[object]]:
+    outcomes = {"ready": ("current", "cached"), "ok": ("applied", "added"),
+                **{name: ("failed", "failed") for name in ("probe", "apply", "verify", "conflict", "post")},
+                "dependent": ("blocked", "failed prerequisites: probe"),
+                "join": ("blocked", "failed prerequisites: dependent, apply")}
+    causes = {"probe": "probe:31:failed", "apply": "apply:47:failed", "verify": "verify:59:failed"}
+    parents = {"dependent": ["probe"], "join": ["dependent", "apply"]}
+    phases = {"ready": 1, "ok": 3, "probe": 1, "apply": 2, "verify": 3, "conflict": 1, "post": 3}
+    cases = []
+    expected: list[object] = []
+    for order in [[], ["ready", "ok"], ["conflict", "post"], ["verify", "apply", "probe"], list(outcomes)]:
+        for jobs in (1, 3):
+            cases.append(dict(order=order, needs={name: parents.get(name, []) for name in order}, jobs=jobs))
+            rows = [dict(name=name, state=outcomes[name][0], detail=outcomes[name][1]) for name in order]
+            calls = [f"{name}-{phase}" for name in order for phase in ("probe", "apply", "verify")[:phases.get(name, 0)]]
+            expected.append(dict(outcomes=rows, causes={name: causes[name] for name in order if name in causes},
+                                 legacy=True, calls=sorted(calls)))
+    cases.append(dict(order=["ok"], needs={"ok": []}, jobs=0))
+    expected.append(dict(failure="jobs must be positive", legacy=True, calls=[]))
+    return cases, expected
+
+
+def prepare_settlement(stage: Path, guide: str) -> tuple[Path, list[object]]:
+    source = buildlib_file(SETTLE_FIX + "^", SETTLE_FILE)
+    instructions = (
+        "Extend the complete check_graph.xsh module below. Export type Settlement = "
+        "{outcomes: List[Outcome], causes: Map[Error]} and export proc settle(graph: Graph, "
+        "tasks: Map[Task], jobs: Int) -> Result[Settlement, Error]. Return the same ordered outcomes as "
+        "reconcile. In causes keep each original callback error under the failing task name, preserving "
+        "its type and payload. Omit tasks that returned normally, including conflicts, blocked tasks and "
+        "failed postconditions. Preserve scheduling, jobs validation, all existing exports and behavior. "
+        "Execute each callback only as required in the existing run. No external programs.\n")
+    cases, expected = settlement_cases()
+    regressions = ["selection_preserves_first_discovery_and_topological_waves", "outcomes_keep_states_and_details",
+                   "failures_block_dependents_with_ordered_prerequisites", "shared_resources_exclude_each_other_while_others_run"]
+    tests = [f"./check_graph_test.xsh::test_{name}" for name in regressions]
+    files = {name: buildlib_file(SETTLE_FIX + "^", name) for name in ("check_graph_test.xsh", "xsht-config.ini")}
+    data = dict(name=SETTLE_FILE, files=files, tests=tests, external=True,
+                caller=(DRIVERS / "settle_driver.xsh").read_text(), inputs=json.dumps(cases))
+    stage.mkdir()
+    (stage / "parent.xsh").write_text(source)
+    (stage / "prompt.md").write_text(instructions + guide + "\n" + source)
+    (stage / "main.xsh").write_bytes((DRIVERS / "integration_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+    return stage, expected
+
+
 @dataclass(frozen=True)
 class Change:
     entry: str
@@ -197,12 +256,7 @@ class Change:
     action: Literal["Fix", "Extend"] = "Fix"
 
     def read(self, path: str, *, fixed: bool) -> str:
-        if "BUILDLIB_VM" not in os.environ:
-            raise ValueError("set BUILDLIB_VM to use the local Buildlib history")
-        root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
-        revision = self.fix if fixed else self.fix + "^"
-        return subprocess.check_output(["git", "--no-replace-objects", "show",
-                                        f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+        return buildlib_file(self.fix if fixed else self.fix + "^", path)
 
     def module(self, *, fixed: bool) -> str:
         return self.excerpt(self.read(self.filename + ".xsh", fixed=fixed),

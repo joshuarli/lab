@@ -292,7 +292,8 @@ def test_buildlib_integration(driver: Path, tmp_path: Path, task: Task, digest: 
     cases, expected = change.examples()
     _, use, caller = DRIVER.with_name(change.driver).read_text().partition("\nuse solution\n")
     assert use and "solution." in caller
-    data = dict(name=filename, files=files, tests=tests, caller=caller.replace("solution.", ""), inputs=json.dumps(cases))
+    data = dict(name=filename, files=files, tests=tests, external=False,
+                caller=caller.replace("solution.", ""), inputs=json.dumps(cases))
 
     def check(version: str, source: str, failure: str | None = None) -> None:
         stage = tmp_path / version
