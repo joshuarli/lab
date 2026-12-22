@@ -16,7 +16,7 @@ from typing import BinaryIO
 
 import coding
 import telemetry
-from xsh_cli import Task, prepare_cli, prepare_tree, submission
+from xsh_cli import PAIRS, Task, prepare_cli, prepare_tree, submission
 
 DOC_RULE = "\nUse ##! for module documentation, ## immediately before an export, and ordinary # comments for private helpers.\n"
 
@@ -48,7 +48,8 @@ BINDING = Track(
     api=GUIDANCE.api,
 )
 PAIRED = replace(BINDING, harness="c0c57e85ab45ef6f301e60360e0037e45a520442")
-BINDING_TRACKS = (BINDING, PAIRED)
+WITH_IMPORTS = replace(BINDING, harness="7c99d4a59ca1ee77392682c5a91c2aa22f8c44df")
+BINDING_TRACKS = (BINDING, PAIRED, WITH_IMPORTS)
 LINT_TRACKS = (GUIDANCE, *BINDING_TRACKS)
 TRACKS = (CONTROL, *LINT_TRACKS)
 
@@ -238,7 +239,7 @@ def grade(stage: Path, expected: list[object]) -> bool:
 
 
 def replay(root: Path, xsh: Path, task: Task, stream: BinaryIO) -> bool:
-    source = submission(stream, paired=task is Task.WATCH)
+    source = submission(stream, paired=task in PAIRS)
     root.mkdir(mode=0o700)
     driver = xsh / "bench/codemode/codemode"
     guide = (xsh / "docs/agent-context.md").read_text()

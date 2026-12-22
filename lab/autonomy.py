@@ -23,9 +23,9 @@ import time
 import gate
 import guest_inference as inference
 import omlx_build
-from xsh_cli import Task, prepare_cli, submission
-from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE, WATCH_FILES
-from xsh_port import BINDING_TRACKS, DOC_RULE, LINT_TRACKS, PAIRED, TRACKS, grade, selected_track, verify_track
+from xsh_cli import PAIRS, Task, prepare_cli, submission
+from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE, lock_imports
+from xsh_port import BINDING_TRACKS, DOC_RULE, LINT_TRACKS, PAIRED, TRACKS, WITH_IMPORTS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
@@ -428,11 +428,12 @@ async def revisions(driver: Path, stage: Path, expected: list[object], calls: li
     return observations
 
 
-def watch_files(source: bytes) -> dict[str, bytes]:
+def pair_files(task: Task, source: bytes) -> dict[str, bytes]:
     module, tests = json.loads(source)
     if inference.pair_source(module.encode(), tests.encode()) != source:
         raise ValueError("expected a module and its test")
-    return {WATCH_FILES[0]: module.encode(), WATCH_FILES[1]: tests.encode()}
+    stem = PAIRS[task]
+    return {f"{stem}.xsh": module.encode(), f"{stem}_test.xsh": tests.encode()}
 
 
 def proposal(stage: Path, source: bytes) -> str:
@@ -441,10 +442,10 @@ def proposal(stage: Path, source: bytes) -> str:
         tree = Path(work)
         env = dict(PATH=os.environ["PATH"], GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                    GIT_CEILING_DIRECTORIES=str(stage.resolve()))
-        if task in MODULES or task is Task.WATCH:
+        if task in MODULES or task in PAIRS:
             parent = (stage / "parent.xsh").read_bytes()
-            if task is Task.WATCH:
-                original, revised = watch_files(parent), watch_files(source)
+            if task in PAIRS:
+                original, revised = pair_files(task, parent), pair_files(task, source)
             else:
                 original, revised = {MODULES[task]: parent}, {MODULES[task]: source}
             base = Path("src/buildlib/xsh")
@@ -484,7 +485,7 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
     data = console(stage)
     [rc] = re.findall(rb"^FX-STATUS ([0-9]{1,3})\r?$", data, re.MULTILINE)
     if status == 0 and int(rc) == 0:
-        return Outcome.SUBMITTED, submission(io.BytesIO(data), paired=stage.name == Task.WATCH)
+        return Outcome.SUBMITTED, submission(io.BytesIO(data), paired=stage.name in PAIRS)
     if status != 0 and data.splitlines()[-1] == b"VM-FAILED":
         return (Outcome.FAILED if int(rc) else Outcome.NO_ARTIFACT), None
     raise RuntimeError(f"unexpected guest termination in {stage.name}")
@@ -498,17 +499,22 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     name = IMPORTS.get(task)
     dependency = (name, (stage / name).read_bytes()) if name else None
     body = (stage / "prompt.md").read_text()
-    prompt = body if task is Task.WATCH else focus(tools, parent, dependency) + (
+    prompt = body if task in PAIRS else focus(tools, parent, dependency) + (
         extra + "\n" + body if parent is not None else body + extra)
     imported = dependency[1] if dependency else b""
     if parent is not None and (not parent or not prompt.encode().endswith(imported + parent)):
         raise ValueError("expected the complete parent at the end of the task file")
     payload(stage, prompt, author.model)
-    if task is Task.WATCH:
+    if task in PAIRS:
         parent = (stage / "parent.xsh").read_bytes()
-        (stage / "payload/pair").write_text("vm")
-        for file, data in watch_files(parent).items():
+        (stage / "payload/pair").write_text(PAIRS[task])
+        for file, data in pair_files(task, parent).items():
             (stage / "payload/work" / file).write_bytes(data)
+        if task is Task.MOLD:
+            modules = stage / "payload/modules"
+            modules.mkdir()
+            for file in lock_imports(PAIRS[task]):
+                (modules / file).write_bytes((stage / file).read_bytes())
     calls: list[inference.Call] = []
     started = time.monotonic()
     try:
@@ -578,6 +584,8 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     track = selected_track()
     if Task.WATCH in tasks and (track != PAIRED or tools is not ToolUse.CHECK or aid is not Aid.NONE):
         raise ValueError("watch_lines requires the paired harness, --tools check and --aid none")
+    if Task.MOLD in tasks and (track != WITH_IMPORTS or tools is not ToolUse.CHECK or aid is not Aid.NONE):
+        raise ValueError("mold_lock requires the imports harness, --tools check and --aid none")
     if tools is ToolUse.LINT and track not in LINT_TRACKS:
         raise ValueError("--tools lint requires the guidance track or binding track")
     xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
@@ -670,6 +678,7 @@ For guest runs set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MOD
 BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
 For watch_lines also set CODEMODE_HARNESS_REVISION to the paired harness and LAPUTA_ROOT
 to the local Laputa checkout. Use the default aid and tools for this task.
+For mold_lock select the harness with read-only imports and use the default aid and tools.
 Ctrl-C cancels active guests and lets bounded offline judges finish. A second forces exit.
 Always retry in a fresh directory. Exit 0 for a complete run even with failed
 tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.

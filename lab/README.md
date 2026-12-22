@@ -14,11 +14,14 @@ extends the checker to an error matched through a local `let`.
 | Guidance | `5c0abaf4a9b504b2652282c23b03820ea9ee052f` | `b5a8b69a29b1f8e3aa75ed0c177e92cccfe6a808` |
 | Binding | `0f3e2d89418541f4f89400f3fb8b79508b53693f` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
 | Paired edits | `c0c57e85ab45ef6f301e60360e0037e45a520442` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
+| Read-only imports | `7c99d4a59ca1ee77392682c5a91c2aa22f8c44df` | `bcdf9b71c45a7617005ab7ddee4e40a87d749646` |
 
-For paired edits select the new checkout and also set
+For the VM pair use the paired checkout and set
 `CODEMODE_HARNESS_REVISION=c0c57e85ab45ef6f301e60360e0037e45a520442`.
 Set `LAPUTA_ROOT` to the local Laputa repository when running
-`watch_lines`. Omit the harness variable to reproduce the earlier
+`watch_lines`. For `mold_lock` select the imports checkout and set
+`CODEMODE_HARNESS_REVISION=7c99d4a59ca1ee77392682c5a91c2aa22f8c44df`.
+Omit the harness variable to reproduce the earlier
 tracks. The paired harness keeps the binding tools, guide and signatures.
 
 Use the [arm64 build recipe](evidence/refresh/2026-12-22-guidance.md#reproduce)
@@ -184,7 +187,9 @@ module. The `quoted` and `lock_numbers` repairs give the agent a full
 caller for context and grade both direct and caller behavior.
 The [watch_lines ticket](evidence/refresh/2026-12-22-watch.md) edits
 the complete VM module and its test together. It requires paired edits,
-the default aid and the default checking instruction. All 28
+the default aid and the default checking instruction. The
+[mold_lock ticket](evidence/refresh/2026-12-22-locks.md) uses the same
+limits with a read-only set of Buildlib imports and callers. All 29
 named tasks are for development. Run a small named subset.
 
 ```sh
@@ -196,7 +201,8 @@ The output directory must be new. Keep it private. Each ticket writes a
 `settle`, `settle_tests`, `python_json`, `quoted` and `lock_numbers` this
 edits the original Buildlib path against its frozen parent.
 For `watch_lines` it edits only `src/buildlib/xsh/vm.xsh` and
-`src/buildlib/xsh/vm_test.xsh`. The `solution.xsh` file for this
+`src/buildlib/xsh/vm_test.xsh`. For `mold_lock` it edits `tool_cache.xsh`
+and `tool_cache_test.xsh` in the same directory. The `solution.xsh` file for a paired
 task stores the ordered JSON pair of UTF-8 texts, up to 32 KiB each.
 Other tickets add one standalone file under `proposals/`.
 The runner verifies the first user message against the task with

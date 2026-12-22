@@ -189,6 +189,7 @@ def reply_cases() -> tuple[list[object], list[object]]:
 SETTLE_FIX = "818def82d52a4aac89e23cf5fb8b27bee11f9b8b"
 SETTLE_FILE = "check_graph.xsh"
 FLEET_BASE = "a8dee71a38360e7cddea279087b05653615a4d54"
+LOCK_BASE = "93ea1d6a5ee610aa62fca07248cabe176c433766"
 CAUSES_FILE = "check_graph_test.xsh"
 JSON_FILE = "python_json.xsh"
 IMAGE_FILE = "image_bytes.xsh"
@@ -249,6 +250,42 @@ def prepare_watch(stage: Path, guide: str) -> tuple[Path, list[object]]:
     (stage / "main.xsh").write_bytes((DRIVERS / "watch_driver.xsh").read_bytes())
     (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
     return stage, ["callers", *checks, "passed", "failed"]
+
+
+def lock_imports(stem: str) -> list[str]:
+    closure = ("tool_cache", "tool_lock", "tool_install", "http_status", "lock_text", "locks",
+               "python_json", "targets", "hashing", "image_bytes")
+    return [f"{name}.xsh" for name in closure if name != stem]
+
+
+def prepare_lock(stage: Path, guide: str, stem: str) -> tuple[Path, list[object]]:
+    module = buildlib_file(LOCK_BASE, f"{stem}.xsh")
+    tests = buildlib_file(LOCK_BASE, f"{stem}_test.xsh")
+    files = {name: buildlib_file(LOCK_BASE, name) for name in lock_imports(stem)}
+    independent = (DRIVERS / f"{stage.name}_checks.xsh").read_text()
+    regression = f"test_{stage.name}"
+    job = (
+        "Fix Buildlib BLIB-14. The release planner accepts older mold .tar.gz archives, "
+        "but the lock reader rejects the resulting pins. Accept both .tar.gz and .tar.xz "
+        "for mold only. Preserve exact name, version, architecture and integrity checks. "
+        "Keep the current canonical name returned by expected_asset and all public APIs. ")
+    prompt = (
+        job + f"Edit only /work/{stem}.xsh and /work/{stem}_test.xsh, already present. "
+        f"Append one test named {regression} that fails on the original bug. Keep every original test byte. "
+        "Read-only dependencies and callers are in /modules, on XSH_MODULE_PATH. "
+        f"Use the shell only for xsht check {stem}.xsh {stem}_test.xsh. "
+        "No delegation. You have twelve requests. Finish with a short answer once checked.\n" + guide)
+    checks = [line.split()[1] for line in (tests + "\n" + independent).splitlines() if line.startswith("test ")]
+    data = dict(stem=stem, files=files, parent=module, tests=tests, checks=checks, independent=independent,
+                regression=regression)
+    stage.mkdir()
+    for name, body in files.items():
+        (stage / name).write_text(body)
+    (stage / "parent.xsh").write_bytes(pair_source(module.encode(), tests.encode()))
+    (stage / "prompt.md").write_text(prompt)
+    (stage / "main.xsh").write_bytes((DRIVERS / "lock_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+    return stage, [*checks, "passed", "failed"]
 
 
 def prepare_diagnostic(stage: Path, guide: str) -> tuple[Path, list[object]]:

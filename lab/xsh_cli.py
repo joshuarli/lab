@@ -51,6 +51,7 @@ class Task(StrEnum):
     QUOTED = "quoted"
     NUMBERS = "lock_numbers"
     WATCH = "watch_lines"
+    MOLD = "mold_lock"
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
     SUMS = xsh_history.SUMS.entry
@@ -58,6 +59,9 @@ class Task(StrEnum):
     NATIVE = xsh_history.NATIVE.entry
     HOST = "parse_host"
     MEMORY = "memory_summary"
+
+
+PAIRS = {Task.WATCH: "vm", Task.MOLD: "tool_cache"}
 
 
 def submission(stream: BinaryIO, *, paired: bool = False) -> bytes:
@@ -130,6 +134,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [xsh_history.prepare_diagnostic(root / task, guide)]
     if task is Task.WATCH:
         return [xsh_history.prepare_watch(root / task, guide)]
+    if task is Task.MOLD:
+        return [xsh_history.prepare_lock(root / task, guide, PAIRS[task])]
     if task in (Task.HOST, Task.MEMORY):
         return [xsh_telemetry.prepare(root, task, guide)]
     if task is not None and task in xsh_history.TICKETS:
