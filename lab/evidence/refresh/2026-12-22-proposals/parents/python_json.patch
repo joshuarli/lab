@@ -1,0 +1,88 @@
+diff --git a/src/buildlib/xsh/python_json.xsh b/src/buildlib/xsh/python_json.xsh
+index d85fb50..6842175 100644
+--- a/src/buildlib/xsh/python_json.xsh
++++ b/src/buildlib/xsh/python_json.xsh
+@@ -52,13 +52,82 @@ pure indentation(depth: Int) -> Str {
+   text
+ }
+
++pure pad_exp(e: Int) -> Str {
++  let a = if e < 0 { -e } else { e }
++  if a < 10 { "0" + f"{a}" } else { f"{a}" }
++}
++
++pure zeros(n: Int) -> Str {
++  var text = ""
++  for _ in range(n) { text += "0" }
++  text
++}
++
++pure format_python_float(text: Str) -> Str {
++  var sign = ""
++  var rest = text
++  if text.byte_len() > 0 and text[0..1] == "-" {
++    sign = "-"
++    rest = text[1..text.byte_len()]
++  } else if text.byte_len() > 0 and text[0..1] == "+" {
++    rest = text[1..text.byte_len()]
++  }
++  var exp_part = 0
++  var mant = rest
++  var idx = 0
++  while idx < rest.byte_len() {
++    if rest[idx..idx + 1] == "e" or rest[idx..idx + 1] == "E" {
++      exp_part = rest[idx + 1..rest.byte_len()] as Int ?? 0
++      mant = rest[0..idx]
++      idx = rest.byte_len()
++    } else {
++      idx += 1
++    }
++  }
++  var digits = ""
++  var dot_pos = -1
++  var seen = 0
++  var i = 0
++  while i < mant.byte_len() {
++    let c = mant[i..i + 1]
++    if c == "." {
++      dot_pos = seen
++    } else if c >= "0" and c <= "9" {
++      digits += c
++      seen += 1
++    }
++    i += 1
++  }
++  if digits.byte_len() == 0 { return sign + "0.0" }
++  if dot_pos < 0 { dot_pos = seen }
++  var lead = 0
++  while lead < digits.byte_len() and digits[lead..lead + 1] == "0" { lead += 1 }
++  if lead == digits.byte_len() { return sign + "0.0" }
++  digits = digits[lead..digits.byte_len()]
++  var e_exp = digits.byte_len() - 1 + exp_part - (seen - dot_pos)
++  var tail = digits.byte_len()
++  while tail > 1 and digits[tail - 1..tail] == "0" { tail -= 1 }
++  digits = digits[0..tail]
++  if e_exp < -4 or e_exp >= 16 {
++    let head = digits[0..1]
++    let frac = if digits.byte_len() > 1 { "." + digits[1..digits.byte_len()] } else { "" }
++    sign + head + frac + "e" + (if e_exp < 0 { "-" } else { "+" }) + pad_exp(e_exp)
++  } else if e_exp < 0 {
++    sign + "0." + zeros(-e_exp - 1) + digits
++  } else if e_exp + 1 >= digits.byte_len() {
++    sign + digits + zeros(e_exp + 1 - digits.byte_len()) + ".0"
++  } else {
++    sign + digits[0..e_exp + 1] + "." + digits[e_exp + 1..digits.byte_len()]
++  }
++}
++
+ ## Render `value` indented for nesting level `depth`, with object keys sorted.
+ export proc render(value: Any, depth: Int = 0) -> Result[Str, Error] {
+   match value {
+     null => Ok("null")
+     flag is Bool => Ok(if flag { "true" } else { "false" })
+     number is Int => Ok(f"{number}")
+-    number is Float => Ok(rx"e([+-])([0-9])$".replace(json.encode(number)?, with: r"""e${1}0${2}"""))
++    number is Float => Ok(format_python_float(json.encode(number)?))
+     text is Str => json_string(text)
+     items is List[Any] => {
+       return Ok("[]") when items.len() == 0

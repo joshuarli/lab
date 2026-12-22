@@ -9,10 +9,11 @@ import subprocess
 
 import pytest
 
+from autonomy import MODULES
 from guest_inference import LINT_COMMAND
 import telemetry
 from xsh_cli import DRIVER, LOG, Task, file_cases, prepare_cli
-from xsh_history import CAUSES_FILE, HISTORY, SETTLE_FILE, reference
+from xsh_history import HISTORY, reference
 from xsh_port import BINDING_TRACKS, LINT_TRACKS, Track, grade, selected_track, verify_track
 
 
@@ -203,10 +204,11 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str, *, patch: str | None
     (Task.SETTLE, "settle-native", "10a73ce6aff60dd23e40c82f624bfd6b06b88651321a67afec157386c27b759a"),
     (Task.CAUSES, "settle_tests", "b5e7ae7b7a11953f4dbe476b8441a31385353fdfcd6e9551df1a1d642b41a001"),
     (Task.CAUSES, "settle_tests-reviewed", "0fb9a49d246b45acb7c56e46213ea6af33165dbc8b1b91fbaefbc5370b5c7286"),
+    (Task.JSON, "python_json", "3bb8ef344d0552813dab2682e3f33bfa25c053d9eeaf0472b8d87033a5ac75da"),
 ])
-def test_int4_graph_proposal(driver: Path, tmp_path: Path, task: Task, patch: str, digest: str) -> None:
+def test_int4_module_proposal(driver: Path, tmp_path: Path, task: Task, patch: str, digest: str) -> None:
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
-    target = tmp_path / "src/buildlib/xsh" / (CAUSES_FILE if task is Task.CAUSES else SETTLE_FILE)
+    target = tmp_path / "src/buildlib/xsh" / MODULES[task]
     target.parent.mkdir(parents=True)
     target.write_bytes((stage / "parent.xsh").read_bytes())
     apply_patch(tmp_path, PROPOSALS / "parents" / f"{patch}.patch")
