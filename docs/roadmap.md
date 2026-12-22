@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Next: R8-02 on sentry.** R8-01 shipped and rollback passed. See the [receipt](../lab/evidence/refresh/2026-12-22.md). Start the matched BF16 and affine8 tests after model transfers release memory and swap stabilizes. Verify real KV allocation and SSD restore before escalating to two lanes. R8-04 still needs the three selected tasks on the old FX pin before R8-03 changes it.
+**Next: R8-05 on sentry.** R8-02 complete. Keep uncompressed FP16 KV pending coding evidence. Start with #6798 against 5a4b2262. Its language.py hunk overlaps the carried #6419. Preserve the single-row views when adding to_singleton. Check #6809 separately for SSD support before a live trial. See the [receipt](../lab/evidence/refresh/2026-12-22.md#r8-02-observations). R8-03 is blocked on local provider enforcement. R8-04's three selected tasks remain pending on both FX pins.
 
 Shipped stack: oMLX 0.8.8 from laputa-systems/omlx `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (v0.8.8 plus [#6419](https://github.com/jundot/omlx/pull/6419) at 7f449705), Qwen4 oQ4e with DFlash2, trust_remote_code off, FX 0.0.20 @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7`, 128K context, 16K replies, two children.
 
@@ -66,12 +66,12 @@ Not copied, because it is obsolete or can be rebuilt: prefix caches, Cargo targe
 
 R8-01 host setup completed on Dec 22 UTC.
 - The [task venv](../lab/README.md#setup-and-task-venv) and snapshots are ready. Repeat setup if disposable state is removed.
-- Downloads started in `~/.omlx/r8-models/` for both Glimmer checkpoints, Swift oQ4e and oQ3h. The one-off `qwen4-r8` tmux session retries interrupted transfers and runs `hf cache verify --fail-on-missing-files` at the pinned revisions. Check each sibling `.log` for VERIFIED before using the model.
+- Both Glimmer checkpoints, Swift oQ4e and oQ3h passed checksum verification in `~/.omlx/r8-models/` at the [pinned revisions](../lab/evidence/refresh/2026-12-22.md#follow-up-on-sentry). Keep them outside daily discovery until qualification.
 - `setup.sh` reuses the installed FX release. The FX checkout in `~/repos/laputa-systems/fx` is on current `main`, so rebuilding the old pin needs a separate checkout passed as `FX_REPO`.
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 
-**Goal / state:** R8-01 complete. Raise verified coding outcomes on the 48 GB M5 Max, not only token speed. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
+**Goal / state:** R8-01 and R8-02 complete. R8-03 blocked. Raise verified coding outcomes on the 48 GB M5 Max, not only token speed. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
 
 **Decisions:** owner direction, 2026-12-21. Adopt 0.8.8 first and freeze it as the reference before any experiment. Prioritize memory-efficient concurrency over M1-specific kernels. Treat Muse Glimmer 1.5 as a serious alternative to Qwen4. Run the refresh (R8-01 to R8-05, R8-07) and the capability comparison (R8-06, R8-09) as separate cycles.
 
@@ -92,13 +92,15 @@ R8-01 host setup completed on Dec 22 UTC.
 
 **R8-04 — coding regression.** Run the three failed tasks before and after R8-03 with the same time budget. Do not start another full matrix first.
 
+R8-03 blocked on a76258a9. The [offline probe](../lab/evidence/refresh/2026-12-22.md#r8-03-offline-rejection) selected opencode-go through a config addition and an explicit agent flag despite FX_PROVIDER=omlx. Require a consumer-specific provider restriction before live qualification. Keep d09ab5f8 and run the old arm before switching.
+
 **R8-05 — open QSA PRs (15–20 min).**
 - [#6798](https://github.com/jundot/omlx/pull/6798) (`6b34308f`) returns a request to the singleton QSA cache after a short neighbor finishes. Measure a long parent's decode rate before a short child joins and after it leaves.
 - [#6809](https://github.com/jundot/omlx/pull/6809) (`3c2fe89e`) adds NVFP4 QSA KV, reported as 20.0 to 5.625 GiB of K/V at 1M context. SSD persistence is reported unfinished. Compare BF16, affine8, affine4 and NVFP4 in that order on memory, retrieval, coding quality and cache restore.
 - Inexpensive regression screens: drafts [#6812](https://github.com/jundot/omlx/pull/6812) (`be2f628c`, uninitialized recurrent cache state) and [#6278](https://github.com/jundot/omlx/pull/6278) (`6ab66900`, queue stall behind a deferred request).
 - Only if profiling the new reference shows large transient allocations: [#6666](https://github.com/jundot/omlx/pull/6666), then drafts [#6708](https://github.com/jundot/omlx/pull/6708) and [#6712](https://github.com/jundot/omlx/pull/6712).
 
-**R8-06 — Muse Glimmer 1.5 30B.** Use [oQ4e](https://huggingface.co/mlx-community/Muse-Glimmer-1.5-30B-oQ4e) @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165` (19.2 GiB) and the [assistant drafter](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant) @ `f8417c127ef82fd30337acd210ea2a89c9f9f65c` (5.2 GiB). Downloads started on sentry. Meta reports higher agentic coding scores than Qwen4 and about a third of the output tokens per task, at xhigh effort and not for this quantization. Run the three R8-04 tasks and `shck-2-minified-heredoc`; compare accepted tasks, wall time and total tokens, not tokens per second.
+**R8-06 — Muse Glimmer 1.5 30B.** Use [oQ4e](https://huggingface.co/mlx-community/Muse-Glimmer-1.5-30B-oQ4e) @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165` (19.2 GiB) and the [assistant drafter](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant) @ `f8417c127ef82fd30337acd210ea2a89c9f9f65c` (5.2 GiB). Both downloads verified on sentry. Meta reports higher agentic coding scores than Qwen4 and about a third of the output tokens per task, at xhigh effort and not for this quantization. Run the three R8-04 tasks and `shck-2-minified-heredoc`; compare accepted tasks, wall time and total tokens, not tokens per second.
 
 **R8-07 — wide verification and prompt copying.** [#6161](https://github.com/jundot/omlx/pull/6161) (`5bb6c008`) reports 247 to 1,751–2,119 tok/s on a favorable oQ8e code-edit workload. [#5958](https://github.com/jundot/omlx/pull/5958) (`ece6a32c`, draft) is narrower. Check numerical parity, peak memory and verified wall-clock completion.
 
