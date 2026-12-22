@@ -1,0 +1,69 @@
+diff --git a/proposals/qmp_response.xsh b/proposals/qmp_response.xsh
+new file mode 100644
+index 0000000..b5009c8
+--- /dev/null
++++ b/proposals/qmp_response.xsh
+@@ -0,0 +1,63 @@
++##! Buildlib maintenance exercise.
++## Protocol failures, command rejections carrying QEMU's error class and desc, and uncertain mutation outcomes.
++export error QmpError = Protocol(message: Str) | Rejected(class: Str, message: Str) | Indeterminate(operation: Str)
++
++proc qmp_wait(fd: Int, event: Str, deadline: Int) {
++  let remaining = deadline - time.monotonic()?
++  return Err(QmpError.Protocol("QMP deadline expired")) when remaining <= 0
++  let ready = unix.poll_fd(fd, [event], timeout_ms: (remaining + 999999) / 1000000)?
++  if ! (event in ready) { return Err(QmpError.Protocol("QMP socket unavailable or timed out")) }
++}
++
++type QmpFrame = {message: Any, pending: Bytes}
++
++type QmpReply = {value: Any, pending: Bytes}
++
++proc qmp_frame(fd: Int, pending: Bytes, deadline: Int) -> Result[QmpFrame, Error] {
++  var buffer = pending
++  var scanned = 0
++  loop {
++    return Err(QmpError.Protocol("QMP deadline expired")) when time.monotonic()? >= deadline
++    let endings = regex.find_bytes("\n", buffer.slice(scanned))?
++    if ! endings.is_empty() {
++      let end = scanned + endings[0].start
++      return Err(QmpError.Protocol("QMP frame exceeds 1 MiB")) when end > 1048576
++      let message = json.decode(buffer.slice(0, end) as Str)?
++      return Err(QmpError.Protocol("QMP deadline expired")) when time.monotonic()? >= deadline
++      return {message, pending: buffer.slice(end + 1)}
++    }
++
++    return Err(QmpError.Protocol("QMP frame exceeds 1 MiB")) when buffer.len() > 1048576
++    scanned = buffer.len()
++    qmp_wait(fd, "readable", deadline)
++    let part = unix.read_fd(fd, 4096)?
++    return Err(QmpError.Protocol("QMP socket closed")) when part.is_empty()
++    buffer = bytes.concat([buffer, part])
++  }
++}
++
++## qmp_response for the standalone fixture.
++export proc qmp_response(fd: Int, pending: Bytes, id: Int, deadline: Int) -> Result[QmpReply, Error] {
++  var buffer = pending
++  loop {
++    let frame = qmp_frame(fd, buffer, deadline)?
++    buffer = frame.pending
++    let message = frame.message
++    continue when json.get(message, ["event"], null) != null
++    if json.get(message, ["id"], null) != id { return Err(QmpError.Protocol("unexpected QMP response id")) }
++    let failure = json.get(message, ["error"], null)
++    if failure != null {
++      let kind = match json.get(failure, ["class"], "").require(Str) {
++        Ok(text) => text
++        Err(_) => ""
++      }
++      let detail = match json.get(failure, ["desc"], "").require(Str) {
++        Ok(text) => text
++        Err(_) => ""
++      }
++      return Err(QmpError.Rejected(class: kind, message: detail))
++    }
++
++    return {value: json.get(message, ["return"])?, pending: buffer}
++  }
++}

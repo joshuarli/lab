@@ -1,0 +1,24 @@
+diff --git a/proposals/parse_required.xsh b/proposals/parse_required.xsh
+new file mode 100644
+index 0000000..0dc062a
+--- /dev/null
++++ b/proposals/parse_required.xsh
+@@ -0,0 +1,18 @@
++##! Buildlib maintenance exercise.
++## The required workflow files from newline-separated text: blanks are skipped, the rest must be
++## distinct `.github/workflows` or `.niceforge/workflows` files.
++export pure parse_required(text: Str) -> Result[List[Str], Error] {
++  var paths: List[Str] = []
++  for line in text.lines() {
++    let path = line.trim()
++    continue when path.is_empty()
++    guard rx"^(?:\.github|\.niceforge)/workflows/[A-Za-z0-9_.-]+\.ya?ml$".matches(path) else {
++      fail f"invalid required workflow path: {path}"
++    }
++    guard path not in paths else { fail f"duplicate required workflow: {path}" }
++    paths += [path]
++  }
++
++  guard ! paths.is_empty() else { fail "no required workflows" }
++  Ok(paths)
++}

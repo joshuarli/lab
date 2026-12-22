@@ -130,6 +130,8 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
     (Task.CHANGES, "be4b6923cdd3f01216392b1042d4285a4785460f0d0dd83a8ca3344bcfcd0d57"),
     (Task.CAPTURE, "2e9f29415706fad816f7beb603cbe2aa23af31571776d5b6f32560f885d82bc0"),
     (Task.GRAPH, "845a11a9aaff7daff05643840101aafd51479725d5c2ef1e46a61284cfd566c1"),
+    (Task.REPLY, "aab4ac8b169e5ab6962fdbb0bb6c4566a776e80e1721067bd871f1fc50342dfd"),
+    (Task.REQUIRED, "d00b53e7cd6a7b9f717495baee6dc5094eed00de59ea0470ca37d5664d409fb2"),
 ])
 def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
     change = HISTORY[task]
@@ -144,6 +146,30 @@ def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str
                 files = [prefix + "a", "  internal space ", "z" + suffix]
                 cases.append(dict(output="\n".join(files) + "\n", code="0"))
                 expected.append(files)
+    if task is Task.REPLY:
+        event = '{"event":"STOP"}\r\n'
+        for prefix in ("", event, event * 4):
+            for kind in ("Error", "错", 1, False, None):
+                for detail in ("missing\n'asset'", "🔴", [], None):
+                    error = {k: v for k, v in (("class", kind), ("desc", detail)) if v is not None}
+                    cases.append(prefix + json.dumps({"id": 5, "error": error}) + "\r\n")
+                    expected.append(dict(kind=kind if isinstance(kind, str) else "",
+                                         message=detail if isinstance(detail, str) else ""))
+            for pending in ("", event, '{"partial"'):
+                cases.append(prefix + '{"id":5,"return":[1,false]}\n' + pending)
+                expected.append(dict(value=[1, False], pending=pending))
+    if task is Task.REQUIRED:
+        for base in ("a", "nightly.A_0-9", ".hidden", "release.2.4"):
+            for suffix in ("yml", "yaml"):
+                paths = [f".{owner}/workflows/{base}.{suffix}" for owner in ("niceforge", "github")]
+                for a, b in permutations(paths):
+                    cases.extend([f"\t{a} \r\n\n {b}\t", f"{a}\n {b} \n {a}"])
+                    expected.extend([[a, b], f"duplicate required workflow: {a}"])
+        for base in ("", "dir/a", "a b", "🧰", "x@y", "a.yaml/", "é", "a#b"):
+            for owner in ("niceforge", "github"):
+                path = f".{owner}/workflows/{base}.yaml"
+                cases.append(f" {path}\n{path}\n")
+                expected.append(f"invalid required workflow path: {path}")
     if task is Task.GRAPH:
         extra: list[object] = []
         names = ["parse", "lint", "test", "pack"]
@@ -185,6 +211,7 @@ def test_publish_proposal(driver: Path, tmp_path: Path) -> None:
 @pytest.mark.parametrize(("task", "digest"), [
     (Task.TARGET, "3638c4aca58517d0ef994bc7650f35d8abbdbeb2d477ff8fe91520da739ccdbb"),
     (Task.ASSETS, "0371677aae8808d9944146b5b85ae1860ac5597f4bcaa9f14279c20537513540"),
+    (Task.BUDGETS, "303d1250717ad08b0ee0e42e8d28880488bf0cd78ee272e5388644783275f619"),
 ])
 def test_fleet_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
     source = apply_proposal(tmp_path, task, digest)
@@ -197,6 +224,12 @@ def test_fleet_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -
             for machine in ("x86_64", "amd64", "AMD64", "X86_64", "arm64", "ARM64", "AARCH64", "aarch64", "",
                             " x86_64", "x86-64", "riscv64", "arm64\n", "💻"):
                 extra.append([system, machine])
+    elif task is Task.BUDGETS:
+        for name in ("aarch64-apple-darwin", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl",
+                     "aarch64-apple-darwin ", "雪"):
+            for limits in ({}, {"x": 0}, {"size": 1.0, "extra": [None, True, {"n": -7}]}, {"obj": {"🔥": []}}, [], ""):
+                for version in (1, True, 1.0):
+                    extra.append(json.dumps(dict(schema_version=version, targets={name: limits}, comment="1.0")))
     else:
         for name in (" file", "tail ", "ß", "装", ".hidden", "a\tb", "z\n", "a\\b", "two words", "📦"):
             for kind in ("file", "link", "dir"):

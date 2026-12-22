@@ -1,0 +1,29 @@
+diff --git a/proposals/load_budgets.xsh b/proposals/load_budgets.xsh
+new file mode 100644
+index 0000000..38e72a5
+--- /dev/null
++++ b/proposals/load_budgets.xsh
+@@ -0,0 +1,23 @@
++##! Release budget loading.
++##
++## Release budgets.
++export type ReleaseBudgets = {path: Path, targets: Map[Map[Any]]}
++
++type BudgetDocument = {schema_version: Int, targets: Map[Map[Any]]}
++
++## Load and validate release budgets.
++export proc load_budgets(source: Path) -> Result[ReleaseBudgets, Error] {
++  let text = source.read_text()?
++  let document = json.decode(text)?.require(BudgetDocument)?
++  if document.schema_version != 1 {
++    fail "schema_version must be 1"
++  }
++  let supported = ["aarch64-apple-darwin", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]
++  for {key, value} in document.targets {
++    if key not in supported {
++      fail f"targets: unsupported target {key}"
++    }
++    let _ = value
++  }
++  ReleaseBudgets(path: source, targets: document.targets)
++}

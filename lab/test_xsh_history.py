@@ -118,6 +118,16 @@ def test_release_port(driver: Path, tmp_path: Path, task: Task, original: str, m
     assert_verdict(driver, stage, expected, good.replace(original, mutation), failures)
 
 
+def test_checksum_directory_guard(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, Task.SUMS)
+    source = (Path(__file__).with_name("xsh") / "write_sha256sums_control.xsh").read_text()
+    guard = '  if (directory.is_dir() ?? false) != true { fail "invalid directory" }\n'
+    guarded = source.replace("  let children =", guard + "  let children =")
+    assert_verdict(driver, stage, expected, guarded, [])
+    assert_verdict(driver, stage, expected, guarded.replace("(directory.is_dir() ?? false)", "directory.is_dir() ?? false"),
+                   [2, 3, 4, 5, 10])
+
+
 @pytest.mark.parametrize(("task", "source"), [(Task.TARGET, TARGET), (Task.ASSETS, ASSETS)])
 def test_module_declarations(driver: Path, tmp_path: Path, task: Task, source: str) -> None:
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
