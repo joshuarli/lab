@@ -37,6 +37,9 @@ class Task(StrEnum):
     LOGS = xsh_history.LOGS.entry
     CHANGES = xsh_history.CHANGES.entry
     CAPTURE = xsh_history.CAPTURE.entry
+    GRAPH = xsh_history.GRAPH.entry
+    TARGET = xsh_history.TARGET.entry
+    ASSETS = xsh_history.ASSETS.entry
 
 
 def submission(stream: BinaryIO) -> bytes:
@@ -101,8 +104,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [prepare_files(root, task, guide, signatures if guided else "")]
     if task is Task.DEADLINE:
         return [prepare_deadline(root, guide)]
-    if task is not None and task in xsh_history.HISTORY:
-        return [xsh_history.prepare(root, xsh_history.HISTORY[task], guide)]
+    if task is not None and task in xsh_history.TICKETS:
+        return [xsh_history.prepare(root, xsh_history.TICKETS[task], guide)]
     events = inspect.getsource(telemetry.inference_intervals)
     process = inspect.getsource(grading.Grader._returncode)
     if (hashlib.sha256(events.encode()).hexdigest() != "f30faa7b69a472dfb4dafc5a4c4ebcab7ac731e89b1dcc88601f991b3aea76e2"

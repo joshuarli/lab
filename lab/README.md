@@ -67,6 +67,10 @@ The [discovery screen](evidence/refresh/2026-12-22-discovery.md)
 defines how to interpret its shell observations.
 See the [lab operation contracts](evidence/refresh/2026-12-22-operations.md)
 for JSON, symlink and process supervision tasks.
+The [Buildlib ports and dependency feature](evidence/refresh/2026-12-22-fleet.md)
+require Python 3.15 for their pinned Python references. The Buildlib checkout
+must include the named historical Git objects. Other tickets keep the
+Python 3.11 minimum.
 
 ```sh
 python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both

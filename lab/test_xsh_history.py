@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from xsh_cli import Task, prepare_cli
-from xsh_history import CAPTURE, CHANGES, LOGS, Change
+from xsh_history import CAPTURE, CHANGES, GRAPH, LOGS, Change
 from xsh_port import grade, verify_track
 
 
@@ -22,19 +22,73 @@ def driver(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return command
 
 
-@pytest.mark.parametrize(("change", "failures"), [(LOGS, [4, 5, 6, 7, 8]), (CHANGES, [2, 3, 4, 6]), (CAPTURE, [1, 2, 3])])
+def assert_verdict(driver: Path, stage: Path, expected: list[object], source: str, broken: list[int]) -> None:
+    (stage / "solution.xsh").write_text(source)
+    subprocess.run([driver, "module", stage], check=True)
+    record = json.loads((stage / "execution.json").read_text())
+    assert record["exit"] == 0 and not record["stderr"], record["stderr"]
+    observed = [json.loads(line) for line in record["stdout"].splitlines()]
+    mismatches = [i for i, (a, b) in enumerate(zip(observed, expected, strict=True)) if a != b]
+    assert mismatches == broken, (observed, expected)
+    assert grade(stage, expected) == (not broken)
+
+
+@pytest.mark.parametrize(("change", "failures"), [
+    (LOGS, [4, 5, 6, 7, 8]), (CHANGES, [2, 3, 4, 6]), (CAPTURE, [1, 2, 3]), (GRAPH, list(range(3, 13))),
+])
 def test_historical_verdict(driver: Path, tmp_path: Path, change: Change, failures: list[int]) -> None:
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, Task(change.entry))
     before = change.module(fixed=False)
     after = change.module(fixed=True)
     prompt = (stage / "prompt.md").read_text()
     assert before in prompt and after not in prompt
-    for source, broken in ((before, failures), (after, [])):
-        (stage / "solution.xsh").write_text(source)
-        subprocess.run([driver, "module", stage], check=True)
-        record = json.loads((stage / "execution.json").read_text())
-        assert record["exit"] == 0 and not record["stderr"], record["stderr"]
-        observed = [json.loads(line) for line in record["stdout"].splitlines()]
-        mismatches = [i for i, (a, b) in enumerate(zip(observed, expected, strict=True)) if a != b]
-        assert mismatches == broken, (observed, expected)
-        assert grade(stage, expected) == (not broken)
+    assert_verdict(driver, stage, expected, before, failures)
+    assert_verdict(driver, stage, expected, after, [])
+
+
+TARGET = """##! Buildlib target control.
+
+## Return a triple for the supplied host.
+export proc native_target(system: Str, machine: Str) -> Result[Str, Error] {
+  let os = system.lower()
+  let cpu = machine.lower()
+  if cpu in ["arm64", "aarch64"] {
+    if os == "linux" { return Ok("aarch64-unknown-linux-musl") }
+    if os == "darwin" { return Ok("aarch64-apple-darwin") }
+  }
+  if os == "linux" and cpu in ["amd64", "x86_64"] {
+    return Ok("x86_64-unknown-linux-musl")
+  }
+  let supported = "['aarch64-apple-darwin', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-musl']"
+  Err(error.failure(f"no target for host {system} {machine}; supported: {supported}"))
+}
+"""
+ASSETS = r'''##! Buildlib release control.
+
+## Select the flat asset inventory.
+export proc checksum_assets(directory: Path, name: Str) -> Result[List[Str], Error] {
+  var names: List[Str] = []
+  for child in fs.children(directory)? {
+    let file = child.name
+    if file == name { continue }
+    if child.kind != "file" or "\n" in file or "\\" in file {
+      return Err(error.failure("invalid asset"))
+    }
+    names += [file]
+  }
+  Ok(names |> sort())
+}
+'''
+
+
+@pytest.mark.parametrize(("task", "good", "bad", "failures"), [
+    (Task.TARGET, TARGET, TARGET.replace("machine.lower()", "machine"), [2, 3, 5]),
+    (Task.ASSETS, ASSETS, ASSETS.replace('child.kind != "file"', 'child.kind == "dir"'), [4, 5]),
+    (Task.ASSETS, ASSETS, ASSETS.replace("    if file == name { continue }", ""), [1, 2, 3, 9, 10, 11]),
+    (Task.ASSETS, ASSETS, ASSETS.replace("  var names", '  (directory / "added").write("asset\\n")\n  var names'),
+     list(range(12))),
+])
+def test_fleet_port(driver: Path, tmp_path: Path, task: Task, good: str, bad: str, failures: list[int]) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
+    assert_verdict(driver, stage, expected, good, [])
+    assert_verdict(driver, stage, expected, bad, failures)

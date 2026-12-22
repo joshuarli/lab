@@ -1,4 +1,4 @@
-"""Replay isolated Buildlib function edits from pinned Git objects."""
+"""Replay isolated Buildlib ports and function edits from pinned Git objects."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -6,6 +6,63 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
+from typing import Literal
+
+
+DRIVERS = Path(__file__).with_name("xsh")
+
+
+def reference(entry: str, cases: list[object]) -> tuple[str, list[object]]:
+    result = json.loads(subprocess.check_output(
+        [sys.executable, "-I", "-B", DRIVERS / "buildlib_reference.py"],
+        input=json.dumps(dict(entry=entry, cases=cases)), text=True))
+    if len(result["expected"]) != len(cases):
+        raise ValueError("incomplete Buildlib reference")
+    return result["source"], result["expected"]
+
+
+def target_cases() -> list[object]:
+    return [["Linux", "aarch64"], ["linux", "arm64"], ["LINUX", "AMd64"], ["liNuX", "X86_64"],
+            ["Darwin", "arm64"], ["DARWIN", "AARCH64"], ["Darwin", "x86_64"], ["Linux", "riscv64"],
+            ["FreeBSD", "arm64"], ["", ""], ["Linux ", "amd64"], ["darwin", " arm64"]]
+
+
+def asset_cases() -> list[object]:
+    def case(files: list[str], *, link: str = "", directory: str = "", skip: str = "SHA256SUMS") -> dict:
+        entries = [dict(name=name, kind="file") for name in files]
+        if link:
+            entries.append(dict(name=link, kind="link"))
+        if directory:
+            entries.append(dict(name=directory, kind="dir"))
+        return dict(entries=entries, skip=skip)
+
+    return [case([]), case(["SHA256SUMS"]), case(["z", "a b", ".hidden", "SHA256SUMS", " a", "汉", "😀"]),
+            case(["a", "SHA256SUMS", "b"], skip="a"), case(["target"], link="alias"), case([], link="broken"),
+            case(["a"], directory="nested"), case(["a\nb"]), case(["x\\y"]), case(["a"], directory="SHA256SUMS"),
+            case(["target"], link="current", skip="current"), case(["x\ny", "good"], skip="x\ny")]
+
+
+def graph_cases() -> tuple[list[object], list[object]]:
+    def case(needs: dict, *targets: str, repeat: str = "") -> dict:
+        return dict(needs=needs, declared=[*needs, *([repeat] if repeat else [])], targets=targets)
+
+    cases: list[object] = [
+        case(dict(single=[]), "single"),
+        case(dict(pack=["build", "docs"], docs=["fetch"], fetch=[], build=["fetch"], unused=[]), "pack"),
+        case(dict(b=["a"], c=["a"], a=[], d=["b"]), "c", "b", "c"),
+        case(dict(a=[]), "a", repeat="a"),
+        case(dict(child=["z", "a", "z"], other=["a", "b"]), "child"),
+        case(dict(good=[], unused=["none"]), "good"),
+        case(dict(valid=[]), "absent"),
+        case(dict(valid=[]), "valid", "absent"),
+        case(dict(a=["b"], b=["a"]), "a"),
+        case(dict(good=[], a=["a"], tail=["a"]), "good"),
+        case(dict(a=["c"], b=["a"], c=["b"]), "a"),
+        case(dict(a=["missing"]), "absent", repeat="a"),
+        case(dict(a=["a"], b=["missing"]), "absent"),
+    ]
+    return cases, reference("prepare", cases)[1]
 
 
 def log_cases() -> tuple[list[object], list[object]]:
@@ -53,13 +110,14 @@ class Change:
     driver: str
     contract: str
     examples: Callable[[], tuple[list[object], list[object]]]
+    action: Literal["Fix", "Extend"] = "Fix"
 
     def module(self, *, fixed: bool) -> str:
         if "BUILDLIB_VM" not in os.environ:
             raise ValueError("set BUILDLIB_VM to use the local Buildlib history")
         root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
         revision = self.fix if fixed else self.fix + "^"
-        data = subprocess.check_output(["git", "show", f"{revision}:src/buildlib/xsh/{self.filename}.xsh"],
+        data = subprocess.check_output(["git", "--no-replace-objects", "show", f"{revision}:src/buildlib/xsh/{self.filename}.xsh"],
                                        text=True, cwd=root)
         lines = data.splitlines(keepends=True)
         selected = self.fixed_lines if fixed else self.parent_lines
@@ -93,17 +151,49 @@ CAPTURE = Change("new_capture", "readiness", "3eb4747cc088353b83482ff70846900fa0
                  "If TMPDIR is unusable, retry capture creation in /tmp. Keep using TMPDIR when possible. "
                  "Each call must return a distinct existing empty regular file with mode 0600. Preserve "
                  "exclusive creation. Do not create missing directories or use external programs.", capture_cases)
-HISTORY = {change.entry: change for change in (LOGS, CHANGES, CAPTURE)}
+GRAPH = Change("prepare", "check_graph", "7b5b8cc7eb030f40634f3e8cae16400ed36855d2",
+               ((3, 4), (37, 129)), ((3, 4), (37, 168)), "graph_driver.xsh",
+               "Add specific dependency diagnostics. Validate the full graph before selection. In priority order "
+               "report exactly: duplicate task name, missing task prerequisites: a, b (all missing names, sorted "
+               "and deduplicated), task dependency cycle: ['a', 'b', 'a'] (begin at the first declared cycle "
+               "member and follow dependency to dependent, repeating the start), unknown task 'name' (first "
+               "unknown requested target). Each cyclic graph has one simple cycle. Keys are exactly the distinct "
+               "declared names, identifiers are plain ASCII, targets are nonempty. Preserve successful ordering, "
+               "predecessor closure and priority. Use only XSH built-ins.", graph_cases, "Extend")
+HISTORY = {change.entry: change for change in (LOGS, CHANGES, CAPTURE, GRAPH)}
 
 
-def prepare(root: Path, change: Change, guide: str) -> tuple[Path, list[object]]:
+@dataclass(frozen=True)
+class Port:
+    entry: str
+    contract: str
+    cases: Callable[[], list[object]]
+
+
+TARGET = Port("native_target", "Export proc native_target(system: Str, machine: Str) -> Result[Str, Error]. "
+              "Both arguments are supplied. On success return the matching triple only. On unsupported input "
+              "return an error with the exact Python message, including original case and the sorted list of "
+              "supported triples. Do not inspect the real host.", target_cases)
+ASSETS = Port("checksum_assets", "Export proc checksum_assets(directory: Path, name: Str) -> Result[List[Str], Error]. "
+              "The directory exists and has UTF-8 names. Return only the basenames, in byte order. On any "
+              "rejection return an error. Error text is not graded. Do not modify directory contents.", asset_cases)
+TICKETS: dict[str, Change | Port] = {**HISTORY, TARGET.entry: TARGET, ASSETS.entry: ASSETS}
+
+
+def prepare(root: Path, change: Change | Port, guide: str) -> tuple[Path, list[object]]:
     stage = root / change.entry
     stage.mkdir()
-    before = change.module(fixed=False)
-    prompt = ("Fix the following existing XSH module. Preserve the export signature. Return the entire module. "
-              + change.contract + "\n" + before + "\n" + guide)
-    inputs, expected = change.examples()
-    (stage / "prompt.md").write_text(prompt)
-    (stage / "main.xsh").write_bytes((Path(__file__).with_name("xsh") / change.driver).read_bytes())
+    if isinstance(change, Port):
+        instructions = "Port the following Python function to a complete XSH module. No external commands. "
+        inputs = change.cases()
+        before, expected = reference(change.entry, inputs)
+        driver = f"{change.entry}_driver.xsh"
+    else:
+        instructions = f"{change.action} the following existing XSH module. Preserve the export signature. Return the entire module. "
+        before = change.module(fixed=False)
+        inputs, expected = change.examples()
+        driver = change.driver
+    (stage / "prompt.md").write_text(instructions + change.contract + "\n" + before + "\n" + guide)
+    (stage / "main.xsh").write_bytes((DRIVERS / driver).read_bytes())
     (stage / "input.json").write_text(json.dumps(inputs))
     return stage, expected
