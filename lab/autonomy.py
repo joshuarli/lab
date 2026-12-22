@@ -28,9 +28,7 @@ from xsh_history import SETTLE_FILE
 from xsh_port import DOC_RULE, GUIDANCE, TRACKS, grade, selected_track, verify_track
 
 BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
-DRAFT = "Muse-Glimmer-1.5-30B-assistant"
-CHECKPOINTS = {inference.MODEL: "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
-               DRAFT: "f8417c127ef82fd30337acd210ea2a89c9f9f65c"}
+SPLASH_SHA256 = "67166819ab453bf2ffa222d77ff50bfbe1e08e7b7c54a100a3606fe1c158df94"
 REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
 
 
@@ -124,10 +122,10 @@ def save(path: Path, result: dict) -> None:
         partial.unlink(missing_ok=True)
 
 
-def payload(stage: Path, prompt: str) -> None:
+def payload(stage: Path, prompt: str, model: inference.Model) -> None:
     home = stage / "payload/home/probe/.fx"
     home.mkdir(parents=True)
-    (home / "settings.json").write_text(json.dumps(inference.settings()))
+    (home / "settings.json").write_text(json.dumps(inference.settings(model)))
     work = stage / "payload/work"
     work.mkdir()
     (work / "task.md").write_text(prompt)
@@ -141,7 +139,7 @@ def console(stage: Path) -> bytes:
     return data
 
 
-def scripted_reply(index: int, action: tuple[str, dict] | None) -> Iterator[bytes]:
+def scripted_reply(index: int, action: tuple[str, dict] | None, model: inference.Model) -> Iterator[bytes]:
     delta: dict = {"role": "assistant"}
     if action is None:
         delta["content"] = "done"
@@ -150,13 +148,13 @@ def scripted_reply(index: int, action: tuple[str, dict] | None) -> Iterator[byte
         delta["tool_calls"] = [dict(index=0, id=f"call_{index}", type="function",
                                     function=dict(name=tool, arguments=json.dumps(arguments)))]
     for part, finish in [(delta, None), ({}, "stop" if action is None else "tool_calls")]:
-        event = dict(id="fixture", object="chat.completion.chunk", model=inference.MODEL,
+        event = dict(id="fixture", object="chat.completion.chunk", model=model.name,
                      choices=[dict(index=0, delta=part, finish_reason=finish)])
         yield b"data: " + json.dumps(event).encode() + b"\n"
 
 
-async def fixture(stage: Path, kit: Path, host: Path) -> None:
-    payload(stage, "Run the scripted checks.")
+async def fixture(stage: Path, kit: Path, host: Path, model: inference.Model) -> None:
+    payload(stage, "Run the scripted checks.", model)
     calls: list[inference.Call] = []
     candidate = selected_track() == GUIDANCE
     program = """proc failing() -> Result[Int] { Err(error.failure("bad")) }
@@ -195,10 +193,10 @@ match try { failing() } {
             action = None
         else:
             raise ValueError("unexpected extra fixture request")
-        for event in scripted_reply(index, action):
+        for event in scripted_reply(index, action, model):
             yield event
 
-    status = await inference.guest(kit, host, stage, calls, scripted)
+    status = await inference.guest(kit, host, stage, calls, inference.Author(model, scripted))
     source = program.encode()
     if (status or [call.snapshot for call in calls] != [None, None, source, source, source]
             or submission(io.BytesIO(console(stage))) != source):
@@ -210,19 +208,23 @@ def attest(process: asyncio.subprocess.Process) -> None:
         raise RuntimeError("lost the dedicated oMLX listener")
 
 
-def loaded() -> bool:
+def loaded(model: inference.Model) -> bool:
     with closing(http.client.HTTPConnection("127.0.0.1", 8000, timeout=3)) as conn:
         conn.request("GET", "/v1/models/status")
         response = conn.getresponse()
         if response.status != 200:
             raise RuntimeError(f"model status returned HTTP {response.status}")
         rows = json.loads(response.read(1048576))["models"]
-        [model] = [row for row in rows if row["id"] == inference.MODEL]
-        return model["loaded"] is True and not model["is_loading"]
+        [row] = [row for row in rows if row["id"] == model.name]
+        if row["loaded"] is not True or row["is_loading"]:
+            return False
+        if row["external_engine"] != model.external_engine or row["max_context_window"] != model.context:
+            raise RuntimeError("unexpected oMLX engine or context")
+        return True
 
 
-def verify_models(models: Path) -> None:
-    for name, revision in CHECKPOINTS.items():
+def verify_models(models: Path, model: inference.Model) -> None:
+    for name, revision in model.pins.items():
         root = models / name
         download = root / ".cache/huggingface/download"
         files = {file.name for file in root.iterdir() if file.name != ".cache"}
@@ -232,8 +234,31 @@ def verify_models(models: Path) -> None:
             raise ValueError(f"unexpected {name} file inventory or revision")
 
 
+async def prepare_splash(state: Path, archive: Path) -> None:
+    if not archive.is_file():
+        raise ValueError("--int4 requires a local Splash archive")
+    with archive.open("rb") as data:
+        if hashlib.file_digest(data, "sha256").hexdigest() != SPLASH_SHA256:
+            raise ValueError("expected the pinned arm64 macOS 26 Splash 1.9.1 archive")
+        data.seek(0)
+        async with inference.child("/usr/bin/tar", "-xzf", "-", stdin=data, cwd=state) as extractor:
+            if await asyncio.wait_for(extractor.wait(), 90):
+                raise RuntimeError("cannot unpack the pinned Splash archive")
+    launcher = state / "splash-launcher"
+    launcher.write_text('''#!/bin/sh
+set -eu
+root=$(dirname "$0")/splash-1.9.1-arm64-macos26
+exec "$root/python/bin/python3" -B -s -u "$root/install/launcher.py" "$@"
+''')
+    launcher.chmod(0o700)
+    save(state / "settings.json", dict(logging=dict(log_dir=str(state.parent / "logs")), integrations=dict(
+        splash_path=str(launcher), splash_kv_format="int8", splash_activations="auto",
+        splash_max_memory_gb=28, splash_ane_prefill=False, splash_ssd_cache_gb=0,
+        splash_max_concurrent_requests=1)))
+
+
 @asynccontextmanager
-async def serving(root: Path) -> AsyncIterator[inference.Author]:
+async def serving(root: Path, archive: Path | None) -> AsyncIterator[inference.Author]:
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(("127.0.0.1", 8000))
@@ -241,27 +266,37 @@ async def serving(root: Path) -> AsyncIterator[inference.Author]:
     build = home / "builds" / BUILD
     omlx_build.verify(build, BUILD, "0.8.8")
     models = home / "r8-models"
-    verify_models(models)
+    model = inference.INT4 if archive is not None else inference.OQ4E
+    verify_models(models, model)
     config = dict(is_pinned=True, is_default=True, trust_remote_code=False,
-                  max_context_window=131072, max_tokens=16384, temperature=1.0, top_p=0.95, top_k=20,
-                  dflash_enabled=True, mtp_enabled=False, dflash_draft_model=str(models / DRAFT),
+                  max_context_window=model.context, max_tokens=16384, temperature=1.0, top_p=0.95, top_k=20,
+                  dflash_enabled=True, mtp_enabled=False, dflash_draft_model=str(models / model.draft),
                   qwen35_ane_prefill_enabled=False, skip_vision_encoder=True)
     with tempfile.TemporaryDirectory(dir=root) as tmp, (root / "serve.log").open("xb") as log:
         state = Path(tmp)
         directory = state / "models"
         directory.mkdir()
-        (directory / inference.MODEL).symlink_to(models / inference.MODEL, target_is_directory=True)
-        save(state / "model_settings.json", dict(version=3, models={inference.MODEL: config}))
+        (directory / model.name).symlink_to(models / model.name, target_is_directory=True)
+        env = dict(PATH="/usr/bin:/bin:/usr/sbin:/sbin", HOME=tmp, TMPDIR=tmp,
+                   XDG_CACHE_HOME=str(state / "xdg"), HF_HOME=str(state / "hf"),
+                   TRANSFORMERS_OFFLINE="1", HF_HUB_OFFLINE="1", PYTHONNOUSERSITE="1")
+        if archive is not None:
+            await prepare_splash(state, archive)
+            config["external_engine"] = model.external_engine
+            env["SPLASH_DATA_DIR"] = str(state / "splash-data")
+        save(state / "model_settings.json", dict(version=3, models={model.name: config}))
         command = [build / "bin/omlx", "serve", "--base-path", state, "--model-dir", directory,
                    "--host", "127.0.0.1", "--port", "8000", "--memory-guard-gb", "48",
                    "--max-concurrent-requests", "1", "--hot-cache-max-size", "4GB",
                    "--paged-ssd-cache-dir", state / "cache", "--paged-ssd-cache-max-size", "4GB",
                    "--headless", "--no-hf-cache"]
         async with inference.child(*command, stdin=asyncio.subprocess.DEVNULL, stdout=log,
-                                   stderr=log, env=os.environ | {"HF_HUB_OFFLINE": "1"}) as process:
+                                   stderr=log, cwd=state, env=env, shutdown=30) as process:
             async def author(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
                 attest(process)
-                async with aclosing(inference.completion(body, call)) as stream:
+                if not loaded(model):
+                    raise RuntimeError("lost the selected oMLX model")
+                async with aclosing(inference.completion(body, call, model)) as stream:
                     async for event in stream:
                         yield event
 
@@ -274,8 +309,8 @@ async def serving(root: Path) -> AsyncIterator[inference.Author]:
                 except (ValueError, subprocess.CalledProcessError):
                     await asyncio.sleep(1)
                     continue
-                if loaded():
-                    yield author
+                if loaded(model):
+                    yield inference.Author(model, author)
                     attest(process)
                     return
                 await asyncio.sleep(1)
@@ -371,7 +406,7 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     prompt = focus(tools, parent) + (extra + "\n" + body if parent is not None else body + extra)
     if parent is not None and (not parent or not prompt.encode().endswith(parent)):
         raise ValueError("expected the complete parent at the end of the task file")
-    payload(stage, prompt)
+    payload(stage, prompt, author.model)
     calls: list[inference.Call] = []
     started = time.monotonic()
     try:
@@ -408,7 +443,8 @@ def summary(results: list[Result], elapsed: float) -> dict:
                 missing_reasoning=sum(c.reasoning is None for c in calls))
 
 
-async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK) -> None:
+async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK,
+                int4: Path | None = None) -> None:
     started = time.monotonic()
     track = selected_track()
     if tools is ToolUse.LINT and track != GUIDANCE:
@@ -421,10 +457,13 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     guide = (xsh / "docs/agent-context.md").read_text()
     signatures = verify_track(driver, root / "api", guide)
     extra = hints(xsh, aid)
+    model = inference.INT4 if int4 is not None else inference.OQ4E
     plan = dict(tasks=tasks, aid=aid, tools=tools, **asdict(track),
                 tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
                 max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
-                sampling=inference.SAMPLING, build=BUILD if tasks else None, models=CHECKPOINTS if tasks else {})
+                sampling=inference.SAMPLING, build=BUILD if tasks else None, models=model.pins if tasks else {})
+    if int4 is not None:
+        plan.update(splash_sha256=SPLASH_SHA256, context=model.context)
     if tasks:
         sample = gate.sample_host()
         plan.update(host=sample, timing_preflight=gate.timing_valid(sample))
@@ -437,7 +476,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
                                    cwd=xsh, stdout=sys.stderr) as prep:
             if await asyncio.wait_for(prep.wait(), 150):
                 raise RuntimeError("guest preparation failed")
-        await fixture(root / "fixture", kit, host)
+        await fixture(root / "fixture", kit, host, model)
         prepared = []
         for task in tasks:
             [trial] = prepare_cli(root, guide, signatures, True, task)
@@ -445,7 +484,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
         setup = time.monotonic() - started
         loading = 0.0
         if tasks:
-            async with serving(root) as author:
+            async with serving(root, int4) as author:
                 loading = time.monotonic() - started - setup
                 for stage, expected in prepared:
                     results.append(await ticket(kit, host, driver, stage, expected, extra, author, tools))
@@ -502,17 +541,20 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
                         help="add porting guide rows or module export guidance (default none)")
     parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
                         help="prompt for checking (default), API discovery or targeted lint (guidance track only)")
+    parser.add_argument("--int4", type=Path, metavar="ARCHIVE", action="append",
+                        help="use official Glimmer INT4 and its assistant with the pinned Splash 1.9.1 archive")
     args = parser.parse_args(argv or ["--help"])
     if max(args.fixture or 0, args.report or 0) > 1 or any(
-            len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools)):
+            len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools, args.int4)):
         parser.error("options can only be supplied once, see -h")
-    if not args.tasks and (args.aid or args.tools):
-        parser.error("--aid and --tools require --tasks, see -h")
+    if not args.tasks and (args.aid or args.tools or args.int4):
+        parser.error("--aid, --tools and --int4 require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
     if len(set(args.tasks)) != len(args.tasks):
         parser.error("--tasks must be distinct, see -h")
     args.aid = args.aid[0] if args.aid else Aid.NONE
     args.tools = args.tools[0] if args.tools else ToolUse.CHECK
+    args.int4 = args.int4[0] if args.int4 else None
     return args
 
 
@@ -533,7 +575,7 @@ async def run(args: argparse.Namespace) -> None:
         if args.report:
             await review(args.out)
         else:
-            await queue(args.out, args.tasks, args.aid, args.tools)
+            await queue(args.out, args.tasks, args.aid, args.tools, args.int4)
     finally:
         for sig in signals:
             loop.remove_signal_handler(sig)

@@ -12,9 +12,27 @@ from pathlib import Path
 import socket
 import tempfile
 import time
+from typing import Literal
 
 
-MODEL = "Muse-Glimmer-1.5-30B-oQ4e"
+@dataclass(frozen=True)
+class Model:
+    name: str
+    revision: str
+    draft: str
+    draft_revision: str
+    context: int
+    external_engine: Literal["splash"] | None
+
+    @property
+    def pins(self) -> dict[str, str]:
+        return {self.name: self.revision, self.draft: self.draft_revision}
+
+
+OQ4E = Model("Muse-Glimmer-1.5-30B-oQ4e", "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
+             "Muse-Glimmer-1.5-30B-assistant", "f8417c127ef82fd30337acd210ea2a89c9f9f65c", 131072, None)
+INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+             "Muse-Glimmer-1.5-30B-INT4-assistant", "1966a87abdb368b106ae19d1382667ecf6d0b928", 32768, "splash")
 CALL_LIMIT = 12
 TOKEN_LIMIT = 2048
 GUEST_SECONDS = 225
@@ -24,13 +42,13 @@ SAMPLING = dict(temperature=1.0, top_p=0.95, top_k=20,
                 chat_template_kwargs=dict(enable_thinking=True, preserve_thinking=True, reasoning_effort="low"))
 
 
-def settings() -> dict:
-    metadata = dict(context_window=131072, max_output_tokens=TOKEN_LIMIT, supports_tool_use=True,
+def settings(model: Model) -> dict:
+    metadata = dict(context_window=model.context, max_output_tokens=TOKEN_LIMIT, supports_tool_use=True,
                     supports_vision=False, output_limit_field="max_tokens", request=SAMPLING,
                     reasoning_efforts={"low": {"chat_template_kwargs": SAMPLING["chat_template_kwargs"]}})
     local = dict(protocol="openai-chat-completions", base_url="http://127.0.0.1:8000/v1",
-                 auth={"type": "none"}, model_metadata={MODEL: metadata})
-    return dict(provider="omlx", models={"omlx": MODEL}, effort="low", providers={"omlx": local},
+                 auth={"type": "none"}, model_metadata={model.name: metadata})
+    return dict(provider="omlx", models={"omlx": model.name}, effort="low", providers={"omlx": local},
                 permission_mode="full-access", yolo_acknowledged=True, context=True,
                 max_agent_steps=CALL_LIMIT, auto_compact_percent=80)
 
@@ -118,10 +136,10 @@ def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
     return tuple(observed)
 
 
-def request(payload: bytes) -> tuple[bytes, tuple[Shell, ...]]:
+def request(payload: bytes, model: Model) -> tuple[bytes, tuple[Shell, ...]]:
     try:
         body = json.loads(payload)
-        if body["model"] != MODEL or body["stream"] is not True:
+        if body["model"] != model.name or body["stream"] is not True:
             raise ValueError("unexpected inference route")
         if not isinstance(body["messages"], list) or not body["messages"]:
             raise ValueError("empty conversation")
@@ -132,7 +150,7 @@ def request(payload: bytes) -> tuple[bytes, tuple[Shell, ...]]:
     encoded = json.dumps(tools, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     if hashlib.sha256(encoded).hexdigest() != SCHEMA:
         raise ValueError("FX tool definitions changed")
-    fixed = dict(model=MODEL, stream=True, stream_options=dict(include_usage=True),
+    fixed = dict(model=model.name, stream=True, stream_options=dict(include_usage=True),
                  max_tokens=TOKEN_LIMIT, tools=tools, messages=messages, **SAMPLING)
     return json.dumps(fixed, ensure_ascii=False).encode(), shell_results(messages)
 
@@ -148,7 +166,10 @@ class Call:
     prompt_tokens: int | None = None
 
 
-Author = Callable[[bytes, Call], AsyncIterator[bytes]]
+@dataclass(frozen=True)
+class Author:
+    model: Model
+    stream: Callable[[bytes, Call], AsyncIterator[bytes]]
 
 
 class GuestDeadline(TimeoutError):
@@ -156,7 +177,7 @@ class GuestDeadline(TimeoutError):
 
 
 @asynccontextmanager
-async def child(*command, **options) -> AsyncIterator[asyncio.subprocess.Process]:
+async def child(*command, shutdown: float = 5, **options) -> AsyncIterator[asyncio.subprocess.Process]:
     process = await asyncio.create_subprocess_exec(*command, **options)
     try:
         yield process
@@ -164,7 +185,7 @@ async def child(*command, **options) -> AsyncIterator[asyncio.subprocess.Process
         if process.returncode is None:
             try:
                 process.terminate()
-                await asyncio.wait_for(process.wait(), 5)
+                await asyncio.wait_for(process.wait(), shutdown)
             except TimeoutError:
                 if process.returncode is None:
                     process.kill()
@@ -173,7 +194,7 @@ async def child(*command, **options) -> AsyncIterator[asyncio.subprocess.Process
             await process.wait()
 
 
-async def completion(body: bytes, call: Call) -> AsyncIterator[bytes]:
+async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[bytes]:
     command = ["curl", "-q", "--silent", "--show-error", "--fail", "--no-buffer", "--noproxy", "*",
                "--connect-timeout", "3", "--max-time", "120", "--max-filesize", "2097152",
                "--header", "Content-Type: application/json", "--data-binary", "@-",
@@ -194,7 +215,7 @@ async def completion(body: bytes, call: Call) -> AsyncIterator[bytes]:
                 done = True
                 continue
             event = json.loads(line[6:])
-            if event.get("model") != MODEL or "error" in event:
+            if event.get("model") != model.name or "error" in event:
                 raise ValueError("unexpected oMLX completion")
             if usage := event.get("usage"):
                 call.output = usage["completion_tokens"]
@@ -228,11 +249,11 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
                 source = base64.b64decode(snapshot, validate=True)
                 if len(source) > 16384:
                     source = b""
-            body, shells = request(await reader.readexactly(length))
+            body, shells = request(await reader.readexactly(length), author.model)
             started = time.monotonic()
             call = Call(started - origin, source, shells=shells)
             calls.append(call)
-            async with aclosing(author(body, call)) as events:
+            async with aclosing(author.stream(body, call)) as events:
                 async for event in events:
                     writer.write(event)
                     await writer.drain()

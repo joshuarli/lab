@@ -48,9 +48,9 @@ new caller. The scripted FX rehearsal earns no model or merge credit.
 surrounding tests and human review. Track [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
 as a tooling contribution. Compare focused feedback on fresh work without
 adding task-specific hints. Keep the held-out split sealed.
-[Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md)
-served two stateless requests on the same development task. Verify the
-server's tool protocol and cancellation before any guest comparison.
+[Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-cancellation)
+passed the tool round trip and live guest cancellation on a single
+32K lane. Qualify useful work against oQ4e on the same task contracts.
 Consider retiring Qwen4 once a replacement passes the daily FX and
 context checks and has a tested rollback. Keep the daily weights for now.
 INT8 projection prefill remains unproven for this checkpoint.

@@ -24,14 +24,14 @@ def request_body(monkeypatch: pytest.MonkeyPatch) -> dict:
     tools = [dict(function=dict(name=name)) for name in sorted(link.TOOLS)]
     encoded = json.dumps(tools, sort_keys=True, separators=(",", ":")).encode()
     monkeypatch.setattr(link, "SCHEMA", hashlib.sha256(encoded).hexdigest())
-    return dict(model=link.MODEL, stream=True, messages=[dict(role="user", content="hello")], tools=tools)
+    return dict(model=link.OQ4E.name, stream=True, messages=[dict(role="user", content="hello")], tools=tools)
 
 
 def test_text_only_local_request(request_body: dict) -> None:
     body = request_body | dict(max_tokens=99999, temperature=0, base_url="ignored", credentials="ignored")
     body["tools"].append(dict(function=dict(name="delegate")))
     body["messages"][0]["url"] = "ignored"
-    data, shells = link.request(json.dumps(body).encode())
+    data, shells = link.request(json.dumps(body).encode(), link.OQ4E)
     fixed = json.loads(data)
     assert not shells
     assert fixed["messages"] == [dict(role="user", content="hello")]
@@ -42,7 +42,20 @@ def test_text_only_local_request(request_body: dict) -> None:
                     dict(tools=[]), dict(tools=[{}]), dict(messages=[dict(role="user", content=[])]),
                     dict(messages=[dict(role="assistant", tool_calls=[{}])])):
         with pytest.raises(ValueError):
-            link.request(json.dumps(body | changed).encode())
+            link.request(json.dumps(body | changed).encode(), link.OQ4E)
+
+
+@pytest.mark.parametrize("selected,other", [(link.INT4, link.OQ4E), (link.OQ4E, link.INT4)])
+def test_guest_cannot_switch_model(request_body: dict, selected: link.Model, other: link.Model) -> None:
+    settings = link.settings(selected)
+    assert settings["models"] == {"omlx": selected.name}
+    metadata = settings["providers"]["omlx"]["model_metadata"]
+    assert list(metadata) == [selected.name] and metadata[selected.name]["context_window"] == selected.context
+    body = json.dumps(request_body | dict(model=selected.name)).encode()
+    fixed, _ = link.request(body, selected)
+    assert json.loads(fixed)["model"] == selected.name
+    with pytest.raises(ValueError, match="unexpected inference route"):
+        link.request(body, other)
 
 
 def test_shell_accounting(request_body: dict) -> None:
@@ -62,7 +75,7 @@ def test_shell_accounting(request_body: dict) -> None:
         dict(role="tool", tool_call_id="g", content='{"exit_code":2}'),
         dict(role="tool", tool_call_id="f", content='{"exit_code":0}'),
     ])
-    _, observed = link.request(json.dumps(request_body).encode())
+    _, observed = link.request(json.dumps(request_body).encode(), link.OQ4E)
     assert observed == (link.Shell(link.Command.API, 0), link.Shell(link.Command.CHECK, 2),
                         link.Shell(link.Command.API, None), link.Shell(link.Command.OTHER, None),
                         link.Shell(link.Command.CHECK, 0), link.Shell(link.Command.SOLUTION, 2))
@@ -96,21 +109,27 @@ def test_lint_requires_guidance_before_boot(monkeypatch: pytest.MonkeyPatch, tmp
 def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
     child = link.child
 
-    async def stream(prompt: object) -> link.Call:
+    async def stream(prompt: object, model: link.Model = link.OQ4E) -> link.Call:
         usage = dict(completion_tokens=12, completion_tokens_details=dict(reasoning_tokens=5), prompt_tokens=prompt)
-        data = "data: " + json.dumps(dict(model=link.MODEL, usage=usage)) + "\n\ndata: [DONE]\n"
+        data = "data: " + json.dumps(dict(model=link.OQ4E.name, usage=usage)) + "\n\ndata: [DONE]\n"
         monkeypatch.setattr(link, "child", lambda *args, **kw: child(
             sys.executable, "-c", "import sys; sys.stdin.read(); print(sys.argv[1])", data, **kw))
         call = link.Call(0)
-        events = [event async for event in link.completion(b"{}", call)]
+        events = [event async for event in link.completion(b"{}", call, model)]
         assert len(events) == 1 and call.output == 12 and call.reasoning == 5
         return call
 
     assert asyncio.run(stream(4312)).prompt_tokens == 4312
     assert asyncio.run(stream(None)).prompt_tokens is None
+    with pytest.raises(ValueError, match="unexpected oMLX completion"):
+        asyncio.run(stream(4312, link.INT4))
     for invalid in (-1, True, "100"):
         with pytest.raises(ValueError, match="usage"):
             asyncio.run(stream(invalid))
+
+
+def unused_stream(body, call):
+    raise AssertionError("unexpected inference")
 
 
 def test_serial_limits() -> None:
@@ -131,7 +150,7 @@ def test_serial_limits() -> None:
 
         writer = Writer()
         with pytest.raises((ValueError, asyncio.IncompleteReadError)):
-            await link.exchange(reader, writer, 0, calls, link.completion)
+            await link.exchange(reader, writer, 0, calls, link.Author(link.OQ4E, unused_stream))
         assert not calls and writer.closed
 
     for frame in (b"0 -\n", b"1048577 -\n", b"20 !\n{}", b"2 *\n{}", b"2 \n{}", b"2 -\n{}"):
@@ -150,22 +169,64 @@ def test_status_delivery(tmp_path: Path) -> None:
         runner.returned(tmp_path, 1)
 
 
-def test_pin_all_model_files(tmp_path: Path) -> None:
-    for name, revision in runner.CHECKPOINTS.items():
+@pytest.mark.parametrize("model", [link.OQ4E, link.INT4])
+def test_pin_all_model_files(tmp_path: Path, model: link.Model) -> None:
+    for name, revision in model.pins.items():
         root = tmp_path / name
         download = root / ".cache/huggingface/download"
         download.mkdir(parents=True)
         for file in ("config.json", "weights.safetensors"):
             (root / file).touch()
             (download / f"{file}.metadata").write_text(revision + "\n")
-    runner.verify_models(tmp_path)
-    metadata = tmp_path / runner.DRAFT / ".cache/huggingface/download/weights.safetensors.metadata"
+    runner.verify_models(tmp_path, model)
+    metadata = tmp_path / model.draft / ".cache/huggingface/download/weights.safetensors.metadata"
     metadata.write_text("other\n")
     with pytest.raises(ValueError):
-        runner.verify_models(tmp_path)
+        runner.verify_models(tmp_path, model)
     metadata.unlink()
     with pytest.raises(ValueError):
-        runner.verify_models(tmp_path)
+        runner.verify_models(tmp_path, model)
+
+
+def test_unverified_splash_is_never_unpacked(tmp_path: Path) -> None:
+    archive = tmp_path / "other.tgz"
+    with pytest.raises(ValueError, match="local Splash"):
+        asyncio.run(runner.prepare_splash(tmp_path, archive))
+    archive.write_bytes(b"wrong build")
+    with pytest.raises(ValueError, match="pinned arm64"):
+        asyncio.run(runner.prepare_splash(tmp_path, archive))
+    assert list(tmp_path.iterdir()) == [archive]
+
+
+def test_live_model_requires_expected_engine_and_context(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Status:
+        status = 200
+
+        def request(self, method, path):
+            assert method == "GET" and path == "/v1/models/status"
+
+        def getresponse(self):
+            return self
+
+        def read(self, length):
+            return json.dumps(dict(models=[row])).encode()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(runner.http.client, "HTTPConnection", lambda *args, **kw: Status())
+    for model in (link.INT4, link.OQ4E):
+        row = dict(id=model.name, loaded=True, is_loading=True, max_context_window=model.context,
+                   external_engine=model.external_engine)
+        assert not runner.loaded(model)
+        row["is_loading"] = False
+        assert runner.loaded(model)
+        row["max_context_window"] = 8192
+        with pytest.raises(RuntimeError, match="context"):
+            runner.loaded(model)
+        row.update(max_context_window=model.context, external_engine=None if model.external_engine else "splash")
+        with pytest.raises(RuntimeError, match="engine"):
+            runner.loaded(model)
 
 
 def test_pre_cancelled(tmp_path: Path) -> None:
@@ -246,7 +307,8 @@ def test_score_only_delivered_final(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(link, "guest", guest)
     monkeypatch.setattr(runner, "judge", judge)
-    result = asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", link.completion))
+    author = link.Author(link.OQ4E, unused_stream)
+    result = asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", author))
     assert result.accepted == (final == b"good")
     assert result.first_observed_pass is False and result.first_correct_s == 2
     assert graded == ([b"bad", b"good", final] if final == b"regression" else [b"bad", b"good"])
@@ -271,7 +333,8 @@ def test_module_seed_is_not_an_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     (stage / "parent.xsh").write_bytes(parent)
     (stage / "prompt.md").write_bytes(parent + b"trailing text")
     with pytest.raises(ValueError, match="complete parent"):
-        asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", link.completion))
+        author = link.Author(link.OQ4E, unused_stream)
+        asyncio.run(runner.ticket(tmp_path, tmp_path, tmp_path, stage, [], "", author))
     assert not (stage / "payload").exists()
     calls = [link.Call(0, None), link.Call(1, parent)]
     assert not asyncio.run(runner.revisions(tmp_path, stage, [], calls, None, 2, parent))
@@ -307,16 +370,18 @@ def test_scripted_module_edit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
             assert copy in json.loads(body)["messages"][-1]["content"]
         if index == len(calls):
             assert call.shells == (link.Shell(link.Command.SOLUTION, 0),)
-        for event in runner.scripted_reply(index, None if index == len(calls) else calls[index]):
+        for event in runner.scripted_reply(index, None if index == len(calls) else calls[index], link.INT4):
             yield event
 
     @asynccontextmanager
-    async def fixture(directory: Path):
-        assert directory == root
-        yield scripted
+    async def fixture(directory: Path, archive: Path):
+        assert directory == root and archive == tmp_path / "pinned.tgz"
+        yield link.Author(link.INT4, scripted)
 
     monkeypatch.setattr(runner, "serving", fixture)
-    asyncio.run(runner.queue(root, [Task.SETTLE], runner.Aid.MODULE))
+    asyncio.run(runner.queue(root, [Task.SETTLE], runner.Aid.MODULE, int4=tmp_path / "pinned.tgz"))
+    plan = json.loads((root / "plan.json").read_text())
+    assert plan["models"] == link.INT4.pins and plan["splash_sha256"] == runner.SPLASH_SHA256
     assert snapshots == [None, parent.encode(), parent.encode(), fixed.encode(), fixed.encode()]
     result = json.loads((stage / "result.json").read_text())
     assert result["accepted"] and result["first_observed_pass"] and len(result["edits"]) == 1
@@ -347,6 +412,8 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
                   ["--fixture", "--tools", "discover"], ["--tasks", "publish", "--tools", "unknown"],
                   ["--tasks", "overlay", "--aid", "path", "--aid", "none"], ["--fixture", "--fixture"],
                   ["--report", "--fixture"], ["--report", "--tasks", "overlay"], ["--report", "--report"],
+                  ["--report", "--int4", "a"], ["--fixture", "--int4", "a"],
+                  ["--tasks", "settle", "--int4", "a", "--int4", "b"],
                   ["--report", "--tools", "check"], ["--report", "--aid", "none"]):
         with pytest.raises(SystemExit) as stop:
             runner.parse(["unused", *flags])
@@ -355,6 +422,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
         runner.parse(["--version"])
     assert stop.value.code == 0 and "(source " in capsys.readouterr().out
     baseline = runner.parse(["out", "--tasks", "publish"])
+    assert baseline.int4 is None
+    official = runner.parse(["out", "--tasks", "settle", "--int4", "splash.tgz"])
+    assert official.int4 == Path("splash.tgz")
     discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])
     lint = runner.parse(["out", "--tasks", "publish", "--tools=lint"])
     assert runner.focus(lint.tools) == runner.focus(baseline.tools).replace(
@@ -374,7 +444,7 @@ def records(tmp_path: Path) -> Path:
         pytest.skip("requires the trusted native XSH reader")
     root = tmp_path / "queue records"
     plan = dict(tasks=[Task.CHILD, Task.TREE, Task.SAVE], aid="both", calls=link.CALL_LIMIT, max_tokens=link.TOKEN_LIMIT,
-                **asdict(CONTROL), build=runner.BUILD, models=runner.CHECKPOINTS,
+                **asdict(CONTROL), build=runner.BUILD, models=link.OQ4E.pins,
                 host={"private": "unreported"})
     for name in plan["tasks"]:
         (root / name).mkdir(parents=True)

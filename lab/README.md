@@ -72,8 +72,14 @@ python3 lab/autonomy.py .work/tmp/check-guest --fixture
 ```
 
 The fixture uses scripted replies only. A live run requires an idle daily
-listener port, the pinned oMLX build and the two [verified Glimmer
-checkpoints](evidence/refresh/2026-12-22.md) under `~/.omlx/r8-models`.
+listener port, the pinned oMLX build and the selected target and drafter
+under `~/.omlx/r8-models`. The default is [Glimmer oQ4e](evidence/refresh/2026-12-22.md)
+with its assistant. To use [official Glimmer INT4](evidence/refresh/2026-12-22-int4.md#server-protocol),
+add `--int4 PATH_TO_ARCHIVE` to a named queue. Supply the verified
+Splash 1.9.1 arm64 macOS 26 tarball. The runner checks its digest before
+extracting it into private per-run storage. This route uses one 32K lane
+with INT8 KV. Its engine logs remain under the private output directory.
+FX can request only the selected checkpoint.
 Each manual queue also runs the fixture before starting a dedicated server.
 The server has temporary settings and caches. Tickets share the warm model
 in the order given. Select each ticket at most once. Use `--aid none`
