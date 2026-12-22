@@ -5,29 +5,32 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 **Active campaign — verified XSH engineering work per hour on the 48 GB M5 Max.**
-Start with the [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md).
+Start with the [live guest trials](../lab/evidence/refresh/2026-12-22-guest.md)
+and [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md).
 Keep the [original X0 and X1 results](../lab/evidence/refresh/2026-12-22-xsh.md)
-as history. X2 and X3 now include three function ports, two CLI ports
+as history. X2 and X3 now include three function ports, three CLI ports
 and two reduced historical defects. On four fresh development tasks
 Glimmer passed 1/4 base and 3/4 guided. Qwen4 passed 0/4 and 1/4.
 Each cell is a single sample. Keep Qwen4 and FP16 KV as daily defaults,
 Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
-**Next** — Complete the Buildlib guest checks below. Continue stateless
-ports of real fleet utilities with tree effects and failure cleanup.
-Test path literals and typed CLI arguments on fresh cases. Separate
-examples from API guidance. Require language, guide and API pins together.
+**Next** — Glimmer passed the process log port in a disposable FX guest.
+The tree port first passed checking but wrote to a literal directory.
+It passed six independent cases with two porting hints. Test the hints
+separately on fresh cases and add process timeout and cleanup coverage.
+Require language, guide and API pins together.
 Keep the held-out split sealed. Official Glimmer INT4 and its DFlash2
 assistant passed file verification and Splash discovery only. Defer more
 inference work until the port corpus expands.
 
 **Containment comes first.** Never run eval agents, generated code or
 generated tests directly on this host. The macOS sandbox allowed broad
-discovery and left children alive. The [Buildlib guest](../lab/evidence/refresh/2026-12-22-transfer.md#guest-boundary)
-passed scripted FX edits, route checks and active teardown. Keep autonomous
-FX paused pending live request restrictions, host canary checks, bounded
-artifact return and cancellation during streaming. Reuse fleet VM tooling.
+discovery and left children alive. The Buildlib guest passed scoped live
+requests, host canary checks, coordinated streaming cancellation and
+bounded return to an independent judge. Only this manual fixture was
+exercised. Keep wider FX trials paused until the fleet can reproduce the
+guest and fixed inference route. Keep VM lifecycle outside this repository.
 Preserve private sessions and caches.
 
 [R8-06](../lab/evidence/refresh/2026-12-22.md#glimmer-coding) on the current FX pin scored Glimmer 2/3 and Qwen 0/3. Qwen's late m3 patch passed all six checks and handled PYTEST_ADDOPTS, which Glimmer missed. Both timed out on Rust without editing source. Both wrote fixtures outside the task checkout. Prioritize write isolation before wider model trials. [R8-09](../lab/evidence/refresh/2026-12-22.md#r8-09-checkpoint-screen) screened Swift and oQ3h, dropped NemoChonk and kept the daily model.

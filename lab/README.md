@@ -8,6 +8,7 @@ is historical. `xsh_port.py` requires Python 3.11+, the exact module revision,
 its generated guide and the API probe from that same Linux binary pair.
 It runs pure telemetry ports by default.
 `--cli base` and `--cli guided` grade event parsing and process logging.
+`--tree` grades a filesystem overlay against the entire resulting tree.
 `--transfer base` and `--transfer guided` grade a failure parser and a fence fix.
 For a static failure, repeat the same options with a new output directory
 and `--repair-from PREVIOUS`. Matching passes are skipped. A mismatched track,
@@ -16,6 +17,17 @@ model, effort, prompt or fixture stops repair.
 to the local author. Compile and run submissions in the offline container.
 The loopback adapter expects port 8000. Do not substitute the host FX commands
 below or run submissions on the host.
+
+For [guest replay](evidence/refresh/2026-12-22-guest.md) use the matched
+track and supply a completed, bounded console capture on stdin. Choose
+`inference_intervals`, `returncode` or `overlay`. This mode cannot call
+the model. It writes the source digest and verdict to the task result.
+Exit 0 means parity, 1 means a failed submission and 2 covers malformed
+input or CLI usage. A missing result is a harness failure.
+
+```sh
+python3 lab/xsh_port.py "$OUT" --xsh "$CODEMODE_ROOT" --guest overlay < "$CONSOLE"
+```
 
 ## Serving and manual FX lanes
 

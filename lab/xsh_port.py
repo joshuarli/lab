@@ -11,10 +11,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+from typing import BinaryIO
 
 import coding
 import telemetry
-from xsh_cli import prepare_cli
+from xsh_cli import Task, prepare_cli, prepare_tree, submission
 
 TRANSFER_REVISION = "61a68cd9f4e18931cd198e584bf93bf8f06a10f1"
 API = "a656511bf21c3aea9e160a409ab83aefb4d2031de8d6dc1cce28ea63dbdfec67"
@@ -176,13 +178,32 @@ def grade(stage: Path, expected: list[object]) -> bool:
     return json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
 
 
+def replay(root: Path, xsh: Path, task: Task, stream: BinaryIO) -> bool:
+    source = submission(stream)
+    root.mkdir(mode=0o700)
+    driver = xsh / "bench/codemode/codemode"
+    guide = (xsh / "docs/agent-context.md").read_text()
+    signatures = verify_track(driver, root / "api", guide)
+    [(stage, expected)] = prepare_cli(root, guide, signatures, True, task)
+    (stage / "solution.xsh").write_bytes(source)
+    subprocess.run([driver, "module", stage], check=True)
+    accepted = grade(stage, expected)
+    result = dict(task=task, cases=len(expected), accepted=accepted, module_revision=TRANSFER_REVISION,
+                  guide=GUIDE, api=API, source_sha256=hashlib.sha256(source).hexdigest())
+    partial = stage / "result.tmp"
+    partial.write_text(json.dumps(result, indent=2))
+    partial.rename(stage / "result.json")
+    print(json.dumps(result))
+    return accepted
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Example: python3 lab/xsh_port.py .work/ports-a --xsh ../xsh --model MODEL. "
         "Ctrl-C stops the run. Use a fresh output directory for each run."))
     parser.add_argument("out", type=Path, help="new private output directory")
     parser.add_argument("--xsh", type=Path, required=True, help="XSH checkout with the Code Mode module command")
-    parser.add_argument("--model", required=True, help="exact loopback oMLX model ID")
+    parser.add_argument("--model", help="exact loopback oMLX model ID for authoring")
     variant = parser.add_mutually_exclusive_group()
     parser.add_argument("--repair-from", type=Path, help="repair static failures from a matching low-effort run, skipping passes")
     variant.add_argument("--off", action="store_true", help="request disabled thinking on the first pass")
@@ -191,7 +212,19 @@ def main() -> None:
                          help="run the reduced historical defect with optional comment guidance")
     variant.add_argument("--transfer", type=Guidance, choices=Guidance, help="test guidance on fresh development tasks")
     variant.add_argument("--cli", type=Guidance, choices=Guidance, help="port event parsing and process logging CLIs")
+    variant.add_argument("--tree", action="store_true", help="port the filesystem overlay CLI")
+    variant.add_argument("--guest", type=Task, choices=Task, help="grade a guest console capture on stdin offline")
     args = parser.parse_args()
+    if args.guest:
+        if args.model or args.repair_from:
+            parser.error("guest replay cannot request inference or repairs")
+        try:
+            accepted = replay(args.out, args.xsh, args.guest, sys.stdin.buffer)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
+        raise SystemExit(0 if accepted else 1)
+    if not args.model:
+        parser.error("authoring requires --model")
     if args.repair_from and args.off:
         parser.error("repair requires low effort")
     driver = args.xsh / "bench/codemode/codemode"
@@ -201,7 +234,9 @@ def main() -> None:
     revision = os.environ.get("CODEMODE_MODULE_REVISION")
     args.out.mkdir(mode=0o700)
     signatures = verify_track(driver, args.out / "api", guide)
-    if args.cli:
+    if args.tree:
+        trials = [prepare_tree(args.out, guide)]
+    elif args.cli:
         trials = prepare_cli(args.out, guide, signatures, args.cli is Guidance.GUIDED)
     elif args.transfer:
         trials = prepare_transfer(args.out, guide, args.transfer is Guidance.GUIDED)
