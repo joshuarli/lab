@@ -228,6 +228,10 @@ def test_score_only_delivered_final(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert (result.outcome is runner.Outcome.TIMEOUT) == (final is None)
     saved = json.loads((stage / "result.json").read_text())
     assert "snapshot" not in saved["calls"][1]
+    if result.accepted:
+        assert saved["proposal_sha256"] == hashlib.sha256((stage / "proposal.patch").read_bytes()).hexdigest()
+    else:
+        assert saved["proposal_sha256"] is None
     report = runner.summary([result], 180)
     assert report["verified_per_hour"] == (20 if result.accepted else 0)
     assert report["missing_output"] == report["missing_reasoning"] == 3
@@ -241,12 +245,16 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
         assert stop.value.code == 0
         help_text = capsys.readouterr().out
         assert "Maintained by Joshua Li" in help_text and "CODEMODE_ROOT" in help_text
-        sample = next(line for line in help_text.splitlines() if "python3 lab/autonomy.py" in line)
-        assert runner.parse(sample.split()[2:]).tasks == [Task.CHILD, Task.TREE]
+        samples = [runner.parse(line.split()[2:]) for line in help_text.splitlines() if "python3 lab/autonomy.py" in line]
+        assert samples[0].tasks == [Task.CHILD, Task.TREE]
+        assert samples[1].report and samples[1].out == samples[0].out
+        assert "https://github.com/joshuarli/lab" in help_text
     for flags in (["--fixture", "--tasks", "returncode"], ["--tasks", "other"],
                   ["--tasks", "overlay", "overlay"], ["--fixture", "--aid", "path"],
                   ["--fixture", "--tools", "discover"], ["--tasks", "publish", "--tools", "unknown"],
-                  ["--tasks", "overlay", "--aid", "path", "--aid", "none"], ["--fixture", "--fixture"]):
+                  ["--tasks", "overlay", "--aid", "path", "--aid", "none"], ["--fixture", "--fixture"],
+                  ["--report", "--fixture"], ["--report", "--tasks", "overlay"], ["--report", "--report"],
+                  ["--report", "--tools", "check"], ["--report", "--aid", "none"]):
         with pytest.raises(SystemExit) as stop:
             runner.parse(["unused", *flags])
         assert stop.value.code == 2
@@ -262,6 +270,117 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     assert runner.hints(Path.cwd(), baseline.aid) == ""
     hint = runner.hints(Path.cwd(), exports.aid)
     assert "`export proc`" in hint and hint.endswith(runner.DOC_RULE)
+
+
+@pytest.fixture
+def records(tmp_path: Path) -> Path:
+    if "CODEMODE_XSH" not in os.environ:
+        pytest.skip("requires the trusted native XSH reader")
+    root = tmp_path / "queue records"
+    plan = dict(tasks=[Task.CHILD, Task.TREE, Task.SAVE], aid="both", calls=link.CALL_LIMIT, max_tokens=link.TOKEN_LIMIT,
+                harness=runner.HARNESS, module_revision=runner.TRANSFER_REVISION,
+                guide=runner.GUIDE, api=runner.API, build=runner.BUILD, models=runner.CHECKPOINTS,
+                host={"private": "unreported"})
+    for name in plan["tasks"]:
+        (root / name).mkdir(parents=True)
+    runner.save(root / "plan.json", plan)
+    source = b'fail "never execute proposed code"\n'
+    stage = root / Task.CHILD
+    (stage / "solution.xsh").write_bytes(source)
+    patch = runner.proposal(stage, source)
+    passed = hashlib.sha256(source).hexdigest()
+    failed = hashlib.sha256(b"incomplete").hexdigest()
+    results = [
+        runner.Result(Task.CHILD, 4, runner.Outcome.SUBMITTED, True,
+                      [runner.Edit(1.0, failed, False, False), runner.Edit(2.0, passed, True, True)],
+                      False, 2.0, "prompt", 3.0, 4.0, [link.Call(0, output=9, reasoning=3, prompt_tokens=60),
+                                                     link.Call(1, output=7, prompt_tokens=90)], patch),
+        runner.Result(Task.TREE, 6, runner.Outcome.TIMEOUT, False, [runner.Edit(1.0, passed, True, False)],
+                      True, 1.0, "prompt", 5.0, 6.0, [link.Call(0)], None),
+        runner.Result(Task.SAVE, 6, runner.Outcome.FAILED, False, [], None, None, "prompt", 1.0, 1.0,
+                      [link.Call(0, output=0, reasoning=0)], None),
+    ]
+    for result in results:
+        runner.save(root / result.task / "result.json", result.record())
+    runner.save(root / "complete.json", dict(fixture=True, setup_s=3.0, server_start_s=5.0,
+                                            **runner.summary(results, 180.0)))
+    return root
+
+
+def report(root: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, runner.__file__, root, "--report"], cwd=root.parent,
+                          env={"CODEMODE_XSH": os.environ["CODEMODE_XSH"]},
+                          capture_output=True, text=True, timeout=10)
+
+
+def test_report_read_only(records: Path) -> None:
+    before = {p: p.read_bytes() for p in records.rglob("*") if p.is_file()}
+    result = report(records)
+    assert result.returncode == 0 and not result.stderr, result.stderr
+    [line] = result.stdout.splitlines()
+    data = json.loads(line)
+    assert data["summary"] == json.loads(before[records / "complete.json"])
+    assert data["summary"]["verified_per_hour"] == 20
+    assert data["summary"]["unobserved"] == 1 and data["summary"]["missing_output"] == 1
+    assert data["summary"]["missing_reasoning"] == 2 and data["summary"]["output"] == 16
+    assert data["config"]["tools"] is None and data["config"]["guide"] == runner.GUIDE
+    assert "unreported" not in line and "never execute" not in line
+    delivered, timeout, missing = data["tasks"]
+    assert delivered["source"] == "returncode/solution.xsh" and delivered["patch"] == "returncode/proposal.patch"
+    assert delivered["first_correct_s"] == 2 and delivered["max_prompt"] == 90
+    assert timeout["first_observed_pass"] and not timeout["accepted"] and timeout["source"] is None
+    assert missing["first_observed_pass"] is None and missing["first_correct_s"] is None
+    assert {p: p.read_bytes() for p in records.rglob("*") if p.is_file()} == before
+    file = records / Task.CHILD / "result.json"
+    old = json.loads(file.read_bytes())
+    del old["proposal_sha256"]
+    runner.save(file, old)
+    assert json.loads(report(records).stdout)["tasks"][0]["patch"] is None
+
+
+@pytest.mark.parametrize(("problem", "diagnostic"), [
+    ("incomplete", "complete.json"), ("duplicate", "duplicate task"), ("unknown", "unknown or duplicate"),
+    ("grade", "grade disagrees"), ("total", "queue totals disagree"), ("rate", "inconsistent throughput"),
+    ("time", "inconsistent queue wall time"), ("charge", "invalid token counts"),
+    ("excess", "invalid token counts"), ("final", "multiple final edits"),
+    ("source", "source differs"), ("link", "source differs"), ("patch", "proposal differs"),
+])
+def test_report_rejects_inconsistent_records(records: Path, problem: str, diagnostic: str) -> None:
+    stage = records / Task.CHILD
+    if problem == "incomplete":
+        (records / "complete.json").unlink()
+    elif problem == "link":
+        source = stage / "solution.xsh"
+        source.symlink_to(source.rename(records / "original"))
+    elif problem in ("source", "patch"):
+        (stage / ("solution.xsh" if problem == "source" else "proposal.patch")).write_text("changed")
+    elif problem in ("duplicate", "unknown"):
+        file = records / "plan.json"
+        plan = json.loads(file.read_bytes())
+        plan["tasks"][1] = Task.CHILD if problem == "duplicate" else "../elsewhere"
+        runner.save(file, plan)
+    elif problem in ("total", "rate", "time"):
+        file = records / "complete.json"
+        summary = json.loads(file.read_bytes())
+        if problem == "total":
+            summary["verified"] = 0
+        elif problem == "rate":
+            summary["verified_per_hour"] = 0.0
+        else:
+            summary["wall_s"] = 1.0
+        runner.save(file, summary)
+    else:
+        file = stage / "result.json"
+        ticket = json.loads(file.read_bytes())
+        if problem == "grade":
+            ticket["edits"][1]["accepted"] = False
+        elif problem == "final":
+            ticket["edits"][0]["final"] = True
+        else:
+            ticket["calls"][0]["output"] = -1 if problem == "charge" else link.TOKEN_LIMIT + 1
+        runner.save(file, ticket)
+    result = report(records)
+    assert result.returncode == 1 and not result.stdout and diagnostic in result.stderr, result
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])

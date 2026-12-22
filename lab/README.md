@@ -91,6 +91,33 @@ or lets one bounded offline judge finish cleanup. Treat any run missing
 `complete.json` as incomplete and rerun
 in a new directory. Never use partial results to claim throughput.
 
+### Review a completed queue
+
+```sh
+CODEMODE_XSH="$NATIVE_XSH" python3 lab/autonomy.py .work/tmp/queue --report
+```
+
+Use this only on your own saved ticket queues. The [XSH reader](xsh/queue_report.xsh)
+needs the trusted native interpreter alone. It reads records, hashes delivered
+files and never executes a submission. It starts no guest or inference process.
+Use [guest replay](#active-xsh-evaluation) to grade again.
+
+On success stdout contains one JSON object. `config` identifies the recorded
+pins and guidance. `summary.verified_per_hour` counts accepted final submissions
+over the whole elapsed queue, including setup, model start, failures and teardown.
+It describes this run only. Check host load separately before comparing rates.
+`tasks` follows plan order. Each entry includes edit and call counts, first
+observed pass, first correct time in seconds, acceptance and token totals.
+Missing usage makes the totals lower bounds. A correct intermediate edit earns
+no delivery credit. An unobserved first edit is unknown.
+
+`source` and `patch` are relative to the queue and appear as paths only for
+accepted results with matching digests. Older results without a patch digest
+show `patch: null`. These checks detect inconsistent records. They cannot
+authenticate a queue supplied by another party. Exit 1 with diagnostics on
+stderr means the report could not be verified. Preserve the original records
+and inspect the named discrepancy. A fixture alone has no ticket report.
+
 ## Serving and manual FX lanes
 
 Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3) and rebaselines separately from the historical M1 Max numbers.

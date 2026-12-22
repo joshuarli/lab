@@ -31,6 +31,8 @@ BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 DRAFT = "Muse-Glimmer-1.5-30B-assistant"
 CHECKPOINTS = {inference.MODEL: "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
                DRAFT: "f8417c127ef82fd30337acd210ea2a89c9f9f65c"}
+REPORT = Path(__file__).resolve().with_name("xsh") / "queue_report.xsh"
+
 
 class ToolUse(StrEnum):
     CHECK = "check"
@@ -81,6 +83,7 @@ class Result:
     agent_s: float
     total_s: float
     calls: list[inference.Call]
+    proposal_sha256: str | None
 
     def record(self) -> dict:
         data = asdict(self)
@@ -288,7 +291,7 @@ async def revisions(driver: Path, stage: Path, expected: list[object], calls: li
     return observations
 
 
-def proposal(stage: Path, source: bytes) -> None:
+def proposal(stage: Path, source: bytes) -> str:
     target = Path("proposals") / f"{Task(stage.name)}.xsh"
     with tempfile.TemporaryDirectory(dir=stage) as work:
         tree = Path(work)
@@ -308,6 +311,7 @@ def proposal(stage: Path, source: bytes) -> None:
         patch = tree / "proposal.patch"
         patch.write_bytes(diff.stdout)
         patch.rename(stage / patch.name)
+        return hashlib.sha256(diff.stdout).hexdigest()
 
 
 def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
@@ -337,12 +341,11 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
     elapsed = time.monotonic() - started
     edits = await revisions(driver, stage, expected, calls, final, elapsed)
     accepted = any(edit.accepted and edit.final for edit in edits)
-    if accepted and final is not None:
-        proposal(stage, final)
+    patch = proposal(stage, final) if accepted and final is not None else None
     result = Result(Task(stage.name), len(expected), outcome, accepted, edits,
                     edits[0].accepted if edits else None,
                     next((edit.observed_s for edit in edits if edit.accepted), None),
-                    hashlib.sha256(prompt.encode()).hexdigest(), elapsed, time.monotonic() - started, calls)
+                    hashlib.sha256(prompt.encode()).hexdigest(), elapsed, time.monotonic() - started, calls, patch)
     save(stage / "result.json", result.record())
     print(json.dumps(result.record()), flush=True)
     return result
@@ -418,6 +421,14 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     print(json.dumps(report), flush=True)
 
 
+async def review(root: Path) -> None:
+    host = Path(os.environ["CODEMODE_XSH"]).resolve(strict=True)
+    async with inference.child(host, REPORT, "--", root.absolute(), json.dumps(list(Task)),
+                               cwd=REPORT.parent, stdin=asyncio.subprocess.DEVNULL) as process:
+        if await asyncio.wait_for(process.wait(), 30):
+            raise ValueError("cannot report this queue, check the records and diagnostics above")
+
+
 HELP = """Maintained by Joshua Li: https://github.com/joshuarli/lab
 Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.
 Agents working for Joshua: record nonblocking problems and continue your task.
@@ -428,22 +439,26 @@ Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/inst
 
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, formatter_class=argparse.RawDescriptionHelpFormatter,
-                                     epilog=f"""Example
+                                     epilog=f"""Examples
   python3 lab/autonomy.py .work/tmp/trial --tasks returncode overlay --aid both
+  python3 lab/autonomy.py .work/tmp/trial --report
 
-Set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MODULE_REVISION,
+For a read-only JSON report on a completed ticket queue set only CODEMODE_XSH.
+For guest runs set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MODULE_REVISION,
 BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
 Ctrl-C stops after the active offline judge or cancels a guest. A second forces exit.
 Always retry in a fresh directory. Exit 0 for a complete run even with failed
 tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
 
 {HELP}""")
-    revision = hashlib.sha256(Path(__file__).read_bytes() + Path(inference.__file__).read_bytes()).hexdigest()
+    revision = hashlib.sha256(Path(__file__).read_bytes() + Path(inference.__file__).read_bytes()
+                              + REPORT.read_bytes()).hexdigest()
     version = f"%(prog)s 1 (source {revision[:12]})"
     parser.add_argument("-v", "--version", action="version", version=version + ("\n" + HELP if sys.stdout.isatty() else ""))
-    parser.add_argument("out", type=Path, help="fresh private output directory under an existing parent")
+    parser.add_argument("out", type=Path, help="fresh private output directory, or existing queue for --report")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--fixture", action="count", help="run only scripted FX, without a model")
+    mode.add_argument("--report", action="count", help="check saved results and list verified submissions offline")
     mode.add_argument("--tasks", type=Task, choices=list(Task), nargs="+", action="append",
                       help="ordered, distinct development tickets using local Glimmer")
     parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append",
@@ -451,9 +466,10 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
                         help="prompt for checking only (default) or on-demand API discovery")
     args = parser.parse_args(argv or ["--help"])
-    if (args.fixture or 0) > 1 or any(len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools)):
+    if max(args.fixture or 0, args.report or 0) > 1 or any(
+            len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools)):
         parser.error("options can only be supplied once, see -h")
-    if args.fixture and (args.aid or args.tools):
+    if not args.tasks and (args.aid or args.tools):
         parser.error("--aid and --tools require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
     if len(set(args.tasks)) != len(args.tasks):
@@ -477,7 +493,10 @@ async def run(args: argparse.Namespace) -> None:
     for sig in signals:
         loop.add_signal_handler(sig, cancel, sig)
     try:
-        await queue(args.out, args.tasks, args.aid, args.tools)
+        if args.report:
+            await review(args.out)
+        else:
+            await queue(args.out, args.tasks, args.aid, args.tools)
     finally:
         for sig in signals:
             loop.remove_signal_handler(sig)
