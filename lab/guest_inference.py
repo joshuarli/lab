@@ -5,6 +5,7 @@ import base64
 from collections.abc import AsyncIterator, Callable
 from contextlib import aclosing, asynccontextmanager
 from dataclasses import dataclass
+from enum import StrEnum
 import hashlib
 import json
 from pathlib import Path
@@ -59,7 +60,50 @@ def message(item: dict) -> dict:
     return result
 
 
-def request(payload: bytes) -> bytes:
+class Command(StrEnum):
+    API = "api"
+    CHECK = "check"
+    OTHER = "other"
+
+
+@dataclass(frozen=True)
+class Shell:
+    command: Command
+    status: int | None
+
+
+def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
+    responses = {}
+    for item in reversed(messages):
+        if item["role"] != "tool":
+            break
+        responses[item.get("tool_call_id")] = item["content"]
+    else:
+        return ()
+    observed = []
+    for call in item.get("tool_calls", []):
+        function = call["function"]
+        if function["name"] != "shell" or call["id"] not in responses:
+            continue
+        kind = Command.OTHER
+        status = None
+        try:
+            args = json.loads(function["arguments"])
+            prefix = args.get("command", "").split(None, 2)[:2]
+            if prefix == ["xsht", "api"]:
+                kind = Command.API
+            elif prefix == ["xsht", "check"]:
+                kind = Command.CHECK
+            value = json.loads(responses[call["id"]]).get("exit_code")
+            if type(value) is int:
+                status = value
+        except (ValueError, AttributeError, TypeError, RecursionError):
+            status = None
+        observed.append(Shell(kind, status))
+    return tuple(observed)
+
+
+def request(payload: bytes) -> tuple[bytes, tuple[Shell, ...]]:
     try:
         body = json.loads(payload)
         if body["model"] != MODEL or body["stream"] is not True:
@@ -75,7 +119,7 @@ def request(payload: bytes) -> bytes:
         raise ValueError("FX tool definitions changed")
     fixed = dict(model=MODEL, stream=True, stream_options=dict(include_usage=True),
                  max_tokens=TOKEN_LIMIT, tools=tools, messages=messages, **SAMPLING)
-    return json.dumps(fixed, ensure_ascii=False).encode()
+    return json.dumps(fixed, ensure_ascii=False).encode(), shell_results(messages)
 
 
 @dataclass
@@ -85,6 +129,7 @@ class Call:
     seconds: float | None = None
     output: int | None = None
     reasoning: int | None = None
+    shells: tuple[Shell, ...] = ()
 
 
 Author = Callable[[bytes, Call], AsyncIterator[bytes]]
@@ -165,9 +210,9 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
                 source = base64.b64decode(snapshot, validate=True)
                 if len(source) > 16384:
                     source = b""
-            body = request(await reader.readexactly(length))
+            body, shells = request(await reader.readexactly(length))
             started = time.monotonic()
-            call = Call(started - origin, source)
+            call = Call(started - origin, source, shells=shells)
             calls.append(call)
             async with aclosing(author(body, call)) as events:
                 async for event in events:

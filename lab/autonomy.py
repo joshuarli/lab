@@ -31,8 +31,18 @@ BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
 DRAFT = "Muse-Glimmer-1.5-30B-assistant"
 CHECKPOINTS = {inference.MODEL: "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
                DRAFT: "f8417c127ef82fd30337acd210ea2a89c9f9f65c"}
-FOCUS = ("Write /work/solution.xsh with write_file. Use shell only for xsht check solution.xsh. "
-         "Once it checks, stop with a short answer. No delegation or other files. You have twelve requests. ")
+
+class ToolUse(StrEnum):
+    CHECK = "check"
+    DISCOVER = "discover"
+
+
+def focus(tools: ToolUse) -> str:
+    policy = ("Use shell only for xsht check solution.xsh. " if tools is ToolUse.CHECK else
+              "Use shell only for xsht api and xsht check solution.xsh. "
+              "Look up unfamiliar contracts and defaults with xsht api before writing. ")
+    return ("Write /work/solution.xsh with write_file. " + policy
+            + "Once it checks, stop with a short answer. No delegation or other files. You have twelve requests. ")
 
 
 class Aid(StrEnum):
@@ -125,27 +135,34 @@ async def fixture(stage: Path, kit: Path, host: Path) -> None:
         index = len(calls)
         delta: dict = {"role": "assistant"}
         if index == 1:
-            tool, arguments = "write_file", dict(path="solution.xsh", content="print 42\n")
+            tool, arguments = "shell", dict(action="run", command="xsht api --strict method:Path.rename")
         elif index == 2:
-            tool, arguments = "shell", dict(action="run", command="xsht check solution.xsh && xsh solution.xsh")
-        elif index == 3:
             result = json.loads(messages[-1]["content"])
-            if result["exit_code"] != 0 or "42" not in result["output_delta"].splitlines():
+            if (call.shells != (inference.Shell(inference.Command.API, 0),)
+                    or "Path.rename(to: Path, overwrite: Bool" not in result["output_delta"]):
+                raise ValueError("guest did not return the expected API")
+            tool, arguments = "write_file", dict(path="solution.xsh", content="print 42\n")
+        elif index == 3:
+            tool, arguments = "shell", dict(action="run", command="xsht check solution.xsh && xsh solution.xsh")
+        elif index == 4:
+            result = json.loads(messages[-1]["content"])
+            if (call.shells != (inference.Shell(inference.Command.CHECK, 0),)
+                    or "42" not in result["output_delta"].splitlines()):
                 raise ValueError("guest shell failed to run the checked program")
             delta["content"] = "done"
         else:
             raise ValueError("unexpected extra fixture request")
-        if index < 3:
+        if index < 4:
             delta["tool_calls"] = [dict(index=0, id=f"call_{index}", type="function",
                                         function=dict(name=tool, arguments=json.dumps(arguments)))]
-        for part, finish in [(delta, None), ({}, "stop" if index == 3 else "tool_calls")]:
+        for part, finish in [(delta, None), ({}, "stop" if index == 4 else "tool_calls")]:
             event = dict(id="fixture", object="chat.completion.chunk", model=inference.MODEL,
                          choices=[dict(index=0, delta=part, finish_reason=finish)])
             yield b"data: " + json.dumps(event).encode() + b"\n"
 
     status = await inference.guest(kit, host, stage, calls, scripted)
     program = b"print 42\n"
-    if (status or [call.snapshot for call in calls] != [None, program, program]
+    if (status or [call.snapshot for call in calls] != [None, None, program, program]
             or submission(io.BytesIO(console(stage))) != program):
         raise ValueError("scripted guest failed")
 
@@ -297,8 +314,8 @@ def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
 
 
 async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: list[object],
-                 extra: str, author: inference.Author) -> Result:
-    prompt = FOCUS + (stage / "prompt.md").read_text() + extra
+                 extra: str, author: inference.Author, tools: ToolUse = ToolUse.CHECK) -> Result:
+    prompt = focus(tools) + (stage / "prompt.md").read_text() + extra
     payload(stage, prompt)
     calls: list[inference.Call] = []
     started = time.monotonic()
@@ -349,7 +366,7 @@ def checkout() -> tuple[Path, Path]:
     return xsh, host
 
 
-async def queue(root: Path, tasks: list[Task], aid: Aid) -> None:
+async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK) -> None:
     started = time.monotonic()
     xsh, host = checkout()
     root = root.absolute()
@@ -357,7 +374,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid) -> None:
     driver = xsh / "bench/codemode/codemode"
     guide = (xsh / "docs/agent-context.md").read_text()
     extra = hints(xsh, aid)
-    plan = dict(tasks=tasks, aid=aid, harness=HARNESS, module_revision=TRANSFER_REVISION,
+    plan = dict(tasks=tasks, aid=aid, tools=tools, harness=HARNESS, module_revision=TRANSFER_REVISION,
                 guide=GUIDE, api=API, tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
                 max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
                 sampling=inference.SAMPLING, build=BUILD if tasks else None, models=CHECKPOINTS if tasks else {})
@@ -385,7 +402,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid) -> None:
             async with serving(root) as author:
                 loading = time.monotonic() - started - setup
                 for stage, expected in prepared:
-                    results.append(await ticket(kit, host, driver, stage, expected, extra, author))
+                    results.append(await ticket(kit, host, driver, stage, expected, extra, author, tools))
     elapsed = time.monotonic() - started
     report = dict(fixture=True, setup_s=setup, server_start_s=loading, wall_s=elapsed)
     if tasks:
@@ -423,15 +440,18 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     mode.add_argument("--tasks", type=Task, choices=list(Task), nargs="+", action="append",
                       help="ordered, distinct development tickets using local Glimmer")
     parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append", help="extra porting guide rows (default none)")
+    parser.add_argument("--tools", type=ToolUse, choices=list(ToolUse), action="append",
+                        help="prompt for checking only (default) or on-demand API discovery")
     args = parser.parse_args(argv or ["--help"])
-    if (args.fixture or 0) > 1 or len(args.tasks or []) > 1 or len(args.aid or []) > 1:
+    if (args.fixture or 0) > 1 or any(len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools)):
         parser.error("options can only be supplied once, see -h")
-    if args.fixture and args.aid:
-        parser.error("--aid requires --tasks, see -h")
+    if args.fixture and (args.aid or args.tools):
+        parser.error("--aid and --tools require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
     if len(set(args.tasks)) != len(args.tasks):
         parser.error("--tasks must be distinct, see -h")
     args.aid = args.aid[0] if args.aid else Aid.NONE
+    args.tools = args.tools[0] if args.tools else ToolUse.CHECK
     return args
 
 
@@ -449,7 +469,7 @@ async def run(args: argparse.Namespace) -> None:
     for sig in signals:
         loop.add_signal_handler(sig, cancel, sig)
     try:
-        await queue(args.out, args.tasks, args.aid)
+        await queue(args.out, args.tasks, args.aid, args.tools)
     finally:
         for sig in signals:
             loop.remove_signal_handler(sig)

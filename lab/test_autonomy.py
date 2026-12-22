@@ -28,7 +28,9 @@ def test_text_only_local_request(request_body: dict) -> None:
     body = request_body | dict(max_tokens=99999, temperature=0, base_url="ignored", credentials="ignored")
     body["tools"].append(dict(function=dict(name="delegate")))
     body["messages"][0]["url"] = "ignored"
-    fixed = json.loads(link.request(json.dumps(body).encode()))
+    data, shells = link.request(json.dumps(body).encode())
+    fixed = json.loads(data)
+    assert not shells
     assert fixed["messages"] == [dict(role="user", content="hello")]
     assert fixed["max_tokens"] == 2048 and fixed["temperature"] == 1 and fixed["stream_options"]["include_usage"]
     assert [t["function"]["name"] for t in fixed["tools"]] == sorted(link.TOOLS)
@@ -38,6 +40,26 @@ def test_text_only_local_request(request_body: dict) -> None:
                     dict(messages=[dict(role="assistant", tool_calls=[{}])])):
         with pytest.raises(ValueError):
             link.request(json.dumps(body | changed).encode())
+
+
+def test_shell_accounting(request_body: dict) -> None:
+    def shell(id: str, command: str) -> dict:
+        return dict(id=id, type="function", function=dict(name="shell", arguments=json.dumps(dict(command=command))))
+
+    messages = request_body["messages"]
+    messages.extend([
+        dict(role="assistant", tool_calls=[shell("a", "xsht api search:rename"), shell("b", "xsht check secret"),
+                                           shell("c", "xsht api"), shell("d", "echo xsht api"), shell("e", "xsht check")]),
+        dict(role="tool", tool_call_id="b", content='{"exit_code":2}'),
+        dict(role="tool", tool_call_id="a", content='{"exit_code":0,"output_delta":"private"}'),
+        dict(role="tool", tool_call_id="d", content='{"exit_code":false}'),
+        dict(role="tool", tool_call_id="c", content="no exit data"),
+    ])
+    _, observed = link.request(json.dumps(request_body).encode())
+    assert observed == (link.Shell(link.Command.API, 0), link.Shell(link.Command.CHECK, 2),
+                        link.Shell(link.Command.API, None), link.Shell(link.Command.OTHER, None))
+    messages.append(dict(role="user", content="next"))
+    assert link.shell_results(messages) == ()
 
 
 def test_serial_limits() -> None:
@@ -198,6 +220,7 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
         assert runner.parse(sample.split()[2:]).tasks == [Task.CHILD, Task.TREE]
     for flags in (["--fixture", "--tasks", "returncode"], ["--tasks", "other"],
                   ["--tasks", "overlay", "overlay"], ["--fixture", "--aid", "path"],
+                  ["--fixture", "--tools", "discover"], ["--tasks", "publish", "--tools", "unknown"],
                   ["--tasks", "overlay", "--aid", "path", "--aid", "none"], ["--fixture", "--fixture"]):
         with pytest.raises(SystemExit) as stop:
             runner.parse(["unused", *flags])
@@ -205,6 +228,10 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     with pytest.raises(SystemExit) as stop:
         runner.parse(["--version"])
     assert stop.value.code == 0 and "(source " in capsys.readouterr().out
+    baseline = runner.parse(["out", "--tasks", "publish"])
+    discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])
+    assert "xsht api" not in runner.focus(baseline.tools)
+    assert "xsht api" in runner.focus(discovery.tools)
 
 
 @pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])
