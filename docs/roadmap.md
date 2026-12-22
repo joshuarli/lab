@@ -16,10 +16,11 @@ Each cell is a single sample. Keep Qwen4 and FP16 KV as daily defaults,
 Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
-**Next** — A2 passed three historical Buildlib repairs and one of three
-distinct fresh lab ports. Only one repair passed on the first observed
-edit. Test on-demand API discovery for replacement and partial logs,
-and feed the missed nested Result back to XSH. The JSON proposal
+**Next** — A2 passed three historical Buildlib repairs and two of three
+distinct fresh lab ports across development conditions. Only one repair
+passed on the first observed edit. [On-demand discovery](../lab/evidence/refresh/2026-12-22-discovery.md)
+rescued replacement once but exhausted the process ticket's budget.
+Reverse the order and feed the missed nested Result back to XSH. The JSON proposal
 passed 80 wider cases but differs from Python on some floats. Keep
 the Python writer. Add feature work and more fleet ports.
 Keep the held-out split sealed. Official Glimmer INT4 and its DFlash2

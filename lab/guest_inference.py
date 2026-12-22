@@ -62,6 +62,7 @@ def message(item: dict) -> dict:
 
 class Command(StrEnum):
     API = "api"
+    SOLUTION = "check_solution"
     CHECK = "check"
     OTHER = "other"
 
@@ -89,9 +90,12 @@ def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
         status = None
         try:
             args = json.loads(function["arguments"])
-            prefix = args.get("command", "").split(None, 2)[:2]
+            command = args.get("command", "")
+            prefix = command.split(None, 2)[:2]
             if prefix == ["xsht", "api"]:
                 kind = Command.API
+            elif command == "xsht check solution.xsh":
+                kind = Command.SOLUTION
             elif prefix == ["xsht", "check"]:
                 kind = Command.CHECK
             value = json.loads(responses[call["id"]]).get("exit_code")
@@ -130,6 +134,7 @@ class Call:
     output: int | None = None
     reasoning: int | None = None
     shells: tuple[Shell, ...] = ()
+    prompt_tokens: int | None = None
 
 
 Author = Callable[[bytes, Call], AsyncIterator[bytes]]
@@ -183,7 +188,9 @@ async def completion(body: bytes, call: Call) -> AsyncIterator[bytes]:
             if usage := event.get("usage"):
                 call.output = usage["completion_tokens"]
                 call.reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+                call.prompt_tokens = usage.get("prompt_tokens")
                 if (type(call.output) is not int or not 0 <= call.output <= TOKEN_LIMIT
+                        or call.prompt_tokens is not None and (type(call.prompt_tokens) is not int or call.prompt_tokens < 0)
                         or call.reasoning is not None and (type(call.reasoning) is not int
                                                           or not 0 <= call.reasoning <= call.output)):
                     raise ValueError("invalid oMLX usage")

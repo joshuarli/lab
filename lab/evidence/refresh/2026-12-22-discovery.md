@@ -31,3 +31,61 @@ These are observations of the guest's reports. Only offline grading
 determines acceptance. Do not store raw tool arguments or outputs in
 the summary. No calls from a previous assistant turn are counted again
 when the next message starts a new conversation turn.
+
+## First screen
+
+The [frozen instruction](https://github.com/joshuarli/qwen4/commit/1eab345c3ac1)
+delivered two accepted finals in three tickets. The same-order
+[check-only queue](2026-12-22-operations.md) delivered one. Wall time
+including setup, loading, all tickets, grading and teardown was 307.42 s
+versus 201.50 s. The Mac was shared. These small samples support a
+mechanism check only.
+
+| Ticket | Final | First observed correct | Calls | Output | Reasoning | Last prompt with discovery | Last prompt with check only |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| write_json | 6/6 | 62.14 s | 7 | 1,172 | 491 | 12,873 | 7,334 |
+| publish | 6/6 | 79.55 s | 8 | 1,885 | 926 | 15,449 | 10,150 |
+| run_gate | No delivery | None | 12 | 2,559 | 942 | 26,825 | 7,451 |
+
+Both accepted programs passed on their first observed edit. All calls
+reported usage, totalling 5,616 output and 2,359 reasoning tokens. Prompt
+lengths come from each ticket's final completion in the dedicated oMLX
+server log. These include the conversation and all tool responses.
+
+The [publish proposal](2026-12-22-proposals/publish.patch) used
+`fs.temp_sibling` and `rename(to: dest, overwrite: true)`. The two
+earlier failures omitted overwrite. Five API shell observations included
+three zero statuses, one unavailable and one 2. We cannot tell which
+answers influenced the program. The new proposal has SHA-256
+`e259565bf5ef49a5ad789439a181854a1d279a278bc9b7f1407804fa0ae0be28`.
+After applying the inert patch in a private directory, the offline judge
+reproduced 6/6 and passed 35 additional combinations of real, symlink,
+file and missing sources with nested, Unicode and occupied destinations.
+Run the following in the [same environment](../../README.md#manual-guest-queue).
+
+```sh
+python3 -m pytest -q lab/test_xsh_operations.py -k publish_proposal
+```
+
+The supervisor exhausted the request budget. The only observed edit
+passed a Result to `process.wait_timeout` where it required a ProcessHandle.
+No child started. A separate offline diagnostic captured the type error.
+The last shell report had status 0 with an `xsht check` prefix. In a
+fresh scripted guest, checking the same bytes directly returned 2 and
+passing the diagnostic through `2>&1 | head -8` returned 0. The original
+arguments were not retained, so this is one possible explanation only.
+
+## Reverse order follow-up
+
+For this repeat, record `check_solution` for exactly `xsht check solution.xsh`.
+Other check prefixes keep the `check` tag. The fixture splits checking and
+execution. Save prompt token counts from usage when available. No changes
+to the model prompts, checks, grading or budgets. Repeat only the two
+uncertain tickets once per instruction. Reverse both treatment order and
+ticket order. Retain failures. Only consider broader use of discovery if
+the publish result repeats without a regression on the process ticket.
+
+```sh
+python3 lab/autonomy.py "$OUT-discover" --tasks run_gate publish --tools discover
+python3 lab/autonomy.py "$OUT-check" --tasks run_gate publish --tools check
+```

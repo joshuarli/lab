@@ -3,7 +3,7 @@
 Follow [XSH Autonomy](docs/roadmap.md#xsh-autonomy) and the [development queue](lab/evidence/refresh/2026-12-22-autonomy.md). Preserve the daily pins.
 
 - **Containment** — Use the pinned Buildlib guest and fixed inference connection only. Keep FX evaluations off the host. Requalify changes to the route before live use.
-- **XSH** — Use the [matched track](lab/evidence/refresh/2026-12-22-transfer.md). Test API discovery after the [operation failures](lab/evidence/refresh/2026-12-22-operations.md). Extend [historical maintenance](lab/evidence/refresh/2026-12-22-buildlib.md) with fresh features and fleet ports. Keep held-out tasks sealed.
+- **XSH** — Use the [matched track](lab/evidence/refresh/2026-12-22-transfer.md). Repeat [API discovery](lab/evidence/refresh/2026-12-22-discovery.md) in reverse order. Extend [historical maintenance](lab/evidence/refresh/2026-12-22-buildlib.md) with fresh features and fleet ports. Keep held-out tasks sealed.
 - **Inference** — Glimmer INT4 and its assistant are verified on disk. Defer live Splash trials behind the ports. Keep affine8 and Glimmer A8 experimental.
 
 - **MX-02 — clean isolated rerun when the host is quiet:** full 6-task matrix and 128K-class ladder are recorded in [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md), but other host work and pre-existing swap remained active; rerun on a quiescent host if absolute timing is needed. Operational guidance from the measured pressure-2/swap growth: run contexts near 128K one lane at a time on 48 GB; keep the shipped two-child cap for ordinary coding.

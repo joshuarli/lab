@@ -49,17 +49,42 @@ def test_shell_accounting(request_body: dict) -> None:
     messages = request_body["messages"]
     messages.extend([
         dict(role="assistant", tool_calls=[shell("a", "xsht api search:rename"), shell("b", "xsht check secret"),
-                                           shell("c", "xsht api"), shell("d", "echo xsht api"), shell("e", "xsht check")]),
+                                           shell("c", "xsht api"), shell("d", "echo xsht api"), shell("e", "xsht check"),
+                                           shell("f", "xsht check solution.xsh 2>&1 | head"),
+                                           shell("g", "xsht check solution.xsh")]),
         dict(role="tool", tool_call_id="b", content='{"exit_code":2}'),
         dict(role="tool", tool_call_id="a", content='{"exit_code":0,"output_delta":"private"}'),
         dict(role="tool", tool_call_id="d", content='{"exit_code":false}'),
         dict(role="tool", tool_call_id="c", content="no exit data"),
+        dict(role="tool", tool_call_id="g", content='{"exit_code":2}'),
+        dict(role="tool", tool_call_id="f", content='{"exit_code":0}'),
     ])
     _, observed = link.request(json.dumps(request_body).encode())
     assert observed == (link.Shell(link.Command.API, 0), link.Shell(link.Command.CHECK, 2),
-                        link.Shell(link.Command.API, None), link.Shell(link.Command.OTHER, None))
+                        link.Shell(link.Command.API, None), link.Shell(link.Command.OTHER, None),
+                        link.Shell(link.Command.CHECK, 0), link.Shell(link.Command.SOLUTION, 2))
     messages.append(dict(role="user", content="next"))
     assert link.shell_results(messages) == ()
+
+
+def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
+    child = link.child
+
+    async def stream(prompt: object) -> link.Call:
+        usage = dict(completion_tokens=12, completion_tokens_details=dict(reasoning_tokens=5), prompt_tokens=prompt)
+        data = "data: " + json.dumps(dict(model=link.MODEL, usage=usage)) + "\n\ndata: [DONE]\n"
+        monkeypatch.setattr(link, "child", lambda *args, **kw: child(
+            sys.executable, "-c", "import sys; sys.stdin.read(); print(sys.argv[1])", data, **kw))
+        call = link.Call(0)
+        events = [event async for event in link.completion(b"{}", call)]
+        assert len(events) == 1 and call.output == 12 and call.reasoning == 5
+        return call
+
+    assert asyncio.run(stream(4312)).prompt_tokens == 4312
+    assert asyncio.run(stream(None)).prompt_tokens is None
+    for invalid in (-1, True, "100"):
+        with pytest.raises(ValueError, match="usage"):
+            asyncio.run(stream(invalid))
 
 
 def test_serial_limits() -> None:

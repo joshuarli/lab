@@ -1,0 +1,23 @@
+diff --git a/proposals/publish.xsh b/proposals/publish.xsh
+new file mode 100644
+index 0000000..ad16541
+--- /dev/null
++++ b/proposals/publish.xsh
+@@ -0,0 +1,17 @@
++proc publish(root: Path, dest: Path) -> Result[Unit, Error] {
++  let target = root.resolve()?
++  let link = fs.temp_sibling(dest)?
++  link.symlink(to: target)?
++  defer { link.remove() }
++  link.rename(to: dest, overwrite: true)?
++}
++
++cli main(root: Path, dest: Path) {
++  match publish(root, dest) {
++    Ok(_) => ()
++    Err(error) => {
++      eprint f"publish: {error.message}"
++      exit 3
++    }
++  }
++}

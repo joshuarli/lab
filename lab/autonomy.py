@@ -143,26 +143,30 @@ async def fixture(stage: Path, kit: Path, host: Path) -> None:
                 raise ValueError("guest did not return the expected API")
             tool, arguments = "write_file", dict(path="solution.xsh", content="print 42\n")
         elif index == 3:
-            tool, arguments = "shell", dict(action="run", command="xsht check solution.xsh && xsh solution.xsh")
+            tool, arguments = "shell", dict(action="run", command="xsht check solution.xsh")
         elif index == 4:
+            if call.shells != (inference.Shell(inference.Command.SOLUTION, 0),):
+                raise ValueError("guest shell failed to check the program")
+            tool, arguments = "shell", dict(action="run", command="xsh solution.xsh")
+        elif index == 5:
             result = json.loads(messages[-1]["content"])
-            if (call.shells != (inference.Shell(inference.Command.CHECK, 0),)
+            if (call.shells != (inference.Shell(inference.Command.OTHER, 0),)
                     or "42" not in result["output_delta"].splitlines()):
                 raise ValueError("guest shell failed to run the checked program")
             delta["content"] = "done"
         else:
             raise ValueError("unexpected extra fixture request")
-        if index < 4:
+        if index < 5:
             delta["tool_calls"] = [dict(index=0, id=f"call_{index}", type="function",
                                         function=dict(name=tool, arguments=json.dumps(arguments)))]
-        for part, finish in [(delta, None), ({}, "stop" if index == 4 else "tool_calls")]:
+        for part, finish in [(delta, None), ({}, "stop" if index == 5 else "tool_calls")]:
             event = dict(id="fixture", object="chat.completion.chunk", model=inference.MODEL,
                          choices=[dict(index=0, delta=part, finish_reason=finish)])
             yield b"data: " + json.dumps(event).encode() + b"\n"
 
     status = await inference.guest(kit, host, stage, calls, scripted)
     program = b"print 42\n"
-    if (status or [call.snapshot for call in calls] != [None, None, program, program]
+    if (status or [call.snapshot for call in calls] != [None, None, program, program, program]
             or submission(io.BytesIO(console(stage))) != program):
         raise ValueError("scripted guest failed")
 

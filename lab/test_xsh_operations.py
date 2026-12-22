@@ -128,6 +128,20 @@ def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str
     assert grade(tmp_path, expected)
 
 
+def test_publish_proposal(driver: Path, tmp_path: Path) -> None:
+    source = apply_proposal(tmp_path, Task.PUBLISH, "e259565bf5ef49a5ad789439a181854a1d279a278bc9b7f1407804fa0ae0be28")
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, Task.PUBLISH)
+    (stage / "solution.xsh").write_bytes(source)
+    subprocess.run([driver, "module", stage], check=True)
+    assert grade(stage, expected)
+    cases = [[root, dest]
+             for root in ("build one", "alias", "alias/info", "build one/../alias", "alias/missing")
+             for dest in ("old", "live", "empty", "empty/中文 🦊", " .current ", "alias/.other", "none/current")]
+    expected = file_cases(stage, Task.PUBLISH, cases)
+    subprocess.run([driver, "module", stage], check=True)
+    assert grade(stage, expected)
+
+
 @pytest.mark.parametrize("destination", ["old", "empty/item.json", "abc def/中文/.item", "live"])
 def test_json_proposal(driver: Path, tmp_path: Path, destination: str) -> None:
     source = apply_proposal(tmp_path, Task.SAVE, "962a992e8cd5d4ee343eb8a8e427e184212e92ebbd2685c18c5f766c20c88410")
