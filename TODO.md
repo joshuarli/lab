@@ -1,6 +1,6 @@
 # Open work
 
-The previous M1 Max/Pi stack's Campaign 2 follow-ups and Oxil spike are complete and historical (see [README.md](README.md)). The next work is campaign R8 in [docs/roadmap.md](docs/roadmap.md#status), on the `sentry` M5 Max host. Other open items:
+The previous M1 Max/Pi stack's Campaign 2 follow-ups and Oxil spike are complete and historical (see [README.md](README.md)). R8-01 shipped oMLX 0.8.8. Next is R8-02 (affine8 KV) in [docs/roadmap.md](docs/roadmap.md#status), on the `sentry` M5 Max host. Other open items:
 
 - **MX-02 — clean isolated rerun when the host is quiet:** full 6-task matrix and 128K-class ladder are recorded in [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md), but other host work and pre-existing swap remained active; rerun on a quiescent host if absolute timing is needed. Operational guidance from the measured pressure-2/swap growth: run contexts near 128K one lane at a time on 48 GB; keep the shipped two-child cap for ordinary coding.
 - **Hardware — AC power:** confirm the host adapter can hold charge under sustained GPU+CPU load before unattended multi-hour runs.

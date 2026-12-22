@@ -126,7 +126,7 @@ draft_path="$MODELS/$draft_id"
 MODEL_ID="$model_id" DRAFT_ID="$draft_id" DRAFT="$draft_path" jaq '
   .version = 3
   | .models[env.MODEL_ID] = {
-      is_pinned: true, is_default: true, trust_remote_code: true,
+      is_pinned: true, is_default: true, trust_remote_code: false,
       max_context_window: 131072, max_tokens: 16384,
       temperature: 1.0, top_p: 0.95, top_k: 20, ttl_seconds: null,
       activation_fp16_enabled: true, mtp_enabled: false,

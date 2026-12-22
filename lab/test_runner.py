@@ -15,6 +15,13 @@ import pytest
 import lab
 
 
+def test_local_checkpoint_uses_pinned_tokenizer_code(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(lab, "ROOT", tmp_path)
+    lab.configure_omlx(lab.PROFILES["low"])
+    settings = lab.read_json(tmp_path / "omlx-state" / "model_settings.json")
+    assert settings["models"][lab.MODEL_ID]["trust_remote_code"] is False
+
+
 def test_fx_attempt_does_not_wait_on_the_runner_stdin(tmp_path, monkeypatch):
     fake = tmp_path / "fx"
     fake.write_text("#!/bin/sh\ncat >/dev/null\necho '{\"type\":\"turn_start\"}'\n")

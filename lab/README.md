@@ -1,6 +1,6 @@
 # Local Qwen4 lanes on the M5 Max host
 
-Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.2.1) and rebaselines separately from the historical M1 Max numbers.
+Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3) and rebaselines separately from the historical M1 Max numbers.
 
 Run every command below from the repository root. Nothing here changes global oMLX or FX settings.
 
@@ -53,11 +53,14 @@ The pool does not verify answers. Check them yourself. Ctrl-C stops the running 
 
 ```sh
 uv venv --python 3.15 .work/venv-task
-uv pip install --python .work/venv-task/bin/python pytest==9.2.0
+uv pip install --python .work/venv-task/bin/python pytest==9.2.0 coverage==7.17.3
 lab/bin/lab setup
+python3 lab/coding.py prepare
 ```
 
-`lab setup` also registers the task repository's pytest plugin in `.work/venv-task`; without it, 14 of the task repository's tests fail on unmodified code. `lab start` uses the isolated server state under `lab/omlx-state`; the daily `bin/fx` launcher uses `bin/serve` and `~/.omlx`.
+`lab setup` registers the task repository's pytest plugin in `.work/venv-task`. The frozen worker coverage test also needs the task repository's `coverage` pin. Check the output of `prepare` for four clean base suites and hidden tests that fail on each base and pass on its reference. The command can exit successfully even when a base suite fails.
+
+`lab start` uses the isolated server state under `lab/omlx-state`. The daily `bin/fx` launcher uses `bin/serve` and `~/.omlx`.
 
 ## Repeat the benchmark
 

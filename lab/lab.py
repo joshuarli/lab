@@ -195,7 +195,7 @@ def configure_omlx(profile: Profile) -> None:
     write_json(state / "model_settings.json", {
         "version": 3,
         "models": {MODEL_ID: {
-            "is_pinned": True, "is_default": True, "trust_remote_code": True,
+            "is_pinned": True, "is_default": True, "trust_remote_code": False,
             "qwen4_ple_ssd_offload": profile.ple_ssd_offload, "mtp_enabled": profile.mtp,
             "activation_fp16_enabled": profile.activation_fp16,
             "dflash_enabled": profile.dflash, "dflash_draft_model": str(DRAFT_DIR),

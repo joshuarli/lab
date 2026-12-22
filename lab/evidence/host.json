@@ -1,7 +1,7 @@
 {
-  "disk": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   1.8Ti   1.5Ti   242Gi    87%     10M  2.5G    0%   /System/Volumes/Data\n",
-  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23330915)\t100%; charged; 0:00 remaining present: true\n",
-  "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131\n",
-  "swap": "vm.swapusage: total = 6144.00M  used = 4998.44M  free = 1145.56M  (encrypted)\n",
-  "uname": "Darwin sentry 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:58 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6050 arm64\n"
+  "disk": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   1.8Ti   1.5Ti   284Gi    85%     11M  3.0G    0%   /System/Volumes/Data\n",
+  "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=36962403)\t98%; charging; 0:13 remaining present: true\n",
+  "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t27.3\nBuildVersion:\t\t26C62\n",
+  "swap": "vm.swapusage: total = 1024.00M  used = 327.94M  free = 696.06M  (encrypted)\n",
+  "uname": "Darwin sentry 27.3.0 Darwin Kernel Version 27.3.0: Sat Nov 14 16:59:30 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T6050 arm64\n"
 }

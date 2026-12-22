@@ -1,6 +1,6 @@
 # Qwen4 coding on the M5 Max host
 
-Local Qwen4-35B-A3B for coding with the native FX CLI (laputa-systems/fx fork), served by one oMLX process on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1). Nothing leaves the machine.
+Local Qwen4-35B-A3B for coding with the native FX CLI (laputa-systems/fx fork), served by one oMLX process on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.3). Nothing leaves the machine.
 
 ## Setup
 
@@ -8,7 +8,7 @@ Local Qwen4-35B-A3B for coding with the native FX CLI (laputa-systems/fx fork), 
 ./setup.sh
 ```
 
-It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`d476a3ab85904461777f78ad92d289ea9ae9f8dd`, upstream `main` @ `56c40681e21f` + [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models` and writes their entries in `~/.omlx/model_settings.json`. It also requires the pinned FX fork commit from `~/repos/laputa-systems/fx` (override with `FX_REPO`), builds it with `zig build -Doptimize=ReleaseSafe`, checks it reports `0.0.20`, and installs it at `~/.local/share/qwen4/fx/releases/<commit>/bin/fx` with `~/.local/share/qwen4/fx/current` pointing at that release. Before reuse, setup verifies the clean source pin, executable version, complete installed oMLX runtime against [omlx.lock](omlx.lock), and the full native kernel file set and hashes against the local attestation. The lock covers Python runtime packages including Git revisions. Build isolation tools and Xcode remain host inputs. New builds stay at their original paths so console scripts keep working. Setup atomically switches links after validation and preserves older directories for rollback. A failed legacy directory check uses a sibling `<sha>.locked` link. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and `zig` unless the pinned FX release is already installed.
+It builds (or reuses) the pinned [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` commit (`5a4b22628d5b209bab020c29ee951bf2add16c44`, upstream `v0.8.8` @ `9e7ef0703f90` + [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)) into `~/.omlx/builds/<sha>` with native Metal custom kernels and `xgrammar` (via [bin/build-omlx](bin/build-omlx)), writes `attestation.json` with kernel SHA-256 hashes, and points `~/.omlx/current` at it. It then downloads the two pinned checkpoints into `~/.omlx/models` and writes their entries in `~/.omlx/model_settings.json`. It also requires the pinned FX fork commit from `~/repos/laputa-systems/fx` (override with `FX_REPO`), builds it with `zig build -Doptimize=ReleaseSafe`, checks it reports `0.0.20`, and installs it at `~/.local/share/qwen4/fx/releases/<commit>/bin/fx` with `~/.local/share/qwen4/fx/current` pointing at that release. Before reuse, setup verifies the clean source pin, executable version, complete installed oMLX runtime against [omlx.lock](omlx.lock), and the full native kernel file set and hashes against the local attestation. The lock covers Python runtime packages including Git revisions. Build isolation tools and Xcode remain host inputs. New builds stay at their original paths so console scripts keep working. Setup atomically switches links after validation and preserves older directories for rollback. A failed legacy directory check uses a sibling `<sha>.locked` link. It needs about 34 GB of disk for checkpoints plus up to 32 GB for the SSD prefix cache, Xcode with the Metal toolchain, `python3.11`, `rustc`/`cargo`, `uv`, `jaq`, `git`, and `zig` unless the pinned FX release is already installed.
 ## Start the server
 
 ```sh
@@ -46,19 +46,22 @@ A `mechanic` or `worker` launched with `worktree: true` runs in a temporary Git 
 
 | Component | Version |
 | --- | --- |
-| oMLX | 0.8.6rc2, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `d476a3ab85904461777f78ad92d289ea9ae9f8dd` (upstream `main` @ `56c40681e21f` + [#6419](https://github.com/jundot/omlx/pull/6419)), native custom kernels + `xgrammar==0.2.9` |
+| oMLX | 0.8.8, [laputa-systems/omlx](https://github.com/laputa-systems/omlx) `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (upstream `v0.8.8` @ `9e7ef0703f90` + [#6419](https://github.com/jundot/omlx/pull/6419)), native custom kernels + `xgrammar==0.2.9` |
 | Target | [mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) @ `b2ba2a33a33b9885ec2795ad418bcf54735499d1` |
 | Drafter | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) @ `162f0a55c9d0649a91eaf7d4514df15f6c5c95c8` |
 | FX | 0.0.20 from the `laputa-systems/fx` fork at `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7` |
 
-Settings: FP16 activations, DFlash2 speculation (official FP16 drafter), MTP off, SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), ANE prefill off, 131,072-token context, 16,384-token replies, temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 4 GB hot RAM cache, 32 GB SSD prefix cache, two concurrent children (`scout`/`mechanic` at `low`, `worker` at `high`).
+Settings: FP16 activations, DFlash2 speculation (official checkpoint with 47 linear layers quantized to 4 bits at load), `trust_remote_code: false` (oMLX checks local tokenizer code against its SHA-256 allowlist), MTP off, SSD-backed PLE offload (`qwen4_ple_ssd_offload: true`), ANE prefill off, 131,072-token context, 16,384-token replies, temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 4 GB hot RAM cache, 32 GB SSD prefix cache, two concurrent children (`scout`/`mechanic` at `low`, `worker` at `high`).
+
+[R8-01 qualification](lab/evidence/refresh/2026-12-22.md) on macOS 27.3 verified that the second of two overlapping scouts reused 8,192 of 9,064 prompt tokens. Both builds retrieved all three needles at 8K. Shared-host timings do not establish a speedup.
 
 **Rollback:**
+- For the previous release use qwen4 `7befa1af` and its lock and setup script together. This restores oMLX `d476a3ab` and its tokenizer trust setting.
 - To an earlier pinned oMLX build: check out the earlier `qwen4` commit and run `./setup.sh && make stop && make serve` (reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or FX sessions). For a one-off fallback to Homebrew oMLX: `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
 - To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
 - To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 
-## M5 Max baseline (shipped FX + oMLX stack)
+## December 16 M5 Max baseline (previous oMLX build)
 
 Measured December 16, 2026 on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.2.1), oMLX `0.8.6rc2` (`d476a3ab8590`) and FX `0.0.20` (`d09ab5f8daab`). Receipt and full methods: [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md). The host was shared with other CPU work and pre-existing swap was in use, so these are shared-host baseline numbers, not an isolated sweep.
 
