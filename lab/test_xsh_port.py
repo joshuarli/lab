@@ -52,6 +52,38 @@ def xsh() -> Path:
     return Path(os.environ["CODEMODE_ROOT"])
 
 
+@pytest.mark.parametrize(("output", "expected", "accepted"), [
+    ('{"name":"left\u2028right\u0085next\u2029end"}\n', [{"name": "left\u2028right\u0085next\u2029end"}], True),
+    ('{"ok":false,"ok":true}\n', [{"ok": True}], False),
+    ('[{"x":2,"\\u0078":1}]\n', [[{"x": 1}]], False),
+    ('[true,1.0]\n', [[1, 1]], False),
+    ('[true,1.0]\n', [[True, 1.0]], True),
+    ('0\n\n', [0], False),
+    ('0\n1\n', [0], False),
+    ('[' * 2000 + ']' * 2000 + '\n', [None], False),
+])
+def test_grade_json_rows(tmp_path: Path, output: str, expected: list[object], accepted: bool) -> None:
+    record = dict(exit=0, timed_out=False, stderr="", stdout=output)
+    (tmp_path / "execution.json").write_text(json.dumps(record))
+    assert grade(tmp_path, expected) is accepted
+
+
+@pytest.mark.parametrize(("text", "accepted"), [
+    ("[[1.0,2.0]]\n", True),
+    ("[[1.0,2.0]]\n\n", False),
+    ("[[1.0,2.0]]", False),
+    ("[[1.0,2.0]]\n[]\n", False),
+])
+def test_grade_interval_output(tmp_path: Path, text: str, accepted: bool) -> None:
+    stage = tmp_path / "inference_intervals"
+    stage.mkdir()
+    row = ["0", text, "", "input", "stale", "input,run.log"]
+    record = dict(exit=0, timed_out=False, stderr="", stdout=json.dumps(row) + "\n")
+    (stage / "execution.json").write_text(json.dumps(record))
+    row[1] = "[[1.0, 2.0]]\n"
+    assert grade(stage, [row]) is accepted
+
+
 @pytest.mark.parametrize("index,source,accepted", [
     (0, BATTERY, True), (1, OVERLAP, True),
     (0, BATTERY.replace("return n", "return n + 1"), False),

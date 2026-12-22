@@ -27,6 +27,11 @@ the model. It writes the source digest and verdict to the task result.
 Exit 0 means parity, 1 means a failed submission and 2 covers malformed
 input or CLI usage. A missing result is a harness failure.
 
+Each offline caller emits one JSON value per case on its own line.
+The judge preserves types and Unicode within strings, ignores object key
+order, and rejects duplicate keys, nonfinite numbers and extra records.
+The interval CLI must end its single JSON result with one newline.
+
 ```sh
 python3 lab/xsh_port.py "$OUT" --xsh "$CODEMODE_ROOT" --guest overlay < "$CONSOLE"
 ```

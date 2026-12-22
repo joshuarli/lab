@@ -162,20 +162,34 @@ def verify_track(driver: Path, stage: Path, guide: str) -> str:
     return "\n".join(line for line in ran["stdout"].splitlines() if line.startswith("signature:"))
 
 
+def unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate object key in result")
+    return fields
+
+
 def grade(stage: Path, expected: list[object]) -> bool:
     ran = json.loads((stage / "execution.json").read_text())
     if ran["timed_out"] or ran["exit"] != 0 or ran["stderr"]:
         return False
-    try:
-        actual = [json.loads(line) for line in ran["stdout"].splitlines()]
-        if stage.name == "inference_intervals":
-            for row in actual:
-                if not isinstance(row, list) or len(row) != 6 or not isinstance(row[1], str) or not row[1].endswith("\n"):
-                    return False
-                row[1] = json.dumps(json.loads(row[1])) + "\n"
-    except ValueError:
+    rows = ran["stdout"].removesuffix("\n").split("\n") if ran["stdout"] else []
+    if len(rows) != len(expected):
         return False
-    return json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
+    try:
+        actual = [json.loads(line, object_pairs_hook=unique_fields) for line in rows]
+        if stage.name == Task.EVENTS:
+            for row in actual:
+                if not isinstance(row, list) or len(row) != 6 or not isinstance(row[1], str):
+                    return False
+                text = row[1]
+                if not text.endswith("\n") or text[:-1].rstrip(" \r\t").endswith("\n"):
+                    return False
+                row[1] = json.dumps(json.loads(text, object_pairs_hook=unique_fields), allow_nan=False) + "\n"
+        observed = json.dumps(actual, sort_keys=True, allow_nan=False)
+    except (ValueError, RecursionError):
+        return False
+    return observed == json.dumps(expected, sort_keys=True, allow_nan=False)
 
 
 def replay(root: Path, xsh: Path, task: Task, stream: BinaryIO) -> bool:
