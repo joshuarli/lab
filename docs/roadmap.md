@@ -53,6 +53,13 @@ Open concern from MX-02: the coding matrix accepted 3/6 tasks, against 6/6 for t
 
 ## Charter
 
+The lab measures how much autonomous software engineering locally owned
+machines can complete and verify. XSH and Laputa fleet work are the primary
+domain. This repository owns the task contracts, independent judges,
+qualification evidence and deployment pins. Keep inference implementations
+in their upstream projects where possible. Models, engines, hosts and
+agents can change independently.
+
 Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI, paid inference or source upload. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
@@ -72,7 +79,10 @@ still decides what to merge. Keep unreviewed code out of live workspaces.
 | A4 · Qualification | Preregister 100 fresh tasks, split by workload, budgets, judge, prompt and tool pins. Keep existing held-out data sealed. Aim for 80% ports, 70% defects, 60% new features, at least 50% first-attempt acceptance and six verified tickets/hour. |
 | A5 · Fleet adoption | Review proposals, track 25 actual merged contributions and port suitable lab utilities behind their existing Python behavior tests. Run the overnight demonstration on a distinct queue. |
 
-Count each ticket once. A passing tool check or model claim earns no credit.
+The primary measure is accepted XSH tasks per machine-hour. Use the number
+of independently verified final submissions divided by the whole queue's
+elapsed hours on one machine. Count each ticket once. A passing tool check
+or model claim earns no credit.
 Count a first pass only when the first complete proposed implementation
 passes the independent judge. Report missing first-attempt evidence as
 unknown. Include boot, all retries, timeouts, failed work, grading and
@@ -127,7 +137,7 @@ Shared foundation RF-01 serial; RF-03 read-only and disjoint preparation overlap
 
 ## Host handoff
 
-Work moved from the M1 Max to `sentry` (M5 Max, 48 GB) on 2026-12-21. Resume there, in `~/repos/qwen4`, with "Resume the roadmap". The M1 Max copy is not needed.
+Work moved from the M1 Max to `sentry` (M5 Max, 48 GB) on 2026-12-21. Resume there in `~/repos/lab` with "Resume the roadmap". The M1 Max copy is no longer needed.
 
 Present on sentry:
 

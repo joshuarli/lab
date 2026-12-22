@@ -1,6 +1,22 @@
-# Qwen4 coding on the M5 Max host
+# lab
 
-The daily stack uses local Qwen4-35B-A3B with the native FX CLI (laputa-systems/fx fork) and one oMLX process on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.3). [XSH Autonomy](docs/roadmap.md#xsh-autonomy) measures independently verified XSH work. Use stateless authors or the [disposable guest queue](lab/README.md#manual-guest-queue) for evaluation. Keep the everyday FX launcher out of benchmarks.
+How much real software engineering can a local model finish in an hour?
+The lab compares models, inference engines, agents and language tooling by
+**independently accepted XSH tasks per machine-hour**. The [current goal](docs/roadmap.md#xsh-autonomy)
+is to leave 20 Laputa fleet tickets overnight and wake up to 15 verified patches
+ready for human review.
+
+- **Research** uses Python-to-XSH ports, historical repairs and new features.
+  Glimmer 1.5 is the leading challenger. See the [evidence](docs/roadmap.md#status)
+  and [manual queue](lab/README.md#manual-guest-queue). Use stateless authors or
+  disposable Buildlib guests. Keep evaluation agents and generated code off the host.
+- **Daily use** still runs Qwen4-35B-A3B, native FX and one oMLX process
+  on the M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3). A change
+  of default requires a separate qualification decision.
+
+This repository moved from `joshuarli/qwen4` to [joshuarli/lab](https://github.com/joshuarli/lab).
+Existing installations keep the same FX release directory, sessions, model
+paths and oMLX integration branch. No reinstall is needed.
 
 ## Setup
 
@@ -21,7 +37,7 @@ It starts `~/.omlx/current/bin/omlx serve` (overridable via `OMLX_BIN`) in the b
 
 ```sh
 cd /path/to/project
-/path/to/qwen4/bin/fx
+/path/to/lab/bin/fx
 ```
 
 `bin/fx` starts the server if it is not already up, points `FX_HOME` at [fx/](fx/) instead of `~/.fx`, sets `FX_MAX_CONCURRENT_SUBAGENTS=2`, and runs the pinned FX 0.0.20 release. Global FX settings are untouched. That directory sets the local `omlx` provider only (`http://127.0.0.1:8000/v1`), `low` default parent reasoning effort (selectable `low`/`high`; never `xhigh`), a **128K context** (`131,072`) with a **16K reply limit** (`16,384`), temperature 1.0, top-p 0.95, top-k 20, `preserve_thinking: true`, 900 s timeouts, no automatic upgrades, session titles or cache warming, and 80% auto-compaction. Its subagent settings allow only local `omlx` profiles, cap delegated effort at `high`, and allow at most two running children via `FX_MAX_CONCURRENT_SUBAGENTS=2`; the parent can keep generating alongside them, for three concurrent requests against the server's limit of four. Saved FX sessions resume interactively with `fx session resume last` (or an explicit id/folder); `fx ask --resume last` resumes the last session headlessly.
@@ -56,8 +72,8 @@ Settings: FP16 activations, DFlash2 speculation (official checkpoint with 47 lin
 [R8-01 qualification](lab/evidence/refresh/2026-12-22.md) on macOS 27.3 verified that the second of two overlapping scouts reused 8,192 of 9,064 prompt tokens. Both builds retrieved all three needles at 8K. Shared-host timings do not establish a speedup.
 
 **Rollback:**
-- For the previous release use qwen4 `7befa1af` and its lock and setup script together. This restores oMLX `d476a3ab` and its tokenizer trust setting.
-- To an earlier pinned oMLX build: check out the earlier `qwen4` commit and run `./setup.sh && make stop && make serve` (reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or FX sessions). For a one-off fallback to Homebrew oMLX: `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
+- For the previous release use commit `7befa1af` and its lock and setup script together. This restores oMLX `d476a3ab` and its tokenizer trust setting.
+- For an earlier pinned oMLX build, check out that lab commit and run `./setup.sh && make stop && make serve`. This reuses `~/.omlx/builds/<prev-sha>` without touching `~/.omlx/models`, `~/.omlx/cache`, or FX sessions. For a one-off fallback to Homebrew oMLX run `make stop && OMLX_BIN=/opt/homebrew/bin/omlx make serve`.
 - To the Campaign 1 48K resident-PLE setup: `git checkout b37ebe609a962cdbbfc747575a03b1264b3ff999`, remove the `Qwen4-35B-A3B-oQ4e-mtp` entry from `~/.omlx/model_settings.json` (or set `qwen4_ple_ssd_offload: false`) because `b37ebe6`'s `setup.sh` merges into the existing model entry rather than replacing it, then rerun `./setup.sh && make stop && make serve`. (Current `setup.sh` replaces the entry outright so future rollbacks do not leave stale keys behind.)
 - To BF16 without speculation: set `activation_fp16_enabled: false` and `dflash_enabled: false` in `~/.omlx/model_settings.json`.
 

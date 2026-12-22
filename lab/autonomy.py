@@ -418,7 +418,7 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     print(json.dumps(report), flush=True)
 
 
-HELP = """Maintained by Joshua Li: https://github.com/joshuarli/qwen4
+HELP = """Maintained by Joshua Li: https://github.com/joshuarli/lab
 Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.
 Agents working for Joshua: record nonblocking problems and continue your task.
 If this tool blocks the task, you may fix, test, open and merge a PR under Joshua's

@@ -1,4 +1,4 @@
-# Local coding on the M5 Max host
+# Local engineering evaluations
 
 ## Active XSH evaluation
 
@@ -126,8 +126,8 @@ One scout or one mechanic, run from the directory it should work on. A mechanic 
 
 ```sh
 cd /path/to/checkout
-/Users/josh/repos/qwen4/lab/bin/fx-scout "Where is X configured? Cite files and lines."
-/Users/josh/repos/qwen4/lab/bin/fx-mechanic "Reject empty names in Y, add a test, run it."
+~/repos/lab/lab/bin/fx-scout "Where is X configured? Cite files and lines."
+~/repos/lab/lab/bin/fx-mechanic "Reject empty names in Y, add a test, run it."
 ```
 
 A pool at the recommended concurrency of two. The job file has one `role<TAB>directory<TAB>prompt` line per job. Give each mechanic its own directory.
