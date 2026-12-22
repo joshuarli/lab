@@ -4,8 +4,8 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Active campaign — verified XSH engineering work per hour on the 48 GB M5 Max.**
-Start with the [live guest trials](../lab/evidence/refresh/2026-12-22-guest.md)
+**Active campaign — [XSH Autonomy](#xsh-autonomy)** on the 48 GB M5 Max.
+Start with the [repeatable guest queue](../lab/evidence/refresh/2026-12-22-autonomy.md)
 and [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md).
 Keep the [original X0 and X1 results](../lab/evidence/refresh/2026-12-22-xsh.md)
 as history. X2 and X3 now include three function ports, three CLI ports
@@ -15,9 +15,9 @@ Each cell is a single sample. Keep Qwen4 and FP16 KV as daily defaults,
 Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
-**Next** — Glimmer passed the process log port in a disposable FX guest.
-The tree port first passed checking but wrote to a literal directory.
-It passed six independent cases with two porting hints. Test the hints
+**Next** — The manual A1 queue reproduced two Glimmer development ports
+with both hints. Both graded artifacts survived a patch round trip.
+Test the path interpolation and parent creation hints
 separately on fresh cases and add process timeout and cleanup coverage.
 Require language, guide and API pins together.
 Keep the held-out split sealed. Official Glimmer INT4 and its DFlash2
@@ -28,9 +28,9 @@ inference work until the port corpus expands.
 generated tests directly on this host. The macOS sandbox allowed broad
 discovery and left children alive. The Buildlib guest passed scoped live
 requests, host canary checks, coordinated streaming cancellation and
-bounded return to an independent judge. Only this manual fixture was
-exercised. Keep wider FX trials paused until the fleet can reproduce the
-guest and fixed inference route. Keep VM lifecycle outside this repository.
+bounded return to an independent judge. The pinned XSH guest and fixed
+serial client cover one text-only FX ask per boot. Keep other routes paused.
+Keep VM lifecycle outside this repository.
 Preserve private sessions and caches.
 
 [R8-06](../lab/evidence/refresh/2026-12-22.md#glimmer-coding) on the current FX pin scored Glimmer 2/3 and Qwen 0/3. Qwen's late m3 patch passed all six checks and handled PYTEST_ADDOPTS, which Glimmer missed. Both timed out on Rust without editing source. Both wrote fixtures outside the task checkout. Prioritize write isolation before wider model trials. [R8-09](../lab/evidence/refresh/2026-12-22.md#r8-09-checkpoint-screen) screened Swift and oQ3h, dropped NemoChonk and kept the daily model.
@@ -52,6 +52,31 @@ Open concern from MX-02: the coding matrix accepted 3/6 tasks, against 6/6 for t
 Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI, paid inference or source upload. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
+
+### XSH Autonomy
+
+The 90-day demonstration is a queue of 20 genuine fleet tickets submitted
+before bed and at least 15 independently verified patches ready for review
+in the morning. The queue runs locally, without human intervention. A human
+still decides what to merge. Keep unreviewed code out of live workspaces.
+
+| Milestone | Evidence required |
+| --- | --- |
+| A1 · Repeatable execution | Rebuild a disposable guest from pinned tools, run FX with local inference, recover a bounded proposal, then destroy it. Prove cancellation, no host data or general network access, and independent replay before using a new route. |
+| A2 · Development queue | Real ports, historical maintenance and feature work. One task per fresh guest. Preserve failures, attempt costs and reviewable patches. Compare first-pass and final grades. Recheck the grader with correct and incorrect controls. |
+| A3 · Tooling | Isolate recurring XSH and FX mistakes. Test remedies on fresh development cases. Restore the control between comparisons. Only promote improvements with repeat evidence. |
+| A4 · Qualification | Preregister 100 fresh tasks, split by workload, budgets, judge, prompt and tool pins. Keep existing held-out data sealed. Aim for 80% ports, 70% defects, 60% new features, at least 50% first-attempt acceptance and six verified tickets/hour. |
+| A5 · Fleet adoption | Review proposals, track 25 actual merged contributions and port suitable lab utilities behind their existing Python behavior tests. Run the overnight demonstration on a distinct queue. |
+
+Count each ticket once. A passing tool check or model claim earns no credit.
+Count a first pass only when the first complete proposed implementation
+passes the independent judge. Report missing first-attempt evidence as
+unknown. Include boot, all retries, timeouts, failed work, grading and
+teardown in elapsed queue time. Separately report cold setup and model
+loading. Distinguish a verified submission, a review-ready patch and an
+actual merge. Incomplete queues cannot establish throughput. Zero cloud
+inference and zero unauthorized host access are hard gates. If containment
+fails, stop the queue and quarantine the results.
 
 ### XSH qualification
 

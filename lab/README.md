@@ -29,6 +29,50 @@ input or CLI usage. A missing result is a harness failure.
 python3 lab/xsh_port.py "$OUT" --xsh "$CODEMODE_ROOT" --guest overlay < "$CONSOLE"
 ```
 
+## Manual guest queue
+
+`autonomy.py` runs one disposable Linux guest for each FX ticket on arm64
+macOS. The [fleet fixture](https://github.com/laputa-systems/xsh/tree/aadc9cab8a6330712048ff75741599877cec728c/bench/codemode/guest)
+owns the VM. Follow its preparation instructions for the exact FX build,
+Buildlib, kernel and local Docker images. Use a clean XSH checkout at
+`aadc9cab8a6330712048ff75741599877cec728c` for CODEMODE_ROOT and the
+[arm64 development tools](evidence/refresh/2026-12-22-transfer.md#reproduce)
+for CODEMODE_XSH and CODEMODE_TOOLCHAIN. Provide absolute paths and a
+private socket directory at `~/.s`. Use Python 3.11 or later.
+
+```sh
+export CODEMODE_ROOT="$XSH_CANDIDATE" CODEMODE_XSH="$NATIVE_XSH"
+export CODEMODE_TOOLCHAIN="$ARM64_VERIFICATION_DIR"
+export CODEMODE_MODULE_REVISION=61a68cd9f4e18931cd198e584bf93bf8f06a10f1
+export BUILDLIB_VM="$BUILDLIB_ROOT/src/buildlib/xsh/vm.xsh"
+export GUEST_KERNEL="$HOME/.local/share/ctrs/guest/Image"
+export FX_GUEST_BIN="$FX_CANDIDATE/zig-out/bin/fx"
+python3 lab/autonomy.py .work/tmp/check-guest --fixture
+```
+
+The fixture uses scripted replies only. A live run requires an idle daily
+listener port, the pinned oMLX build and the two [verified Glimmer
+checkpoints](evidence/refresh/2026-12-22.md) under `~/.omlx/r8-models`.
+Each manual queue also runs the fixture before starting a dedicated server.
+The server has temporary settings and caches. Tickets share the warm model
+in the order given. Select each ticket at most once. Use `--aid none`
+(default), `path`, `mkdir` or `both` to control the two porting guide rows.
+
+```sh
+python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both
+```
+
+The output directory must be new. Keep it private. Each ticket writes a
+`result.json` and accepted tickets also produce a `proposal.patch` adding
+one standalone file under `proposals/`. Review source before use. No patch
+is applied to a checkout. The [evidence](evidence/refresh/2026-12-22-autonomy.md)
+explains coverage and the limits of edit observations. Each stdout line
+is JSON. Exit 0 means the queue finished, including failed tickets. Exit
+1 means a harness failure and 2 means bad arguments. Ctrl-C cancels a guest
+or lets one bounded offline judge finish cleanup. Treat any run missing
+`complete.json` as incomplete and rerun
+in a new directory. Never use partial results to claim throughput.
+
 ## Serving and manual FX lanes
 
 Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3) and rebaselines separately from the historical M1 Max numbers.

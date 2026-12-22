@@ -1,8 +1,8 @@
 # Open work
 
-Follow [XSH qualification](docs/roadmap.md#xsh-qualification) and the [first development runs](lab/evidence/refresh/2026-12-22-xsh.md). Preserve the daily pins.
+Follow [XSH Autonomy](docs/roadmap.md#xsh-autonomy) and the [development queue](lab/evidence/refresh/2026-12-22-autonomy.md). Preserve the daily pins.
 
-- **Containment** — The [live Buildlib fixture](lab/evidence/refresh/2026-12-22-guest.md) passed scoped inference, coordinated cancellation and offline replay. Keep FX off the host. Reuse fleet tooling for a repeatable guest and fixed inference client before broader trials.
+- **Containment** — Use the pinned Buildlib guest and fixed inference connection only. Keep FX evaluations off the host. Requalify changes to the route before live use.
 - **XSH** — Use the [matched track](lab/evidence/refresh/2026-12-22-transfer.md). Test the path and mkdir hints separately on fresh CLI ports. Cover process timeout and cleanup next. Keep held-out tasks sealed.
 - **Inference** — Glimmer INT4 and its assistant are verified on disk. Defer live Splash trials behind the ports. Keep affine8 and Glimmer A8 experimental.
 

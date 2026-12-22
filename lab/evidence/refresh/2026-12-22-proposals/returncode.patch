@@ -1,0 +1,12 @@
+diff --git a/proposals/returncode.xsh b/proposals/returncode.xsh
+new file mode 100644
+index 0000000..42c536c
+--- /dev/null
++++ b/proposals/returncode.xsh
+@@ -0,0 +1,6 @@
++let log_path = fp"{args[0]}"
++let executable = args[1]
++let rest = args[2..]
++let out = run.capture --text $executable @rest
++log_path.write(out.stdout + out.stderr)?
++exit out.status.exit_code()?

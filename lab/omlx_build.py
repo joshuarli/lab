@@ -46,7 +46,7 @@ def publish(root: Path, dest: Path) -> None:
         link.unlink(missing_ok=True)
 
 
-def live_build(pid: str) -> str:
+def live_attestation(pid: str) -> tuple[str, str]:
     listeners = subprocess.check_output(["/usr/sbin/lsof", "-nP", "-iTCP:8000", "-sTCP:LISTEN", "-t"],
                                         text=True, stderr=subprocess.DEVNULL).split()
     if not pid.isdecimal() or set(listeners) != {pid}:
@@ -59,7 +59,12 @@ def live_build(pid: str) -> str:
     data = json.loads((root / "attestation.json").read_text())
     if data["omlx_dirty"] is not False:
         raise ValueError("dirty source")
-    return f"pid {pid}, omlx {data['omlx_version']} ({data['omlx_commit'][:12]})"
+    return data["omlx_version"], data["omlx_commit"]
+
+
+def live_build(pid: str) -> str:
+    version, commit = live_attestation(pid)
+    return f"pid {pid}, omlx {version} ({commit[:12]})"
 
 
 if __name__ == "__main__":

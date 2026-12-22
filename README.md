@@ -1,6 +1,6 @@
 # Qwen4 coding on the M5 Max host
 
-The daily stack uses local Qwen4-35B-A3B with the native FX CLI (laputa-systems/fx fork) and one oMLX process on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.3). The [active lab campaign](docs/roadmap.md#xsh-qualification) compares local models on independently verified XSH work. Evaluation uses text-only authors and isolated execution. Do not use the everyday FX launcher for benchmarks.
+The daily stack uses local Qwen4-35B-A3B with the native FX CLI (laputa-systems/fx fork) and one oMLX process on this host (Apple M5 Max, 40-core GPU, 48 GB unified memory, macOS 27.3). [XSH Autonomy](docs/roadmap.md#xsh-autonomy) measures independently verified XSH work. Use stateless authors or the [disposable guest queue](lab/README.md#manual-guest-queue) for evaluation. Keep the everyday FX launcher out of benchmarks.
 
 ## Setup
 

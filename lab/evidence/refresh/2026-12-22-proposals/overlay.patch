@@ -1,0 +1,17 @@
+diff --git a/proposals/overlay.xsh b/proposals/overlay.xsh
+new file mode 100644
+index 0000000..bac8564
+--- /dev/null
++++ b/proposals/overlay.xsh
+@@ -0,0 +1,11 @@
++let tree = fp"{args[0]}"
++let entries = json.decode(args[1])?.require(List[List[Str]])?
++for pair in entries {
++    if pair.len() != 2 {
++        eprint "invalid entry: expected [path, text] pair"
++        exit 3
++    }
++    let target = tree / pair[0]
++    target.parent().mkdir(parents: true)?
++    target.write(pair[1])?
++}

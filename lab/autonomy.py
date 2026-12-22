@@ -1,0 +1,472 @@
+"""Run a manual local FX development queue, one disposable Buildlib guest per ticket."""
+
+import argparse
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import aclosing, asynccontextmanager, closing
+from dataclasses import asdict, dataclass
+from enum import StrEnum
+import hashlib
+import http.client
+import io
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+import gate
+import guest_inference as inference
+import omlx_build
+from xsh_cli import Task, prepare_cli, submission
+from xsh_port import API, GUIDE, TRANSFER_REVISION, grade, verify_track
+
+HARNESS = "aadc9cab8a6330712048ff75741599877cec728c"
+BUILD = "5a4b22628d5b209bab020c29ee951bf2add16c44"
+DRAFT = "Muse-Glimmer-1.5-30B-assistant"
+CHECKPOINTS = {inference.MODEL: "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
+               DRAFT: "f8417c127ef82fd30337acd210ea2a89c9f9f65c"}
+FOCUS = ("Write /work/solution.xsh with write_file. Use shell only for xsht check solution.xsh. "
+         "Once it checks, stop with a short answer. No delegation or other files. You have twelve requests. ")
+
+
+class Aid(StrEnum):
+    NONE = "none"
+    PATH = "path"
+    MKDIR = "mkdir"
+    BOTH = "both"
+
+
+class Outcome(StrEnum):
+    SUBMITTED = "submitted"
+    FAILED = "agent_failed"
+    NO_ARTIFACT = "no_artifact"
+    TIMEOUT = "timeout"
+
+
+@dataclass(frozen=True)
+class Edit:
+    observed_s: float
+    sha256: str
+    accepted: bool
+    final: bool
+
+
+@dataclass(frozen=True)
+class Result:
+    task: Task
+    cases: int
+    outcome: Outcome
+    accepted: bool
+    edits: list[Edit]
+    first_observed_pass: bool | None
+    first_correct_s: float | None
+    prompt_sha256: str
+    agent_s: float
+    total_s: float
+    calls: list[inference.Call]
+
+    def record(self) -> dict:
+        data = asdict(self)
+        for call in data["calls"]:
+            del call["snapshot"]
+        return data
+
+
+def hints(xsh: Path, aid: Aid) -> str:
+    if aid is Aid.NONE:
+        return ""
+    guide = (xsh / "docs/python-porting-guide.md").read_text().splitlines()
+    rows = []
+    for kind, prefix in [(Aid.PATH, "Path(sys.argv[1])"), (Aid.MKDIR, "path.mkdir(parents=True, exist_ok=True)")]:
+        if aid in (kind, Aid.BOTH):
+            [row] = [line for line in guide if line.startswith(f"| `{prefix}` |")]
+            rows.append(row)
+    return "\nPorting guide\n" + "\n".join(rows)
+
+
+def save(path: Path, result: dict) -> None:
+    partial = path.with_suffix(".tmp")
+    try:
+        partial.write_text(json.dumps(result, indent=2) + "\n")
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
+
+
+def payload(stage: Path, prompt: str) -> None:
+    home = stage / "payload/home/probe/.fx"
+    home.mkdir(parents=True)
+    (home / "settings.json").write_text(json.dumps(inference.settings()))
+    work = stage / "payload/work"
+    work.mkdir()
+    (work / "task.md").write_text(prompt)
+
+
+def console(stage: Path) -> bytes:
+    with (stage / "console.log").open("rb") as log:
+        data = log.read(262145)
+    if len(data) > 262144 or b"GUEST-READY" not in data.splitlines():
+        raise ValueError("invalid guest preflight or capture")
+    return data
+
+
+async def fixture(stage: Path, kit: Path, host: Path) -> None:
+    payload(stage, "Run the scripted checks.")
+    calls: list[inference.Call] = []
+
+    async def scripted(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
+        messages = json.loads(body)["messages"]
+        index = len(calls)
+        delta: dict = {"role": "assistant"}
+        if index == 1:
+            tool, arguments = "write_file", dict(path="solution.xsh", content="print 42\n")
+        elif index == 2:
+            tool, arguments = "shell", dict(action="run", command="xsht check solution.xsh && xsh solution.xsh")
+        elif index == 3:
+            result = json.loads(messages[-1]["content"])
+            if result["exit_code"] != 0 or "42" not in result["output_delta"].splitlines():
+                raise ValueError("guest shell failed to run the checked program")
+            delta["content"] = "done"
+        else:
+            raise ValueError("unexpected extra fixture request")
+        if index < 3:
+            delta["tool_calls"] = [dict(index=0, id=f"call_{index}", type="function",
+                                        function=dict(name=tool, arguments=json.dumps(arguments)))]
+        for part, finish in [(delta, None), ({}, "stop" if index == 3 else "tool_calls")]:
+            event = dict(id="fixture", object="chat.completion.chunk", model=inference.MODEL,
+                         choices=[dict(index=0, delta=part, finish_reason=finish)])
+            yield b"data: " + json.dumps(event).encode() + b"\n"
+
+    status = await inference.guest(kit, host, stage, calls, scripted)
+    program = b"print 42\n"
+    if (status or [call.snapshot for call in calls] != [None, program, program]
+            or submission(io.BytesIO(console(stage))) != program):
+        raise ValueError("scripted guest failed")
+
+
+def attest(process: asyncio.subprocess.Process) -> None:
+    if process.returncode is not None or omlx_build.live_attestation(str(process.pid)) != ("0.8.8", BUILD):
+        raise RuntimeError("lost the dedicated oMLX listener")
+
+
+def loaded() -> bool:
+    with closing(http.client.HTTPConnection("127.0.0.1", 8000, timeout=3)) as conn:
+        conn.request("GET", "/v1/models/status")
+        response = conn.getresponse()
+        if response.status != 200:
+            raise RuntimeError(f"model status returned HTTP {response.status}")
+        rows = json.loads(response.read(1048576))["models"]
+        [model] = [row for row in rows if row["id"] == inference.MODEL]
+        return model["loaded"] is True and not model["is_loading"]
+
+
+def verify_models(models: Path) -> None:
+    for name, revision in CHECKPOINTS.items():
+        root = models / name
+        download = root / ".cache/huggingface/download"
+        files = {file.name for file in root.iterdir() if file.name != ".cache"}
+        records = {file.name.removesuffix(".metadata"): file for file in download.glob("*.metadata")}
+        if (files != records.keys() or "config.json" not in files or not any(f.endswith(".safetensors") for f in files)
+                or any(record.read_text().split("\n", 1)[0] != revision for record in records.values())):
+            raise ValueError(f"unexpected {name} file inventory or revision")
+
+
+@asynccontextmanager
+async def serving(root: Path) -> AsyncIterator[inference.Author]:
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", 8000))
+    home = Path.home() / ".omlx"
+    build = home / "builds" / BUILD
+    omlx_build.verify(build, BUILD, "0.8.8")
+    models = home / "r8-models"
+    verify_models(models)
+    config = dict(is_pinned=True, is_default=True, trust_remote_code=False,
+                  max_context_window=131072, max_tokens=16384, temperature=1.0, top_p=0.95, top_k=20,
+                  dflash_enabled=True, mtp_enabled=False, dflash_draft_model=str(models / DRAFT),
+                  qwen35_ane_prefill_enabled=False, skip_vision_encoder=True)
+    with tempfile.TemporaryDirectory(dir=root) as tmp, (root / "serve.log").open("xb") as log:
+        state = Path(tmp)
+        directory = state / "models"
+        directory.mkdir()
+        (directory / inference.MODEL).symlink_to(models / inference.MODEL, target_is_directory=True)
+        save(state / "model_settings.json", dict(version=3, models={inference.MODEL: config}))
+        command = [build / "bin/omlx", "serve", "--base-path", state, "--model-dir", directory,
+                   "--host", "127.0.0.1", "--port", "8000", "--memory-guard-gb", "48",
+                   "--max-concurrent-requests", "1", "--hot-cache-max-size", "4GB",
+                   "--paged-ssd-cache-dir", state / "cache", "--paged-ssd-cache-max-size", "4GB",
+                   "--headless", "--no-hf-cache"]
+        async with inference.child(*command, stdin=asyncio.subprocess.DEVNULL, stdout=log,
+                                   stderr=log, env=os.environ | {"HF_HUB_OFFLINE": "1"}) as process:
+            async def author(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
+                attest(process)
+                async with aclosing(inference.completion(body, call)) as stream:
+                    async for event in stream:
+                        yield event
+
+            deadline = time.monotonic() + 90
+            while time.monotonic() < deadline:
+                if process.returncode is not None:
+                    raise RuntimeError("dedicated server stopped during startup")
+                try:
+                    attest(process)
+                except (ValueError, subprocess.CalledProcessError):
+                    await asyncio.sleep(1)
+                    continue
+                if loaded():
+                    yield author
+                    attest(process)
+                    return
+                await asyncio.sleep(1)
+            raise TimeoutError("unable to attest dedicated oMLX server")
+
+
+def judge(driver: Path, stage: Path, expected: list[object], source: bytes) -> bool:
+    if not source or b"\0" in source:
+        return False
+    try:
+        source.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    with (stage / "solution.xsh").open("xb") as output:
+        output.write(source)
+    subprocess.run([driver, "module", stage], check=True, start_new_session=True)
+    return grade(stage, expected)
+
+
+async def revisions(driver: Path, stage: Path, expected: list[object], calls: list[inference.Call],
+                    final: bytes | None, elapsed: float) -> list[Edit]:
+    seen: set[str] = set()
+    observations: list[Edit] = []
+    snapshots = [(call.started, call.snapshot) for call in calls]
+    for seconds, code in snapshots + [(elapsed, final)]:
+        if code is None:
+            continue
+        digest = hashlib.sha256(code).hexdigest()
+        if digest in seen:
+            continue
+        if code == final:
+            target = stage
+        else:
+            target = stage / f"edit-{len(seen) + 1}" / stage.name
+            target.mkdir(parents=True)
+            for name in ("input.json", "main.xsh"):
+                (target / name).write_bytes((stage / name).read_bytes())
+        accepted = await asyncio.to_thread(judge, driver, target, expected, code)
+        seen.add(digest)
+        observations.append(Edit(seconds, digest, accepted, code == final))
+    return observations
+
+
+def proposal(stage: Path, source: bytes) -> None:
+    target = Path("proposals") / f"{Task(stage.name)}.xsh"
+    with tempfile.TemporaryDirectory(dir=stage) as work:
+        tree = Path(work)
+        env = dict(PATH=os.environ["PATH"], GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                   GIT_CEILING_DIRECTORIES=str(stage.resolve()))
+        file = tree / target
+        file.parent.mkdir()
+        file.write_bytes(source)
+        diff = subprocess.run(["git", "diff", "--no-index", "--no-ext-diff", "--no-textconv",
+                               "--", os.devnull, target], cwd=tree, env=env, stdout=subprocess.PIPE)
+        if diff.returncode != 1:
+            raise RuntimeError("cannot create proposal")
+        file.unlink()
+        subprocess.run(["git", "apply", "--whitespace=nowarn", "-"], cwd=tree, env=env, input=diff.stdout, check=True)
+        if file.read_bytes() != source:
+            raise ValueError("proposal changed verified bytes")
+        patch = tree / "proposal.patch"
+        patch.write_bytes(diff.stdout)
+        patch.rename(stage / patch.name)
+
+
+def returned(stage: Path, status: int) -> tuple[Outcome, bytes | None]:
+    data = console(stage)
+    [rc] = re.findall(rb"^FX-STATUS ([0-9]{1,3})\r?$", data, re.MULTILINE)
+    if status == 0 and int(rc) == 0:
+        return Outcome.SUBMITTED, submission(io.BytesIO(data))
+    if status != 0 and data.splitlines()[-1] == b"VM-FAILED":
+        return (Outcome.FAILED if int(rc) else Outcome.NO_ARTIFACT), None
+    raise RuntimeError(f"unexpected guest termination in {stage.name}")
+
+
+async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: list[object],
+                 extra: str, author: inference.Author) -> Result:
+    prompt = FOCUS + (stage / "prompt.md").read_text() + extra
+    payload(stage, prompt)
+    calls: list[inference.Call] = []
+    started = time.monotonic()
+    try:
+        status = await inference.guest(kit, host, stage, calls, author)
+    except inference.GuestDeadline:
+        outcome, final = Outcome.TIMEOUT, None
+    else:
+        outcome, final = returned(stage, status)
+    if not calls:
+        raise RuntimeError(f"no inference requests from {stage.name}")
+    elapsed = time.monotonic() - started
+    edits = await revisions(driver, stage, expected, calls, final, elapsed)
+    accepted = any(edit.accepted and edit.final for edit in edits)
+    if accepted and final is not None:
+        proposal(stage, final)
+    result = Result(Task(stage.name), len(expected), outcome, accepted, edits,
+                    edits[0].accepted if edits else None,
+                    next((edit.observed_s for edit in edits if edit.accepted), None),
+                    hashlib.sha256(prompt.encode()).hexdigest(), elapsed, time.monotonic() - started, calls)
+    save(stage / "result.json", result.record())
+    print(json.dumps(result.record()), flush=True)
+    return result
+
+
+def summary(results: list[Result], elapsed: float) -> dict:
+    calls = [call for result in results for call in result.calls]
+    verified = sum(result.accepted for result in results)
+    return dict(completed=len(results), verified=verified, wall_s=elapsed,
+                verified_per_hour=verified * 3600 / elapsed,
+                first_observed_pass=sum(result.first_observed_pass is True for result in results),
+                unobserved=sum(result.first_observed_pass is None for result in results),
+                output=sum(c.output for c in calls if c.output is not None),
+                reasoning=sum(c.reasoning for c in calls if c.reasoning is not None),
+                missing_output=sum(c.output is None for c in calls),
+                missing_reasoning=sum(c.reasoning is None for c in calls))
+
+
+def checkout() -> tuple[Path, Path]:
+    xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
+    host = Path(os.environ["CODEMODE_XSH"]).resolve(strict=True)
+    rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=xsh, text=True).strip()
+    status = subprocess.check_output(["git", "status", "--porcelain", "--", "bench/codemode/guest",
+                                      "bench/codemode/harness_xsh", "bench/codemode/codemode",
+                                      "docs/agent-context.md", "docs/python-porting-guide.md"], cwd=xsh)
+    if rev != HARNESS or status:
+        raise ValueError(f"expected clean Code Mode harness at {HARNESS}")
+    return xsh, host
+
+
+async def queue(root: Path, tasks: list[Task], aid: Aid) -> None:
+    started = time.monotonic()
+    xsh, host = checkout()
+    root = root.absolute()
+    root.mkdir(mode=0o700)
+    driver = xsh / "bench/codemode/codemode"
+    guide = (xsh / "docs/agent-context.md").read_text()
+    extra = hints(xsh, aid)
+    plan = dict(tasks=tasks, aid=aid, harness=HARNESS, module_revision=TRANSFER_REVISION,
+                guide=GUIDE, api=API, tool_schema=inference.SCHEMA, calls=inference.CALL_LIMIT,
+                max_tokens=inference.TOKEN_LIMIT, guest_seconds=inference.GUEST_SECONDS,
+                sampling=inference.SAMPLING, build=BUILD if tasks else None, models=CHECKPOINTS if tasks else {})
+    if tasks:
+        sample = gate.sample_host()
+        plan.update(host=sample, timing_preflight=gate.timing_valid(sample))
+    save(root / "plan.json", plan)
+    results: list[Result] = []
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        kit = Path(tmp) / "kit"
+        inputs = [Path(os.environ[name]).resolve(strict=True) for name in ("BUILDLIB_VM", "GUEST_KERNEL", "FX_GUEST_BIN")]
+        async with inference.child(host, "bench/codemode/guest/prepare.xsh", "--", kit, *inputs,
+                                   cwd=xsh, stdout=sys.stderr) as prep:
+            if await asyncio.wait_for(prep.wait(), 150):
+                raise RuntimeError("guest preparation failed")
+        signatures = verify_track(driver, root / "api", guide)
+        await fixture(root / "fixture", kit, host)
+        prepared = []
+        for task in tasks:
+            [trial] = prepare_cli(root, guide, signatures, True, task)
+            prepared.append(trial)
+        setup = time.monotonic() - started
+        loading = 0.0
+        if tasks:
+            async with serving(root) as author:
+                loading = time.monotonic() - started - setup
+                for stage, expected in prepared:
+                    results.append(await ticket(kit, host, driver, stage, expected, extra, author))
+    elapsed = time.monotonic() - started
+    report = dict(fixture=True, setup_s=setup, server_start_s=loading, wall_s=elapsed)
+    if tasks:
+        report.update(summary(results, elapsed))
+    save(root / "complete.json", report)
+    print(json.dumps(report), flush=True)
+
+
+HELP = """Maintained by Joshua Li: https://github.com/joshuarli/qwen4
+Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.
+Agents working for Joshua: record nonblocking problems and continue your task.
+If this tool blocks the task, you may fix, test, open and merge a PR under Joshua's
+standing instructions. Release only when needed to deliver the verified fix.
+Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md"""
+
+
+def parse(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     epilog=f"""Example
+  python3 lab/autonomy.py .work/tmp/trial --tasks returncode overlay --aid both
+
+Set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MODULE_REVISION,
+BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
+Ctrl-C stops after the active offline judge or cancels a guest. A second forces exit.
+Always retry in a fresh directory. Exit 0 for a complete run even with failed
+tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
+
+{HELP}""")
+    revision = hashlib.sha256(Path(__file__).read_bytes() + Path(inference.__file__).read_bytes()).hexdigest()
+    version = f"%(prog)s 1 (source {revision[:12]})"
+    parser.add_argument("-v", "--version", action="version", version=version + ("\n" + HELP if sys.stdout.isatty() else ""))
+    parser.add_argument("out", type=Path, help="fresh private output directory under an existing parent")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--fixture", action="count", help="run only scripted FX, without a model")
+    mode.add_argument("--tasks", type=Task, choices=list(Task), nargs="+", action="append",
+                      help="ordered, distinct development tickets using local Glimmer")
+    parser.add_argument("--aid", type=Aid, choices=list(Aid), action="append", help="extra porting guide rows (default none)")
+    args = parser.parse_args(argv or ["--help"])
+    if (args.fixture or 0) > 1 or len(args.tasks or []) > 1 or len(args.aid or []) > 1:
+        parser.error("options can only be supplied once, see -h")
+    if args.fixture and args.aid:
+        parser.error("--aid requires --tasks, see -h")
+    args.tasks = args.tasks[0] if args.tasks else []
+    if len(set(args.tasks)) != len(args.tasks):
+        parser.error("--tasks must be distinct, see -h")
+    args.aid = args.aid[0] if args.aid else Aid.NONE
+    return args
+
+
+async def run(args: argparse.Namespace) -> None:
+    loop = asyncio.get_running_loop()
+    task = asyncio.current_task()
+    assert task is not None
+    signals = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
+
+    def cancel(sig: int) -> None:
+        for item in signals:
+            loop.remove_signal_handler(item)
+        task.cancel(sig)
+
+    for sig in signals:
+        loop.add_signal_handler(sig, cancel, sig)
+    try:
+        await queue(args.out, args.tasks, args.aid)
+    finally:
+        for sig in signals:
+            loop.remove_signal_handler(sig)
+
+
+def main() -> None:
+    try:
+        asyncio.run(run(parse(sys.argv[1:])))
+    except (asyncio.CancelledError, KeyboardInterrupt) as exc:
+        interrupted = exc.args[0] if exc.args else signal.SIGINT
+        print("interrupted, finished records kept. Retry in a fresh directory.", file=sys.stderr)
+        signal.signal(interrupted, signal.SIG_DFL)
+        signal.raise_signal(interrupted)
+    except (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.SubprocessError,
+            http.client.HTTPException, asyncio.IncompleteReadError) as exc:
+        sys.exit(f"autonomy failed ({type(exc).__name__}) {exc}")
+
+
+if __name__ == "__main__":
+    main()
