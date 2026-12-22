@@ -125,6 +125,12 @@ its own VM, temporary storage, tools and serial socket. A lane picks
 up the next ticket after grading. A harness failure cancels the
 remaining guests. Confirm memory headroom before a live run.
 
+The bridge allows 12 inference calls per ticket. If FX sends another
+valid request, the bridge closes without forwarding it, tears down that
+guest and records `call_limit`. Earlier snapshots remain available for
+grading but earn no delivery credit. An invalid frame, request or
+snapshot still stops the whole queue, including at the boundary.
+
 Each manual queue also runs the fixture before starting a dedicated server.
 The server has temporary settings and caches. Tickets share the warm model
 in dispatch order. Select each ticket at most once. Use `--aid none`

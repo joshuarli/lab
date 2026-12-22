@@ -25,7 +25,10 @@ proc review(dir: Path, name: Str, ticket: Ticket, plan: Plan) -> Result[Review, 
   if ticket.task != name or ticket.cases <= 0 or ticket.calls.is_empty() or ticket.calls.len() > plan.calls {
     fail f"{name} has inconsistent task or call counts"
   }
-  if ticket.outcome not in ["submitted", "agent_failed", "no_artifact", "timeout"] {
+  if ticket.outcome == "call_limit" and ticket.calls.len() != plan.calls {
+    fail f"{name} stopped short of the call limit"
+  }
+  if ticket.outcome not in ["submitted", "agent_failed", "no_artifact", "timeout", "call_limit"] {
     fail f"{name} has unknown outcome"
   }
   var first = null

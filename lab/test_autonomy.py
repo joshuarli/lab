@@ -146,12 +146,13 @@ def unused_stream(body, call):
     raise AssertionError("unexpected inference")
 
 
-def test_serial_limits() -> None:
-    async def trial(frame: bytes) -> None:
+def test_serial_limits(request_body: dict) -> None:
+    async def trial(frame: bytes, *, full: bool = False, valid: bool = False) -> None:
         reader = asyncio.StreamReader()
         reader.feed_data(frame)
         reader.feed_eof()
-        calls = []
+        initial = link.CALL_LIMIT if full else 0
+        calls = [link.Call(0) for _ in range(initial)]
 
         class Writer:
             closed = False
@@ -163,13 +164,16 @@ def test_serial_limits() -> None:
                 pass
 
         writer = Writer()
-        with pytest.raises((ValueError, asyncio.IncompleteReadError)):
+        with pytest.raises(link.GuestCallLimit if valid else (ValueError, asyncio.IncompleteReadError)):
             await link.exchange(reader, writer, 0, calls, link.Author(link.OQ4E, unused_stream),
                                 prompt="hello", paired=False)
-        assert not calls and writer.closed
+        assert len(calls) == initial and writer.closed
 
     for frame in (b"0 -\n", b"1048577 -\n", b"20 !\n{}", b"2 *\n{}", b"2 \n{}", b"2 -\n{}"):
         asyncio.run(trial(frame))
+        asyncio.run(trial(frame, full=True))
+    body = json.dumps(request_body).encode()
+    asyncio.run(trial(f"{len(body)} -\n".encode() + body, full=True, valid=True))
 
 
 def test_status_delivery(tmp_path: Path) -> None:
@@ -750,7 +754,8 @@ def test_failed_lane_stops_siblings() -> None:
     assert stopped == [1]
 
 
-def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("exhaust", [False, True])
+def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exhaust: bool) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
     root = tmp_path / "trial"
@@ -759,8 +764,13 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
     sources[Task.TREE] = "print 0\n"
     barrier = asyncio.Barrier(2)
     starts = []
+    attempts = 0
+    if exhaust:
+        settings = link.settings
+        monkeypatch.setattr(link, "settings", lambda model: settings(model) | {"max_agent_steps": link.CALL_LIMIT + 1})
 
     async def stream(body: bytes, call: link.Call):
+        nonlocal attempts
         action = None
         if call.snapshot is None:
             prompt = json.loads(body)["messages"][-1]["content"]
@@ -768,7 +778,10 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
             if task != Task.TREE:
                 await barrier.wait()
             action = "write_file", dict(path="solution.xsh", content=sources[task])
-        for event in runner.scripted_reply(1, action, link.INT4):
+        elif exhaust and call.snapshot == sources[Task.HOST].encode():
+            attempts += 1
+            action = "shell", dict(action="run", command=f"echo {attempts}")
+        for event in runner.scripted_reply(1 + attempts, action, link.INT4):
             yield event
 
     @asynccontextmanager
@@ -784,9 +797,16 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
     result = report(root)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
-    assert data["config"]["lanes"] == 2 and data["summary"]["verified"] == 2
+    assert data["config"]["lanes"] == 2 and data["summary"]["verified"] == (1 if exhaust else 2)
     assert [row["task"] for row in data["tasks"]] == list(sources)
     for task, source in sources.items():
+        if task == Task.HOST and exhaust:
+            assert attempts == link.CALL_LIMIT - 1
+            row = data["tasks"][0]
+            assert row["outcome"] == "call_limit" and row["first_observed_pass"] and not row["accepted"]
+            for name in ("guest.cpio", "proposal.patch", "solution.xsh"):
+                assert not (root / task / name).exists()
+            continue
         assert (root / task / "solution.xsh").read_text() == source
         assert (root / task / "proposal.patch").exists() == (task != Task.TREE)
     first, second, third = [json.loads((root / task / "result.json").read_text()) for task in sources]
@@ -887,6 +907,12 @@ def report(root: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, runner.__file__, root, "--report"], cwd=root.parent,
                           env={"CODEMODE_XSH": os.environ["CODEMODE_XSH"]},
                           capture_output=True, text=True, timeout=10)
+
+
+def test_report_rejects_premature_call_limit(records: Path) -> None:
+    path = records / Task.SAVE / "result.json"
+    runner.save(path, json.loads(path.read_bytes()) | dict(outcome="call_limit"))
+    assert "short of the call limit" in report(records).stderr
 
 
 def test_report_parallel_times(records: Path) -> None:

@@ -77,6 +77,7 @@ class Outcome(StrEnum):
     FAILED = "agent_failed"
     NO_ARTIFACT = "no_artifact"
     TIMEOUT = "timeout"
+    CALL_LIMIT = "call_limit"
 
 
 @dataclass(frozen=True)
@@ -514,6 +515,8 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
         status = await inference.guest(kit, host, stage, calls, author)
     except inference.GuestDeadline:
         outcome, final = Outcome.TIMEOUT, None
+    except inference.GuestCallLimit:
+        outcome, final = Outcome.CALL_LIMIT, None
     else:
         outcome, final = returned(stage, status)
     if not calls:

@@ -189,6 +189,10 @@ class GuestDeadline(TimeoutError):
     pass
 
 
+class GuestCallLimit(Exception):
+    pass
+
+
 async def stop_child(process: asyncio.subprocess.Process, shutdown: float) -> None:
     try:
         process.terminate()
@@ -286,8 +290,8 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
     try:
         while header := await reader.readline():
             count, sep, snapshot = header.removesuffix(b"\n").partition(b" ")
-            if len(calls) >= CALL_LIMIT or not sep or len(count) > 7 or not count.isdigit():
-                raise ValueError("invalid serial frame or request limit exceeded")
+            if not sep or len(count) > 7 or not count.isdigit():
+                raise ValueError("invalid serial frame")
             length = int(count)
             if not 0 < length <= 1048576 or not snapshot or not header.endswith(b"\n"):
                 raise ValueError("invalid serial lengths")
@@ -298,6 +302,8 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
             else:
                 source = artifact(snapshot, paired=paired)
             body, shells = request(await reader.readexactly(length), author.model, prompt=None if calls else prompt)
+            if len(calls) >= CALL_LIMIT:
+                raise GuestCallLimit
             started = time.monotonic()
             call = Call(started - origin, source, shells=shells)
             calls.append(call)
