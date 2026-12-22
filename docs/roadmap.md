@@ -4,7 +4,13 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-State: RF-01 through RF-04 and RF-06 complete (RF-05 not warranted: no unaddressed local defect beyond upstream `main` and `#6419`/`#6271`). Accepted oMLX integration branch `laputa-systems/omlx` `qwen4-integration` is `d476a3ab85904461777f78ad92d289ea9ae9f8dd` (upstream `main` @ `56c40681e21f` — `0.8.6rc2` + `#6410`/`#6203`/`#6417`/`#6430`/12-row GDN tuning — plus cherry-picked [jundot/omlx#6419](https://github.com/jundot/omlx/pull/6419)), source-built into `~/.omlx/builds/d476a3ab85904461777f78ad92d289ea9ae9f8dd` with all 5 native custom kernels + `xgrammar==0.2.9` attested. Historical Pi/M1 Max refresh receipt: [lab/evidence/refresh/2026-12-14.md](../lab/evidence/refresh/2026-12-14.md); historical measurements are not reused as the new host baseline. Host migration to Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.2.1) with the native FX CLI is tracked by MX-01/MX-02. MX-01 complete: FX fork @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7` (`0.0.20`) installed by `setup.sh`; `fx/` profiles/local-only settings, `bin/fx`, lab runners and FX/standards tests verified local contract, session resume, two-child cap and worktree patch apply; active Pi files removed. MX-02 complete on the shared host: serving gates, 64K/128K-class long-context ladder, two-lane ~105K concurrency check, and full 6-task coding matrix (3/6 accepted: 2 mechanics auto + 1 scout manual; `m3-json-plan` timeout, `m4-hook-errors` test-removal rejection, `s2-hook-scope` missing per-path proxy rubric) recorded in [lab/evidence/refresh/2026-12-16.md](../lab/evidence/refresh/2026-12-16.md) and README. Near-128K contexts remain accurate (3/3 needles) but pressure level 2 and swap growth at 48 GB make one-lane-at-a-time the operational guidance for long contexts; the shipped two-child cap stays for ordinary coding, and a clean isolated rerun remains optional when the host is quiet. qwen4 runtime provider admission stays config/launcher-pinned to local `omlx` for now; compile-time disabled-route enforcement is deferred to the in-flight FX F1 fleet profile (including qwen4's loopback `omlx` route) before adopting a fork fleet artifact. Decision-model spike DM-01..DM-05 remains optional/deferred; historical Clef-Flash oQ4e results are in [lab/evidence/decision/clef-flash-oQ4e.md](../lab/evidence/decision/clef-flash-oQ4e.md).
+**Next: R8-01, on the `sentry` host in `~/repos/qwen4`.** Nothing in the R8 campaign has started. No candidate has been built or measured. Its plan is [Campaign: oMLX 0.8.8 and memory-efficient concurrency](#campaign-omlx-088-and-memory-efficient-concurrency); its host state is [Host handoff](#host-handoff).
+
+Shipped stack: oMLX `0.8.6rc2` from `laputa-systems/omlx` `qwen4-integration` @ `d476a3ab85904461777f78ad92d289ea9ae9f8dd` (upstream `main` @ `56c40681e21f` plus cherry-picked [#6419](https://github.com/jundot/omlx/pull/6419)), Qwen4-35B-A3B oQ4e with DFlash2, native FX `0.0.20` @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7`, 128K context, 16K replies, two children.
+
+Complete: RF-01 to RF-04 and RF-06 (RF-05 not warranted), MX-01 and MX-02. Receipts: [2026-12-14](../lab/evidence/refresh/2026-12-14.md) (M1 Max, Pi, historical) and [2026-12-16](../lab/evidence/refresh/2026-12-16.md) (M5 Max, FX, current baseline). DM-01 to DM-05 stay optional and deferred; earlier Clef-Flash results are in [clef-flash-oQ4e.md](../lab/evidence/decision/clef-flash-oQ4e.md).
+
+Open concern from MX-02: the coding matrix accepted 3/6 tasks, against 6/6 for the earlier Pi configuration on the M1 Max. Harness, context settings, timeouts, host load and swap all differed, so the cause is not isolated. Near-128K contexts are accurate (3/3 needles) but reach pressure level 2 and grow swap on 48 GB; run them one lane at a time.
 
 ## Charter
 
@@ -22,7 +28,15 @@ Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) an
 | RF-04 | fork candidate branches, lab/evidence/refresh/ | RF-02/03 | Safe upstream refresh first; one actual PR A/B pilot (start #6419 if relevant), several cheap screens; integrate only proven winners |
 | RF-05 | original oMLX topic fix and local PR packet if warranted | RF-04 identifies real bottleneck | Focused reproducer/old-new oracle and native evidence; upstream-main-based clean branch, no unapproved publication |
 | RF-06 | qwen4 pins/README, accepted fork, receipt | RF-04; RF-05 optional | Shipped stack reproduces, affected checks, rollback and handoff; record all dispositions |
-
+| R8-01 | fork candidate branch, build, `omlx.lock`, pins | host handoff | 0.8.8 built natively with the #6419 delta reconciled; matched serving gates against `d476a3ab`; frozen as the new reference, or rejected with evidence |
+| R8-02 | KV settings, long-context probes | R8-01 | BF16 against affine8 at 64K and 128K, one lane then two; memory, needles, decode and SSD restore recorded |
+| R8-03 | FX pin, `setup.sh`, `fx/`, lab runners | R8-01 for live checks | Qualified fork release artifact adopted, or blocked with the failing contract named |
+| R8-04 | `lab/coding.py` runs | before and after R8-03 | `m3-json-plan`, `m4-hook-errors` and `s2-hook-scope` rerun with matched time budgets on both FX versions; cause of the 3/6 result narrowed |
+| R8-05 | fork candidate branches | R8-01, R8-02 | #6798 and #6809 each screened alone against the frozen reference |
+| R8-06 | model spike, isolated settings | R8-01, R8-04 | Muse Glimmer 1.5 against Qwen4 on the same selected coding tasks and budgets |
+| R8-07 | fork candidate branch, FX edit traces | R8-01 | #6161 and #5958 screened on real edits, with novel code as the control |
+| R8-08 | isolated Oxil install | R8-01 | Short same-checkpoint comparison against the frozen oMLX reference |
+| R8-09 | model spikes | results of R8-02 and R8-06 | Swift oQ4e, oQ3h and NemoChonk each run or dropped with a reason |
 | DM-01 | lab/ evidence, source/manifest inspection: native decision-model selection | current accepted fork | model/API/license/head compatibility and cost shortlist |
 | DM-02 | lab/ probe and isolated serving configuration | DM-01 | native typed endpoint smoke, latency/throughput and memory screen |
 | DM-03 | lab/ labeled fixtures, mixed-load probes | DM-02 | matched semantic and co-residency evidence; coding baseline preserved |
@@ -30,6 +44,72 @@ Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) an
 | DM-05 | README, lab/evidence/decision/, optional config | DM-02/03/04 dispositions | characteristics table, qualified recommendation and opt-in/rollback proof |
 
 Shared foundation RF-01 serial; RF-03 read-only and disjoint preparation overlap. No large infrastructure prerequisite before first real PR pilot. Fork accepted tip advances only after qualification.
+
+## Host handoff
+
+Work moved from the M1 Max to `sentry` (M5 Max, 48 GB) on 2026-12-21. Resume there, in `~/repos/qwen4`, with "Resume the roadmap". The M1 Max copy is not needed.
+
+Present on sentry:
+
+| Item | State |
+| --- | --- |
+| Shipped oQ4e target and DFlash2 drafter | already there; SHA-256 matches the M1 Max copies |
+| oMLX build `d476a3ab` | `lab/omlx_build.py verify` passes on macOS 27.3; not served since the OS update |
+| FX release `d09ab5f8` | installed; reports `0.0.20` |
+| `Qwen4-35B-A3B-oQ3e-mtp` @ `95e250a4` and `Swift-Qwen4-35B-A3B-MLX-4bit` @ `128dfe69` | downloaded to `~/.omlx/models`; SHA-256 matches the M1 Max copies. Historical comparison only |
+| `Swift-Qwen4-35B-A3B-4bit-nomtp` | symlinks into the Swift checkpoint plus a local index file |
+| `.work/m1-max-archive` (139 MB) | raw M1 Max Pi sessions, run logs and patches. Disposable; conclusions are in `lab/evidence/2026-12/` |
+
+The historical checkpoints have no entries in sentry's `~/.omlx/model_settings.json`, so the server lists them with default settings. The shipped model stays the pinned default.
+
+Not copied, because it is obsolete or can be rebuilt: prefix caches, Cargo targets, PR virtual environments, older oMLX builds, source clones, the rejected 8-bit drafter and M1 Max server state.
+
+Before R8-01:
+- Recreate the task environment, which is missing on sentry: follow [Setup and task venv](../lab/README.md#setup-and-task-venv), then run `python3 lab/coding.py prepare`. The source repositories `~/repos/pytest-parallel` and `~/repos/shck` hold the required commits.
+- Run `make serve`, then `python3 lab/gate.py run serve-2k c2-8k scheduler-8k --label r8-baseline` to rebaseline the shipped build on macOS 27.3.
+- `setup.sh` reuses the installed FX release. The FX checkout in `~/repos/laputa-systems/fx` is on current `main`, so rebuilding the old pin needs a separate checkout passed as `FX_REPO`.
+
+## Campaign: oMLX 0.8.8 and memory-efficient concurrency
+
+**Goal / state:** ready, not started. Raise verified coding outcomes on the 48 GB M5 Max, not only token speed. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
+
+**Decisions:** owner direction, 2026-12-21. Adopt 0.8.8 first and freeze it as the reference before any experiment. Prioritize memory-efficient concurrency over M1-specific kernels. Treat Muse Glimmer 1.5 as a serious alternative to Qwen4. Run the refresh (R8-01 to R8-05, R8-07) and the capability comparison (R8-06, R8-09) as separate cycles.
+
+**Baseline:** the 2026-12-16 receipt. It was measured on macOS 27.2.1 with other host work active; sentry has since moved to Darwin 27.3.0. Remeasure the shipped `d476a3ab` build on the current OS before comparing 0.8.8 with it.
+
+**Evidence status:** PR states, heads, releases and checkpoint revisions below were checked against GitHub and Hugging Face on 2026-12-22 UTC. Every speed, memory and benchmark figure is reported by its author and has not been reproduced here. Do not add the figures together. Recheck heads before fetching.
+
+**R8-01 — 0.8.8 baseline (20–30 min active testing).** [v0.8.8](https://github.com/jundot/omlx/releases/tag/v0.8.8) is `9e7ef0703f902d0bbcdd5e61f707aef590cc9359`, 162 commits ahead of the current upstream base.
+- Merged changes that matter here: [#6465](https://github.com/jundot/omlx/pull/6465) shared prefixes between concurrent requests, [#6015](https://github.com/jundot/omlx/pull/6015) affine4/affine8 KV on QSA layers, [#6079](https://github.com/jundot/omlx/pull/6079) one-pass affine8 QSA, [#6491](https://github.com/jundot/omlx/pull/6491) lower peak KV memory for concurrent long requests, [#6527](https://github.com/jundot/omlx/pull/6527) long batched QSA, [#6479](https://github.com/jundot/omlx/pull/6479) Qwen4 tool-call recovery, [#6458](https://github.com/jundot/omlx/pull/6458) pinned tokenizer code, [#6399](https://github.com/jundot/omlx/pull/6399) pricing a cached prefix before restoring it.
+- #6419 is still open and has moved to `7f449705` since we carried `ef4a2519` and `5535493e`. Compare it with the 0.8.8 batching changes, then re-carry the new head or drop it.
+- Test shared-prefix reuse with the two-scout prompt that gave #6377 zero cached tokens.
+- Test `trust_remote_code: false`. Change the shipped setting only if the pinned checkpoint loads and tool calls still pass.
+- Regenerate `omlx.lock` under the [procedure](refresh.md), and keep `d476a3ab` as rollback.
+
+**R8-02 — affine8 KV (15–20 min).** This was blocked upstream when Campaign 2 tried it. Confirm quantization is active from measured KV memory: 0.8.6rc1 logged affine8 as enabled while still storing BF16. Repeat the two-lane ~105K case, which peaked at 36 GB with 10.6 GiB of swap in use.
+
+**R8-03 — FX fleet artifact (bounded integration checks).** The fork's `main` is 94 commits past our pin. Its newest release is `release-a76258a91544ca8a627c618bcf41e2ae4a772a77` (2026-12-19). The fork roadmap says the fleet profile admits the loopback `omlx` connection, and lists live qwen4 qualification as open. Verify reasoning controls, tool schemas, session resume, worktree isolation, context accounting, cache reuse and the two-child ceiling. Prove that flags, config overrides, picker, login, sessions and children cannot reach a non-local provider. Prefer installing the release artifact to building in `setup.sh`.
+
+**R8-04 — coding regression.** Run the three failed tasks before and after R8-03 with the same time budget. Do not start another full matrix first.
+
+**R8-05 — open QSA PRs (15–20 min).**
+- [#6798](https://github.com/jundot/omlx/pull/6798) (`6b34308f`) returns a request to the singleton QSA cache after a short neighbor finishes. Measure a long parent's decode rate before a short child joins and after it leaves.
+- [#6809](https://github.com/jundot/omlx/pull/6809) (`3c2fe89e`) adds NVFP4 QSA KV, reported as 20.0 to 5.625 GiB of K/V at 1M context. SSD persistence is reported unfinished. Compare BF16, affine8, affine4 and NVFP4 in that order on memory, retrieval, coding quality and cache restore.
+- Inexpensive regression screens: drafts [#6812](https://github.com/jundot/omlx/pull/6812) (`be2f628c`, uninitialized recurrent cache state) and [#6278](https://github.com/jundot/omlx/pull/6278) (`6ab66900`, queue stall behind a deferred request).
+- Only if profiling the new reference shows large transient allocations: [#6666](https://github.com/jundot/omlx/pull/6666), then drafts [#6708](https://github.com/jundot/omlx/pull/6708) and [#6712](https://github.com/jundot/omlx/pull/6712).
+
+**R8-06 — Muse Glimmer 1.5 30B.** Use [oQ4e](https://huggingface.co/mlx-community/Muse-Glimmer-1.5-30B-oQ4e) @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165` (19.2 GiB) and the [assistant drafter](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant) @ `f8417c127ef82fd30337acd210ea2a89c9f9f65c` (5.2 GiB). Neither is downloaded. Meta reports higher agentic coding scores than Qwen4 and about a third of the output tokens per task, at xhigh effort and not for this quantization. Run the three R8-04 tasks and `shck-2-minified-heredoc`; compare accepted tasks, wall time and total tokens, not tokens per second.
+
+**R8-07 — wide verification and prompt copying.** [#6161](https://github.com/jundot/omlx/pull/6161) (`5bb6c008`) reports 247 to 1,751–2,119 tok/s on a favorable oQ8e code-edit workload. [#5958](https://github.com/jundot/omlx/pull/5958) (`ece6a32c`, draft) is narrower. Check numerical parity, peak memory and verified wall-clock completion.
+
+**R8-08 — Oxil.** [v0.2.1](https://github.com/zach0028/oxil/releases/tag/v0.2.1) is `f97baaa2b870a22893d4b86356fe1a7b015cf784`. PLE offload and continuous batching, the two gaps that parked it, are now advertised. The v0.2.0 notes list batching for a universal engine and quote B=8 for Swift-Qwen4; confirm the Qwen4 batching path before measuring anything else.
+
+**R8-09 — conditional models.**
+- [Swift oQ4e](https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp) @ `9e870f37c2a12ca9614cad69a071d5d2a458e824` (32.8 GiB) at high and xhigh effort. Earlier Swift results used another engine or an incompatible checkpoint.
+- [oQ3h](https://huggingface.co/Jundot/Qwen4-35B-A3B-oQ3h-mtp) with the best KV format from R8-02 and R8-05. The [0.8.7 notes](https://github.com/jundot/omlx/releases/tag/v0.8.7) give 28.86 GiB and code KL 0.050, against 32.80 GiB and 0.034 for oQ4e and 28.74 GiB and 0.080 for oQ3e.
+- [NemoChonk Nano Q2.5 FITQ](https://huggingface.co/oxil-engine/NemoChonk-Nano-95B-A7B-OXIL-Q2.5-FITQ-MTP) @ `7ce174a05db4df2ed7340d397c855e7fd0a709f4` (35.0 GiB, license `other`) comes last. It leaves little memory headroom and needs Oxil.
+
+**Execution boundary:** the [Charter](#charter) and [procedure](refresh.md) apply. Budgets exclude downloads and builds. Change one factor at a time. Full gates stay manual-only.
 
 ## Campaign: rapid upstream refresh and integration
 
