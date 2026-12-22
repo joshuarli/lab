@@ -1,0 +1,34 @@
+diff --git a/proposals/new_capture.xsh b/proposals/new_capture.xsh
+new file mode 100644
+index 0000000..962e567
+--- /dev/null
++++ b/proposals/new_capture.xsh
+@@ -0,0 +1,28 @@
++##! Buildlib maintenance exercise.
++# A private, empty file for one native reporter's stdout.
++
++proc attempt_capture(dir: Str) -> Result[Path, Error] {
++  var attempt: Int = 0
++  while attempt < 16 {
++    attempt += 1
++    let capture = fs.temp_sibling(fp"{dir}/buildlib-check")?
++    guard let _ = bytes.resize(capture, 0, create: true, exclusive: true, regular: true) else { continue }
++    match capture.chmod(0o600) {
++      Ok(_) => return Ok(capture)
++      Err(_) => {
++        let _ = capture.remove()
++        continue
++      }
++    }
++  }
++  fail "unable to create capture in directory"
++}
++
++## new_capture for the standalone fixture.
++export proc new_capture() -> Result[Path, Error] {
++  let dir = env.get_or("TMPDIR", "/tmp")?
++  match attempt_capture(dir) {
++    Ok(capture) => Ok(capture)
++    Err(e) => if dir == "/tmp" { Err(e) } else { attempt_capture("/tmp")? }
++  }
++}

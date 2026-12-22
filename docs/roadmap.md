@@ -5,21 +5,23 @@ This is the single plan for this repository: all current and future work, and th
 ## Status
 
 **Active campaign — [XSH Autonomy](#xsh-autonomy)** on the 48 GB M5 Max.
-Start with the [repeatable guest queue](../lab/evidence/refresh/2026-12-22-autonomy.md)
-and [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md).
+Start with the [Buildlib repairs](../lab/evidence/refresh/2026-12-22-buildlib.md),
+[lab ports](../lab/evidence/refresh/2026-12-22-operations.md) and
+[repeatable guest queue](../lab/evidence/refresh/2026-12-22-autonomy.md).
 Keep the [original X0 and X1 results](../lab/evidence/refresh/2026-12-22-xsh.md)
-as history. X2 and X3 now include three function ports, three CLI ports
-and two reduced historical defects. On four fresh development tasks
+as history. The [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md)
+pins language binaries, generated context and API signatures together. On four development tasks
 Glimmer passed 1/4 base and 3/4 guided. Qwen4 passed 0/4 and 1/4.
 Each cell is a single sample. Keep Qwen4 and FP16 KV as daily defaults,
 Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
-**Next** — The manual A1 queue reproduced two Glimmer development ports
-with both hints. Both graded artifacts survived a patch round trip.
-Test the path interpolation and parent creation hints
-separately on fresh cases and add process timeout and cleanup coverage.
-Require language, guide and API pins together.
+**Next** — A2 passed three historical Buildlib repairs and one of three
+distinct fresh lab ports. Only one repair passed on the first observed
+edit. Test on-demand API discovery for replacement and partial logs,
+and feed the missed nested Result back to XSH. The JSON proposal
+passed 80 wider cases but differs from Python on some floats. Keep
+the Python writer. Add feature work and more fleet ports.
 Keep the held-out split sealed. Official Glimmer INT4 and its DFlash2
 assistant passed file verification and Splash discovery only. Defer more
 inference work until the port corpus expands.

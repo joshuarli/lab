@@ -1,5 +1,6 @@
 """Offline controls for lab operations. No author and no inference endpoint."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,8 @@ import subprocess
 
 import pytest
 
-from xsh_cli import Task, prepare_cli
+from xsh_cli import DRIVER, Task, file_cases, prepare_cli
+from xsh_history import HISTORY
 from xsh_port import grade, verify_track
 
 
@@ -15,6 +17,19 @@ SAVE = r'''let path = fp"{args[0]}"
 path.parent().mkdir(parents: true)?
 let value = json.decode(args[1])?
 path.write_atomic(json.encode(value, pretty: true, ensure_ascii: true)? + "\n")?
+'''
+SAVE_TRY = r'''let path = fp"{args[0]}"
+let value = json.decode(args[1])?
+match try {
+  path.parent().mkdir(parents: true)
+  path.write_atomic(json.encode(value, pretty: true, ensure_ascii: true)? + "\n")?
+} {
+  Ok(_) => exit 0
+  Err(e) => {
+    eprint $e.message
+    exit 3
+  }
+}
 '''
 PUBLISH = '''let source = fp"{args[0]}"
 let dest = fp"{args[1]}"
@@ -51,7 +66,9 @@ def driver(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.mark.parametrize(("task", "good", "bad", "broken"), [
     (Task.SAVE, SAVE, SAVE.replace(".write_atomic(", ".write("), [3]),
+    (Task.SAVE, SAVE_TRY, SAVE_TRY.replace('")?', '")'), [5]),
     (Task.PUBLISH, PUBLISH, PUBLISH.replace("defer tmp.remove()", ""), [4]),
+    (Task.PUBLISH, PUBLISH, PUBLISH.replace(", overwrite: true", ""), [1, 2]),
     (Task.DEADLINE, DEADLINE, DEADLINE.replace("new_session: true", "same_group: true"), [3]),
 ])
 def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str, bad: str, broken: list[int]) -> None:
@@ -74,3 +91,64 @@ def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str,
         actual = [json.loads(line) for line in execution["stdout"].splitlines()]
         assert actual[3] == expected[3] | {"deadline": False}
         assert not grade(stage, expected)
+
+
+def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
+    patch = Path(__file__).parent / "evidence/refresh/2026-12-22-proposals" / f"{task}.patch"
+    env = dict(PATH=os.environ["PATH"], GIT_CEILING_DIRECTORIES=str(tmp_path.parent.resolve()),
+               GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    subprocess.run(["git", "apply", "--no-index", patch.resolve()], cwd=tmp_path, env=env, check=True)
+    source = (tmp_path / f"proposals/{task}.xsh").read_bytes()
+    assert hashlib.sha256(source).hexdigest() == digest
+    return source
+
+
+@pytest.mark.parametrize(("task", "digest"), [
+    (Task.LOGS, "49924a69c5c5e54ddf68ed610173d0b4c404ee1ee2642adea7c351f204f816c2"),
+    (Task.CHANGES, "be4b6923cdd3f01216392b1042d4285a4785460f0d0dd83a8ca3344bcfcd0d57"),
+    (Task.CAPTURE, "2e9f29415706fad816f7beb603cbe2aa23af31571776d5b6f32560f885d82bc0"),
+])
+def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
+    change = HISTORY[task]
+    cases, expected = change.examples()
+    if task is Task.LOGS:
+        for byte in range(256):
+            cases.append(dict(console=[65, byte, 90], qemu=[0xc3, 0xa9]))
+            expected.append("A" + (chr(byte) if byte < 128 else "") + "Z\né")
+    if task is Task.CHANGES:
+        for prefix in ("", " ", "  ", "目录 ", "dir/", "ü/ "):
+            for suffix in ("", " ", "  ", " #1", "foo", " 🦊"):
+                files = [prefix + "a", "  internal space ", "z" + suffix]
+                cases.append(dict(output="\n".join(files) + "\n", code="0"))
+                expected.append(files)
+    (tmp_path / "solution.xsh").write_bytes(apply_proposal(tmp_path, task, digest))
+    (tmp_path / "input.json").write_text(json.dumps(cases))
+    (tmp_path / "main.xsh").write_bytes(DRIVER.with_name(change.driver).read_bytes())
+    subprocess.run([driver, "module", tmp_path], check=True)
+    assert grade(tmp_path, expected)
+
+
+@pytest.mark.parametrize("destination", ["old", "empty/item.json", "abc def/中文/.item", "live"])
+def test_json_proposal(driver: Path, tmp_path: Path, destination: str) -> None:
+    source = apply_proposal(tmp_path, Task.SAVE, "962a992e8cd5d4ee343eb8a8e427e184212e92ebbd2685c18c5f766c20c88410")
+    [(stage, _)] = prepare_cli(tmp_path, "", "", True, Task.SAVE)
+    (stage / "solution.xsh").write_bytes(source)
+    values = [None, True, False, 0, -1, 2147483648, -2147483648, 9223372036854775807, -9223372036854775808,
+              "", "escape\b\r\f\n\t\\\"/", "\0\x1f\x7f", "café 東京 🌍", "a\u2028b", [], {},
+              [False, [], {"雪": "🌍", "1": None}], {"z": [1, 2], "a": {"x": "Ω", "b": "B"}}, ["--", 0, True], " leading "]
+    decimals = [-0.0, 1.0, 0.123456789, 1e-7, 1e20, {"elapsed": 0.25, "nested": [1e-5, 4.0]}]
+    cases = [[destination, json.dumps(v, ensure_ascii=False)] for v in values + decimals]
+    expected = file_cases(stage, Task.SAVE, cases)
+    subprocess.run([driver, "module", stage], check=True)
+    record = json.loads((stage / "execution.json").read_text())
+    assert record["exit"] == 0 and not record["stderr"], record["stderr"]
+    actual = [json.loads(line) for line in record["stdout"].splitlines()]
+    assert actual[:len(values)] == expected[:len(values)]
+    extended = zip(actual[len(values):], expected[len(values):], strict=True)
+    differences = [i for i, (a, b) in enumerate(extended) if a != b]
+    assert differences == [3, 5]
+    for index in differences:
+        entry = actual[len(values) + index]
+        assert entry["status"] == 0 and not entry["stdout"] and not entry["stderr"]
+        [text] = [content for name, kind, content in entry["tree"] if name == destination and kind == "file"]
+        assert json.loads(text) == decimals[index]

@@ -1,0 +1,19 @@
+diff --git a/proposals/changed.xsh b/proposals/changed.xsh
+new file mode 100644
+index 0000000..9003ad4
+--- /dev/null
++++ b/proposals/changed.xsh
+@@ -0,0 +1,13 @@
++##! Buildlib maintenance exercise.
++proc git(...arguments: List[Str]) [process, error] -> Result[Str] {
++  let response = run.capture --text git -c core.quotepath=off @arguments
++  guard response.status.ok else { fail f"git {arguments.join(" ")} failed: {response.stderr.trim()}" }
++  response.stdout
++}
++
++# A move is listed under both of its paths, so a file moved out of a covered
++# directory still counts.
++## changed for the standalone fixture.
++export proc changed(base: Str, head: Str) [process, error] -> Result[List[Str], Error] {
++  git("diff", "--name-only", "--no-renames", base, head)?.lines()
++}

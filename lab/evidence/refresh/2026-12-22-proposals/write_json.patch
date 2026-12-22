@@ -1,0 +1,12 @@
+diff --git a/proposals/write_json.xsh b/proposals/write_json.xsh
+new file mode 100644
+index 0000000..2d0f602
+--- /dev/null
++++ b/proposals/write_json.xsh
+@@ -0,0 +1,6 @@
++cli main(path: Path, json_text: Str) {
++    let value = json.decode(json_text)?
++    let text = json.encode(value, pretty: true, ensure_ascii: true)?
++    path.parent().mkdir(parents: true)?
++    path.write_atomic(text + "\n")?
++}

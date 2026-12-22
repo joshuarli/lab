@@ -206,6 +206,12 @@ def prepare_files(root: Path, task: Task, guide: str, signatures: str) -> tuple[
               "Return one complete program.\n" + source + "\n" + guide + "\n" + signatures)
     (stage / "prompt.md").write_text(prompt)
     (stage / "main.xsh").write_bytes(DRIVER.with_name("files_driver.xsh").read_bytes())
+    return stage, file_cases(stage, task, inputs)
+
+
+def file_cases(stage: Path, task: Task, inputs: list[list[str]]) -> list[object]:
+    if task not in (Task.SAVE, Task.PUBLISH):
+        raise ValueError(f"not a file operation {task}")
     (stage / "input.json").write_text(json.dumps(inputs))
     expected: list[object] = []
     for first, second in inputs:
@@ -227,7 +233,7 @@ def prepare_files(root: Path, task: Task, guide: str, signatures: str) -> tuple[
             except (FileNotFoundError, FileExistsError, IsADirectoryError):
                 status = 3
             expected.append(dict(status=status, stdout="", stderr=status != 0, tree=file_entries(room)))
-    return stage, expected
+    return expected
 
 
 SUPERVISED = """printf 'started\\n' >> starts
