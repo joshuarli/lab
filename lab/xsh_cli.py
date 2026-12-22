@@ -1,4 +1,4 @@
-"""Development CLI ports graded against trusted Python on synthetic data."""
+"""Development tickets graded against trusted references on synthetic data."""
 
 import base64
 from enum import StrEnum
@@ -17,6 +17,7 @@ import grading
 import lab
 import omlx_build
 import telemetry
+import xsh_history
 
 DRIVER = Path(__file__).with_name("xsh") / "cli_driver.xsh"
 LOG = "stale\n"
@@ -33,6 +34,9 @@ class Task(StrEnum):
     SAVE = "write_json"
     PUBLISH = "publish"
     DEADLINE = "run_gate"
+    LOGS = xsh_history.LOGS.entry
+    CHANGES = xsh_history.CHANGES.entry
+    CAPTURE = xsh_history.CAPTURE.entry
 
 
 def submission(stream: BinaryIO) -> bytes:
@@ -97,6 +101,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [prepare_files(root, task, guide, signatures if guided else "")]
     if task is Task.DEADLINE:
         return [prepare_deadline(root, guide)]
+    if task is not None and task in xsh_history.HISTORY:
+        return [xsh_history.prepare(root, xsh_history.HISTORY[task], guide)]
     events = inspect.getsource(telemetry.inference_intervals)
     process = inspect.getsource(grading.Grader._returncode)
     if (hashlib.sha256(events.encode()).hexdigest() != "f30faa7b69a472dfb4dafc5a4c4ebcab7ac731e89b1dcc88601f991b3aea76e2"

@@ -20,8 +20,9 @@ below or run submissions on the host.
 
 For [guest replay](evidence/refresh/2026-12-22-guest.md) use the matched
 track and supply a completed, bounded console capture on stdin. Choose
-`inference_intervals`, `returncode`, `overlay`, `write_json`, `publish`
-or `run_gate`. This mode cannot call
+`inference_intervals`, `returncode`, `overlay`, `write_json`, `publish`,
+`run_gate` or a [Buildlib maintenance ticket](evidence/refresh/2026-12-22-buildlib.md).
+This mode cannot call
 the model. It writes the source digest and verdict to the task result.
 Exit 0 means parity, 1 means a failed submission and 2 covers malformed
 input or CLI usage. A missing result is a harness failure.
