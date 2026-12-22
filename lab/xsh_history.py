@@ -43,6 +43,48 @@ def asset_cases() -> list[object]:
             case(["target"], link="current", skip="current"), case(["x\ny", "good"], skip="x\ny")]
 
 
+def sums_cases() -> list[object]:
+    def case(files: dict[str, list[int]], *, name: str = "SHA256SUMS", link: str = "", folder: str = "") -> dict:
+        return dict(files=files, name=name, link=link, folder=folder)
+
+    payload = [0, 255, 65, 10, 128]
+    return [case({}), case({"SHA256SUMS": [88]}), case({"empty": []}),
+            case({"z": payload, "a b": [10], ".hidden": [], "火": [1], " A": [0]}),
+            case({"keep": payload, "sha": [88], "SHA256SUMS": [0]}, name="sha"),
+            case({"keep": payload}, link="SHA256SUMS"), case({"keep": payload}, link="alias"),
+            case({"keep": payload, "SHA256SUMS": [65]}, folder="nested"),
+            case({"bad\nname": []}), case({"a\\b": payload}), case({"all bytes": list(range(256))})]
+
+
+def budget_cases() -> list[object]:
+    linux, mac = "x86_64-unknown-linux-musl", "aarch64-apple-darwin"
+    good = {linux: {"n": 4, "nested": [False, None, {"max": 1.25}]}, mac: {"label": "快"}}
+    documents = [dict(schema_version=1, targets={}), dict(schema_version=1, targets=good, ignore=True),
+                 dict(schema_version=1, targets={"aarch64-unknown-linux-musl": {}}),
+                 dict(schema_version=1, targets={"unknown": {}}), dict(schema_version=1, targets={linux: []}),
+                 dict(schema_version=1, targets={linux: None}), dict(schema_version=1, targets=[]),
+                 dict(schema_version=1), dict(targets=good), None, [],
+                 *(dict(schema_version=v, targets=good) for v in (True, 1.0, "1", 2, None))]
+    return [*(json.dumps(item, ensure_ascii=False) for item in documents), "{", "", '{"schema_version":1e0,"targets":{}}']
+
+
+def native_cases() -> list[object]:
+    check = dict(name="compile", status="pass", target="cpu", hint="")
+    base = dict(operation="build", target=dict(cpu="arm64", variant=None), checks=[check],
+                evidence={"test": "pass"}, ready=True, observed_at=12.5)
+    many = [check | dict(name=str(i)) for i in range(65)]
+    changes = [{}, dict(ready=False), dict(ready=1), dict(evidence={}), dict(evidence=None),
+               dict(operation="run"), dict(extra=1), dict(target={}), dict(target={"n": 5}),
+               dict(target={str(i): "x" for i in range(17)}), dict(target={"x": "火" * 1024}),
+               dict(target={"x": "a" * 1025}), dict(checks=[]), dict(checks=[check, check]),
+               dict(checks=many[:64]), dict(checks=many), dict(observed_at=True), dict(observed_at=0),
+               *(dict(checks=[check | alteration]) for alteration in
+                 [dict(status="fail"), dict(status="skipped"), dict(status="passed"), dict(name=""),
+                  dict(hint="bad\ttext"), dict(target=0), dict(extra=1)])]
+    examples = [dict(text=json.dumps(base | change, ensure_ascii=False), suffix=[]) for change in changes]
+    return [*examples, dict(text="{", suffix=[]), dict(text="null", suffix=[]), dict(text="{}", suffix=[255])]
+
+
 def graph_cases() -> tuple[list[object], list[object]]:
     def case(needs: dict, *targets: str, repeat: str = "") -> dict:
         return dict(needs=needs, declared=[*needs, *([repeat] if repeat else [])], targets=targets)
@@ -100,6 +142,48 @@ def capture_cases() -> tuple[list[object], list[object]]:
     return locations, expected
 
 
+def required_cases() -> tuple[list[object], list[object]]:
+    github = ".github/workflows/build.yaml"
+    nice = ".niceforge/workflows/build.yaml"
+    short = ".niceforge/workflows/lint-2.0_arm.yml"
+    cases: list[object] = [github, nice, f" \t{nice}\r\n\n {github} \n{short}", f"{nice}\n {nice} ",
+                           f"{github}\n{github}", "\n \t", ".niceforge/workflows/nested/job.yml",
+                           "xniceforge/workflows/run.yml", ".niceforge/workflows/ci.txt",
+                           ".niceforge/workflows/name with space.yaml", ".github/workflows/.yml",
+                           ".niceforge/workflows/job.xyml"]
+    return cases, [[github], [nice], [nice, github, short], f"duplicate required workflow: {nice}",
+                   f"duplicate required workflow: {github}", "no required workflows",
+                   *(f"invalid required workflow path: {path}" for path in cases[6:])]
+
+
+def document_cases() -> tuple[list[object], list[object]]:
+    samples = ['{"tools": [true, null]}', '"café"', "null", "[] extra", '{"鍵": 0,}',
+               '{"name": 1, "name": 2}', '{"outer": {"a": false, "a": 0}}',
+               "9223372036854775808", "-9223372036854775809", '[{"a": 0, "\\u0061": 3}]']
+    cases = [dict(source=f"dir {i}/lock-ü.json", text=text) for i, text in enumerate(samples)]
+    expected: list[object] = [dict(value=json.loads(text)) for text in samples[:3]]
+    expected.extend([dict(syntax="invalid JSON: Extra data: line 1 column 4 (char 3)"),
+                     dict(syntax="invalid JSON: Illegal trailing comma before end of object: line 1 column 8 (char 7)")])
+    return cases, expected + [dict(wrapped=True) for _ in samples[5:]]
+
+
+def reply_cases() -> tuple[list[object], list[object]]:
+    def frames(*replies: dict) -> str:
+        return "".join(json.dumps(item) + "\r\n" for item in replies)
+
+    event = dict(event="RESUME")
+    value = {"id": 5, "return": {"running": True}}
+    messages = [("CommandNotFound", "missing command"), ("GenericError", "résumé: 火"),
+                ("DeviceNotFound", 'quoted "text"\nsecond line'), ("Custom", ""), (42, "unknown class")]
+    cases: list[object] = [frames(value), frames(event, event, value, event), frames({"id": 3, "return": {}})]
+    expected: list[object] = [dict(value=value["return"], pending=""), dict(value=value["return"], pending=frames(event)),
+                              dict(protocol="unexpected QMP response id")]
+    for kind, text in messages:
+        cases.append(frames(event, {"id": 5, "error": {"class": kind, "desc": text}}))
+        expected.append(dict(kind=kind if isinstance(kind, str) else "", message=text))
+    return cases, expected
+
+
 @dataclass(frozen=True)
 class Change:
     entry: str
@@ -130,7 +214,7 @@ class Change:
                 parts.append(line)
             parts.append("\n")
         module = "".join(parts)
-        if module.count(f"export proc {self.entry}(") != 1:
+        if sum(module.count(f"export {kind} {self.entry}(") for kind in ("proc", "pure")) != 1:
             raise ValueError(f"unexpected Buildlib source for {self.entry}")
         return module
 
@@ -160,7 +244,27 @@ GRAPH = Change("prepare", "check_graph", "7b5b8cc7eb030f40634f3e8cae16400ed36855
                "unknown requested target). Each cyclic graph has one simple cycle. Keys are exactly the distinct "
                "declared names, identifiers are plain ASCII, targets are nonempty. Preserve successful ordering, "
                "predecessor closure and priority. Use only XSH built-ins.", graph_cases, "Extend")
-HISTORY = {change.entry: change for change in (LOGS, CHANGES, CAPTURE, GRAPH)}
+REQUIRED = Change("parse_required", "release_gate", "073ad919c4e9ab5e9ab08df5cdb27c8dae46e4a3",
+                  ((89, 105),), ((89, 106),), "required_driver.xsh",
+                  "Support native .niceforge/workflows/ files alongside .github/workflows/. The same basename "
+                  "in both directories identifies two distinct workflows. Keep the same basename restrictions, "
+                  "validation order, error messages and treatment of whitespace. No file access.",
+                  required_cases, "Extend")
+DOCUMENT = Change("decode_json", "lock_text", "4d6225c382d63eb932438c7e59d10b8098610ff5",
+                  ((4, 5), (16, 105)), ((4, 5), (16, 108)), "document_driver.xsh",
+                  "Duplicate object keys and integers beyond 64 bits can lose the lock path. Wrap every "
+                  "decoder failure as LockDocumentError.Invalid with the supplied path, reason 'invalid JSON: "
+                  "<detail>' and message '<source>: <reason>'. Keep existing syntax locations and successful "
+                  "values. Otherwise preserve the original decoder message as the detail. No I/O.",
+                  document_cases)
+REPLY = Change("qmp_response", "vm", "9c47b7166647dcadcee01fc8d3615995b42c553f",
+               ((51, 86), (98, 121)), ((51, 86), (98, 121)), "reply_driver.xsh",
+               "A QEMU command rejection loses its description when the caller prints the error message. "
+               "Keep QmpError.Rejected and its class but carry the server's desc as the error message. "
+               "You can change the rejected variant's payload. Keep successful replies, pending bytes, event "
+               "skipping, deadline, protocol failures and existing default values. No external commands.",
+               reply_cases)
+HISTORY = {change.entry: change for change in (LOGS, CHANGES, CAPTURE, GRAPH, REQUIRED, DOCUMENT, REPLY)}
 
 
 @dataclass(frozen=True)
@@ -177,7 +281,23 @@ TARGET = Port("native_target", "Export proc native_target(system: Str, machine: 
 ASSETS = Port("checksum_assets", "Export proc checksum_assets(directory: Path, name: Str) -> Result[List[Str], Error]. "
               "The directory exists and has UTF-8 names. Return only the basenames, in byte order. On any "
               "rejection return an error. Error text is not graded. Do not modify directory contents.", asset_cases)
-TICKETS: dict[str, Change | Port] = {**HISTORY, TARGET.entry: TARGET, ASSETS.entry: ASSETS}
+SUMS = Port("write_sha256sums", "Export proc write_sha256sums(directory: Path, name: Str) -> Result[Path, Error]. "
+            "Write the exact checksum file for an existing directory of UTF-8 names and arbitrary binary contents. "
+            "Use built-in hashing. The output name is one safe component. Replace it atomically even if it is a "
+            "symlink. Publish mode 0644. Leave other entries intact. On invalid input return an error without "
+            "changing the directory. Error text is not graded.", sums_cases)
+BUDGETS = Port("load_budgets", "Export type ReleaseBudgets = {path: Path, targets: Map[Map[Any]]} and export proc "
+               "load_budgets(source: Path) -> Result[ReleaseBudgets, Error]. The supplied UTF-8 file must be "
+               "preserved. Return an error for invalid input. Error text is not graded. Objects have unique "
+               "keys and numbers are finite within range.", budget_cases)
+NATIVE = Port("native_result", "Define type Native = {ready: Bool, report: Any} and export proc "
+              "native_result(output: Bytes, level: Str, operation: Str) -> Result[Native, Error]. "
+              "Return the Python pair as Native, including the empty report for invalid input. "
+              "Inputs are UTF-8 JSON (unique keys) or invalid. Preserve all fields of the returned report. "
+              "Do not read files or query the host.", native_cases)
+TICKETS: dict[str, Change | Port] = {
+    task.entry: task for task in (*HISTORY.values(), TARGET, ASSETS, SUMS, BUDGETS, NATIVE)
+}
 
 
 def prepare(root: Path, change: Change | Port, guide: str) -> tuple[Path, list[object]]:

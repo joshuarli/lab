@@ -1,5 +1,6 @@
 """Execute pinned Buildlib Python functions on the lab's synthetic development inputs."""
 
+import hashlib
 import inspect
 import json
 import os
@@ -36,6 +37,48 @@ def inventory(release, case: dict) -> dict:
         return dict(assets=assets, entries=sorted(case["entries"], key=lambda item: item["name"]))
 
 
+def checksums(release, case: dict) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name in [case["name"], *case["files"], case["link"], case["folder"]]:
+            if name and (name in (".", "..") or Path(name).name != name):
+                raise ValueError("expected only asset basenames")
+        for name, data in case["files"].items():
+            (root / name).write_bytes(bytes(data))
+        if case["folder"]:
+            (root / case["folder"]).mkdir()
+        if case["link"]:
+            (root / case["link"]).symlink_to("keep")
+        try:
+            returned = release.write_sha256sums(root, name=case["name"]).relative_to(root).as_posix()
+        except release.ReleaseError:
+            returned = None
+        entries = {}
+        for path in root.iterdir():
+            if path.is_symlink():
+                info = "link:" + os.readlink(path)
+            elif path.is_dir():
+                info = "dir"
+            else:
+                info = hashlib.sha256(path.read_bytes()).hexdigest()
+            entries[path.name] = info
+        mode = (root / returned).stat().st_mode & 0o777 if returned else None
+        return dict(returned=returned, entries=entries, mode=mode)
+
+
+def budgets(locks, text: str) -> dict | None:
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "release budgets.json"
+        path.write_text(text)
+        try:
+            values = locks.load_budgets(path)
+        except locks.LockError:
+            return None
+        if values.path != path:
+            raise ValueError("reference changed the input path")
+        return {name: dict(limit) for name, limit in values.targets.items()}
+
+
 def graph(dag, case: dict) -> dict | str:
     def unused(*args):
         raise AssertionError("graph preparation must not run a task")
@@ -58,12 +101,13 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         package = Path(tmp) / "buildlib"
         package.mkdir()
-        for name in ("__init__", "_atomic", "dag", "hashing", "release", "targets"):
+        for name in ("__init__", "_atomic", "_dirpath", "_lock_support", "dag", "hashing", "locks",
+                     "project", "release", "targets"):
             data = subprocess.check_output(["git", "--no-replace-objects", "show", f"{REVISION}:src/buildlib/{name}.py"],
                                            cwd=root)
             (package / f"{name}.py").write_bytes(data)
         sys.path.insert(0, tmp)
-        from buildlib import dag, release, targets
+        from buildlib import dag, hashing, locks, project, release, targets
 
         match request["entry"]:
             case "native_target":
@@ -80,6 +124,21 @@ def main() -> None:
             case "checksum_assets":
                 source = inspect.getsource(release._checksum_assets)
                 expected = [inventory(release, case) for case in cases]
+            case "write_sha256sums":
+                source = inspect.getsource(release.write_sha256sums) + "\n" + inspect.getsource(release._checksum_assets)
+                source += "\n" + inspect.getsource(hashing.sha256_file) + inspect.getsource(hashing.digest_file)
+                expected = [checksums(release, case) for case in cases]
+            case "load_budgets":
+                source = inspect.getsource(locks.load_budgets) + "\n" + inspect.getsource(locks._read_object)
+                source += f"\nSCHEMA_VERSION = {locks.SCHEMA_VERSION}\nSupported triples: {list(targets.TARGETS)!r}\n"
+                expected = [budgets(locks, text) for text in cases]
+            case "native_result":
+                source = inspect.getsource(project.native_result)
+                expected = []
+                for case in cases:
+                    output = case["text"].encode() + bytes(case["suffix"])
+                    ready, report = project.native_result(output, "test", "build")
+                    expected.append(dict(ready=ready, report=report))
             case "prepare":
                 source = ""
                 expected = [graph(dag, case) for case in cases]

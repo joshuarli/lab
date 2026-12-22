@@ -7,8 +7,9 @@ import subprocess
 
 import pytest
 
+from xsh.buildlib_reference import REVISION
 from xsh_cli import Task, prepare_cli
-from xsh_history import CAPTURE, CHANGES, GRAPH, LOGS, Change
+from xsh_history import CAPTURE, CHANGES, DOCUMENT, GRAPH, LOGS, REPLY, REQUIRED, Change
 from xsh_port import grade, verify_track
 
 
@@ -35,6 +36,7 @@ def assert_verdict(driver: Path, stage: Path, expected: list[object], source: st
 
 @pytest.mark.parametrize(("change", "failures"), [
     (LOGS, [4, 5, 6, 7, 8]), (CHANGES, [2, 3, 4, 6]), (CAPTURE, [1, 2, 3]), (GRAPH, list(range(3, 13))),
+    (REQUIRED, [1, 2, 3]), (DOCUMENT, [5, 6, 7, 8, 9]), (REPLY, [3, 4, 5, 6, 7]),
 ])
 def test_historical_verdict(driver: Path, tmp_path: Path, change: Change, failures: list[int]) -> None:
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, Task(change.entry))
@@ -92,6 +94,28 @@ def test_fleet_port(driver: Path, tmp_path: Path, task: Task, good: str, bad: st
     [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
     assert_verdict(driver, stage, expected, good, [])
     assert_verdict(driver, stage, expected, bad, failures)
+
+
+@pytest.mark.parametrize(("task", "original", "mutation", "failures"), [
+    (Task.BUDGETS, "doc.schema_version != 1", "doc.schema_version < 1", [14]),
+    (Task.SUMS, "0o644", "0o600", [2, 3, 4, 5, 10]),
+    (Task.NATIVE, "claimed and passing and proven", "claimed and proven", [18, 19]),
+])
+def test_release_port(driver: Path, tmp_path: Path, task: Task, original: str, mutation: str,
+                      failures: list[int]) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
+    if task is Task.NATIVE:
+        source = subprocess.check_output(["git", "--no-replace-objects", "show",
+                                          f"{REVISION}:src/buildlib/xsh/readiness.xsh"],
+                                         cwd=Path(os.environ["BUILDLIB_VM"]).parent, text=True)
+        lines = source.splitlines(keepends=True)
+        good = "##! Pinned readiness control.\n" + lines[16] + lines[24] + "".join(lines[48:113])
+    else:
+        good = (Path(__file__).with_name("xsh") / f"{task}_control.xsh").read_text()
+    assert good not in (stage / "prompt.md").read_text()
+    assert good.count(original) == 1
+    assert_verdict(driver, stage, expected, good, [])
+    assert_verdict(driver, stage, expected, good.replace(original, mutation), failures)
 
 
 @pytest.mark.parametrize(("task", "source"), [(Task.TARGET, TARGET), (Task.ASSETS, ASSETS)])

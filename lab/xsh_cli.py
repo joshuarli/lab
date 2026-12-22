@@ -39,8 +39,14 @@ class Task(StrEnum):
     CHANGES = xsh_history.CHANGES.entry
     CAPTURE = xsh_history.CAPTURE.entry
     GRAPH = xsh_history.GRAPH.entry
+    REQUIRED = xsh_history.REQUIRED.entry
+    DOCUMENT = xsh_history.DOCUMENT.entry
+    REPLY = xsh_history.REPLY.entry
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
+    SUMS = xsh_history.SUMS.entry
+    BUDGETS = xsh_history.BUDGETS.entry
+    NATIVE = xsh_history.NATIVE.entry
     HOST = "parse_host"
     MEMORY = "memory_summary"
 
