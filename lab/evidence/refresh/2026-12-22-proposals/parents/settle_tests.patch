@@ -1,0 +1,63 @@
+diff --git a/src/buildlib/xsh/check_graph_test.xsh b/src/buildlib/xsh/check_graph_test.xsh
+index 1b41e0f..f2474e4 100644
+--- a/src/buildlib/xsh/check_graph_test.xsh
++++ b/src/buildlib/xsh/check_graph_test.xsh
+@@ -237,3 +237,58 @@ test test_shared_resources_exclude_each_other_while_others_run { |ctx|
+     assert [result.state for result in run_all(needs, tasks, 3)?] == ["applied", "applied", "applied"]
+   }?
+ }
++
++proc succeed(name: Str) -> Result[Unit, Error] { Ok(()) }
++
++proc cause_variant(cause: Error) -> Str {
++  match cause {
++    TaskError.Probe {..} => "Probe"
++    TaskError.Forbidden {..} => "Forbidden"
++    TaskError.Deadline {..} => "Deadline"
++    else => "other"
++  }
++}
++
++test test_settle_preserves_typed_causes {
++  let needs: Map[List[Str]] = {
++    "probe-fail": [], "apply-fail": [], "verify-fail": [], conflict: [], current: [], dependent: ["probe-fail"], other: [],
++  }
++  let tasks: Map[check_graph.Task] = {
++    "probe-fail": task(broken),
++    "apply-fail": task(absent, apply: forbidden),
++    "verify-fail": task(absent, apply: succeed, verify: broken),
++    conflict: task(occupied),
++    current: task(installed),
++    dependent: task(satisfied),
++    other: task(satisfied),
++  }
++  let graph = check_graph.prepare(["probe-fail", "apply-fail", "verify-fail", "conflict", "current", "dependent", "other"],
++                                  needs, ["probe-fail", "apply-fail", "verify-fail", "conflict", "current", "dependent", "other"])?
++  let expected = [
++    outcome("probe-fail", "failed", "bad probe"),
++    outcome("apply-fail", "failed", "apply-fail must not be applied"),
++    outcome("verify-fail", "failed", "bad probe"),
++    outcome("conflict", "failed", "already occupied"),
++    outcome("current", "current", "already installed"),
++    outcome("other", "current"),
++    outcome("dependent", "blocked", "failed prerequisites: probe-fail"),
++  ]
++  for jobs in [1, 4] {
++    let settlement = check_graph.settle(graph, tasks, jobs)?
++    assert settlement.outcomes == expected
++    assert settlement.outcomes == check_graph.reconcile(graph, tasks, jobs)?
++    let probe_cause = settlement.causes.get("probe-fail")?
++    assert cause_variant(probe_cause) == "Probe"
++    assert probe_cause.message == "bad probe"
++    let apply_cause = settlement.causes.get("apply-fail")?
++    assert cause_variant(apply_cause) == "Forbidden"
++    assert apply_cause.message == "apply-fail must not be applied"
++    let verify_cause = settlement.causes.get("verify-fail")?
++    assert cause_variant(verify_cause) == "Probe"
++    assert verify_cause.message == "bad probe"
++    assert settlement.causes.get("conflict") is Err(_)
++    assert settlement.causes.get("dependent") is Err(_)
++    assert settlement.causes.get("current") is Err(_)
++    assert settlement.causes.get("other") is Err(_)
++  }
++}

@@ -17,9 +17,9 @@ Glimmer as leading challenger and earlier Python and Rust benchmarks
 as historical controls. R8-04 remains parked.
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-matched 17 completed queues. Thirteen of 19 distinct tickets passed at
-least once across different conditions. Of 38 attempts including repeats,
-18 delivered passing programs and nine passed on the first observed edit.
+now covers 19 completed queues. Sixteen of 22 distinct tickets passed at
+least once across different conditions. Of 41 attempts including repeats,
+21 delivered passing programs and 11 passed on the first observed edit.
 The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
 yielded three verified deliveries in 571 s. One further edit passed
 without a final submission. Neither the mixed development set nor these
@@ -42,15 +42,18 @@ passed in their parent files with the original regression tests. The
 QMP repair passed all 77 excerpt cases but broke a caller the author
 could neither see nor edit. [Ticket 21](../lab/evidence/refresh/2026-12-22-integration.md#editing-a-complete-module)
 now exercises a complete module, its old callers and an independent
-new caller. The scripted FX rehearsal earns no model or merge credit.
+new caller. [Ticket 22](../lab/evidence/refresh/2026-12-22-fleet-tests.md#proposal)
+produced a live regression test. The model edit and the revised proposal
+both passed all 18 graph and task runner tests and detected seven mutations.
 
-**Next** — Bring a live fleet change through its original module,
-surrounding tests and human review. Track [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
-as a tooling contribution. Compare focused feedback on fresh work without
+**Next** — Track [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142)
+and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
+through human review. Compare focused feedback on fresh work without
 adding task-specific hints. Keep the held-out split sealed.
-[Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-cancellation)
-passed the tool round trip and live guest cancellation on a single
-32K lane. Qualify useful work against oQ4e on the same task contracts.
+[Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-deliveries)
+passed three development tasks and live guest cancellation on a single
+32K lane. The oQ4e attempt stopped on pressure before any live task.
+Wait for more memory headroom before comparing the two routes.
 Consider retiring Qwen4 once a replacement passes the daily FX and
 context checks and has a tested rollback. Keep the daily weights for now.
 INT8 projection prefill remains unproven for this checkpoint.

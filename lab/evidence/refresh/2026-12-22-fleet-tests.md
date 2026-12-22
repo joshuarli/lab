@@ -54,3 +54,52 @@ The positive control rejects every changed implementation. Removing its
 type assertions lets the message-preserving change escape. A scripted
 guest appends a trivial assertion. It passes all 12 tests, survives
 every changed implementation and earns no proposal.
+
+## Proposal
+
+[Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142)
+proposes a regression for the original module. The
+[INT4 guest](2026-12-22-int4.md#guest-deliveries) supplied the
+[first passing edit](2026-12-22-proposals/parents/settle_tests.patch).
+It exercised a verification failure in addition to probe and apply
+failures. Call three reached the 2,048-token cap with an incomplete
+tool call. FX recovered on the next request. The first observed edit
+passed with no judge feedback. The last request used 21,134 prompt
+tokens. The guest delivered one proposal in six calls.
+
+I applied it to `a8dee71a38360e7cddea279087b05653615a4d54` and
+[revised the test](2026-12-22-proposals/parents/settle_tests-reviewed.patch)
+for review. I replaced a string-based variant helper with typed
+assertions, removed a redundant task and annotation, used the callback
+argument to check the task name and asserted exactly three causes.
+Both versions pass on the original and detect all seven changed
+implementations. Count one model delivery. The submitted 43-line
+addition at `e650045b262a5d6d420e64c3247a5660d0812555` includes my
+edits. Human review and merge are separate outcomes.
+
+### Caller checks
+
+Use the Linux arm64 XSH and XSHT releases from Buildlib's two
+`bootstrap/*-runtime.lock` files at the parent above. Verify their
+lengths and SHA-256 digests with the project's bootstrap verifier.
+The toolchain revision was `88bad0d59cdda37b04ee8ba4f6c0cccbb165cc59`.
+This separate consumer check uses the fleet version. The agent and
+independent mutation judge both used the matched guidance pair.
+
+In a fresh offline Code Mode boundary, stage only the XSH configuration
+and four modules with their repository layout read-only. Use empty
+fixture and test directories and a writable temporary directory. Run
+from `src/buildlib/xsh` for the parent and each proposed change.
+
+```sh
+xsht check ./check_graph.xsh ./check_graph_test.xsh ./task_runner.xsh ./task_runner_test.xsh
+xsht test -j 1 ./check_graph_test.xsh ./task_runner_test.xsh
+xsht lint ./check_graph_test.xsh
+```
+
+The two suites with the new test passed all 18 tests on both proposals.
+The parent has 17 tests. All four modules checked. Broad lint exits
+1 on the parent with 67 findings and seven notes. The raw test added
+two findings. The reviewed change restored the parent's diagnostic
+list, excluding elapsed time. This is an affected-module check.
+The whole fleet has not been requalified.

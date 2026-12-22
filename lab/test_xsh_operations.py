@@ -10,8 +10,9 @@ import subprocess
 import pytest
 
 from guest_inference import LINT_COMMAND
-from xsh_cli import DRIVER, Task, file_cases, prepare_cli
-from xsh_history import HISTORY, reference
+import telemetry
+from xsh_cli import DRIVER, LOG, Task, file_cases, prepare_cli
+from xsh_history import CAUSES_FILE, HISTORY, SETTLE_FILE, reference
 from xsh_port import GUIDANCE, grade, selected_track, verify_track
 
 
@@ -154,6 +155,47 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
     source = (tmp_path / f"proposals/{task}.xsh").read_bytes()
     assert hashlib.sha256(source).hexdigest() == digest
     return source
+
+
+@pytest.mark.parametrize(("task", "patch", "digest"), [
+    (Task.SETTLE, "settle", "8b960d01b6dbe61b1b5ad36ecda41f047e050a6eab1930172bea1d41a565d47e"),
+    (Task.CAUSES, "settle_tests", "b5e7ae7b7a11953f4dbe476b8441a31385353fdfcd6e9551df1a1d642b41a001"),
+    (Task.CAUSES, "settle_tests-reviewed", "0fb9a49d246b45acb7c56e46213ea6af33165dbc8b1b91fbaefbc5370b5c7286"),
+])
+def test_int4_graph_proposal(driver: Path, tmp_path: Path, task: Task, patch: str, digest: str) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, task)
+    target = tmp_path / "src/buildlib/xsh" / (CAUSES_FILE if task is Task.CAUSES else SETTLE_FILE)
+    target.parent.mkdir(parents=True)
+    target.write_bytes((stage / "parent.xsh").read_bytes())
+    apply_patch(tmp_path, PROPOSALS / "parents" / f"{patch}.patch")
+    source = target.read_bytes()
+    assert hashlib.sha256(source).hexdigest() == digest
+    (stage / "solution.xsh").write_bytes(source)
+    subprocess.run([driver, "module", stage], check=True)
+    assert grade(stage, expected)
+
+
+def test_int4_intervals_proposal(driver: Path, tmp_path: Path) -> None:
+    [(stage, expected)] = prepare_cli(tmp_path, "", "", True, Task.EVENTS)
+    code = apply_proposal(tmp_path, Task.EVENTS, "ac00678324089d65c72b6cb70fe39c18ce716939ac61c82afbb6f46d4bc4cc3e")
+    (stage / "solution.xsh").write_bytes(code)
+    events = tmp_path / "input file"
+    inputs = json.loads((stage / "input.json").read_text())
+    for offset in ("-2.25", "0.0", "0.001"):
+        for separator in ("\n", "\r\n"):
+            for sequence in ("s", "r", "sr", "rs", "ssr", "srr", "srssr", "s?r", "sxsr", "rsrxs", "rssrr", "sxrsxr"):
+                lines = ["progress", "", " {}", "{}"]
+                for n, tag in enumerate(sequence):
+                    kind = {"s": "turn_start", "r": "result", "x": "message", "?": None}[tag]
+                    lines.append(json.dumps(dict(type=kind, _elapsed=n * 0.125, extra=dict(text="☃")), ensure_ascii=False))
+                text = separator.join(lines)
+                inputs.append(dict(input=text, argv=[events.name, offset]))
+                events.write_text(text)
+                pairs = telemetry.inference_intervals(events, float(offset))
+                expected.append(["0", json.dumps(pairs) + "\n", "", text, LOG, "input file,run.log"])
+    (stage / "input.json").write_text(json.dumps(inputs))
+    subprocess.run([driver, "module", stage], check=True)
+    assert grade(stage, expected)
 
 
 BUILDLIB_EDITS = [

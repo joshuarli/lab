@@ -1,0 +1,50 @@
+diff --git a/src/buildlib/xsh/check_graph.xsh b/src/buildlib/xsh/check_graph.xsh
+index 203dbca..2b9bd3c 100644
+--- a/src/buildlib/xsh/check_graph.xsh
++++ b/src/buildlib/xsh/check_graph.xsh
+@@ -261,3 +261,45 @@ export proc reconcile(graph: Graph, tasks: Map[Task], jobs: Int) -> Result[List[
+   }
+   Ok([state.finished.get(name)? for name in graph.order])
+ }
++
++## An ordered reconciliation result with the original callback errors.
++export type Settlement = {outcomes: List[Outcome], causes: Map[Error]}
++
++type Executed = {outcome: Outcome, cause: Error, has_cause: Bool}
++
++## Run typed callbacks like reconcile, preserving each callback error in causes.
++export proc settle(graph: Graph, tasks: Map[Task], jobs: Int) -> Result[Settlement, Error] {
++  if jobs < 1 {
++    return Err(InvalidGraph.Invalid("jobs must be positive"))
++  }
++  let finished: Map[Outcome] = {}
++  let initial = Admission(pending: graph.order.to_set(), done: set.empty(), failed: set.empty(), busy: set.empty(), finished: finished, start: [])
++  var state = admit(graph, tasks, initial, 0, jobs)?
++  var running = state.start.len()
++  var causes: Map[Error] = {}
++  let work = state.start.to_queue()
++  for executed in work |> par-map(jobs: jobs) { |name|
++    match execute(name, tasks.get(name)?) {
++      Ok(outcome) => Executed(outcome: outcome, cause: InvalidGraph.Invalid(""), has_cause: false)
++      Err(failure) => Executed(outcome: Outcome(name: name, state: "failed", detail: failure.message), cause: failure, has_cause: true)
++    }
++  } {
++    let item = executed.outcome
++    if executed.has_cause {
++      causes = causes.set(item.name, executed.cause)
++    }
++    running -= 1
++    var busy = state.busy
++    for resource in tasks.get(item.name)?.resources {
++      busy = busy.remove(resource)
++    }
++    let failed = if item.state == "failed" { state.failed.add(item.name) } else { state.failed }
++    state = admit(graph, tasks, Admission(pending: state.pending, done: state.done.add(item.name), failed: failed,
++                                          busy: busy, finished: state.finished.set(item.name, item), start: []), running, jobs)?
++    running += state.start.len()
++    for name in state.start {
++      work.push(name)
++    }
++  }
++  Ok(Settlement(outcomes: [state.finished.get(name)? for name in graph.order], causes: causes))
++}

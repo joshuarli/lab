@@ -1,0 +1,29 @@
+diff --git a/proposals/inference_intervals.xsh b/proposals/inference_intervals.xsh
+new file mode 100644
+index 0000000..feda929
+--- /dev/null
++++ b/proposals/inference_intervals.xsh
+@@ -0,0 +1,23 @@
++type Event = {type: Str, _elapsed: Float}
++
++let events_path = args[0] as Path
++let offset = args[1] as Float
++var start: Float? = null
++var intervals: List[List[Float]] = []
++for line in events_path.lines()? {
++  if line.starts_with("{") {
++    match json.decode(line)?.require(Event) {
++      Ok(event) => {
++        if event.type == "turn_start" {
++          start = event._elapsed
++        } else if event.type == "result" and start != null {
++          let s = start ?? 0.0
++          intervals += [[offset + s, offset + event._elapsed]]
++          start = null
++        }
++      }
++      else => ()
++    }
++  }
++}
++print (json.encode(intervals)?)
