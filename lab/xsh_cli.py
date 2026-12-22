@@ -10,6 +10,7 @@ import re
 import subprocess
 import tempfile
 from typing import BinaryIO
+from unittest.mock import patch
 
 import coding
 import gate
@@ -34,6 +35,8 @@ class Task(StrEnum):
     TREE = "overlay"
     SAVE = "write_json"
     PUBLISH = "publish"
+    TAIL = "save_server_log"
+    REPLACE = "replace_once"
     DEADLINE = "run_gate"
     LOGS = xsh_history.LOGS.entry
     CHANGES = xsh_history.CHANGES.entry
@@ -113,6 +116,8 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [prepare_tree(root, guide)]
     if task in (Task.SAVE, Task.PUBLISH):
         return [prepare_files(root, task, guide, signatures if guided else "")]
+    if task in (Task.TAIL, Task.REPLACE):
+        return [prepare_log_files(root, task, guide, signatures if guided else "")]
     if task is Task.DEADLINE:
         return [prepare_deadline(root, guide)]
     if task is Task.SETTLE:
@@ -181,7 +186,7 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
     return trials
 
 
-def file_entries(room: Path) -> list[list[str]]:
+def file_entries(room: Path, *, binary: bool = False) -> list[list[str]]:
     entries = []
     for path in room.rglob("*"):
         name = str(path.relative_to(room))
@@ -194,8 +199,78 @@ def file_entries(room: Path) -> list[list[str]]:
         elif path.is_dir():
             entries.append([name, "dir", ""])
         else:
-            entries.append([name, "file", path.read_text()])
+            entries.append([name, "file", path.read_bytes().hex() if binary else path.read_text()])
     return sorted(entries)
+
+
+def prepare_log_files(root: Path, task: Task, guide: str, signatures: str) -> tuple[Path, list[object]]:
+    inputs: list[tuple[bytes | None, list[str]]]
+    if task is Task.TAIL:
+        source = inspect.getsource(lab.save_server_log)
+        digest = "ba948199f66e0799312c08ec6b53a2bd4276b634465846c3e42fe273271f96a9"
+        contract = ("Port save_server_log as a CLI taking RUN OUTDIR OFFSET. Both paths name directories. "
+                    "Copy server.log from the nonnegative decimal byte offset to EOF, possibly zero bytes. "
+                    "Preserve arbitrary binary data. Follow file symlinks. Do not create directories.")
+        inputs = [(data, ["run dir", dest, str(offset)]) for data, dest, offset in (
+            (b"", "out", 0), (b"x\0\xff\r\n", "new", 0), ("☃☃".encode(), "out", 1),
+            (b"log", "out", 3), (b"log", "out", 15), (b"one\ntwo", "via", 4),
+            (None, "out", 0), (b"abc", "none", 1), (b"abc", "blocked", 0),
+        )]
+    elif task is Task.REPLACE:
+        source = inspect.getsource(lab.replace_once)
+        digest = "934033f37aaa946f1e88cc4f67bc5a0cf2507894a89082359715f456e2481682"
+        contract = ("Port replace_once as a CLI taking PATH OLD NEW. Replace only the first literal occurrence. "
+                    "OLD is nonempty. Follow file symlinks. Use Python's strict UTF-8 and universal newline "
+                    "reading, with LF on write. Missing text, decoding and filesystem errors leave files unchanged.")
+        path = "run dir/server.log"
+        inputs = [
+            (b"x-x", [path, "x", "xy"]), (b"aaaa", [path, "aa", ""]),
+            ("café☃☃".encode(), ["alias", "☃", "$HOME"]),
+            (b"a.* b.*\n", [path, ".*", "\\1"]), (b"x\r\ny\rz", [path, "x\ny", "changed"]),
+            (b"none\r\n", [path, "missing", "x"]), (b"\xffa", [path, "a", "x"]),
+            (None, [path, "abc", ""]), (b"abc", ["out", "abc", ""]),
+        ]
+    else:
+        raise ValueError(f"unknown log operation {task}")
+    if hashlib.sha256(source.encode()).hexdigest() != digest:
+        raise ValueError(f"{task} reference changed")
+    stage = root / task
+    stage.mkdir()
+    prompt = (contract + " Preserve unrelated entries and leave no temporary files. On success exit 0 silently. "
+              "On error exit 3 with a diagnostic on stderr and no stdout. Use only XSH built-ins. "
+              "Return one complete program.\n" + source + "\n" + guide + "\n" + signatures)
+    (stage / "prompt.md").write_text(prompt)
+    (stage / "main.xsh").write_bytes(DRIVER.with_name("log_files_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps([
+        dict(data=list(data) if data is not None else None, argv=argv) for data, argv in inputs
+    ]))
+    expected: list[object] = []
+    for data, (first, second, third) in inputs:
+        with tempfile.TemporaryDirectory(dir=stage) as tmp:
+            room = Path(tmp).resolve()
+            for name in ("run dir", "out", "new", "via", "blocked/server.log"):
+                (room / name).mkdir(parents=True)
+            if data is not None:
+                (room / "run dir/server.log").write_bytes(data)
+            (room / "out/server.log").write_bytes(b"old contents")
+            (room / ".keep").write_bytes(b"keep")
+            (room / "alias").symlink_to("run dir/server.log")
+            (room / "via/server.log").symlink_to("../out/server.log")
+            status = 0
+            try:
+                if task is Task.TAIL:
+                    with patch.object(lab, "RUN", room / first):
+                        lab.save_server_log(room / second, int(third))
+                else:
+                    lab.replace_once(room / first, second, third)
+            except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError):
+                status = 3
+            except RuntimeError as error:
+                if task is not Task.REPLACE or not str(error).startswith("injection target absent in "):
+                    raise
+                status = 3
+            expected.append(dict(status=status, stdout="", stderr=status != 0, tree=file_entries(room, binary=True)))
+    return stage, expected
 
 
 def prepare_files(root: Path, task: Task, guide: str, signatures: str) -> tuple[Path, list[object]]:

@@ -60,6 +60,32 @@ match try { swap(source, dest)? } {
 }
 exit 3
 '''
+TAIL = '''let source = args[0] as Path
+let target = args[1] as Path
+let offset = args[2] as Int
+match try {
+  let data = (source / "server.log").read_bytes()?
+  (target / "server.log").write(data[offset..])?
+} {
+  Ok(_) => exit 0
+  Err(e) => eprint $e.message
+}
+exit 3
+'''
+REPLACE = r'''proc change() {
+  let path = args[0] as Path
+  let old = args[1]
+  let text = path.read_text()?.replace("\r\n", with: "\n").replace("\r", with: "\n")
+  let parts = text.split(old, maxsplit: 1)
+  if parts.len() != 2 { fail "missing" }
+  path.write(parts.join(args[2]))
+}
+match try { change()? } {
+  Ok(_) => exit 0
+  Err(e) => eprint $e.message
+}
+exit 3
+'''
 DEADLINE = '''let logs = fp"{args[0]}"
 let child = spawn process.command_argv(args[1], args[1..], stdin: b"", stdout: logs / "check.out",
   stderr: logs / "check.err", new_session: true)?
@@ -87,11 +113,18 @@ def driver(tmp_path_factory: pytest.TempPathFactory) -> Path:
 NESTED_RESULTS = [
     (Task.SAVE, SAVE_TRY, SAVE_TRY.replace('")?', '")'), [5]),
     (Task.PUBLISH, PUBLISH_TRY, PUBLISH_TRY.replace("swap(source, dest)?", "swap(source, dest)"), [3, 4, 5]),
+    (Task.TAIL, TAIL, TAIL.replace("data[offset..])?", "data[offset..])"), [7, 8]),
+    (Task.REPLACE, REPLACE, REPLACE.replace("change()?", "change()"), [5, 6, 7, 8]),
 ]
 
 
 @pytest.mark.parametrize(("task", "good", "bad", "broken"), [
     *NESTED_RESULTS,
+    (Task.TAIL, TAIL, TAIL.replace("data[offset..]", "data"), [2, 3, 4, 5]),
+    (Task.REPLACE, REPLACE, REPLACE.replace("parts.join(args[2])", "text.replace(old, with: args[2])"), [0, 1, 2, 3]),
+    (Task.REPLACE, REPLACE, REPLACE.replace("path.write(parts.join(args[2]))",
+                                          "if let i = text.find(old) { path.write(text[..i] + args[2] + "
+                                          "text[i + old.byte_len()..]) }"), [2]),
     (Task.HOST, HOST, HOST.replace(' and !("discharging" in batt.lower())', ""), [11]),
     (Task.MEMORY, MEMORY, MEMORY.replace("start ?? used", "used"), [3]),
     (Task.MEMORY, MEMORY, MEMORY.replace('"K" => 1048576.0', '"K" => 1024.0'), [7]),
@@ -122,7 +155,8 @@ def test_operation_controls(driver: Path, tmp_path: Path, task: Task, good: str,
         assert not grade(stage, expected)
 
 
-@pytest.mark.parametrize(("good", "bad"), [(good, bad) for _, good, bad, _ in NESTED_RESULTS], ids=["json", "publish"])
+@pytest.mark.parametrize(("good", "bad"), [(good, bad) for _, good, bad, _ in NESTED_RESULTS],
+                         ids=[task.value for task, *_ in NESTED_RESULTS])
 def test_nested_result_diagnostic(driver: Path, tmp_path: Path, good: str, bad: str) -> None:
     candidate = selected_track() == GUIDANCE
     command = LINT_COMMAND if candidate else "xsht lint solution.xsh"

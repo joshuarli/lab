@@ -37,7 +37,8 @@ below or run submissions on the host.
 For [guest replay](evidence/refresh/2026-12-22-guest.md) use the matched
 track and supply a completed, bounded console capture on stdin. Choose
 `inference_intervals`, `returncode`, `overlay`, `write_json`, `publish`,
-`run_gate` or a [Buildlib maintenance ticket](evidence/refresh/2026-12-22-buildlib.md).
+`run_gate`, [`save_server_log` or `replace_once`](evidence/refresh/2026-12-22-log-files.md)
+or a [Buildlib maintenance ticket](evidence/refresh/2026-12-22-buildlib.md).
 This mode cannot call
 the model. It writes the source digest and verdict to the task result.
 Exit 0 means parity, 1 means a failed submission and 2 covers malformed
@@ -100,6 +101,8 @@ The [discovery screen](evidence/refresh/2026-12-22-discovery.md)
 defines how to interpret its shell observations.
 See the [lab operation contracts](evidence/refresh/2026-12-22-operations.md)
 for JSON, symlink and process supervision tasks.
+The [binary log and text replacement ports](evidence/refresh/2026-12-22-log-files.md)
+use synthetic files, byte-level comparisons and the original Python functions.
 The [Buildlib ports and dependency feature](evidence/refresh/2026-12-22-fleet.md)
 require Python 3.15 for their pinned Python references. The Buildlib checkout
 must include the named historical Git objects. Other tickets keep the
