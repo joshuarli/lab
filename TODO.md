@@ -1,6 +1,8 @@
 # Open work
 
-Next is R8-06 on sentry. See [roadmap status](docs/roadmap.md#status) and the [FX reference](lab/evidence/refresh/2026-12-22.md#r8-04-old-fx-arm).
+R8 awaits FX provider enforcement. See [roadmap status](docs/roadmap.md#status) and the [FX reference](lab/evidence/refresh/2026-12-22.md#r8-04-old-fx-arm).
+
+- **Coding task isolation** — Both models wrote to fixed paths in system temp despite TMPDIR. Check write confinement for shell and file tools before broader trials. Preserve independent grading and retest Glimmer on fresh edits, including the [JSON environment case](lab/evidence/refresh/2026-12-22.md#glimmer-coding).
 
 - **MX-02 — clean isolated rerun when the host is quiet:** full 6-task matrix and 128K-class ladder are recorded in [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md), but other host work and pre-existing swap remained active; rerun on a quiescent host if absolute timing is needed. Operational guidance from the measured pressure-2/swap growth: run contexts near 128K one lane at a time on 48 GB; keep the shipped two-child cap for ordinary coding.
 - **Hardware — AC power:** confirm the host adapter can hold charge under sustained GPU+CPU load before unattended multi-hour runs.

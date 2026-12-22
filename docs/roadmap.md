@@ -4,7 +4,11 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Next on sentry is R8-06.** Compare Glimmer to the [R8-04 reference](../lab/evidence/refresh/2026-12-22.md#r8-04-old-fx-arm) on FX d09ab5f8. Qwen timed out twice and missed the scout's per-path relay. The late m3 patch passed all six checks separately. R8-03 blocks the second FX arm until the provider restriction is fixed.
+**R8 is blocked on FX provider enforcement.** Keep d09ab5f8. Next, verify a consumer-specific local-only restriction against the [offline rejection](../lab/evidence/refresh/2026-12-22.md#r8-03-offline-rejection) before live R8-03 qualification. If it passes, match the [R8-04 reference](../lab/evidence/refresh/2026-12-22.md#r8-04-old-fx-arm) with two lanes and 600 seconds per task. Keep the frozen tasks unchanged.
+
+[R8-06](../lab/evidence/refresh/2026-12-22.md#glimmer-coding) on the current FX pin scored Glimmer 2/3 and Qwen 0/3. Qwen's late m3 patch passed all six checks and handled PYTEST_ADDOPTS, which Glimmer missed. Both timed out on Rust without editing source. Both wrote fixtures outside the task checkout. Prioritize write isolation before wider model trials. [R8-09](../lab/evidence/refresh/2026-12-22.md#r8-09-checkpoint-screen) screened Swift and oQ3h, dropped NemoChonk and kept the daily model.
+
+Both scouts missed pytest's per-path hook proxy. In a [separate diagnostic](../lab/evidence/refresh/2026-12-22.md#dependency-context-diagnostic), the same Qwen scout found it in 46 seconds with access to the installed dependency source and a pointer to that file.
 
 [R8-07](../lab/evidence/refresh/2026-12-22.md#r8-07-edit-comparison) reduced verification cycles on greedy edits with both PRs. Neither established a reliable gain on sampled FX edits. [R8-08](../lab/evidence/refresh/2026-12-22.md#r8-08-oxil) confirmed concurrent Qwen4 decode on Oxil. oMLX completed both pairs sooner. Keep 5a4b2262 and uncompressed FP16 KV.
 
@@ -75,7 +79,7 @@ R8-01 host setup completed on Dec 22 UTC.
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 
-**Goal / state:** R8-01, R8-02, R8-05, R8-07 and R8-08 complete. R8-03 blocks the second half of R8-04. Raise verified coding outcomes on the 48 GB M5 Max. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
+**Goal / state:** R8-01, R8-02 and R8-05 through R8-09 complete on d09ab5f8. R8-03 blocks the second half of R8-04. Raise verified coding outcomes on the 48 GB M5 Max. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
 
 **Decisions:** owner direction, 2026-12-21. Adopt 0.8.8 first and freeze it as the reference before any experiment. Prioritize memory-efficient concurrency over M1-specific kernels. Treat Muse Glimmer 1.5 as a serious alternative to Qwen4. Run the refresh (R8-01 to R8-05, R8-07) and the capability comparison (R8-06, R8-09) as separate cycles.
 
