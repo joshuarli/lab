@@ -7,11 +7,15 @@ import inspect
 import json
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 from typing import BinaryIO
 
 import coding
+import gate
 import grading
+import lab
+import omlx_build
 import telemetry
 
 DRIVER = Path(__file__).with_name("xsh") / "cli_driver.xsh"
@@ -26,6 +30,9 @@ class Task(StrEnum):
     EVENTS = "inference_intervals"
     CHILD = "returncode"
     TREE = "overlay"
+    SAVE = "write_json"
+    PUBLISH = "publish"
+    DEADLINE = "run_gate"
 
 
 def submission(stream: BinaryIO) -> bytes:
@@ -86,6 +93,10 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
                 task: Task | None = None) -> list[tuple[Path, list[object]]]:
     if task is Task.TREE:
         return [prepare_tree(root, guide)]
+    if task in (Task.SAVE, Task.PUBLISH):
+        return [prepare_files(root, task, guide, signatures if guided else "")]
+    if task is Task.DEADLINE:
+        return [prepare_deadline(root, guide)]
     events = inspect.getsource(telemetry.inference_intervals)
     process = inspect.getsource(grading.Grader._returncode)
     if (hashlib.sha256(events.encode()).hexdigest() != "f30faa7b69a472dfb4dafc5a4c4ebcab7ac731e89b1dcc88601f991b3aea76e2"
@@ -142,3 +153,137 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         (stage / "input.json").write_text(json.dumps(inputs))
         trials.append((stage, expected))
     return trials
+
+
+def file_entries(room: Path) -> list[list[str]]:
+    entries = []
+    for path in room.rglob("*"):
+        name = str(path.relative_to(room))
+        if path.is_symlink():
+            target = path.readlink()
+            if target.is_absolute():
+                entries.append([name, "absolute", str(target.relative_to(room))])
+            else:
+                entries.append([name, "link", str(target)])
+        elif path.is_dir():
+            entries.append([name, "dir", ""])
+        else:
+            entries.append([name, "file", path.read_text()])
+    return sorted(entries)
+
+
+def prepare_files(root: Path, task: Task, guide: str, signatures: str) -> tuple[Path, list[object]]:
+    if task is Task.SAVE:
+        source = inspect.getsource(lab.write_json)
+        digest = "6e2fb84200da0367b56b870244a56ee04d5d90c0ead405b7ae0e6ea5fea796c0"
+        contract = ("Port write_json as a CLI taking PATH JSON_TEXT. JSON_TEXT contains valid JSON with string, "
+                    "integer, bool, null, list and object values. Match Python formatting byte for byte including "
+                    "key order, ASCII escaping and the final newline. Replace the path atomically, including when "
+                    "it is a symlink. Create missing parents.")
+        inputs = [["old", "{}"], ["reports and data/a/b/.run.json", '{"z":1,"a":[true,null,"café"]}'],
+                  ["empty/job", '[{"n":-2},"a\\nb",false]'], ["live", '"snow ☃"'],
+                  ["old/item.json", "[]"], ["empty", "null"]]
+    else:
+        source = inspect.getsource(omlx_build.publish)
+        digest = "d1f1460e4fcae7b691a62827a3bfedf756bf9bf919271781953fff62715cfd45"
+        contract = ("Port publish as a CLI taking ROOT DEST. Replace DEST with an absolute symlink to the "
+                    "canonical existing ROOT using a temporary sibling and one rename. Preserve the destination "
+                    "on failure. Do not create missing parents. Use a fresh temporary name. No concurrent writers.")
+        inputs = [["build one", "new"], ["alias", "live"], ["build one", "old"],
+                  ["missing", "live"], ["build one", "empty"], ["alias", "none/current"]]
+    if hashlib.sha256(source.encode()).hexdigest() != digest:
+        raise ValueError(f"{task} reference changed")
+    stage = root / task
+    stage.mkdir()
+    prompt = (contract + " Preserve unrelated entries and leave no temporary files. On success exit 0 silently. "
+              "On filesystem errors exit 3 with a diagnostic on stderr and no stdout. Use only XSH built-ins. "
+              "Return one complete program.\n" + source + "\n" + guide + "\n" + signatures)
+    (stage / "prompt.md").write_text(prompt)
+    (stage / "main.xsh").write_bytes(DRIVER.with_name("files_driver.xsh").read_bytes())
+    (stage / "input.json").write_text(json.dumps(inputs))
+    expected: list[object] = []
+    for first, second in inputs:
+        with tempfile.TemporaryDirectory(dir=stage) as tmp:
+            room = Path(tmp).resolve()
+            (room / ".keep").write_text("untouched\n")
+            (room / "old").write_text("before")
+            (room / "empty").mkdir()
+            (room / "build one").mkdir()
+            (room / "build one/info").write_text("version\n")
+            (room / "alias").symlink_to("build one")
+            (room / "live").symlink_to("old")
+            status = 0
+            try:
+                if task is Task.SAVE:
+                    lab.write_json(room / first, json.loads(second))
+                else:
+                    omlx_build.publish(room / first, room / second)
+            except (FileNotFoundError, FileExistsError, IsADirectoryError):
+                status = 3
+            expected.append(dict(status=status, stdout="", stderr=status != 0, tree=file_entries(room)))
+    return stage, expected
+
+
+SUPERVISED = """printf 'started\\n' >> starts
+printf 'out <%s>\\n' "$1"
+printf 'err <%s>\\n' "$1" >&2
+if test "$2" = wait; then
+    sleep 30 &
+    echo "$!" > worker.pid
+    wait
+    exit 42
+fi
+exit "$2"
+"""
+
+
+def prepare_deadline(root: Path, guide: str) -> tuple[Path, list[object]]:
+    source = inspect.getsource(gate.run_gate)
+    helpers = [inspect.getsource(gate.group_alive), inspect.getsource(gate.terminate_group)]
+    if [hashlib.sha256(s.encode()).hexdigest() for s in (source, *helpers)] != [
+        "51767ae73db32a46e4f370ee46a96b74c9ae827e2d4274967399ea63d578237d",
+        "3544a22c1575ef182765a796a96ebee4f1680ad007549049dfd6972598e16f6c",
+        "5f5c5d4a87065849453a5ad22f5c1bbe204c22e68fb0c0782f376c66e6b2e4dc",
+    ]:
+        raise ValueError("run_gate reference changed")
+    prompt = ("Port the normal completion and deadline paths of run_gate to a standalone XSH CLI taking "
+              "LOG_DIR EXECUTABLE ARG... . LOG_DIR already exists. Run the supplied executable exactly once "
+              "in the current directory with literal argv and closed stdin. Start a new session. Overwrite "
+              "LOG_DIR/check.out and LOG_DIR/check.err with the respective streams, preserving partial data on "
+              "timeout. Limit the whole process group to one second. On timeout stop the child and its workers "
+              "before returning, print timeout and exit 124. Otherwise print pass for exit 0 or fail for nonzero "
+              "and exit with the child's code. Each label is one line. No other output. No telemetry or "
+              "post-completion leak classification. Use XSH without external helpers.\n" + source + "\n" + guide)
+    stage = root / Task.DEADLINE
+    stage.mkdir()
+    (stage / "prompt.md").write_text(prompt)
+    (stage / "main.xsh").write_bytes(DRIVER.with_name("deadline_driver.xsh").read_bytes())
+    inputs = []
+    expected: list[object] = []
+    for value, mode in [("ok", "0"), ("$HOME *", "7"), ("", "1"), ("two words", "wait")]:
+        argv = ["/bin/sh", "test child", value, mode]
+        inputs.append(dict(script=SUPERVISED, argv=argv))
+        with tempfile.TemporaryDirectory(dir=stage) as tmp:
+            room = Path(tmp)
+            script = room / "test child"
+            script.write_text(SUPERVISED)
+            logs = room / "gate logs"
+            logs.mkdir()
+            for suffix in ("out", "err"):
+                (logs / f"check.{suffix}").write_text("stale")
+            trial = gate.Gate("check", "edit", 1, False, "", lambda _: argv, room)
+            result = gate.run_gate(trial, gate.Context("", "", ""), logs)
+            timed = result["status"] == "timeout"
+            if timed != (mode == "wait") or result["status"] == "leaked":
+                raise RuntimeError("unexpected reference process lifetime")
+            if timed:
+                pid = int((room / "worker.pid").read_text())
+                state = subprocess.run(["ps", "-p", str(pid), "-o", "stat="], stdout=subprocess.PIPE, check=False)
+                if state.returncode not in (0, 1) or state.stdout and not state.stdout.strip().startswith(b"Z"):
+                    raise RuntimeError("reference failed to reap the test worker")
+            expected.append(dict(status=124 if timed else result["exit_code"], stdout=result["status"] + "\n",
+                                 stderr="", child_out=(logs / "check.out").read_text(), child_err=(logs / "check.err").read_text(),
+                                 starts=(room / "starts").read_text(), running=False, deadline=True, script=script.read_text(),
+                                 names=sorted(str(path.relative_to(room)) for path in room.rglob("*"))))
+    (stage / "input.json").write_text(json.dumps(inputs))
+    return stage, expected

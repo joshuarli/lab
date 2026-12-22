@@ -20,7 +20,8 @@ below or run submissions on the host.
 
 For [guest replay](evidence/refresh/2026-12-22-guest.md) use the matched
 track and supply a completed, bounded console capture on stdin. Choose
-`inference_intervals`, `returncode` or `overlay`. This mode cannot call
+`inference_intervals`, `returncode`, `overlay`, `write_json`, `publish`
+or `run_gate`. This mode cannot call
 the model. It writes the source digest and verdict to the task result.
 Exit 0 means parity, 1 means a failed submission and 2 covers malformed
 input or CLI usage. A missing result is a harness failure.
@@ -57,6 +58,8 @@ Each manual queue also runs the fixture before starting a dedicated server.
 The server has temporary settings and caches. Tickets share the warm model
 in the order given. Select each ticket at most once. Use `--aid none`
 (default), `path`, `mkdir` or `both` to control the two porting guide rows.
+See the [lab operation contracts](evidence/refresh/2026-12-22-operations.md)
+for JSON, symlink and process supervision tasks.
 
 ```sh
 python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both
