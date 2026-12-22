@@ -23,7 +23,7 @@ import time
 import gate
 import guest_inference as inference
 import omlx_build
-from xsh_cli import PAIRS, Task, prepare_cli, submission
+from xsh_cli import LOCK_TASKS, PAIRS, Task, prepare_cli, submission
 from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE, lock_imports
 from xsh_port import BINDING_TRACKS, DOC_RULE, LINT_TRACKS, PAIRED, TRACKS, WITH_IMPORTS, grade, selected_track, verify_track
 
@@ -510,7 +510,7 @@ async def ticket(kit: Path, host: Path, driver: Path, stage: Path, expected: lis
         (stage / "payload/pair").write_text(PAIRS[task])
         for file, data in pair_files(task, parent).items():
             (stage / "payload/work" / file).write_bytes(data)
-        if task is Task.MOLD:
+        if task in LOCK_TASKS:
             modules = stage / "payload/modules"
             modules.mkdir()
             for file in lock_imports(PAIRS[task]):
@@ -584,8 +584,8 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     track = selected_track()
     if Task.WATCH in tasks and (track != PAIRED or tools is not ToolUse.CHECK or aid is not Aid.NONE):
         raise ValueError("watch_lines requires the paired harness, --tools check and --aid none")
-    if Task.MOLD in tasks and (track != WITH_IMPORTS or tools is not ToolUse.CHECK or aid is not Aid.NONE):
-        raise ValueError("mold_lock requires the imports harness, --tools check and --aid none")
+    if LOCK_TASKS.keys() & set(tasks) and (track != WITH_IMPORTS or tools is not ToolUse.CHECK or aid is not Aid.NONE):
+        raise ValueError("lock tasks require the imports harness, --tools check and --aid none")
     if tools is ToolUse.LINT and track not in LINT_TRACKS:
         raise ValueError("--tools lint requires the guidance track or binding track")
     xsh = Path(os.environ["CODEMODE_ROOT"]).resolve(strict=True)
@@ -678,7 +678,7 @@ For guest runs set CODEMODE_ROOT, CODEMODE_XSH, CODEMODE_TOOLCHAIN, CODEMODE_MOD
 BUILDLIB_VM, GUEST_KERNEL and FX_GUEST_BIN as in lab/README.md. Use macOS arm64.
 For watch_lines also set CODEMODE_HARNESS_REVISION to the paired harness and LAPUTA_ROOT
 to the local Laputa checkout. Use the default aid and tools for this task.
-For mold_lock select the harness with read-only imports and use the default aid and tools.
+For mold_lock and relock select the harness with read-only imports and use the default aid and tools.
 Ctrl-C cancels active guests and lets bounded offline judges finish. A second forces exit.
 Always retry in a fresh directory. Exit 0 for a complete run even with failed
 tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.

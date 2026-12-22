@@ -190,6 +190,7 @@ SETTLE_FIX = "818def82d52a4aac89e23cf5fb8b27bee11f9b8b"
 SETTLE_FILE = "check_graph.xsh"
 FLEET_BASE = "a8dee71a38360e7cddea279087b05653615a4d54"
 LOCK_BASE = "93ea1d6a5ee610aa62fca07248cabe176c433766"
+RELOCK_BASE = "3a1af82ce58f7920e81a6fcd71d52ca67b06afc3"
 CAUSES_FILE = "check_graph_test.xsh"
 JSON_FILE = "python_json.xsh"
 IMAGE_FILE = "image_bytes.xsh"
@@ -255,16 +256,24 @@ def prepare_watch(stage: Path, guide: str) -> tuple[Path, list[object]]:
 def lock_imports(stem: str) -> list[str]:
     closure = ("tool_cache", "tool_lock", "tool_install", "http_status", "lock_text", "locks",
                "python_json", "targets", "hashing", "image_bytes")
+    if stem == "tool_lock":
+        closure += ("install", "tool_query", "tool_selection")
     return [f"{name}.xsh" for name in closure if name != stem]
 
 
 def prepare_lock(stage: Path, guide: str, stem: str) -> tuple[Path, list[object]]:
-    module = buildlib_file(LOCK_BASE, f"{stem}.xsh")
-    tests = buildlib_file(LOCK_BASE, f"{stem}_test.xsh")
-    files = {name: buildlib_file(LOCK_BASE, name) for name in lock_imports(stem)}
+    revision = RELOCK_BASE if stem == "tool_lock" else LOCK_BASE
+    module = buildlib_file(revision, f"{stem}.xsh")
+    tests = buildlib_file(revision, f"{stem}_test.xsh")
+    files = {name: buildlib_file(revision, name) for name in lock_imports(stem)}
     independent = (DRIVERS / f"{stage.name}_checks.xsh").read_text()
     regression = f"test_{stage.name}"
     job = (
+        "Fix Buildlib BLIB-15. Allow write_lock to replace an obsolete tool entry. "
+        "Use tool_cache.updated_lock(source, tool, entry) to validate the resulting lock before publishing it. "
+        "An invalid document, sibling or replacement must leave the original bytes intact or a new path absent. "
+        "Keep typed errors, sorted JSON and atomic 0644 writes. Update the API contract. "
+        if stem == "tool_lock" else
         "Fix Buildlib BLIB-14. The release planner accepts older mold .tar.gz archives, "
         "but the lock reader rejects the resulting pins. Accept both .tar.gz and .tar.xz "
         "for mold only. Preserve exact name, version, architecture and integrity checks. "

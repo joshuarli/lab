@@ -19,7 +19,7 @@ extends the checker to an error matched through a local `let`.
 For the VM pair use the paired checkout and set
 `CODEMODE_HARNESS_REVISION=c0c57e85ab45ef6f301e60360e0037e45a520442`.
 Set `LAPUTA_ROOT` to the local Laputa repository when running
-`watch_lines`. For `mold_lock` select the imports checkout and set
+`watch_lines`. For `mold_lock` and `relock` select the imports checkout and set
 `CODEMODE_HARNESS_REVISION=7c99d4a59ca1ee77392682c5a91c2aa22f8c44df`.
 Omit the harness variable to reproduce the earlier
 tracks. The paired harness keeps the binding tools, guide and signatures.
@@ -188,8 +188,8 @@ caller for context and grade both direct and caller behavior.
 The [watch_lines ticket](evidence/refresh/2026-12-22-watch.md) edits
 the complete VM module and its test together. It requires paired edits,
 the default aid and the default checking instruction. The
-[mold_lock ticket](evidence/refresh/2026-12-22-locks.md) uses the same
-limits with a read-only set of Buildlib imports and callers. All 29
+[lock tickets](evidence/refresh/2026-12-22-locks.md) use the same
+limits with read-only Buildlib imports and callers. All 30
 named tasks are for development. Run a small named subset.
 
 ```sh
@@ -202,7 +202,8 @@ The output directory must be new. Keep it private. Each ticket writes a
 edits the original Buildlib path against its frozen parent.
 For `watch_lines` it edits only `src/buildlib/xsh/vm.xsh` and
 `src/buildlib/xsh/vm_test.xsh`. For `mold_lock` it edits `tool_cache.xsh`
-and `tool_cache_test.xsh` in the same directory. The `solution.xsh` file for a paired
+and `tool_cache_test.xsh` in the same directory. For `relock` it edits
+`tool_lock.xsh` and `tool_lock_test.xsh`. The `solution.xsh` file for a paired
 task stores the ordered JSON pair of UTF-8 texts, up to 32 KiB each.
 Other tickets add one standalone file under `proposals/`.
 The runner verifies the first user message against the task with

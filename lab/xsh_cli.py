@@ -52,6 +52,7 @@ class Task(StrEnum):
     NUMBERS = "lock_numbers"
     WATCH = "watch_lines"
     MOLD = "mold_lock"
+    RELOCK = "relock"
     TARGET = xsh_history.TARGET.entry
     ASSETS = xsh_history.ASSETS.entry
     SUMS = xsh_history.SUMS.entry
@@ -61,7 +62,8 @@ class Task(StrEnum):
     MEMORY = "memory_summary"
 
 
-PAIRS = {Task.WATCH: "vm", Task.MOLD: "tool_cache"}
+LOCK_TASKS = {Task.MOLD: "tool_cache", Task.RELOCK: "tool_lock"}
+PAIRS = {Task.WATCH: "vm", **LOCK_TASKS}
 
 
 def submission(stream: BinaryIO, *, paired: bool = False) -> bytes:
@@ -134,7 +136,7 @@ def prepare_cli(root: Path, guide: str, signatures: str, guided: bool,
         return [xsh_history.prepare_diagnostic(root / task, guide)]
     if task is Task.WATCH:
         return [xsh_history.prepare_watch(root / task, guide)]
-    if task is Task.MOLD:
+    if task in LOCK_TASKS:
         return [xsh_history.prepare_lock(root / task, guide, PAIRS[task])]
     if task in (Task.HOST, Task.MEMORY):
         return [xsh_telemetry.prepare(root, task, guide)]

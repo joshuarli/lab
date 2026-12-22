@@ -20,7 +20,8 @@ for index in range(3) {
     fp"{room}/{suite}".write(if index == 0 { trial.tests } else { pair[1] })
     let selection = if index == 0 {
       fp"{room}/independent_test.xsh".write(trial.independent)
-      let verified = cd (room) { run.capture --text xsht check tool_lock.xsh tool_install.xsh }?
+      let callers = if trial.stem == "tool_lock" { ["install.xsh"] } else { [] }
+      let verified = cd (room) { run.capture --text xsht check tool_lock.xsh tool_install.xsh @callers }?
       if !verified.status.ok {
         eprint $verified.stderr
         exit 1
