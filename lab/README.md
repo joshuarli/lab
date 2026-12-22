@@ -72,7 +72,14 @@ export FX_GUEST_BIN="$FX_CANDIDATE/zig-out/bin/fx"
 python3 lab/autonomy.py .work/tmp/check-guest --fixture
 ```
 
-The fixture uses scripted replies only. A live run needs a free listener
+The fixture uses scripted replies only. For a live run stop the idle daily
+server first. The Mac side of the serial bridge uses a dedicated loopback
+port, `127.0.0.1:18124`. An occupied port or a daily server PID file stops
+startup. The runner checks ownership and build before each inference call.
+The guest still directs FX to its own port 8000. It cannot select the host
+endpoint. See the [cancellation replay](evidence/refresh/2026-12-22-native.md#dedicated-listener).
+
+A live run needs a free dedicated listener
 port, the pinned oMLX build and the selected weights. The default matches
 the [daily Glimmer oQ4e target](evidence/refresh/2026-12-22-glimmer.md)
 under `~/.omlx/models`. This guest uses one lane and private caches.

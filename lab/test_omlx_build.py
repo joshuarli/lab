@@ -42,10 +42,18 @@ def test_live_tracks_listener_mapping_after_switch(tmp_path: Path, monkeypatch):
     (old / "attestation.json").write_text(json.dumps(
         dict(omlx_commit="old", omlx_version="1", omlx_dirty=False)))
     mapped = old / build.SITE / build.KERNELS / "attention/_ext.so"
-    monkeypatch.setattr(subprocess, "check_output", lambda cmd, **kw: "42\n" if "-t" in cmd else f"n{mapped}\n")
+    def listener(cmd, **kw):
+        if "-t" in cmd:
+            return "41\n" if "-iTCP:18124" in cmd else "42\n"
+        return f"n{mapped}\n"
+
+    monkeypatch.setattr(subprocess, "check_output", listener)
     build.publish(new, current)
     assert current.resolve() == new
     assert build.live_build("42") == "pid 42, omlx 1 (old)"
+    assert build.live_attestation("41", port=18124) == ("1", "old")
+    with pytest.raises(ValueError):
+        build.live_attestation("42", port=18124)
     with pytest.raises(ValueError):
         build.live_build("41")
 

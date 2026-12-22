@@ -2,11 +2,13 @@ import asyncio
 import base64
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -49,6 +51,7 @@ def test_text_only_local_request(request_body: dict) -> None:
 def test_guest_cannot_switch_model(request_body: dict, selected: link.Model, other: link.Model) -> None:
     settings = link.settings(selected)
     assert settings["models"] == {"omlx": selected.name}
+    assert settings["providers"]["omlx"]["base_url"] == "http://127.0.0.1:8000/v1"
     metadata = settings["providers"]["omlx"]["model_metadata"]
     assert list(metadata) == [selected.name] and metadata[selected.name]["context_window"] == selected.context
     body = json.dumps(request_body | dict(model=selected.name)).encode()
@@ -112,8 +115,11 @@ def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
     async def stream(prompt: object, model: link.Model = link.OQ4E) -> link.Call:
         usage = dict(completion_tokens=12, completion_tokens_details=dict(reasoning_tokens=5), prompt_tokens=prompt)
         data = "data: " + json.dumps(dict(model=link.OQ4E.name, usage=usage)) + "\n\ndata: [DONE]\n"
-        monkeypatch.setattr(link, "child", lambda *args, **kw: child(
-            sys.executable, "-c", "import sys; sys.stdin.read(); print(sys.argv[1])", data, **kw))
+        def reply(*args, **kw):
+            assert args[-1] == "http://127.0.0.1:18124/v1/chat/completions"
+            return child(sys.executable, "-c", "import sys; sys.stdin.read(); print(sys.argv[1])", data, **kw)
+
+        monkeypatch.setattr(link, "child", reply)
         call = link.Call(0)
         events = [event async for event in link.completion(b"{}", call, model)]
         assert len(events) == 1 and call.output == 12 and call.reasoning == 5
@@ -210,6 +216,31 @@ def test_unverified_splash_is_never_unpacked(tmp_path: Path) -> None:
     assert list(tmp_path.iterdir()) == [archive]
 
 
+def test_dedicated_server_refuses_conflicts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    async def attempt():
+        async with runner.serving(tmp_path, link.OQ4E, None):
+            pytest.fail("reused a server")
+
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        busy.setblocking(False)
+        monkeypatch.setattr(link, "HOST_PORT", busy.getsockname()[1])
+        with pytest.raises(OSError) as failure:
+            asyncio.run(attempt())
+        assert failure.value.errno == errno.EADDRINUSE
+        with pytest.raises(BlockingIOError):
+            busy.accept()
+
+    (tmp_path / ".omlx").mkdir()
+    (tmp_path / ".omlx/serve.pid").write_text(str(os.getpid()))
+    with pytest.raises(RuntimeError, match="daily oMLX"):
+        asyncio.run(attempt())
+    assert not (tmp_path / "serve.log").exists()
+
+
 def test_live_model_requires_expected_engine_and_context(monkeypatch: pytest.MonkeyPatch) -> None:
     class Status:
         status = 200
@@ -226,7 +257,11 @@ def test_live_model_requires_expected_engine_and_context(monkeypatch: pytest.Mon
         def close(self):
             pass
 
-    monkeypatch.setattr(runner.http.client, "HTTPConnection", lambda *args, **kw: Status())
+    def connection(host, port, **kw):
+        assert (host, port) == ("127.0.0.1", 18124)
+        return Status()
+
+    monkeypatch.setattr(runner.http.client, "HTTPConnection", connection)
     for model in (link.INT4, link.OQ4E):
         row = dict(id=model.name, loaded=True, is_loading=True, max_context_window=model.context,
                    external_engine=model.external_engine)

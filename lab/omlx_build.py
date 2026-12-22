@@ -67,8 +67,8 @@ def publish(root: Path, dest: Path) -> None:
         link.unlink(missing_ok=True)
 
 
-def live_attestation(pid: str) -> tuple[str, str]:
-    listeners = subprocess.check_output(["/usr/sbin/lsof", "-nP", "-iTCP:8000", "-sTCP:LISTEN", "-t"],
+def live_attestation(pid: str, *, port: int = 8000) -> tuple[str, str]:
+    listeners = subprocess.check_output(["/usr/sbin/lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
                                         text=True, stderr=subprocess.DEVNULL).split()
     if not pid.isdecimal() or set(listeners) != {pid}:
         raise ValueError("unmanaged listener")

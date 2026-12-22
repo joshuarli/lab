@@ -210,12 +210,13 @@ match try { failing() } {
 
 
 def attest(process: asyncio.subprocess.Process) -> None:
-    if process.returncode is not None or omlx_build.live_attestation(str(process.pid)) != ("0.8.8", BUILD):
+    if (process.returncode is not None
+            or omlx_build.live_attestation(str(process.pid), port=inference.HOST_PORT) != ("0.8.8", BUILD)):
         raise RuntimeError("lost the dedicated oMLX listener")
 
 
 def loaded(model: inference.Model) -> bool:
-    with closing(http.client.HTTPConnection("127.0.0.1", 8000, timeout=3)) as conn:
+    with closing(http.client.HTTPConnection("127.0.0.1", inference.HOST_PORT, timeout=3)) as conn:
         conn.request("GET", "/v1/models/status")
         response = conn.getresponse()
         if response.status != 200:
@@ -273,8 +274,10 @@ def model_settings(models: Path, model: inference.Model) -> dict:
 async def serving(root: Path, model: inference.Model, archive: Path | None) -> AsyncIterator[inference.Author]:
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        probe.bind(("127.0.0.1", 8000))
+        probe.bind(("127.0.0.1", inference.HOST_PORT))
     home = Path.home() / ".omlx"
+    if (home / "serve.pid").exists():
+        raise RuntimeError("daily oMLX has a PID file. Check make status and stop the idle server before evaluation")
     build = home / "builds" / BUILD
     omlx_build.verify(build, BUILD, "0.8.8")
     models = home / ("r8-models" if archive is not None else "models")
@@ -292,7 +295,7 @@ async def serving(root: Path, model: inference.Model, archive: Path | None) -> A
             env["SPLASH_DATA_DIR"] = str(state / "splash-data")
         save(state / "model_settings.json", dict(version=3, models={model.name: model_settings(models, model)}))
         command = [build / "bin/omlx", "serve", "--base-path", state, "--model-dir", directory,
-                   "--host", "127.0.0.1", "--port", "8000", "--memory-guard-gb", "48",
+                   "--host", "127.0.0.1", "--port", str(inference.HOST_PORT), "--memory-guard-gb", "48",
                    "--max-concurrent-requests", "1", "--hot-cache-max-size", "4GB",
                    "--paged-ssd-cache-dir", state / "cache", "--paged-ssd-cache-max-size", "4GB",
                    "--headless", "--no-hf-cache"]

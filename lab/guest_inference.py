@@ -43,6 +43,7 @@ INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d96
 CALL_LIMIT = 12
 TOKEN_LIMIT = 2048
 GUEST_SECONDS = 225
+HOST_PORT = 18124
 TOOLS = {"read_file", "edit_file", "write_file", "shell"}
 SCHEMA = "2b5ff3280ae1c018136a45074200f64b2c879dde74bfb9d2145ca213b0c2110b"
 SAMPLING = dict(temperature=1.0, top_p=0.95, top_k=20,
@@ -205,7 +206,7 @@ async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[byt
     command = ["curl", "-q", "--silent", "--show-error", "--fail", "--no-buffer", "--noproxy", "*",
                "--connect-timeout", "3", "--max-time", "120", "--max-filesize", "2097152",
                "--header", "Content-Type: application/json", "--data-binary", "@-",
-               "http://127.0.0.1:8000/v1/chat/completions"]
+               f"http://127.0.0.1:{HOST_PORT}/v1/chat/completions"]
     async with child(*command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=2097152) as proc:
         assert proc.stdin and proc.stdout
         proc.stdin.write(body)
