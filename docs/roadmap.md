@@ -19,9 +19,9 @@ The Python and Rust benchmarks remain historical controls. R8-04 is parked.
 
 
 **Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-now covers 22 completed queues. Eighteen of 24 distinct tickets passed at
-least once across different conditions. Of 47 attempts including repeats,
-25 delivered passing programs and 12 passed on the first observed edit.
+covers 28 completed queues through the low-effort comparison. Twenty of 28 distinct tickets passed at
+least once across different conditions. Of 71 attempts including repeats,
+29 delivered passing programs and 12 passed on the first observed edit.
 The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
 yielded three verified deliveries in 571 s. One further edit passed
 without a final submission. Neither the mixed development set nor these
@@ -50,7 +50,10 @@ new caller. [Ticket 22](../lab/evidence/refresh/2026-12-22-fleet-tests.md#propos
 produced a live regression test. The model edit and the revised proposal
 both passed all 18 graph and task runner tests and detected seven mutations.
 
-**Next** — Track [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142)
+**Next** — Start with unclaimed P3 fleet work. [BLIB-14](https://github.com/laputa-systems/buildlib/issues/114)
+needs a check from release selection through installation. Track
+[Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142),
+[Buildlib #149](https://github.com/laputa-systems/buildlib/pull/149)
 and [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029)
 through human review. Joshua merged the handwritten [manifest repair](../lab/evidence/refresh/2026-12-22-manifest.md#independently-merged-repair)
 in [Buildlib #148](https://github.com/laputa-systems/buildlib/pull/148).
@@ -61,7 +64,10 @@ in the original modules with callers. Ticket 28 covers
 Its two-file route passed scripted guests and independent replay.
 [Cancellation and recovery](../lab/evidence/refresh/2026-12-22-lanes.md#live-cancellation-on-the-paired-route)
 passed with one, two and four guests sharing a resident model.
-Compare the [same four tasks](../lab/evidence/refresh/2026-12-22-lanes.md#first-matched-queue) at each width.
+The [low-effort runs](../lab/evidence/refresh/2026-12-22-lanes.md#completed-low-effort-runs)
+scored 2/8, 1/8 and 1/8. Extra printable-symbol cases rejected one
+serial pass. Keep one lane as the control. Test the [effort setting](../lab/evidence/refresh/2026-12-22-effort.md)
+against these same tasks before choosing a configuration.
 The [third pair](../lab/evidence/refresh/2026-12-22-binding.md) detected
 the missed immutable binding. Test actual use on fresh development work.
 Keep the held-out split sealed.

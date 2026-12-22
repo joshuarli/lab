@@ -206,6 +206,7 @@ def apply_proposal(tmp_path: Path, task: Task, digest: str, *, patch: str | None
     (Task.CAUSES, "settle_tests-reviewed", "0fb9a49d246b45acb7c56e46213ea6af33165dbc8b1b91fbaefbc5370b5c7286"),
     (Task.JSON, "python_json", "3bb8ef344d0552813dab2682e3f33bfa25c053d9eeaf0472b8d87033a5ac75da"),
     (Task.QUOTED, "quoted", "5b169c7fa393402adead1e298ebbaceec46b89a7977990ff0b9dd3fb5b12536a"),
+    (Task.QUOTED, "quoted-serial", "a6b9631ca692463fbd50da4824eee11c545069ebc40044ff5bb8a696adbd4016"),
     (Task.NUMBERS, "lock_numbers-timeout", "7f3a1104f16649ed3262f61ee115c0501009b54f0ac5fac7851d13170ee80b31"),
 ])
 def test_int4_module_proposal(driver: Path, tmp_path: Path, task: Task, patch: str, digest: str) -> None:
@@ -222,7 +223,9 @@ def test_int4_module_proposal(driver: Path, tmp_path: Path, task: Task, patch: s
     if task is Task.QUOTED:
         pairs = [("a'", "\\"), ('"😀', "'"), ("未\\\n", '"é'), ("\\x0", "\u0301Ω")]
         cases = [left + chr(n) + right for left, right in pairs for n in range(256)]
-        assert diagnostic_misses(driver, stage, task, cases, 1024) == []
+        symbols = ["•", "—", "…", "€", "→", "▪", "♠", "✓", "☃", "火", "𝄞", "←x‘quote’→", "• \x07 café", "『』", "🤖"]
+        misses = diagnostic_misses(driver, stage, task, cases + symbols, 1039)
+        assert misses == (symbols[:9] + symbols[11:13] if patch == "quoted-serial" else [])
     if task is Task.NUMBERS:
         heads = ("0", "-0", "12", "-91", "0.5", "-7.2")
         endings = ("E", "e+", "e-", "e?", "e\r", "E+\r\n", "e-\n", "E\t", "e+😀", "E-火",

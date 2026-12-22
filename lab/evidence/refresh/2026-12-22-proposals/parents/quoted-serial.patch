@@ -1,0 +1,55 @@
+diff --git a/src/buildlib/xsh/targets.xsh b/src/buildlib/xsh/targets.xsh
+index 0f3f714..962091d 100644
+--- a/src/buildlib/xsh/targets.xsh
++++ b/src/buildlib/xsh/targets.xsh
+@@ -54,11 +54,48 @@ pure listed_triples() -> Str {
+   "[" + [f"'{triple}'" for triple in TRIPLES].join(separator: ", ") + "]"
+ }
+
++pure hex_digit(n: Int) -> Str {
++  "0123456789abcdef"[n..n + 1]
++}
++
++pure hex_escape(code: Int) -> Str {
++  "\\x" + hex_digit(code / 16) + hex_digit(code % 16)
++}
++
++pure char_code(ch: Str) -> Int {
++  let data = bytes.from_text(ch)
++  if data.len() == 0 { 0 } else if data.len() == 1 {
++    bytes.unpack_be(data.slice(0, 1), 1) ?? 0
++  } else {
++    (bytes.unpack_be(data.slice(0, 1), 1) ?? 0) % 32 * 64 + (bytes.unpack_be(data.slice(1, 1), 1) ?? 0) % 64
++  }
++}
++
+ ## Render a value the way Python's `repr` renders a string.
+ export pure quoted(value: Str) -> Str {
+   let quote = if "'" in value and !("\"" in value) { "\"" } else { "'" }
+-  let escaped = value.replace("\\", with: "\\\\").replace("\n", with: "\\n").replace("\r", with: "\\r").replace("\t", with: "\\t")
+-  quote + escaped.replace(quote, with: "\\" + quote) + quote
++  var parts: List[Str] = []
++  for ch in value {
++    if ch == "\\" {
++      parts += ["\\\\"]
++    } else if ch == "\n" {
++      parts += ["\\n"]
++    } else if ch == "\r" {
++      parts += ["\\r"]
++    } else if ch == "\t" {
++      parts += ["\\t"]
++    } else if ch == quote {
++      parts += ["\\" + quote]
++    } else {
++      let code = char_code(ch)
++      if code < 32 or (code >= 127 and code <= 160) or code == 173 {
++        parts += [hex_escape(code)]
++      } else {
++        parts += [ch]
++      }
++    }
++  }
++  quote + parts.join("") + quote
+ }
+
+ ## Return the description of a supported triple.

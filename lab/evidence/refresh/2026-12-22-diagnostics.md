@@ -130,3 +130,14 @@ depth counter reads the closing brace too. The release regression
 also rejected this edit with exactly that discrepancy, with 30 other
 tests passing. Keep the snapshot as a negative control. It earns no
 delivery.
+
+## Printable symbols
+
+The [serial submission](2026-12-22-proposals/parents/quoted-serial.patch)
+passed the same 267 and 1,024 cases and all 89 release tests. Inspecting
+the patch showed that it only used the first two bytes to reconstruct
+a multi-byte character. Of 15 further printable-symbol cases, 11 failed.
+For example, it escaped both a bullet and an em dash as `\x80`. The
+original four-lane solution and #149 passed all 15. Reproduce all three
+archived model outcomes with the replay command above. Preserve the
+frozen grade and reject the serial proposal at integration.
