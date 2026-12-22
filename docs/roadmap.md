@@ -37,10 +37,15 @@ passed the scripted FX guest and 114 offline checks. The new XSH lint
 located both known discarded errors and flagged neither passing example.
 Broad lint exited 1 on all four. Keep the single rule optional.
 
-**Next** — Check historical edits inside their original modules. Compare
+**Integration** — [Five of six archived historical edits](../lab/evidence/refresh/2026-12-22-integration.md)
+passed in their parent files with the original regression tests. The
+QMP repair passed all 77 excerpt cases but broke a caller the author
+could neither see nor edit. No fleet merge credit.
+
+**Next** — Include affected callers in future interface changes. Compare
 focused feedback and typed parsing guidance separately on fresh work.
-Keep the held-out
-split sealed. [Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md)
+Keep the held-out split sealed.
+[Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md)
 served two stateless requests on the same development task. Verify the
 server's tool protocol and cancellation before any guest comparison.
 INT8 projection prefill remains unproven for this checkpoint.

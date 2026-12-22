@@ -1,0 +1,39 @@
+diff --git a/src/buildlib/xsh/readiness.xsh b/src/buildlib/xsh/readiness.xsh
+index 2c91dbb..534406d 100644
+--- a/src/buildlib/xsh/readiness.xsh
++++ b/src/buildlib/xsh/readiness.xsh
+@@ -142,11 +142,30 @@ proc group_survives(leader: Int) -> Result[Bool, Error] {
+ }
+
+ # A private, empty file for one native reporter's stdout.
++
++proc attempt_capture(dir: Str) -> Result[Path, Error] {
++  var attempt: Int = 0
++  while attempt < 16 {
++    attempt += 1
++    let capture = fs.temp_sibling(fp"{dir}/buildlib-check")?
++    guard let _ = bytes.resize(capture, 0, create: true, exclusive: true, regular: true) else { continue }
++    match capture.chmod(0o600) {
++      Ok(_) => return Ok(capture)
++      Err(_) => {
++        let _ = capture.remove()
++        continue
++      }
++    }
++  }
++  fail "unable to create capture in directory"
++}
++
+ proc new_capture() -> Result[Path, Error] {
+-  let capture = fs.temp_sibling(fp"{env.get_or("TMPDIR", "/tmp")?}/buildlib-check")?
+-  bytes.resize(capture, 0, create: true, exclusive: true)?
+-  capture.chmod(0o600)?
+-  Ok(capture)
++  let dir = env.get_or("TMPDIR", "/tmp")?
++  match attempt_capture(dir) {
++    Ok(capture) => Ok(capture)
++    Err(e) => if dir == "/tmp" { Err(e) } else { attempt_capture("/tmp")? }
++  }
+ }
+
+ proc discard(items: List[Active]) -> Result[Unit, Error] {

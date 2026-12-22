@@ -1,0 +1,25 @@
+diff --git a/src/buildlib/xsh/vm.xsh b/src/buildlib/xsh/vm.xsh
+index bc94ba7..652f631 100644
+--- a/src/buildlib/xsh/vm.xsh
++++ b/src/buildlib/xsh/vm.xsh
+@@ -298,10 +298,18 @@ export proc start(
+   Guest(handle:, console_log:, qemu_log:)
+ }
+
++proc read_log(path: Path) -> Result[Str, Error] {
++  let data = path.read_bytes()?
++  match data.utf8() {
++    Ok(text) => text
++    Err(_) => bytes.from_ints([b for b in data if b < 128])?.utf8()?
++  }
++}
++
+ ## The console log and the QEMU log as one text: fatal QEMU diagnostics can be emitted on stderr rather than serial.
+ export proc qemu_log_text(console_log: Path, qemu_log: Path) [fs, error] -> Result[Str, Error] {
+-  let console = if console_log.exists() { console_log.read_text()? } else { "" }
+-  let qemu = if qemu_log.exists() { qemu_log.read_text()? } else { "" }
++  let console = if console_log.exists() { read_log(console_log)? } else { "" }
++  let qemu = if qemu_log.exists() { read_log(qemu_log)? } else { "" }
+   f"""{console}
+ {qemu}"""
+ }

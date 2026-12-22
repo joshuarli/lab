@@ -140,24 +140,33 @@ def test_nested_result_diagnostic(driver: Path, tmp_path: Path, good: str, bad: 
             assert "add `?` to the call inside `try`" in lint["text"]
 
 
-def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
-    patch = Path(__file__).parent / "evidence/refresh/2026-12-22-proposals" / f"{task}.patch"
+PROPOSALS = Path(__file__).parent / "evidence/refresh/2026-12-22-proposals"
+
+
+def apply_patch(tmp_path: Path, patch: Path) -> None:
     env = dict(PATH=os.environ["PATH"], GIT_CEILING_DIRECTORIES=str(tmp_path.parent.resolve()),
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
     subprocess.run(["git", "apply", "--no-index", patch.resolve()], cwd=tmp_path, env=env, check=True)
+
+
+def apply_proposal(tmp_path: Path, task: Task, digest: str) -> bytes:
+    apply_patch(tmp_path, PROPOSALS / f"{task}.patch")
     source = (tmp_path / f"proposals/{task}.xsh").read_bytes()
     assert hashlib.sha256(source).hexdigest() == digest
     return source
 
 
-@pytest.mark.parametrize(("task", "digest"), [
+BUILDLIB_EDITS = [
     (Task.LOGS, "49924a69c5c5e54ddf68ed610173d0b4c404ee1ee2642adea7c351f204f816c2"),
     (Task.CHANGES, "be4b6923cdd3f01216392b1042d4285a4785460f0d0dd83a8ca3344bcfcd0d57"),
     (Task.CAPTURE, "2e9f29415706fad816f7beb603cbe2aa23af31571776d5b6f32560f885d82bc0"),
     (Task.GRAPH, "845a11a9aaff7daff05643840101aafd51479725d5c2ef1e46a61284cfd566c1"),
     (Task.REPLY, "aab4ac8b169e5ab6962fdbb0bb6c4566a776e80e1721067bd871f1fc50342dfd"),
     (Task.REQUIRED, "d00b53e7cd6a7b9f717495baee6dc5094eed00de59ea0470ca37d5664d409fb2"),
-])
+]
+
+
+@pytest.mark.parametrize(("task", "digest"), BUILDLIB_EDITS)
 def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
     change = HISTORY[task]
     cases, expected = change.examples()
@@ -217,6 +226,101 @@ def test_buildlib_proposal(driver: Path, tmp_path: Path, task: Task, digest: str
     (tmp_path / "main.xsh").write_bytes(DRIVER.with_name(change.driver).read_bytes())
     subprocess.run([driver, "module", tmp_path], check=True)
     assert grade(tmp_path, expected)
+
+
+REGRESSIONS = {
+    Task.LOGS: ["logs_with_bytes_that_are_not_utf8_still_show_markers"],
+    Task.CHANGES: ["a_path_keeps_its_leading_space"],
+    Task.CAPTURE: ["buildlib_pilot_reads_and_executes_configuration"],
+    Task.GRAPH: ["graph_diagnostics_match_buildlib_dag"],
+    Task.REQUIRED: ["a_native_workflow_is_proved_by_the_same_rules_as_a_github_one",
+                    "a_run_of_one_workflow_directory_never_satisfies_the_other",
+                    "inputs_are_validated_at_the_boundary"],
+    Task.REPLY: ["qmp_query_reports_qmp_error_class_and_message"],
+}
+PARENT_FAILURES = {
+    Task.LOGS: "invalid-utf8:",
+    Task.CHANGES: "a file whose name starts with a space: want test=true",
+    Task.CAPTURE: "bytes-resize: No such file or directory",
+    Task.GRAPH: '== "duplicate task name"',
+    Task.REQUIRED: "invalid required workflow path: .niceforge/workflows/test.yml",
+    Task.REPLY: "vm_test.xsh:457:",
+}
+
+
+def apply_historical_edit(tmp_path: Path, task: Task, digest: str, parent: str) -> str:
+    change = HISTORY[task]
+    excerpt = apply_proposal(tmp_path, task, digest).decode()
+    target = tmp_path / "src/buildlib/xsh" / f"{change.filename}.xsh"
+    target.parent.mkdir(parents=True)
+    target.write_text(parent)
+    apply_patch(tmp_path, PROPOSALS / "parents" / f"{task}.patch")
+    patched = target.read_text()
+    original = parent.splitlines(keepends=True)
+    edited = patched.splitlines(keepends=True)
+    *prefix, (start, end) = change.parent_lines
+    last = end + len(edited) - len(original)
+    slices = (*prefix, (start, last))
+    assert change.excerpt(patched, slices).rstrip("\n") == excerpt.rstrip("\n")
+    previous = 0
+    for first, stop in change.parent_lines:
+        assert edited[previous:first - 1] == original[previous:first - 1]
+        previous = stop
+    assert edited[last:] == original[end:]
+    return patched
+
+
+@pytest.mark.parametrize(("task", "digest"), BUILDLIB_EDITS)
+def test_buildlib_integration(driver: Path, tmp_path: Path, task: Task, digest: str) -> None:
+    change = HISTORY[task]
+    filename = f"{change.filename}.xsh"
+    parent = change.read(filename, fixed=False)
+    proposal = apply_historical_edit(tmp_path, task, digest, parent)
+    test = f"{change.filename}_test.xsh"
+    paths = [test, "xsht-config.ini"]
+    if task is Task.REPLY:
+        paths.append("fixtures/vm/fake_qmp.xsh")
+    files = {name: change.read(name, fixed=True) for name in paths}
+    tests = [f"./{test}::test_{name}" for name in REGRESSIONS[task]]
+    if task is Task.CAPTURE:
+        for dep in ("check_config", "check_graph", "lifecycle", "tool_cache", "lock_text", "targets"):
+            path = dep + ".xsh"
+            files[path] = change.read(path, fixed=False)
+            assert files[path] == change.read(path, fixed=True)
+        files["capture_test.xsh"] = DRIVER.with_name("capture_integration.xsh").read_text()
+        tests.append("./capture_test.xsh::native_reporter_with_missing_tmpdir")
+    cases, expected = change.examples()
+    _, use, caller = DRIVER.with_name(change.driver).read_text().partition("\nuse solution\n")
+    assert use and "solution." in caller
+    data = dict(name=filename, files=files, tests=tests, caller=caller.replace("solution.", ""), inputs=json.dumps(cases))
+
+    def check(version: str, source: str, failure: str | None = None) -> None:
+        stage = tmp_path / version
+        stage.mkdir()
+        (stage / "input.json").write_text(json.dumps(data, ensure_ascii=False))
+        (stage / "solution.xsh").write_text(source)
+        (stage / "main.xsh").write_bytes(DRIVER.with_name("integration_driver.xsh").read_bytes())
+        subprocess.run([driver, "module", stage], check=True)
+        record = json.loads((stage / "execution.json").read_text())
+        assert not record["timed_out"]
+        if failure:
+            assert record["exit"] == (2 if task is Task.REPLY else 1), record["stderr"]
+            assert failure in record["stderr"], record["stderr"]
+            if task is Task.REPLY:
+                assert "err[check.pattern-field]" in record["stderr"]
+            else:
+                assert "1 failed; 0 skipped" in record["stderr"]
+        assert grade(stage, expected) == (failure is None), record["stderr"]
+
+    check("parent", parent, PARENT_FAILURES[task])
+    check("fixed", change.read(filename, fixed=True))
+    if task is Task.REPLY:
+        check("submission", proposal, "vm.xsh:178:")
+        old = "Rejected {class, desc}) => return Err(QmpError.Rejected(class:, desc:))"
+        assert proposal.count(old) == 1
+        check("manual", proposal.replace(old, old.replace("desc", "message")))
+    else:
+        check("submission", proposal)
 
 
 def test_publish_proposal(driver: Path, tmp_path: Path) -> None:

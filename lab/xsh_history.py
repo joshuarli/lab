@@ -196,15 +196,20 @@ class Change:
     examples: Callable[[], tuple[list[object], list[object]]]
     action: Literal["Fix", "Extend"] = "Fix"
 
-    def module(self, *, fixed: bool) -> str:
+    def read(self, path: str, *, fixed: bool) -> str:
         if "BUILDLIB_VM" not in os.environ:
             raise ValueError("set BUILDLIB_VM to use the local Buildlib history")
         root = Path(os.environ["BUILDLIB_VM"]).resolve(strict=True).parent
         revision = self.fix if fixed else self.fix + "^"
-        data = subprocess.check_output(["git", "--no-replace-objects", "show", f"{revision}:src/buildlib/xsh/{self.filename}.xsh"],
-                                       text=True, cwd=root)
+        return subprocess.check_output(["git", "--no-replace-objects", "show",
+                                        f"{revision}:src/buildlib/xsh/{path}"], text=True, cwd=root)
+
+    def module(self, *, fixed: bool) -> str:
+        return self.excerpt(self.read(self.filename + ".xsh", fixed=fixed),
+                            self.fixed_lines if fixed else self.parent_lines)
+
+    def excerpt(self, data: str, selected: tuple[tuple[int, int], ...]) -> str:
         lines = data.splitlines(keepends=True)
-        selected = self.fixed_lines if fixed else self.parent_lines
         parts = ["##! Buildlib maintenance exercise.\n"]
         for start, end in selected:
             for line in lines[start - 1:end]:

@@ -1,0 +1,22 @@
+diff --git a/src/buildlib/xsh/vm.xsh b/src/buildlib/xsh/vm.xsh
+index ee5adbe..2b70f79 100644
+--- a/src/buildlib/xsh/vm.xsh
++++ b/src/buildlib/xsh/vm.xsh
+@@ -49,7 +49,7 @@ export enum QmpRequestKind { QmpReadOnly, QmpMutation }
+ export enum QmpStep { QmpExecute(Str, Str, QmpRequestKind), QmpDelay(Int) }
+
+ ## Protocol failures, command rejections carrying QEMU's error class and desc, and uncertain mutation outcomes.
+-export error QmpError = Protocol(message: Str) | Rejected(class: Str, desc: Str) | Indeterminate(operation: Str)
++export error QmpError = Protocol(message: Str) | Rejected(class: Str, message: Str) | Indeterminate(operation: Str)
+
+ proc qmp_wait(fd: Int, event: Str, deadline: Int) {
+   let remaining = deadline - time.monotonic()?
+@@ -113,7 +113,7 @@ proc qmp_response(fd: Int, pending: Bytes, id: Int, deadline: Int) -> Result[Qmp
+         Ok(text) => text
+         Err(_) => ""
+       }
+-      return Err(QmpError.Rejected(class: kind, desc: detail))
++      return Err(QmpError.Rejected(class: kind, message: detail))
+     }
+
+     return {value: json.get(message, ["return"])?, pending: buffer}

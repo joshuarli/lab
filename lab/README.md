@@ -112,7 +112,10 @@ python3 lab/autonomy.py .work/tmp/queue --tasks returncode overlay --aid both
 The output directory must be new. Keep it private. Each ticket writes a
 `result.json` and accepted tickets also produce a `proposal.patch` adding
 one standalone file under `proposals/`. Review source before use. No patch
-is applied to a checkout. The [evidence](evidence/refresh/2026-12-22-autonomy.md)
+is applied to a checkout. For historical edits, check the entire affected
+module and the original regressions before calling an edit reviewable.
+See [six parent diffs and the replay command](evidence/refresh/2026-12-22-integration.md).
+The [queue evidence](evidence/refresh/2026-12-22-autonomy.md)
 explains coverage and the limits of edit observations. Each stdout line
 is JSON. Exit 0 means the queue finished, including failed tickets. Exit
 1 means a harness failure and 2 means bad arguments. Ctrl-C cancels a guest
