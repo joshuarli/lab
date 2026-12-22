@@ -4,7 +4,12 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**R8 is blocked on FX provider enforcement.** Keep d09ab5f8. Next, verify a consumer-specific local-only restriction against the [offline rejection](../lab/evidence/refresh/2026-12-22.md#r8-03-offline-rejection) before live R8-03 qualification. If it passes, match the [R8-04 reference](../lab/evidence/refresh/2026-12-22.md#r8-04-old-fx-arm) with two lanes and 600 seconds per task. Keep the frozen tasks unchanged.
+**Active campaign — verified XSH engineering work per hour on the 48 GB M5 Max.**
+Start with the [XSH receipt](../lab/evidence/refresh/2026-12-22-xsh.md). X0 and X1 are complete for three development tasks. Both models solved one after repair. X2 and X3 have two differential ports, a reduced maintenance defect and early guidance and effort diagnostics. Both models fixed the maintenance defect with a one-sentence comment rule. Only Glimmer passed the battery port with a checked example. Keep Glimmer as the leading challenger and Qwen4 as the daily model. Treat earlier Python and Rust tasks as historical controls. The remaining R8-04 rerun is parked.
+
+**Next** — Pair the current language with matching guidance on a separate development track. [Offline replay](../lab/evidence/refresh/2026-12-22-xsh.md#toolchain-replay-and-wider-checks) recovered three passes on 61a68cd9f. On wider overlap inputs Qwen4 passed 225/225 and Glimmer 205/225. Test whether the private-helper comment rule and verified examples transfer to fresh defects. Preserve the original Code Mode track and its pinned tools for historical comparisons. Do not open the held-out split yet.
+
+**Containment comes first.** Only stateless, tool-free authors and isolated judges are qualified. Never run eval agents, generated code or generated tests directly on this host. The FX candidate enforces provider choice but the macOS sandbox pilot still permitted broad directory discovery and left processes alive after timeout. Keep FX evaluation paused until the entire agent and its tools run inside a disposable guest with an isolated filesystem and only the approved inference route. Require negative host discovery, read, write and network probes, positive task edits with shell and file tools, and demonstrated cancellation with no surviving descendants. Preserve private sessions and caches.
 
 [R8-06](../lab/evidence/refresh/2026-12-22.md#glimmer-coding) on the current FX pin scored Glimmer 2/3 and Qwen 0/3. Qwen's late m3 patch passed all six checks and handled PYTEST_ADDOPTS, which Glimmer missed. Both timed out on Rust without editing source. Both wrote fixtures outside the task checkout. Prioritize write isolation before wider model trials. [R8-09](../lab/evidence/refresh/2026-12-22.md#r8-09-checkpoint-screen) screened Swift and oQ3h, dropped NemoChonk and kept the daily model.
 
@@ -25,6 +30,22 @@ Open concern from MX-02: the coding matrix accepted 3/6 tasks, against 6/6 for t
 Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI, paid inference or source upload. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
+
+### XSH qualification
+
+| Phase | Work and acceptance |
+| --- | --- |
+| X0 | Qualify the stateless loopback author in XSH Code Mode. Verify pinned references, deliberately wrong programs, isolation, model identity and usage. |
+| X1 | Freeze a small development split and compare matched first programs and repairs. Keep prompts identical and hidden failures terminal. |
+| X2 | Make Python → pure XSH the flagship. Freeze historical parent sources, contracts and inputs. Use independent Python results, exit status, streams, error cases and filesystem effects. Start with pure telemetry. Add realistic CLI and filesystem ports, then historical XSH maintenance defects with failing-before and passing-after tests. |
+| X3 | Vary one factor on development work. A uses the generated guide, B adds the porting guide, C uses compact guidance plus on-demand API discovery, D changes checker feedback, E adds verified relevant examples. Compare requested and effective effort, low versus off where supported, then bounded reasoning and decomposition inside a qualified agent guest. Keep dependency-source discovery a separate diagnostic. |
+| X4 | Preregister fresh held-out ports and maintenance tasks with matched budgets, order, hardware and independent grading. Score accepted tasks per elapsed hour, first correct edit by replay, attempts, failures, reasoning and output per solve, cache and memory. Count timeouts and record incomplete usage as a lower bound. Require repeats before changing defaults or roles. |
+| X5 | Port real fleet utilities and suitable lab data processing with parity tests. Retain Python oracles until demonstrated parity. Leave MLX alone. |
+| X6 | Route repeatable failures to syntax docs, API discovery, checker diagnostics, libraries, FX or runtime. Require a reproducer and fresh transfer test before adopting changes. |
+
+Keep the refresh pyramid. Spend inference time first on Glimmer's official INT4 QAD compatibility, M5 INT8 prefill, DFlash2 and mixed long contexts once useful work is measurable. Qualify affine8 with bounded XSH coding parity and a mixed session including SSD restoration before adoption. Defer Qwen-specific kernels. Preserve the accepted oMLX branch and rollback.
+
+### Infrastructure and historical controls
 
 | ID | Owns / work | Prerequisite | Acceptance |
 | --- | --- | --- | --- |
@@ -98,7 +119,7 @@ R8-01 host setup completed on Dec 22 UTC.
 
 **R8-03 — FX fleet artifact (bounded integration checks).** The fork's `main` is 94 commits past our pin. Its newest release is `release-a76258a91544ca8a627c618bcf41e2ae4a772a77` (2026-12-19). The fork roadmap says the fleet profile admits the loopback `omlx` connection, and lists live qwen4 qualification as open. Verify reasoning controls, tool schemas, session resume, worktree isolation, context accounting, cache reuse and the two-child ceiling. Prove that flags, config overrides, picker, login, sessions and children cannot reach a non-local provider. Prefer installing the release artifact to building in `setup.sh`.
 
-**R8-04 — coding regression.** Run the three failed tasks before and after R8-03 with the same time budget. Do not start another full matrix first.
+**R8-04 — coding regression.** Historical control only. Preserve the three failed tasks and matched budgets for possible future analysis inside a qualified guest.
 
 R8-03 blocked on a76258a9. The [offline probe](../lab/evidence/refresh/2026-12-22.md#r8-03-offline-rejection) selected opencode-go through a config addition and an explicit agent flag despite FX_PROVIDER=omlx. Require a consumer-specific provider restriction before live qualification. Keep d09ab5f8. The old arm scored 0/3 with two lanes and 600 seconds per task.
 

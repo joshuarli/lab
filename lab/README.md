@@ -1,10 +1,21 @@
-# Local Qwen4 lanes on the M5 Max host
+# Local coding on the M5 Max host
+
+## Active XSH evaluation
+
+Use the [isolated Code Mode and module procedure](evidence/refresh/2026-12-22-xsh.md)
+for current qualification. `xsh_port.py` runs pure telemetry ports by default.
+`--maintenance` runs a reduced historical scoring bug. Only public text goes
+to the local author. Compile and run submissions in the offline container.
+The loopback adapter expects port 8000. Do not substitute the host FX commands
+below or run submissions on the host.
+
+## Serving and manual FX lanes
 
 Runs Qwen4-35B-A3B on a pinned oMLX build and drives it with independent FX processes. Historical M1 Max/Pi results and the original recommendation are in [REPORT.md](REPORT.md); exact revisions are in [config/pins.json](config/pins.json). The current host is an Apple M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3) and rebaselines separately from the historical M1 Max numbers.
 
 Run every command below from the repository root. Nothing here changes global oMLX or FX settings.
 
-**Power first.** Use a charger that can hold the battery level during inference; the original sweep's 30 W adapter could not. `benchmark` refuses to start below 20% battery.
+**Power first.** Use a charger that can hold the battery level during inference. The original sweep's 30 W adapter could not.
 
 **Profiles.** `--profile` selects every serving and lane setting that experiments vary: reasoning effort, scout thinking, MTP, context, FP16/BF16 activations, DFlash, PLE offload and scheduler policy. They are defined in `PROFILES` in `lab.py`; `benchmark` records the full profile and `config/pins.json` with each result. `lab start` rewrites the isolated oMLX settings under `lab/omlx-state` from the profile, so change settings there, not in the oMLX admin page. `pool`, `lane` and `probe` use the profile the running server was started with.
 
