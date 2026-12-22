@@ -2,8 +2,16 @@
 
 ## Active XSH evaluation
 
-Use the [isolated Code Mode and module procedure](evidence/refresh/2026-12-22-xsh.md)
-for current qualification. `xsh_port.py` runs pure telemetry ports by default.
+Use the [matched development track](evidence/refresh/2026-12-22-transfer.md)
+for current qualification. The [original track](evidence/refresh/2026-12-22-xsh.md)
+is historical. `xsh_port.py` requires Python 3.11+, the exact module revision,
+its generated guide and the API probe from that same Linux binary pair.
+It runs pure telemetry ports by default.
+`--cli base` and `--cli guided` grade event parsing and process logging.
+`--transfer base` and `--transfer guided` grade a failure parser and a fence fix.
+For a static failure, repeat the same options with a new output directory
+and `--repair-from PREVIOUS`. Matching passes are skipped. A mismatched track,
+model, effort, prompt or fixture stops repair.
 `--maintenance` runs a reduced historical scoring bug. Only public text goes
 to the local author. Compile and run submissions in the offline container.
 The loopback adapter expects port 8000. Do not substitute the host FX commands

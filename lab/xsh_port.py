@@ -2,17 +2,29 @@
 
 import argparse
 from dataclasses import dataclass
+from enum import StrEnum
 import hashlib
 import inspect
 from itertools import product
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
 
+import coding
 import telemetry
+from xsh_cli import prepare_cli
 
+TRANSFER_REVISION = "61a68cd9f4e18931cd198e584bf93bf8f06a10f1"
+API = "a656511bf21c3aea9e160a409ab83aefb4d2031de8d6dc1cce28ea63dbdfec67"
 GUIDE = "047e0ddece6a8bd2c344f33f9743fa55838175bca24d802025497a4909ef324f"
 DOC_RULE = "\nUse ##! for module documentation, ## immediately before an export, and ordinary # comments for private helpers.\n"
+
+
+class Guidance(StrEnum):
+    BASE = "base"
+    GUIDED = "guided"
 
 
 @dataclass(frozen=True)
@@ -84,12 +96,81 @@ for item in json.decode(args[0])?.require(List[solution.Cell])? {
     return [next((status for status in row if status != "rejected"), None) == "correct" for row in histories]
 
 
+def prepare_transfer(root: Path, guide: str, guided: bool) -> list[tuple[Path, list[object]]]:
+    source = inspect.getsource(coding.failed_ids)
+    if hashlib.sha256(source.encode()).hexdigest() != "56c54f62febd52278d58f9fe5313d6df2979742ef32b6b66560748baff7c1675":
+        raise ValueError("failure parser changed")
+    if hashlib.sha256(guide.encode()).hexdigest() != GUIDE:
+        raise ValueError("frozen XSH guide changed")
+    port = root / "failed_ids"
+    defect = root / "fence"
+    port.mkdir()
+    defect.mkdir()
+    logs = ["", "FAILED", "ERROR ", "PASSED ok\n failed x", "ERROR  two spaces", "FAILED x\nFAILED x",
+            "ERROR b - details\nFAILED a\nERROR b", "FAILED file.py::test[a] - err\r\nERROR Z::x\r\n",
+            "FAILED\tbad\nFAILED x\ty\nERROR x", "FAILED case 1\nERROR case 2\nFAILED 3"]
+    replies = [" no fence ", "```xsh\n\n```", "```\nx\n```\n```\ny\n```", "before\n```xsh\ninline ``` only"]
+    replies += ["intro\n```xsh\n" + body + "\n" + " " * n + "```\ntail" for n in range(5)
+                for body in ["abc", 'print "```"\nprint "more"', "delta\n    ```\necho"]]
+    example = Path(__file__).with_name("module_example.xsh").read_text()
+    port_prompt = ("Port this function to one XSH module. Export pure failed_ids(output: Str) -> List[Str]. "
+                   "Return the set as a sorted list without duplicates. ASCII logs with LF or CRLF. "
+                   "Preserve Python splitting behavior including empty IDs. Include module and export docs. "
+                   "Return the complete module only.\n\n" + source + "\n" + guide)
+    original = Path(__file__).with_name("xsh").joinpath("fence.xsh").read_text()
+    fix_prompt = ("Fix the XSH module below. Backticks inside a program truncate the extracted code. "
+                  "Only a line starting with zero to three spaces followed by three backticks closes a block. "
+                  "Preserve opening, trimming and fallback behavior. Keep both functions and document them. "
+                  "Return the complete module only.\n\n" + original + "\n" + guide)
+    if guided:
+        port_prompt += "\nVerified XSH module example for syntax and conversions:\n\n" + example
+        fix_prompt += DOC_RULE
+    for stage, prompt, inputs, result_type, function in (
+        (port, port_prompt, logs, "List[Str]", "failed_ids"),
+        (defect, fix_prompt, replies, "Str", "extract"),
+    ):
+        (stage / "prompt.md").write_text(prompt)
+        (stage / "input.json").write_text(json.dumps(inputs))
+        (stage / "main.xsh").write_text(f"""use solution
+pure verify(value: Str) -> {result_type} {{ solution.{function}(value) }}
+for item in json.decode(args[0])?.require(List[Str])? {{
+  print (json.encode(verify(item))?)
+}}
+""")
+    fence = re.compile(r"(?sm)```[^\n`]*\n(.*?)^ {0,3}```")
+    return [(port, [sorted(coding.failed_ids(log)) for log in logs]),
+            (defect, [(m.group(1) if (m := fence.search(reply)) else reply).strip() for reply in replies])]
+
+
+def verify_track(driver: Path, stage: Path, guide: str) -> str:
+    if os.environ.get("CODEMODE_MODULE_REVISION") != TRANSFER_REVISION:
+        raise ValueError(f"set CODEMODE_MODULE_REVISION={TRANSFER_REVISION}")
+    if hashlib.sha256(guide.encode()).hexdigest() != GUIDE:
+        raise ValueError("frozen XSH guide changed")
+    stage.mkdir()
+    (stage / "input.json").write_text("[]")
+    (stage / "solution.xsh").touch()
+    (stage / "main.xsh").write_text("run xsht api --strict method:Path.read_text method:Path.write "
+                                    "api:json.decode api:json.encode language:stream.sort-by\n")
+    subprocess.run([driver, "module", stage], check=True)
+    ran = json.loads((stage / "execution.json").read_text())
+    if (ran["exit"] != 0 or ran["timed_out"] or ran["stderr"]
+            or hashlib.sha256(ran["stdout"].encode()).hexdigest() != API):
+        raise ValueError("XSH API changed")
+    return "\n".join(line for line in ran["stdout"].splitlines() if line.startswith("signature:"))
+
+
 def grade(stage: Path, expected: list[object]) -> bool:
     ran = json.loads((stage / "execution.json").read_text())
     if ran["timed_out"] or ran["exit"] != 0 or ran["stderr"]:
         return False
     try:
         actual = [json.loads(line) for line in ran["stdout"].splitlines()]
+        if stage.name == "inference_intervals":
+            for row in actual:
+                if not isinstance(row, list) or len(row) != 6 or not isinstance(row[1], str) or not row[1].endswith("\n"):
+                    return False
+                row[1] = json.dumps(json.loads(row[1])) + "\n"
     except ValueError:
         return False
     return json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
@@ -103,18 +184,28 @@ def main() -> None:
     parser.add_argument("--xsh", type=Path, required=True, help="XSH checkout with the Code Mode module command")
     parser.add_argument("--model", required=True, help="exact loopback oMLX model ID")
     variant = parser.add_mutually_exclusive_group()
-    variant.add_argument("--repair-from", type=Path, help="low-effort first-pass run with static failures for this model")
+    parser.add_argument("--repair-from", type=Path, help="repair static failures from a matching low-effort run, skipping passes")
     variant.add_argument("--off", action="store_true", help="request disabled thinking on the first pass")
     variant.add_argument("--example", action="store_true", help="append the checked conversion example at low effort")
     variant.add_argument("--maintenance", nargs="?", const="base", choices=("base", "doc-rule"),
                          help="run the reduced historical defect with optional comment guidance")
+    variant.add_argument("--transfer", type=Guidance, choices=Guidance, help="test guidance on fresh development tasks")
+    variant.add_argument("--cli", type=Guidance, choices=Guidance, help="port event parsing and process logging CLIs")
     args = parser.parse_args()
+    if args.repair_from and args.off:
+        parser.error("repair requires low effort")
     driver = args.xsh / "bench/codemode/codemode"
     guide = (args.xsh / "docs/agent-context.md").read_text()
     if args.out.exists():
         parser.error("choose a fresh output directory")
+    revision = os.environ.get("CODEMODE_MODULE_REVISION")
     args.out.mkdir(mode=0o700)
-    if args.maintenance:
+    signatures = verify_track(driver, args.out / "api", guide)
+    if args.cli:
+        trials = prepare_cli(args.out, guide, signatures, args.cli is Guidance.GUIDED)
+    elif args.transfer:
+        trials = prepare_transfer(args.out, guide, args.transfer is Guidance.GUIDED)
+    elif args.maintenance:
         stage = args.out / "first_executed"
         trials = [(stage, prepare_maintenance(stage, guide, args.maintenance == "doc-rule"))]
     else:
@@ -128,20 +219,29 @@ def main() -> None:
             previous = args.repair_from / stage.name
             first = json.loads((previous / "result.json").read_text())
             request = json.loads((previous / "reply.json").read_text())["attestation"]["requested"]
-            if request["model"] != args.model or first["accepted"] or request["reasoning"] != "low" or (
-                (previous / "prompt.md").read_bytes() != (stage / "prompt.md").read_bytes()
+            if first.get("module_revision") != revision or first.get("api") != API:
+                raise ValueError("repair requires the same development track")
+            if request["model"] != args.model or request["reasoning"] != "low" or first["repair"] or any(
+                (previous / name).read_bytes() != (stage / name).read_bytes()
+                for name in ("prompt.md", "main.xsh", "input.json")
             ):
-                raise ValueError("expected a failed first attempt with the same model and prompt")
+                raise ValueError("expected a first attempt with the same model, prompt and fixtures")
+            if first["accepted"]:
+                continue
             feedback = subprocess.run([driver, "module-feedback", previous], stdout=subprocess.PIPE, check=True)
             (stage / "prompt.md").write_bytes(feedback.stdout)
         subprocess.run([driver, "module", stage, args.model, *(["--off"] if args.off else [])], check=True)
         reply = json.loads((stage / "reply.json").read_text())
         answered = (stage / "solution.xsh").exists()
         result = dict(model=args.model, task=stage.name, guide=GUIDE, maintenance=args.maintenance,
+                      cli=args.cli, transfer=args.transfer, module_revision=revision, api=API, cases=len(expected),
                       prompt=hashlib.sha256((stage / "prompt.md").read_bytes()).hexdigest(),
                       usage=reply["usage"], seconds=reply["wall_seconds"], answered=answered,
                       effort=reply["attestation"]["requested"]["reasoning"],
-                      repair=bool(args.repair_from), example=args.example, accepted=answered and grade(stage, expected))
+                      repair=bool(args.repair_from),
+                      example=args.example or args.cli is Guidance.GUIDED
+                      or (args.transfer is Guidance.GUIDED and stage.name == "failed_ids"),
+                      accepted=answered and grade(stage, expected))
         partial = stage / "result.tmp"
         partial.write_text(json.dumps(result, indent=2))
         partial.rename(stage / "result.json")

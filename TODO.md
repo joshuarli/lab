@@ -2,8 +2,9 @@
 
 Follow [XSH qualification](docs/roadmap.md#xsh-qualification) and the [first development runs](lab/evidence/refresh/2026-12-22-xsh.md). Preserve the daily pins.
 
-- **Containment** — Keep FX evals off the host. Require a disposable guest with no host visibility, no open egress, task-only edits and verified process cleanup. Use text-only authors and the offline Code Mode boundary meanwhile.
-- **XSH** — Expand differential ports and add maintenance controls. Check diagnostic and example effects on development tasks before freezing a new evaluation. Keep held-out tasks sealed.
+- **Containment** — Keep autonomous FX paused. [Buildlib guest trials](lab/evidence/refresh/2026-12-22-transfer.md#guest-boundary) passed scripted edits and active cancellation. Qualify a restricted live inference route and bounded artifact return before running agents.
+- **XSH** — Use the [matched track](lab/evidence/refresh/2026-12-22-transfer.md). Extend CLI coverage to tree edits, failure cleanup and timeouts. Separate API and example effects. Keep held-out tasks sealed.
+- **Inference** — Glimmer INT4 and its assistant are verified on disk. Defer live Splash trials behind the ports. Keep affine8 and Glimmer A8 experimental.
 
 - **MX-02 — clean isolated rerun when the host is quiet:** full 6-task matrix and 128K-class ladder are recorded in [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md), but other host work and pre-existing swap remained active; rerun on a quiescent host if absolute timing is needed. Operational guidance from the measured pressure-2/swap growth: run contexts near 128K one lane at a time on 48 GB; keep the shipped two-child cap for ordinary coding.
 - **Hardware — AC power:** confirm the host adapter can hold charge under sustained GPU+CPU load before unattended multi-hour runs.

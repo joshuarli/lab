@@ -144,7 +144,8 @@ def test_repair_rejects_other_model_before_authoring(tmp_path: Path, xsh: Path, 
     first = previous / PORTS[0].name
     previous.mkdir()
     prepare(PORTS[0], first, (xsh / "docs/agent-context.md").read_text())
-    (first / "result.json").write_text('{"accepted":false}')
+    from xsh_port import API, TRANSFER_REVISION
+    (first / "result.json").write_text(json.dumps(dict(accepted=False, api=API, module_revision=TRANSFER_REVISION)))
     (first / "reply.json").write_text('{"attestation":{"requested":{"model":"other","reasoning":"low"}}}')
     monkeypatch.setattr(sys, "argv", ["xsh_port", str(tmp_path / "repair"), "--model", "local",
                                       "--xsh", str(xsh), "--repair-from", str(previous)])
@@ -166,3 +167,142 @@ def test_extended_port_oracles(tmp_path: Path, xsh: Path) -> None:
         subprocess.run([xsh / "bench/codemode/codemode", "module", stage], check=True)
         assert grade(stage, expected)
     assert expected[pairs.index([[0.5, 1.0], [0.0, 0.5]])] == {1: 1.0}
+
+
+def test_transfer_oracles(tmp_path: Path, xsh: Path) -> None:
+    from xsh_port import prepare_transfer
+
+    guide = (xsh / "docs/agent-context.md").read_text()
+    original = Path(__file__).with_name("xsh").joinpath("fence.xsh").read_text()
+    fixed = original.replace("(?s)", "(?sm)").replace("(.*?)```", "(.*?)^ {0,3}```")
+    parser = r'''##! Collect failed test identifiers.
+## Report each identifier once.
+export pure failed_ids(output: Str) -> List[Str] {
+  var ids: List[Str] = []
+  for line in output.replace("\r\n", with: "\n").split("\n") {
+    if line.starts_with("FAILED ") or line.starts_with("ERROR ") {
+      ids += [line.split(" ")[1]]
+    }
+  }
+  ids |> unique-by . |> sort()
+}
+'''
+    trials = prepare_transfer(tmp_path, guide, False)
+    alternate = tmp_path / "guided"
+    alternate.mkdir()
+    guided = prepare_transfer(alternate, guide, True)
+    for (stage, expected), (other, same) in zip(trials, guided, strict=True):
+        assert expected == same
+        for name in ("input.json", "main.xsh"):
+            assert (stage / name).read_bytes() == (other / name).read_bytes()
+        assert (other / "prompt.md").read_text().startswith((stage / "prompt.md").read_text())
+        before, after = (original, fixed) if stage.name == "fence" else (parser.replace("unique-by . |> ", ""), parser)
+        for code, accepted in [(before, False), (after, True)]:
+            (stage / "solution.xsh").write_text(code)
+            subprocess.run([xsh / "bench/codemode/codemode", "module", stage], check=True)
+            ran = json.loads((stage / "execution.json").read_text())
+            assert ran["exit"] == 0, ran["stderr"]
+            assert grade(stage, expected) is accepted
+
+
+def test_track(tmp_path: Path, xsh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import xsh_port
+
+    driver = xsh / "bench/codemode/codemode"
+    guide = (xsh / "docs/agent-context.md").read_text()
+    stage = tmp_path / "api"
+    monkeypatch.delenv("CODEMODE_MODULE_REVISION", raising=False)
+    with pytest.raises(ValueError, match="MODULE_REVISION"):
+        xsh_port.verify_track(driver, stage, guide)
+    monkeypatch.setenv("CODEMODE_MODULE_REVISION", xsh_port.TRANSFER_REVISION)
+    with pytest.raises(ValueError, match="guide"):
+        xsh_port.verify_track(driver, stage, guide + "changed")
+    monkeypatch.setattr(xsh_port, "API", "stale")
+    with pytest.raises(ValueError, match="API"):
+        xsh_port.verify_track(driver, stage, guide)
+
+
+def test_cli(tmp_path: Path, xsh: Path) -> None:
+    from xsh_port import prepare_cli, verify_track
+
+    driver = xsh / "bench/codemode/codemode"
+    guide = (xsh / "docs/agent-context.md").read_text()
+    signatures = verify_track(driver, tmp_path / "api", guide)
+    trials = prepare_cli(tmp_path, guide, signatures, False)
+    alternate = tmp_path / "guided"
+    alternate.mkdir()
+    guided = prepare_cli(alternate, guide, signatures, True)
+    events = r'''let offset = args[1] as Float
+var pairs: List[List[Float]] = []
+var start: Float? = null
+let input = args[0]
+for line in fp"{input}".read_text()?.split("\n") {
+  if line.starts_with("{") {
+    let event = json.decode(line)?
+    let kind = json.get(event, ["type"], "").require(Str)?
+    if kind == "turn_start" {
+      start = json.get(event, ["_elapsed"], null).require(Float)?
+    } else if kind == "result" {
+      if let first = start {
+        pairs += [[first + offset, offset + json.get(event, ["_elapsed"], null).require(Float)?]]
+        start = null
+      }
+    }
+  }
+}
+print (json.encode(pairs)?)
+'''
+    child = '''let log = args[0]
+let tool = args[1]
+let flags = args[2..]
+let out = run.capture --text $tool @flags
+fp"{log}".write(out.stdout + out.stderr)
+exit out.status.exit_code()?
+'''
+    for (stage, expected), (other, same), source in zip(trials, guided, [events, child], strict=True):
+        assert expected == same
+        assert (stage / "input.json").read_bytes() == (other / "input.json").read_bytes()
+        assert (other / "prompt.md").read_text().startswith((stage / "prompt.md").read_text())
+        wrong = source.replace("first + offset", "first").replace(" + out.stderr", "")
+        for code, accepted in [(source, True), (wrong, False)]:
+            (stage / "solution.xsh").write_text(code)
+            subprocess.run([driver, "module", stage], check=True)
+            ran = json.loads((stage / "execution.json").read_text())
+            assert ran["exit"] == 0, ran["stderr"]
+            assert grade(stage, expected) is accepted, ran["stdout"][:750]
+
+
+def test_repair_skips_passes_and_rejects_fixture_drift(tmp_path: Path, xsh: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    from xsh_port import API, TRANSFER_REVISION, main, prepare_cli
+
+    previous = tmp_path / "previous"
+    previous.mkdir()
+    guide = (xsh / "docs/agent-context.md").read_text()
+    for stage, _ in prepare_cli(previous, guide, "", False):
+        (stage / "result.json").write_text(json.dumps(dict(accepted=True, repair=False, api=API,
+                                                            module_revision=TRANSFER_REVISION)))
+        (stage / "reply.json").write_text('{"attestation":{"requested":{"model":"local","reasoning":"low"}}}')
+    (previous / "returncode/input.json").write_text("[]")
+    monkeypatch.setattr(sys, "argv", ["xsh_port", str(tmp_path / "repair"), "--model", "local", "--cli", "base",
+                                      "--xsh", str(xsh), "--repair-from", str(previous)])
+    with pytest.raises(ValueError, match="fixtures"):
+        main()
+
+
+def test_cli_example(tmp_path: Path, xsh: Path) -> None:
+    code = Path(__file__).with_name("xsh").joinpath("cli_example.xsh").read_text()
+    (tmp_path / "solution.xsh").write_text(code)
+    (tmp_path / "input.json").write_text("[]")
+    (tmp_path / "main.xsh").write_text('''tempdir room {
+  let out = cd (room) { run.capture --text xsh /task/solution.xsh -- printf %s "a b" }?
+  assert out.status.ok
+  print (out.stdout.trim())
+  print (fp"{room}/report.txt".read_text()?)
+  assert fp"{room}/errors.txt".read_text()?.is_empty()
+}
+''')
+    subprocess.run([xsh / "bench/codemode/codemode", "module", tmp_path], check=True)
+    ran = json.loads((tmp_path / "execution.json").read_text())
+    assert ran["exit"] == 0, ran["stderr"]
+    assert ran["stdout"] == "[0]\na b\n"
