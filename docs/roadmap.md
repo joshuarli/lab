@@ -4,7 +4,9 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Next: R8-05 on sentry.** R8-02 complete. Keep uncompressed FP16 KV pending coding evidence. Start with #6798 against 5a4b2262. Its language.py hunk overlaps the carried #6419. Preserve the single-row views when adding to_singleton. Check #6809 separately for SSD support before a live trial. See the [receipt](../lab/evidence/refresh/2026-12-22.md#r8-02-observations). R8-03 is blocked on local provider enforcement. R8-04's three selected tasks remain pending on both FX pins.
+**Next: R8-07 on sentry.** Capture a real FX edit and a novel-code control on 5a4b2262 before comparing #6161 and #5958 separately. Keep uncompressed FP16 KV pending coding evidence. R8-03 is blocked on local provider enforcement. R8-04's three selected tasks remain pending on both FX pins.
+
+R8-05 [screened both QSA changes](../lab/evidence/refresh/2026-12-22.md#r8-05-isolated-qsa-screens). #6798 restored singleton dispatch but showed no consistent speed gain. #6809 failed SSD serialization. No pin changes. The [draft checks](../lab/evidence/refresh/2026-12-22.md#r8-05-draft-regression-checks) reproduced #6812 and #6278. Both need live model validation. #6278 currently contains only its test.
 
 Shipped stack: oMLX 0.8.8 from laputa-systems/omlx `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (v0.8.8 plus [#6419](https://github.com/jundot/omlx/pull/6419) at 7f449705), Qwen4 oQ4e with DFlash2, trust_remote_code off, FX 0.0.20 @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7`, 128K context, 16K replies, two children.
 
@@ -71,7 +73,7 @@ R8-01 host setup completed on Dec 22 UTC.
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 
-**Goal / state:** R8-01 and R8-02 complete. R8-03 blocked. Raise verified coding outcomes on the 48 GB M5 Max, not only token speed. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
+**Goal / state:** R8-01, R8-02 and R8-05 complete. R8-03 blocked. Raise verified coding outcomes on the 48 GB M5 Max. The target is two substantial concurrent coding sessions that run without sustained pressure or swap growth.
 
 **Decisions:** owner direction, 2026-12-21. Adopt 0.8.8 first and freeze it as the reference before any experiment. Prioritize memory-efficient concurrency over M1-specific kernels. Treat Muse Glimmer 1.5 as a serious alternative to Qwen4. Run the refresh (R8-01 to R8-05, R8-07) and the capability comparison (R8-06, R8-09) as separate cycles.
 

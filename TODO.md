@@ -1,6 +1,6 @@
 # Open work
 
-R8-01 and R8-02 are complete. Next is R8-05 (#6798, then #6809) on sentry. See [roadmap status](docs/roadmap.md#status) and the [measurements](lab/evidence/refresh/2026-12-22.md#r8-02-observations).
+Next is R8-07 on sentry. See [roadmap status](docs/roadmap.md#status) and the [R8-05 measurements](lab/evidence/refresh/2026-12-22.md#r8-05-isolated-qsa-screens).
 
 - **MX-02 — clean isolated rerun when the host is quiet:** full 6-task matrix and 128K-class ladder are recorded in [lab/evidence/refresh/2026-12-16.md](lab/evidence/refresh/2026-12-16.md), but other host work and pre-existing swap remained active; rerun on a quiescent host if absolute timing is needed. Operational guidance from the measured pressure-2/swap growth: run contexts near 128K one lane at a time on 48 GB; keep the shipped two-child cap for ordinary coding.
 - **Hardware — AC power:** confirm the host adapter can hold charge under sustained GPU+CPU load before unattended multi-hour runs.
