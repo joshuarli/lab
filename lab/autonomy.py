@@ -3,7 +3,7 @@
 import argparse
 import asyncio
 from collections.abc import AsyncIterator, Callable, Coroutine, Iterator
-from contextlib import aclosing, asynccontextmanager, closing
+from contextlib import aclosing, asynccontextmanager, closing, contextmanager
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 import hashlib
@@ -748,7 +748,9 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     return args
 
 
-async def run(args: argparse.Namespace) -> None:
+@contextmanager
+def cancelled_by_signals() -> Iterator[None]:
+    """Cancel the current task on the first termination signal, so its cleanup runs."""
     loop = asyncio.get_running_loop()
     task = asyncio.current_task()
     assert task is not None
@@ -762,24 +764,33 @@ async def run(args: argparse.Namespace) -> None:
     for sig in signals:
         loop.add_signal_handler(sig, cancel, sig)
     try:
+        yield
+    finally:
+        for sig in signals:
+            loop.remove_signal_handler(sig)
+
+
+def die_interrupted(exc: asyncio.CancelledError | KeyboardInterrupt) -> None:
+    interrupted = exc.args[0] if exc.args else signal.SIGINT
+    print("interrupted, finished records kept. Retry in a fresh directory.", file=sys.stderr)
+    signal.signal(interrupted, signal.SIG_DFL)
+    signal.raise_signal(interrupted)
+
+
+async def run(args: argparse.Namespace) -> None:
+    with cancelled_by_signals():
         if args.report:
             await review(args.out)
         else:
             await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash,
                         lanes=args.lanes, no_thinking=args.no_thinking, adaptive=args.adaptive)
-    finally:
-        for sig in signals:
-            loop.remove_signal_handler(sig)
 
 
 def main() -> None:
     try:
         asyncio.run(run(parse(sys.argv[1:])))
     except (asyncio.CancelledError, KeyboardInterrupt) as exc:
-        interrupted = exc.args[0] if exc.args else signal.SIGINT
-        print("interrupted, finished records kept. Retry in a fresh directory.", file=sys.stderr)
-        signal.signal(interrupted, signal.SIG_DFL)
-        signal.raise_signal(interrupted)
+        die_interrupted(exc)
     except (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.SubprocessError,
             http.client.HTTPException, asyncio.IncompleteReadError) as exc:
         sys.exit(f"autonomy failed ({type(exc).__name__}) {exc}")

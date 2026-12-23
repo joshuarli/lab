@@ -69,6 +69,22 @@ The interval CLI must end its single JSON result with one newline.
 python3 lab/xsh_port.py "$OUT" --xsh "$CODEMODE_ROOT" --guest overlay < "$CONSOLE"
 ```
 
+### Guide comparison
+
+[`guide_screen.py`](guide_screen.py) runs every XSH guide in a directory on an
+exposed Code Mode split. The stateless author is Glimmer INT4 with its assistant.
+The [first comparison](evidence/refresh/2026-12-22-guides.md) names the XSH
+revision, toolchain and rule. Point `CODEMODE_ROOT` at the XSH checkout,
+`CODEMODE_XSH` at an `xsh` this host can run and `CODEMODE_TOOLCHAIN` at the
+pinned Linux pair. Programs run only in the offline Code Mode container.
+
+```sh
+python3 lab/guide_screen.py "$OUT" --int4 "$ARCHIVE" --guides "$GUIDES" --split pre3
+```
+
+The guide order reverses on every other task. A memory-pressure stop keeps the
+finished records. Finish the rest with `--tasks` in a new directory.
+
 ## Python references from Git history
 
 Buildlib no longer ships Python. The judges still compare XSH with the
