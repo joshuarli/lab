@@ -235,12 +235,57 @@ fails, stop the queue and quarantine the results.
 | X0 | Qualify the stateless loopback author in XSH Code Mode. Verify pinned references, deliberately wrong programs, isolation, model identity and usage. |
 | X1 | Freeze a small development split and compare matched first programs and repairs. Keep prompts identical and hidden failures terminal. |
 | X2 | Make Python → pure XSH the flagship. Freeze historical parent sources, contracts and inputs. Use independent Python results, exit status, streams, error cases and filesystem effects. Start with pure telemetry. Add realistic CLI and filesystem ports, then historical XSH maintenance defects with failing-before and passing-after tests. |
-| X3 | Vary one factor on development work. A uses the generated guide, B adds the porting guide, C uses compact guidance plus on-demand API discovery, D changes checker feedback, E adds verified relevant examples. Compare requested and effective effort, low versus off where supported, then bounded reasoning and decomposition inside a qualified agent guest. Keep dependency-source discovery a separate diagnostic. |
+| X3 | Vary one factor on development work. Guide and feedback comparisons follow the [fluency campaign](#xsh-agent-fluency). A uses the generated guide, B adds the porting guide, C uses compact guidance plus on-demand API discovery, D changes checker feedback, E adds verified relevant examples. Compare requested and effective effort, low versus off where supported, then bounded reasoning and decomposition inside a qualified agent guest. Keep dependency-source discovery a separate diagnostic. |
 | X4 | Preregister fresh held-out ports and maintenance tasks with matched budgets, order, hardware and independent grading. Score accepted tasks per elapsed hour, first correct edit by replay, attempts, failures, reasoning and output per solve, cache and memory. Count timeouts and record incomplete usage as a lower bound. Require repeats before changing defaults or roles. |
 | X5 | Port real fleet utilities and suitable lab data processing with parity tests. Retain Python oracles until demonstrated parity. Leave MLX alone. |
 | X6 | Route repeatable failures to syntax docs, API discovery, checker diagnostics, libraries, FX or runtime. Require a reproducer and fresh transfer test before adopting changes. |
 
 Keep the refresh pyramid. Spend inference time first on Glimmer's official INT4 QAD compatibility, M5 INT8 prefill, DFlash2 and mixed long contexts once useful work is measurable. Qualify affine8 with bounded XSH coding parity and a mixed session including SSD restoration before adoption. Defer Qwen-specific kernels. Preserve the accepted oMLX branch and rollback.
+
+### XSH agent fluency
+
+Joshua asked on 2026-12-22 to fold this into the lab and the wider fleet work.
+The aim is that an agent writes correct XSH the first time, in any repository,
+from guidance that matches its installed `xsht`. The
+[first failure count](../lab/evidence/refresh/2026-12-22-fluency.md) sets the
+order: the checker rejected 41 of 61 first edits, and 35 of 61 attempts never
+compiled.
+
+| Owner | Responsibility |
+| --- | --- |
+| XSH | Language truth, diagnostics, fixes, API discovery and the guide shipped inside `xsht` |
+| XSH Code Mode | Controlled language and guide comparisons on small tasks |
+| This lab | Failure counts from real tickets, guide selection and guest confirmation |
+| usr | The skill that points agents at the installed `xsht`, and the runtime pin |
+
+| Item | Work and acceptance |
+| --- | --- |
+| F1 | **Repair before advice (XSH).** Apply exact parse fixes from `xsht`, add one for prefix `not`, and give text slicing, characters and indexing a help line. Each needs a regression test. Then give agents one command that applies only exact checker fixes and touches nothing else. |
+| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Its examples are already checked. Add topic cards only when repeated failures justify one. |
+| F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
+| F4 | **Guide selection (lab).** Follow the staged comparison below. |
+| F5 | **Fleet adoption (usr).** Replace the handwritten `xsh.md` with a short skill that runs `xsht guide`. It currently contradicts the checker. Wait for a pinned release that has F2. |
+
+Compare in two stages. First screen on the exposed Code Mode tasks with the
+stateless local author and isolated grading: the pinned guide, then one
+changed guide at a time, on the 24 `pre3` tasks. Move a candidate forward if
+it solves at least three more first programs, or matches the control with at
+least 20% fewer tokens. Then confirm the winner in the guest on at least eight
+fresh development tickets, alternating the order. Adopt it only if more
+tickets are accepted. After each adoption, remove one section at a time and
+keep the removal when the score holds. The guide should improve without
+growing.
+
+Report first-program and within-three correctness, tokens per accepted task
+and accepted tasks per machine-hour. Repeat the failure count after each
+toolchain change. Send each repeated failure to a fix, a diagnostic, API
+discovery, the guide or the language, in that order. Exposed tasks can only
+screen. Claims need fresh ones, and the held-out split stays sealed.
+
+Glimmer INT4 is the only local author. The Qwen4 weights are retired, so there
+is no second local model to test transfer. The paid Code Mode matrix is still
+paused in XSH until Joshua reopens it. Fine-tuning a model on XSH stays parked
+until these cheaper steps stop helping.
 
 ### Infrastructure and historical controls
 
