@@ -2,7 +2,8 @@
 
 How well can an agent program in XSH, and what stops it?
 The lab finds the mistakes agents make, fixes the language and its tools, and
-measures again by **independently accepted XSH tasks per elapsed hour**. The [current goal](docs/roadmap.md#xsh-autonomy)
+measures again by **independently accepted XSH tasks per elapsed hour**. It also
+[studies](docs/studies.md) what the language should become. The [current goal](docs/roadmap.md#xsh-autonomy)
 is to leave 20 Laputa fleet tickets overnight and wake up to 15 verified patches
 ready for human review.
 
