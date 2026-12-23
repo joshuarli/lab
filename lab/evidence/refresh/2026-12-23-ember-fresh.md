@@ -11,7 +11,8 @@ first programs from 17 to 28 of 48 on tasks that were already
 
 ## Tasks
 
-The `pre4` split of XSH's Code Mode, on branch `bench/pre4-tasks`. The tasks
+The `pre4` split of XSH's Code Mode, at `3b463bcaefebdf17f0b6b17422506d1b302ac572`
+([XSH #1366](https://github.com/laputa-systems/xsh/pull/1366)). The tasks
 are systems-glue work of the kind the fleet does: rollouts, lock updates,
 garbage collection, log handling, manifests, mirrors. Their
 authors were told not to open the held-out split, and no XSH message, repair
@@ -21,8 +22,8 @@ Before the first call, every task has two references that pass, one in XSH and
 one in TypeScript, and wrong programs that its judge rejects. An independent
 reader checked each description against its judge. The review found no
 description that hides a rule the judge applies. It did find stated rules
-that no judge case tested, and those cases are being added. No task changes
-after the first call. A task found to be unfair later is reported both ways.
+that no judge case tested. Cases now cover them, except four that #1366 lists.
+No task changes after the first call. A task found to be unfair later is reported both ways.
 
 ## Arms
 
@@ -38,9 +39,21 @@ runs every task twice.
 - **C:** as B, with the earlier lessons text added to that guide, word for
   word.
 
-One harness revision runs all three. B and C share one run that alternates
-their order, and A runs beside it. The digests are added here before the
-first call. All arms use a case-sensitive disk.
+One harness revision runs all three: `fa3be804067081d57c174e88666184af93b1424f`,
+which is the task revision plus one commit that asks `xsht` for its `exact`
+profile. B and C share one run that alternates their order, and A runs beside
+it. The digests are added here before the first call. All arms use a
+case-sensitive disk.
+
+| Arm | Input | SHA-256 |
+| --- | --- | --- |
+| A | `xsh` | `4579a7f5a044d43fc0c3ffda50db9dfe44a40c605ac96186eafca972582c3b98` |
+| A | `xsht` | `fd9e0d6fcb8e6e36c5dec2cb5896d9a2c8c2f595f3f621fbf15306da980b210c` |
+| A | Control guide | `2d3067b46d007e699680e757300fba4d85348841e3db24fc931dd0d11ad8e88e` |
+
+Arm A ran one trial of the exposed task `pre-symlink-audit` on the task
+revision to prove that this harness still runs the old toolchain. With
+`--repair`, the harness refuses that toolchain before any call.
 
 ## Reading the result
 

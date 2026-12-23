@@ -38,6 +38,7 @@ that the toolchain also lists. `--against` prints what changed. An error marked
 | [XSH #1332](https://github.com/laputa-systems/xsh/pull/1332), on #1331 | 17 | 24 | 12 | 13 |
 | [XSH #1336](https://github.com/laputa-systems/xsh/pull/1336), all of the above | 18 | 5 | 18 | 7 |
 | [XSH #1360](https://github.com/laputa-systems/xsh/pull/1360), on #1336 | 18 | 5 | 19 | 7 |
+| [XSH #1367](https://github.com/laputa-systems/xsh/pull/1367), on #1358 | 18 | 5 | 19 | 7 |
 
 ## Limits
 
