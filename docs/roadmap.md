@@ -13,8 +13,8 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Author:** Muse Ember (`muse-ember-1.1`) through the Muse CLI. The CLI offers
   no Glimmer model.
 - **Local inference is stopped.** Do not start any until Joshua allows it. The
-  Glimmer weights were deleted to free disk space. The code, builds and pins
-  stay, so the results can be [reproduced](#local-inference-parked).
+  Glimmer weights and the oMLX install were deleted to free disk space. The
+  code and pins stay, so setup can [restore them](#local-inference-parked).
 - **Parked:** oMLX work, quantization, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
@@ -303,10 +303,11 @@ no setup step:
 | `Muse-Glimmer-1.5-30B-INT4` | `a40eef960bfbb0afd41ced4ba1fc168f46d968bf` |
 | `Muse-Glimmer-1.5-30B-INT4-assistant` | `1966a87abdb368b106ae19d1382667ecf6d0b928` |
 
-Kept on sentry: the oMLX builds in `~/.omlx/builds`, both settings files, FX
-release `d09ab5f8` (reports `0.0.20`) and the disposable
-`.work/m1-max-archive`. The daily FX setup cannot answer until the weights
-are back.
+Joshua removed `~/.omlx` from sentry the same day: oMLX builds, settings and
+prefix cache. Setup rebuilds oMLX from the pins and writes new model settings.
+FX release `d09ab5f8` (reports `0.0.20`) and the disposable
+`.work/m1-max-archive` remain. The daily FX setup cannot answer until setup
+has run again.
 
 What the local work established:
 
