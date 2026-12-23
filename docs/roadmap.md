@@ -260,7 +260,7 @@ compiled.
 
 | Item | Work and acceptance |
 | --- | --- |
-| F1 | **Repair before advice (XSH).** Apply exact parse fixes from `xsht`, add one for prefix `not`, and give text slicing, characters and indexing a help line. Each needs a regression test. Then give agents one command that applies only exact checker fixes and touches nothing else. |
+| F1 | **Repair before advice (XSH).** Apply exact parse fixes from `xsht`, add one for prefix `not`, and give text repetition, slicing, characters and `Str` or `Bytes` indexing a help line. Each needs a regression test. Then give agents one command that applies only exact checker fixes and touches nothing else. |
 | F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Its examples are already checked. Add topic cards only when repeated failures justify one. |
 | F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
 | F4 | **Guide selection (lab).** Follow the staged comparison below. |
