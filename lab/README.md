@@ -130,6 +130,8 @@ available for diagnosis. There is no `complete.json` or throughput
 credit. These counters include other workloads. Leave enough room
 before launching, even when pressure is normal.
 
+The weights for both routes were deleted on 2026-12-23. The
+[roadmap](../docs/roadmap.md#local-inference-parked) lists their revisions.
 A live run needs a free dedicated listener
 port, the pinned oMLX build and the selected weights. The default matches
 the [daily Glimmer oQ4e target](evidence/refresh/2026-12-22-glimmer.md)

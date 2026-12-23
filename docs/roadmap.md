@@ -4,125 +4,41 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Resume at the [agent handoff](#agent-handoff) updated 2026-12-23 02:00 UTC.**
+**Resume at the [agent handoff](#agent-handoff), updated 2026-12-23.**
 
-**Active campaign — [XSH Autonomy](#xsh-autonomy)** on the 48 GB M5 Max.
-Start with the [Buildlib repairs](../lab/evidence/refresh/2026-12-22-buildlib.md),
-[lab ports](../lab/evidence/refresh/2026-12-22-operations.md) and
-[repeatable guest queue](../lab/evidence/refresh/2026-12-22-autonomy.md).
-Keep the [original X0 and X1 results](../lab/evidence/refresh/2026-12-22-xsh.md)
-as history. The [matched development track](../lab/evidence/refresh/2026-12-22-transfer.md)
-pins language binaries, generated context and API signatures together. On four development tasks
-Glimmer passed 1/4 base and 3/4 guided. Qwen4 passed 0/4 and 1/4.
-Each cell is a single sample. [Glimmer oQ4e](../lab/evidence/refresh/2026-12-22-glimmer.md)
-is now the daily model following the decision to remove Qwen4. Leave
-native DFlash2 off. The two assistant starts reached pressure level 2.
-The Python and Rust benchmarks remain historical controls. R8-04 is parked.
+**Joshua changed the lab's direction on 2026-12-23.** The lab now improves how
+well agents program in XSH, not how fast this Mac serves a model. The active
+campaign is [agent-first XSH](#agent-first-xsh).
 
+- **Author:** Muse Ember (`muse-ember-1.1`) through the Muse CLI. The CLI offers
+  no Glimmer model.
+- **Local inference is stopped.** Do not start any until Joshua allows it. The
+  Glimmer weights were deleted to free disk space. The code, builds and pins
+  stay, so the results can be [reproduced](#local-inference-parked).
+- **Parked:** oMLX work, quantization, speculative decoding, other engines,
+  fine-tuning and the paid Code Mode matrix.
 
-**Development** — The [offline XSH report](../lab/README.md#review-a-completed-queue)
-covers 32 completed queues through BLIB-15. Twenty-one of 30 distinct
-tickets passed at least once across different conditions. Of 78 attempts
-including repeats, 30 delivered passing programs and 12 passed on the
-first observed edit. This includes assisted work. The incomplete
-two-lane effort run and scripted Laputa fixture earn no credit.
-The [six new Buildlib tickets](../lab/evidence/refresh/2026-12-22-release.md)
-yielded three verified deliveries in 571 s. One further edit passed
-without a final submission. Neither the mixed development set nor these
-standalone proposals satisfy the overnight demonstration. Keep
-the [JSON writer](../lab/evidence/refresh/2026-12-22-operations.md) in Python
-because some floats differ. [Discovery](../lab/evidence/refresh/2026-12-22-discovery.md)
-rescued replacement once and failed the reverse pair. Keep it optional.
-The [graph feature](../lab/evidence/refresh/2026-12-22-fleet.md) passed but
-can revisit nodes. The module reminder helped both Buildlib ports in
-both orders. It did not transfer to [lab telemetry](../lab/evidence/refresh/2026-12-22-telemetry.md),
-where both conditions scored 0/2.
-
-**Tooling** — The [second matched pair](../lab/evidence/refresh/2026-12-22-guidance.md)
-passed the scripted FX guest and 114 offline checks. The new XSH lint
-located both known discarded errors and flagged neither passing example.
-Broad lint exited 1 on all four. In [two new file ports](../lab/evidence/refresh/2026-12-22-log-files.md#results),
-the check prompt yielded 2/2 and focused lint 1/2. No confirmed advisory
-reached the agent. Keep the single rule optional.
-
-**Integration** — [Five of six archived historical edits](../lab/evidence/refresh/2026-12-22-integration.md)
-passed in their parent files with the original regression tests. The
-QMP repair passed all 77 excerpt cases but broke a caller the author
-could neither see nor edit. [Ticket 21](../lab/evidence/refresh/2026-12-22-integration.md#editing-a-complete-module)
-now exercises a complete module, its old callers and an independent
-new caller. [Ticket 22](../lab/evidence/refresh/2026-12-22-fleet-tests.md#proposal)
-produced a live regression test. The model edit and the revised proposal
-both passed all 18 graph and task runner tests and detected seven mutations.
-
-**Next** — Follow the open proposals in the [handoff](#take-over-the-open-changes),
-then continue [XSH agent fluency](#xsh-agent-fluency) and small unclaimed
-P3 tickets. Joshua merged the [lock and quoting repairs](../lab/evidence/refresh/2026-12-22-locks.md#integration)
-in Buildlib #153. The [Laputa image repair](../lab/evidence/refresh/2026-12-22-rootfs.md#live-result)
-passed its live guest run and is under review. Throughput work is parked:
-the limit is wrong or uncompilable programs, not tokens per second.
-Use `--adaptive` for single-worker research queues. The [budget
-comparison](../lab/evidence/refresh/2026-12-22-budget.md#decision) accepted
-one ticket in eight against none, which does not show a higher success rate.
-Joshua merged the handwritten [manifest repair](../lab/evidence/refresh/2026-12-22-manifest.md#independently-merged-repair)
-in [Buildlib #148](https://github.com/laputa-systems/buildlib/pull/148).
-Keep ticket 25 as an independent replay.
-Tickets 26 and 27 cover [target and budget diagnostics](../lab/evidence/refresh/2026-12-22-diagnostics.md)
-in the original modules with callers. Ticket 28 covers
-[BLIB-22 and its DHCP caller](../lab/evidence/refresh/2026-12-22-watch.md).
-Its two-file route passed scripted guests and independent replay.
-[Cancellation and recovery](../lab/evidence/refresh/2026-12-22-lanes.md#live-cancellation-on-the-paired-route)
-passed with one, two and four guests sharing a resident model.
-The [low-effort runs](../lab/evidence/refresh/2026-12-22-lanes.md#completed-low-effort-runs)
-scored 2/8, 1/8 and 1/8. Extra printable-symbol cases rejected one
-serial pass. Keep one lane and low effort as the control. The
-[effort comparison](../lab/evidence/refresh/2026-12-22-effort.md#delivery-result)
-scored 0/4 on one lane and stopped on pressure at two.
-The [third pair](../lab/evidence/refresh/2026-12-22-binding.md) detected
-the missed immutable binding. Test actual use on fresh development work.
-Keep the held-out split sealed.
-[Official Glimmer INT4 and DFlash2](../lab/evidence/refresh/2026-12-22-int4.md#guest-deliveries)
-passed three development tasks and live guest cancellation on a single
-32K lane. On two repeated tickets [native Glimmer alone](../lab/evidence/refresh/2026-12-22-native.md#guest-deliveries)
-passed 1/2 against 2/2 for INT4. A duplicate newline cost one delivery.
-Use native oQ4e for interactive work. Prioritize official INT4 with its
-assistant for autonomous work. Keep native speculation, other models
-and new kernels parked until the development comparison finishes.
-INT8 projection prefill remains unproven for official INT4.
-[DoSA++](../lab/evidence/refresh/2026-12-22-indexing.md) needs a compatible
-indexer and a measured bottleneck.
+**What we know.** The checker rejected 41 of 61 first edits on real tickets,
+and 35 of 61 attempts never compiled ([failure count](../lab/evidence/refresh/2026-12-22-fluency.md)).
+Repairing exact spellings before the check did as much for a weak author's
+first programs as a better guide ([guide screen](../lab/evidence/refresh/2026-12-22-guides.md)).
+Those results are from Glimmer. [Ember](../lab/evidence/refresh/2026-12-23-ember.md)
+writes 25 of 48 exposed tasks correctly with its first program and 47 within
+three. The checker rejected 21 of the 23 that missed. Exact repair alone takes
+25 to 31. The guide text that helped Glimmer does not help Ember.
 
 **Containment comes first.** Never run eval agents, generated code or
-generated tests directly on this host. The macOS sandbox allowed broad
-discovery and left children alive. The Buildlib guest passed scoped live
-requests, host canary checks, coordinated streaming cancellation and
-bounded return to an independent judge. The pinned XSH guest and fixed
-serial client cover one text-only FX ask per boot. Keep other routes paused.
-Keep VM lifecycle outside this repository.
-Preserve private sessions and caches.
-
-[R8-06](../lab/evidence/refresh/2026-12-22.md#glimmer-coding) on the current FX pin scored Glimmer 2/3 and Qwen 0/3. Qwen's late m3 patch passed all six checks and handled PYTEST_ADDOPTS, which Glimmer missed. Both timed out on Rust without editing source. Both wrote fixtures outside the task checkout. Prioritize write isolation before wider model trials. [R8-09](../lab/evidence/refresh/2026-12-22.md#r8-09-checkpoint-screen) screened Swift and oQ3h, dropped NemoChonk and kept the daily model.
-
-Both scouts missed pytest's per-path hook proxy. In a [separate diagnostic](../lab/evidence/refresh/2026-12-22.md#dependency-context-diagnostic), the same Qwen scout found it in 46 seconds with access to the installed dependency source and a pointer to that file.
-
-[R8-07](../lab/evidence/refresh/2026-12-22.md#r8-07-edit-comparison) reduced verification cycles on greedy edits with both PRs. Neither established a reliable gain on sampled FX edits. [R8-08](../lab/evidence/refresh/2026-12-22.md#r8-08-oxil) confirmed concurrent Qwen4 decode on Oxil. oMLX completed both pairs sooner. Keep 5a4b2262 and uncompressed FP16 KV.
-
-R8-05 [screened both QSA changes](../lab/evidence/refresh/2026-12-22.md#r8-05-isolated-qsa-screens). #6798 restored singleton dispatch but showed no consistent speed gain. #6809 failed SSD serialization. No pin changes. The [draft checks](../lab/evidence/refresh/2026-12-22.md#r8-05-draft-regression-checks) reproduced #6812 and #6278. Both need live model validation. #6278 currently contains only its test.
-
-Shipped stack: oMLX 0.8.8 from laputa-systems/omlx `qwen4-integration` @ `5a4b22628d5b209bab020c29ee951bf2add16c44` (v0.8.8 plus [#6419](https://github.com/jundot/omlx/pull/6419) at 7f449705), Glimmer 1.5 30B oQ4e with DFlash2 off, trust_remote_code off, FX 0.0.20 @ `d09ab5f8daabb1f184bda180aca6ce6f4b62edb7`, 128K context, 16K replies, two children.
-
-Complete: RF-01 to RF-04 and RF-06 (RF-05 not warranted), MX-01 and MX-02. Receipts: [2026-12-14](../lab/evidence/refresh/2026-12-14.md) (M1 Max, Pi, historical) and [2026-12-16](../lab/evidence/refresh/2026-12-16.md) (M5 Max, FX, pre-R8 baseline). DM-01 to DM-05 stay optional and deferred; earlier Clef-Flash results are in [clef-flash-oQ4e.md](../lab/evidence/decision/clef-flash-oQ4e.md).
-
-Historical Qwen4 result from MX-02 — the coding matrix accepted 3/6 tasks, against 6/6 for the earlier Pi configuration on the M1 Max. Harness, context settings, timeouts, host load and swap all differed, so the cause is not isolated. Near-128K contexts are accurate (3/3 needles) but reach pressure level 2 and grow swap on 48 GB; run them one lane at a time.
+generated tests directly on this host. Muse runs here only as a text author:
+no tools, one model step, an empty room and its own configuration. Judge its
+programs in the offline container or the disposable Buildlib guest. Keep the
+held-out split sealed. Preserve private sessions and caches.
 
 ## Agent handoff
 
-Take ownership of the lab and its active fleet proposals. Work from
-`~/repos/lab` on sentry. The outcome is independently accepted XSH
-tickets per machine-hour. The [overnight goal](#xsh-autonomy) remains
-15 review-ready changes from 20 genuine tickets. The sealed evaluation
-has not run. Prefer useful unclaimed small P3 work in any tier, including
-real ports, regressions and repairs with independent checks. Keep human
-review and merge decisions separate from guest acceptance.
+Take ownership of the lab and its open fleet proposals. Work from
+`~/repos/lab` on sentry. The outcome is XSH that agents write correctly, shown
+by independently accepted tasks. Keep human review and merge decisions
+separate from acceptance by a judge.
 
 ### Take over the open changes
 
@@ -134,70 +50,120 @@ of another active campaign. Each worktree below is under its repository's
 `.work/wt/` and is reproducible from Git. Check `pr-watch OWNER/REPO#N`
 for changes. All of these wait for Joshua's review.
 
-| PR and worktree | Branch and verified revision | State on 2026-12-23 and next check |
+| PR and worktree | Branch and head | State on 2026-12-23 and next check |
 | --- | --- | --- |
-| [Laputa #108](https://github.com/laputa-systems/laputa/pull/108) · `qemu-tail` | `fix/qemu-rootfs-tail` · `a128e35e35d8` | LAP-118. Checks pass. QEMU boot and installer proofs not run. |
-| [Laputa #109](https://github.com/laputa-systems/laputa/pull/109) · `scrub-receipt` | `fix/scrub-attempt-receipt` · `01f5e5a34ddc` | LAP-114. Checks pass. The drill's host half and QEMU schedule proof not run. |
-| [Laputa #110](https://github.com/laputa-systems/laputa/pull/110) · `stream-digests` | `perf/stream-file-digests` · `45e588077649` | LAP-117. Checks pass. Slower on many small files, far less memory on large ones. |
-| [XSH #1187](https://github.com/laputa-systems/xsh/pull/1187) · `checker-fixes` | `fix/checker-repairs` · `0a753bc22d0b` | F1. Correct `not` advice and help for text idioms. Hosted checks pending. |
-| [XSH #1188](https://github.com/laputa-systems/xsh/pull/1188) · `checker-fixes` | `feat/repair-spelling` · `1a5cd081e` | F1. `xsht lint --fix` repairs rejected spellings. Stacked on #1187: retarget to master after it merges. Hosted checks pending. |
-| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `539e3d17a005` | Diagnostic for discarded nested Results. Checks pass. Shares lint-code counts with #1188, so whichever merges second needs a rebase. |
-| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) · `settlement-causes` | `test/settlement-causes` · `670d76bab8c3` | Glimmer-derived regression tests, 43 lines left to merge. One cancelled job. |
+| [XSH #1272](https://github.com/laputa-systems/xsh/pull/1272) · `ember-isolation` | `fix/codemode-ember-context` · `4c1a6f6daca5` | E1. Keeps personal context out of Ember calls. Checks pass. |
+| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) · `checker-fixes` | `feat/repair-try-expression` · `8b3c1f368516` | F1. Exact repair for `try` before an expression. Checks pass. Shares lint-code counts with #1029: whichever merges second needs a rebase. |
+| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `f1c6ceb28e3f` | F3. Finds discarded nested Results. Its first run stopped on a registry 502. The second was still finishing at 06:44Z. |
+| [Laputa #108](https://github.com/laputa-systems/laputa/pull/108) · `qemu-tail` | `fix/qemu-rootfs-tail` · `5c2471dbc321` | LAP-118. Checks pass. QEMU boot and installer proofs not run. |
+| [Laputa #111](https://github.com/laputa-systems/laputa/pull/111) · `mdev-input` | `b4f8b27b0da3` | LAP-122. Checks pass. |
+| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
+| [Buildlib #156](https://github.com/laputa-systems/buildlib/pull/156), [#157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `392cd10fd890`, `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #156 and #157 each have one cancelled job. |
 
-Buildlib #149 to #152 merged through #153. Buildlib #145 removed its
-Python implementation, so its Python parity check is gone. The lab's
+XSH #1187, #1188 and #1229 are on `master` but in no release yet. The usr
+migration (F5) and exact repair in the lab's author loop wait for that
+release. Buildlib #145 removed its Python implementation. The lab's
 [differential references](../lab/README.md#python-references-from-git-history)
 read the old Python from pinned commits. Do not return Python to Buildlib.
 No CI changes or merges were authorized by this handoff.
 
 ### Pick the next ticket
 
-Refresh `TODO.md`, claims and open PRs in each repository first. On
-2026-12-22 these were small and unclaimed: Laputa LAP-122 (input rules in
-`mdev.conf`), LAP-115 (same file as #109, so wait for it) and Buildlib
-BLIB-17 (its text still names the removed Python). Keep independently
-tested proposals and record failures as well as successes.
+Refresh `TODO.md`, claims and open PRs in each repository first. The campaign
+items above come first. Small unclaimed fleet tickets on 2026-12-23: Laputa
+LAP-115 and Buildlib BLIB-17. Keep independently tested proposals and record
+failures as well as successes.
 
 ### Operating constraints
 
-- Use **ctrs** for Docker on sentry. Leave Colima stopped. Keep every
-  FX author inside the disposable, diskless Buildlib guest with its
-  fixed serial inference link. No host agent runs or unrestricted
-  checkouts. Grade offline, then review changes before integration.
-- No lab inference or guest was left running. At handoff `make status`
-  reported an unrelated SSH listener on port 8000. Preserve it. Check
-  ownership and current status before any daily service operation.
-  Use the dedicated INT4 route for research. Keep native oQ4e daily
-  with speculation off. Qwen4 weights were retired.
-- Serialize GPU measurements. Keep pressure, swap and power stops.
-  Sentry is shared. The [width study](../lab/evidence/refresh/2026-12-22-lanes.md#completed-low-effort-runs)
-  already saturated most active samples. Prioritize useful completions
-  over synthetic utilization. Defer new kernels and model changes.
-  Do not schedule unattended workloads until stability is proved.
+- Start no local model inference. Joshua stopped it on 2026-12-23.
+- Use **ctrs** for Docker on sentry. Leave Colima stopped.
+- Ember runs on the host only as the text author described in
+  [Status](#status). Any agent with tools stays inside the disposable,
+  diskless Buildlib guest. No host agent runs or unrestricted checkouts.
+  Grade offline, then review changes before integration.
+- Never print or copy the files in `~/.config/muse`. The harness links the
+  login. Set `MUSE_NO_AUTO_UPDATE=1`, because the `muse` launcher otherwise
+  updates itself in the background.
+- An unrelated SSH listener may hold port 8000. Preserve it.
+- Sentry is shared. Do not schedule unattended workloads until stability is
+  proved.
 
 ## Charter
 
-The lab measures how much autonomous software engineering locally owned
-machines can complete and verify. XSH and Laputa fleet work are the primary
-domain. This repository owns the task contracts, independent judges,
-qualification evidence and deployment pins. Keep inference implementations
-in their upstream projects where possible. Models, engines, hosts and
-agents can change independently.
+The lab measures and improves how effectively agents program in XSH. XSH and
+Laputa fleet work are the domain. This repository owns the task contracts,
+independent judges, qualification evidence and pins. XSH owns the language,
+its tools and its guide. Models, hosts and agents can change independently.
+Changing the author never changes how its work is judged.
 
-Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI, paid inference or source upload. Maintaining a small accepted fork delta and original improvements is expressly in scope.
+Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI or metered API inference. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
+
+### Agent-first XSH
+
+**Mission.** Find what makes agents fail at XSH and remove it, first in the
+language and tools, last in prose. The long-term aim is a model that is more
+productive in XSH than in Python on real systems-glue tasks.
+
+| Priority | Work |
+| --- | --- |
+| Critical | XSH ergonomics, diagnostics and exact repairs, the guide and agent skills, real fleet tasks, XSH Code Mode |
+| Periodic | The same comparison on a second model |
+| Maintenance only | The local Glimmer route |
+| Parked | oMLX, quantization, speculative decoding, other engines |
+
+**Loop.** Generate programs from real tasks. Verify them with independent
+tests in isolation. Sort each failure into syntax, semantics, API, guidance or
+reasoning. Change XSH. Measure again on matched tasks, then on fresh ones.
+
+| Item | Work and acceptance |
+| --- | --- |
+| E1 | **Qualify the Ember author.** No personal rules, skills or tools reach it. Each run records the CLI version, flags, guide digests, toolchain and images. The [record](../lab/evidence/refresh/2026-12-23-ember.md) lists what is proved and what is not. |
+| E2 | **Mistake corpus.** Keep the XSH mistakes agents really make, each with its source, what the toolchain says today and the intended program. Replay it on every toolchain change. It sits beside the functional conformance tests and does not replace them. |
+| E3 | **Language forms.** Apply the [policy](#language-policy). Start with an `else` on its own line, then redundant parentheses. Each form needs the grammar, the checker, the formatter, conformance tests and a Code Mode comparison. |
+| E4 | **Diagnostics and guide.** Continue [XSH agent fluency](#xsh-agent-fluency). |
+| E5 | **Fleet tickets.** Give Ember real tickets, with the author outside the guest and the judge inside it. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |
+| E6 | **Transfer.** Repeat accepted gains on fresh tasks and one other model, then compare XSH with Python on the same tasks. |
+
+**Measures.** Independently accepted XSH tasks per elapsed hour, first-program
+compile and acceptance rates, median time to the first correct program,
+repairs, tokens and cost per accepted task, and transfer to unseen tasks and
+other models. Count the queue's whole elapsed time and every failure.
+
+### Language policy
+
+Be liberal in spelling, canonical in representation and strict in meaning.
+
+| Input | Response |
+| --- | --- |
+| `else` on its own line, redundant parentheses | Accept, and let the formatter write the one form |
+| Another spelling with only one possible meaning | Consider accepting it |
+| Unclear operator precedence | Reject with the exact repair |
+| Wrong API name | Reject and name the right API |
+| Implicit lossy conversion, unhandled error, unclear ownership or effects | Reject |
+
+Every accepted form belongs in the XSH specification and its shared
+conformance tests, never in one implementation only.
+
+There is a limit. XSH tried this on the unmerged `lang/conventional` branch,
+which also accepted `?` and `??` on plain values. Correct first programs rose
+from 51% to 85% on one exposed split and did not move on another, where
+programs the checker used to stop now ran and were wrong. So relax spelling
+only. Do not relax a check that catches a wrong program, and judge every
+relaxation by correct programs rather than by programs that compile.
 
 ### XSH Autonomy
 
 The 90-day demonstration is a queue of 20 genuine fleet tickets submitted
 before bed and at least 15 independently verified patches ready for review
-in the morning. The queue runs locally, without human intervention. A human
+in the morning. The queue runs without human intervention. A human
 still decides what to merge. Keep unreviewed code out of live workspaces.
 
 | Milestone | Evidence required |
 | --- | --- |
-| A1 · Repeatable execution | Rebuild a disposable guest from pinned tools, run FX with local inference, recover a bounded proposal, then destroy it. Prove cancellation, no host data or general network access, and independent replay before using a new route. |
+| A1 · Repeatable execution | Rebuild a disposable guest from pinned tools, run the qualified author, recover a bounded proposal, then destroy it. Prove cancellation, no host data or general network access, and independent replay before using a new route. |
 | A2 · Development queue | Real ports, historical maintenance and feature work. One task per fresh guest. Preserve failures, attempt costs and reviewable patches. Compare first-pass and final grades. Recheck the grader with correct and incorrect controls. |
 | A3 · Tooling | Isolate recurring XSH and FX mistakes. Test remedies on fresh development cases. Restore the control between comparisons. Only promote improvements with repeat evidence. |
 | A4 · Qualification | Preregister 100 fresh tasks, split by workload, budgets, judge, prompt and tool pins. Keep existing held-out data sealed. Aim for 80% ports, 70% defects, 60% new features, at least 50% first-attempt acceptance and six verified tickets/hour. |
@@ -206,38 +172,33 @@ still decides what to merge. Keep unreviewed code out of live workspaces.
 Prioritize open fleet defects with executable oracles. Supply complete
 modules, their required imports and affected callers for new interface
 changes. Bound exactly which files can be proposed. Never mount a
-checkout. Run [one, two and four fresh guests](../lab/evidence/refresh/2026-12-22-lanes.md) against a single resident
-official INT4 model per queue. Keep the tasks, budgets and pins matched.
-Record actual overlap, scheduling delay, aggregate and per-agent output
-rates, pressure and swapouts. Treat the number of agents as a hypothesis
-about throughput until the measurements establish a safe choice.
+checkout. Keep the tasks, budgets and pins matched. Treat the number of
+agents as a hypothesis about throughput until measurements establish a safe
+choice.
 
-The primary measure is accepted XSH tasks per machine-hour. Use the number
+The primary measure is accepted XSH tasks per elapsed hour. Use the number
 of independently verified final submissions divided by the whole queue's
-elapsed hours on one machine. Count each ticket once. A passing tool check
+elapsed hours. Count each ticket once. A passing tool check
 or model claim earns no credit.
 Count a first pass only when the first complete proposed implementation
 passes the independent judge. Report missing first-attempt evidence as
 unknown. Include boot, all retries, timeouts, failed work, grading and
-teardown in elapsed queue time. Separately report cold setup and model
-loading. Distinguish a verified submission, a review-ready patch and an
-actual merge. Incomplete queues cannot establish throughput. Zero cloud
-inference and zero unauthorized host access are hard gates. If containment
+teardown in elapsed queue time. Separately report cold setup. Distinguish a verified submission, a review-ready patch and an
+actual merge. Incomplete queues cannot establish throughput. Zero
+unauthorized host access is a hard gate. If containment
 fails, stop the queue and quarantine the results.
 
 ### XSH qualification
 
 | Phase | Work and acceptance |
 | --- | --- |
-| X0 | Qualify the stateless loopback author in XSH Code Mode. Verify pinned references, deliberately wrong programs, isolation, model identity and usage. |
+| X0 | Qualify the stateless author in XSH Code Mode (E1). Verify pinned references, deliberately wrong programs, isolation, model identity and usage. |
 | X1 | Freeze a small development split and compare matched first programs and repairs. Keep prompts identical and hidden failures terminal. |
 | X2 | Make Python → pure XSH the flagship. Freeze historical parent sources, contracts and inputs. Use independent Python results, exit status, streams, error cases and filesystem effects. Start with pure telemetry. Add realistic CLI and filesystem ports, then historical XSH maintenance defects with failing-before and passing-after tests. |
 | X3 | Vary one factor on development work. Guide and feedback comparisons follow the [fluency campaign](#xsh-agent-fluency). A uses the generated guide, B adds the porting guide, C uses compact guidance plus on-demand API discovery, D changes checker feedback, E adds verified relevant examples. Compare requested and effective effort, low versus off where supported, then bounded reasoning and decomposition inside a qualified agent guest. Keep dependency-source discovery a separate diagnostic. |
 | X4 | Preregister fresh held-out ports and maintenance tasks with matched budgets, order, hardware and independent grading. Score accepted tasks per elapsed hour, first correct edit by replay, attempts, failures, reasoning and output per solve, cache and memory. Count timeouts and record incomplete usage as a lower bound. Require repeats before changing defaults or roles. |
 | X5 | Port real fleet utilities and suitable lab data processing with parity tests. Retain Python oracles until demonstrated parity. Leave MLX alone. |
 | X6 | Route repeatable failures to syntax docs, API discovery, checker diagnostics, libraries, FX or runtime. Require a reproducer and fresh transfer test before adopting changes. |
-
-Keep the refresh pyramid. Spend inference time first on Glimmer's official INT4 QAD compatibility, M5 INT8 prefill, DFlash2 and mixed long contexts once useful work is measurable. Qualify affine8 with bounded XSH coding parity and a mixed session including SSD restoration before adoption. Defer Qwen-specific kernels. Preserve the accepted oMLX branch and rollback.
 
 ### XSH agent fluency
 
@@ -257,14 +218,14 @@ compiled.
 
 | Item | Work and acceptance |
 | --- | --- |
-| F1 | **Repair before advice (XSH).** Apply exact parse fixes from `xsht`, add one for prefix `not`, and give text repetition, slicing, characters and `Str` or `Bytes` indexing a help line. Each needs a regression test. Then give agents one command that applies only exact checker fixes and touches nothing else. |
-| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Its examples are already checked. Add topic cards only when repeated failures justify one. |
+| F1 | **Repair before advice (XSH).** `xsht lint --fix --only CODE,...` applies exact checker fixes and touches nothing else. #1187 and #1188 are on `master`. #1264 adds `try` before an expression. Next: a short name for the exact set, and the help gaps listed under E4. Each needs a regression test. |
+| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. On `master` through #1229, not yet released. Its examples are already checked. Add topic cards only when repeated failures justify one. |
 | F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
 | F4 | **Guide selection (lab).** Follow the staged comparison below. |
 | F5 | **Fleet adoption (usr).** Replace the handwritten `xsh.md` with a short skill that runs `xsht guide`. It currently contradicts the checker. Wait for a pinned release that has F2. |
 
 Compare in two stages. First screen on the exposed Code Mode tasks with the
-stateless local author and isolated grading: the pinned guide, then one
+stateless author and isolated grading: the pinned guide, then one
 changed guide at a time, on the 24 `pre3` tasks. Move a candidate forward if
 it solves at least three more first programs, or matches the control with at
 least 20% fewer tokens. Then confirm the winner in the guest on at least eight
@@ -274,15 +235,14 @@ keep the removal when the score holds. The guide should improve without
 growing.
 
 Report first-program and within-three correctness, tokens per accepted task
-and accepted tasks per machine-hour. Repeat the failure count after each
+and accepted tasks per elapsed hour. Repeat the failure count after each
 toolchain change. Send each repeated failure to a fix, a diagnostic, API
 discovery, the guide or the language, in that order. Exposed tasks can only
 screen. Claims need fresh ones, and the held-out split stays sealed.
 
-Glimmer INT4 is the only local author. The Qwen4 weights are retired, so there
-is no second local model to test transfer. The paid Code Mode matrix is still
-paused in XSH until Joshua reopens it. Fine-tuning a model on XSH stays parked
-until these cheaper steps stop helping.
+Ember is the author. Glimmer's saved programs remain a second sample for static
+replays. The paid Code Mode matrix stays paused until Joshua reopens it.
+Fine-tuning a model on XSH stays parked until these cheaper steps stop helping.
 
 ### Infrastructure and historical controls
 
@@ -313,30 +273,43 @@ until these cheaper steps stop helping.
 
 Shared foundation RF-01 serial; RF-03 read-only and disjoint preparation overlap. No large infrastructure prerequisite before first real PR pilot. Fork accepted tip advances only after qualification.
 
-## Host handoff
+## Local inference (parked)
 
-Work moved from the M1 Max to `sentry` (M5 Max, 48 GB) on 2026-12-21. Resume there in `~/repos/lab` with "Resume the roadmap". The M1 Max copy is no longer needed.
+Joshua stopped local inference and had the weights deleted on 2026-12-23.
+[Setup](../README.md#setup) downloads the daily pair again. The INT4 pair has
+no setup step:
 
-Present on sentry:
-
-| Item | State |
+| Checkpoint | Hugging Face revision |
 | --- | --- |
-| Native Glimmer oQ4e and assistant | Pinned under `~/.omlx/models`. DFlash2 off. Existing R8 paths are symlinks |
-| Official Glimmer INT4 pair | Experimental checkpoints in `~/.omlx/r8-models` for the dedicated Splash guest route |
-| oMLX 5a4b2262 and historical d476a3ab | Both verified live with Qwen4 on macOS 27.3. Glimmer passed on 5a4b2262. Server stopped |
-| FX release `d09ab5f8` | Installed, reports `0.0.20` |
-| `.work/m1-max-archive` (139 MB) | raw M1 Max Pi sessions, run logs and patches. Disposable; conclusions are in `lab/evidence/2026-12/` |
+| `Muse-Glimmer-1.5-30B-oQ4e` | `a1db109ecb5c61a0d95db69aa093311d5c7a0165` |
+| `Muse-Glimmer-1.5-30B-assistant` | `f8417c127ef82fd30337acd210ea2a89c9f9f65c` |
+| `Muse-Glimmer-1.5-30B-INT4` | `a40eef960bfbb0afd41ced4ba1fc168f46d968bf` |
+| `Muse-Glimmer-1.5-30B-INT4-assistant` | `1966a87abdb368b106ae19d1382667ecf6d0b928` |
 
-All local oMLX Qwen4 checkpoints and the Swift alias were retired on
-December 22. Reproducing those results requires a fresh download with the
-corresponding historical lab pin.
+Kept on sentry: the oMLX builds in `~/.omlx/builds`, both settings files, FX
+release `d09ab5f8` (reports `0.0.20`) and the disposable
+`.work/m1-max-archive`. The daily FX setup cannot answer until the weights
+are back.
 
+What the local work established:
 
-Not copied, because it is obsolete or can be rebuilt: prefix caches, Cargo targets, PR virtual environments, older oMLX builds, source clones, the rejected 8-bit drafter and M1 Max server state.
+- One INT4 worker lane at low effort was the best control. Extra lanes
+  reached memory pressure and did not add accepted tickets
+  ([lanes](../lab/evidence/refresh/2026-12-22-lanes.md),
+  [effort](../lab/evidence/refresh/2026-12-22-effort.md)).
+- 32 queues made 78 attempts at 30 tickets. 30 attempts delivered a passing
+  program and 21 tickets passed at least once. Conditions were mixed
+  ([review](../lab/README.md#review-a-completed-queue)).
+- Wrong or uncompilable programs limited the result, not tokens per second
+  ([budget](../lab/evidence/refresh/2026-12-22-budget.md)).
+- Whole modules with their callers matter. An edit passed all 77 excerpt cases
+  and broke a caller its author could not see
+  ([integration](../lab/evidence/refresh/2026-12-22-integration.md)).
+- Keep the lab's JSON writer in Python, because some floats differ
+  ([operations](../lab/evidence/refresh/2026-12-22-operations.md)).
 
-R8-01 host setup completed on Dec 22 UTC.
-- The [task venv](../lab/README.md#setup-and-task-venv) and snapshots are ready. Repeat setup if disposable state is removed.
-- `setup.sh` reuses the installed FX release. The FX checkout in `~/repos/laputa-systems/fx` is on current `main`, so rebuilding the old pin needs a separate checkout passed as `FX_REPO`.
+The campaigns below are the record of that work. Do not resume them unless
+Joshua reopens local inference.
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 

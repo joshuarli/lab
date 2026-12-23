@@ -1,28 +1,32 @@
 # lab
 
-How much real software engineering can a local model finish in an hour?
-The lab compares models, inference engines, agents and language tooling by
-**independently accepted XSH tasks per machine-hour**. The [current goal](docs/roadmap.md#xsh-autonomy)
+How well can an agent program in XSH, and what stops it?
+The lab finds the mistakes agents make, fixes the language and its tools, and
+measures again by **independently accepted XSH tasks per elapsed hour**. The [current goal](docs/roadmap.md#xsh-autonomy)
 is to leave 20 Laputa fleet tickets overnight and wake up to 15 verified patches
 ready for human review.
 
 - **Research** uses Python-to-XSH ports, historical repairs and new features.
-  Compare native Glimmer with official INT4 under the same independent judges.
+  The author is Muse Ember through the Muse CLI, judged independently.
   See the [evidence](docs/roadmap.md#status) and the [manual queue](lab/README.md#manual-guest-queue).
   Use stateless authors or disposable Buildlib guests. Keep evaluation agents
   and generated code off the host.
-- **Daily use** runs Muse Glimmer 1.5 30B oQ4e, native FX and one oMLX
-  process on the M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3).
+- **Local inference is parked.** The model weights were deleted on
+  2026-12-23, so nothing below serves until setup downloads them again. The
+  stack was Muse Glimmer 1.5 30B oQ4e, native FX and one oMLX process on the
+  M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3).
   [Startup and retrieval checks](lab/evidence/refresh/2026-12-22-glimmer.md)
-  support this configuration. The overnight queue is still unqualified.
+  support that configuration.
 
 This repository moved from `joshuarli/qwen4` to [joshuarli/lab](https://github.com/joshuarli/lab).
 The FX release directory, sessions and oMLX integration branch kept their
-names. Run setup for the model change. Existing installs need to restart
-the server when idle.
+names.
 
 
 ## Setup
+
+This downloads about 25 GiB of weights. Do not run it while local inference
+is parked.
 
 ```sh
 ./setup.sh
