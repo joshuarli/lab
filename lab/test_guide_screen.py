@@ -10,11 +10,12 @@ import sys
 import autonomy
 import guest_inference as inference
 import guide_screen
+from guide_screen import Split
 import pytest
 
 
 @pytest.fixture
-def driver(tmp_path, monkeypatch):
+def driver(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
     events = []
 
     @asynccontextmanager
@@ -36,8 +37,8 @@ def driver(tmp_path, monkeypatch):
     return events
 
 
-def run(tmp_path, tasks):
-    asyncio.run(guide_screen.screen(tmp_path / "out", tmp_path / "splash.tgz", "pre3", tmp_path / "guides", tasks))
+def run(tmp_path: Path, tasks: list[str]) -> None:
+    asyncio.run(guide_screen.screen(tmp_path / "out", tmp_path / "splash.tgz", Split.PRE3, tmp_path / "guides", tasks))
 
 
 def test_screen_runs_the_trials_against_the_dedicated_server(tmp_path, driver, monkeypatch):
@@ -86,3 +87,24 @@ guide_screen.main()
     with pytest.raises(ProcessLookupError):
         os.kill(trials, 0)
     assert (out / "stopped").exists() and not (out / "complete.json").exists()
+
+
+def test_usage(capsys: pytest.CaptureFixture) -> None:
+    for flags in ([], ["-h"], ["--help"]):
+        with pytest.raises(SystemExit) as stop:
+            guide_screen.parse(flags)
+        assert stop.value.code == 0
+        text = capsys.readouterr().out
+        assert "Maintained by Joshua Li: https://github.com/joshuarli/lab" in text and "CODEMODE_TOOLCHAIN" in text
+        whole, rest = [guide_screen.parse(line.split()[2:]) for line in text.splitlines() if "python3 lab/" in line]
+        assert whole.split is Split.PRE3 and whole.tasks == []
+        assert rest.split is Split.PRE2 and rest.tasks == ["pre2-csv-join"]
+    needed = ["out", "--int4", "a", "--guides", "g"]
+    for flags in (["out"], [*needed, "--split", "held"], [*needed, "--int4", "b"], [*needed, "--split", "pre", "--split", "dev"],
+                  [*needed, "--tasks", "x", "--tasks", "y"]):
+        with pytest.raises(SystemExit) as stop:
+            guide_screen.parse(flags)
+        assert stop.value.code == 2
+    with pytest.raises(SystemExit) as stop:
+        guide_screen.parse(["--version"])
+    assert stop.value.code == 0 and "(source " in capsys.readouterr().out

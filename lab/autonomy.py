@@ -777,6 +777,10 @@ def die_interrupted(exc: asyncio.CancelledError | KeyboardInterrupt) -> None:
     signal.raise_signal(interrupted)
 
 
+FAILURES = (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.SubprocessError,
+            http.client.HTTPException, asyncio.IncompleteReadError)
+
+
 async def run(args: argparse.Namespace) -> None:
     with cancelled_by_signals():
         if args.report:
@@ -791,8 +795,7 @@ def main() -> None:
         asyncio.run(run(parse(sys.argv[1:])))
     except (asyncio.CancelledError, KeyboardInterrupt) as exc:
         die_interrupted(exc)
-    except (ValueError, KeyError, TypeError, RuntimeError, OSError, subprocess.SubprocessError,
-            http.client.HTTPException, asyncio.IncompleteReadError) as exc:
+    except FAILURES as exc:
         sys.exit(f"autonomy failed ({type(exc).__name__}) {exc}")
 
 
