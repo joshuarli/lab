@@ -25,7 +25,10 @@ first programs as a better guide ([guide screen](../lab/evidence/refresh/2026-12
 Those results are from Glimmer. [Ember](../lab/evidence/refresh/2026-12-23-ember.md)
 writes 25 of 48 exposed tasks correctly with its first program and 47 within
 three. The checker rejected 21 of the 23 that missed. Exact repair alone takes
-25 to 31. The guide text that helped Glimmer does not help Ember.
+25 to 31. The guide text that helped Glimmer does not help Ember. On 24 other
+tasks, two samples each, better diagnostics with exact repair took first
+programs from 17 to 24 of 48, and lessons written from Ember's own failures
+took them to 28. Only the two together are a clear gain.
 
 **Containment comes first.** Never run eval agents, generated code or
 generated tests directly on this host. Muse runs here only as a text author:
@@ -54,15 +57,20 @@ for changes. All of these wait for Joshua's review.
 | --- | --- | --- |
 | [XSH #1272](https://github.com/laputa-systems/xsh/pull/1272) · `ember-isolation` | `fix/codemode-ember-context` · `4c1a6f6daca5` | E1. Keeps personal context out of Ember calls. Checks pass. |
 | [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) · `checker-fixes` | `feat/repair-try-expression` · `8b3c1f368516` | F1. Exact repair for `try` before an expression. Checks pass. Shares lint-code counts with #1029: whichever merges second needs a rebase. |
-| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `f1c6ceb28e3f` | F3. Finds discarded nested Results. Its first run stopped on a registry 502. The second was still finishing at 06:44Z. |
-| [Laputa #108](https://github.com/laputa-systems/laputa/pull/108) · `qemu-tail` | `fix/qemu-rootfs-tail` · `5c2471dbc321` | LAP-118. Checks pass. QEMU boot and installer proofs not run. |
-| [Laputa #111](https://github.com/laputa-systems/laputa/pull/111) · `mdev-input` | `b4f8b27b0da3` | LAP-122. Checks pass. |
+| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `f1c6ceb28e3f` | F3. Finds discarded nested Results. Checks pass. |
+| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) · `map-loop-help` | `feat/map-loop-help` · `a7275222cbde` | E4. Names the mistake in a map loop, a call on a module that is not imported, and a general error passed as one family. Checks pass. |
+| [XSH #1304](https://github.com/laputa-systems/xsh/pull/1304) · `inline-record-help` | `fix/record-type-comments` · `de5c36105` | E4. Accepts comments inside record types. Checks pass. |
+| [XSH #1314](https://github.com/laputa-systems/xsh/pull/1314) · `exited-with-signal` | `fix/exited-with-signal` · `8d1491705d` | A killed program no longer passes an exit-code test. Checks pass. |
+| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) · `status-help` | `feat/status-match-help` · `dde878e2f9cc` | E4. Explains statuses, digests in strings and open error matches. Checks pass. |
+| [XSH #1317](https://github.com/laputa-systems/xsh/pull/1317) · `ember-budget` | `fix/ember-output-limit` · `4cd6de9bb` | E1. Gives Ember room for its reasoning in Code Mode. |
+| [usr #306](https://github.com/joshuarli/usr/pull/306) · `~/usr` `xsht-guide` | `feat/pinned-xsht` · `aecb58cf88d2` | F5. Pins `xsht` with the runtime and replaces the handwritten XSH rules with its guide. Remove the old `~/.local/bin/xsht` before the next `sh sync`. |
 | [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
 | [Buildlib #156](https://github.com/laputa-systems/buildlib/pull/156), [#157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `392cd10fd890`, `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #156 and #157 each have one cancelled job. |
 
-XSH #1187, #1188 and #1229 are on `master` but in no release yet. The usr
-migration (F5) and exact repair in the lab's author loop wait for that
-release. Buildlib #145 removed its Python implementation. The lab's
+XSH #1187, #1188 and #1229 are in
+`release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4`, which the usr migration
+(F5) pins. Exact repair in the lab's author loop can now use it. Buildlib #145
+removed its Python implementation. The lab's
 [differential references](../lab/README.md#python-references-from-git-history)
 read the old Python from pinned commits. Do not return Python to Buildlib.
 No CI changes or merges were authorized by this handoff.
@@ -219,10 +227,10 @@ compiled.
 | Item | Work and acceptance |
 | --- | --- |
 | F1 | **Repair before advice (XSH).** `xsht lint --fix --only CODE,...` applies exact checker fixes and touches nothing else. #1187 and #1188 are on `master`. #1264 adds `try` before an expression. Next: a short name for the exact set, and the help gaps listed under E4. Each needs a regression test. |
-| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. On `master` through #1229, not yet released. Its examples are already checked. Add topic cards only when repeated failures justify one. |
+| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Released through #1229 on 2026-12-23. Its examples are already checked. Add topic cards only when repeated failures justify one. |
 | F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
 | F4 | **Guide selection (lab).** Follow the staged comparison below. |
-| F5 | **Fleet adoption (usr).** Replace the handwritten `xsh.md` with a short skill that runs `xsht guide`. It currently contradicts the checker. Wait for a pinned release that has F2. |
+| F5 | **Fleet adoption (usr).** Replace the handwritten `xsh.md` with a short skill that runs `xsht guide`. Open as [usr #306](https://github.com/joshuarli/usr/pull/306), pinned to the release that has F2. |
 
 Compare in two stages. First screen on the exposed Code Mode tasks with the
 stateless author and isolated grading: the pinned guide, then one
