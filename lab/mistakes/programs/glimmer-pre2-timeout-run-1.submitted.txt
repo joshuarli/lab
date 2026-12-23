@@ -1,0 +1,93 @@
+type Job = {name: Str, command: List[Str], timeout_ms: Int, after: List[Str]}
+type Row = {name: Str, status: Str, exit: Int?}
+
+proc invalid(msg: Str) {
+  eprint msg
+  exit 2
+}
+
+let raw = json.read(p"/work/jobs.json")
+let jobs_any = match raw {
+  Ok(v) => v
+  Err(e) => invalid(f"invalid jobs file: {e.message}")
+}
+
+let jobs = match jobs_any.require(List[Job]) {
+  Ok(v) => v
+  Err(e) => invalid(f"invalid jobs file: {e.message}")
+}
+
+var seen: List[Str] = []
+for job in jobs {
+  if job.name.byte_len() == 0 {
+    invalid("invalid job: empty name")
+  }
+  if job.name in seen {
+    invalid(f"invalid job: duplicate name {job.name}")
+  }
+  if job.command.len() == 0 {
+    invalid(f"invalid job {job.name}: empty command")
+  }
+  if job.timeout_ms <= 0 {
+    invalid(f"invalid job {job.name}: timeout_ms must be positive")
+  }
+  for dep in job.after {
+    if dep not in seen {
+      invalid(f"invalid job {job.name}: after references non-earlier job {dep}")
+    }
+  }
+  seen += [job.name]
+}
+
+var statuses: Map[Str] = {}
+var any_bad = false
+
+for job in jobs {
+  var skip = false
+  for dep in job.after {
+    if statuses.get(dep) ?? "" != "ok" {
+      skip = true
+    }
+  }
+  if skip {
+    statuses[job.name] = "skipped"
+    any_bad = true
+    let row = Row(name: job.name, status: "skipped", exit: null)
+    print (json.encode(row, field_order: ["name", "status", "exit"])?)
+    continue
+  }
+
+  let argv = job.command
+  let timeout = 1ms * job.timeout_ms
+  let res = try run.capture --text --timeout=$timeout @argv
+  var status: Str = "failed"
+  var exit_code: Int? = null
+  match res {
+    Ok(out) => {
+      exit_code = out.status.exit_code() ?? null
+      if out.status.ok {
+        status = "ok"
+      } else {
+        status = "failed"
+      }
+    }
+    Err(e) => {
+      if e is Timeout {
+        status = "timeout"
+        exit_code = null
+      } else {
+        status = "failed"
+        exit_code = null
+      }
+    }
+  }
+  if status != "ok" {
+    any_bad = true
+  }
+  statuses[job.name] = status
+  let row = Row(name: job.name, status: status, exit: exit_code)
+  print (json.encode(row, field_order: ["name", "status", "exit"])?)
+}
+
+exit 4 if any_bad
+exit 0

@@ -1,0 +1,147 @@
+type PortItem = {host: Str, protocol: Str?}
+type Service = {name: Str, ports: List[PortItem]}
+
+pure parse_port(s: Str) -> Int? {
+  match s.parse_int_decimal() {
+    Ok(v) => v when v >= 1 and v <= 65535
+    else => null
+  }
+}
+
+pure parse_host(s: Str) -> {lo: Int, hi: Int}? {
+  let parts = s.split("-")
+  if parts.len() == 1 {
+    let v = parse_port(parts[0])
+    if v != null {
+      {lo: v ?? 0, hi: v ?? 0}
+    } else {
+      null
+    }
+  } else if parts.len() == 2 {
+    let lo = parse_port(parts[0])
+    let hi = parse_port(parts[1])
+    if lo != null and hi != null and (lo ?? 0) <= (hi ?? 0) {
+      {lo: lo ?? 0, hi: hi ?? 0}
+    } else {
+      null
+    }
+  } else {
+    null
+  }
+}
+
+pure has_whitespace(s: Str) -> Bool {
+  var found = false
+  for c in s {
+    if c == " " or c == "\t" or c == "\n" or c == "\r" or c == "\x0b" or c == "\x0c" {
+      found = true
+    }
+  }
+  found
+}
+
+pure effective_protocol(p: Str?) -> Str {
+  if p == null {
+    "tcp"
+  } else {
+    p ?? "tcp"
+  }
+}
+
+let raw_result = try json.read(p"/work/services.json")
+let raw = match raw_result {
+  Ok(v) => v
+  else => {
+    eprint "invalid JSON"
+    exit 2
+  }
+}
+
+let services_result = raw.require(List[Service])
+let services = match services_result {
+  Ok(v) => v
+  else => {
+    eprint "invalid services file"
+    exit 2
+  }
+}
+
+var invalid = false
+var seen_names: List[Str] = []
+for svc in services {
+  if svc.name.byte_len() == 0 or has_whitespace(svc.name) {
+    invalid = true
+  }
+  if svc.name in seen_names {
+    invalid = true
+  }
+  seen_names += [svc.name]
+  for item in svc.ports {
+    if parse_host(item.host) == null {
+      invalid = true
+    }
+    let proto = item.protocol
+    if proto != null and proto != "tcp" and proto != "udp" {
+      invalid = true
+    }
+  }
+}
+if invalid {
+  eprint "invalid services file"
+  exit 2
+}
+
+type Collision = {first: Str, second: Str, protocol: Str, lo: Int, hi: Int, text: Str}
+
+var collisions: List[Collision] = []
+var seen_lines: List[Str] = []
+
+for i in range(services.len()) {
+  for j in range(services.len()) {
+    if i < j {
+      let a = services[i]
+      let b = services[j]
+      let first = if a.name < b.name { a.name } else { b.name }
+      let second = if a.name < b.name { b.name } else { a.name }
+      for pa in a.ports {
+        for pb in b.ports {
+          let proto_a = effective_protocol(pa.protocol)
+          let proto_b = effective_protocol(pb.protocol)
+          if proto_a == proto_b {
+            let ha = parse_host(pa.host)
+            let hb = parse_host(pb.host)
+            if ha != null and hb != null {
+              let lo = if (ha ?? {lo: 0, hi: 0}).lo > (hb ?? {lo: 0, hi: 0}).lo { (ha ?? {lo: 0, hi: 0}).lo } else { (hb ?? {lo: 0, hi: 0}).lo }
+              let hi = if (ha ?? {lo: 0, hi: 0}).hi < (hb ?? {lo: 0, hi: 0}).hi { (ha ?? {lo: 0, hi: 0}).hi } else { (hb ?? {lo: 0, hi: 0}).hi }
+              if lo <= hi {
+                let shared = if lo == hi { f"{lo}" } else { f"{lo}-{hi}" }
+                let text = f"{first} {second} {proto_a} {shared}"
+                if text not in seen_lines {
+                  seen_lines += [text]
+                  collisions += [Collision(first: first, second: second, protocol: proto_a, lo: lo, hi: hi, text: text)]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+let sorted = collisions
+  |> sort-by { |r| r.hi }
+  |> sort-by { |r| r.lo }
+  |> sort-by { |r| r.protocol }
+  |> sort-by { |r| r.second }
+  |> sort-by { |r| r.first }
+
+for c in sorted {
+  print c.text
+}
+
+if sorted.len() > 0 {
+  exit 4
+} else {
+  exit 0
+}

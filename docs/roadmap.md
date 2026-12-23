@@ -129,7 +129,7 @@ reasoning. Change XSH. Measure again on matched tasks, then on fresh ones.
 | Item | Work and acceptance |
 | --- | --- |
 | E1 | **Qualify the Ember author.** No personal rules, skills or tools reach it. Each run records the CLI version, flags, guide digests, toolchain and images. The [record](../lab/evidence/refresh/2026-12-23-ember.md) lists what is proved and what is not. |
-| E2 | **Mistake corpus.** Keep the XSH mistakes agents really make, each with its source, what the toolchain says today and the intended program. Replay it on every toolchain change. It sits beside the functional conformance tests and does not replace them. |
+| E2 | **Mistake corpus.** [Built](../lab/mistakes/README.md): 234 programs that did not work, each beside one that did. Replay it on every change to the checker, a repair or the grammar, and add new mistakes from fresh tasks. It sits beside the functional conformance tests and does not replace them. |
 | E3 | **Language forms.** Apply the [policy](#language-policy). Start with an `else` on its own line, then redundant parentheses. Each form needs the grammar, the checker, the formatter, conformance tests and a Code Mode comparison. |
 | E4 | **Diagnostics and guide.** Continue [XSH agent fluency](#xsh-agent-fluency). |
 | E5 | **Fleet tickets.** Give Ember real tickets, with the author outside the guest and the judge inside it. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |

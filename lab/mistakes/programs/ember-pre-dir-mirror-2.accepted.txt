@@ -1,0 +1,115 @@
+type Entry = {rel: Str, kind: Str, path: Path}
+type Action = {rel: Str, rank: Int, verb: Str, line: Str}
+
+var dryRun = false
+if args.len() == 1 and args[0] == "--dry-run" {
+  dryRun = true
+}
+if args.len() > 0 and !dryRun {
+  eprint "usage: main.xsh [--dry-run]"
+  exit 2
+}
+
+let srcRoot = p"/work/src"
+let dstRoot = p"/work/dst"
+
+var srcEntries: List[Entry] = []
+for entry in fs.walk(srcRoot, gitignore: false, hidden: true)? {
+  let rel = entry.path.relative_to(srcRoot).display()
+  if rel != "." {
+    srcEntries += [Entry(rel: rel, kind: entry.kind, path: entry.path)]
+  }
+}
+
+var dstEntries: List[Entry] = []
+for entry in fs.walk(dstRoot, gitignore: false, hidden: true)? {
+  let rel = entry.path.relative_to(dstRoot).display()
+  if rel != "." {
+    dstEntries += [Entry(rel: rel, kind: entry.kind, path: entry.path)]
+  }
+}
+
+var srcKind: Map[Str] = {}
+var srcPath: Map[Path] = {}
+for entry in srcEntries {
+  srcKind[entry.rel] = entry.kind
+  srcPath[entry.rel] = entry.path
+}
+
+var dstKind: Map[Str] = {}
+var dstPath: Map[Path] = {}
+for entry in dstEntries {
+  dstKind[entry.rel] = entry.kind
+  dstPath[entry.rel] = entry.path
+}
+
+var actions: List[Action] = []
+
+for entry in dstEntries {
+  let rel = entry.rel
+  let inSrc = rel in srcKind
+  let kindInSrc = srcKind.get(rel) ?? ""
+  if entry.kind == "file" {
+    if inSrc and kindInSrc == "file" {
+      let srcBytes = srcPath[rel].read_bytes()?
+      let dstBytes = dstPath[rel].read_bytes()?
+      if srcBytes != dstBytes {
+        actions += [Action(rel: rel, rank: 1, verb: "update", line: f"update {rel}")]
+      }
+    }
+    if !(inSrc and kindInSrc == "file") {
+      actions += [Action(rel: rel, rank: 0, verb: "delete", line: f"delete {rel}")]
+    }
+  }
+  if entry.kind == "dir" {
+    if !(inSrc and kindInSrc == "dir") {
+      actions += [Action(rel: rel, rank: 0, verb: "rmdir", line: f"rmdir {rel}")]
+    }
+  }
+}
+
+for entry in srcEntries {
+  let rel = entry.rel
+  let inDst = rel in dstKind
+  let kindInDst = dstKind.get(rel) ?? ""
+  if entry.kind == "file" {
+    if !(inDst and kindInDst == "file") {
+      actions += [Action(rel: rel, rank: 1, verb: "add", line: f"add {rel}")]
+    }
+  }
+  if entry.kind == "dir" {
+    if !(inDst and kindInDst == "dir") {
+      actions += [Action(rel: rel, rank: 1, verb: "mkdir", line: f"mkdir {rel}")]
+    }
+  }
+}
+
+let rankSorted = actions |> sort-by .rank
+let sorted = rankSorted |> sort-by .rel
+
+for action in sorted {
+  print (action.line)
+}
+
+if !dryRun {
+  for action in sorted {
+    if action.rank == 0 {
+      dstPath[action.rel].remove()?
+    }
+  }
+  for action in sorted {
+    if action.verb == "mkdir" {
+      let dest = dstRoot / action.rel
+      dest.mkdir()?
+    }
+  }
+  for action in sorted {
+    let dest = dstRoot / action.rel
+    if action.verb == "add" {
+      srcPath[action.rel].copy(to: dest)?
+    }
+    if action.verb == "update" {
+      srcPath[action.rel].copy(to: dest, overwrite: true)?
+    }
+  }
+}

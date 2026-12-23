@@ -1,0 +1,56 @@
+use svc
+
+type Entry = {enabled: Bool, percent: Int}
+
+cli main(environment: Str) {
+  match svc.flags_list(environment) {
+    Err(_) => {
+      eprint "failed to list flags"
+      exit 4
+    }
+    Ok(rows) => {
+      var versions: Map[Int] = {}
+      var current: Map[svc.Flag] = {}
+      for row in rows {
+        match versions.get(row.name) {
+          Ok(seen) => {
+            if row.version > seen {
+              versions[row.name] = row.version
+              current[row.name] = row
+            }
+          }
+          Err(_) => {
+            versions[row.name] = row.version
+            current[row.name] = row
+          }
+        }
+      }
+      var entries: Map[Entry] = {}
+      for {key: name, value: flag} in current {
+        if !flag.archived {
+          entries[name] = Entry(enabled: flag.enabled, percent: flag.percent)
+        }
+      }
+      let encoded = json.encode(entries, ensure_ascii: false)?
+      let wanted = encoded + "\n"
+      let target = p"/work/flags.json"
+      var unchanged = false
+      match target.read_text() {
+        Ok(existing) => {
+          if existing == wanted {
+            unchanged = true
+          }
+        }
+        Err(_) => {
+          unchanged = false
+        }
+      }
+      if unchanged {
+        print "unchanged"
+      } else {
+        target.write_atomic(wanted)
+        print "changed"
+      }
+    }
+  }
+}

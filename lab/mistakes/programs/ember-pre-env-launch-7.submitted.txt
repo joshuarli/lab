@@ -1,0 +1,87 @@
+const leading_rx = rx"^[ \t]+"
+const trailing_rx = rx"[ \t]+$"
+const comment_rx = rx"^[ \t]*#"
+const name_rx = rx"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+const dq_start_rx = rx"^\x22"
+const dq_full_rx = rx"""^"((\\["\\]|[^"\\])*)"$"""
+const sq_start_rx = rx"^'"
+const sq_full_rx = rx"^'([^']*)'$"
+
+let env_file = p"/work/app.env"
+var settings: Map[Str] = {}
+var bad: List[Int] = []
+var lineno = 0
+
+for line in env_file.lines()? {
+  lineno += 1
+  let probe = trailing_rx.replace(leading_rx.replace(line, with: ""), with: "")
+  if probe == "" {
+  } else if comment_rx.matches(probe) {
+  } else {
+    let parts = name_rx.captures(line)
+    if parts.len() == 2 {
+      let name = parts[0]
+      let raw_value = parts[1]
+      let value = trailing_rx.replace(leading_rx.replace(raw_value, with: ""), with: "")
+      var parsed: Str? = null
+      var valid = true
+      if dq_start_rx.matches(value) {
+        if dq_full_rx.matches(value) {
+          let interior = dq_full_rx.captures(value)[1]
+          parsed = interior.replace("\\\\", with: "__xsh_backslash_sentinel_7f3a__").replace("\\\"", with: "\"").replace("__xsh_backslash_sentinel_7f3a__", with: "\\")
+        } else {
+          valid = false
+        }
+      } else if sq_start_rx.matches(value) {
+        if sq_full_rx.matches(value) {
+          parsed = sq_full_rx.captures(value)[1]
+        } else {
+          valid = false
+        }
+      } else {
+        parsed = value
+      }
+      if valid {
+        settings[name] = parsed ?? ""
+      } else {
+        bad += [lineno]
+      }
+    } else {
+      bad += [lineno]
+    }
+  }
+}
+
+if bad.len() > 0 {
+  for n in bad {
+    eprint f"app.env:{n}: malformed line"
+  }
+  exit 2
+}
+
+var own_path: Str? = null
+match try run.text printenv PATH {
+  Ok(v) => own_path = v.trim()
+  Err(e) => ()
+}
+if own_path == null {
+  match try run.text /usr/bin/printenv PATH {
+    Ok(v) => own_path = v.trim()
+    Err(e) => ()
+  }
+}
+
+var environment: Map[Str] = {}
+if own_path != null {
+  environment["PATH"] = own_path
+}
+for {key, value} in settings {
+  environment[key] = value
+}
+
+let cmd = process.command_argv(args[0], args)
+let exec_result = unix.exec_env(cmd, environment)
+if exec_result is Err(_) {
+  eprint "cannot start command"
+}
+exit 127

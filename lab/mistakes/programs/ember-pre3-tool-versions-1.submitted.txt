@@ -1,0 +1,75 @@
+type Tool = {name: Str, path: Str, arg: Str, min: Str, timeout_ms: Int}
+
+const version_re = rx"[0-9]+(\.[0-9]+)+"
+
+pure to_int(s: Str) -> Int {
+  s.parse_int() ?? 0
+}
+
+pure version_parts(v: Str) -> List[Int] {
+  [to_int(p) for p in v.split(".")]
+}
+
+pure compare_versions(a: List[Int], b: List[Int]) -> Int {
+  var sign = 0
+  let n = if a.len() > b.len() { a.len() } else { b.len() }
+  for i in range(n) {
+    let av = if i < a.len() { a[i] } else { 0 }
+    let bv = if i < b.len() { b[i] } else { 0 }
+    if sign == 0 and av != bv {
+      if av > bv { sign = 1 } else { sign = -1 }
+    }
+  }
+  sign
+}
+
+pure first_version(text: Str) -> Str {
+  var version = ""
+  let found = version_re.find(text)
+  if found.len() != 0 {
+    version = found[0].text
+  }
+  version
+}
+
+let tools = json.read(p"/work/tools.json")?.require(List[Tool])?
+
+var all_ok = true
+for tool in tools {
+  var status = "ok"
+  var shown = "-"
+  let prog = tool.path
+  let arg = tool.arg
+  let limit = 1ms * tool.timeout_ms
+  let attempt = try run.capture --text --timeout=$limit $prog $arg
+  match attempt {
+    Ok(out) => {
+      if out.status.ok {
+        let version = first_version(out.stdout + out.stderr)
+        if version == "" {
+          status = "unknown"
+        } else {
+          shown = version
+          if compare_versions(version_parts(version), version_parts(tool.min)) < 0 {
+            status = "old"
+          }
+        }
+      } else {
+        status = "unknown"
+      }
+    }
+    Err(e) => {
+      if e is Timeout {
+        status = "timeout"
+      } else {
+        status = "missing"
+      }
+    }
+  }
+  print f"{tool.name} {status} {shown}"
+  if status != "ok" {
+    all_ok = false
+  }
+}
+exit 0 if all_ok
+exit 4

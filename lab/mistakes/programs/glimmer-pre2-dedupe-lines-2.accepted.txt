@@ -1,0 +1,33 @@
+for a in args {
+  if fp"{a}".is_file() ?? false {
+  } else {
+    eprint f"error: not an existing regular file: {a}"
+    exit 2
+  }
+}
+
+var seen: List[Str] = []
+var kept: List[Str] = []
+
+for a in args {
+  let text = fp"{a}".read_text()?
+  for line in text.lines() {
+    var t = line
+    while t.ends_with(" ") or t.ends_with("\t") or t.ends_with("\r") {
+      t = t[..t.count_chars() - 1]
+    }
+    if t == "" {
+    } else if t in seen {
+    } else {
+      seen += [t]
+      kept += [t]
+    }
+  }
+}
+
+var out = ""
+if kept.len() > 0 {
+  out = kept.join("\n") + "\n"
+}
+p"/work/out.txt".write_atomic(out)?
+print (kept.len())

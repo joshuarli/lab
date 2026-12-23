@@ -1,0 +1,111 @@
+pure ascii_lower(s: Str) -> Str {
+  var out = ""
+  for c in s {
+    var lc = c
+    for i in range(26) {
+      if c == "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i..i + 1] {
+        lc = "abcdefghijklmnopqrstuvwxyz"[i..i + 1]
+      }
+    }
+    out += lc
+  }
+  out
+}
+
+pure fields_of(line: Str) -> List[Str] {
+  var out: List[Str] = []
+  var cur = ""
+  for c in line {
+    if c == "#" {
+      break
+    }
+    if c == " " or c == "\t" or c == "\r" {
+      if cur != "" {
+        out += [cur]
+        cur = ""
+      }
+    } else {
+      cur += c
+    }
+  }
+  if cur != "" {
+    out += [cur]
+  }
+  out
+}
+
+let children = fs.children(p"/work/hosts.d")?
+let frags = children |> where .kind == "file" |> where .name.ends_with(".hosts") |> sort-by .name
+
+var malformed: List[Str] = []
+var conflict_names: List[Str] = []
+var addr_order: List[Str] = []
+var names_by_addr: Map[Str] = {}
+var first_addr: Map[Str] = {}
+var first_file: Map[Str] = {}
+var conflict_addr: Map[Str] = {}
+var conflict_file: Map[Str] = {}
+var name_count = 0
+
+for entry in frags {
+  let text = entry.path.read_text()?
+  let lines = text.split("\n")
+  var line_no = 0
+  for line in lines {
+    line_no += 1
+    let fields = fields_of(line)
+    if fields.len() == 0 {
+      continue
+    }
+    if fields.len() == 1 {
+      malformed += [f"malformed {entry.name} {line_no}"]
+      continue
+    }
+    let address = fields[0]
+    for raw_name in fields[1..] {
+      let name = ascii_lower(raw_name)
+      let existing = first_addr.get(name)
+      if existing == null {
+        first_addr[name] = address
+        first_file[name] = entry.name
+        name_count += 1
+        if names_by_addr.get(address) == null {
+          addr_order += [address]
+          names_by_addr[address] = name
+        } else {
+          names_by_addr[address] = names_by_addr[address] + " " + name
+        }
+      } else {
+        if existing != address {
+          if conflict_addr.get(name) == null {
+            conflict_addr[name] = address
+            conflict_file[name] = entry.name
+            conflict_names += [name]
+          }
+        }
+      }
+    }
+  }
+}
+
+if malformed.len() > 0 or conflict_names.len() > 0 {
+  for line in malformed {
+    eprint f"{line}"
+  }
+  let sorted_conflicts = conflict_names |> sort()
+  for name in sorted_conflicts {
+    let a1 = first_addr[name]
+    let f1 = first_file[name]
+    let a2 = conflict_addr[name]
+    let f2 = conflict_file[name]
+    eprint f"conflict {name} {a1} {f1} {a2} {f2}"
+  }
+  exit 4
+}
+
+var out_text = ""
+for addr in addr_order {
+  out_text += addr + " " + names_by_addr[addr] + "\n"
+}
+p"/work/hosts".write_atomic(out_text)?
+print f"{name_count}"

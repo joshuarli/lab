@@ -1,0 +1,63 @@
+const ts = rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+
+let text = p"/work/app.log".read_text()?
+var raw_parts = text.split("\n")
+if raw_parts.len() > 0 and raw_parts[raw_parts.len() - 1] == "" {
+  raw_parts = raw_parts[0..raw_parts.len() - 1]
+}
+
+var by_day: Map[List[Str]] = {}
+var current: Str? = null
+var orphaned: Int = 0
+
+for line in raw_parts {
+  if ts.matches(line) {
+    let day = line.byte_slice(0, 10)
+    current = day
+    match by_day.get(day) {
+      Ok(existing) => by_day[day] = existing + [line]
+      Err(_) => by_day[day] = [line]
+    }
+  } else {
+    if current != null {
+      let day = current ?? ""
+      match by_day.get(day) {
+        Ok(existing) => by_day[day] = existing + [line]
+        Err(_) => by_day[day] = [line]
+      }
+    } else {
+      orphaned += 1
+    }
+  }
+}
+
+let out_dir = p"/work/days"
+out_dir.mkdir(parents: true)?
+
+var written: Int = 0
+var unchanged: Int = 0
+
+for day in by_day.keys() {
+  let lines = by_day.get(day) ?? []
+  var content = ""
+  for line in lines {
+    content += line + "\n"
+  }
+  let dest = out_dir / f"{day}.log"
+  match dest.read_text() {
+    Ok(old) if old == content => {
+      print f"unchanged {day} {lines.len()}"
+      unchanged += 1
+    }
+    else => {
+      dest.write_atomic(content)?
+      print f"written {day} {lines.len()}"
+      written += 1
+    }
+  }
+}
+
+print f"{written} written, {unchanged} unchanged"
+if orphaned > 0 {
+  eprint f"orphaned {orphaned}"
+}

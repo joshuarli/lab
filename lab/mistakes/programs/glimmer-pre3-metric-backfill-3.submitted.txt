@@ -1,0 +1,167 @@
+use svc
+
+type FillRow = {day: Str, value: Str}
+
+pure is_digits(s: Str) -> Bool {
+  if s == "" {
+    false
+  } else {
+    var ok = true
+    var i = 0
+    while i < s.byte_len() {
+      let c = s[i..i + 1]
+      if c < "0" or c > "9" {
+        ok = false
+      }
+      i += 1
+    }
+    ok
+  }
+}
+
+proc parse_date(s: Str) -> Int? {
+  if s.byte_len() != 10 {
+    null
+  } else if s[4..5] != "-" or s[7..8] != "-" {
+    null
+  } else {
+    let ytxt = s[0..4]
+    let mtxt = s[5..7]
+    let dtxt = s[8..10]
+    if !is_digits(ytxt) or !is_digits(mtxt) or !is_digits(dtxt) {
+      null
+    } else {
+      let y = match ytxt.parse_int() {
+        Ok(v) => v
+        Err(_) => -1
+      }
+      let m = match mtxt.parse_int() {
+        Ok(v) => v
+        Err(_) => -1
+      }
+      let d = match dtxt.parse_int() {
+        Ok(v) => v
+        Err(_) => -1
+      }
+      if y < 1 or y > 9999 or m < 1 or m > 12 or d < 1 or d > 31 {
+        null
+      } else {
+        match time.from_calendar(year: y, month: m, day: d, utc: true) {
+          Ok(v) => v
+          Err(_) => null
+        }
+      }
+    }
+  }
+}
+
+if args.len() != 4 {
+  eprint "usage: METRIC FROM TO BATCH"
+  exit 2
+}
+
+let metric = args[0]
+let from_day = args[1]
+let to_day = args[2]
+let batch_txt = args[3]
+
+let from_ns = parse_date(from_day)
+let to_ns = parse_date(to_day)
+
+if from_ns == null or to_ns == null {
+  eprint "invalid date"
+  exit 2
+}
+
+let from_epoch = from_ns ?? 0
+let to_epoch = to_ns ?? 0
+
+if from_epoch > to_epoch {
+  eprint "FROM after TO"
+  exit 2
+}
+
+if !is_digits(batch_txt) {
+  eprint "invalid BATCH"
+  exit 2
+}
+
+let batch = match batch_txt.parse_int() {
+  Ok(v) => v
+  Err(_) => 0
+}
+
+if batch < 1 {
+  eprint "invalid BATCH"
+  exit 2
+}
+
+let csv_data = csv.read(p"/work/fill.csv")?
+let fill_rows = csv_data.require(List[FillRow])?
+
+var fill_map: Map[Int] = {}
+
+for row in fill_rows {
+  match row.value.parse_int() {
+    Ok(v) => fill_map[row.day] = v
+    Err(_) => ()
+  }
+}
+
+let existing = svc.series_points(metric: metric, from_day: from_day, to_day: to_day)?
+
+var existing_days: List[Str] = []
+for p in existing {
+  existing_days += [p.day]
+}
+
+var gaps: List[Str] = []
+var unfilled: List[Str] = []
+var fillable: List[svc.Point] = []
+
+var epoch = from_epoch
+let day_ns: Int = 86400 * 1000000000
+
+while epoch <= to_epoch {
+  let ds = time.format(epoch, "%Y-%m-%d", utc: true)?
+  if ds not in existing_days {
+    gaps += [ds]
+    match fill_map.get(ds) {
+      Ok(v) => fillable += [svc.Point(day: ds, value: v)]
+      Err(_) => unfilled += [ds]
+    }
+  }
+  epoch += day_ns
+}
+
+var filled: List[Str] = []
+var failed: List[Str] = []
+
+var idx = 0
+while idx < fillable.len() {
+  let end = if idx + batch < fillable.len() { idx + batch } else { fillable.len() }
+  let batch_points = fillable[idx..end]
+  let res = svc.series_backfill(metric: metric, points: batch_points)
+  match res {
+    Ok(_) => {
+      for p in batch_points {
+        filled += [p.day]
+      }
+    }
+    Err(_) => {
+      for p in batch_points {
+        failed += [p.day]
+      }
+    }
+  }
+  idx = end
+}
+
+let out = {gaps: gaps, filled: filled, unfilled: unfilled, failed: failed}
+print (json.encode(out)?)
+
+if failed.len() > 0 {
+  exit 4
+} else {
+  exit 0
+}

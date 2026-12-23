@@ -1,0 +1,109 @@
+type Cand = {path: Str, bytes: Int}
+
+pure has_dot(s: Str) -> Bool {
+  var found = false
+  for i in range(s.count_chars()) {
+    if s[i] == "." {
+      found = true
+    }
+  }
+  found
+}
+
+pure parse_count(s: Str) -> Int {
+  if s.count_chars() == 0 {
+    return -1
+  }
+  var val = 0
+  for i in range(s.count_chars()) {
+    let ch = s[i]
+    if ch < "0" or ch > "9" {
+      return -1
+    }
+    let d = ch as Int
+    if val < 100000000 {
+      val = val * 10 + d
+    }
+  }
+  val
+}
+
+var count = 5
+var exts: List[Str] = []
+var root_text: Str? = null
+var i = 0
+while i < args.len() {
+  let a = args[i]
+  if root_text != null {
+    eprint "usage: too many operands"
+    exit 2
+  }
+  if a == "--count" {
+    if i + 1 >= args.len() {
+      eprint "usage: --count requires a value"
+      exit 2
+    }
+    let v = args[i + 1]
+    let parsed = parse_count(v)
+    if parsed < 1 {
+      eprint "usage: --count must be a decimal integer of at least 1"
+      exit 2
+    }
+    count = parsed
+    i += 2
+  } else if a == "--ext" {
+    if i + 1 >= args.len() {
+      eprint "usage: --ext requires a value"
+      exit 2
+    }
+    let v = args[i + 1]
+    if v.count_chars() == 0 {
+      eprint "usage: --ext value must not be empty"
+      exit 2
+    }
+    if has_dot(v) {
+      eprint "usage: --ext value must not contain a dot"
+      exit 2
+    }
+    exts += [v]
+    i += 2
+  } else {
+    if a.count_chars() == 0 {
+      eprint "usage: ROOT must not be empty"
+      exit 2
+    }
+    if a[0] == "-" {
+      eprint "usage: unknown option"
+      exit 2
+    }
+    root_text = a
+    i += 1
+  }
+}
+if root_text == null {
+  eprint "usage: exactly one ROOT operand is required"
+  exit 2
+}
+let root_str = root_text ?? ""
+let root = fp"{root_str}"
+let root_ok = root.is_dir() ?? false
+if !root_ok {
+  eprint "usage: ROOT is not a directory"
+  exit 2
+}
+let lowered_exts = [v.lower() for v in exts]
+let candidates: List[Cand] = collect {
+  for e in fs.walk(root, gitignore: false, hidden: true)? {
+    if e.kind == "file" {
+      let ext = e.ext.lower()
+      var keep = true
+      if lowered_exts.len() > 0 {
+        keep = ext in lowered_exts
+      }
+      let rel = e.path.relative_to(root).display()
+      yield Cand(path: rel, bytes: e.size) when keep
+    }
+  }
+}
+let selected = candidates |> sort-by .path |> sort-by(desc: true) .bytes |> take(count)
+print (json.encode(selected, field_order: ["path", "bytes"])?)

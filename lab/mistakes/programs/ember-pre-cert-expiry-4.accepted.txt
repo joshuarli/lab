@@ -1,0 +1,281 @@
+use svc
+
+type Expiring = {host: Str, expires: Str, days_left: Int}
+type ErrorEntry = {host: Str, kind: Str}
+type Output = {errors: List[ErrorEntry], expiring: List[Expiring], unknown: List[Str]}
+
+proc usage_error(msg: Str) {
+  eprint $msg
+  exit 2
+}
+
+pure floor_div(a: Int, b: Int) -> Int {
+  if a >= 0 {
+    return a / b
+  }
+  let numerator = -a + b - 1
+  let q = numerator / b
+  return -q
+}
+
+pure is_leap(y: Int) -> Bool {
+  let by400 = y % 400 == 0
+  let by100 = y % 100 == 0
+  let by4 = y % 4 == 0
+  if by400 {
+    return true
+  }
+  if by100 {
+    return false
+  }
+  return by4
+}
+
+pure days_in_month(y: Int, m: Int) -> Int {
+  if m == 1 {
+    return 31
+  }
+  if m == 2 {
+    if is_leap(y) {
+      return 29
+    }
+    return 28
+  }
+  if m == 3 {
+    return 31
+  }
+  if m == 4 {
+    return 30
+  }
+  if m == 5 {
+    return 31
+  }
+  if m == 6 {
+    return 30
+  }
+  if m == 7 {
+    return 31
+  }
+  if m == 8 {
+    return 31
+  }
+  if m == 9 {
+    return 30
+  }
+  if m == 10 {
+    return 31
+  }
+  if m == 11 {
+    return 30
+  }
+  return 31
+}
+
+pure valid_date(y: Int, m: Int, d: Int) -> Bool {
+  if m < 1 or m > 12 {
+    return false
+  }
+  if d < 1 {
+    return false
+  }
+  if d > days_in_month(y, m) {
+    return false
+  }
+  return true
+}
+
+pure days_from_civil(y: Int, m: Int, d: Int) -> Int {
+  var yy = y
+  if m <= 2 {
+    yy = y - 1
+  }
+  let era = floor_div(yy, 400)
+  let yoe = yy - era * 400
+  var mp = m + 9
+  if m > 2 {
+    mp = m - 3
+  }
+  let doy = (153 * mp + 2) / 5 + d - 1
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+  return era * 146097 + doe - 719468
+}
+
+pure date_to_days(s: Str) -> Int? {
+  if s.count_chars() != 10 {
+    return null
+  }
+  if s[4..5] != "-" {
+    return null
+  }
+  if s[7..8] != "-" {
+    return null
+  }
+  var pos = 0
+  while pos < 10 {
+    if pos == 4 or pos == 7 {
+      pos += 1
+      continue
+    }
+    let c = s[pos..pos + 1]
+    if c < "0" or c > "9" {
+      return null
+    }
+    pos += 1
+  }
+  let y = s[0..4].parse_int() ?? -1
+  let m = s[5..7].parse_int() ?? -1
+  let d = s[8..10].parse_int() ?? -1
+  if !valid_date(y, m, d) {
+    return null
+  }
+  return days_from_civil(y, m, d)
+}
+
+pure parse_nonneg(s: Str) -> Int? {
+  if s.count_chars() == 0 {
+    return null
+  }
+  var pos = 0
+  while pos < s.count_chars() {
+    let c = s[pos..pos + 1]
+    if c < "0" or c > "9" {
+      return null
+    }
+    pos += 1
+  }
+  let v = s.parse_int() ?? -1
+  if v < 0 {
+    return null
+  }
+  return v
+}
+
+var days_n = 30
+var today_text: Str? = null
+var seen_days = false
+var arg_idx = 0
+while arg_idx < args.len() {
+  let a = args[arg_idx]
+  if a == "--days" {
+    if seen_days {
+      usage_error("usage: [--days N] TODAY")
+    }
+    seen_days = true
+    if arg_idx + 1 >= args.len() {
+      usage_error("usage: [--days N] TODAY")
+    }
+    let parsed = parse_nonneg(args[arg_idx + 1])
+    if parsed == null {
+      usage_error("usage: [--days N] TODAY")
+    }
+    days_n = parsed ?? 30
+    arg_idx += 2
+  } else if a.count_chars() > 0 and a[0..1] == "-" {
+    usage_error("usage: [--days N] TODAY")
+  } else {
+    if today_text != null {
+      usage_error("usage: [--days N] TODAY")
+    }
+    today_text = a
+    arg_idx += 1
+  }
+}
+
+let today_days_opt = date_to_days(today_text ?? "")
+if today_days_opt == null {
+  usage_error("usage: [--days N] TODAY")
+}
+let today_days = today_days_opt ?? 0
+
+var hosts: List[Str] = []
+var seen_hosts: Map[Bool] = {}
+let hosts_file = p"/work/hosts.txt"
+for line in hosts_file.lines()? {
+  let trimmed = line.trim()
+  if trimmed == "" {
+    continue
+  }
+  if trimmed[0..1] == "#" {
+    continue
+  }
+  let host = trimmed
+  if host in seen_hosts {
+    continue
+  }
+  seen_hosts[host] = true
+  hosts += [host]
+}
+
+var expiring: List[Expiring] = []
+var unknown: List[Str] = []
+var errors: List[ErrorEntry] = []
+
+for host in hosts {
+  var attempts = 0
+  var settled = false
+  var broken = false
+  var last_kind = "Failed"
+  while attempts < 3 and !settled {
+    attempts += 1
+    match svc.certs_info(host) {
+      Ok(cert) => {
+        let not_after = cert.not_after
+        let exp_days = date_to_days(not_after[0..10]) ?? 0
+        let left = exp_days - today_days
+        if left <= days_n {
+          expiring += [Expiring(host: host, expires: not_after, days_left: left)]
+        }
+        settled = true
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        unknown += [host]
+        settled = true
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        last_kind = "Timeout"
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        last_kind = "Unavailable"
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        last_kind = "RateLimited"
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        last_kind = "PermissionDenied"
+        broken = true
+        settled = true
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        last_kind = "Invalid"
+        broken = true
+        settled = true
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        last_kind = "Conflict"
+        broken = true
+        settled = true
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        last_kind = "Failed"
+        broken = true
+        settled = true
+      }
+      else => {
+        last_kind = "Failed"
+        broken = true
+        settled = true
+      }
+    }
+  }
+  if broken or !settled {
+    errors += [ErrorEntry(host: host, kind: last_kind)]
+  }
+}
+
+expiring = expiring |> sort-by .host |> sort-by .expires
+unknown = unknown |> sort()
+errors = errors |> sort-by .host
+
+let output = Output(errors: errors, expiring: expiring, unknown: unknown)
+let out_text = json.encode(output)?
+print $out_text

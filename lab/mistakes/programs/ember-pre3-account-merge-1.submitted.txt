@@ -1,0 +1,75 @@
+use svc
+
+type Account = svc.Account
+type Item = svc.Item
+
+type Merged = {keep: Str, removed: Str, moved: Int}
+type Stopped = {account: Str, kind: Str}
+type Output = {merged: List[Merged], stopped: Stopped?}
+
+pure error_kind_name(e: Error) -> Str {
+  match e {
+    Err(svc.ServiceError.Timeout(_)) => "Timeout"
+    Err(svc.ServiceError.Unavailable(_)) => "Unavailable"
+    Err(svc.ServiceError.RateLimited(_)) => "RateLimited"
+    Err(svc.ServiceError.NotFound(_)) => "NotFound"
+    Err(svc.ServiceError.PermissionDenied(_)) => "PermissionDenied"
+    Err(svc.ServiceError.Invalid(_)) => "Invalid"
+    Err(svc.ServiceError.Conflict(_)) => "Conflict"
+    Err(svc.ServiceError.Failed(_)) => "Failed"
+    else => "Failed"
+  }
+}
+
+cli main(workspace: Str) {
+  let accounts = svc.accounts_list(workspace)?
+  var groups: Map[List[Account]] = {}
+  for account in accounts {
+    let key = account.email.trim().lower()
+    var group = groups.get(key) ?? []
+    group += [account]
+    groups[key] = group
+  }
+  var merged: List[Merged] = []
+  var stopped: Stopped? = null
+  for key in groups.keys() |> sort() {
+    if stopped == null {
+      let group = groups[key]?
+      if group.len() > 1 {
+        let sorted_group = group |> sort-by .created
+        let keep = sorted_group[0..1][0]
+        for dup in sorted_group[1..] {
+          if stopped == null {
+            match svc.items_list(dup.id) {
+              Ok(items) => {
+                var moved = 0
+                var failed: Stopped? = null
+                for item in items {
+                  if failed == null {
+                    match svc.items_move(item.id, keep.id) {
+                      Ok(_) => moved += 1
+                      Err(e) => failed = Stopped(account: dup.id, kind: error_kind_name(e))
+                    }
+                  }
+                }
+                if failed != null {
+                  stopped = failed
+                } else {
+                  match svc.accounts_delete(dup.id) {
+                    Ok(_) => merged += [Merged(keep: keep.id, removed: dup.id, moved: moved)]
+                    Err(e) => stopped = Stopped(account: dup.id, kind: error_kind_name(e))
+                  }
+                }
+              }
+              Err(e) => stopped = Stopped(account: dup.id, kind: error_kind_name(e))
+            }
+          }
+        }
+      }
+    }
+  }
+  let output = Output(merged: merged, stopped: stopped)
+  print (json.encode(output)?)
+  exit 5 if stopped != null
+  exit 0
+}

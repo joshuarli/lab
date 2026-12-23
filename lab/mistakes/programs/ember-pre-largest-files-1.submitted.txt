@@ -1,0 +1,80 @@
+type Cand = {rel: Str, bytes: Int}
+type Out = {path: Str, bytes: Int}
+
+var count = 5
+var exts: List[Str] = []
+var root_s: Str? = null
+var pending: Str? = null
+
+for raw in args {
+  if pending != null {
+    if pending == "count" {
+      var bad = raw.byte_len() == 0
+      for ch in raw {
+        if ch != "0" and ch != "1" and ch != "2" and ch != "3" and ch != "4" and ch != "5" and ch != "6" and ch != "7" and ch != "8" and ch != "9" {
+          bad = true
+        }
+      }
+      let parsed = raw.parse_int() ?? 0
+      if bad or parsed < 1 {
+        eprint "usage: --count must be a decimal integer at least 1"
+        exit 2
+      }
+      count = parsed
+    } else {
+      var bad_ext = raw.byte_len() == 0
+      for ch in raw {
+        if ch == "." {
+          bad_ext = true
+        }
+      }
+      if bad_ext {
+        eprint "usage: --ext must be a non-empty extension without a dot"
+        exit 2
+      }
+      exts += [raw]
+    }
+    pending = null
+  } else if root_s != null {
+    eprint "usage: exactly one ROOT operand is required"
+    exit 2
+  } else if raw == "--count" {
+    pending = "count"
+  } else if raw == "--ext" {
+    pending = "ext"
+  } else {
+    root_s = raw
+  }
+}
+
+if pending != null {
+  eprint "usage: missing option value"
+  exit 2
+}
+if root_s == null {
+  eprint "usage: exactly one ROOT operand is required"
+  exit 2
+}
+
+let root_text = root_s ?? ""
+let root_path = fp"{root_text}"
+let is_dir = root_path.is_dir() ?? false
+if not is_dir {
+  eprint "usage: ROOT is not a directory"
+  exit 2
+}
+
+let lowered: List[Str] = [x.lower() for x in exts]
+var cands: List[Cand] = []
+for e in fs.walk(root_path, gitignore: false, hidden: true)? {
+  if e.kind == "file" {
+    if exts.len() == 0 or e.ext.lower() in lowered {
+      let rel = e.path.relative_to(root_path).display()
+      cands += [Cand(rel: rel, bytes: e.size)]
+    }
+  }
+}
+
+let sorted = cands |> sort-by .rel |> sort-by(desc: true) .bytes
+let rows: List[Out] = sorted |> take(count) |> map { |c| Out(path: c.rel, bytes: c.bytes) }
+print (json.encode(rows, field_order: ["path", "bytes"])?)

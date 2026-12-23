@@ -1,0 +1,143 @@
+type UserRec = {name: Str, country: Str}
+
+pure find_col(header: List[Str], name: Str) -> Int {
+  for i in range(header.len()) {
+    if header[i] == name {
+      return i
+    }
+  }
+  return -1
+}
+
+pure parse_csv(text: Str) -> List[List[Str]] {
+  let chars = [c for c in text]
+  var rows: List[List[Str]] = []
+  var row: List[Str] = []
+  var field: Str = ""
+  var in_quotes: Bool = false
+  var at_start: Bool = true
+  var i: Int = 0
+  while i < chars.len() {
+    let c = chars[i]
+    if in_quotes {
+      if c == "\"" {
+        if i + 1 < chars.len() and chars[i + 1] == "\"" {
+          field += "\""
+          i += 1
+        } else {
+          in_quotes = false
+        }
+      } else {
+        field += c
+      }
+    } else {
+      if at_start and c == "\"" {
+        in_quotes = true
+        at_start = false
+      } else if c == "," {
+        row += [field]
+        field = ""
+        at_start = true
+      } else if c == "\n" {
+        row += [field]
+        field = ""
+        rows += [row]
+        row = []
+        at_start = true
+      } else {
+        field += c
+        at_start = false
+      }
+    }
+    i += 1
+  }
+  return rows
+}
+
+pure escape_field(field: Str) -> Str {
+  var needs: Bool = false
+  for c in field {
+    if c == "," or c == "\"" or c == "\n" {
+      needs = true
+    }
+  }
+  if !needs {
+    return field
+  }
+  var out: Str = "\""
+  for c in field {
+    if c == "\"" {
+      out += "\"\""
+    } else {
+      out += c
+    }
+  }
+  out += "\""
+  return out
+}
+
+let users_text = p"/work/users.csv".read_text()?
+let orders_text = p"/work/orders.csv".read_text()?
+let users_rows = parse_csv(users_text)
+let orders_rows = parse_csv(orders_text)
+
+if users_rows.len() == 0 {
+  eprint "missing required column"
+  exit 2
+}
+if orders_rows.len() == 0 {
+  eprint "missing required column"
+  exit 2
+}
+
+let users_header = users_rows[0]
+let orders_header = orders_rows[0]
+
+let u_user = find_col(users_header, "user_id")
+let u_name = find_col(users_header, "name")
+let u_country = find_col(users_header, "country")
+let o_order = find_col(orders_header, "order_id")
+let o_user = find_col(orders_header, "user_id")
+let o_amount = find_col(orders_header, "amount")
+
+if u_user < 0 or u_name < 0 or u_country < 0 or o_order < 0 or o_user < 0 or o_amount < 0 {
+  eprint "missing required column"
+  exit 2
+}
+
+var users: Map[UserRec] = {}
+for row in users_rows[1..] {
+  let uid = row[u_user]
+  users[uid] = UserRec(name: row[u_name], country: row[u_country])
+}
+
+var out_rows: List[List[Str]] = [["order_id", "user_id", "name", "country", "amount"]]
+var joined_count: Int = 0
+let total_orders = orders_rows.len() - 1
+
+for row in orders_rows[1..] {
+  let uid = row[o_user]
+  guard let u = users.get(uid) else { continue }
+  out_rows += [[row[o_order], uid, u.name, u.country, row[o_amount]]]
+  joined_count += 1
+}
+
+var output: Str = ""
+for row in out_rows {
+  var first: Bool = true
+  for field in row {
+    if !first {
+      output += ","
+    }
+    first = false
+    output += escape_field(field)
+  }
+  output += "\n"
+}
+
+p"/work/joined.csv".write_atomic(output)?
+print f"{joined_count}"
+let skipped = total_orders - joined_count
+if skipped > 0 {
+  eprint f"skipped {skipped}"
+}

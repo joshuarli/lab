@@ -1,0 +1,91 @@
+use svc
+
+pure type_of(body: Str) -> Str? {
+  let decoded = json.decode(body)
+  match decoded {
+    Err(_) => null
+    Ok(value) => match value.require(Map[Any]) {
+      Err(_) => null
+      Ok(obj) => {
+        let raw = obj.get("type")
+        if raw != null {
+          match raw.require(Str) {
+            Ok(t) => t
+            Err(_) => null
+          }
+        } else {
+          null
+        }
+      }
+    }
+  }
+}
+
+var acked: Int = 0
+var dead_lettered: Int = 0
+var failed: Int = 0
+var duplicates: Int = 0
+var batches: Int = 0
+var drained: Bool = false
+var finished: Bool = false
+var consecutive_failures: Int = 0
+var seen: Map[Bool] = {}
+var by_type: Map[Int] = {}
+
+while finished == false {
+  match svc.queue_receive(3) {
+    Err(_) => {
+      consecutive_failures += 1
+      if consecutive_failures >= 3 {
+        finished = true
+      }
+    }
+    Ok(batch) => {
+      consecutive_failures = 0
+      if batch.messages.len() == 0 {
+        drained = true
+        finished = true
+      } else {
+        batches += 1
+        for msg in batch.messages {
+          if msg.id in seen {
+            duplicates += 1
+          } else {
+            seen[msg.id] = true
+            let msg_type = type_of(msg.body)
+            if msg_type != null {
+              let t = msg_type ?? ""
+              match svc.queue_ack(msg.id) {
+                Ok(_) => {
+                  acked += 1
+                  let current = by_type.get(t) ?? 0
+                  by_type[t] = current + 1
+                }
+                Err(_) => {
+                  failed += 1
+                }
+              }
+            } else {
+              match svc.queue_dead_letter(msg.id, "malformed") {
+                Ok(_) => {
+                  dead_lettered += 1
+                }
+                Err(_) => {
+                  failed += 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+let line = json.encode({acked: acked, dead_lettered: dead_lettered, failed: failed, duplicates: duplicates, batches: batches, drained: drained, by_type: by_type}) ?? "{}"
+print f"{line}"
+
+if drained and failed == 0 {
+  exit 0
+}
+exit 4

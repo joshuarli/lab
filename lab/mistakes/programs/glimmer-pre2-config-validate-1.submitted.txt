@@ -1,0 +1,98 @@
+const name_re = rx"^[a-z][a-z0-9-]{0,31}$"
+
+let dir = p"/work/configs"
+let entries = fs.children(dir)?
+var names: List[Str] = []
+for entry in entries {
+  if entry.kind == "file" and entry.name.byte_len() >= 5 and entry.name[entry.name.byte_len() - 5..] == ".json" {
+    names += [entry.name]
+  }
+}
+let sorted = names |> sort()
+var seen: List[Str] = []
+var total = 0
+var invalid = 0
+for name in sorted {
+  total += 1
+  let path = dir / name
+  var codes: List[Str] = []
+  let text_result = try path.read_text()
+  match text_result {
+    Err(_) => codes += ["invalid-json"]
+    Ok(text) => {
+      match try json.decode(text) {
+        Err(_) => codes += ["invalid-json"]
+        Ok(value) => {
+          match try value.require(Map[Any]) {
+            Err(_) => codes += ["not-an-object"]
+            Ok(obj) => {
+              match try obj.get("name") {
+                Err(_) => codes += ["name-missing"]
+                Ok(name_value) => {
+                  match try name_value.require(Str) {
+                    Err(_) => codes += ["name-invalid"]
+                    Ok(valid_name) => {
+                      if name_re.matches(valid_name) {
+                        if valid_name in seen {
+                          codes += ["name-duplicate"]
+                        }
+                        seen += [valid_name]
+                      } else {
+                        codes += ["name-invalid"]
+                      }
+                    }
+                  }
+                }
+              }
+              match try obj.get("port") {
+                Err(_) => codes += ["port-missing"]
+                Ok(port_value) => {
+                  match try port_value.require(Int) {
+                    Err(_) => codes += ["port-type"]
+                    Ok(port) => {
+                      if port < 1 or port > 65535 {
+                        codes += ["port-range"]
+                      }
+                    }
+                  }
+                }
+              }
+              match try obj.get("replicas") {
+                Ok(replicas_value) => {
+                  match try replicas_value.require(Int) {
+                    Err(_) => codes += ["replicas-type"]
+                    Ok(replicas) => {
+                      if replicas < 1 or replicas > 10 {
+                        codes += ["replicas-range"]
+                      }
+                    }
+                  }
+                }
+                else => ()
+              }
+              match try obj.get("tags") {
+                Ok(tags_value) => {
+                  match try tags_value.require(List[Str]) {
+                    Err(_) => codes += ["tags-invalid"]
+                    Ok(_) => ()
+                  }
+                }
+                else => ()
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  let sorted_codes = codes |> sort()
+  for code in sorted_codes {
+    print f"{name}: {code}"
+  }
+  if codes.len() > 0 {
+    invalid += 1
+  }
+}
+print f"checked {total} configs, {invalid} invalid"
+exit 4 if invalid > 0
+exit 0

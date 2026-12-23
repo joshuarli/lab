@@ -1,0 +1,225 @@
+pure char_at(s: Str, i: Int) -> Str {
+  return s.byte_slice(offset: i, length: 1)
+}
+
+pure is_digit(s: Str) -> Bool {
+  return s in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+}
+
+pure all_digits(s: Str, start: Int, count: Int) -> Bool {
+  var ok = true
+  for i in range(count) {
+    ok = ok and is_digit(char_at(s, start + i))
+  }
+  return ok
+}
+
+pure valid_ts(s: Str) -> Bool {
+  let n = s.byte_len()
+  if n != 20 and n != 22 and n != 23 and n != 24 {
+    return false
+  }
+  if char_at(s, n - 1) != "Z" {
+    return false
+  }
+  if char_at(s, 4) != "-" {
+    return false
+  }
+  if char_at(s, 7) != "-" {
+    return false
+  }
+  if char_at(s, 10) != "T" {
+    return false
+  }
+  if char_at(s, 13) != ":" {
+    return false
+  }
+  if char_at(s, 16) != ":" {
+    return false
+  }
+  var ok = true
+  ok = ok and all_digits(s, 0, 4)
+  ok = ok and all_digits(s, 5, 2)
+  ok = ok and all_digits(s, 8, 2)
+  ok = ok and all_digits(s, 11, 2)
+  ok = ok and all_digits(s, 14, 2)
+  ok = ok and all_digits(s, 17, 2)
+  if ok == false {
+    return false
+  }
+  if n > 20 {
+    if char_at(s, 20) != "." {
+      return false
+    }
+    if all_digits(s, 21, n - 22) == false {
+      return false
+    }
+  }
+  return true
+}
+
+pure norm_ts(s: Str) -> Str {
+  let n = s.byte_len()
+  let base = s.byte_slice(offset: 0, length: 19)
+  var frac = "000"
+  if n > 20 {
+    let digits = s.byte_slice(offset: 21, length: n - 22)
+    if digits.byte_len() == 1 {
+      frac = digits + "00"
+    }
+    if digits.byte_len() == 2 {
+      frac = digits + "0"
+    }
+    if digits.byte_len() == 3 {
+      frac = digits
+    }
+  }
+  return f"{base}.{frac}"
+}
+
+var usage = false
+var pending = ""
+var seen_start = false
+var seen_end = false
+var has_start = false
+var has_end = false
+var start_key = ""
+var end_key = ""
+
+for arg in args {
+  if pending != "" {
+    if valid_ts(arg) {
+      if pending == "--start" {
+        start_key = norm_ts(arg)
+        has_start = true
+      } else {
+        end_key = norm_ts(arg)
+        has_end = true
+      }
+    } else {
+      usage = true
+    }
+    pending = ""
+    continue
+  }
+  if arg == "--start" {
+    if seen_start {
+      usage = true
+    }
+    seen_start = true
+    pending = arg
+    continue
+  }
+  if arg == "--end" {
+    if seen_end {
+      usage = true
+    }
+    seen_end = true
+    pending = arg
+    continue
+  }
+  usage = true
+}
+
+if pending != "" {
+  usage = true
+}
+
+if usage {
+  eprint "usage: [--start TIME] [--end TIME]"
+  exit 2
+}
+
+let text = io.stdin_text()?
+
+var c_debug = 0
+var c_info = 0
+var c_warn = 0
+var c_error = 0
+var kept = 0
+var skipped = 0
+var has_first = false
+var has_last = false
+var first_key = ""
+var last_key = ""
+var first_text = ""
+var last_text = ""
+
+for line in text.lines() {
+  let parts = line.split(separator: " ", maxsplit: 2)
+  var is_entry = false
+  var ts_text = ""
+  var level = ""
+  if parts.len() == 3 {
+    if parts[2].byte_len() > 0 {
+      let cand_ts = parts[0]
+      let cand_level = parts[1]
+      if valid_ts(cand_ts) {
+        let lvl_ok = cand_level == "DEBUG" or cand_level == "INFO" or cand_level == "WARN" or cand_level == "ERROR"
+        if lvl_ok {
+          is_entry = true
+          ts_text = cand_ts
+          level = cand_level
+        }
+      }
+    }
+  }
+  if is_entry == false {
+    skipped = skipped + 1
+    continue
+  }
+  let key = norm_ts(ts_text)
+  var inside = true
+  if has_start {
+    if key < start_key {
+      inside = false
+    }
+  }
+  if has_end {
+    if key < end_key {
+    } else {
+      inside = false
+    }
+  }
+  if inside {
+    kept = kept + 1
+    if level == "DEBUG" {
+      c_debug = c_debug + 1
+    }
+    if level == "INFO" {
+      c_info = c_info + 1
+    }
+    if level == "WARN" {
+      c_warn = c_warn + 1
+    }
+    if level == "ERROR" {
+      c_error = c_error + 1
+    }
+    if has_first == false {
+      has_first = true
+      first_key = key
+      first_text = ts_text
+    }
+    if has_first and key < first_key {
+      first_key = key
+      first_text = ts_text
+    }
+    if has_last == false {
+      has_last = true
+      last_key = key
+      last_text = ts_text
+    }
+    if has_last and key >= last_key {
+      last_key = key
+      last_text = ts_text
+    }
+  }
+}
+
+if has_first {
+  let result = {counts: {DEBUG: c_debug, ERROR: c_error, INFO: c_info, WARN: c_warn}, first: first_text, kept: kept, last: last_text, skipped: skipped}
+  print (json.encode(result)?)
+} else {
+  let result = {counts: {DEBUG: c_debug, ERROR: c_error, INFO: c_info, WARN: c_warn}, first: null, kept: kept, last: null, skipped: skipped}
+  print (json.encode(result)?)
+}

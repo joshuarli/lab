@@ -1,0 +1,160 @@
+pure is_ws(c: Str) -> Bool {
+  return c == " " || c == "\t" || c == "\n" || c == "\r"
+}
+
+pure is_name_char(c: Str) -> Bool {
+  return c >= "a" && c <= "z" || c >= "A" && c <= "Z" || c >= "0" && c <= "9" || c == "_"
+}
+
+pure skip_ws(chars: List[Str], i: Int) -> Int {
+  var j = i
+  while j < chars.len() && is_ws(chars[j]) {
+    j += 1
+  }
+  return j
+}
+
+pure match_word_ci(chars: List[Str], start: Int, word: Str) -> Int {
+  let wchars: List[Str] = [c for c in word]
+  if start + wchars.len() > chars.len() {
+    return -1
+  }
+  var j = 0
+  while j < wchars.len() {
+    if chars[start + j].lower() != wchars[j] {
+      return -1
+    }
+    j += 1
+  }
+  return start + wchars.len()
+}
+
+pure name_at(chars: List[Str], start: Int) -> Str? {
+  var j = start
+  while j < chars.len() && is_name_char(chars[j]) {
+    j += 1
+  }
+  if j == start {
+    return null
+  }
+  return chars[start..j].join("")
+}
+
+pure match_if_not_exists(chars: List[Str], start: Int) -> Int {
+  let a = match_word_ci(chars, start, "if")
+  if a < 0 {
+    return -1
+  }
+  let b = skip_ws(chars, a)
+  if b == a {
+    return -1
+  }
+  let c = match_word_ci(chars, b, "not")
+  if c < 0 {
+    return -1
+  }
+  let d = skip_ws(chars, c)
+  if d == c {
+    return -1
+  }
+  let e = match_word_ci(chars, d, "exists")
+  if e < 0 {
+    return -1
+  }
+  let f = skip_ws(chars, e)
+  if f == e {
+    return -1
+  }
+  return f
+}
+
+pure table_name(stmt: Str) -> Str? {
+  let chars: List[Str] = [c for c in stmt]
+  let after_create = match_word_ci(chars, 0, "create")
+  if after_create >= 0 {
+    let after_table_start = skip_ws(chars, after_create)
+    if after_table_start == after_create {
+      return null
+    }
+    let after_table = match_word_ci(chars, after_table_start, "table")
+    if after_table < 0 {
+      return null
+    }
+    let name_start = skip_ws(chars, after_table)
+    if name_start == after_table {
+      return null
+    }
+    let opt = match_if_not_exists(chars, name_start)
+    var chosen: Str? = null
+    if opt >= 0 {
+      chosen = name_at(chars, opt)
+    }
+    if chosen == null {
+      chosen = name_at(chars, name_start)
+    }
+    return chosen
+  }
+  let after_insert = match_word_ci(chars, 0, "insert")
+  if after_insert >= 0 {
+    let after_into_start = skip_ws(chars, after_insert)
+    if after_into_start == after_insert {
+      return null
+    }
+    let after_into = match_word_ci(chars, after_into_start, "into")
+    if after_into < 0 {
+      return null
+    }
+    let name_start = skip_ws(chars, after_into)
+    if name_start == after_into {
+      return null
+    }
+    return name_at(chars, name_start)
+  }
+  return null
+}
+
+let text = p"/work/dump.sql".read_text()?
+var by_table: Map[List[Str]] = {}
+var table_statements = 0
+var skipped = 0
+var in_string = false
+var cur: List[Str] = []
+
+for ch in text {
+  cur += [ch]
+  if ch == "'" {
+    in_string = !in_string
+  } else if ch == ";" && !in_string {
+    let stmt = cur.join("").trim()
+    let maybe_name = table_name(stmt)
+    if maybe_name != null {
+      let tbl = maybe_name
+      var lst: List[Str] = by_table.get(tbl) ?? []
+      lst += [stmt]
+      by_table[tbl] = lst
+      table_statements += 1
+    } else {
+      skipped += 1
+    }
+    cur = []
+  }
+}
+
+let trailing = cur.join("").trim()
+if in_string || trailing != "" {
+  eprint "dump.sql: malformed dump"
+  exit 2
+}
+
+let out_dir = p"/work/tables"
+out_dir.mkdir(parents: true)?
+
+for tbl in by_table.keys() {
+  var content = ""
+  for stmt in by_table.get(tbl) ?? [] {
+    content += stmt + "\n"
+  }
+  fp"/work/tables/{tbl}.sql".write_atomic(content)?
+}
+
+print f"tables={by_table.keys().len()} statements={table_statements} skipped={skipped}"

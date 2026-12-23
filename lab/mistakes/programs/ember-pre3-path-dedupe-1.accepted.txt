@@ -1,0 +1,52 @@
+if args.len() != 1 {
+  eprint "usage: expected exactly one argument"
+  exit 2
+}
+
+var kept: List[Str] = []
+
+for entry in args[0].split(":") {
+  if entry == "" {
+    eprint f"dropped [{entry}] empty"
+  } else if !entry.starts_with("/") {
+    eprint f"dropped [{entry}] relative"
+  } else {
+    var parts: List[Str] = []
+    for comp in entry.split("/") {
+      if comp != "" and comp != "." {
+        if comp == ".." {
+          if parts.len() > 0 {
+            var trimmed: List[Str] = []
+            for i in range(parts.len() - 1) {
+              trimmed += [parts[i]]
+            }
+            parts = trimmed
+          }
+        } else {
+          parts += [comp]
+        }
+      }
+    }
+
+    var norm = ""
+    for part in parts {
+      norm += "/" + part
+    }
+    if norm == "" {
+      norm = "/"
+    }
+
+    let target = fp"{norm}"
+    let is_dir = try { target.resolve()?.is_dir()? } ?? false
+
+    if !is_dir {
+      eprint f"dropped [{entry}] missing"
+    } else if norm in kept {
+      eprint f"dropped [{entry}] duplicate"
+    } else {
+      kept += [norm]
+    }
+  }
+}
+
+print (kept.join(":"))

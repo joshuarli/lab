@@ -1,0 +1,106 @@
+pure trim_st(s: Str) -> Str {
+  var a = 0
+  var b = s.count_chars()
+  while a < b and (s[a..a + 1] == " " or s[a..a + 1] == "\t") {
+    a += 1
+  }
+  while b > a and (s[b - 1..b] == " " or s[b - 1..b] == "\t") {
+    b -= 1
+  }
+  s[a..b]
+}
+
+proc parse_file(path: Path, label: Str) -> Map[Str] {
+  let text = path.read_text()?
+  var result: Map[Str] = {}
+  var seen: List[Str] = []
+  let lines = text.split("\n")
+  for idx in range(lines.len()) {
+    let lineno = idx + 1
+    let trimmed = trim_st(lines[idx])
+    if trimmed == "" or trimmed.starts_with("#") {
+      continue
+    }
+    var rest = trimmed
+    if rest.starts_with("export") and rest.count_chars() > 6 and (rest[6..7] == " " or rest[6..7] == "\t") {
+      rest = trim_st(rest[6..])
+    }
+    var eq = -1
+    for i in range(rest.count_chars()) {
+      if rest[i..i + 1] == "=" {
+        eq = i
+        break
+      }
+    }
+    if eq < 0 {
+      eprint f"{label}:{lineno}: malformed line"
+      exit 2
+    }
+    let key = trim_st(rest[0..eq])
+    if key == "" or !rx"^[A-Za-z0-9_.-]+$".matches(key) {
+      eprint f"{label}:{lineno}: malformed line"
+      exit 2
+    }
+    if key in seen {
+      eprint f"{label}:{lineno}: duplicate key"
+      exit 2
+    }
+    let raw = trim_st(rest[eq + 1..])
+    var value = raw
+    if raw.count_chars() > 0 and (raw[0..1] == "\"" or raw[0..1] == "'") {
+      let quote = raw[0..1]
+      if raw.count_chars() < 2 or raw[raw.count_chars() - 1..] != quote {
+        eprint f"{label}:{lineno}: malformed quoted value"
+        exit 2
+      }
+      value = raw[1..raw.count_chars() - 1]
+    }
+    seen += [key]
+    result[key] = value
+  }
+  result
+}
+
+let old_map = parse_file(p"/work/old.env", "old.env")?
+let new_map = parse_file(p"/work/new.env", "new.env")?
+
+var all_keys: List[Str] = []
+for k in old_map.keys() {
+  if k not in all_keys {
+    all_keys += [k]
+  }
+}
+for k in new_map.keys() {
+  if k not in all_keys {
+    all_keys += [k]
+  }
+}
+
+let sorted_keys = all_keys |> sort()
+var added = 0
+var removed = 0
+var changed = 0
+for key in sorted_keys {
+  let in_old = key in old_map
+  let in_new = key in new_map
+  if in_new and !in_old {
+    added += 1
+    print f"+{key}"
+  } else if in_old and !in_new {
+    removed += 1
+    print f"-{key}"
+  } else {
+    let old_val = old_map[key] ??
+    let new_val = new_map[key]
+    if old_val != new_val {
+      changed += 1
+      print f"~{key}"
+    }
+  }
+}
+print f"added={added} removed={removed} changed={changed}"
+if added + removed + changed == 0 {
+  exit 0
+} else {
+  exit 4
+}

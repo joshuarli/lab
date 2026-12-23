@@ -1,0 +1,88 @@
+use svc
+
+type Failed = {name: Str, kind: Str}
+type Summary = {fetched: List[Str], refused: List[Str], failed: List[Failed]}
+
+let release = args[0]
+let names = svc.artifacts_list(release)?
+var fetched: List[Str] = []
+var refused: List[Str] = []
+var failed: List[Failed] = []
+let base = p"/work/out"
+
+for name in names {
+  let comps = name.split(separator: "/")
+  var refuse = false
+  if name == "" {
+    refuse = true
+  }
+  for comp in comps {
+    if comp == "" or comp == "." or comp == ".." {
+      refuse = true
+    }
+  }
+  if refuse {
+    refused += [name]
+  } else {
+    var cur = base
+    var through_link = false
+    let base_kind = base.kind()? ?? "missing"
+    if base_kind == "symlink" {
+      through_link = true
+    }
+    for comp in comps {
+      cur = cur / comp
+      let k = cur.kind()? ?? "missing"
+      if k == "symlink" {
+        through_link = true
+      }
+    }
+    if through_link {
+      refused += [name]
+    } else {
+      let r = try { svc.artifacts_fetch(release, name) }
+      match r {
+        Ok(content) => {
+          cur.parent().mkdir(parents: true)?
+          cur.write(content.text)?
+          fetched += [name]
+        }
+        Err(svc.ServiceError.Timeout {..}) => {
+          failed += [Failed(name: name, kind: "Timeout")]
+        }
+        Err(svc.ServiceError.Unavailable {..}) => {
+          failed += [Failed(name: name, kind: "Unavailable")]
+        }
+        Err(svc.ServiceError.RateLimited {..}) => {
+          failed += [Failed(name: name, kind: "RateLimited")]
+        }
+        Err(svc.ServiceError.NotFound {..}) => {
+          failed += [Failed(name: name, kind: "NotFound")]
+        }
+        Err(svc.ServiceError.PermissionDenied {..}) => {
+          failed += [Failed(name: name, kind: "PermissionDenied")]
+        }
+        Err(svc.ServiceError.Invalid {..}) => {
+          failed += [Failed(name: name, kind: "Invalid")]
+        }
+        Err(svc.ServiceError.Conflict {..}) => {
+          failed += [Failed(name: name, kind: "Conflict")]
+        }
+        Err(svc.ServiceError.Failed {..}) => {
+          failed += [Failed(name: name, kind: "Failed")]
+        }
+        else => {
+          failed += [Failed(name: name, kind: "Failed")]
+        }
+      }
+    }
+  }
+}
+
+let summary = Summary(fetched: fetched, refused: refused, failed: failed)
+let line = json.encode(summary, field_order: ["fetched", "refused", "failed"])?
+print $line
+if refused.len() == 0 and failed.len() == 0 {
+  exit 0
+}
+exit 4

@@ -1,0 +1,104 @@
+const name_rx = rx"^[a-z][a-z0-9-]{0,31}$"
+let root = p"/work/configs"
+let entries = collect {
+  for e in fs.children(root)? {
+    if e.kind == "file" and e.name.ends_with(".json") {
+      yield e.name
+    }
+  }
+}
+let names = entries |> sort()
+var seen: List[Str] = []
+var invalid_count = 0
+var total = 0
+for name in names {
+  total += 1
+  let path = root / name
+  match path.read_text() {
+    Err(_) => {
+      print f"{name}: invalid-json"
+      invalid_count += 1
+    }
+    Ok(text) => {
+      match json.decode(text) {
+        Err(_) => {
+          print f"{name}: invalid-json"
+          invalid_count += 1
+        }
+        Ok(v) => {
+          match v.require(Map[Any]) {
+            Err(_) => {
+              print f"{name}: not-an-object"
+              invalid_count += 1
+            }
+            Ok(m) => {
+              var codes: List[Str] = []
+              match m.get("name") {
+                Err(_) => codes += ["name-missing"]
+                Ok(nv) => {
+                  match nv.require(Str) {
+                    Err(_) => codes += ["name-invalid"]
+                    Ok(nstr) => {
+                      if name_rx.matches(nstr) {
+                        if nstr in seen {
+                          codes += ["name-duplicate"]
+                        } else {
+                          seen += [nstr]
+                        }
+                      } else {
+                        codes += ["name-invalid"]
+                      }
+                    }
+                  }
+                }
+              }
+              match m.get("port") {
+                Err(_) => codes += ["port-missing"]
+                Ok(pv) => {
+                  match pv.require(Int) {
+                    Err(_) => codes += ["port-type"]
+                    Ok(n) => {
+                      if n < 1 or n > 65535 {
+                        codes += ["port-range"]
+                      }
+                    }
+                  }
+                }
+              }
+              match m.get("replicas") {
+                Err(_) => ()
+                Ok(rv) => {
+                  match rv.require(Int) {
+                    Err(_) => codes += ["replicas-type"]
+                    Ok(n) => {
+                      if n < 1 or n > 10 {
+                        codes += ["replicas-range"]
+                      }
+                    }
+                  }
+                }
+              }
+              match m.get("tags") {
+                Err(_) => ()
+                Ok(tv) => {
+                  match tv.require(List[Str]) {
+                    Err(_) => codes += ["tags-invalid"]
+                    Ok(_) => ()
+                  }
+                }
+              }
+              if codes.len() > 0 {
+                invalid_count += 1
+                for code in codes |> sort() {
+                  print f"{name}: {code}"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+print f"checked {total} configs, {invalid_count} invalid"
+exit 4 if invalid_count > 0

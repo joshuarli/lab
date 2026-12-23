@@ -1,0 +1,69 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One queued message: its id and its raw body text.
+export type Message = {id: Str, body: Str}
+
+## The messages of one receive call, possibly none.
+export type Batch = {messages: List[Message]}
+
+## The id of a message that was acknowledged or dead-lettered.
+export type Done = {id: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Takes the next batch of at most `limit` messages off the queue. The service remembers what it has handed out; an empty batch means no messages are left. Effect: read.
+export proc queue_receive(limit: Int, timeout: Duration = 10s) -> Result[Batch, Error] {
+  call("queue.receive", {limit}, timeout)?.require(Batch)
+}
+
+## Acknowledges a message as processed, removing it from the queue. Effect: write, not idempotent.
+export proc queue_ack(id: Str, timeout: Duration = 10s) -> Result[Done, Error] {
+  call("queue.ack", {id}, timeout)?.require(Done)
+}
+
+## Moves a message to the dead-letter queue with a reason, removing it from the queue. Effect: write, not idempotent.
+export proc queue_dead_letter(id: Str, reason: Str, timeout: Duration = 10s) -> Result[Done, Error] {
+  call("queue.dead_letter", {id, reason}, timeout)?.require(Done)
+}

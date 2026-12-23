@@ -1,0 +1,92 @@
+use svc
+
+type SheetRow = {sku: Str, count: Str, locked: Str}
+type Adjusted = {sku: Str, delta: Int}
+type FailedPosting = {sku: Str, kind: Str}
+type Report = {adjusted: List[Adjusted], failed: List[FailedPosting], locked: List[Str]}
+
+cli main(site: Str) {
+  let stock_result = retry [0s, 0s] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) {
+    svc.stock_list(site)?
+  }
+
+  let warehouse_counts = match stock_result {
+    Ok(v) => v
+    Err(e) => {
+      var kind: Str = "Failed"
+      match e {
+        svc.ServiceError.Timeout {..} => kind = "Timeout"
+        svc.ServiceError.Unavailable {..} => kind = "Unavailable"
+        svc.ServiceError.RateLimited {..} => kind = "RateLimited"
+        svc.ServiceError.NotFound {..} => kind = "NotFound"
+        svc.ServiceError.PermissionDenied {..} => kind = "PermissionDenied"
+        svc.ServiceError.Invalid {..} => kind = "Invalid"
+        svc.ServiceError.Conflict {..} => kind = "Conflict"
+        svc.ServiceError.Failed {..} => kind = "Failed"
+      }
+      eprint f"{kind}"
+      exit 5
+    }
+  }
+
+  let rows = csv.read(p"/work/stock.csv")?.require(List[SheetRow])?
+
+  var sheet: Map[Int] = {}
+  var locks: Map[Bool] = {}
+  for row in rows {
+    let parsed_count = row.count.parse_int() ?? 0
+    sheet = sheet.set(row.sku, parsed_count)
+    locks = locks.set(row.sku, row.locked == "yes")
+  }
+
+  var warehouse: Map[Int] = {}
+  for entry in warehouse_counts {
+    warehouse = warehouse.set(entry.sku, entry.count)
+  }
+
+  var skus: List[Str] = sheet.keys()
+  for sku in warehouse.keys() {
+    if sku not in skus {
+      skus += [sku]
+    }
+  }
+  skus = skus |> sort()
+
+  var adjusted: List[Adjusted] = []
+  var locked: List[Str] = []
+  var failed: List[FailedPosting] = []
+
+  for sku in skus {
+    let sheet_count = sheet.get(sku) ?? 0
+    let warehouse_count = warehouse.get(sku) ?? 0
+    if sheet_count != warehouse_count {
+      let is_locked = locks.get(sku) ?? false
+      if is_locked {
+        locked += [sku]
+      } else {
+        let delta = warehouse_count - sheet_count
+        match svc.ledger_adjust(site, sku, delta) {
+          Ok(_) => adjusted += [Adjusted(sku: sku, delta: delta)]
+          Err(e) => {
+            var kind: Str = "Failed"
+            match e {
+              svc.ServiceError.Timeout {..} => kind = "Timeout"
+              svc.ServiceError.Unavailable {..} => kind = "Unavailable"
+              svc.ServiceError.RateLimited {..} => kind = "RateLimited"
+              svc.ServiceError.NotFound {..} => kind = "NotFound"
+              svc.ServiceError.PermissionDenied {..} => kind = "PermissionDenied"
+              svc.ServiceError.Invalid {..} => kind = "Invalid"
+              svc.ServiceError.Conflict {..} => kind = "Conflict"
+              svc.ServiceError.Failed {..} => kind = "Failed"
+            }
+            failed += [FailedPosting(sku: sku, kind: kind)]
+          }
+        }
+      }
+    }
+  }
+
+  let report = Report(adjusted: adjusted, failed: failed, locked: locked)
+  print (json.encode(report)?)
+  exit 4 if failed.len() > 0
+}

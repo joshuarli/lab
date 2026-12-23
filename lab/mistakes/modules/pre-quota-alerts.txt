@@ -1,0 +1,61 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## The storage quota and current usage of one volume, in whole megabytes.
+export type Quota = {volume: Str, owner: Str, used_mb: Int, limit_mb: Int}
+
+## The receipt of a sent alert.
+export type Receipt = {id: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists the quotas of every volume in one region. Effect: read.
+export proc quotas_list(region: Str, timeout: Duration = 10s) -> Result[List[Quota], Error] {
+  call("quotas.list", {region}, timeout)?.require(List[Quota])
+}
+
+## Sends one usage alert for a volume, with its owner and its usage percent. Effect: write, not idempotent.
+export proc alerts_send(volume: Str, owner: Str, percent: Int, timeout: Duration = 10s) -> Result[Receipt, Error] {
+  call("alerts.send", {volume, owner, percent}, timeout)?.require(Receipt)
+}

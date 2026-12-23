@@ -1,0 +1,76 @@
+type Tool = {name: Str, path: Str, arg: Str, min: Str, timeout_ms: Int}
+
+pure parse_version(text: Str) -> List[Int] {
+  var parts: List[Int] = []
+  for piece in text.split(".") {
+    parts += [piece.parse_int() ?? 0]
+  }
+  parts
+}
+
+pure is_older(found: List[Int], minimum: List[Int]) -> Bool {
+  var i = 0
+  var max_len = if found.len() > minimum.len() { found.len() } else { minimum.len() }
+  while i < max_len {
+    var a = if i < found.len() { found[i] } else { 0 }
+    var b = if i < minimum.len() { minimum[i] } else { 0 }
+    if a != b {
+      return a < b
+    }
+    i += 1
+  }
+  false
+}
+
+const version_re = rx"(\d+(\.\d+)+)"
+
+let tools = json.read(p"/work/tools.json")?.require(List[Tool])?
+var all_ok = true
+for tool in tools {
+  var status = "unknown"
+  var version: Str? = null
+  let timeout_str = f"{tool.timeout_ms}ms"
+  let result = try run.capture --text --timeout=timeout_str tool.path tool.arg
+  match result {
+    Ok(out) => {
+      if !out.status.ok {
+        status = "unknown"
+        version = null
+      } else {
+        let combined = out.stdout + out.stderr
+        let matches = version_re.find(combined)
+        if matches.len() == 0 {
+          status = "unknown"
+          version = null
+        } else {
+          let found_text = matches[0].text
+          let found_parts = parse_version(found_text)
+          let min_parts = parse_version(tool.min)
+          if is_older(found_parts, min_parts) {
+            status = "old"
+            version = found_text
+          } else {
+            status = "ok"
+            version = found_text
+          }
+        }
+      }
+    }
+    Err(e) => {
+      if e is Timeout {
+        status = "timeout"
+        version = null
+      } else {
+        status = "missing"
+        version = null
+      }
+    }
+  }
+  if status != "ok" {
+    all_ok = false
+  }
+  let shown = version ?? "-"
+  print f"{tool.name} {status} {shown}"
+}
+exit 0 if all_ok
+exit 4

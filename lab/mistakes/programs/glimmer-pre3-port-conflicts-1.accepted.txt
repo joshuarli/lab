@@ -1,0 +1,161 @@
+type PortItem = {host: Str, protocol: Str?}
+type Service = {name: Str, ports: List[PortItem]}
+type Parsed = {lo: Int, hi: Int, proto: Str}
+type Entry = {name: Str, ports: List[Parsed]}
+type Hit = {first: Str, second: Str, proto: Str, lo: Int, hi: Int}
+
+let raw_result = json.read(p"/work/services.json")
+var raw: Any = null
+match raw_result {
+  Ok(v) => raw = v
+  Err(_) => {
+    eprint "invalid input"
+    exit 2
+  }
+}
+
+let checked_result = raw.require(List[Service])
+var services: List[Service] = []
+match checked_result {
+  Ok(v) => services = v
+  Err(_) => {
+    eprint "invalid input"
+    exit 2
+  }
+}
+
+var seen_names: List[Str] = []
+var entries: List[Entry] = []
+
+for svc in services {
+  let nm = svc.name
+  let parts = nm.fields()
+  if nm == "" or parts.len() != 1 or parts[0] != nm {
+    eprint "invalid input"
+    exit 2
+  }
+  if nm in seen_names {
+    eprint "invalid input"
+    exit 2
+  }
+  seen_names += [nm]
+  var parsed_ports: List[Parsed] = []
+  for item in svc.ports {
+    let proto: Str = if item.protocol == null {
+      "tcp"
+    } else if item.protocol == "tcp" or item.protocol == "udp" {
+      item.protocol ?? "tcp"
+    } else {
+      eprint "invalid input"
+      exit 2
+    }
+    let segs = item.host.split("-")
+    var lo: Int = 0
+    var hi: Int = 0
+    if segs.len() == 1 {
+      match segs[0].parse_int_decimal() {
+        Ok(v) => {
+          lo = v
+          hi = v
+        }
+        Err(_) => {
+          eprint "invalid input"
+          exit 2
+        }
+      }
+    } else if segs.len() == 2 {
+      match segs[0].parse_int_decimal() {
+        Ok(v) => lo = v
+        Err(_) => {
+          eprint "invalid input"
+          exit 2
+        }
+      }
+      match segs[1].parse_int_decimal() {
+        Ok(v) => hi = v
+        Err(_) => {
+          eprint "invalid input"
+          exit 2
+        }
+      }
+    } else {
+      eprint "invalid input"
+      exit 2
+    }
+    if lo < 1 or lo > 65535 or hi < 1 or hi > 65535 or lo > hi {
+      eprint "invalid input"
+      exit 2
+    }
+    parsed_ports += [Parsed(lo: lo, hi: hi, proto: proto)]
+  }
+  entries += [Entry(name: nm, ports: parsed_ports)]
+}
+
+var hits: List[Hit] = []
+var seen_keys: List[Str] = []
+
+for i in range(entries.len()) {
+  for j in range(entries.len()) {
+    if j <= i {
+      continue
+    }
+    let a = entries[i]
+    let b = entries[j]
+    let first: Str = if a.name < b.name {
+      a.name
+    } else {
+      b.name
+    }
+    let second: Str = if a.name < b.name {
+      b.name
+    } else {
+      a.name
+    }
+    for pa in a.ports {
+      for pb in b.ports {
+        if pa.proto != pb.proto {
+          continue
+        }
+        let lo = if pa.lo > pb.lo {
+          pa.lo
+        } else {
+          pb.lo
+        }
+        let hi = if pa.hi < pb.hi {
+          pa.hi
+        } else {
+          pb.hi
+        }
+        if lo > hi {
+          continue
+        }
+        let key = f"{first} {second} {pa.proto} {lo}-{hi}"
+        if key in seen_keys {
+          continue
+        }
+        seen_keys += [key]
+        hits += [Hit(first: first, second: second, proto: pa.proto, lo: lo, hi: hi)]
+      }
+    }
+  }
+}
+
+let sorted = hits
+  |> sort-by .hi
+  |> sort-by .lo
+  |> sort-by .proto
+  |> sort-by .second
+  |> sort-by .first
+
+if sorted.len() > 0 {
+  for h in sorted {
+    if h.lo == h.hi {
+      print f"{h.first} {h.second} {h.proto} {h.lo}"
+    } else {
+      print f"{h.first} {h.second} {h.proto} {h.lo}-{h.hi}"
+    }
+  }
+  exit 4
+} else {
+  exit 0
+}

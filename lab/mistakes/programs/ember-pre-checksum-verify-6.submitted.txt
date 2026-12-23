@@ -1,0 +1,116 @@
+type Entry = {digest: Str, name: Str}
+
+pure is_hex(ch: Str) -> Bool {
+  if ch >= "0" and ch <= "9" {
+    return true
+  }
+  if ch >= "a" and ch <= "f" {
+    return true
+  }
+  if ch >= "A" and ch <= "F" {
+    return true
+  }
+  return false
+}
+
+pure is_blank(line: Str) -> Bool {
+  var blank = true
+  for i in range(line.count_chars()) {
+    let ch = line[i..i + 1]
+    if ch != " " and ch != "\t" {
+      blank = false
+    }
+  }
+  blank
+}
+
+pure matches_digest(out: Str, expected: Str) -> Bool {
+  var t = out.trim()
+  if t.count_chars() < 64 {
+    return false
+  }
+  if t[0..1] == "\\" {
+    t = t[1..]
+  }
+  if t.count_chars() < 64 {
+    return false
+  }
+  t[0..64].lower() == expected.lower()
+}
+
+let sums_result = try { p"/work/SHA256SUMS".read_text() }
+if sums_result is Err(_) {
+  eprint "error: cannot read /work/SHA256SUMS"
+  exit 2
+}
+let text = sums_result?
+
+var entries: List[Entry] = []
+var bad_line = 0
+var lineno = 0
+for line in text.lines() {
+  lineno += 1
+  if is_blank(line) {
+    continue
+  }
+  var bad = false
+  if line.count_chars() < 67 {
+    bad = true
+  } else {
+    if line[64..65] != " " {
+      bad = true
+    }
+    if line[65..66] != " " and line[65..66] != "*" {
+      bad = true
+    }
+    for i in range(64) {
+      if is_hex(line[i..i + 1]) == false {
+        bad = true
+      }
+    }
+  }
+  if bad {
+    if bad_line == 0 {
+      bad_line = lineno
+    }
+  } else {
+    entries += [Entry(digest: line[0..64], name: line[66..])]
+  }
+}
+
+if bad_line != 0 {
+  eprint f"error: malformed line {bad_line} in /work/SHA256SUMS"
+  exit 2
+}
+
+var ok_count = 0
+var failed_count = 0
+var missing_count = 0
+for entry in entries {
+  let file_path = fp"/work/{entry.name}"
+  var regular = false
+  match file_path.is_file() {
+    Ok(v) => regular = v
+    Err(_) => regular = false
+  }
+  var state = "MISSING"
+  if regular {
+    match try run.text sha256sum $file_path {
+      Ok(out) => state = if matches_digest(out, entry.digest) { "OK" } else { "FAILED" }
+      Err(_) => state = "FAILED"
+    }
+  }
+  print f"{state} {entry.name}"
+  if state == "OK" {
+    ok_count += 1
+  } else if state == "FAILED" {
+    failed_count += 1
+  } else {
+    missing_count += 1
+  }
+}
+
+print f"ok={ok_count} failed={failed_count} missing={missing_count}"
+if failed_count + missing_count > 0 {
+  exit 4
+}

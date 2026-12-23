@@ -1,0 +1,71 @@
+const create_pat = rx"^[Cc][Rr][Ee][Aa][Tt][Ee]\s+[Tt][Aa][Bb][Ll][Ee](\s+[Ii][Ff]\s+[Nn][Oo][Tt]\s+[Ee][Xx][Ii][Ss][Tt][Ss])?\s+([A-Za-z0-9_]+)"
+const insert_pat = rx"^[Ii][Nn][Ss][Ee][Rr][Tt]\s+[Ii][Nn][Tt][Oo]\s+([A-Za-z0-9_]+)"
+
+let dump_path = p"/work/dump.sql"
+let tables_dir = p"/work/tables"
+let text = dump_path.read_text()?
+let segs = text.split("'")
+
+var current = ""
+var by_table: Map[Str] = {}
+var statements = 0
+var skipped = 0
+
+for i in range(segs.len()) {
+  let seg = segs[i]
+  if i > 0 {
+    current += "'"
+  }
+  if i % 2 == 1 {
+    current += seg
+  } else {
+    let parts = seg.split(";")
+    for j in range(parts.len()) {
+      if j > 0 {
+        current += ";"
+        let stmt_text = current.trim()
+        var is_table = false
+        var table_name = ""
+        if create_pat.matches(stmt_text) {
+          let caps = create_pat.captures(stmt_text)
+          table_name = caps[2]
+          is_table = true
+        } else if insert_pat.matches(stmt_text) {
+          let caps = insert_pat.captures(stmt_text)
+          table_name = caps[1]
+          is_table = true
+        }
+        if is_table {
+          let existing = by_table.get(table_name) ?? ""
+          by_table[table_name] = existing + stmt_text + "\n"
+          statements += 1
+        } else {
+          skipped += 1
+        }
+        current = ""
+      }
+      current += parts[j]
+    }
+  }
+}
+
+if segs.len() % 2 == 0 {
+  eprint "dump.sql: malformed dump"
+  exit 2
+}
+if current.trim() != "" {
+  eprint "dump.sql: malformed dump"
+  exit 2
+}
+
+tables_dir.mkdir(parents: true)?
+
+let table_names = by_table.keys()
+for name in table_names {
+  let dest = fp"{tables_dir}/{name}.sql"
+  let content = by_table.get(name) ?? ""
+  dest.write_atomic(content)?
+}
+
+let tables_count = table_names.len()
+print f"tables={tables_count} statements={statements} skipped={skipped}"

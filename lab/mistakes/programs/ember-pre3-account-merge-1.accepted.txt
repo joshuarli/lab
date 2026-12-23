@@ -1,0 +1,86 @@
+use svc
+
+type Account = svc.Account
+type Item = svc.Item
+
+type Merged = {keep: Str, removed: Str, moved: Int}
+type Stopped = {account: Str, kind: Str}
+type Output = {merged: List[Merged], stopped: Stopped?}
+
+cli main(workspace: Str) {
+  let accounts = svc.accounts_list(workspace)?
+  var groups: Map[List[Account]] = {}
+  for account in accounts {
+    let key = account.email.trim().lower()
+    var group: List[Account] = groups.get(key) ?? []
+    group += [account]
+    groups[key] = group
+  }
+  var merged: List[Merged] = []
+  var stopped: Stopped? = null
+  let keys = groups.keys() |> sort()
+  for key in keys {
+    if stopped == null {
+      let group = groups[key]?
+      if group.len() > 1 {
+        let sorted_group = group |> sort-by .created
+        let keep = sorted_group[0..1][0]
+        for dup in sorted_group[1..] {
+          if stopped == null {
+            match svc.items_list(dup.id) {
+              Ok(items) => {
+                var moved = 0
+                var failed_kind: Str? = null
+                for item in items {
+                  if failed_kind == null {
+                    match svc.items_move(item.id, keep.id) {
+                      Ok(_) => moved += 1
+                      Err(svc.ServiceError.Timeout {..}) => failed_kind = "Timeout"
+                      Err(svc.ServiceError.Unavailable {..}) => failed_kind = "Unavailable"
+                      Err(svc.ServiceError.RateLimited {..}) => failed_kind = "RateLimited"
+                      Err(svc.ServiceError.NotFound {..}) => failed_kind = "NotFound"
+                      Err(svc.ServiceError.PermissionDenied {..}) => failed_kind = "PermissionDenied"
+                      Err(svc.ServiceError.Invalid {..}) => failed_kind = "Invalid"
+                      Err(svc.ServiceError.Conflict {..}) => failed_kind = "Conflict"
+                      Err(svc.ServiceError.Failed {..}) => failed_kind = "Failed"
+                      else => failed_kind = "Failed"
+                    }
+                  }
+                }
+                if failed_kind != null {
+                  stopped = Stopped(account: dup.id, kind: failed_kind ?? "Failed")
+                } else {
+                  match svc.accounts_delete(dup.id) {
+                    Ok(_) => merged += [Merged(keep: keep.id, removed: dup.id, moved: moved)]
+                    Err(svc.ServiceError.Timeout {..}) => stopped = Stopped(account: dup.id, kind: "Timeout")
+                    Err(svc.ServiceError.Unavailable {..}) => stopped = Stopped(account: dup.id, kind: "Unavailable")
+                    Err(svc.ServiceError.RateLimited {..}) => stopped = Stopped(account: dup.id, kind: "RateLimited")
+                    Err(svc.ServiceError.NotFound {..}) => stopped = Stopped(account: dup.id, kind: "NotFound")
+                    Err(svc.ServiceError.PermissionDenied {..}) => stopped = Stopped(account: dup.id, kind: "PermissionDenied")
+                    Err(svc.ServiceError.Invalid {..}) => stopped = Stopped(account: dup.id, kind: "Invalid")
+                    Err(svc.ServiceError.Conflict {..}) => stopped = Stopped(account: dup.id, kind: "Conflict")
+                    Err(svc.ServiceError.Failed {..}) => stopped = Stopped(account: dup.id, kind: "Failed")
+                    else => stopped = Stopped(account: dup.id, kind: "Failed")
+                  }
+                }
+              }
+              Err(svc.ServiceError.Timeout {..}) => stopped = Stopped(account: dup.id, kind: "Timeout")
+              Err(svc.ServiceError.Unavailable {..}) => stopped = Stopped(account: dup.id, kind: "Unavailable")
+              Err(svc.ServiceError.RateLimited {..}) => stopped = Stopped(account: dup.id, kind: "RateLimited")
+              Err(svc.ServiceError.NotFound {..}) => stopped = Stopped(account: dup.id, kind: "NotFound")
+              Err(svc.ServiceError.PermissionDenied {..}) => stopped = Stopped(account: dup.id, kind: "PermissionDenied")
+              Err(svc.ServiceError.Invalid {..}) => stopped = Stopped(account: dup.id, kind: "Invalid")
+              Err(svc.ServiceError.Conflict {..}) => stopped = Stopped(account: dup.id, kind: "Conflict")
+              Err(svc.ServiceError.Failed {..}) => stopped = Stopped(account: dup.id, kind: "Failed")
+              else => stopped = Stopped(account: dup.id, kind: "Failed")
+            }
+          }
+        }
+      }
+    }
+  }
+  let output = Output(merged: merged, stopped: stopped)
+  print (json.encode(output)?)
+  exit 5 if stopped != null
+  exit 0
+}

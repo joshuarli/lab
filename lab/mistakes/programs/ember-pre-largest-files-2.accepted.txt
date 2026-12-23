@@ -1,0 +1,100 @@
+type EntryRow = {rel: Str, size: Int}
+
+type OutputRow = {path: Str, bytes: Int}
+
+pure ext_of(name: Str) -> Str? {
+  let parts = name.split(".")
+  if parts.len() < 2 {
+    return null
+  }
+  let last = parts[parts.len() - 1]
+  if last == "" {
+    return null
+  }
+  if parts.len() == 2 and parts[0] == "" {
+    return null
+  }
+  last
+}
+
+var i = 0
+var count = 5
+var exts: List[Str] = []
+var root_text: Str? = null
+
+while i < args.len() {
+  let arg = args[i]
+
+  if root_text == null and arg == "--count" {
+    if i + 1 >= args.len() {
+      eprint "usage: [--count N] [--ext EXT]... ROOT"
+      exit 2
+    }
+    let value = args[i + 1]
+    let n = value.parse_int() ?? 0
+    if n < 1 {
+      eprint "usage: --count must be a decimal integer of at least 1"
+      exit 2
+    }
+    count = n
+    i += 2
+    continue
+  }
+
+  if root_text == null and arg == "--ext" {
+    if i + 1 >= args.len() {
+      eprint "usage: [--count N] [--ext EXT]... ROOT"
+      exit 2
+    }
+    let value = args[i + 1]
+    if value == "" or value.split(".").len() > 1 {
+      eprint "usage: --ext values must be non-empty and contain no dot"
+      exit 2
+    }
+    exts += [value.lower()]
+    i += 2
+    continue
+  }
+
+  if root_text != null {
+    eprint "usage: expected exactly one ROOT operand"
+    exit 2
+  }
+
+  root_text = arg
+  i += 1
+}
+
+if root_text == null {
+  eprint "usage: expected exactly one ROOT operand"
+  exit 2
+}
+
+let root_str = root_text ?? ""
+let root = fp"{root_str}"
+let root_is_dir = root.is_dir() ?? false
+
+if !root_is_dir {
+  eprint "usage: ROOT is not a directory"
+  exit 2
+}
+
+let walked = fs.walk(root, gitignore: false, hidden: true)?
+
+let entries = walked
+  |> where { |e|
+    var ok = e.kind == "file"
+    if ok and exts.len() > 0 {
+      let file_ext = ext_of(e.name) ?? ""
+      ok = file_ext.lower() in exts
+    }
+    ok
+  }
+  |> map { |e| EntryRow(rel: e.path.relative_to(root).display(), size: e.size) }
+  |> sort-by .rel
+  |> sort-by(desc: true) .size
+  |> take(count)
+  |> map { |e| OutputRow(path: e.rel, bytes: e.size) }
+
+let doc = json.encode(entries, field_order: ["path", "bytes"])?
+print f"{doc}"

@@ -1,0 +1,39 @@
+type Row = {file: Str, exit: Int?}
+
+if args.len() == 0 {
+  eprint "Usage: xsh main.xsh -- COMMAND [ARG ...]"
+  exit 2
+}
+
+let children = fs.children(p"/work/in")?
+let entries = children
+  |> sort-by .name
+  |> where .kind == "file"
+  |> collect()
+
+let results: List[Row] = entries
+  |> par-map(jobs: 3) { |e|
+    let argv = [@args, e.path.display()]
+    let r = try run.capture --text @argv
+    match r {
+      Ok(out) => match out.status.exit_code() {
+        Ok(code) => Row(file: e.name, exit: code)
+        Err(_) => Row(file: e.name, exit: null)
+      }
+      Err(_) => Row(file: e.name, exit: null)
+    }
+  }
+  |> collect()
+
+var all_zero = true
+for r in results {
+  if r.exit != 0 {
+    all_zero = false
+  }
+}
+
+for r in results {
+  print (json.encode(r, spaced: true, field_order: ["file", "exit"])?)
+}
+
+exit 4 unless all_zero

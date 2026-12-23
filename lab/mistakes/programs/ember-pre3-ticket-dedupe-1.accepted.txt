@@ -1,0 +1,72 @@
+use svc
+
+type Linked = {ticket: Str, of: Str}
+type FailedLink = {ticket: Str, kind: Str}
+
+pure normalize(title: Str) -> Str {
+  let spaced = title.lower().replace("\t", with: " ")
+  let stripped = rx"[^a-z0-9 ]".replace(spaced, with: "")
+  stripped.fields().join(" ")
+}
+
+cli main(project: Str) {
+  let tickets = svc.tickets_list(project)?
+
+  var groups: Map[List[svc.Ticket]] = {}
+  for t in tickets {
+    if t.duplicate_of == null {
+      let n = normalize(t.title)
+      if n != "" {
+        var items: List[svc.Ticket] = groups.get(n) ?? []
+        items += [t]
+        groups[n] = items
+      }
+    }
+  }
+
+  var plans: List[Linked] = []
+  for {key, value} in groups {
+    let items = value
+    if items.len() >= 2 {
+      let sorted = items |> sort-by .id |> sort-by .created
+      let oldest = sorted[0]
+      for dup in sorted[1..] {
+        plans += [Linked(ticket: dup.id, of: oldest.id)]
+      }
+    }
+  }
+
+  let ordered = plans |> sort-by .ticket
+
+  var linked: List[Linked] = []
+  var skipped: List[Str] = []
+  var failed: List[FailedLink] = []
+
+  for plan in ordered {
+    let result = svc.tickets_link(plan.ticket, plan.of)
+    let outcome = match result {
+      Ok(_) => "ok"
+      Err(svc.ServiceError.Conflict {..}) => "Conflict"
+      Err(svc.ServiceError.Timeout {..}) => "Timeout"
+      Err(svc.ServiceError.Unavailable {..}) => "Unavailable"
+      Err(svc.ServiceError.RateLimited {..}) => "RateLimited"
+      Err(svc.ServiceError.NotFound {..}) => "NotFound"
+      Err(svc.ServiceError.PermissionDenied {..}) => "PermissionDenied"
+      Err(svc.ServiceError.Invalid {..}) => "Invalid"
+      Err(svc.ServiceError.Failed {..}) => "Failed"
+      else => "Failed"
+    }
+    if outcome == "ok" {
+      linked += [plan]
+    } else if outcome == "Conflict" {
+      skipped += [plan.ticket]
+    } else {
+      failed += [FailedLink(ticket: plan.ticket, kind: outcome)]
+    }
+  }
+
+  let output = json.encode({linked: linked, skipped: skipped, failed: failed})?
+  print $output
+  exit 4 if failed.len() > 0
+  exit 0
+}

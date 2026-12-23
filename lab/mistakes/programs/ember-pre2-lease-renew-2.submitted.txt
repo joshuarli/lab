@@ -1,0 +1,87 @@
+use svc
+
+pure kind_name(error: svc.ServiceError) -> Str {
+  match error {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+if args.len() != 3 {
+  eprint "usage: main.xsh POOL NOW WINDOW"
+  exit 2
+}
+
+let pool = args[0]
+let now_text = args[1]
+let window_text = args[2]
+const now_format = rx"^(0|[1-9][0-9]*)$"
+const window_format = rx"^[1-9][0-9]*$"
+
+if pool.is_empty() or !now_format.matches(now_text) or !window_format.matches(window_text) {
+  eprint "usage: main.xsh POOL NOW WINDOW"
+  exit 2
+}
+
+let now = now_text as Int
+let window_seconds = window_text as Int
+let deadline = now + window_seconds
+let leases = svc.leases_list(pool)?
+
+var seen: List[Str] = []
+var renewed: List[Str] = []
+var failed: List[Str] = []
+
+for lease in leases {
+  if lease.id in seen {
+    continue
+  }
+  seen += [lease.id]
+  if lease.expires_at < now or lease.expires_at > deadline {
+    continue
+  }
+  match svc.leases_renew(pool, lease.id, lease.version) {
+    Ok(_) => renewed += [lease.id]
+    Err(e) => {
+      var is_conflict = false
+      match e {
+        svc.ServiceError.Conflict {..} => is_conflict = true
+        else => ()
+      }
+      if is_conflict {
+        match svc.leases_get(pool, lease.id) {
+          Ok(fresh) => {
+            if fresh.expires_at >= now and fresh.expires_at <= deadline {
+              match svc.leases_renew(pool, lease.id, fresh.version) {
+                Ok(_) => renewed += [lease.id]
+                Err(e2) => failed += [f"{lease.id}: {kind_name(e2)}"]
+              }
+            }
+          }
+          Err(e2) => failed += [f"{lease.id}: {kind_name(e2)}"]
+        }
+      } else {
+        failed += [f"{lease.id}: {kind_name(e)}"]
+      }
+    }
+  }
+}
+
+for line in failed {
+  eprint $line
+}
+
+let sorted_renewed = renewed |> sort()
+for rid in sorted_renewed {
+  print $rid
+}
+
+if failed.len() > 0 {
+  exit 4
+}

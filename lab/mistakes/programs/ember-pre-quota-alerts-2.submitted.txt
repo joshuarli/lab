@@ -1,0 +1,109 @@
+use svc
+
+type Sel = {volume: Str, owner: Str, used_mb: Int, limit_mb: Int, percent: Int}
+type AlertRec = {volume: Str, percent: Int, alert: Str?, failed: Str?}
+type Out = {alerts: List[AlertRec], unreadable: List[Str]}
+
+let text = p"/work/regions.txt".read_text()?
+var seen: Map[Bool] = {}
+var regions: List[Str] = []
+for line in text.lines() {
+  let name = line.trim()
+  if name != "" and name not in seen {
+    seen[name] = true
+    regions += [name]
+  }
+}
+
+var selected: List[Sel] = []
+var unreadable: List[Str] = []
+
+for region in regions {
+  let r = retry [10ms, 10ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) { svc.quotas_list(region)? }
+  match r {
+    Ok(quotas) => {
+      for q in quotas {
+        if q.limit_mb > 0 and q.used_mb * 100 > q.limit_mb * 90 {
+          selected += [Sel(volume: q.volume, owner: q.owner, used_mb: q.used_mb, limit_mb: q.limit_mb, percent: q.used_mb * 100 / q.limit_mb)]
+        }
+      }
+    }
+    Err(_) => {
+      unreadable += [region]
+    }
+  }
+}
+
+var idx = 1
+while idx < selected.len() {
+  let cur = selected[idx]
+  var j = idx - 1
+  while j >= 0 {
+    let prev = selected[j]
+    let cur_first = cur.used_mb * prev.limit_mb
+    let prev_first = prev.used_mb * cur.limit_mb
+    var move = cur_first > prev_first
+    if cur_first == prev_first and cur.volume < prev.volume {
+      move = true
+    }
+    if move {
+      selected[j + 1] = cur
+      selected[j] = prev
+      j = j - 1
+    } else {
+      j = -1
+    }
+  }
+  idx = idx + 1
+}
+
+unreadable = unreadable |> sort()
+
+var alerts: List[AlertRec] = []
+for s in selected {
+  let r = svc.alerts_send(s.volume, s.owner, s.percent)
+  match r {
+    Ok(rec) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: rec.id, failed: null)]
+    }
+    Err(svc.ServiceError.Timeout {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "Timeout")]
+    }
+    Err(svc.ServiceError.Unavailable {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "Unavailable")]
+    }
+    Err(svc.ServiceError.RateLimited {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "RateLimited")]
+    }
+    Err(svc.ServiceError.NotFound {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "NotFound")]
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "PermissionDenied")]
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "Invalid")]
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "Conflict")]
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "Failed")]
+    }
+    else => {
+      alerts += [AlertRec(volume: s.volume, percent: s.percent, alert: null, failed: "Failed")]
+    }
+  }
+}
+
+let output = json.encode(Out(alerts: alerts, unreadable: unreadable))?
+print $output
+
+var bad = unreadable.len() > 0
+for a in alerts {
+  if a.failed != null {
+    bad = true
+  }
+}
+exit 4 if bad
+exit 0

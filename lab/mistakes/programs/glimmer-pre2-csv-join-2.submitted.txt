@@ -1,0 +1,143 @@
+type User = {name: Str, country: Str}
+
+pure char_at(s: Str, i: Int) -> Str {
+  s[i..i + 1]
+}
+
+pure index_of(xs: List[Str], target: Str) -> Int {
+  var i = 0
+  for x in xs {
+    if x == target {
+      return i
+    }
+    i += 1
+  }
+  return -1
+}
+
+pure parse_csv(text: Str) -> List[List[Str]] {
+  var rows: List[List[Str]] = []
+  var row: List[Str] = []
+  var field = ""
+  var in_quotes = false
+  var i = 0
+  var n = text.count_chars()
+  while i < n {
+    let c = char_at(text, i)
+    if in_quotes {
+      if c == "\"" {
+        if i + 1 < n and char_at(text, i + 1) == "\"" {
+          field += "\""
+          i += 2
+        } else {
+          in_quotes = false
+          i += 1
+        }
+      } else {
+        field += c
+        i += 1
+      }
+    } else {
+      if c == "\"" and field == "" {
+        in_quotes = true
+        i += 1
+      } else {
+        if c == "," {
+          row += [field]
+          field = ""
+          i += 1
+        } else {
+          if c == "\n" {
+            row += [field]
+            field = ""
+            rows += [row]
+            row = []
+            i += 1
+          } else {
+            field += c
+            i += 1
+          }
+        }
+      }
+    }
+  }
+  rows
+}
+
+pure escape_field(f: Str) -> Str {
+  if f.contains(",") or f.contains("\"") or f.contains("\n") {
+    var out = "\""
+    for ch in f {
+      if ch == "\"" {
+        out += "\"\""
+      } else {
+        out += ch
+      }
+    }
+    out += "\""
+    out
+  } else {
+    f
+  }
+}
+
+pure encode_record(fields: List[Str]) -> Str {
+  var parts: List[Str] = []
+  for f in fields {
+    parts += [escape_field(f)]
+  }
+  parts.join(",") + "\n"
+}
+
+let users_text = p"/work/users.csv".read_text()?
+let orders_text = p"/work/orders.csv".read_text()?
+let users_rows = parse_csv(users_text)
+let orders_rows = parse_csv(orders_text)
+var users_header: List[Str] = []
+var orders_header: List[Str] = []
+if users_rows.len() > 0 {
+  users_header = users_rows[0]
+}
+if orders_rows.len() > 0 {
+  orders_header = orders_rows[0]
+}
+let ui_id = index_of(users_header, "user_id")
+let ui_name = index_of(users_header, "name")
+let ui_country = index_of(users_header, "country")
+let oi_id = index_of(orders_header, "order_id")
+let oi_uid = index_of(orders_header, "user_id")
+let oi_amount = index_of(orders_header, "amount")
+if ui_id < 0 or ui_name < 0 or ui_country < 0 or oi_id < 0 or oi_uid < 0 or oi_amount < 0 {
+  eprint "missing required column"
+  exit 2
+}
+var users: Map[User] = {}
+var idx = 1
+while idx < users_rows.len() {
+  let row = users_rows[idx]
+  users = users.set(row[ui_id], User(name: row[ui_name], country: row[ui_country]))
+  idx += 1
+}
+var out_text = encode_record(["order_id", "user_id", "name", "country", "amount"])
+var joined = 0
+var skipped = 0
+var j = 1
+while j < orders_rows.len() {
+  let row = orders_rows[j]
+  let user_id = row[oi_uid]
+  match users.get(user_id) {
+    Ok(u) => {
+      out_text += encode_record([row[oi_id], user_id, u.name, u.country, row[oi_amount]])
+      joined += 1
+    }
+    Err(_) => {
+      skipped += 1
+    }
+  }
+  j += 1
+}
+p"/work/joined.csv".write_atomic(out_text)?
+print (joined)
+if skipped > 0 {
+  eprint f"skipped {skipped}"
+}

@@ -1,0 +1,122 @@
+type Row = {path: Str, size: Int, sha256: Str}
+
+pure match_rest(pat: Str, pi: Int, name: Str, ni: Int) -> Bool {
+  if pi >= pat.count_chars() {
+    return ni >= name.count_chars()
+  }
+  let pc = pat[pi..pi + 1]
+  if pc == "*" {
+    if match_rest(pat, pi + 1, name, ni) {
+      return true
+    }
+    if ni < name.count_chars() {
+      return match_rest(pat, pi, name, ni + 1)
+    }
+    return false
+  }
+  if ni >= name.count_chars() {
+    return false
+  }
+  if pc == "?" {
+    return match_rest(pat, pi + 1, name, ni + 1)
+  }
+  if pc == name[ni..ni + 1] {
+    return match_rest(pat, pi + 1, name, ni + 1)
+  }
+  return false
+}
+
+pure glob_match(pat: Str, name: Str) -> Bool {
+  match_rest(pat, 0, name, 0)
+}
+
+pure trim_ws(s: Str) -> Str {
+  var start = 0
+  var end = s.count_chars()
+  while start < end and (s[start..start + 1] == " " or s[start..start + 1] == "\t") {
+    start += 1
+  }
+  while end > start and (s[end - 1..end] == " " or s[end - 1..end] == "\t") {
+    end -= 1
+  }
+  s[start..end]
+}
+
+pure excluded(patterns: List[Str], name: Str) -> Bool {
+  for p in patterns {
+    if glob_match(p, name) {
+      return true
+    }
+  }
+  return false
+}
+
+proc collect(dir: Path, root: Path, patterns: List[Str]) -> Result[List[Row]] {
+  var out: List[Row] = []
+  let children = fs.children(dir)?
+  for child in children {
+    if excluded(patterns, child.name) {
+      continue
+    }
+    if child.kind == "dir" {
+      let sub = collect(child.path, root, patterns)?
+      out += sub
+    }
+    if child.kind == "file" {
+      let data = child.path.read_bytes()?
+      let rel = child.path.relative_to(root).display()
+      out += [Row(path: rel, size: data.len(), sha256: data.sha256().hex())]
+    }
+  }
+  return Ok(out)
+}
+
+let root = p"/work/tree"
+var patterns: List[Str] = []
+let exclude_path = p"/work/exclude.txt"
+if exclude_path.exists() ?? false {
+  let text = exclude_path.read_text()?
+  for line in text.lines() {
+    let t = trim_ws(line)
+    if t.byte_len() == 0 or t.starts_with("#") {
+      continue
+    }
+    patterns += [t]
+  }
+}
+
+var rows: List[Row] = []
+if root.is_dir() ?? false {
+  rows = collect(root, root, patterns)?
+}
+
+rows = rows |> sort-by .path
+
+let n = rows.len()
+var unchanged = false
+let manifest_path = p"/work/manifest.json"
+if manifest_path.exists() ?? false {
+  let parsed = json.read(manifest_path)
+  match parsed {
+    Ok(value) => {
+      let checked = value.require(List[Row])
+      match checked {
+        Ok(existing) => {
+          if existing == rows {
+            unchanged = true
+          }
+        }
+        else => ()
+      }
+    }
+    else => ()
+  }
+}
+
+if unchanged {
+  print f"unchanged {n}"
+} else {
+  let text = json.encode(rows)?
+  manifest_path.write_atomic(text)?
+  print f"updated {n}"
+}

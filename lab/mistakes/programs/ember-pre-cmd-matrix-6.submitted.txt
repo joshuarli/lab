@@ -1,0 +1,44 @@
+type Command = {name: Str, argv: List[Str], timeout_ms: Int}
+type MatrixResult = {name: Str, exit: Int?, timed_out: Bool, first_line: Str}
+
+let raw = json.read(p"/work/matrix.json")?
+let commands = raw.require(List[Command])?
+
+var results: List[MatrixResult] = []
+var any_timeout = false
+
+for cmd in commands {
+  let argv = cmd.argv
+  var limit: Duration = 0ms
+  for i in range(cmd.timeout_ms) {
+    limit += 1ms
+  }
+  let attempt = try run.capture --text --timeout=limit @argv
+  match attempt {
+    Ok(out) => {
+      let lines = out.stdout.lines()
+      var first_line = ""
+      if lines.len() > 0 {
+        first_line = lines[0]
+      }
+      let code = out.status.exit_code() ?? 0
+      results += [MatrixResult(name: cmd.name, exit: code, timed_out: false, first_line: first_line)]
+    }
+    Err(e) => {
+      if e is Timeout {
+        any_timeout = true
+        results += [MatrixResult(name: cmd.name, exit: null, timed_out: true, first_line: "")]
+      } else {
+        results += [MatrixResult(name: cmd.name, exit: null, timed_out: false, first_line: "")]
+      }
+    }
+  }
+}
+
+let encoded = json.encode(results)?
+p"/work/matrix-results.json".write_atomic(encoded)?
+
+if any_timeout {
+  exit 4
+}
+exit 0

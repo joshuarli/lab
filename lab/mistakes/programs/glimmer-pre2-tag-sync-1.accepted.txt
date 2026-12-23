@@ -1,0 +1,195 @@
+use svc
+
+type FailedEntry = {repo: Str, op: Str, label: Str, kind: Str}
+type WriteResult = {ok: Bool, kind: Str, retried: Int}
+
+proc kind_name(err: Error) -> Str {
+  match err {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+proc do_remove(repo: Str, label: Str) -> WriteResult {
+  let r = svc.labels_remove(repo, label)
+  match r {
+    Ok(_) => WriteResult(ok: true, kind: "", retried: 0)
+    Err(e) => {
+      if kind_name(e) == "RateLimited" {
+        let r2 = svc.labels_remove(repo, label)
+        match r2 {
+          Ok(_) => WriteResult(ok: true, kind: "", retried: 1)
+          Err(e2) => WriteResult(ok: false, kind: kind_name(e2), retried: 1)
+        }
+      } else {
+        WriteResult(ok: false, kind: kind_name(e), retried: 0)
+      }
+    }
+  }
+}
+
+proc do_add(repo: Str, label: Str) -> WriteResult {
+  let r = svc.labels_add(repo, label)
+  match r {
+    Ok(_) => WriteResult(ok: true, kind: "", retried: 0)
+    Err(e) => {
+      if kind_name(e) == "RateLimited" {
+        let r2 = svc.labels_add(repo, label)
+        match r2 {
+          Ok(_) => WriteResult(ok: true, kind: "", retried: 1)
+          Err(e2) => WriteResult(ok: false, kind: kind_name(e2), retried: 1)
+        }
+      } else {
+        WriteResult(ok: false, kind: kind_name(e), retried: 0)
+      }
+    }
+  }
+}
+
+var wanted: Map[List[Str]] = {}
+let read_result = json.read(p"/work/labels.json")
+match read_result {
+  Ok(v) => {
+    match v.require(Map[List[Str]]) {
+      Ok(m) => wanted = m
+      Err(_) => {
+        eprint "invalid labels file"
+        exit 2
+      }
+    }
+  }
+  Err(_) => {
+    eprint "invalid labels file"
+    exit 2
+  }
+}
+
+var all_repos: List[svc.Repo] = []
+var after: Str? = null
+var page_failed = false
+var fail_kind = ""
+
+for _page in range(20) {
+  if page_failed { break }
+  let r = svc.repos_page(after)
+  match r {
+    Ok(page) => {
+      for repo in page.repos {
+        all_repos += [repo]
+      }
+      if page.more {
+        if page.repos.len() > 0 {
+          after = page.repos[page.repos.len() - 1].name
+        } else {
+          break
+        }
+      } else {
+        break
+      }
+    }
+    Err(e) => {
+      fail_kind = kind_name(e)
+      page_failed = true
+    }
+  }
+}
+
+if page_failed {
+  eprint $fail_kind
+  exit 5
+}
+
+var repo_by_name: Map[svc.Repo] = {}
+for repo in all_repos {
+  repo_by_name[repo.name] = repo
+}
+
+var archived: List[Str] = []
+var missing: List[Str] = []
+for name in wanted.keys() |> sort() {
+  if name not in repo_by_name {
+    missing += [name]
+  } else {
+    let repo = repo_by_name[name]
+    if repo.archived {
+      archived += [name]
+    }
+  }
+}
+
+var removed_count = 0
+var added_count = 0
+var retried_count = 0
+var failed: List[FailedEntry] = []
+
+for name in wanted.keys() |> sort() {
+  if name not in repo_by_name { continue }
+  let repo = repo_by_name[name]
+  if repo.archived { continue }
+  var seen: List[Str] = []
+  var wanted_unique: List[Str] = []
+  for label in wanted[name] {
+    if label not in seen {
+      seen += [label]
+      wanted_unique += [label]
+    }
+  }
+  var removals: List[Str] = []
+  for label in repo.labels {
+    if label not in wanted_unique {
+      removals += [label]
+    }
+  }
+  for label in removals |> sort() {
+    let res = do_remove(name, label)
+    retried_count += res.retried
+    if res.ok {
+      removed_count += 1
+    } else {
+      failed += [FailedEntry(repo: name, op: "remove", label: label, kind: res.kind)]
+    }
+  }
+}
+
+for name in wanted.keys() |> sort() {
+  if name not in repo_by_name { continue }
+  let repo = repo_by_name[name]
+  if repo.archived { continue }
+  var seen2: List[Str] = []
+  var wanted_unique2: List[Str] = []
+  for label in wanted[name] {
+    if label not in seen2 {
+      seen2 += [label]
+      wanted_unique2 += [label]
+    }
+  }
+  var additions: List[Str] = []
+  for label in wanted_unique2 {
+    if label not in repo.labels {
+      additions += [label]
+    }
+  }
+  for label in additions |> sort() {
+    let res = do_add(name, label)
+    retried_count += res.retried
+    if res.ok {
+      added_count += 1
+    } else {
+      failed += [FailedEntry(repo: name, op: "add", label: label, kind: res.kind)]
+    }
+  }
+}
+
+let output = json.encode({removed: removed_count, added: added_count, retried: retried_count, archived: archived, missing: missing, failed: failed}, field_order: ["removed", "added", "retried", "archived", "missing", "failed"])?
+print (output)
+if failed.len() > 0 {
+  exit 4
+}
+exit 0

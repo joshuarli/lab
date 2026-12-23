@@ -1,0 +1,98 @@
+use svc
+
+type Delivery = {id: Str, endpoint: Str, attempts: Int}
+
+let failed_path = p"/work/failed.jsonl"
+let replayed_path = p"/work/replayed.txt"
+let text = failed_path.read_text()?
+
+var kept_lines: List[Str] = []
+var replayed_ids: List[Str] = []
+var dropped = 0
+var paused_cache: Map[Bool] = {}
+
+for line in text.lines() {
+  if line.trim() == "" {
+    continue
+  }
+  match json.decode(line) {
+    Err(e) => {
+      kept_lines += [line]
+    }
+    Ok(raw) => {
+      match raw.require(Delivery) {
+        Err(e) => {
+          kept_lines += [line]
+        }
+        Ok(delivery) => {
+          if delivery.attempts >= 5 {
+            kept_lines += [line]
+          } else {
+            var paused = false
+            let cached = paused_cache.get(delivery.endpoint)
+            if cached != null {
+              paused = cached ?? false
+            } else {
+              match svc.endpoints_state(delivery.endpoint) {
+                Ok(state) => {
+                  paused_cache[delivery.endpoint] = state.paused
+                  paused = state.paused
+                }
+                Err(e) => {
+                  paused_cache[delivery.endpoint] = true
+                  paused = true
+                }
+              }
+            }
+            if paused {
+              kept_lines += [line]
+            } else {
+              let bumped = json.encode(json.set(raw, ["attempts"], delivery.attempts + 1)?)?
+              match svc.webhooks_replay(delivery.id, delivery.endpoint) {
+                Ok(replay) => {
+                  if replay.status >= 200 and replay.status <= 299 {
+                    replayed_ids += [delivery.id]
+                  } else {
+                    kept_lines += [bumped]
+                  }
+                }
+                Err(svc.ServiceError.Conflict {..}) => {
+                  replayed_ids += [delivery.id]
+                }
+                Err(svc.ServiceError.NotFound {..}) => {
+                  dropped += 1
+                }
+                else => {
+                  kept_lines += [bumped]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+if replayed_ids.len() > 0 {
+  var replayed_text = ""
+  if replayed_path.exists()? {
+    replayed_text = replayed_path.read_text()?
+  }
+  for id in replayed_ids {
+    replayed_text += id + "\n"
+  }
+  replayed_path.write_atomic(replayed_text)?
+}
+
+var new_text = ""
+for line in kept_lines {
+  new_text += line + "\n"
+}
+failed_path.write_atomic(new_text)?
+
+print f"replayed={replayed_ids.len()} dropped={dropped} kept={kept_lines.len()}"
+if kept_lines.len() == 0 {
+  exit 0
+}
+exit 4

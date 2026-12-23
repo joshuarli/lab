@@ -1,0 +1,96 @@
+type Row = {path: Str, sha256: Str, size: Int}
+
+pure glob_regex(pattern: Str) -> Str {
+  var out = "^"
+  let star_parts = pattern.split("*")
+  for si in range(star_parts.len()) {
+    if si > 0 {
+      out += "[\\s\\S]*"
+    }
+    let q_parts = star_parts[si].split("?")
+    for qi in range(q_parts.len()) {
+      if qi > 0 {
+        out += "[\\s\\S]"
+      }
+      var lit = q_parts[qi]
+      lit = lit.replace("\\", "\\\\")
+      lit = lit.replace(".", "\\.")
+      lit = lit.replace("+", "\\+")
+      lit = lit.replace("(", "\\(")
+      lit = lit.replace(")", "\\)")
+      lit = lit.replace("[", "\\[")
+      lit = lit.replace("]", "\\]")
+      lit = lit.replace("{", "\\{")
+      lit = lit.replace("}", "\\}")
+      lit = lit.replace("^", "\\^")
+      lit = lit.replace("$", "\\$")
+      lit = lit.replace("|", "\\|")
+      out += lit
+    }
+  }
+  out += "$"
+  return out
+}
+
+pure is_excluded(rel: Str, regexes: List[Regex]) -> Bool {
+  for comp in rel.split("/") {
+    for rx in regexes {
+      if rx.matches(comp) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+let root = p"/work/tree"
+let exclude_file = p"/work/exclude.txt"
+let manifest = p"/work/manifest.json"
+
+let comment_re = regex.compile("^#[\\s\\S]*$")?
+
+var patterns: List[Str] = []
+if exclude_file.exists() ?? false {
+  let text = exclude_file.read_text()?
+  for raw_line in text.split("\n") {
+    let line = raw_line.trim()
+    if line != "" and !comment_re.matches(line) {
+      patterns += [line]
+    }
+  }
+}
+
+var regexes: List[Regex] = []
+for pattern in patterns {
+  regexes += [regex.compile(glob_regex(pattern))?]
+}
+
+var rows: List[Row] = []
+if root.exists(follow_symlinks: false) ?? false {
+  for entry in fs.walk(root, gitignore: false, hidden: true)? {
+    if entry.kind == "file" {
+      let rel = entry.path.relative_to(root).display()
+      if rel != "." and !is_excluded(rel, regexes) {
+        let bytes = entry.path.read_bytes()?
+        let digest = bytes.sha256().hex()
+        rows += [Row(path: rel, sha256: digest, size: entry.size)]
+      }
+    }
+  }
+}
+
+let sorted_rows = rows |> sort-by .path
+let new_text = json.encode(sorted_rows)?
+let new_any = json.decode(new_text)?
+
+let unchanged = match json.read(manifest) {
+  Ok(existing) => existing == new_any
+  Err(_) => false
+}
+
+if unchanged {
+  print f"unchanged {sorted_rows.len()}"
+} else {
+  manifest.write_atomic(new_text)?
+  print f"updated {sorted_rows.len()}"
+}

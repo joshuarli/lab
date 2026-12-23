@@ -1,0 +1,218 @@
+pure trim_st(s: Str) -> Str {
+  let n = s.count_chars()
+  var start = 0
+  for i in range(n) {
+    if start == i {
+      let c = s[i..i + 1]
+      if c == " " or c == "\t" {
+        start = i + 1
+      }
+    }
+  }
+  var end = n
+  for j in range(n) {
+    let i = n - 1 - j
+    if end == i + 1 {
+      let c = s[i..i + 1]
+      if c == " " or c == "\t" {
+        end = i
+      }
+    }
+  }
+  if start >= end {
+    return ""
+  }
+  return s[start..end]
+}
+
+pure valid_key(k: Str) -> Bool {
+  if k.count_chars() == 0 {
+    return false
+  }
+  for ch in k {
+    let ok = ch >= "A" and ch <= "Z" or ch >= "a" and ch <= "z" or ch >= "0" and ch <= "9" or ch == "_" or ch == "." or ch == "-"
+    if !ok {
+      return false
+    }
+  }
+  return true
+}
+
+pure index_of_eq(s: Str) -> Int {
+  var idx = -1
+  for i in range(s.count_chars()) {
+    if idx == -1 {
+      if s[i..i + 1] == "=" {
+        idx = i
+      }
+    }
+  }
+  return idx
+}
+
+let old_text = p"old.env".read_text()?
+var old_vals: Map[Str] = {}
+var old_bad = 0
+var old_line_no = 0
+for line in old_text.split("\n") {
+  old_line_no += 1
+  if old_bad == 0 {
+    let t0 = trim_st(line)
+    if t0.count_chars() != 0 and !t0.starts_with("#") {
+      var t = t0
+      if t.starts_with("export") {
+        if t.count_chars() > 6 {
+          let ec = t[6..7]
+          if ec == " " or ec == "\t" {
+            t = trim_st(t[6..])
+          }
+        }
+      }
+      let eq = index_of_eq(t)
+      var bad = false
+      var key = ""
+      var value = ""
+      if eq == -1 {
+        bad = true
+      } else {
+        key = trim_st(t[0..eq])
+        if !valid_key(key) {
+          bad = true
+        } else {
+          let raw = trim_st(t[eq + 1..])
+          if raw.count_chars() > 0 {
+            let first = raw[0..1]
+            if first == "\"" or first == "'" {
+              if raw.count_chars() < 2 or raw[raw.count_chars() - 1..] != first {
+                bad = true
+              } else {
+                value = raw[1..raw.count_chars() - 1]
+              }
+            } else {
+              value = raw
+            }
+          } else {
+            value = raw
+          }
+          if !bad {
+            if old_vals.get(key) is Ok(_) {
+              bad = true
+            }
+          }
+        }
+      }
+      if bad {
+        old_bad = old_line_no
+      } else {
+        old_vals = old_vals.set(key, value)
+      }
+    }
+  }
+}
+if old_bad != 0 {
+  eprint f"old.env:{old_bad}: malformed line"
+  exit 2
+}
+
+let new_text = p"new.env".read_text()?
+var new_vals: Map[Str] = {}
+var new_bad = 0
+var new_line_no = 0
+for line in new_text.split("\n") {
+  new_line_no += 1
+  if new_bad == 0 {
+    let t0 = trim_st(line)
+    if t0.count_chars() != 0 and !t0.starts_with("#") {
+      var t = t0
+      if t.starts_with("export") {
+        if t.count_chars() > 6 {
+          let ec = t[6..7]
+          if ec == " " or ec == "\t" {
+            t = trim_st(t[6..])
+          }
+        }
+      }
+      let eq = index_of_eq(t)
+      var bad = false
+      var key = ""
+      var value = ""
+      if eq == -1 {
+        bad = true
+      } else {
+        key = trim_st(t[0..eq])
+        if !valid_key(key) {
+          bad = true
+        } else {
+          let raw = trim_st(t[eq + 1..])
+          if raw.count_chars() > 0 {
+            let first = raw[0..1]
+            if first == "\"" or first == "'" {
+              if raw.count_chars() < 2 or raw[raw.count_chars() - 1..] != first {
+                bad = true
+              } else {
+                value = raw[1..raw.count_chars() - 1]
+              }
+            } else {
+              value = raw
+            }
+          } else {
+            value = raw
+          }
+          if !bad {
+            if new_vals.get(key) is Ok(_) {
+              bad = true
+            }
+          }
+        }
+      }
+      if bad {
+        new_bad = new_line_no
+      } else {
+        new_vals = new_vals.set(key, value)
+      }
+    }
+  }
+}
+if new_bad != 0 {
+  eprint f"new.env:{new_bad}: malformed line"
+  exit 2
+}
+
+var all_keys: List[Str] = []
+for k in old_vals.keys() {
+  all_keys += [k]
+}
+for k in new_vals.keys() {
+  if k not in all_keys {
+    all_keys += [k]
+  }
+}
+let sorted_keys = all_keys |> sort()
+
+var added = 0
+var removed = 0
+var changed = 0
+for key in sorted_keys {
+  let ov = old_vals.get(key)
+  let nv = new_vals.get(key)
+  let in_old = ov is Ok(_)
+  let in_new = nv is Ok(_)
+  if !in_old {
+    added += 1
+    print f"+{key}"
+  } else if !in_new {
+    removed += 1
+    print f"-{key}"
+  } else {
+    let old_v = ov ?? ""
+    let new_v = nv ?? ""
+    if old_v != new_v {
+      changed += 1
+      print f"~{key}"
+    }
+  }
+}
+print f"added={added} removed={removed} changed={changed}"
+if added != 0 or removed != 0 or changed != 0 {
+  exit 4
+}

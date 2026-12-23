@@ -1,0 +1,110 @@
+type FileEnt = {rel: Str, data: Bytes}
+type LinkEnt = {rel: Str, target: Str}
+
+let root_a = p"/work/a"
+let root_b = p"/work/b"
+
+if !(root_a.is_dir() ?? false) or !(root_b.is_dir() ?? false) {
+  eprint "error: /work/a and /work/b must both be directories"
+  exit 2
+}
+
+let files_a: List[FileEnt] = collect {
+  for e in fs.walk(root_a, gitignore: false, hidden: true)? {
+    if e.kind == "file" {
+      let rel_path = e.path.relative_to(root_a)?
+      yield FileEnt(rel: rel_path.display(), data: e.path.read_bytes()?)
+    }
+  }
+}
+let links_a: List[LinkEnt] = collect {
+  for e in fs.walk(root_a, gitignore: false, hidden: true)? {
+    if e.kind == "symlink" {
+      let rel_path = e.path.relative_to(root_a)?
+      let target_path = e.path.readlink()?
+      yield LinkEnt(rel: rel_path.display(), target: target_path.display())
+    }
+  }
+}
+let files_b: List[FileEnt] = collect {
+  for e in fs.walk(root_b, gitignore: false, hidden: true)? {
+    if e.kind == "file" {
+      let rel_path = e.path.relative_to(root_b)?
+      yield FileEnt(rel: rel_path.display(), data: e.path.read_bytes()?)
+    }
+  }
+}
+let links_b: List[LinkEnt] = collect {
+  for e in fs.walk(root_b, gitignore: false, hidden: true)? {
+    if e.kind == "symlink" {
+      let rel_path = e.path.relative_to(root_b)?
+      let target_path = e.path.readlink()?
+      yield LinkEnt(rel: rel_path.display(), target: target_path.display())
+    }
+  }
+}
+
+let a_files: Map[Bytes] = {f.rel: f.data for f in files_a}
+let a_links: Map[Str] = {l.rel: l.target for l in links_a}
+let b_files: Map[Bytes] = {f.rel: f.data for f in files_b}
+let b_links: Map[Str] = {l.rel: l.target for l in links_b}
+
+var all_paths: List[Str] = []
+for {key: k, value: _v} in a_files {
+  if k not in all_paths {
+    all_paths += [k]
+  }
+}
+for {key: k, value: _v} in a_links {
+  if k not in all_paths {
+    all_paths += [k]
+  }
+}
+for {key: k, value: _v} in b_files {
+  if k not in all_paths {
+    all_paths += [k]
+  }
+}
+for {key: k, value: _v} in b_links {
+  if k not in all_paths {
+    all_paths += [k]
+  }
+}
+
+let sorted = all_paths |> sort()
+
+type Report = {path: Str, line: Str}
+
+let reports: List[Report] = collect {
+  for path in sorted {
+    let in_a_file = a_files.get(path) != null
+    let in_a_link = a_links.get(path) != null
+    let in_b_file = b_files.get(path) != null
+    let in_b_link = b_links.get(path) != null
+    if !in_a_file and !in_a_link {
+      yield Report(path: path, line: f"+ {path}")
+    } else if !in_b_file and !in_b_link {
+      yield Report(path: path, line: f"- {path}")
+    } else if in_a_file and in_b_file {
+      let da = a_files.get(path)?.sha256()
+      let db = b_files.get(path)?.sha256()
+      if da != db {
+        yield Report(path: path, line: f"~ {path}")
+      }
+    } else if in_a_link and in_b_link {
+      if a_links.get(path)? != b_links.get(path)? {
+        yield Report(path: path, line: f"~ {path}")
+      }
+    } else {
+      yield Report(path: path, line: f"~ {path}")
+    }
+  }
+}
+
+if reports.len() == 0 {
+  exit 0
+}
+for r in reports {
+  print $r.line
+}
+exit 4

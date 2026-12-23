@@ -1,0 +1,67 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One invoice: its reference and the amount due in cents.
+export type Invoice = {ref: Str, cents: Int}
+
+## One page of invoices. `next` is the cursor of the following page, or null on the last page.
+export type InvoicePage = {items: List[Invoice], next: Str?}
+
+## One payment received: its id, the invoice reference it names and the amount in cents.
+export type Payment = {id: Str, ref: Str, cents: Int}
+
+## One page of payments. `next` is the cursor of the following page, or null on the last page.
+export type PaymentPage = {items: List[Payment], next: Str?}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Reads one page of the invoices. Pass null for the first page, then the previous page's `next`. Effect: read.
+export proc invoices_page(cursor: Str?, timeout: Duration = 10s) -> Result[InvoicePage, Error] {
+  call("invoices.page", {cursor}, timeout)?.require(InvoicePage)
+}
+
+## Reads one page of the payments. Pass null for the first page, then the previous page's `next`. Effect: read.
+export proc payments_page(cursor: Str?, timeout: Duration = 10s) -> Result[PaymentPage, Error] {
+  call("payments.page", {cursor}, timeout)?.require(PaymentPage)
+}

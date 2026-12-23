@@ -1,0 +1,90 @@
+use svc
+
+type Line = {sku: Str, quantity: Int}
+type Cart = {order: Str, lines: List[Line]}
+
+pure kind_of(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    else => "Failed"
+  }
+}
+
+let raw = json.read(p"/work/cart.json")?
+let cart = raw.require(Cart)?
+let order = cart.order
+
+var merged: List[Line] = []
+for line in cart.lines {
+  var found = false
+  for i in range(merged.len()) {
+    if merged[i].sku == line.sku {
+      merged[i].quantity += line.quantity
+      found = true
+    }
+  }
+  if not found {
+    merged += [Line(sku: line.sku, quantity: line.quantity)]
+  }
+}
+
+if merged.len() == 0 {
+  print f"empty {order}"
+  exit 0
+}
+
+var reservations: List[Str] = []
+var primary: Str = ""
+var failed = false
+
+for line in merged {
+  if failed {
+    break
+  }
+  match svc.stock_reserve(order, line.sku, line.quantity) {
+    Ok(reservation) => reservations += [reservation.id]
+    Err(e) => {
+      primary = f"rejected {line.sku} {kind_of(e)}"
+      failed = true
+    }
+  }
+}
+
+if not failed {
+  match svc.orders_confirm(order, reservations) {
+    Ok(_) => {
+      print f"confirmed {order}"
+      exit 0
+    }
+    Err(e) => {
+      primary = f"unconfirmed {kind_of(e)}"
+    }
+  }
+}
+
+var leaks: List[Str] = []
+var idx = reservations.len() - 1
+while idx >= 0 {
+  let id = reservations[idx]
+  match svc.stock_release(id) {
+    Ok(_) => ()
+    Err(e) => leaks += [f"leaked {id} {kind_of(e)}"]
+  }
+  idx -= 1
+}
+
+print primary
+for leak in leaks {
+  print leak
+}
+
+if leaks.len() > 0 {
+  exit 5
+}
+exit 4

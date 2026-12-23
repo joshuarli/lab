@@ -1,0 +1,90 @@
+use svc
+
+type Selected = {volume: Str, owner: Str, used_mb: Int, limit_mb: Int, percent: Int}
+type AlertOut = {volume: Str, percent: Int, alert: Str?, failed: Str?}
+type Output = {alerts: List[AlertOut], unreadable: List[Str]}
+
+pure comes_before(a: Selected, b: Selected) -> Bool {
+  let left = a.used_mb * b.limit_mb
+  let right = b.used_mb * a.limit_mb
+  if left != right {
+    return left > right
+  }
+  return a.volume < b.volume
+}
+
+let text = p"/work/regions.txt".read_text()?
+
+var regions: List[Str] = []
+for line in text.lines() {
+  let name = line.trim()
+  if name != "" and name not in regions {
+    regions += [name]
+  }
+}
+
+var selected: List[Selected] = []
+var unreadable: List[Str] = []
+
+for region in regions {
+  let result = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) { svc.quotas_list(region)? }
+  if result is Ok(_) {
+    let quotas = result?
+    for q in quotas {
+      if q.limit_mb > 0 and q.used_mb * 100 > q.limit_mb * 90 {
+        selected += [Selected(volume: q.volume, owner: q.owner, used_mb: q.used_mb, limit_mb: q.limit_mb, percent: q.used_mb * 100 / q.limit_mb)]
+      }
+    }
+  }
+  if result is Err(_) {
+    unreadable += [region]
+  }
+}
+
+var sorted = selected
+let n = sorted.len()
+if n > 1 {
+  for i in range(n) {
+    for j in range(n - 1) {
+      if comes_before(sorted[j + 1], sorted[j]) {
+        let tmp = sorted[j]
+        sorted[j] = sorted[j + 1]
+        sorted[j + 1] = tmp
+      }
+    }
+  }
+}
+
+unreadable = unreadable |> sort()
+
+var alerts: List[AlertOut] = []
+for s in sorted {
+  let result = svc.alerts_send(s.volume, s.owner, s.percent)
+  let alert_out = match result {
+    Ok(receipt) => AlertOut(volume: s.volume, percent: s.percent, alert: receipt.id, failed: null)
+    Err(svc.ServiceError.Timeout {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "Timeout")
+    Err(svc.ServiceError.Unavailable {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "Unavailable")
+    Err(svc.ServiceError.RateLimited {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "RateLimited")
+    Err(svc.ServiceError.NotFound {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "NotFound")
+    Err(svc.ServiceError.PermissionDenied {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "PermissionDenied")
+    Err(svc.ServiceError.Invalid {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "Invalid")
+    Err(svc.ServiceError.Conflict {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "Conflict")
+    Err(svc.ServiceError.Failed {..}) => AlertOut(volume: s.volume, percent: s.percent, alert: null, failed: "Failed")
+  }
+  alerts += [alert_out]
+}
+
+let output = Output(alerts: alerts, unreadable: unreadable)
+print (json.encode(output)?)
+
+var all_ok = unreadable.len() == 0
+for a in alerts {
+  if a.failed != null {
+    all_ok = false
+  }
+}
+
+if all_ok {
+  exit 0
+}
+exit 4

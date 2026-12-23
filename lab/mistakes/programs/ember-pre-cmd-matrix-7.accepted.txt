@@ -1,0 +1,38 @@
+type JobSpec = {name: Str, argv: List[Str], timeout_ms: Int}
+type OutputRow = {name: Str, exit: Int?, timed_out: Bool, first_line: Str}
+
+let commands = json.read(p"/work/matrix.json")?.require(List[JobSpec])?
+var results: List[OutputRow] = []
+var any_timeout = false
+
+for cmd in commands {
+  let argv = cmd.argv
+  let limit = cmd.timeout_ms * 1ms
+  let result = try run.capture --text --timeout=limit @argv
+  match result {
+    Ok(out) => {
+      let code_result = try { out.status.exit_code()? }
+      let out_lines = out.stdout.lines()
+      var first_line = ""
+      if out_lines.len() > 0 {
+        first_line = out_lines[0]
+      }
+      match code_result {
+        Ok(code) => results += [OutputRow(name: cmd.name, exit: code, timed_out: false, first_line: first_line)]
+        Err(_) => results += [OutputRow(name: cmd.name, exit: null, timed_out: false, first_line: first_line)]
+      }
+    }
+    Err(error) => {
+      if error is Timeout {
+        any_timeout = true
+        results += [OutputRow(name: cmd.name, exit: null, timed_out: true, first_line: "")]
+      } else {
+        results += [OutputRow(name: cmd.name, exit: null, timed_out: false, first_line: "")]
+      }
+    }
+  }
+}
+
+p"/work/matrix-results.json".write(json.encode(results)?)?
+exit 4 if any_timeout
+exit 0

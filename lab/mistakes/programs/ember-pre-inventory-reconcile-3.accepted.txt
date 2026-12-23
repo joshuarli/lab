@@ -1,0 +1,85 @@
+use svc
+
+type SheetRow = {sku: Str, count: Str, locked: Str}
+type Adjusted = {sku: Str, delta: Int}
+type FailedRow = {sku: Str, kind: Str}
+type Output = {adjusted: List[Adjusted], failed: List[FailedRow], locked: List[Str]}
+
+pure kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+let site = args[0]
+
+let warehouse_result = retry [0ms, 0ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) { svc.stock_list(site)? }
+
+var counts: List[svc.Count] = []
+match warehouse_result {
+  Ok(v) => { counts = v }
+  Err(e) => {
+    eprint (kind_name(e))
+    exit 5
+  }
+}
+
+let rows = csv.read(p"/work/stock.csv")?.require(List[SheetRow])?
+
+var sheet: Map[Int] = {}
+var locked: Map[Bool] = {}
+for row in rows {
+  sheet[row.sku] = row.count as Int
+  locked[row.sku] = row.locked == "yes"
+}
+
+var warehouse: Map[Int] = {}
+for c in counts {
+  warehouse[c.sku] = c.count
+}
+
+var all: List[Str] = []
+for sku in sheet.keys() {
+  all += [sku]
+}
+for sku in warehouse.keys() {
+  if sku not in sheet {
+    all += [sku]
+  }
+}
+
+let sorted_skus = all |> sort()
+
+var adjusted: List[Adjusted] = []
+var failed: List[FailedRow] = []
+var locked_list: List[Str] = []
+
+for sku in sorted_skus {
+  let warehouse_count = warehouse.get(sku) ?? 0
+  let sheet_count = sheet.get(sku) ?? 0
+  let delta = warehouse_count - sheet_count
+  if delta == 0 {
+    continue
+  }
+  let is_locked = locked.get(sku) ?? false
+  if is_locked {
+    locked_list += [sku]
+  } else {
+    match svc.ledger_adjust(site, sku, delta) {
+      Ok(_) => { adjusted += [Adjusted(sku: sku, delta: delta)] }
+      Err(e) => { failed += [FailedRow(sku: sku, kind: kind_name(e))] }
+    }
+  }
+}
+
+let output = Output(adjusted: adjusted, failed: failed, locked: locked_list)
+print (json.encode(output)?)
+exit 4 if failed.len() > 0

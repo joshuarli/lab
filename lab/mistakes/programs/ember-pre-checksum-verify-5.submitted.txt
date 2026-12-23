@@ -1,0 +1,93 @@
+let sums_path = p"/work/SHA256SUMS"
+let base = p"/work"
+
+var content = ""
+match sums_path.read_text() {
+  Ok(text) => {
+    content = text
+  }
+  Err(_) => {
+    eprint "error: cannot read /work/SHA256SUMS"
+    exit 2
+  }
+}
+
+var names: List[Str] = []
+var hashes: List[Str] = []
+var malformed = false
+var bad_line = ""
+
+for line in content.lines() {
+  if line.trim() == "" {
+    # Ignore blank lines.
+  } else {
+    var valid = true
+    if line.count_chars() < 67 {
+      valid = false
+    } else {
+      if line[64] != " " {
+        valid = false
+      }
+      let mode = line[65]
+      if mode != " " and mode != "*" {
+        valid = false
+      }
+      for i in range(64) {
+        let ch = line[i]
+        let is_hex = ch == "0" or ch == "1" or ch == "2" or ch == "3" or ch == "4" or ch == "5" or ch == "6" or ch == "7" or ch == "8" or ch == "9" or ch == "a" or ch == "b" or ch == "c" or ch == "d" or ch == "e" or ch == "f" or ch == "A" or ch == "B" or ch == "C" or ch == "D" or ch == "E" or ch == "F"
+        valid = valid and is_hex
+      }
+    }
+    if valid {
+      names += [line[66..]]
+      hashes += [line[0..64]]
+    } else {
+      malformed = true
+      bad_line = line
+    }
+  }
+}
+
+if malformed {
+  eprint f"error: malformed line in /work/SHA256SUMS: {bad_line}"
+  exit 2
+}
+
+var ok = 0
+var failed = 0
+var missing = 0
+
+for i in range(names.len()) {
+  let name = names[i]
+  let expected = hashes[i].lower()
+  let target = base / name
+  let kind = target.kind()? ?? "missing"
+  if kind == "file" or kind == "symlink" {
+    match target.read_bytes() {
+      Ok(bytes) => {
+        let actual = f"{bytes.sha256()}"
+        if actual.lower() == expected {
+          ok += 1
+          print f"OK {name}"
+        } else {
+          failed += 1
+          print f"FAILED {name}"
+        }
+      }
+      Err(_) => {
+        missing += 1
+        print f"MISSING {name}"
+      }
+    }
+  } else {
+    missing += 1
+    print f"MISSING {name}"
+  }
+}
+
+print f"ok={ok} failed={failed} missing={missing}"
+
+if failed > 0 or missing > 0 {
+  exit 4
+}
+exit 0

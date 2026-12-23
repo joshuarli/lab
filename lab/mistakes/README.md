@@ -1,0 +1,48 @@
+# Mistake corpus
+
+234 XSH programs that agents submitted and that did not work, each beside a
+program that did. They come from Code Mode trials on the exposed `pre`,
+`pre2` and `pre3` tasks: 122 by `muse-ember-1.1` and 112 by
+`Muse-Glimmer-1.5-30B-oQ4e`. No sealed task is here.
+
+| File | Content |
+| --- | --- |
+| `cases.json` | Name, task, author and verdict: `rejected` by the checker, `failed` at run time or `wrong` output |
+| `programs/NAME.submitted.txt` | What the author wrote, before any repair |
+| `programs/NAME.accepted.txt` | What passed the judge: a later program of the same trial, or for `wrong` cases one from another trial of the task |
+| `modules/TASK.txt` | The generated `svc.xsh` the task's programs import |
+| `release-57ee69f9.jsonl` | What that release says about every submitted program |
+
+## Replay a toolchain
+
+```sh
+xsh lab/mistakes/replay.xsh XSHT OUT.jsonl --against lab/mistakes/release-57ee69f9.jsonl
+```
+
+The replay only runs the checker, in about four seconds. It fails when a
+toolchain rejects an accepted program. For each submitted program it records
+the errors, whether each one carries a help or a note, and whether the exact
+repairs that toolchain knows are enough. `--against` prints what changed. An
+error marked `(bare)` states a problem without explaining it.
+
+| Toolchain | Ember repaired | Ember bare first error | Glimmer repaired | Glimmer bare first error |
+| --- | ---: | ---: | ---: | ---: |
+| Release `57ee69f9` | 13 | 44 | 9 | 47 |
+| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) | 14 | 44 | 13 | 47 |
+| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) | 13 | 24 | 9 | 40 |
+| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) | 13 | 35 | 9 | 43 |
+
+## Limits
+
+An accepted program is not a correct one. When a change makes the checker
+accept more of these programs, judge the newly accepted ones with Code Mode's
+offline container judge, never on this host. The `wrong` cases must not
+become easier to write: a new spelling that turns a rejection into wrong
+output is a loss.
+
+An explained error is not proof that an author can use the explanation. Only a
+live comparison shows that. Later mistakes in a program can hide behind a
+parse error.
+
+Failed and wrong programs of `pre-rename-batch` and `pre-symlink-audit` are
+left out, because those trials ran on a disk that ignores case.

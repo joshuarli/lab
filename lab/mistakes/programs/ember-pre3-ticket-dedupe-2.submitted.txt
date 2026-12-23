@@ -1,0 +1,93 @@
+use svc
+
+type Ticket = svc.Ticket
+
+pure normalize(title: Str) -> Str {
+  let lowered = title.lower()
+  var out = ""
+  for c in lowered {
+    if !"!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".contains(c) {
+      out += c
+    }
+  }
+  out.fields().join(" ")
+}
+
+pure cmp_str(a: Str, b: Str) -> Int {
+  if a < b { -1 } else if a > b { 1 } else { 0 }
+}
+
+cli main(project: Str) {
+  let tickets = svc.tickets_list(project)?
+
+  var groups: Map[List[Ticket]] = {}
+  for t in tickets {
+    if t.duplicate_of != null {
+      continue
+    }
+    let norm = normalize(t.title)
+    if norm == "" {
+      continue
+    }
+    let existing = groups.get(norm) ?? []
+    groups[norm] = existing + [t]
+  }
+
+  var jobs: List[{ticket: Str, of: Str}] = []
+  for norm in groups.keys() {
+    let group = groups[norm] ?? []
+    if group.len() < 2 {
+      continue
+    }
+    var oldest = group[0]
+    for t in group {
+      if t.created < oldest.created or (t.created == oldest.created and t.id < oldest.id) {
+        oldest = t
+      }
+    }
+    for t in group {
+      if t.id != oldest.id {
+        jobs += [{ticket: t.id, of: oldest.id}]
+      }
+    }
+  }
+
+  jobs = jobs |> sort-by .ticket
+
+  var linked: List[{ticket: Str, of: Str}] = []
+  var skipped: List[Str] = []
+  var failed: List[{ticket: Str, kind: Str}] = []
+
+  for job in jobs {
+    let r = try svc.tickets_link(job.ticket, job.of)
+    match r {
+      Ok(_) => linked += [job]
+      Err(e) => {
+        if e is svc.ServiceError.Conflict {
+          skipped += [job.ticket]
+        } else if e is svc.ServiceError.Timeout {
+          failed += [{ticket: job.ticket, kind: "Timeout"}]
+        } else if e is svc.ServiceError.Unavailable {
+          failed += [{ticket: job.ticket, kind: "Unavailable"}]
+        } else if e is svc.ServiceError.RateLimited {
+          failed += [{ticket: job.ticket, kind: "RateLimited"}]
+        } else if e is svc.ServiceError.NotFound {
+          failed += [{ticket: job.ticket, kind: "NotFound"}]
+        } else if e is svc.ServiceError.PermissionDenied {
+          failed += [{ticket: job.ticket, kind: "PermissionDenied"}]
+        } else if e is svc.ServiceError.Invalid {
+          failed += [{ticket: job.ticket, kind: "Invalid"}]
+        } else if e is svc.ServiceError.Failed {
+          failed += [{ticket: job.ticket, kind: "Failed"}]
+        } else {
+          failed += [{ticket: job.ticket, kind: "Failed"}]
+        }
+      }
+    }
+  }
+
+  type Out = {failed: List[{ticket: Str, kind: Str}], linked: List[{ticket: Str, of: Str}], skipped: List[Str]}
+  let out: Out = {failed: failed, linked: linked, skipped: skipped}
+  print (json.encode(out)?)
+  exit 4 unless failed.len() == 0
+}

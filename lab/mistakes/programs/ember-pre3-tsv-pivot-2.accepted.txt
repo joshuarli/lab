@@ -1,0 +1,114 @@
+pure csv_field(s: Str) -> Str {
+  var need_quote = false
+  for c in s {
+    if c == "," or c == "\"" {
+      need_quote = true
+    }
+  }
+  if need_quote {
+    var quoted = "\""
+    for c in s {
+      if c == "\"" {
+        quoted += "\"\""
+      } else {
+        quoted += c
+      }
+    }
+    quoted + "\""
+  } else {
+    s
+  }
+}
+
+const date_pattern = rx"^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$"
+const value_pattern = rx"^-?[0-9]+(\.[0-9]+)?$"
+
+let text = p"/work/metrics.tsv".read_text()?
+let all_lines = text.split(separator: "\n")
+if all_lines.len() == 0 {
+  eprint "invalid input"
+  exit 2
+}
+if all_lines[0] != "date\tmetric\tvalue" {
+  eprint "invalid input"
+  exit 2
+}
+
+var values: Map[Str] = {}
+var conflict_lines: List[Str] = []
+var metric_list: List[Str] = []
+var date_list: List[Str] = []
+
+for line in all_lines[1..] {
+  if line == "" {
+    continue
+  }
+  let fields = line.split(separator: "\t")
+  if fields.len() != 3 {
+    eprint "invalid input"
+    exit 2
+  }
+  let d = fields[0]
+  let m = fields[1]
+  let v = fields[2]
+  if !date_pattern.matches(d) {
+    eprint "invalid input"
+    exit 2
+  }
+  if m == "" {
+    eprint "invalid input"
+    exit 2
+  }
+  if !value_pattern.matches(v) {
+    eprint "invalid input"
+    exit 2
+  }
+  if m not in metric_list {
+    metric_list += [m]
+  }
+  if d not in date_list {
+    date_list += [d]
+  }
+  let key = d + "\t" + m
+  let existing = values.get(key) ?? ""
+  if existing == "" {
+    values[key] = v
+  } else if existing != v {
+    let conflict_line = "conflict " + d + " " + m
+    if conflict_line not in conflict_lines {
+      conflict_lines += [conflict_line]
+    }
+  }
+}
+
+if conflict_lines.len() > 0 {
+  conflict_lines = conflict_lines |> sort()
+  for cl in conflict_lines {
+    eprint f"{cl}"
+  }
+  exit 4
+}
+
+metric_list = metric_list |> sort()
+date_list = date_list |> sort()
+
+var out_text = ""
+var header_line = csv_field("date")
+for m in metric_list {
+  header_line += "," + csv_field(m)
+}
+out_text += header_line + "\n"
+
+for d in date_list {
+  var row_line = csv_field(d)
+  for m in metric_list {
+    let v = values.get(d + "\t" + m) ?? ""
+    row_line += "," + csv_field(v)
+  }
+  out_text += row_line + "\n"
+}
+
+p"/work/wide.csv".write_atomic(out_text)?
+let date_count = date_list.len()
+let metric_count = metric_list.len()
+print f"{date_count} dates, {metric_count} metrics"

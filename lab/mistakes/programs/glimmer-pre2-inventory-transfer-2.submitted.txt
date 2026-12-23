@@ -1,0 +1,76 @@
+use svc
+
+type Transfer = {id: Str, from: Str, to: Str, sku: Str, quantity: Int}
+
+let raw = json.read(p"/work/transfers.json")?
+let transfers = raw.require(List[Transfer])?
+
+var all_done = true
+
+for t in transfers {
+  var outcome: Str? = null
+  var kind: Str? = null
+
+  match svc.stock_level(t.from, t.sku) {
+    Ok(level) => {
+      if level.on_hand < t.quantity {
+        outcome = "insufficient"
+      }
+    }
+    Err(svc.ServiceError.Timeout {..}) => { outcome = "failed"; kind = "Timeout" }
+    Err(svc.ServiceError.Unavailable {..}) => { outcome = "failed"; kind = "Unavailable" }
+    Err(svc.ServiceError.RateLimited {..}) => { outcome = "failed"; kind = "RateLimited" }
+    Err(svc.ServiceError.NotFound {..}) => { outcome = "failed"; kind = "NotFound" }
+    Err(svc.ServiceError.PermissionDenied {..}) => { outcome = "failed"; kind = "PermissionDenied" }
+    Err(svc.ServiceError.Invalid {..}) => { outcome = "failed"; kind = "Invalid" }
+    Err(svc.ServiceError.Conflict {..}) => { outcome = "failed"; kind = "Conflict" }
+    Err(svc.ServiceError.Failed {..}) => { outcome = "failed"; kind = "Failed" }
+    else => { outcome = "failed"; kind = "Failed" }
+  }
+
+  if outcome == null {
+    match svc.stock_withdraw(t.from, t.sku, t.quantity) {
+      Ok(_) => ()
+      Err(svc.ServiceError.Timeout {..}) => { outcome = "failed"; kind = "Timeout" }
+      Err(svc.ServiceError.Unavailable {..}) => { outcome = "failed"; kind = "Unavailable" }
+      Err(svc.ServiceError.RateLimited {..}) => { outcome = "failed"; kind = "RateLimited" }
+      Err(svc.ServiceError.NotFound {..}) => { outcome = "failed"; kind = "NotFound" }
+      Err(svc.ServiceError.PermissionDenied {..}) => { outcome = "failed"; kind = "PermissionDenied" }
+      Err(svc.ServiceError.Invalid {..}) => { outcome = "failed"; kind = "Invalid" }
+      Err(svc.ServiceError.Conflict {..}) => { outcome = "failed"; kind = "Conflict" }
+      Err(svc.ServiceError.Failed {..}) => { outcome = "failed"; kind = "Failed" }
+      else => { outcome = "failed"; kind = "Failed" }
+    }
+  }
+
+  if outcome == null {
+    var dep_kind: Str? = null
+    match svc.stock_deposit(t.to, t.sku, t.quantity) {
+      Ok(_) => { outcome = "done" }
+      Err(svc.ServiceError.Timeout {..}) => { dep_kind = "Timeout" }
+      Err(svc.ServiceError.Unavailable {..}) => { dep_kind = "Unavailable" }
+      Err(svc.ServiceError.RateLimited {..}) => { dep_kind = "RateLimited" }
+      Err(svc.ServiceError.NotFound {..}) => { dep_kind = "NotFound" }
+      Err(svc.ServiceError.PermissionDenied {..}) => { dep_kind = "PermissionDenied" }
+      Err(svc.ServiceError.Invalid {..}) => { dep_kind = "Invalid" }
+      Err(svc.ServiceError.Conflict {..}) => { dep_kind = "Conflict" }
+      Err(svc.ServiceError.Failed {..}) => { dep_kind = "Failed" }
+      else => { dep_kind = "Failed" }
+    }
+    if dep_kind != null {
+      match svc.stock_deposit(t.from, t.sku, t.quantity) {
+        Ok(_) => { outcome = "rolled-back"; kind = dep_kind }
+        else => { outcome = "stuck"; kind = dep_kind }
+      }
+    }
+  }
+
+  if outcome != "done" {
+    all_done = false
+  }
+
+  let line = json.encode({id: t.id, outcome: outcome ?? "", kind: kind}, field_order: ["id", "outcome", "kind"])?
+  print (line)
+}
+
+exit 4 unless all_done

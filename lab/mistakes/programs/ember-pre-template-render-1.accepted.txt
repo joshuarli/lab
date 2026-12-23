@@ -1,0 +1,264 @@
+type Tmpl = {full: Path, rel: Str, mode: Int}
+type Job = {rel: Str, out_rel: Str, mode: Int, content: Str}
+
+pure char_at(s: Str, i: Int) -> Str {
+  let j = i + 1
+  s[i..j]
+}
+
+pure is_blank(c: Str) -> Bool {
+  c in " \t"
+}
+
+pure is_digit(c: Str) -> Bool {
+  c in "0123456789"
+}
+
+pure is_name_start(c: Str) -> Bool {
+  c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz"
+}
+
+pure is_name_char(c: Str) -> Bool {
+  c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz0123456789_"
+}
+
+let root = p"/work/templates"
+let varsText = p"/work/vars.json".read_text()?
+let vlen = varsText.count_chars()
+var varStrs: Map[Str] = {}
+var varInts: Map[Int] = {}
+var varPresent: Map[Bool] = {}
+var varIsStr: Map[Bool] = {}
+var vpos: Int = 0
+var stage: Str = "open"
+var tokenStart: Int = 0
+var tokEsc: Bool = false
+var curKey: Str = ""
+var done: Bool = false
+
+for _step in range(vlen * 2 + 10) {
+  if done {
+    break
+  }
+  if vpos >= vlen {
+    break
+  }
+  let ch = char_at(varsText, vpos)
+  if stage == "open" {
+    if ch == "{" {
+      vpos += 1
+      stage = "keyStart"
+    } else {
+      vpos += 1
+    }
+  } else if stage == "keyStart" {
+    if ch == "}" {
+      vpos += 1
+      done = true
+    } else if ch == "\"" {
+      tokenStart = vpos
+      tokEsc = false
+      vpos += 1
+      stage = "keyStr"
+    } else {
+      vpos += 1
+    }
+  } else if stage == "keyStr" {
+    if tokEsc {
+      tokEsc = false
+      vpos += 1
+    } else if ch == "\\" {
+      tokEsc = true
+      vpos += 1
+    } else if ch == "\"" {
+      let tokEnd = vpos + 1
+      let rawTok = varsText[tokenStart..tokEnd]
+      let decodedStr = json.decode(rawTok)?.require(Str)?
+      curKey = decodedStr
+      vpos += 1
+      stage = "colon"
+    } else {
+      vpos += 1
+    }
+  } else if stage == "colon" {
+    if ch == ":" {
+      vpos += 1
+      stage = "valStart"
+    } else {
+      vpos += 1
+    }
+  } else if stage == "valStart" {
+    if ch == "\"" {
+      tokenStart = vpos
+      tokEsc = false
+      vpos += 1
+      stage = "valStr"
+    } else if ch == "-" or is_digit(ch) {
+      tokenStart = vpos
+      vpos += 1
+      stage = "valInt"
+    } else {
+      vpos += 1
+    }
+  } else if stage == "valStr" {
+    if tokEsc {
+      tokEsc = false
+      vpos += 1
+    } else if ch == "\\" {
+      tokEsc = true
+      vpos += 1
+    } else if ch == "\"" {
+      let tokEnd2 = vpos + 1
+      let rawTok2 = varsText[tokenStart..tokEnd2]
+      let decodedStr2 = json.decode(rawTok2)?.require(Str)?
+      varStrs[curKey] = decodedStr2
+      varPresent[curKey] = true
+      varIsStr[curKey] = true
+      vpos += 1
+      stage = "afterVal"
+    } else {
+      vpos += 1
+    }
+  } else if stage == "valInt" {
+    if is_digit(ch) {
+      vpos += 1
+    } else {
+      let intTok = varsText[tokenStart..vpos]
+      let intVal = intTok.parse_int() ?? 0
+      varInts[curKey] = intVal
+      varPresent[curKey] = true
+      varIsStr[curKey] = false
+      stage = "afterVal"
+    }
+  } else if stage == "afterVal" {
+    if ch == "," {
+      vpos += 1
+      stage = "keyStart"
+    } else if ch == "}" {
+      vpos += 1
+      done = true
+    } else {
+      vpos += 1
+    }
+  } else {
+    vpos += 1
+  }
+}
+
+let rawEntries = collect {
+  for entry in fs.walk(root, gitignore: false, hidden: true)? {
+    yield entry when entry.kind == "file" and entry.ext == "tmpl"
+  }
+}
+
+let unsorted = [Tmpl(full: e.path, rel: e.path.relative_to(root).display(), mode: e.mode % 0o10000) for e in rawEntries]
+let tmpls = unsorted |> sort-by .rel
+
+var jobs: List[Job] = []
+var anyMissing: Bool = false
+var missingLines: List[Str] = []
+
+for tmpl in tmpls {
+  let text = tmpl.full.read_text()?
+  let tlen = text.count_chars()
+  var pos: Int = 0
+  var output: Str = ""
+  var seenMissing: List[Str] = []
+  for _s in range(tlen * 2 + 10) {
+    if pos >= tlen {
+      break
+    }
+    let ch = char_at(text, pos)
+    if ch == "{" and pos + 1 < tlen and char_at(text, pos + 1) == "{" {
+      var p: Int = pos + 2
+      for _k1 in range(tlen + 1) {
+        if p >= tlen {
+          break
+        }
+        if is_blank(char_at(text, p)) {
+          p += 1
+        } else {
+          break
+        }
+      }
+      var valid: Bool = false
+      if p < tlen and is_name_start(char_at(text, p)) {
+        valid = true
+      }
+      var name: Str = ""
+      var matched: Bool = false
+      var matchEnd: Int = p
+      if valid {
+        for _k2 in range(tlen + 1) {
+          if p >= tlen {
+            break
+          }
+          let nc = char_at(text, p)
+          if is_name_char(nc) {
+            name += nc
+            p += 1
+          } else {
+            break
+          }
+        }
+        for _k3 in range(tlen + 1) {
+          if p >= tlen {
+            break
+          }
+          if is_blank(char_at(text, p)) {
+            p += 1
+          } else {
+            break
+          }
+        }
+        if p + 1 < tlen and char_at(text, p) == "}" and char_at(text, p + 1) == "}" {
+          matched = true
+          matchEnd = p + 2
+        }
+      }
+      if matched {
+        if varPresent.get(name) ?? false {
+          if varIsStr.get(name) ?? false {
+            let sv = varStrs.get(name) ?? ""
+            output += sv
+          } else {
+            let iv = varInts.get(name) ?? 0
+            output += f"{iv}"
+          }
+        } else {
+          if name not in seenMissing {
+            seenMissing += [name]
+            missingLines += [f"{tmpl.rel}: missing {name}"]
+            anyMissing = true
+          }
+        }
+        pos = matchEnd
+        continue
+      }
+      output += ch
+      pos += 1
+    } else {
+      output += ch
+      pos += 1
+    }
+  }
+  let keepLen = tmpl.rel.byte_len() - 5
+  let outRel = tmpl.rel.byte_slice(0, keepLen)
+  jobs += [Job(rel: tmpl.rel, out_rel: outRel, mode: tmpl.mode, content: output)]
+}
+
+if anyMissing {
+  for line in missingLines {
+    eprint f"{line}"
+  }
+  exit 2
+}
+
+for job in jobs {
+  let dest = p"/work/out" / job.out_rel
+  let parent = dest.parent()
+  parent.mkdir()
+  dest.write(job.content, mode: job.mode)
+}
+
+print f"rendered {jobs.len()}"

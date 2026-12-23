@@ -1,0 +1,213 @@
+type Pair = {word: Str, next: Int}
+
+pure is_ws(c: Str) -> Bool {
+  c == " " or c == "\t" or c == "\n" or c == "\r"
+}
+
+pure is_letter(c: Str) -> Bool {
+  (c >= "a" and c <= "z") or (c >= "A" and c <= "Z")
+}
+
+pure is_name_char(c: Str) -> Bool {
+  is_letter(c) or (c >= "0" and c <= "9") or c == "_"
+}
+
+pure skip_ws(text: Str, i: Int) -> Int {
+  var j = i
+  while j < text.count_chars() and is_ws(text[j..j + 1]) {
+    j += 1
+  }
+  j
+}
+
+pure read_word(text: Str, i: Int) -> Pair {
+  var j = i
+  var buf: List[Str] = []
+  while j < text.count_chars() and is_letter(text[j..j + 1]) {
+    buf += [text[j..j + 1]]
+    j += 1
+  }
+  Pair(word: buf.join(""), next: j)
+}
+
+pure read_name(text: Str, i: Int) -> Str? {
+  var j = i
+  var buf: List[Str] = []
+  while j < text.count_chars() and is_name_char(text[j..j + 1]) {
+    buf += [text[j..j + 1]]
+    j += 1
+  }
+  if buf.len() == 0 {
+    null
+  } else {
+    buf.join("")
+  }
+}
+
+pure parse_table(stmt: Str) -> Str? {
+  let i1 = skip_ws(stmt, 0)
+  let first = read_word(stmt, i1)
+  if first.word == "" {
+    return null
+  }
+  if first.word.lower() == "create" {
+    let i2 = skip_ws(stmt, first.next)
+    if i2 == first.next {
+      return null
+    }
+    let second = read_word(stmt, i2)
+    if second.word.lower() != "table" {
+      return null
+    }
+    let i3 = skip_ws(stmt, second.next)
+    if i3 == second.next {
+      return null
+    }
+    let maybe_if = read_word(stmt, i3)
+    if maybe_if.word.lower() == "if" {
+      let i4 = skip_ws(stmt, maybe_if.next)
+      if i4 == maybe_if.next {
+        return null
+      }
+      let maybe_not = read_word(stmt, i4)
+      if maybe_not.word.lower() != "not" {
+        return null
+      }
+      let i5 = skip_ws(stmt, maybe_not.next)
+      if i5 == maybe_not.next {
+        return null
+      }
+      let maybe_exists = read_word(stmt, i5)
+      if maybe_exists.word.lower() != "exists" {
+        return null
+      }
+      let i6 = skip_ws(stmt, maybe_exists.next)
+      if i6 == maybe_exists.next {
+        return null
+      }
+      return read_name(stmt, i6)
+    }
+    return read_name(stmt, i3)
+  }
+  if first.word.lower() == "insert" {
+    let i2 = skip_ws(stmt, first.next)
+    if i2 == first.next {
+      return null
+    }
+    let second = read_word(stmt, i2)
+    if second.word.lower() != "into" {
+      return null
+    }
+    let i3 = skip_ws(stmt, second.next)
+    if i3 == second.next {
+      return null
+    }
+    return read_name(stmt, i3)
+  }
+  null
+}
+
+let text = p"/work/dump.sql".read_text()?
+var statements: List[Str] = []
+var buf: List[Str] = []
+var in_string = false
+var malformed = false
+var i = 0
+let n = text.count_chars()
+while i < n {
+  let c = text[i..i + 1]
+  if in_string {
+    buf += [c]
+    if c == "'" {
+      if i + 1 < n and text[i + 1..i + 2] == "'" {
+        buf += ["'"]
+        i += 2
+        continue
+      } else {
+        in_string = false
+      }
+    }
+    i += 1
+  } else if c == "'" {
+    in_string = true
+    buf += [c]
+    i += 1
+  } else if c == ";" {
+    buf += [c]
+    let raw = buf.join("")
+    var start = 0
+    while start < raw.count_chars() and is_ws(raw[start..start + 1]) {
+      start += 1
+    }
+    if start < raw.count_chars() {
+      statements += [raw[start..]]
+    } else {
+      statements += [""]
+    }
+    buf = []
+    i += 1
+  } else {
+    buf += [c]
+    i += 1
+  }
+}
+if in_string {
+  malformed = true
+}
+if !malformed {
+  for c in buf {
+    if !is_ws(c) {
+      malformed = true
+    }
+  }
+}
+if malformed {
+  eprint "dump.sql: malformed dump"
+  exit 2
+}
+
+var groups: Map[List[Str]] = {}
+var order: List[Str] = []
+var table_count = 0
+var skipped = 0
+for stmt in statements {
+  if stmt == "" {
+    skipped += 1
+    continue
+  }
+  let name = parse_table(stmt)
+  if name == null {
+    skipped += 1
+  } else {
+    table_count += 1
+    let nname = name ?? ""
+    if nname not in order {
+      order += [nname]
+    }
+    let existing = groups.get(nname) ?? []
+    groups[nname] = existing + [stmt]
+  }
+}
+
+let dir = p"/work/tables"
+dir.mkdir(parents: true)?
+
+var written: List[Str] = []
+for name in order {
+  let stmts = groups.get(name) ?? []
+  var parts: List[Str] = []
+  for s in stmts {
+    parts += [s, "\n"]
+  }
+  let file = dir / f"{name}.sql"
+  file.write_atomic(parts.join(""))?
+  written += [f"{name}.sql"]
+}
+
+for entry in fs.children(dir)? {
+  if entry.kind == "file" and entry.name not in written {
+    entry.path.remove()?
+  }
+}
+
+print f"tables={written.len()} statements={table_count} skipped={skipped}"

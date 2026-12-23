@@ -1,0 +1,49 @@
+use svc
+
+type Candidate = {name: Str, latency_ms: Int}
+
+let text = try p"/work/mirrors.txt".read_text() {
+  Ok(content) => content,
+  Err(_) => {
+    eprint "cannot read /work/mirrors.txt"
+    exit 4
+  }
+}
+
+var names: List[Str] = []
+for line in text.lines() {
+  let name = line.trim()
+  if name != "" and name not in names {
+    names += [name]
+  }
+}
+
+var best: Candidate? = null
+for name in names {
+  let result = try svc.mirror_probe(name, timeout: 300ms)
+  match result {
+    Ok(report) => {
+      if report.status == "ok" {
+        let candidate = Candidate(name: name, latency_ms: report.latency_ms)
+        if best == null {
+          best = candidate
+        } else if best != null {
+          let current = best ?? Candidate(name: "", latency_ms: 0)
+          if candidate.latency_ms < current.latency_ms or candidate.latency_ms == current.latency_ms and candidate.name < current.name {
+            best = candidate
+          }
+        }
+      }
+    },
+    Err(_) => ()
+  }
+}
+
+if best == null {
+  eprint "no healthy mirror"
+  exit 4
+}
+
+let chosen = best ?? Candidate(name: "", latency_ms: 0)
+p"/work/chosen.txt".write_atomic(chosen.name + "\n")?
+exit 0

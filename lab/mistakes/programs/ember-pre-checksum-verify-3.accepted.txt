@@ -1,0 +1,122 @@
+pure is_blank(line: Str) -> Bool {
+  for i in range(line.count_chars()) {
+    let c = line[i..i + 1]
+    if c != " " and c != "\t" {
+      return false
+    }
+  }
+  true
+}
+
+pure is_hex_char(c: Str) -> Bool {
+  if c >= "0" and c <= "9" {
+    return true
+  }
+  if c >= "a" and c <= "f" {
+    return true
+  }
+  if c >= "A" and c <= "F" {
+    return true
+  }
+  false
+}
+
+pure is_hex64(s: Str) -> Bool {
+  for i in range(64) {
+    let c = s[i..i + 1]
+    if !is_hex_char(c) {
+      return false
+    }
+  }
+  true
+}
+
+let sums_path = p"/work/SHA256SUMS"
+let read_result = sums_path.read_text()
+guard let text = read_result else {
+  eprint "error: cannot read /work/SHA256SUMS"
+  exit 2
+}
+
+var hashes: List[Str] = []
+var names: List[Str] = []
+let lines = text.lines()
+
+for idx in range(lines.len()) {
+  let line_no = idx + 1
+  let line = lines[idx]
+  if is_blank(line) {
+    continue
+  }
+  if line.count_chars() < 67 {
+    eprint f"error: malformed line {line_no}: {line}"
+    exit 2
+  }
+  let expected = line[0..64]
+  let sep = line[64..65]
+  let mode = line[65..66]
+  let name = line[66..]
+  if sep != " " or (mode != " " and mode != "*") or name.count_chars() == 0 or !is_hex64(expected) {
+    eprint f"error: malformed line {line_no}: {line}"
+    exit 2
+  }
+  hashes += [expected]
+  names += [name]
+}
+
+var ok_count = 0
+var failed_count = 0
+var missing_count = 0
+
+for i in range(names.len()) {
+  let name = names[i]
+  let expected = hashes[i]
+  let entry_path = fp"/work/{name}"
+  let data_result = entry_path.read_bytes()
+  match data_result {
+    Ok(_) => {
+      let cap_result = try run.capture --text sha256sum $entry_path
+      match cap_result {
+        Ok(out) => {
+          if out.status.ok {
+            let fields = out.stdout.trim().fields()
+            if fields.len() == 0 {
+              failed_count += 1
+              print f"FAILED {name}"
+            } else {
+              var actual = fields[0]
+              if actual[0..1] == "\\" {
+                actual = actual[1..]
+              }
+              if actual[0..64].lower() == expected.lower() {
+                ok_count += 1
+                print f"OK {name}"
+              } else {
+                failed_count += 1
+                print f"FAILED {name}"
+              }
+            }
+          } else {
+            failed_count += 1
+            print f"FAILED {name}"
+          }
+        }
+        Err(error) => {
+          failed_count += 1
+          print f"FAILED {name}"
+        }
+      }
+    }
+    Err(error) => {
+      missing_count += 1
+      print f"MISSING {name}"
+    }
+  }
+}
+
+print f"ok={ok_count} failed={failed_count} missing={missing_count}"
+
+if failed_count > 0 or missing_count > 0 {
+  exit 4
+}
+exit 0

@@ -1,0 +1,60 @@
+proc remove_empty(path: Path, rel: Str, dry_run: Bool) -> Result[Bool] {
+  let entries = fs.children(path)? |> sort-by .name
+  var protected = false
+  for entry in entries {
+    if entry.name == ".keep" and entry.kind == "file" {
+      protected = true
+    }
+  }
+  if protected {
+    return false
+  }
+  var all_removed = true
+  for entry in entries {
+    if entry.kind == "dir" {
+      let child_rel = if rel == "" {
+        entry.name
+      } else {
+        f"{rel}/{entry.name}"
+      }
+      let removed = remove_empty(entry.path, child_rel, dry_run)?
+      if !removed {
+        all_removed = false
+      }
+    } else {
+      all_removed = false
+    }
+  }
+  if all_removed {
+    if dry_run {
+      print f"would remove {rel}"
+    } else {
+      path.remove_dir()?
+      print f"removed {rel}"
+    }
+    return true
+  }
+  return false
+}
+
+var dry_run = false
+var root_str: Str = ""
+if args.len() == 1 {
+  root_str = args[0]
+} else if args.len() == 2 and args[0] == "--dry-run" {
+  dry_run = true
+  root_str = args[1]
+} else {
+  eprint "usage: [--dry-run] ROOT"
+  exit 2
+}
+if root_str.starts_with("-") {
+  eprint "usage: [--dry-run] ROOT"
+  exit 2
+}
+let root = fp"{root_str}"
+if !(root.is_dir() ?? false) {
+  eprint "error: ROOT is not an existing directory"
+  exit 2
+}
+let _removed = remove_empty(root, "", dry_run)?

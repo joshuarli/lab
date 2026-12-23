@@ -1,0 +1,55 @@
+pure normalize(entry: Str) -> Str {
+  var stack: List[Str] = []
+  for comp in entry.split("/") {
+    if comp == "" or comp == "." {
+    } else if comp == ".." {
+      if stack.len() > 0 {
+        stack = stack[0..stack.len() - 1]
+      }
+    } else {
+      stack += [comp]
+    }
+  }
+  "/" + stack.join("/")
+}
+
+proc is_existing_dir(p: Path) -> Bool {
+  match try p.resolve() {
+    Ok(resolved) => resolved.is_dir() ?? false
+    Err(_) => false
+  }
+}
+
+if args.len() != 1 {
+  eprint "usage: main.xsh PATHLIST"
+  exit 2
+}
+
+let input = args[0]
+var entries: List[Str] = []
+if input == "" {
+  entries = [""]
+} else {
+  entries = input.split(":")
+}
+
+var kept: List[Str] = []
+for entry in entries {
+  if entry == "" {
+    eprint f"dropped [{entry}] empty"
+  } else if not entry.starts_with("/") {
+    eprint f"dropped [{entry}] relative"
+  } else {
+    let norm = normalize(entry)
+    if not is_existing_dir(p"{norm}") {
+      eprint f"dropped [{entry}] missing"
+    } else if norm in kept {
+      eprint f"dropped [{entry}] duplicate"
+    } else {
+      kept += [norm]
+    }
+  }
+}
+
+let output = kept.join(":")
+print $output

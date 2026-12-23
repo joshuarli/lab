@@ -1,0 +1,145 @@
+use svc
+
+type Out = {name: Str, result: Str, step: Str?, kind: Str?}
+
+let listed = svc.users_list("departed")
+match listed {
+  Ok(accounts) => {
+    var any_failed = false
+    for account in accounts {
+      if account.disabled {
+        print (json.encode(Out(name: account.name, result: "skipped", step: null, kind: null), field_order: ["name", "result", "step", "kind"])?)
+      } else {
+        var revoke_ok = false
+        var revoke_kind: Str? = null
+        var transient = false
+        var attempt = 0
+        while attempt < 3 and !revoke_ok {
+          attempt += 1
+          transient = false
+          match svc.tokens_revoke(account.name) {
+            Ok(_) => revoke_ok = true
+            Err(svc.ServiceError.Timeout {..}) => {
+              revoke_kind = "Timeout"
+              transient = true
+            }
+            Err(svc.ServiceError.Unavailable {..}) => {
+              revoke_kind = "Unavailable"
+              transient = true
+            }
+            Err(svc.ServiceError.RateLimited {..}) => {
+              revoke_kind = "RateLimited"
+              transient = true
+            }
+            Err(svc.ServiceError.NotFound {..}) => {
+              revoke_kind = "NotFound"
+            }
+            Err(svc.ServiceError.PermissionDenied {..}) => {
+              revoke_kind = "PermissionDenied"
+            }
+            Err(svc.ServiceError.Invalid {..}) => {
+              revoke_kind = "Invalid"
+            }
+            Err(svc.ServiceError.Conflict {..}) => {
+              revoke_kind = "Conflict"
+            }
+            Err(svc.ServiceError.Failed {..}) => {
+              revoke_kind = "Failed"
+            }
+            else => {
+              revoke_kind = "Failed"
+            }
+          }
+          if !transient {
+            attempt = 3
+          }
+        }
+        if !revoke_ok {
+          any_failed = true
+          print (json.encode(Out(name: account.name, result: "failed", step: "revoke", kind: revoke_kind), field_order: ["name", "result", "step", "kind"])?)
+        } else {
+          match svc.users_disable(account.name) {
+            Ok(_) => print (json.encode(Out(name: account.name, result: "offboarded", step: null, kind: null), field_order: ["name", "result", "step", "kind"])?)
+            Err(svc.ServiceError.Timeout {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "Timeout"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.Unavailable {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "Unavailable"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.RateLimited {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "RateLimited"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.NotFound {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "NotFound"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.PermissionDenied {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "PermissionDenied"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.Invalid {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "Invalid"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.Conflict {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "Conflict"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.Failed {..}) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "Failed"), field_order: ["name", "result", "step", "kind"])?)
+            }
+            else => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: "Failed"), field_order: ["name", "result", "step", "kind"])?)
+            }
+          }
+        }
+      }
+    }
+    if any_failed {
+      exit 4
+    } else {
+      exit 0
+    }
+  }
+  Err(svc.ServiceError.Timeout {..}) => {
+    eprint "Timeout"
+    exit 5
+  }
+  Err(svc.ServiceError.Unavailable {..}) => {
+    eprint "Unavailable"
+    exit 5
+  }
+  Err(svc.ServiceError.RateLimited {..}) => {
+    eprint "RateLimited"
+    exit 5
+  }
+  Err(svc.ServiceError.NotFound {..}) => {
+    eprint "NotFound"
+    exit 5
+  }
+  Err(svc.ServiceError.PermissionDenied {..}) => {
+    eprint "PermissionDenied"
+    exit 5
+  }
+  Err(svc.ServiceError.Invalid {..}) => {
+    eprint "Invalid"
+    exit 5
+  }
+  Err(svc.ServiceError.Conflict {..}) => {
+    eprint "Conflict"
+    exit 5
+  }
+  Err(svc.ServiceError.Failed {..}) => {
+    eprint "Failed"
+    exit 5
+  }
+  else => {
+    eprint "Failed"
+    exit 5
+  }
+}

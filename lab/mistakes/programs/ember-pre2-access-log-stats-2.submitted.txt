@@ -1,0 +1,52 @@
+type Counts = Map[Int]
+type Paths = Map[Counts]
+type Output = {malformed: Int, paths: Paths}
+
+const line_pattern = rx"""^[^ ]+ [^ ]+ [^ ]+ \[[^\]]+\] "[A-Z]+ (/[^ " ]*) HTTP/[0-9]+\.[0-9]+" ([2-5])[0-9][0-9] ([0-9]+|-)$"""
+const path_pattern = rx"""^(/[^ "?]*)"""
+
+let stream_result = p"/work/access.log".bytes_lines()
+match stream_result {
+  Ok(lines_stream) => {
+    var malformed = 0
+    var paths: Paths = {}
+    for raw in lines_stream {
+      match raw.utf8() {
+        Ok(text) => {
+          if text != "" {
+            if line_pattern.matches(text) {
+              let captures = line_pattern.captures(text)
+              let target = captures[1]
+              let path = path_pattern.captures(target)[1]
+              let key = f"{captures[2]}xx"
+              var counts: Counts = {}
+              let existing = paths.get(path)
+              if existing != null {
+                counts = existing
+              } else {
+                counts["2xx"] = 0
+                counts["3xx"] = 0
+                counts["4xx"] = 0
+                counts["5xx"] = 0
+              }
+              let current = counts.get(key) ?? 0
+              counts[key] = current + 1
+              paths[path] = counts
+            } else {
+              malformed += 1
+            }
+          }
+        }
+        Err(_) => {
+          malformed += 1
+        }
+      }
+    }
+    let output = Output(malformed: malformed, paths: paths)
+    print (json.encode(output, ensure_ascii: false, spaced: false, field_order: ["malformed", "paths"])?)
+  }
+  Err(error) => {
+    eprint f"cannot read /work/access.log: {error.message}"
+    exit 2
+  }
+}

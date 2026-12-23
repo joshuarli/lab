@@ -1,0 +1,187 @@
+use svc
+
+type OutRec = {ref: Str, cents: Int}
+type Report = {unpaid: List[OutRec], overpaid: List[OutRec], orphans: List[Str]}
+
+var invoices: List[svc.Invoice] = []
+var inv_cursor: Str? = null
+var inv_done = false
+
+while not inv_done {
+  var attempts = 0
+  var fetched = false
+  var inv_holder: svc.InvoicePage? = null
+
+  while not fetched and attempts < 3 {
+    attempts += 1
+    let r = svc.invoices_page(inv_cursor)
+    match r {
+      Ok(page) => {
+        inv_holder = page
+        fetched = true
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        if attempts == 3 {
+          eprint "failed: RateLimited"
+          exit 5
+        }
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        eprint "failed: Timeout"
+        exit 5
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        eprint "failed: Unavailable"
+        exit 5
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        eprint "failed: NotFound"
+        exit 5
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        eprint "failed: PermissionDenied"
+        exit 5
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        eprint "failed: Invalid"
+        exit 5
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        eprint "failed: Conflict"
+        exit 5
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        eprint "failed: Failed"
+        exit 5
+      }
+      Err(_) => {
+        eprint "failed: Failed"
+        exit 5
+      }
+    }
+  }
+
+  if inv_holder != null {
+    let page = inv_holder
+    for inv in page.items {
+      invoices += [inv]
+    }
+    let nxt = page.next
+    if nxt == null {
+      inv_done = true
+    } else {
+      inv_cursor = nxt
+    }
+  }
+}
+
+var payments: List[svc.Payment] = []
+var pay_cursor: Str? = null
+var pay_done = false
+
+while not pay_done {
+  var attempts = 0
+  var fetched = false
+  var pay_holder: svc.PaymentPage? = null
+
+  while not fetched and attempts < 3 {
+    attempts += 1
+    let r = svc.payments_page(pay_cursor)
+    match r {
+      Ok(page) => {
+        pay_holder = page
+        fetched = true
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        if attempts == 3 {
+          eprint "failed: RateLimited"
+          exit 5
+        }
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        eprint "failed: Timeout"
+        exit 5
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        eprint "failed: Unavailable"
+        exit 5
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        eprint "failed: NotFound"
+        exit 5
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        eprint "failed: PermissionDenied"
+        exit 5
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        eprint "failed: Invalid"
+        exit 5
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        eprint "failed: Conflict"
+        exit 5
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        eprint "failed: Failed"
+        exit 5
+      }
+      Err(_) => {
+        eprint "failed: Failed"
+        exit 5
+      }
+    }
+  }
+
+  if pay_holder != null {
+    let page = pay_holder
+    for pay in page.items {
+      payments += [pay]
+    }
+    let nxt = page.next
+    if nxt == null {
+      pay_done = true
+    } else {
+      pay_cursor = nxt
+    }
+  }
+}
+
+var totals: Map[Int] = {}
+for inv in invoices {
+  totals[inv.ref] = 0
+}
+
+var orphans: List[Str] = []
+for pay in payments {
+  let key = pay.ref.trim().upper()
+  if key in totals {
+    let cur = totals.get(key) ?? 0
+    totals[key] = cur + pay.cents
+  } else {
+    orphans += [pay.id]
+  }
+}
+
+let sorted_invoices = invoices |> sort-by .ref
+var unpaid: List[OutRec] = []
+var overpaid: List[OutRec] = []
+
+for inv in sorted_invoices {
+  let total = totals.get(inv.ref) ?? 0
+  if total < inv.cents {
+    unpaid += [OutRec(ref: inv.ref, cents: inv.cents - total)]
+  } else {
+    if total > inv.cents {
+      overpaid += [OutRec(ref: inv.ref, cents: total - inv.cents)]
+    }
+  }
+}
+
+let report = Report(unpaid: unpaid, overpaid: overpaid, orphans: orphans)
+print (json.encode(report)?)
+
+if unpaid.len() == 0 and overpaid.len() == 0 and orphans.len() == 0 {
+  exit 0
+}
+exit 4

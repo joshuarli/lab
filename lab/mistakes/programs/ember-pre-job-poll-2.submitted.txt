@@ -1,0 +1,94 @@
+cli main(name: Str, max_polls: Int) {
+  var job_id: Str = ""
+  match svc.jobs_submit(name) {
+    Ok(job) => {
+      job_id = job.id
+    }
+    Err(svc.ServiceError.Timeout {..}) => {
+      eprint "Timeout"
+      exit 5
+    }
+    Err(svc.ServiceError.Unavailable {..}) => {
+      eprint "Unavailable"
+      exit 5
+    }
+    Err(svc.ServiceError.RateLimited {..}) => {
+      eprint "RateLimited"
+      exit 5
+    }
+    Err(svc.ServiceError.NotFound {..}) => {
+      eprint "NotFound"
+      exit 5
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      eprint "PermissionDenied"
+      exit 5
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      eprint "Invalid"
+      exit 5
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      eprint "Conflict"
+      exit 5
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      eprint "Failed"
+      exit 5
+    }
+  }
+
+  var state: Str = "unknown"
+  var detail: Str? = null
+  var polls: Int = 0
+  var finished: Bool = false
+
+  for i in range(max_polls) {
+    if finished {
+      continue
+    }
+    if polls > 0 {
+      time.sleep(100ms)
+    }
+    polls += 1
+    match svc.jobs_status(job_id) {
+      Ok(status) => {
+        state = status.state
+        detail = status.detail
+        if state == "done" or state == "failed" {
+          finished = true
+        }
+      }
+      Err(svc.ServiceError.Timeout {..}) => ()
+      Err(svc.ServiceError.Unavailable {..}) => ()
+      Err(svc.ServiceError.RateLimited {..}) => ()
+      Err(svc.ServiceError.NotFound {..}) => {
+        eprint "NotFound"
+        exit 5
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        eprint "PermissionDenied"
+        exit 5
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        eprint "Invalid"
+        exit 5
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        eprint "Conflict"
+        exit 5
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        eprint "Failed"
+        exit 5
+      }
+    }
+  }
+
+  let out = {id: job_id, state: state, detail: detail, polls: polls}
+  print (json.encode(out, field_order: ["id", "state", "detail", "polls"])?)
+  if state == "done" {
+    exit 0
+  }
+  exit 4
+}

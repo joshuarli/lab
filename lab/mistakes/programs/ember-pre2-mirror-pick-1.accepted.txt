@@ -1,0 +1,35 @@
+use svc
+
+var seen: List[Str] = []
+var has_best = false
+var best_name = ""
+var best_latency = 0
+
+let text = p"/work/mirrors.txt".read_text()?
+for line in text.lines() {
+  let name = line.trim()
+  continue if name == ""
+  continue if name in seen
+  seen += [name]
+  let result = svc.mirror_probe(name, timeout: 300ms)
+  guard let report = result else { continue }
+  continue if report.status != "ok"
+  if !has_best {
+    has_best = true
+    best_name = name
+    best_latency = report.latency_ms
+  } else if report.latency_ms < best_latency {
+    best_name = name
+    best_latency = report.latency_ms
+  } else if report.latency_ms == best_latency and name < best_name {
+    best_name = name
+    best_latency = report.latency_ms
+  }
+}
+
+if has_best {
+  p"/work/chosen.txt".write_atomic(f"{best_name}\n")?
+  exit 0
+}
+eprint "no healthy mirror"
+exit 4

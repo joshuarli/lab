@@ -1,0 +1,119 @@
+const date_pattern = rx"^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$"
+const value_pattern = rx"^-?[0-9]+(\.[0-9]+)?$"
+
+pure csv_escape(field: Str) -> Str {
+  let has_comma = field.split(",").len() > 1
+  let has_quote = field.split("\"").len() > 1
+  if has_comma or has_quote {
+    let doubled = field.split("\"").join("\"\"")
+    return "\"" + doubled + "\""
+  }
+  return field
+}
+
+var text = p"/work/metrics.tsv".read_text() ?? ""
+var lines = text.split("\n")
+if lines[0] != "date\tmetric\tvalue" {
+  eprint "invalid input"
+  exit 2
+}
+
+var data: Map[Map[Str]] = {}
+var metrics_set: Map[Bool] = {}
+var dates_set: Map[Bool] = {}
+var conflicts: Map[Bool] = {}
+var invalid = false
+var has_conflict = false
+
+for i in range(lines.len()) {
+  if i > 0 {
+    let line = lines[i]
+    if line != "" {
+      let fields = line.split("\t")
+      if fields.len() != 3 {
+        invalid = true
+      } else {
+        let date = fields[0]
+        let metric = fields[1]
+        let value = fields[2]
+        let date_ok = date_pattern.matches(date)
+        let value_ok = value_pattern.matches(value)
+        if date_ok and metric != "" and value_ok {
+          dates_set = dates_set.set(date, true)
+          metrics_set = metrics_set.set(metric, true)
+          let empty_row: Map[Str] = {}
+          var row = data.get(date) ?? empty_row
+          let existing = row.get(metric) ?? ""
+          if existing == "" {
+            row = row.set(metric, value)
+            data = data.set(date, row)
+          } else {
+            if existing != value {
+              conflicts = conflicts.set(date + "\t" + metric, true)
+              has_conflict = true
+            }
+          }
+        } else {
+          invalid = true
+        }
+      }
+    }
+  }
+}
+
+if invalid {
+  eprint "invalid input"
+  exit 2
+}
+
+if has_conflict {
+  var conflict_lines: List[Str] = []
+  for {key, flag} in conflicts {
+    if flag {
+      let parts = key.split("\t")
+      conflict_lines += ["conflict " + parts[0] + " " + parts[1]]
+    }
+  }
+  let sorted_lines = conflict_lines |> sort()
+  for conflict_line in sorted_lines {
+    eprint f"{conflict_line}"
+  }
+  exit 4
+}
+
+var metric_list: List[Str] = []
+for {metric_name, metric_flag} in metrics_set {
+  if metric_flag {
+    metric_list += [metric_name]
+  }
+}
+
+var date_list: List[Str] = []
+for {date_name, date_flag} in dates_set {
+  if date_flag {
+    date_list += [date_name]
+  }
+}
+
+let sorted_metrics = metric_list |> sort()
+let sorted_dates = date_list |> sort()
+
+var output_text = "date"
+for metric_name in sorted_metrics {
+  output_text += "," + csv_escape(metric_name)
+}
+output_text += "\n"
+
+for date_name in sorted_dates {
+  let empty_row: Map[Str] = {}
+  let row = data.get(date_name) ?? empty_row
+  var record = csv_escape(date_name)
+  for metric_name in sorted_metrics {
+    let v = row.get(metric_name) ?? ""
+    record += "," + csv_escape(v)
+  }
+  output_text += record + "\n"
+}
+
+p"/work/wide.csv".write_atomic(output_text)?
+print f"{sorted_dates.len()} dates, {sorted_metrics.len()} metrics"

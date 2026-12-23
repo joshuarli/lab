@@ -1,0 +1,124 @@
+type Row = {date: Str, metric: Str, value: Str}
+
+const date_re = rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+const value_re = rx"^-?[0-9]+(\.[0-9]+)?$"
+
+pure escape_field(s: Str) -> Str {
+  if s.contains(",") or s.contains("\"") {
+    "\"" + s.replace("\"", "\"\"") + "\""
+  } else {
+    s
+  }
+}
+
+let path = p"/work/metrics.tsv"
+let text_result = try path.read_text()
+let text = match text_result {
+  Ok(v) => v
+  Err(_) => {
+    eprint "invalid input"
+    exit 2
+  }
+}
+
+var lines: List[Str] = []
+if text != "" {
+  lines = text.split("\n")
+  if lines.len() > 0 and lines[lines.len() - 1] == "" and text.ends_with("\n") {
+    lines = lines[..lines.len() - 1]
+  }
+}
+
+if lines.len() == 0 or lines[0] != "date\tmetric\tvalue" {
+  eprint "invalid input"
+  exit 2
+}
+
+var rows: List[Row] = []
+var invalid = false
+for line in lines[1..] {
+  if line == "" {
+    continue
+  }
+  let fields = line.split("\t")
+  if fields.len() != 3 or !date_re.matches(fields[0]) or fields[1] == "" or !value_re.matches(fields[2]) {
+    invalid = true
+    break
+  }
+  rows += [Row(date: fields[0], metric: fields[1], value: fields[2])]
+}
+
+if invalid {
+  eprint "invalid input"
+  exit 2
+}
+
+var seen: Map[Str] = {}
+var conflict_seen: Map[Bool] = {}
+var conflict_lines: List[Str] = []
+for row in rows {
+  let key = row.date + "\t" + row.metric
+  match seen.get(key) {
+    Ok(prev) => {
+      if prev != row.value {
+        if conflict_seen.get(key) is Err(_) {
+          conflict_seen[key] = true
+          conflict_lines += [f"conflict {row.date} {row.metric}"]
+        }
+      }
+    }
+    Err(_) => {
+      seen[key] = row.value
+    }
+  }
+}
+
+if conflict_lines.len() > 0 {
+  let sorted_conflicts = conflict_lines |> sort()
+  for line in sorted_conflicts {
+    eprint f"{line}"
+  }
+  exit 4
+}
+
+var date_set: Map[Bool] = {}
+var metric_set: Map[Bool] = {}
+for row in rows {
+  date_set[row.date] = true
+  metric_set[row.metric] = true
+}
+
+var dates: List[Str] = []
+for {key, value} in date_set {
+  dates += [key]
+}
+var metrics: List[Str] = []
+for {key, value} in metric_set {
+  metrics += [key]
+}
+dates = dates |> sort()
+metrics = metrics |> sort()
+
+var lookup: Map[Str] = {}
+for row in rows {
+  lookup[row.date + "\t" + row.metric] = row.value
+}
+
+var header_fields: List[Str] = ["date"]
+for m in metrics {
+  header_fields += [escape_field(m)]
+}
+var out_text = header_fields.join(",") + "\n"
+for d in dates {
+  var fields: List[Str] = [escape_field(d)]
+  for m in metrics {
+    match lookup.get(d + "\t" + m) {
+      Ok(v) => fields += [escape_field(v)]
+      Err(_) => fields += [""]
+    }
+  }
+  out_text += fields.join(",") + "\n"
+}
+
+p"/work/wide.csv".write_atomic(out_text)?
+print f"{dates.len()} dates, {metrics.len()} metrics"

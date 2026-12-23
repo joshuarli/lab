@@ -1,0 +1,125 @@
+const date_re = rx"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+const value_re = rx"^-?[0-9]+(\.[0-9]+)?$"
+
+pure csv_field(s: Str) -> Str {
+  if s.contains(",") or s.contains("\"") {
+    var out = "\""
+    for c in s {
+      if c == "\"" {
+        out += "\"\""
+      } else {
+        out += c
+      }
+    }
+    out += "\""
+    out
+  } else {
+    s
+  }
+}
+
+let text = p"/work/metrics.tsv".read_text() ?? ""
+let raw_lines = text.split("\n")
+var lines: List[Str] = []
+for line in raw_lines {
+  lines += [line]
+}
+if lines.len() == 0 or lines[0] != "date\tmetric\tvalue" {
+  eprint "invalid input"
+  exit 2
+}
+
+type Row = {date: Str, metric: Str, value: Str}
+var rows: List[Row] = []
+var invalid = false
+for i in range(1, lines.len()) {
+  let line = lines[i]
+  if line == "" {
+    continue
+  }
+  let fields = line.split("\t")
+  if fields.len() != 3 {
+    invalid = true
+    break
+  }
+  if !date_re.matches(fields[0]) or fields[1] == "" or !value_re.matches(fields[2]) {
+    invalid = true
+    break
+  }
+  rows += [Row(date: fields[0], metric: fields[1], value: fields[2])]
+}
+if invalid {
+  eprint "invalid input"
+  exit 2
+}
+
+var values: Map[Str] = {}
+var conflict_set: Map[Bool] = {}
+for row in rows {
+  let key = row.date + "\u{1}" + row.metric
+  let existing = values.get(key)
+  match existing {
+    Ok(old) => {
+      if old != row.value {
+        conflict_set[key] = true
+      }
+    }
+    Err(_) => {
+      values[key] = row.value
+    }
+  }
+}
+if conflict_set.len() != 0 {
+  var conflict_lines: List[Str] = []
+  for {key, value} in conflict_set {
+    let parts = key.split("\u{1}")
+    conflict_lines += [f"conflict {parts[0]} {parts[1]}"]
+  }
+  let sorted_conflicts = conflict_lines |> sort()
+  for line in sorted_conflicts {
+    eprint line
+  }
+  exit 4
+}
+
+var date_set: Map[Bool] = {}
+var metric_set: Map[Bool] = {}
+for row in rows {
+  date_set[row.date] = true
+  metric_set[row.metric] = true
+}
+var dates: List[Str] = []
+for {key, value} in date_set {
+  dates += [key]
+}
+var metrics: List[Str] = []
+for {key, value} in metric_set {
+  metrics += [key]
+}
+dates = dates |> sort()
+metrics = metrics |> sort()
+
+var out = ""
+out += csv_field("date")
+for m in metrics {
+  out += ","
+  out += csv_field(m)
+}
+out += "\n"
+for d in dates {
+  out += csv_field(d)
+  for m in metrics {
+    out += ","
+    out += csv_field(values.get(d + "\u{1}" + m) ?? "")
+  }
+  out += "\n"
+}
+let write_result = p"/work/wide.csv".write_atomic(out)
+match write_result {
+  Ok(_) => ()
+  Err(e) => {
+    eprint e.message
+    exit 2
+  }
+}
+print f"{dates.len()} dates, {metrics.len()} metrics"

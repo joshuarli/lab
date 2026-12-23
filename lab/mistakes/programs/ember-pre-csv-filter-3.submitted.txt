@@ -1,0 +1,90 @@
+type Pred = {idx: Int, op: Str, value: Str, num: Float}
+
+const pred_pattern = rx"^([^=!<>]*)(>=|<=|!=|>|<|=)([\s\S]*)$"
+const num_pattern = rx"^-?[0-9]+(\.[0-9]+)?$"
+
+let rows: List[List[Str]] = csv.read(p"/work/data.csv", headers: false)?.require(List[List[Str]])?
+let header = rows[0]
+
+var preds: List[Pred] = []
+var usage_error = false
+
+for arg in args {
+  let caps = pred_pattern.captures(arg)
+  if caps.len() < 4 {
+    usage_error = true
+  } else {
+    let col = caps[1]
+    let op = caps[2]
+    let value = caps[3]
+    if col not in header {
+      usage_error = true
+    } else {
+      var idx = 0
+      for i in range(header.len()) {
+        if header[i] == col {
+          idx = i
+        }
+      }
+      let is_num_op = op == ">" or op == ">=" or op == "<" or op == "<="
+      if is_num_op {
+        if !num_pattern.matches(value) {
+          usage_error = true
+        }
+      }
+      let num = value.parse_float() ?? 0.0
+      preds += [Pred(idx: idx, op: op, value: value, num: num)]
+    }
+  }
+}
+
+if usage_error {
+  eprint "usage error: invalid predicate"
+  exit 2
+}
+
+var kept: List[List[Str]] = [header]
+
+for r in range(rows.len()) {
+  if r > 0 {
+    let row = rows[r]
+    var ok = true
+    for p in preds {
+      let field = row[p.idx]
+      var sat = false
+      if p.op == "=" {
+        sat = field == p.value
+      }
+      if p.op == "!=" {
+        sat = field != p.value
+      }
+      if p.op == ">" or p.op == ">=" or p.op == "<" or p.op == "<=" {
+        if num_pattern.matches(field) {
+          let fv = field.parse_float() ?? 0.0
+          if p.op == ">" {
+            sat = fv > p.num
+          }
+          if p.op == ">=" {
+            sat = fv >= p.num
+          }
+          if p.op == "<" {
+            sat = fv < p.num
+          }
+          if p.op == "<=" {
+            sat = fv <= p.num
+          }
+        }
+      }
+      if !sat {
+        ok = false
+      }
+    }
+    if ok {
+      kept += [row]
+    }
+  }
+}
+
+let output = csv.encode(kept, columns: header)?
+p"/work/out.csv".write_atomic(output)
+print f"{kept.len() - 1}"

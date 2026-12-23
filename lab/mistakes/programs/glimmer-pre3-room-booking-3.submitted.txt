@@ -1,0 +1,79 @@
+use svc
+
+type Req = {id: Str, start: Int, end: Int}
+type AssignedRec = {id: Str, room: Str, reservation: Str}
+type FailedRec = {id: Str, kind: Str}
+type Held = {room: Str, start: Int, end: Int}
+
+let rooms_text = p"/work/rooms.txt".read_text()?
+var rooms: List[Str] = []
+for line in rooms_text.lines() {
+  let name = line.trim()
+  if name != "" and name not in rooms {
+    rooms += [name]
+  }
+}
+
+let reqs = json.read(p"/work/bookings.json")?.require(List[Req])?
+
+var assigned: List[AssignedRec] = []
+var unassigned: List[Str] = []
+var failed: List[FailedRec] = []
+var held: List[Held] = []
+
+for req in reqs {
+  var assigned_flag = false
+  var failed_flag = false
+  for room in rooms {
+    if assigned_flag or failed_flag {
+      break
+    }
+    var skip = false
+    for h in held {
+      if h.room == room and req.start < h.end and h.start < req.end {
+        skip = true
+      }
+    }
+    if skip {
+      continue
+    }
+    let res = svc.rooms_reserve(room, req.id, req.start, req.end)
+    match res {
+      Ok(r) => {
+        assigned += [AssignedRec(id: req.id, room: room, reservation: r.id)]
+        held += [Held(room: room, start: req.start, end: req.end)]
+        assigned_flag = true
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+      }
+      Err(e) => {
+        match e {
+          svc.ServiceError.Timeout {..} => failed += [FailedRec(id: req.id, kind: "Timeout")],
+          svc.ServiceError.Unavailable {..} => failed += [FailedRec(id: req.id, kind: "Unavailable")],
+          svc.ServiceError.RateLimited {..} => failed += [FailedRec(id: req.id, kind: "RateLimited")],
+          svc.ServiceError.NotFound {..} => failed += [FailedRec(id: req.id, kind: "NotFound")],
+          svc.ServiceError.PermissionDenied {..} => failed += [FailedRec(id: req.id, kind: "PermissionDenied")],
+          svc.ServiceError.Invalid {..} => failed += [FailedRec(id: req.id, kind: "Invalid")],
+          svc.ServiceError.Failed {..} => failed += [FailedRec(id: req.id, kind: "Failed")],
+          svc.ServiceError.Conflict {..} => ()
+        }
+        failed_flag = true
+      }
+      else => {
+        failed_flag = true
+      }
+    }
+  }
+  if !assigned_flag and !failed_flag {
+    unassigned += [req.id]
+  }
+}
+
+let output = json.encode({assigned: assigned, unassigned: unassigned, failed: failed}, field_order: ["assigned", "unassigned", "failed"])?
+print (output)
+
+if assigned.len() == reqs.len() {
+  exit 0
+} else {
+  exit 4
+}

@@ -1,0 +1,136 @@
+type Ent = {rel: Str, kind: Str, path: Path}
+type Act = {rel: Str, seq: Int, line: Str, action: Str}
+
+let src_root = p"/work/src"
+let dst_root = p"/work/dst"
+
+var dry_run = false
+if args.len() == 1 and args[0] == "--dry-run" {
+  dry_run = true
+} else if args.len() != 0 {
+  eprint "usage: main.xsh [--dry-run]"
+  exit 2
+}
+
+var src_list: List[Ent] = []
+var src_map: Map[Ent] = {}
+for e in fs.walk(src_root, gitignore: false, hidden: true)? {
+  let rel = e.path.relative_to(src_root).display()
+  if rel == "." {
+    continue
+  }
+  var kind = "file"
+  if e.path.is_dir()? {
+    kind = "dir"
+  }
+  let ent = Ent(rel: rel, kind: kind, path: e.path)
+  src_list += [ent]
+  src_map[rel] = ent
+}
+
+var dst_list: List[Ent] = []
+var dst_map: Map[Ent] = {}
+for e in fs.walk(dst_root, gitignore: false, hidden: true)? {
+  let rel = e.path.relative_to(dst_root).display()
+  if rel == "." {
+    continue
+  }
+  var kind = "file"
+  if e.path.is_dir()? {
+    kind = "dir"
+  }
+  let ent = Ent(rel: rel, kind: kind, path: e.path)
+  dst_list += [ent]
+  dst_map[rel] = ent
+}
+
+var plan: List[Act] = []
+
+for e in src_list {
+  if e.rel not in dst_map {
+    if e.kind == "dir" {
+      plan += [Act(rel: e.rel, seq: 1, line: f"mkdir {e.rel}", action: "mkdir")]
+    } else {
+      plan += [Act(rel: e.rel, seq: 1, line: f"add {e.rel}", action: "add")]
+    }
+  } else {
+    let dst_ent = dst_map.get(e.rel)?
+    if dst_ent.kind != e.kind {
+      if e.kind == "dir" {
+        plan += [Act(rel: e.rel, seq: 1, line: f"mkdir {e.rel}", action: "mkdir")]
+      } else {
+        plan += [Act(rel: e.rel, seq: 1, line: f"add {e.rel}", action: "add")]
+      }
+    } else if e.kind == "file" {
+      let src_bytes = e.path.read_bytes()?
+      let dst_bytes = dst_ent.path.read_bytes()?
+      if src_bytes != dst_bytes {
+        plan += [Act(rel: e.rel, seq: 1, line: f"update {e.rel}", action: "update")]
+      }
+    }
+  }
+}
+
+for e in dst_list {
+  if e.rel not in src_map {
+    if e.kind == "dir" {
+      plan += [Act(rel: e.rel, seq: 0, line: f"rmdir {e.rel}", action: "rmdir")]
+    } else {
+      plan += [Act(rel: e.rel, seq: 0, line: f"delete {e.rel}", action: "delete")]
+    }
+  } else {
+    let src_ent = src_map.get(e.rel)?
+    if src_ent.kind != e.kind {
+      if e.kind == "dir" {
+        plan += [Act(rel: e.rel, seq: 0, line: f"rmdir {e.rel}", action: "rmdir")]
+      } else {
+        plan += [Act(rel: e.rel, seq: 0, line: f"delete {e.rel}", action: "delete")]
+      }
+    }
+  }
+}
+
+let sorted_plan = plan |> sort-by .seq |> sort-by .rel
+
+for a in sorted_plan {
+  print f"{a.line}"
+}
+
+if !dry_run {
+  for a in sorted_plan {
+    if a.action == "delete" {
+      let p = dst_root / a.rel
+      p.remove()?
+    }
+  }
+
+  let rmdirs = sorted_plan |> where .action == "rmdir" |> sort-by(desc: true) .rel
+  for a in rmdirs {
+    let p = dst_root / a.rel
+    p.remove()?
+  }
+
+  let mkdirs = sorted_plan |> where .action == "mkdir"
+  for a in mkdirs {
+    let p = dst_root / a.rel
+    p.mkdir()?
+  }
+
+  for a in sorted_plan {
+    if a.action == "add" {
+      let s = src_root / a.rel
+      let d = dst_root / a.rel
+      s.copy(to: d, overwrite: true)?
+    }
+  }
+
+  for a in sorted_plan {
+    if a.action == "update" {
+      let s = src_root / a.rel
+      let d = dst_root / a.rel
+      s.copy(to: d, overwrite: true)?
+    }
+  }
+}
+
+exit 0

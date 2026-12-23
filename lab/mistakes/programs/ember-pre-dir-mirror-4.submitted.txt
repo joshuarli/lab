@@ -1,0 +1,165 @@
+type Action = {rel: Str, ord: Int, line: Str}
+
+var dryRun = false
+if args.len() > 1 {
+  eprint "usage: main.xsh [--dry-run]"
+  exit 2
+}
+if args.len() == 1 {
+  if args[0] != "--dry-run" {
+    eprint "usage: main.xsh [--dry-run]"
+    exit 2
+  }
+  dryRun = true
+}
+
+let srcRoot = p"/work/src"
+let dstRoot = p"/work/dst"
+
+var srcKinds: Map[Str] = {}
+for entry in fs.walk(srcRoot, gitignore: false, hidden: true)? {
+  let relPath = entry.path.relative_to(srcRoot)
+  let rel = relPath.display()
+  if rel != "." {
+    srcKinds[rel] = entry.kind
+  }
+}
+
+var dstKinds: Map[Str] = {}
+for entry in fs.walk(dstRoot, gitignore: false, hidden: true)? {
+  let relPath = entry.path.relative_to(dstRoot)
+  let rel = relPath.display()
+  if rel != "." {
+    dstKinds[rel] = entry.kind
+  }
+}
+
+var actions: List[Action] = []
+
+for {key, value} in srcKinds {
+  let rel = key
+  let kind = value
+  if rel not in dstKinds {
+    if kind == "dir" {
+      actions += [Action(rel: rel, ord: 1, line: f"mkdir {rel}")]
+    } else {
+      actions += [Action(rel: rel, ord: 1, line: f"add {rel}")]
+    }
+  } else {
+    if dstKinds[rel] != kind {
+      if dstKinds[rel] == "dir" {
+        actions += [Action(rel: rel, ord: 0, line: f"rmdir {rel}")]
+      } else {
+        actions += [Action(rel: rel, ord: 0, line: f"delete {rel}")]
+      }
+      if kind == "dir" {
+        actions += [Action(rel: rel, ord: 1, line: f"mkdir {rel}")]
+      } else {
+        actions += [Action(rel: rel, ord: 1, line: f"add {rel}")]
+      }
+    } else {
+      if kind == "file" {
+        let sp = srcRoot / rel
+        let dp = dstRoot / rel
+        let sb = sp.read_bytes()?
+        let db = dp.read_bytes()?
+        if sb != db {
+          actions += [Action(rel: rel, ord: 1, line: f"update {rel}")]
+        }
+      }
+    }
+  }
+}
+
+for {key, value} in dstKinds {
+  let rel = key
+  let kind = value
+  if rel not in srcKinds {
+    if kind == "dir" {
+      actions += [Action(rel: rel, ord: 0, line: f"rmdir {rel}")]
+    } else {
+      actions += [Action(rel: rel, ord: 0, line: f"delete {rel}")]
+    }
+  } else {
+    if srcKinds[rel] != kind {
+      if kind == "dir" {
+        actions += [Action(rel: rel, ord: 0, line: f"rmdir {rel}")]
+      } else {
+        actions += [Action(rel: rel, ord: 0, line: f"delete {rel}")]
+      }
+    }
+  }
+}
+
+let sorted = actions |> sort-by { |a| a.ord } |> sort-by { |a| a.rel }
+for a in sorted {
+  print (a.line)
+}
+
+if dryRun == false {
+  for {key, value} in dstKinds {
+    let rel = key
+    let kind = value
+    var doRemove = false
+    if rel not in srcKinds {
+      doRemove = true
+    } else {
+      if srcKinds[rel] != kind {
+        doRemove = true
+      }
+    }
+    if doRemove {
+      let target = dstRoot / rel
+      target.remove()
+    }
+  }
+
+  for {key, value} in srcKinds {
+    let rel = key
+    let kind = value
+    if kind == "dir" {
+      var doMkdir = false
+      if rel not in dstKinds {
+        doMkdir = true
+      } else {
+        if dstKinds[rel] != "dir" {
+          doMkdir = true
+        }
+      }
+      if doMkdir {
+        let target = dstRoot / rel
+        target.mkdir(parents: true)
+      }
+    }
+  }
+
+  for {key, value} in srcKinds {
+    let rel = key
+    let kind = value
+    if kind == "file" {
+      var doCopy = false
+      if rel not in dstKinds {
+        doCopy = true
+      } else {
+        if dstKinds[rel] != "file" {
+          doCopy = true
+        } else {
+          let sp = srcRoot / rel
+          let dp = dstRoot / rel
+          let sb = sp.read_bytes()?
+          let db = dp.read_bytes()?
+          if sb != db {
+            doCopy = true
+          }
+        }
+      }
+      if doCopy {
+        let sp = srcRoot / rel
+        let dp = dstRoot / rel
+        sp.copy(to: dp, overwrite: true)
+      }
+    }
+  }
+}
+
+exit 0

@@ -1,0 +1,154 @@
+pure trim_st(s: Str) -> Str {
+  var out = ""
+  var trailing = ""
+  var started = false
+  for c in s {
+    if started {
+      if c == " " or c == "\t" {
+        trailing += c
+      } else {
+        out += trailing
+        trailing = ""
+        out += c
+      }
+    } else {
+      if c != " " and c != "\t" {
+        started = true
+        out += c
+      }
+    }
+  }
+  out
+}
+
+pure find_eq(s: Str) -> Int {
+  var i = 0
+  for c in s {
+    if c == "=" {
+      return i
+    }
+    i += 1
+  }
+  -1
+}
+
+pure valid_key(k: Str) -> Bool {
+  if k.count_chars() == 0 {
+    return false
+  }
+  for c in k {
+    if c >= "A" and c <= "Z" {
+      continue
+    }
+    if c >= "a" and c <= "z" {
+      continue
+    }
+    if c >= "0" and c <= "9" {
+      continue
+    }
+    if c == "_" or c == "." or c == "-" {
+      continue
+    }
+    return false
+  }
+  true
+}
+
+proc parse_env(path: Path, name: Str) {
+  let text = path.read_text()?
+  var result: Map[Str] = {}
+  let lines = text.split("\n")
+  var lineno = 0
+  for raw in lines {
+    lineno += 1
+    let t = trim_st(raw)
+    if t.count_chars() == 0 {
+      continue
+    }
+    if t[0..1] == "#" {
+      continue
+    }
+    var line = t
+    if line.count_chars() > 6 and line[0..6] == "export" {
+      let after_export = line[6..7]
+      if after_export == " " or after_export == "\t" {
+        line = trim_st(line[6..])
+      }
+    }
+    let eq = find_eq(line)
+    if eq < 0 {
+      eprint f"{name}:{lineno}: malformed line"
+      exit 2
+    }
+    let key = trim_st(line[0..eq])
+    if !valid_key(key) {
+      eprint f"{name}:{lineno}: malformed line"
+      exit 2
+    }
+    let vstart = eq + 1
+    let raw_value = trim_st(line[vstart..])
+    var value = raw_value
+    if raw_value.count_chars() > 0 {
+      let first = raw_value[0..1]
+      if first == "\"" or first == "'" {
+        let n = raw_value.count_chars()
+        let last_idx = n - 1
+        let last = raw_value[last_idx..n]
+        if n < 2 or last != first {
+          eprint f"{name}:{lineno}: malformed line"
+          exit 2
+        }
+        value = raw_value[1..last_idx]
+      }
+    }
+    if result.get(key) is Ok(_) {
+      eprint f"{name}:{lineno}: malformed line"
+      exit 2
+    }
+    result = result.set(key, value)
+  }
+  result
+}
+
+let old_map = parse_env(p"/work/old.env", "old.env")?
+let new_map = parse_env(p"/work/new.env", "new.env")?
+
+var all_keys: List[Str] = []
+for k in old_map.keys() {
+  all_keys += [k]
+}
+for k in new_map.keys() {
+  if old_map.get(k) is Err(_) {
+    all_keys += [k]
+  }
+}
+let sorted_keys = all_keys |> sort()
+
+var added = 0
+var removed = 0
+var changed = 0
+for k in sorted_keys {
+  let has_old = old_map.get(k) is Ok(_)
+  let has_new = new_map.get(k) is Ok(_)
+  let old_value = old_map.get(k) ?? ""
+  let new_value = new_map.get(k) ?? ""
+  if has_old {
+    if has_new {
+      if old_value != new_value {
+        changed += 1
+        print f"~{k}"
+      }
+    } else {
+      removed += 1
+      print f"-{k}"
+    }
+  } else {
+    added += 1
+    print f"+{k}"
+  }
+}
+print f"added={added} removed={removed} changed={changed}"
+if added + removed + changed == 0 {
+  exit 0
+}
+exit 4

@@ -1,0 +1,164 @@
+use svc
+
+type Failed = {repo: Str, op: Str, label: Str, kind: Str}
+type Change = {repo: Str, label: Str}
+type Summary = {removed: Int, added: Int, retried: Int, archived: List[Str], missing: List[Str], failed: List[Failed]}
+
+pure kind_of(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+var desired: Map[List[Str]] = {}
+match json.read(p"/work/labels.json") {
+  Ok(raw) => {
+    match raw.require(Map[List[Str]]) {
+      Ok(v) => desired = v
+      Err(_) => {
+        eprint "invalid labels file"
+        exit 2
+      }
+    }
+  }
+  Err(_) => {
+    eprint "cannot read labels file"
+    exit 2
+  }
+}
+
+var repos: List[svc.Repo] = []
+var after: Str? = null
+var more = true
+while more {
+  match svc.repos_page(after) {
+    Ok(page) => {
+      for r in page.repos {
+        repos += [r]
+      }
+      if page.more and page.repos.len() > 0 {
+        after = page.repos[page.repos.len() - 1].name
+      }
+      more = page.more
+    }
+    Err(e) => {
+      eprint f"{kind_of(e)}"
+      exit 5
+    }
+  }
+}
+
+var repo_names: List[Str] = [r.name for r in repos]
+var archived: List[Str] = []
+var missing: List[Str] = []
+var managed: List[svc.Repo] = []
+
+for r in repos {
+  if r.name in desired {
+    if r.archived {
+      archived += [r.name]
+    } else {
+      managed += [r]
+    }
+  }
+}
+
+for name in desired.keys() {
+  if name not in repo_names {
+    missing += [name]
+  }
+}
+
+archived = archived |> sort()
+missing = missing |> sort()
+
+var removals: List[Change] = []
+var additions: List[Change] = []
+
+for r in managed {
+  let wanted_raw = desired.get(r.name) ?? []
+  var wanted: List[Str] = []
+  for lab in wanted_raw {
+    if lab not in wanted {
+      wanted += [lab]
+    }
+  }
+  for lab in r.labels {
+    if lab not in wanted {
+      removals += [Change(repo: r.name, label: lab)]
+    }
+  }
+  for lab in wanted {
+    if lab not in r.labels {
+      additions += [Change(repo: r.name, label: lab)]
+    }
+  }
+}
+
+removals = removals |> sort-by .label |> sort-by .repo
+additions = additions |> sort-by .label |> sort-by .repo
+
+var removed = 0
+var added = 0
+var retried = 0
+var failed: List[Failed] = []
+
+for ch in removals {
+  var ok = false
+  var kind = ""
+  match svc.labels_remove(ch.repo, ch.label) {
+    Ok(_) => ok = true
+    Err(e) => {
+      if kind_of(e) == "RateLimited" {
+        retried += 1
+        match svc.labels_remove(ch.repo, ch.label) {
+          Ok(_) => ok = true
+          Err(e2) => kind = kind_of(e2)
+        }
+      } else {
+        kind = kind_of(e)
+      }
+    }
+  }
+  if ok {
+    removed += 1
+  } else {
+    failed += [Failed(repo: ch.repo, op: "remove", label: ch.label, kind: kind)]
+  }
+}
+
+for ch in additions {
+  var ok = false
+  var kind = ""
+  match svc.labels_add(ch.repo, ch.label) {
+    Ok(_) => ok = true
+    Err(e) => {
+      if kind_of(e) == "RateLimited" {
+        retried += 1
+        match svc.labels_add(ch.repo, ch.label) {
+          Ok(_) => ok = true
+          Err(e2) => kind = kind_of(e2)
+        }
+      } else {
+        kind = kind_of(e)
+      }
+    }
+  }
+  if ok {
+    added += 1
+  } else {
+    failed += [Failed(repo: ch.repo, op: "add", label: ch.label, kind: kind)]
+  }
+}
+
+let summary = Summary(removed: removed, added: added, retried: retried, archived: archived, missing: missing, failed: failed)
+print (json.encode(summary, field_order: ["removed", "added", "retried", "archived", "missing", "failed"])?)
+exit 4 if failed.len() != 0

@@ -1,0 +1,72 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One job of a pipeline and the ids of the jobs that must succeed before it runs.
+export type Job = {id: Str, needs: List[Str]}
+
+## The jobs of a pipeline, in no particular order.
+export type Graph = {jobs: List[Job]}
+
+## A started run of a job.
+export type Started = {run_id: Str}
+
+## How a run ended: `succeeded`, or another state when it did not succeed.
+export type Finished = {state: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Reads the job graph of a pipeline. Effect: read.
+export proc jobs_graph(pipeline: Str, timeout: Duration = 10s) -> Result[Graph, Error] {
+  call("jobs.graph", {pipeline}, timeout)?.require(Graph)
+}
+
+## Starts one run of a job and returns the run. Effect: write, not idempotent.
+export proc jobs_trigger(id: Str, timeout: Duration = 10s) -> Result[Started, Error] {
+  call("jobs.trigger", {id}, timeout)?.require(Started)
+}
+
+## Waits until a run is over and returns how it ended. Effect: read.
+export proc jobs_wait(run_id: Str, timeout: Duration = 10s) -> Result[Finished, Error] {
+  call("jobs.wait", {run_id}, timeout)?.require(Finished)
+}

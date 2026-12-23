@@ -1,0 +1,73 @@
+let raw = fs.children(p"/work/hosts.d")?
+let entries = raw |> sort-by .name
+let fragments = [e for e in entries if e.kind == "file" and e.name.ends_with(".hosts")]
+
+var malformed: List[Str] = []
+var conflict_lines: List[Str] = []
+var conflict_names: Map[Bool] = {}
+var first_addr: Map[Str] = {}
+var first_file: Map[Str] = {}
+var addr_order: List[Str] = []
+var addr_names: Map[List[Str]] = {}
+
+for frag in fragments {
+  let fname = frag.name
+  let text = frag.path.read_text()?
+  let lines = text.split("\n")
+  var lineno = 1
+  for line in lines {
+    let no_comment = line.split("#")[0]
+    let fields = no_comment.fields()
+    if fields.len() == 0 {
+      lineno += 1
+      continue
+    } else if fields.len() == 1 {
+      malformed += [f"malformed {fname} {lineno}"]
+      lineno += 1
+      continue
+    }
+    let addr = fields[0]
+    var idx = 1
+    while idx < fields.len() {
+      let name = fields[idx].lower()
+      idx += 1
+      if name not in first_addr {
+        first_addr[name] = addr
+        first_file[name] = fname
+        if addr not in addr_names {
+          addr_order += [addr]
+          addr_names[addr] = []
+        }
+        addr_names[addr] += [name]
+      } else {
+        let prev = first_addr[name]
+        if prev != addr and name not in conflict_names {
+          conflict_names[name] = true
+          conflict_lines += [f"conflict {name} {prev} {first_file[name]} {addr} {fname}"]
+        }
+      }
+    }
+    lineno += 1
+  }
+}
+
+if malformed.len() > 0 or conflict_lines.len() > 0 {
+  for m in malformed {
+    eprint $m
+  }
+  let sorted_conflicts = conflict_lines |> sort-by { |s| s.split(" ")[1] }
+  for c in sorted_conflicts {
+    eprint $c
+  }
+  exit 4
+}
+
+var content = ""
+var distinct = 0
+for addr in addr_order {
+  let names = addr_names[addr]
+  distinct += names.len()
+  content += addr + " " + names.join(" ") + "\n"
+}
+p"/work/hosts".write_atomic(content)?
+print (distinct)

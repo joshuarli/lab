@@ -1,0 +1,57 @@
+use svc
+
+type Req = {team: Str, resource: Str, limit: Int}
+type Applied = {team: Str, resource: Str, limit: Int}
+type Rejected = {team: Str, resource: Str, reason: Str}
+type Output = {applied: List[Applied], rejected: List[Rejected]}
+
+let raw = json.read(p"/work/requests.json")?
+let requests: List[Req] = raw.require(List[Req])?
+
+var deduped: List[Req] = []
+for r in requests {
+  var found = -1
+  for i in range(deduped.len()) {
+    if deduped[i].team == r.team and deduped[i].resource == r.resource {
+      found = i
+    }
+  }
+  if found == -1 {
+    deduped += [r]
+  } else if r.limit > deduped[found].limit {
+    deduped[found] = Req(team: r.team, resource: r.resource, limit: r.limit)
+  }
+}
+
+var applied: List[Applied] = []
+var rejected: List[Rejected] = []
+var fatal = false
+
+for r in deduped {
+  let got = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) { svc.quota_get(r.team, r.resource)? }
+  match got {
+    Ok(q) => {
+      if r.limit <= q.limit {
+        rejected += [Rejected(team: r.team, resource: r.resource, reason: "not-higher")]
+      } else if q.used >= r.limit {
+        rejected += [Rejected(team: r.team, resource: r.resource, reason: "in-use")]
+      } else {
+        let set_res = try { svc.quota_set(r.team, r.resource, r.limit)? }
+        match set_res {
+          Ok(_) => applied += [Applied(team: r.team, resource: r.resource, limit: r.limit)]
+          Err(_) => {
+            fatal = true
+            rejected += [Rejected(team: r.team, resource: r.resource, reason: "write-failed")]
+          }
+        }
+      }
+    }
+    Err(_) => {
+      fatal = true
+      rejected += [Rejected(team: r.team, resource: r.resource, reason: "unreadable")]
+    }
+  }
+}
+
+print (json.encode(Output(applied: applied, rejected: rejected))?)
+exit 4 if fatal

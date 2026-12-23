@@ -1,0 +1,54 @@
+use svc
+
+type Config = {flag: Str, waves: List[Int], max_errors: Int}
+
+let config = json.read(p"/work/rollout.json")?.require(Config)?
+
+let initial = svc.flag_get(config.flag)
+match initial {
+  Err(_) => {
+    eprint "failed to read initial flag percentage"
+    exit 4
+  }
+  Ok(flag) => {
+    var current: Int = flag.percent
+    var all_ok: Bool = true
+    var stopped: Bool = false
+    var i: Int = 0
+    while i < config.waves.len() and !stopped {
+      let wave = config.waves[i]
+      let prev = current
+      let set_result = svc.flag_set(config.flag, wave)
+      match set_result {
+        Err(_) => {
+          all_ok = false
+          stopped = true
+        }
+        Ok(_) => {
+          current = wave
+          let health_result = svc.health_check(config.flag, wave)
+          match health_result {
+            Ok(health) when health.errors <= config.max_errors => {
+              i += 1
+            }
+            _ => {
+              let rollback_result = svc.flag_set(config.flag, prev)
+              match rollback_result {
+                Ok(_) => {
+                  current = prev
+                }
+                Err(_) => {
+                }
+              }
+              all_ok = false
+              stopped = true
+            }
+          }
+        }
+      }
+    }
+    print (current)
+    exit 0 when all_ok
+    exit 4
+  }
+}

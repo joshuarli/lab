@@ -1,0 +1,107 @@
+use svc
+
+let pipeline = args[0]
+let graph = svc.jobs_graph(pipeline)?
+let jobs = graph.jobs
+
+var ids: List[Str] = []
+for job in jobs {
+  ids += [job.id]
+}
+
+var invalid = false
+for job in jobs {
+  for need in job.needs {
+    if need not in ids {
+      invalid = true
+    }
+  }
+}
+
+var placed: List[Str] = []
+var order: List[Str] = []
+var stuck = false
+while placed.len() < jobs.len() {
+  var candidates: List[Str] = []
+  for job in jobs {
+    if job.id not in placed {
+      var ready = true
+      for need in job.needs {
+        if need not in placed {
+          ready = false
+        }
+      }
+      if ready {
+        candidates += [job.id]
+      }
+    }
+  }
+  if candidates.len() == 0 {
+    stuck = true
+    break
+  }
+  var best = candidates[0]
+  for c in candidates {
+    if c < best {
+      best = c
+    }
+  }
+  placed += [best]
+  order += [best]
+}
+
+if invalid or stuck {
+  eprint "invalid job graph"
+  exit 2
+}
+
+var status: Map[Str] = {}
+
+for id in order {
+  var job: svc.Job? = null
+  for j in jobs {
+    if j.id == id {
+      job = j
+    }
+  }
+  let needs = job?.needs ?? []
+  var skip = false
+  for need in needs {
+    if status.get(need) ?? "" != "succeeded" {
+      skip = true
+    }
+  }
+  if skip {
+    status[id] = "skipped"
+    print f"{id} skipped"
+  } else {
+    var result: Str = "failed"
+    let triggered = try svc.jobs_trigger(id)
+    match triggered {
+      Ok(started) => {
+        let waited = try svc.jobs_wait(started.run_id)
+        match waited {
+          Ok(finished) => {
+            if finished.state == "succeeded" {
+              result = "succeeded"
+            }
+          }
+          Err(_) => ()
+        }
+      }
+      Err(_) => ()
+    }
+    status[id] = result
+    print f"{id} {result}"
+  }
+}
+
+var all_ok = true
+for id in order {
+  if status.get(id) ?? "" != "succeeded" {
+    all_ok = false
+  }
+}
+
+exit 0 if all_ok
+exit 4

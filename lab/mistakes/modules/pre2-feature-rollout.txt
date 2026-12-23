@@ -1,0 +1,66 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## A feature flag and the percentage of users that currently have it.
+export type Flag = {flag: Str, percent: Int}
+
+## Request and error counts observed since the flag was last set to this percentage.
+export type Health = {requests: Int, errors: Int}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Reads a flag's current percentage. Effect: read.
+export proc flag_get(flag: Str, timeout: Duration = 10s) -> Result[Flag, Error] {
+  call("flag.get", {flag}, timeout)?.require(Flag)
+}
+
+## Sets a flag to a percentage of users and returns the flag as set. Effect: write, not idempotent.
+export proc flag_set(flag: Str, percent: Int, timeout: Duration = 10s) -> Result[Flag, Error] {
+  call("flag.set", {flag, percent}, timeout)?.require(Flag)
+}
+
+## Reads the health counts for a flag at the given percentage. Effect: read.
+export proc health_check(flag: Str, percent: Int, timeout: Duration = 10s) -> Result[Health, Error] {
+  call("health.check", {flag, percent}, timeout)?.require(Health)
+}

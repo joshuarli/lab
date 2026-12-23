@@ -1,0 +1,31 @@
+for a in args {
+  let input = fp"{a}"
+  let is_file = input.is_file() ?? false
+  if !is_file {
+    eprint f"not an existing regular file: {a}"
+    exit 2
+  }
+}
+
+var seen: Map[Bool] = {}
+var kept: List[Str] = []
+
+for a in args {
+  let input = fp"{a}"
+  let text = input.read_text()?
+  for line in text.lines() {
+    let cleaned = rx"[ \t\r]+$".replace(line, with: "")
+    if cleaned != "" and cleaned not in seen {
+      seen[cleaned] = true
+      kept += [cleaned]
+    }
+  }
+}
+
+var output = ""
+for line in kept {
+  output += line + "\n"
+}
+
+p"/work/out.txt".write_atomic(output)?
+print f"{kept.len()}"

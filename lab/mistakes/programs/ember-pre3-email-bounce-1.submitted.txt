@@ -1,0 +1,108 @@
+use svc
+
+type State = {last_seq: Int, counts: Map[Int], suppressed: List[Str]}
+
+let state_path = p"/work/state.json"
+var last_seq = 0
+var counts: Map[Int] = {}
+var suppressed: List[Str] = []
+
+if state_path.exists()? {
+  let loaded: State = json.read(state_path)?.require(State)?
+  last_seq = loaded.last_seq
+  for {key, value} in loaded.counts {
+    let address = key.lower()
+    counts[address] = (counts.get(address) ?? 0) + value
+  }
+  for address in loaded.suppressed {
+    suppressed += [address.lower()]
+  }
+}
+
+var total_events = 0
+var last_seen_seq = last_seq
+var after = last_seq
+
+while true {
+  let result = svc.bounces_page(after: after)
+  match result {
+    Ok(page) => {
+      for event in page.events {
+        total_events += 1
+        after = event.seq
+        last_seen_seq = event.seq
+        if event.kind == "hard" {
+          let address = event.address.lower()
+          counts[address] = (counts.get(address) ?? 0) + 1
+        }
+      }
+      if page.more {
+      } else {
+        break
+      }
+    }
+    Err(error) => {
+      match error {
+        svc.ServiceError.Timeout {..} => eprint "Timeout"
+        svc.ServiceError.Unavailable {..} => eprint "Unavailable"
+        svc.ServiceError.RateLimited {..} => eprint "RateLimited"
+        svc.ServiceError.NotFound {..} => eprint "NotFound"
+        svc.ServiceError.PermissionDenied {..} => eprint "PermissionDenied"
+        svc.ServiceError.Invalid {..} => eprint "Invalid"
+        svc.ServiceError.Conflict {..} => eprint "Conflict"
+        svc.ServiceError.Failed {..} => eprint "Failed"
+        else => eprint "Failed"
+      }
+      exit 5
+    }
+  }
+}
+
+var candidates: List[Str] = []
+for {address, count} in counts {
+  if count >= 3 and address not in suppressed {
+    candidates += [address]
+  }
+}
+
+let ordered = candidates |> sort()
+var succeeded = 0
+var failed = 0
+for address in ordered {
+  let result = svc.suppressions_add(address: address)
+  match result {
+    Ok(_) => {
+      succeeded += 1
+      suppressed += [address]
+    }
+    Err(_) => {
+      failed += 1
+    }
+  }
+}
+
+var final_counts: Map[Int] = {}
+for {address, count} in counts {
+  if count >= 1 {
+    final_counts[address] = count
+  }
+}
+
+var unique_suppressed: List[Str] = []
+for address in suppressed {
+  if address not in unique_suppressed {
+    unique_suppressed += [address]
+  }
+}
+let sorted_suppressed = unique_suppressed |> sort()
+
+let new_state = State(last_seq: last_seen_seq, counts: final_counts, suppressed: sorted_suppressed)
+let state_text = json.encode(new_state)?
+state_path.write_atomic(state_text)
+
+print f"events={total_events} suppressed={succeeded} failed={failed}"
+
+if failed > 0 {
+  exit 4
+}
+exit 0

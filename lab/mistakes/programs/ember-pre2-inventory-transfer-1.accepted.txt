@@ -1,0 +1,194 @@
+use svc
+
+type Transfer = {id: Str, from: Str, to: Str, sku: Str, quantity: Int}
+
+let raw = json.read(p"/work/transfers.json")?
+let transfers = raw.require(List[Transfer])?
+
+var all_done = true
+
+for t in transfers {
+  var outcome: Str = "failed"
+  var kind: Str? = null
+  var source_ok = false
+  var level_on_hand: Int = 0
+  var withdraw_ok = false
+  var need_compensate = false
+  var deposit_kind: Str? = null
+
+  match svc.stock_level(t.from, t.sku) {
+    Ok(level) => {
+      source_ok = true
+      level_on_hand = level.on_hand
+    }
+    Err(svc.ServiceError.Timeout {..}) => {
+      outcome = "failed"
+      kind = "Timeout"
+    }
+    Err(svc.ServiceError.Unavailable {..}) => {
+      outcome = "failed"
+      kind = "Unavailable"
+    }
+    Err(svc.ServiceError.RateLimited {..}) => {
+      outcome = "failed"
+      kind = "RateLimited"
+    }
+    Err(svc.ServiceError.NotFound {..}) => {
+      outcome = "failed"
+      kind = "NotFound"
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      outcome = "failed"
+      kind = "PermissionDenied"
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      outcome = "failed"
+      kind = "Invalid"
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      outcome = "failed"
+      kind = "Conflict"
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      outcome = "failed"
+      kind = "Failed"
+    }
+  }
+
+  if source_ok and level_on_hand < t.quantity {
+    outcome = "insufficient"
+  }
+
+  if source_ok and level_on_hand >= t.quantity {
+    match svc.stock_withdraw(t.from, t.sku, t.quantity) {
+      Ok(_) => {
+        withdraw_ok = true
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        outcome = "failed"
+        kind = "Timeout"
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        outcome = "failed"
+        kind = "Unavailable"
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        outcome = "failed"
+        kind = "RateLimited"
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        outcome = "failed"
+        kind = "NotFound"
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        outcome = "failed"
+        kind = "PermissionDenied"
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        outcome = "failed"
+        kind = "Invalid"
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        outcome = "failed"
+        kind = "Conflict"
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        outcome = "failed"
+        kind = "Failed"
+      }
+    }
+
+    if withdraw_ok {
+      match svc.stock_deposit(t.to, t.sku, t.quantity) {
+        Ok(_) => {
+          outcome = "done"
+          kind = null
+        }
+        Err(svc.ServiceError.Timeout {..}) => {
+          need_compensate = true
+          deposit_kind = "Timeout"
+        }
+        Err(svc.ServiceError.Unavailable {..}) => {
+          need_compensate = true
+          deposit_kind = "Unavailable"
+        }
+        Err(svc.ServiceError.RateLimited {..}) => {
+          need_compensate = true
+          deposit_kind = "RateLimited"
+        }
+        Err(svc.ServiceError.NotFound {..}) => {
+          need_compensate = true
+          deposit_kind = "NotFound"
+        }
+        Err(svc.ServiceError.PermissionDenied {..}) => {
+          need_compensate = true
+          deposit_kind = "PermissionDenied"
+        }
+        Err(svc.ServiceError.Invalid {..}) => {
+          need_compensate = true
+          deposit_kind = "Invalid"
+        }
+        Err(svc.ServiceError.Conflict {..}) => {
+          need_compensate = true
+          deposit_kind = "Conflict"
+        }
+        Err(svc.ServiceError.Failed {..}) => {
+          need_compensate = true
+          deposit_kind = "Failed"
+        }
+      }
+
+      if need_compensate {
+        match svc.stock_deposit(t.from, t.sku, t.quantity) {
+          Ok(_) => {
+            outcome = "rolled-back"
+            kind = deposit_kind
+          }
+          Err(svc.ServiceError.Timeout {..}) => {
+            outcome = "stuck"
+            kind = "Timeout"
+          }
+          Err(svc.ServiceError.Unavailable {..}) => {
+            outcome = "stuck"
+            kind = "Unavailable"
+          }
+          Err(svc.ServiceError.RateLimited {..}) => {
+            outcome = "stuck"
+            kind = "RateLimited"
+          }
+          Err(svc.ServiceError.NotFound {..}) => {
+            outcome = "stuck"
+            kind = "NotFound"
+          }
+          Err(svc.ServiceError.PermissionDenied {..}) => {
+            outcome = "stuck"
+            kind = "PermissionDenied"
+          }
+          Err(svc.ServiceError.Invalid {..}) => {
+            outcome = "stuck"
+            kind = "Invalid"
+          }
+          Err(svc.ServiceError.Conflict {..}) => {
+            outcome = "stuck"
+            kind = "Conflict"
+          }
+          Err(svc.ServiceError.Failed {..}) => {
+            outcome = "stuck"
+            kind = "Failed"
+          }
+        }
+      }
+    }
+  }
+
+  if outcome != "done" {
+    all_done = false
+  }
+
+  let out = {id: t.id, outcome: outcome, kind: kind}
+  let line = json.encode(out, field_order: ["id", "outcome", "kind"])?
+  print (line)
+}
+
+exit 0 if all_done
+exit 4

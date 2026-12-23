@@ -1,0 +1,86 @@
+type FirstMap = {address: Str, file: Str}
+type Conflict = {name: Str, addr1: Str, file1: Str, addr2: Str, file2: Str}
+
+var malformed: List[Str] = []
+var primary: Map[FirstMap] = {}
+var conflicts: Map[Conflict] = {}
+var conflictCount: Int = 0
+var namesByAddr: Map[Str] = {}
+var addrOrder: List[Str] = []
+var distinctCount: Int = 0
+
+let entries = fs.children(p"/work/hosts.d")? |> sort-by .name
+
+for entry in entries {
+  var endsHosts: Bool = false
+  let nameSegments = entry.name.split(".hosts")
+  if nameSegments.len() > 1 {
+    let lastSegment = nameSegments[nameSegments.len() - 1]
+    if lastSegment == "" {
+      endsHosts = true
+    }
+  }
+  if entry.kind == "file" and endsHosts {
+    let fileName = entry.name
+    let text = entry.path.read_text()?
+    let lines = text.split("\n")
+    for idx in range(lines.len()) {
+      let rawLine = lines[idx]
+      let hashParts = rawLine.split("#")
+      let beforeComment = hashParts[0]
+      let fieldsList = beforeComment.fields()
+      if fieldsList.len() == 1 {
+        let lineNo = idx + 1
+        malformed += [f"malformed {fileName} {lineNo}"]
+      } else if fieldsList.len() > 1 {
+        let address = fieldsList[0]
+        for fidx in range(fieldsList.len()) {
+          if fidx > 0 {
+            let host = fieldsList[fidx].lower()
+            if host in primary {
+              let existing = primary.get(host)?
+              if existing.address != address and host not in conflicts {
+                conflicts[host] = Conflict(name: host, addr1: existing.address, file1: existing.file, addr2: address, file2: fileName)
+                conflictCount += 1
+              }
+            } else {
+              primary[host] = FirstMap(address: address, file: fileName)
+              distinctCount += 1
+              let joinedSoFar = namesByAddr.get(address) ?? ""
+              if joinedSoFar == "" {
+                namesByAddr[address] = host
+                addrOrder += [address]
+              } else {
+                namesByAddr[address] = joinedSoFar + " " + host
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+if malformed.len() > 0 or conflictCount > 0 {
+  for line in malformed {
+    eprint f"{line}"
+  }
+  var conflictList: List[Conflict] = []
+  for {key, value} in conflicts {
+    conflictList += [value]
+  }
+  let sortedConflicts = conflictList |> sort-by .name
+  for c in sortedConflicts {
+    eprint f"conflict {c.name} {c.addr1} {c.file1} {c.addr2} {c.file2}"
+  }
+  exit 4
+}
+
+var outText: Str = ""
+for addr in addrOrder {
+  let joinedNames = namesByAddr.get(addr) ?? ""
+  outText += addr + " " + joinedNames + "\n"
+}
+
+p"/work/hosts".write_atomic(outText)?
+print f"{distinctCount}"

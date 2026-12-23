@@ -1,0 +1,63 @@
+use svc
+
+type Violation = {name: Str, license: Str?}
+
+let allowed_text = p"/work/allowed.txt".read_text()?
+var allowed: List[Str] = []
+for raw_line in allowed_text.lines() {
+  let line = raw_line.trim()
+  if line != "" and !line.starts_with("#") {
+    allowed += [line]
+  }
+}
+
+var names: List[Str] = []
+var page_number = 1
+var more = true
+while more {
+  let page = svc.packages_page(page_number)?
+  for name in page.names {
+    if name not in names {
+      names += [name]
+    }
+  }
+  page_number += 1
+  more = page.more
+}
+
+let results = names
+  |> par-map(jobs: 4, settle: true) { |name|
+    svc.licenses_get(name)?
+  }
+  |> collect()
+
+var violations: List[Violation] = []
+var unchecked: List[Str] = []
+for i in range(names.len()) {
+  let name = names[i]
+  let result = results[i]
+  if result is Err(_) {
+    unchecked += [name]
+  } else {
+    let lic = result?
+    let license = lic.license
+    if license == null {
+      violations += [Violation(name: name, license: null)]
+    } else {
+      if license not in allowed {
+        violations += [Violation(name: name, license: license)]
+      }
+    }
+  }
+}
+
+let sorted_violations = violations |> sort-by .name
+let sorted_unchecked = unchecked |> sort()
+let output = json.encode({violations: sorted_violations, unchecked: sorted_unchecked}, field_order: ["violations", "unchecked"])?
+print $output
+
+if sorted_violations.len() == 0 and sorted_unchecked.len() == 0 {
+  exit 0
+} else {
+  exit 4
+}

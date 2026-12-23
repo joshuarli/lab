@@ -1,0 +1,95 @@
+use svc
+
+let job_name = args[0]
+let max_polls = args[1] as Int
+
+var job_id = ""
+match svc.jobs_submit(job_name) {
+  Ok(job) => {
+    job_id = job.id
+  }
+  Err(svc.ServiceError.Timeout {..}) => {
+    eprint "Timeout"
+    exit 5
+  }
+  Err(svc.ServiceError.Unavailable {..}) => {
+    eprint "Unavailable"
+    exit 5
+  }
+  Err(svc.ServiceError.RateLimited {..}) => {
+    eprint "RateLimited"
+    exit 5
+  }
+  Err(svc.ServiceError.NotFound {..}) => {
+    eprint "NotFound"
+    exit 5
+  }
+  Err(svc.ServiceError.PermissionDenied {..}) => {
+    eprint "PermissionDenied"
+    exit 5
+  }
+  Err(svc.ServiceError.Invalid {..}) => {
+    eprint "Invalid"
+    exit 5
+  }
+  Err(svc.ServiceError.Conflict {..}) => {
+    eprint "Conflict"
+    exit 5
+  }
+  Err(svc.ServiceError.Failed {..}) => {
+    eprint "Failed"
+    exit 5
+  }
+}
+
+var polls = 0
+var state = "unknown"
+var detail: Str? = null
+var finished = false
+
+while polls < max_polls and finished == false {
+  if polls > 0 {
+    time.sleep(100ms)
+  }
+  polls += 1
+  match svc.jobs_status(job_id) {
+    Ok(status) => {
+      state = status.state
+      detail = status.detail
+      if state == "done" or state == "failed" {
+        finished = true
+      }
+    }
+    Err(svc.ServiceError.Timeout {..}) => ()
+    Err(svc.ServiceError.Unavailable {..}) => ()
+    Err(svc.ServiceError.RateLimited {..}) => ()
+    Err(svc.ServiceError.NotFound {..}) => {
+      eprint "NotFound"
+      exit 5
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      eprint "PermissionDenied"
+      exit 5
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      eprint "Invalid"
+      exit 5
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      eprint "Conflict"
+      exit 5
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      eprint "Failed"
+      exit 5
+    }
+  }
+}
+
+let output = {id: job_id, state: state, detail: detail, polls: polls}
+print (json.encode(output, field_order: ["id", "state", "detail", "polls"])?)
+
+if state == "done" {
+  exit 0
+}
+exit 4

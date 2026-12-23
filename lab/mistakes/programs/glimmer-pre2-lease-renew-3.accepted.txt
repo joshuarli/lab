@@ -1,0 +1,115 @@
+use svc
+
+type Failure = {id: Str, kind: Str}
+
+pure digits_only(s: Str) -> Bool {
+  if s.is_empty() {
+    false
+  } else {
+    var ok = true
+    for c in s {
+      if c < "0" or c > "9" {
+        ok = false
+      }
+    }
+    ok
+  }
+}
+
+pure valid_number(s: Str, positive: Bool) -> Bool {
+  if !digits_only(s) {
+    false
+  } else if s.byte_len() > 1 and s.starts_with("0") {
+    false
+  } else if positive and s == "0" {
+    false
+  } else {
+    true
+  }
+}
+
+pure kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+pure needs(expires_at: Int, now: Int, upper: Int) -> Bool {
+  now <= expires_at and expires_at <= upper
+}
+
+if args.len() != 3 {
+  eprint "usage: POOL NOW WINDOW"
+  exit 2
+}
+
+let pool = args[0]
+let now_text = args[1]
+let window_text = args[2]
+
+if pool.is_empty() or !valid_number(now_text, false) or !valid_number(window_text, true) {
+  eprint "usage: POOL NOW WINDOW"
+  exit 2
+}
+
+let now = now_text.parse_int() ?? 0
+let window = window_text.parse_int() ?? 0
+let upper = now + window
+
+let all = svc.leases_list(pool)?
+
+var seen: List[Str] = []
+var leases: List[svc.Lease] = []
+for lease in all {
+  if lease.id not in seen {
+    seen += [lease.id]
+    leases += [lease]
+  }
+}
+
+var renewed: List[Str] = []
+var failures: List[Failure] = []
+
+for lease in leases {
+  if needs(lease.expires_at, now, upper) {
+    match svc.leases_renew(pool, lease.id, lease.version) {
+      Ok(_) => renewed += [lease.id]
+      Err(svc.ServiceError.Conflict {..}) => {
+        match svc.leases_get(pool, lease.id) {
+          Ok(fresh) => {
+            if needs(fresh.expires_at, now, upper) {
+              match svc.leases_renew(pool, fresh.id, fresh.version) {
+                Ok(_) => renewed += [fresh.id]
+                Err(e) => failures += [Failure(id: fresh.id, kind: kind_name(e))]
+              }
+            }
+          }
+          Err(e) => failures += [Failure(id: lease.id, kind: kind_name(e))]
+        }
+      }
+      Err(e) => failures += [Failure(id: lease.id, kind: kind_name(e))]
+    }
+  }
+}
+
+for id in renewed |> sort() {
+  print $id
+}
+
+for failure in failures {
+  eprint f"{failure.id}: {failure.kind}"
+}
+
+if failures.len() > 0 {
+  exit 4
+}
+
+exit 0

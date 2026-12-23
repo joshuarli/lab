@@ -1,0 +1,213 @@
+use svc
+
+type Transfer = {id: Str, from: Str, to: Str, sku: Str, quantity: Int}
+
+type Outcome = {id: Str, outcome: Str, kind: Str?}
+
+proc emit(id: Str, outcome: Str, kind: Str?) {
+  print (json.encode(Outcome(id: id, outcome: outcome, kind: kind))?)
+}
+
+let transfers = json.read(p"/work/transfers.json")?.require(List[Transfer])?
+var all_done = true
+
+for t in transfers {
+  match svc.stock_level(t.from, t.sku) {
+    Ok(level) => {
+      if level.on_hand < t.quantity {
+        emit(t.id, "insufficient", null)
+        all_done = false
+      } else {
+        match svc.stock_withdraw(t.from, t.sku, t.quantity) {
+          Ok(_) => {
+            match svc.stock_deposit(t.to, t.sku, t.quantity) {
+              Ok(_) => emit(t.id, "done", null)
+              Err(svc.ServiceError.Timeout {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "Timeout")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "Timeout")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.Unavailable {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "Unavailable")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "Unavailable")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.RateLimited {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "RateLimited")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "RateLimited")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.NotFound {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "NotFound")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "NotFound")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.PermissionDenied {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "PermissionDenied")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "PermissionDenied")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.Invalid {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "Invalid")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "Invalid")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.Conflict {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "Conflict")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "Conflict")
+                    all_done = false
+                  }
+                }
+              }
+              Err(svc.ServiceError.Failed {..}) => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "Failed")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "Failed")
+                    all_done = false
+                  }
+                }
+              }
+              else => {
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    emit(t.id, "rolled-back", "Failed")
+                    all_done = false
+                  }
+                  Err(_) => {
+                    emit(t.id, "stuck", "Failed")
+                    all_done = false
+                  }
+                }
+              }
+            }
+          }
+          Err(svc.ServiceError.Timeout {..}) => {
+            emit(t.id, "failed", "Timeout")
+            all_done = false
+          }
+          Err(svc.ServiceError.Unavailable {..}) => {
+            emit(t.id, "failed", "Unavailable")
+            all_done = false
+          }
+          Err(svc.ServiceError.RateLimited {..}) => {
+            emit(t.id, "failed", "RateLimited")
+            all_done = false
+          }
+          Err(svc.ServiceError.NotFound {..}) => {
+            emit(t.id, "failed", "NotFound")
+            all_done = false
+          }
+          Err(svc.ServiceError.PermissionDenied {..}) => {
+            emit(t.id, "failed", "PermissionDenied")
+            all_done = false
+          }
+          Err(svc.ServiceError.Invalid {..}) => {
+            emit(t.id, "failed", "Invalid")
+            all_done = false
+          }
+          Err(svc.ServiceError.Conflict {..}) => {
+            emit(t.id, "failed", "Conflict")
+            all_done = false
+          }
+          Err(svc.ServiceError.Failed {..}) => {
+            emit(t.id, "failed", "Failed")
+            all_done = false
+          }
+          else => {
+            emit(t.id, "failed", "Failed")
+            all_done = false
+          }
+        }
+      }
+    }
+    Err(svc.ServiceError.Timeout {..}) => {
+      emit(t.id, "failed", "Timeout")
+      all_done = false
+    }
+    Err(svc.ServiceError.Unavailable {..}) => {
+      emit(t.id, "failed", "Unavailable")
+      all_done = false
+    }
+    Err(svc.ServiceError.RateLimited {..}) => {
+      emit(t.id, "failed", "RateLimited")
+      all_done = false
+    }
+    Err(svc.ServiceError.NotFound {..}) => {
+      emit(t.id, "failed", "NotFound")
+      all_done = false
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      emit(t.id, "failed", "PermissionDenied")
+      all_done = false
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      emit(t.id, "failed", "Invalid")
+      all_done = false
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      emit(t.id, "failed", "Conflict")
+      all_done = false
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      emit(t.id, "failed", "Failed")
+      all_done = false
+    }
+    else => {
+      emit(t.id, "failed", "Failed")
+      all_done = false
+    }
+  }
+}
+
+exit 4 unless all_done

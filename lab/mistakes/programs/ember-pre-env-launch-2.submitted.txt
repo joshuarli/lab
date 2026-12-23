@@ -1,0 +1,155 @@
+const FIRST_CH = rx"^(.)"
+const LAST_CH = rx"(.)$"
+const ASSIGN_RE = rx"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+const BLANK_RE = rx"^[ \t]*$"
+const COMMENT_RE = rx"^[ \t]*#.*$"
+
+pure first_char(text: Str) -> Str {
+  if text.byte_len() == 0 {
+    return ""
+  }
+  return FIRST_CH.captures(text)[1]
+}
+
+pure last_char(text: Str) -> Str {
+  if text.byte_len() == 0 {
+    return ""
+  }
+  return LAST_CH.captures(text)[1]
+}
+
+pure trim_space_tab(value: Str) -> Str {
+  var start = 0
+  var end = value.byte_len()
+  while start < end {
+    let piece = value.byte_slice(start, end - start)
+    let c = FIRST_CH.captures(piece)[1]
+    if c != " " and c != "\t" {
+      break
+    }
+    start += 1
+  }
+  while end > start {
+    let piece = value.byte_slice(start, end - start)
+    let c = LAST_CH.captures(piece)[1]
+    if c != " " and c != "\t" {
+      break
+    }
+    end -= 1
+  }
+  if start >= end {
+    return ""
+  }
+  return value.byte_slice(start, end - start)
+}
+
+pure parse_value(value: Str) -> Str? {
+  if value.byte_len() == 0 {
+    return ""
+  }
+  let first = first_char(value)
+  if first == "\"" {
+    if value.byte_len() < 2 {
+      return null
+    }
+    if last_char(value) != "\"" {
+      return null
+    }
+    let inner = value.byte_slice(1, value.byte_len() - 2)
+    var out = ""
+    var rest = inner
+    while rest.byte_len() > 0 {
+      let c = first_char(rest)
+      if c == "\"" {
+        return null
+      }
+      if c == "\\" {
+        if rest.byte_len() < 2 {
+          return null
+        }
+        let after = rest.byte_slice(1, rest.byte_len() - 1)
+        let n = first_char(after)
+        if n != "\"" and n != "\\" {
+          return null
+        }
+        out += n
+        rest = after.byte_slice(n.byte_len(), after.byte_len() - n.byte_len())
+      } else {
+        out += c
+        rest = rest.byte_slice(c.byte_len(), rest.byte_len() - c.byte_len())
+      }
+    }
+    return out
+  }
+  if first == "'" {
+    if value.byte_len() < 2 {
+      return null
+    }
+    if last_char(value) != "'" {
+      return null
+    }
+    let inner = value.byte_slice(1, value.byte_len() - 2)
+    var rest = inner
+    while rest.byte_len() > 0 {
+      let c = first_char(rest)
+      if c == "'" {
+        return null
+      }
+      rest = rest.byte_slice(c.byte_len(), rest.byte_len() - c.byte_len())
+    }
+    return inner
+  }
+  return value
+}
+
+let file = p"/work/app.env"
+var settings: Map[Str] = {}
+var bad: List[Int] = []
+var line_no = 0
+for line in file.lines()? {
+  line_no += 1
+  if BLANK_RE.matches(line) {
+    continue
+  }
+  if COMMENT_RE.matches(line) {
+    continue
+  }
+  let caps = ASSIGN_RE.captures(line)
+  if caps.len() == 0 {
+    bad += [line_no]
+    continue
+  }
+  let name = caps[1]
+  let raw_value = caps[2]
+  let trimmed = trim_space_tab(raw_value)
+  let parsed = parse_value(trimmed)
+  if parsed == null {
+    bad += [line_no]
+    continue
+  }
+  settings = settings.set(name, parsed ?? "")
+}
+
+if bad.len() > 0 {
+  for n in bad {
+    eprint f"app.env:{n}: malformed line"
+  }
+  exit 2
+}
+
+var env_map: Map[Str] = {}
+let own_path = env.get("PATH")
+if own_path != null {
+  env_map = env_map.set("PATH", own_path)
+}
+for {key, value} in settings {
+  env_map = env_map.set(key, value)
+}
+
+let command = process.command_argv(args[0], args)
+let result = unix.exec_env(command, env_map)
+match result {
+  Ok(_) => eprint "cannot start command"
+  Err(e) => eprint f"cannot start command: {e.message}"
+}
+exit 127

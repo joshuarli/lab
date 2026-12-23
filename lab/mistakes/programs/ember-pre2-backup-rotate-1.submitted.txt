@@ -1,0 +1,101 @@
+type BackupFile = {name: Str, path: Path, prefix: Str, dateText: Str, dated: Bool}
+
+let argv = args
+var dryRun: Bool = false
+var keepText: Str = ""
+if argv.len() == 1 {
+  keepText = argv[0]
+} else if argv.len() == 2 and argv[0] == "--dry-run" {
+  dryRun = true
+  keepText = argv[1]
+} else {
+  eprint "usage: [--dry-run] KEEP"
+  exit 2
+}
+
+const digitsOnly = rx"^[0-9]+$"
+if keepText == "" or !digitsOnly.matches(keepText) {
+  eprint "usage: [--dry-run] KEEP"
+  exit 2
+}
+
+var keep: Int = 0
+for ch in keepText {
+  let digit = ch as Int
+  if keep < 1000000000 {
+    keep = keep * 10 + digit
+  }
+}
+if keep < 1 {
+  eprint "usage: [--dry-run] KEEP"
+  exit 2
+}
+
+const dateTail = rx"^-([0-9]{4})-([0-9]{2})-([0-9]{2})$"
+let dir = p"/work/backups"
+var files: List[BackupFile] = []
+
+for child in fs.children(dir)? {
+  if child.kind == "file" {
+    let name = child.name
+    let stem = name.split(".")[0]
+    var prefix: Str = ""
+    var dateText: Str = ""
+    var dated: Bool = false
+    let stemLen = stem.count_chars()
+    if stemLen >= 12 {
+      let start = stemLen - 11
+      let tail = stem[start..stemLen]
+      if dateTail.matches(tail) {
+        let caps = dateTail.captures(tail)
+        let year = caps[1] as Int
+        let month = caps[2] as Int
+        let day = caps[3] as Int
+        var maxDay: Int = 31
+        if month == 4 or month == 6 or month == 9 or month == 11 {
+          maxDay = 30
+        }
+        if month == 2 {
+          if year % 400 == 0 or year % 4 == 0 and year % 100 != 0 {
+            maxDay = 29
+          } else {
+            maxDay = 28
+          }
+        }
+        if month >= 1 and month <= 12 and day >= 1 and day <= maxDay {
+          dated = true
+          dateText = tail[1..11]
+          prefix = stem[0..start]
+        }
+      }
+    }
+    files += [BackupFile(name: name, path: child.path, prefix: prefix, dateText: dateText, dated: dated)]
+  }
+}
+
+var decision: Map[Str] = {}
+for file in files {
+  decision[file.name] = "skip"
+}
+
+let datedFiles = files |> where .dated
+let ranked = datedFiles |> sort-by(desc: true) .name |> sort-by(desc: true) .dateText |> sort-by .prefix
+var counts: Map[Int] = {}
+for file in ranked {
+  let seen = counts.get(file.prefix) ?? 0
+  counts[file.prefix] = seen + 1
+  if seen < keep {
+    decision[file.name] = "keep"
+  } else {
+    decision[file.name] = "delete"
+  }
+}
+
+let byName = files |> sort-by .name
+for file in byName {
+  let action = decision.get(file.name) ?? "skip"
+  print f"{action} {file.name}"
+  if !dryRun and action == "delete" {
+    file.path.remove()?
+  }
+}

@@ -1,0 +1,95 @@
+use svc
+
+type Row = {url: Str, status: Str, calls: Int, kind: Str?}
+
+proc purge_one(url: Str) -> Row {
+  var calls = 0
+  var status = "failed"
+  var kind: Str? = null
+  var done = false
+  while calls < 3 and not done {
+    calls += 1
+    match svc.cache_purge(url) {
+      Ok(_) => {
+        status = "purged"
+        kind = null
+        done = true
+      }
+      Err(e) => {
+        match e {
+          svc.ServiceError.NotFound {..} => {
+            status = "absent"
+            kind = null
+            done = true
+          }
+          svc.ServiceError.RateLimited {..} => {
+            if calls >= 3 {
+              status = "failed"
+              kind = "RateLimited"
+              done = true
+            } else {
+              time.sleep(100ms)?
+            }
+          }
+          svc.ServiceError.Timeout {..} => {
+            status = "failed"
+            kind = "Timeout"
+            done = true
+          }
+          svc.ServiceError.Unavailable {..} => {
+            status = "failed"
+            kind = "Unavailable"
+            done = true
+          }
+          svc.ServiceError.PermissionDenied {..} => {
+            status = "failed"
+            kind = "PermissionDenied"
+            done = true
+          }
+          svc.ServiceError.Invalid {..} => {
+            status = "failed"
+            kind = "Invalid"
+            done = true
+          }
+          svc.ServiceError.Conflict {..} => {
+            status = "failed"
+            kind = "Conflict"
+            done = true
+          }
+          else => {
+            status = "failed"
+            kind = "Failed"
+            done = true
+          }
+        }
+      }
+    }
+  }
+  Row(url: url, status: status, calls: calls, kind: kind)
+}
+
+let urls: List[Str] = collect {
+  var seen: List[Str] = []
+  for line in p"/work/urls.txt".lines()? {
+    let t = line.trim()
+    if t != "" and not t.starts_with("#") and t not in seen {
+      seen += [t]
+      yield t
+    }
+  }
+}
+
+let results = urls
+  |> par-map(jobs: 3) { |url| purge_one(url) }
+  |> collect()
+
+var any_failed = false
+for r in results {
+  print (json.encode(r, field_order: ["url", "status", "calls", "kind"])?)
+  if r.status == "failed" {
+    any_failed = true
+  }
+}
+
+exit 4 if any_failed
+exit 0

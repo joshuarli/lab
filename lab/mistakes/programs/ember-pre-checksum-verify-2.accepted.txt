@@ -1,0 +1,105 @@
+let sums_path = p"/work/SHA256SUMS"
+let read_result = try { sums_path.read_text()? }
+if read_result is Err(_) {
+  eprint "error: cannot read /work/SHA256SUMS"
+  exit 2
+}
+let text = read_result?
+
+var digests: List[Str] = []
+var names: List[Str] = []
+
+for line in text.lines() {
+  var blank = true
+  for i in range(line.count_chars()) {
+    let c = line[i..i + 1]
+    if c != " " and c != "\t" {
+      blank = false
+    }
+  }
+  if blank {
+    continue
+  }
+  if line.count_chars() < 67 {
+    eprint f"error: malformed line in /work/SHA256SUMS: {line}"
+    exit 2
+  }
+
+  let digest = line[0..64]
+  let sep1 = line[64..65]
+  let sep2 = line[65..66]
+  let name = line[66..]
+
+  var malformed = sep1 != " " or (sep2 != " " and sep2 != "*")
+  if name == "" {
+    malformed = true
+  }
+  for i in range(64) {
+    let c = digest[i..i + 1]
+    if c not in "0123456789abcdefABCDEF" {
+      malformed = true
+    }
+  }
+  if malformed {
+    eprint f"error: malformed line in /work/SHA256SUMS: {line}"
+    exit 2
+  }
+
+  digests += [digest.lower()]
+  names += [name]
+}
+
+var ok_count = 0
+var failed_count = 0
+var missing_count = 0
+let base = p"/work"
+
+for idx in range(names.len()) {
+  let name = names[idx]
+  let expected = digests[idx]
+  let path = base / name
+  let is_file = path.is_file() ?? false
+
+  var state = "MISSING"
+  if is_file {
+    state = "FAILED"
+    var arg = name
+    if name[0..1] != "/" {
+      arg = f"./{name}"
+    }
+    let out_result = try run.capture --text sha256sum $arg
+    if out_result is Ok(_) {
+      let out = out_result?
+      if out.status.ok {
+        let tokens = out.stdout.fields()
+        if tokens.len() > 0 {
+          var actual = tokens[0].lower()
+          if actual[0..1] == "\\" {
+            actual = actual[1..]
+          }
+          if actual == expected {
+            state = "OK"
+          }
+        }
+      }
+    }
+  }
+
+  if state == "OK" {
+    ok_count += 1
+  }
+  if state == "FAILED" {
+    failed_count += 1
+  }
+  if state == "MISSING" {
+    missing_count += 1
+  }
+  print f"{state} {name}"
+}
+
+print f"ok={ok_count} failed={failed_count} missing={missing_count}"
+
+if failed_count > 0 or missing_count > 0 {
+  exit 4
+}
+exit 0

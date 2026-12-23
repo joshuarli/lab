@@ -1,0 +1,106 @@
+const slug_strip = rx"[^a-z0-9 -]"
+
+pure slugify(text: Str) -> Str {
+  let lowered = text.lower()
+  let stripped = slug_strip.replace(lowered, with: "")
+  stripped.replace(" ", with: "-")
+}
+
+let doc = p"/work/doc.md"
+let text = doc.read_text()?
+let lines = text.lines()
+
+var start_count = 0
+var end_count = 0
+var start_idx = -1
+var end_idx = -1
+
+for i in range(lines.len()) {
+  let line = lines[i]
+  if line == "<!-- toc:start -->" {
+    start_count += 1
+    if start_idx == -1 {
+      start_idx = i
+    }
+  } else if line == "<!-- toc:end -->" {
+    end_count += 1
+    if end_idx == -1 {
+      end_idx = i
+    }
+  }
+}
+
+if start_count != 1 or end_count != 1 or start_idx >= end_idx {
+  eprint "error: expected exactly one toc:start marker before one toc:end marker"
+  exit 2
+}
+
+var entries: List[Str] = []
+var seen: Map[Int] = {}
+var in_code = false
+
+for i in range(lines.len()) {
+  if i > start_idx and i < end_idx {
+    continue
+  }
+  let line = lines[i]
+  if line.starts_with("```") {
+    if in_code {
+      in_code = false
+    } else {
+      in_code = true
+    }
+    continue
+  }
+  if in_code {
+    continue
+  }
+  var level = 0
+  var heading_text = ""
+  if line.starts_with("### ") {
+    level = 3
+    heading_text = line.byte_slice(4, line.byte_len() - 4).trim()
+  } else if line.starts_with("## ") {
+    level = 2
+    heading_text = line.byte_slice(3, line.byte_len() - 3).trim()
+  }
+  if level == 0 {
+    continue
+  }
+  if heading_text == "" {
+    continue
+  }
+  let base_slug = slugify(heading_text)
+  if base_slug == "" {
+    continue
+  }
+  let count = seen.get(base_slug) ?? 0
+  var slug = base_slug
+  if count != 0 {
+    slug = f"{base_slug}-{count}"
+  }
+  seen[base_slug] = count + 1
+  if level == 2 {
+    entries += [f"- [{heading_text}](#{slug})"]
+  } else {
+    entries += [f"  - [{heading_text}](#{slug})"]
+  }
+}
+
+var new_text = ""
+for i in range(lines.len()) {
+  if i > start_idx and i < end_idx {
+    continue
+  }
+  new_text += lines[i] + "\n"
+  if i == start_idx {
+    for entry in entries {
+      new_text += entry + "\n"
+    }
+  }
+}
+
+let tmp = p"/work/.doc.md.toc.tmp"
+tmp.write(new_text)
+tmp.rename(to: doc)
+print f"entries={entries.len()}"

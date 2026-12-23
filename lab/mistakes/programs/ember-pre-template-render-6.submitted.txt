@@ -1,0 +1,97 @@
+type Vars = Map[Any]
+type Tmpl = {rel: Str, src: Path, mode: Int, rendered: Str}
+
+let root = p"/work/templates"
+let out_root = p"/work/out"
+
+let vars_raw = json.read(p"/work/vars.json")?
+let vars = vars_raw.require(Vars)?
+
+var var_names: List[Str] = []
+for {key, _value} in vars {
+  var_names += [key]
+}
+
+let re = Regex("\\{\\{[ \\t]*([A-Za-z_][A-Za-z0-9_]*)[ \\t]*\\}\\}")
+
+var found: List[Tmpl] = []
+for entry in fs.walk(root, gitignore: false, hidden: true)? {
+  if entry.kind == "file" {
+    let rel = entry.path.relative_to(root).display()
+    let rel_len = rel.byte_len()
+    if rel_len >= 5 and rel.byte_slice(rel_len - 5, 5) == ".tmpl" {
+      found += [Tmpl(rel: rel, src: entry.path, mode: entry.mode % 4096, rendered: "")]
+    }
+  }
+}
+
+let tmpls = found |> sort-by .rel
+
+var ready: List[Tmpl] = []
+var any_missing = false
+
+for t in tmpls {
+  let text = t.src.read_text()?
+  let matches = re.find(text)
+  var rendered = ""
+  var pos = 0
+  var seen_missing: List[Str] = []
+
+  for m in matches {
+    if pos < m.start {
+      rendered += text.byte_slice(pos, m.start - pos)
+    }
+
+    var name = m.text
+    var picked = false
+    for cap in re.captures(m.text) {
+      if cap != m.text and not picked {
+        name = cap
+        picked = true
+      }
+    }
+
+    if name in var_names {
+      let v = vars.get(name) ?? ""
+      if v is Str {
+        let sv = v as Str
+        rendered += sv
+      }
+      if v is Int {
+        let iv = v as Int
+        rendered += f"{iv}"
+      }
+    }
+
+    if name not in var_names and name not in seen_missing {
+      seen_missing += [name]
+      any_missing = true
+      eprint f"{t.rel}: missing {name}"
+    }
+
+    pos = m.end
+  }
+
+  let text_len = text.byte_len()
+  if pos < text_len {
+    rendered += text.byte_slice(pos, text_len - pos)
+  }
+
+  ready += [Tmpl(rel: t.rel, src: t.src, mode: t.mode, rendered: rendered)]
+}
+
+if any_missing {
+  exit 2
+}
+
+for t in ready {
+  let dest_rel_len = t.rel.byte_len() - 5
+  let dest_rel = t.rel.byte_slice(0, dest_rel_len)
+  let dest = out_root / dest_rel
+  let dir = dest.parent()
+  dir.mkdir(parents: true)
+  dest.write(t.rendered, mode: t.mode)
+}
+
+let count = ready.len()
+print f"rendered {count}"

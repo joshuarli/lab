@@ -1,0 +1,76 @@
+use svc
+
+type Transfer = {id: Str, from: Str, to: Str, sku: Str, quantity: Int}
+
+pure service_kind(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+let raw = json.read(p"/work/transfers.json")?
+let transfers = raw.require(List[Transfer])?
+
+var all_done = true
+
+for t in transfers {
+  var outcome: Str = ""
+  var kind: Str? = null
+
+  match svc.stock_level(t.from, t.sku) {
+    Err(e) => {
+      outcome = "failed"
+      kind = service_kind(e)
+    }
+    Ok(level) => {
+      if level.on_hand < t.quantity {
+        outcome = "insufficient"
+      } else {
+        match svc.stock_withdraw(t.from, t.sku, t.quantity) {
+          Err(e2) => {
+            outcome = "failed"
+            kind = service_kind(e2)
+          }
+          Ok(_) => {
+            match svc.stock_deposit(t.to, t.sku, t.quantity) {
+              Ok(_) => {
+                outcome = "done"
+              }
+              Err(deposit_error) => {
+                let failed_kind = service_kind(deposit_error)
+                match svc.stock_deposit(t.from, t.sku, t.quantity) {
+                  Ok(_) => {
+                    outcome = "rolled-back"
+                    kind = failed_kind
+                  }
+                  Err(comp_error) => {
+                    outcome = "stuck"
+                    kind = service_kind(comp_error)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if outcome != "done" {
+    all_done = false
+  }
+
+  let out = {id: t.id, outcome: outcome, kind: kind}
+  let line = json.encode(out, field_order: ["id", "outcome", "kind"])?
+  print (line)
+}
+
+exit 0 if all_done
+exit 4

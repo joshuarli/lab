@@ -1,0 +1,186 @@
+use svc
+
+type Expiring = {host: Str, expires: Str, days_left: Int}
+
+type Failure = {host: Str, kind: Str}
+
+pure all_digits(s: Str) -> Bool {
+  var ok = s.byte_len() > 0
+  for i in range(s.byte_len()) {
+    let ch = s[i..i + 1]
+    if ch < "0" or ch > "9" {
+      ok = false
+    }
+  }
+  ok
+}
+
+pure valid_date_format(s: Str) -> Bool {
+  var ok = s.byte_len() == 10
+  if ok {
+    ok = s[4..5] == "-" and s[7..8] == "-" and all_digits(s[0..4]) and all_digits(s[5..7]) and all_digits(s[8..10])
+  }
+  ok
+}
+
+proc date_ns(date10: Str) -> Result[Int, Error] {
+  let y = date10[0..4] as Int
+  let m = date10[5..7] as Int
+  let d = date10[8..10] as Int
+  let ns = time.from_calendar(y, m, d, utc: true)?
+  ns
+}
+
+var days_limit = 30
+var seen_days = false
+var today_text: Str? = null
+var bad = false
+var i = 0
+while i < args.len() {
+  let arg = args[i]
+  if arg == "--days" {
+    if seen_days {
+      bad = true
+    }
+    seen_days = true
+    if i + 1 >= args.len() {
+      bad = true
+    } else {
+      let value = args[i + 1]
+      if all_digits(value) {
+        let parsed = try { value as Int }
+        match parsed {
+          Ok(n) => days_limit = n
+          Err(e) => bad = true
+        }
+      } else {
+        bad = true
+      }
+      i += 1
+    }
+  } else if arg.byte_len() > 0 and arg[0..1] == "-" {
+    bad = true
+  } else if today_text != null {
+    bad = true
+  } else {
+    today_text = arg
+  }
+  i += 1
+}
+
+var today_ns = 0
+if today_text == null {
+  bad = true
+} else if !bad {
+  let today = today_text ?? ""
+  if valid_date_format(today) {
+    let checked = date_ns(today)
+    match checked {
+      Ok(ns) => today_ns = ns
+      Err(e) => bad = true
+    }
+  } else {
+    bad = true
+  }
+}
+
+if bad {
+  eprint "usage: main [--days N] TODAY"
+  exit 2
+}
+
+var hosts: List[Str] = []
+for line in p"/work/hosts.txt".lines()? {
+  let trimmed = line.trim()
+  if trimmed.byte_len() == 0 {
+    continue
+  } else if trimmed[0..1] == "#" {
+    continue
+  } else if trimmed not in hosts {
+    hosts += [trimmed]
+  }
+}
+
+var expiring_rows: List[Expiring] = []
+var unknown_hosts: List[Str] = []
+var error_rows: List[Failure] = []
+
+for host in hosts {
+  var finished = false
+  var is_unknown = false
+  var not_after_text: Str? = null
+  var last_kind: Str? = null
+  for attempt in range(3) {
+    if finished {
+      break
+    }
+    let result = svc.certs_info(host)
+    match result {
+      Ok(cert) => {
+        not_after_text = cert.not_after
+        finished = true
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        is_unknown = true
+        finished = true
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        last_kind = "Timeout"
+        if attempt == 2 {
+          finished = true
+        }
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        last_kind = "Unavailable"
+        if attempt == 2 {
+          finished = true
+        }
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        last_kind = "RateLimited"
+        if attempt == 2 {
+          finished = true
+        }
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        last_kind = "PermissionDenied"
+        finished = true
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        last_kind = "Invalid"
+        finished = true
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        last_kind = "Conflict"
+        finished = true
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        last_kind = "Failed"
+        finished = true
+      }
+      Err(e) => {
+        last_kind = "Failed"
+        finished = true
+      }
+    }
+  }
+  if is_unknown {
+    unknown_hosts += [host]
+  } else if not_after_text != null {
+    let expires_text = not_after_text ?? ""
+    let exp_ns = date_ns(expires_text[0..10])?
+    let days_left = (exp_ns - today_ns) / 86400000000000
+    if days_left <= days_limit {
+      expiring_rows += [Expiring(host: host, expires: expires_text, days_left: days_left)]
+    }
+  } else {
+    error_rows += [Failure(host: host, kind: last_kind ?? "Failed")]
+  }
+}
+
+expiring_rows = expiring_rows |> sort-by .host |> sort-by .expires
+unknown_hosts = unknown_hosts |> sort()
+error_rows = error_rows |> sort-by .host
+
+let output = json.encode({expiring: expiring_rows, unknown: unknown_hosts, errors: error_rows}, field_order: ["expiring", "unknown", "errors"])?
+print (output)

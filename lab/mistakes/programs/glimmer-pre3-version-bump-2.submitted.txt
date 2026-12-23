@@ -1,0 +1,117 @@
+const date_rx = rx"^[0-9][0-9][0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+const version_rx = rx"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*)?$"
+
+if args.len() != 2 {
+  eprint "usage: LEVEL DATE"
+  exit 2
+}
+
+let level = args[0]
+let date = args[1]
+
+if level != "major" and level != "minor" and level != "patch" {
+  eprint "invalid LEVEL"
+  exit 2
+}
+
+if !date_rx.matches(date) {
+  eprint "invalid DATE"
+  exit 2
+}
+
+let version_path = p"/work/VERSION"
+let changelog_path = p"/work/CHANGELOG.md"
+
+let raw_result = version_path.read_text()
+if raw_result is Err(_) {
+  eprint "cannot read VERSION"
+  exit 2
+}
+let raw = match raw_result {
+  Ok(v) => v
+  Err(_) => ""
+}
+let old = raw.trim()
+
+if !version_rx.matches(old) {
+  eprint "invalid VERSION"
+  exit 2
+}
+
+let dash_parts = old.split("-")
+let core = dash_parts[0]
+let has_suffix = dash_parts.len() > 1
+let num_parts = core.split(".")
+if num_parts.len() != 3 {
+  eprint "invalid VERSION"
+  exit 2
+}
+let major = num_parts[0].parse_int() ?? -1
+let minor = num_parts[1].parse_int() ?? -1
+let patch = num_parts[2].parse_int() ?? -1
+if major < 0 or minor < 0 or patch < 0 {
+  eprint "invalid VERSION"
+  exit 2
+}
+
+var new_version = ""
+if level == "major" {
+  new_version = f"{major + 1}.0.0"
+} else if level == "minor" {
+  new_version = f"{major}.{minor + 1}.0"
+} else if has_suffix {
+  new_version = core
+} else {
+  new_version = f"{major}.{minor}.{patch + 1}"
+}
+
+let heading = f"## {new_version} - {date}\n\n"
+
+version_path.write(f"{new_version}\n")?
+
+let exists = changelog_path.exists() ?? false
+var changelog_content = ""
+if exists {
+  let read_result = changelog_path.read_text()
+  if read_result is Err(_) {
+    eprint "cannot read CHANGELOG.md"
+    exit 2
+  }
+  changelog_content = match read_result {
+    Ok(v) => v
+    Err(_) => ""
+  }
+}
+
+var new_changelog = ""
+if changelog_content == "" {
+  new_changelog = heading
+} else {
+  let lines = changelog_content.split("\n")
+  var insert_at = -1
+  for i in range(lines.len()) {
+    if lines[i].starts_with("## ") {
+      insert_at = i
+      break
+    }
+  }
+  if insert_at >= 0 {
+    var before = ""
+    for j in range(insert_at) {
+      before = before + lines[j] + "\n"
+    }
+    var after = ""
+    for k in range(insert_at, lines.len()) {
+      after = after + lines[k]
+      if k + 1 < lines.len() {
+        after = after + "\n"
+      }
+    }
+    new_changelog = before + heading + after
+  } else {
+    new_changelog = changelog_content + "\n" + heading
+  }
+}
+
+changelog_path.write(new_changelog)?
+print f"{old} -> {new_version}"

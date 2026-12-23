@@ -1,0 +1,61 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## Whether an endpoint is currently paused.
+export type EndpointState = {paused: Bool}
+
+## The result of one replay: the delivery id and the HTTP status the endpoint answered.
+export type Replay = {id: Str, status: Int}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Reports whether an endpoint is paused. A paused endpoint does not accept replays. Effect: read.
+export proc endpoints_state(endpoint: Str, timeout: Duration = 10s) -> Result[EndpointState, Error] {
+  call("endpoints.state", {endpoint}, timeout)?.require(EndpointState)
+}
+
+## Re-sends one failed webhook delivery to its endpoint and returns the HTTP status the endpoint answered with. Effect: write, not idempotent.
+export proc webhooks_replay(id: Str, endpoint: Str, timeout: Duration = 10s) -> Result[Replay, Error] {
+  call("webhooks.replay", {id, endpoint}, timeout)?.require(Replay)
+}

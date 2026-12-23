@@ -1,0 +1,66 @@
+type User = {user_id: Str, name: Str, country: Str}
+type Order = {order_id: Str, user_id: Str, amount: Str}
+
+pure escape_field(field: Str) -> Str {
+  if "," in field or "\"" in field or "\n" in field {
+    let doubled = field.replace("\"", "\"\"")
+    f"\"{doubled}\""
+  } else {
+    field
+  }
+}
+
+pure encode_record(fields: List[Str]) -> Str {
+  let parts: List[Str] = [escape_field(f) for f in fields]
+  parts.join(",") + "\n"
+}
+
+let users_result = csv.read(p"/work/users.csv")
+let users_checked = match users_result {
+  Ok(v) => v.require(List[User]),
+  Err(e) => Err(e)
+}
+let users = match users_checked {
+  Ok(v) => v,
+  Err(e) => {
+    eprint f"error: {e.message}"
+    exit 2
+  }
+}
+
+let orders_result = csv.read(p"/work/orders.csv")
+let orders_checked = match orders_result {
+  Ok(v) => v.require(List[Order]),
+  Err(e) => Err(e)
+}
+let orders = match orders_checked {
+  Ok(v) => v,
+  Err(e) => {
+    eprint f"error: {e.message}"
+    exit 2
+  }
+}
+
+var by_id: Map[User] = {}
+for user in users {
+  by_id = by_id.set(user.user_id, user)
+}
+
+var out = "order_id,user_id,name,country,amount\n"
+var joined = 0
+var skipped = 0
+for order in orders {
+  let user = by_id.get(order.user_id) ?? null
+  if user != null {
+    out += encode_record([order.order_id, order.user_id, user.name, user.country, order.amount])
+    joined += 1
+  } else {
+    skipped += 1
+  }
+}
+
+p"/work/joined.csv".write_atomic(out)?
+print joined
+if skipped > 0 {
+  eprint f"skipped {skipped}"
+}

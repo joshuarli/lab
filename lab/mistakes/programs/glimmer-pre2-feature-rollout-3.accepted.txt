@@ -1,0 +1,54 @@
+use svc
+
+type Rollout = {flag: Str, waves: List[Int], max_errors: Int}
+
+let raw = json.read(p"rollout.json")?
+let config: Rollout = raw.require(Rollout)?
+let flag = config.flag
+let waves = config.waves
+let max_errors = config.max_errors
+
+let initial_result = svc.flag_get(flag)
+let initial: svc.Flag = match initial_result {
+  Ok(v) => v
+  Err(e) => {
+    eprint f"flag_get failed: {e.message}"
+    exit 4
+  }
+}
+
+var current = initial.percent
+var ok_all = true
+
+for wave in waves {
+  if !ok_all {
+    break
+  }
+  let previous = current
+  let set_result = svc.flag_set(flag, wave)
+  match set_result {
+    Ok(v) => {
+      current = v.percent
+      let health_result = svc.health_check(flag, wave)
+      let healthy = match health_result {
+        Ok(h) => h.errors <= max_errors
+        Err(_) => false
+      }
+      if !healthy {
+        ok_all = false
+        let rollback_result = svc.flag_set(flag, previous)
+        match rollback_result {
+          Ok(rv) => current = rv.percent
+          Err(_) => ()
+        }
+      }
+    }
+    Err(_) => {
+      ok_all = false
+    }
+  }
+}
+
+print (current)
+exit 0 if ok_all
+exit 4

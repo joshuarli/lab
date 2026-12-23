@@ -1,0 +1,168 @@
+type Info = {kind: Str, name: Str, key: Str, value: Str}
+
+pure trim_st(s: Str) -> Str {
+  var t = s
+  while t.count_chars() > 0 and (t[0..1] == " " or t[0..1] == "\t") {
+    t = t[1..]
+  }
+  while t.count_chars() > 0 and (t[t.count_chars() - 1..] == " " or t[t.count_chars() - 1..] == "\t") {
+    t = t[..-1]
+  }
+  t
+}
+
+pure parse_line(s: Str) -> Info {
+  let t = trim_st(s)
+  if t == "" {
+    return Info(kind: "blank", name: "", key: "", value: "")
+  }
+  if t.starts_with("#") or t.starts_with(";") {
+    return Info(kind: "comment", name: "", key: "", value: "")
+  }
+  if t.starts_with("[") and t.ends_with("]") and t.count_chars() >= 2 {
+    let inner = trim_st(t[1..-1])
+    if inner != "" {
+      return Info(kind: "header", name: inner, key: "", value: "")
+    }
+    return Info(kind: "malformed", name: "", key: "", value: "")
+  }
+  if t.contains("=") {
+    let parts = t.split("=", maxsplit: 1)
+    if parts.len() == 2 {
+      let k = trim_st(parts[0])
+      if k != "" {
+        return Info(kind: "setting", name: "", key: k, value: trim_st(parts[1]))
+      }
+    }
+    return Info(kind: "malformed", name: "", key: "", value: "")
+  }
+  Info(kind: "malformed", name: "", key: "", value: "")
+}
+
+pure fmt_setting(k: Str, v: Str) -> Str {
+  if v == "" {
+    f"{k} ="
+  } else {
+    f"{k} = {v}"
+  }
+}
+
+let base_text = p"/work/base.ini".read_text()?
+let over_text = p"/work/override.ini".read_text()?
+
+var base_lines: List[Str] = []
+if base_text != "" {
+  base_lines = base_text.lines()
+}
+var over_lines: List[Str] = []
+if over_text != "" {
+  over_lines = over_text.lines()
+}
+
+for i in range(base_lines.len()) {
+  if parse_line(base_lines[i]).kind == "malformed" {
+    eprint f"base.ini:{i + 1}: malformed line"
+    exit 2
+  }
+}
+for i in range(over_lines.len()) {
+  if parse_line(over_lines[i]).kind == "malformed" {
+    eprint f"override.ini:{i + 1}: malformed line"
+    exit 2
+  }
+}
+
+var result: List[Str] = base_lines
+var updated: Int = 0
+var added: Int = 0
+var sections_added: Int = 0
+
+var cur_name: Str = ""
+var cur_has: Bool = false
+var cur_settings: List[Info] = []
+
+proc flush_section() {
+  if !cur_has {
+    return
+  }
+  var start: Int = -1
+  var end_idx: Int = result.len()
+  for j in range(result.len()) {
+    let info = parse_line(result[j])
+    if info.kind == "header" {
+      if start == -1 {
+        if info.name == cur_name {
+          start = j
+        }
+      } else {
+        end_idx = j
+        break
+      }
+    }
+  }
+  if start == -1 {
+    result += [""]
+    result += [f"[{cur_name}]"]
+    for s in cur_settings {
+      result += [fmt_setting(s.key, s.value)]
+    }
+    sections_added += 1
+  } else {
+    for s in cur_settings {
+      var found: Int = -1
+      var sec_end: Int = result.len()
+      for j in range(start + 1, result.len()) {
+        let info = parse_line(result[j])
+        if info.kind == "header" {
+          sec_end = j
+          break
+        }
+        if info.kind == "setting" and info.key == s.key {
+          found = j
+        }
+      }
+      if found != -1 {
+        if parse_line(result[found]).value != s.value {
+          result[found] = fmt_setting(s.key, s.value)
+          updated += 1
+        }
+      } else {
+        var insert_at: Int = start + 1
+        var k = sec_end - 1
+        while k > start {
+          if trim_st(result[k]) != "" {
+            insert_at = k + 1
+            break
+          }
+          k -= 1
+        }
+        result.insert(insert_at, fmt_setting(s.key, s.value))
+        added += 1
+      }
+    }
+  }
+}
+
+for line in over_lines {
+  let info = parse_line(line)
+  if info.kind == "header" {
+    if cur_has {
+      flush_section()
+    }
+    cur_name = info.name
+    cur_has = true
+    cur_settings = []
+  } else if info.kind == "setting" and cur_has {
+    cur_settings += [info]
+  }
+}
+if cur_has {
+  flush_section()
+}
+
+var out_text = ""
+for line in result {
+  out_text += line + "\n"
+}
+p"/work/merged.ini".write_atomic(out_text)?
+print f"updated={updated} added={added} sections={sections_added}"

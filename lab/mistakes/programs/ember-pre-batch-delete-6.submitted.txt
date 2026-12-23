@@ -1,0 +1,117 @@
+use svc
+
+pure all_digits(text: Str) -> Bool {
+  for i in range(text.byte_len()) {
+    let ch = text[i..i + 1]
+    if ch not in "0123456789" {
+      return false
+    }
+  }
+  true
+}
+
+pure valid_cutoff(text: Str) -> Bool {
+  if text.count_chars() != 10 {
+    return false
+  }
+  if text.byte_len() != 10 {
+    return false
+  }
+  if text[4..5] != "-" {
+    return false
+  }
+  if text[7..8] != "-" {
+    return false
+  }
+  if !all_digits(text[0..4]) {
+    return false
+  }
+  if !all_digits(text[5..7]) {
+    return false
+  }
+  if !all_digits(text[8..10]) {
+    return false
+  }
+  let month = text[5..7] as Int
+  let day = text[8..10] as Int
+  if month < 1 {
+    return false
+  }
+  if month > 12 {
+    return false
+  }
+  if day < 1 {
+    return false
+  }
+  if day > 31 {
+    return false
+  }
+  true
+}
+
+pure kind_name(err: Error) -> Str {
+  match err {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+if args.len() != 2 {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let collection = args[0]
+let cutoff = args[1]
+
+if !valid_cutoff(cutoff) {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let rows = svc.records_list(collection)?
+
+var seen: List[Str] = []
+var candidates: List[svc.Rec] = []
+for rec in rows {
+  if rec.id not in seen {
+    seen += [rec.id]
+    if !rec.hold and rec.created < cutoff {
+      candidates += [rec]
+    }
+  }
+}
+
+let results = candidates
+  |> par-map(jobs: 3, settle: true) { |rec| try { svc.records_delete(collection, rec.id)? } }
+  |> collect()
+
+var deleted_ids: List[Str] = []
+var failures = 0
+for i in range(candidates.len()) {
+  let failed_id = candidates[i].id
+  match results[i] {
+    Ok(deleted) => deleted_ids += [deleted.id]
+    Err(err) => {
+      failures += 1
+      eprint f"delete failed for {failed_id}: {kind_name(err)}: {err.message}"
+    }
+  }
+}
+
+let sorted_ids = deleted_ids |> sort()
+for id in sorted_ids {
+  print $id
+}
+
+if failures > 0 {
+  exit 4
+}
+exit 0

@@ -1,0 +1,259 @@
+type ParsedDate = {ok: Bool, y: Int, m: Int, d: Int}
+
+pure is_digit_char(ch: Str) -> Bool {
+  if ch >= "0" and ch <= "9" {
+    return true
+  }
+  return false
+}
+
+pure all_digits(s: Str) -> Bool {
+  if s.count_chars() == 0 {
+    return false
+  }
+  var ok = true
+  for i in range(s.count_chars()) {
+    if is_digit_char(s[i..i + 1]) == false {
+      ok = false
+    }
+  }
+  return ok
+}
+
+pure parse_uint(s: Str) -> Int {
+  var acc = 0
+  for i in range(s.count_chars()) {
+    let d = s[i..i + 1] as Int
+    if acc < 1000000000000 {
+      acc = acc * 10 + d
+    }
+  }
+  return acc
+}
+
+pure is_leap(y: Int) -> Bool {
+  if y % 4 != 0 {
+    return false
+  }
+  if y % 100 == 0 and y % 400 != 0 {
+    return false
+  }
+  return true
+}
+
+pure days_in_month(y: Int, m: Int) -> Int {
+  if m == 2 {
+    if is_leap(y) {
+      return 29
+    }
+    return 28
+  }
+  if m == 4 or m == 6 or m == 9 or m == 11 {
+    return 30
+  }
+  return 31
+}
+
+pure pad2(x: Int) -> Str {
+  if x < 10 {
+    return f"0{x}"
+  }
+  return f"{x}"
+}
+
+pure pad4(x: Int) -> Str {
+  if x < 10 {
+    return f"000{x}"
+  }
+  if x < 100 {
+    return f"00{x}"
+  }
+  if x < 1000 {
+    return f"0{x}"
+  }
+  return f"{x}"
+}
+
+pure parse_date(s: Str) -> ParsedDate {
+  var result = ParsedDate(ok: false, y: 0, m: 0, d: 0)
+  if s.count_chars() != 10 {
+    return result
+  }
+  if s[4..5] != "-" {
+    return result
+  }
+  if s[7..8] != "-" {
+    return result
+  }
+  if all_digits(s[0..4]) == false {
+    return result
+  }
+  if all_digits(s[5..7]) == false {
+    return result
+  }
+  if all_digits(s[8..10]) == false {
+    return result
+  }
+  let y = parse_uint(s[0..4])
+  let m = parse_uint(s[5..7])
+  let d = parse_uint(s[8..10])
+  if y < 1 {
+    return result
+  }
+  if m < 1 or m > 12 {
+    return result
+  }
+  if d < 1 or d > days_in_month(y, m) {
+    return result
+  }
+  return ParsedDate(ok: true, y: y, m: m, d: d)
+}
+
+use svc
+
+if args.len() != 4 {
+  eprint "usage: main METRIC FROM TO BATCH"
+  exit 2
+}
+
+let metric = args[0]
+let from_s = args[1]
+let to_s = args[2]
+let batch_s = args[3]
+
+if all_digits(batch_s) == false {
+  eprint "usage: main METRIC FROM TO BATCH"
+  exit 2
+}
+let batch = parse_uint(batch_s)
+if batch < 1 {
+  eprint "usage: main METRIC FROM TO BATCH"
+  exit 2
+}
+
+let from_d = parse_date(from_s)
+if from_d.ok == false {
+  eprint "usage: main METRIC FROM TO BATCH"
+  exit 2
+}
+let to_d = parse_date(to_s)
+if to_d.ok == false {
+  eprint "usage: main METRIC FROM TO BATCH"
+  exit 2
+}
+
+var after = false
+if from_d.y > to_d.y {
+  after = true
+}
+if from_d.y == to_d.y and from_d.m > to_d.m {
+  after = true
+}
+if from_d.y == to_d.y and from_d.m == to_d.m and from_d.d > to_d.d {
+  after = true
+}
+if after {
+  eprint "usage: main METRIC FROM TO BATCH"
+  exit 2
+}
+
+let fill_path = p"/work/fill.csv"
+var fill_map: Map[Int] = {}
+var fill_seen: Map[Bool] = {}
+var seen_header = false
+for line in fill_path.lines()? {
+  if seen_header == false {
+    seen_header = true
+  } else {
+    if line.count_chars() > 0 {
+      var comma = -1
+      for i in range(line.count_chars()) {
+        if line[i..i + 1] == "," {
+          comma = i
+        }
+      }
+      if comma > 0 {
+        let day_str = line[0..comma]
+        let val_str = line[comma + 1..]
+        var v = 0
+        if val_str[0..1] == "-" {
+          v = 0 - parse_uint(val_str[1..])
+        } else {
+          v = parse_uint(val_str)
+        }
+        fill_map[day_str] = v
+        fill_seen[day_str] = true
+      }
+    }
+  }
+}
+
+let existing_points = svc.series_points(metric, from_s, to_s)?
+var existing: Map[Bool] = {}
+for pt in existing_points {
+  existing[pt.day] = true
+}
+
+var gaps: List[Str] = []
+var cy = from_d.y
+var cm = from_d.m
+var cur_d = from_d.d
+while true {
+  let cur_day = f"{pad4(cy)}-{pad2(cm)}-{pad2(cur_d)}"
+  let has = existing.get(cur_day) ?? false
+  if has == false {
+    gaps += [cur_day]
+  }
+  if cy == to_d.y and cm == to_d.m and cur_d == to_d.d {
+    break
+  }
+  cur_d += 1
+  if cur_d > days_in_month(cy, cm) {
+    cur_d = 1
+    cm += 1
+    if cm > 12 {
+      cm = 1
+      cy += 1
+    }
+  }
+}
+
+var unfilled: List[Str] = []
+var fill_points: List[svc.Point] = []
+for g in gaps {
+  let has_fill = fill_seen.get(g) ?? false
+  if has_fill == false {
+    unfilled += [g]
+  } else {
+    fill_points += [svc.Point(day: g, value: fill_map.get(g) ?? 0)]
+  }
+}
+
+var filled: List[Str] = []
+var failed: List[Str] = []
+var idx = 0
+while idx < fill_points.len() {
+  var end = idx + batch
+  if end > fill_points.len() {
+    end = fill_points.len()
+  }
+  let batch_points = fill_points[idx..end]
+  var batch_days: List[Str] = []
+  for p in batch_points {
+    batch_days += [p.day]
+  }
+  let res = svc.series_backfill(metric, batch_points)
+  if res is Err(_) {
+    for d in batch_days {
+      failed += [d]
+    }
+  } else {
+    for d in batch_days {
+      filled += [d]
+    }
+  }
+  idx = end
+}
+
+print (json.encode({gaps: gaps.len(), filled: filled, unfilled: unfilled, failed: failed})?)
+exit 4 if failed.len() > 0

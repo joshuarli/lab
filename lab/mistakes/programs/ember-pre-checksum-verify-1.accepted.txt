@@ -1,0 +1,74 @@
+type Entry = {digest: Str, name: Str}
+
+let sums_result = p"/work/SHA256SUMS".read_text()
+if sums_result is Err(_) {
+  eprint "cannot read /work/SHA256SUMS"
+  exit 2
+}
+let sums_text = sums_result?
+
+let hex_chars = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f", "A", "B", "C", "D", "E", "F"]
+
+var entries: List[Entry] = []
+for line in sums_text.lines() {
+  if line.trim() == "" {
+    continue
+  }
+  var malformed = false
+  if line.count_chars() < 67 {
+    malformed = true
+  } else {
+    if line[64..65] != " " {
+      malformed = true
+    }
+    let mode = line[65..66]
+    if mode != " " and mode != "*" {
+      malformed = true
+    }
+    for i in range(64) {
+      let c = line[i..i + 1]
+      if c not in hex_chars {
+        malformed = true
+      }
+    }
+  }
+  if malformed {
+    eprint f"malformed line in /work/SHA256SUMS: {line}"
+    exit 2
+  }
+  entries += [Entry(digest: line[0..64].lower(), name: line[66..])]
+}
+
+var ok_count = 0
+var failed_count = 0
+var missing_count = 0
+let base = p"/work"
+for entry in entries {
+  let target = base / entry.name
+  let kind_value = target.kind()? ?? "missing"
+  if kind_value == "file" or kind_value == "symlink" {
+    let target_str = target.display()
+    let captured = run.capture --text sha256sum $target_str
+    if captured.status.ok {
+      let actual = captured.stdout[0..64].lower()
+      if actual == entry.digest {
+        ok_count += 1
+        print f"OK {entry.name}"
+      } else {
+        failed_count += 1
+        print f"FAILED {entry.name}"
+      }
+    } else {
+      missing_count += 1
+      print f"MISSING {entry.name}"
+    }
+  } else {
+    missing_count += 1
+    print f"MISSING {entry.name}"
+  }
+}
+print f"ok={ok_count} failed={failed_count} missing={missing_count}"
+if failed_count > 0 or missing_count > 0 {
+  exit 4
+}
+exit 0

@@ -1,0 +1,74 @@
+use svc
+
+type FailedEntry = {name: Str, kind: Str}
+
+cli main(release: Str) {
+  let names = svc.artifacts_list(release)?
+  var fetched: List[Str] = []
+  var refused: List[Str] = []
+  var failed: List[FailedEntry] = []
+  let root = p"/work/out"
+
+  for name in names {
+    let parts = name.split("/")
+    var bad = name == ""
+
+    for part in parts {
+      if part == "" or part == "." or part == ".." {
+        bad = true
+      }
+    }
+
+    if !bad {
+      var cur = root
+      let root_kind = cur.kind()? ?? "missing"
+      if root_kind == "symlink" {
+        bad = true
+      }
+      for part in parts {
+        cur = cur / part
+        let kind = cur.kind()? ?? "missing"
+        if kind == "symlink" {
+          bad = true
+        }
+      }
+    }
+
+    if bad {
+      refused += [name]
+    } else {
+      var text_opt: Str? = null
+      var failed_kind: Str? = null
+
+      match svc.artifacts_fetch(release, name) {
+        Ok(content) => text_opt = content.text
+        Err(svc.ServiceError.Timeout {..}) => failed_kind = "Timeout"
+        Err(svc.ServiceError.Unavailable {..}) => failed_kind = "Unavailable"
+        Err(svc.ServiceError.RateLimited {..}) => failed_kind = "RateLimited"
+        Err(svc.ServiceError.NotFound {..}) => failed_kind = "NotFound"
+        Err(svc.ServiceError.PermissionDenied {..}) => failed_kind = "PermissionDenied"
+        Err(svc.ServiceError.Invalid {..}) => failed_kind = "Invalid"
+        Err(svc.ServiceError.Conflict {..}) => failed_kind = "Conflict"
+        Err(svc.ServiceError.Failed {..}) => failed_kind = "Failed"
+        else => failed_kind = "Failed"
+      }
+
+      if failed_kind != null {
+        failed += [FailedEntry(name: name, kind: failed_kind ?? "Failed")]
+      } else {
+        var dest = root
+        for part in parts {
+          dest = dest / part
+        }
+        dest.parent().mkdir(parents: true)?
+        dest.write(text_opt ?? "")?
+        fetched += [name]
+      }
+    }
+  }
+
+  let out = {fetched: fetched, refused: refused, failed: failed}
+  print (json.encode(out, field_order: ["fetched", "refused", "failed"])?)
+  exit 4 if refused.len() > 0 or failed.len() > 0
+  exit 0
+}

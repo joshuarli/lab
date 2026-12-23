@@ -1,0 +1,97 @@
+const version_re = rx"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
+const date_re = rx"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+
+if args.len() != 2 {
+  eprint "usage: LEVEL DATE"
+  exit 2
+}
+
+let level = args[0]
+let date = args[1]
+
+if level != "major" and level != "minor" and level != "patch" {
+  eprint "invalid LEVEL"
+  exit 2
+}
+
+if not date_re.matches(date) {
+  eprint "invalid DATE"
+  exit 2
+}
+
+let version_result = p"/work/VERSION".read_text()
+if version_result is Err(_) {
+  eprint "cannot read VERSION"
+  exit 2
+}
+
+let old = match version_result {
+  Ok(text) => text.trim()
+  else => {
+    eprint "cannot read VERSION"
+    exit 2
+  }
+}
+
+if not version_re.matches(old) {
+  eprint "invalid VERSION"
+  exit 2
+}
+
+let caps = version_re.captures(old)
+let major = caps[1].parse_int() ?? -1
+let minor = caps[2].parse_int() ?? -1
+let patch = caps[3].parse_int() ?? -1
+let has_suffix = caps.len() > 4 and caps[4] != ""
+
+var new_version = ""
+if level == "major" {
+  new_version = f"{major + 1}.0.0"
+} else if level == "minor" {
+  new_version = f"{major}.{minor + 1}.0"
+} else if has_suffix {
+  new_version = f"{major}.{minor}.{patch}"
+} else {
+  new_version = f"{major}.{minor}.{patch + 1}"
+}
+
+p"/work/VERSION".write(f"{new_version}\n")?
+
+let heading_line = f"## {new_version} - {date}"
+
+let changelog_result = p"/work/CHANGELOG.md".read_text()
+match changelog_result {
+  Err(_) => {
+    p"/work/CHANGELOG.md".write(f"{heading_line}\n\n")?
+  }
+  Ok(content) => {
+    if content == "" {
+      p"/work/CHANGELOG.md".write(f"{heading_line}\n\n")?
+    } else {
+      let parts = content.split("\n")
+      var idx = -1
+      for i in range(parts.len()) {
+        if idx == -1 and parts[i].starts_with("## ") {
+          idx = i
+        }
+      }
+      if idx >= 0 {
+        var new_parts: List[Str] = []
+        for i in range(idx) {
+          new_parts += [parts[i]]
+        }
+        new_parts += [heading_line, ""]
+        for i in range(parts.len()) {
+          if i >= idx {
+            new_parts += [parts[i]]
+          }
+        }
+        p"/work/CHANGELOG.md".write(new_parts.join("\n"))?
+      } else {
+        p"/work/CHANGELOG.md".write(f"{content}\n{heading_line}\n\n")?
+      }
+    }
+  }
+}
+
+print f"{old} -> {new_version}"

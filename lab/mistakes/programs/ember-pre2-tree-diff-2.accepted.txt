@@ -1,0 +1,92 @@
+type Tables = {files: Map[Digest], links: Map[Str]}
+
+proc scan(root: Path) -> Tables {
+  var files: Map[Digest] = {}
+  var links: Map[Str] = {}
+  let prefix = root.display()
+  let prefix_len = prefix.count_chars() + 1
+  for entry in fs.walk(root, gitignore: false, hidden: true)? {
+    if entry.kind == "file" {
+      let full = entry.path.display()
+      let rel = full[prefix_len..]
+      files = files.set(rel, entry.path.read_bytes()?.sha256())
+    } else if entry.kind == "symlink" {
+      let full = entry.path.display()
+      let rel = full[prefix_len..]
+      links = links.set(rel, entry.path.readlink()?.display())
+    }
+  }
+  Tables(files: files, links: links)
+}
+
+const aRoot = p"/work/a"
+const bRoot = p"/work/b"
+
+let aOk = aRoot.is_dir() ?? false
+if !aOk {
+  eprint "error: /work/a is not a directory"
+  exit 2
+}
+let bOk = bRoot.is_dir() ?? false
+if !bOk {
+  eprint "error: /work/b is not a directory"
+  exit 2
+}
+
+let aTables = scan(aRoot)
+let bTables = scan(bRoot)
+let aFiles = aTables.files
+let aLinks = aTables.links
+let bFiles = bTables.files
+let bLinks = bTables.links
+
+var diffs: List[Str] = []
+
+for {key, value: da} in aFiles {
+  if key not in bFiles {
+    diffs += [key]
+  } else if bFiles.get(key)? != da {
+    diffs += [key]
+  }
+}
+
+for {key, value: ta} in aLinks {
+  if key not in bLinks {
+    diffs += [key]
+  } else if bLinks.get(key)? != ta {
+    diffs += [key]
+  }
+}
+
+for {key, value} in bFiles {
+  if key not in aFiles and key not in aLinks {
+    diffs += [key]
+  }
+}
+
+for {key, value} in bLinks {
+  if key not in aFiles and key not in aLinks {
+    diffs += [key]
+  }
+}
+
+for rel in diffs |> sort() {
+  let inAFile = rel in aFiles
+  let inALink = rel in aLinks
+  let inA = inAFile or inALink
+  let inBFile = rel in bFiles
+  let inBLink = rel in bLinks
+  let inB = inBFile or inBLink
+  if inA and inB {
+    print f"~ {rel}"
+  } else if inA {
+    print f"- {rel}"
+  } else {
+    print f"+ {rel}"
+  }
+}
+
+if diffs.len() > 0 {
+  exit 4
+}
+exit 0

@@ -1,0 +1,70 @@
+type Tmpl = {rel: Str, path: Path, mode: Int}
+
+let root = p"/work/templates"
+let raw_vars = json.read(p"/work/vars.json")?.require(Map[Any])?
+var vars: Map[Str] = {}
+for {key, value} in raw_vars {
+  if value is Str {
+    vars[key] = value as Str
+  } else {
+    let n = value as Int
+    vars[key] = f"{n}"
+  }
+}
+
+let pattern = r"[{][{][ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*[}][}]"
+let entries = fs.walk(root, gitignore: false, hidden: true)?
+var tmpls: List[Tmpl] = []
+for entry in entries {
+  if entry.kind == "file" {
+    let rel_path = entry.path.relative_to(root)
+    let rel = rel_path.display()
+    if rel.byte_len() >= 5 and rel.byte_slice(rel.byte_len() - 5, 5) == ".tmpl" {
+      tmpls += [Tmpl(rel: rel, path: entry.path, mode: entry.mode % 4096)]
+    }
+  }
+}
+tmpls = tmpls |> sort-by .rel
+
+var error_lines: List[Str] = []
+for t in tmpls {
+  let content = t.path.read_text()?
+  var seen_missing: List[Str] = []
+  for m in pattern.find(content) {
+    let caps = pattern.captures(m.text)
+    let name = caps[caps.len() - 1]
+    if !(name in vars) and !(name in seen_missing) {
+      seen_missing += [name]
+      let line = f"{t.rel}: missing {name}"
+      error_lines += [line]
+    }
+  }
+}
+
+if error_lines.len() > 0 {
+  for line in error_lines {
+    eprint f"{line}"
+  }
+  exit 2
+}
+
+for t in tmpls {
+  let content = t.path.read_text()?
+  var rendered = ""
+  var cursor = 0
+  for m in pattern.find(content) {
+    let caps = pattern.captures(m.text)
+    let name = caps[caps.len() - 1]
+    let replacement = vars.get(name) ?? ""
+    rendered += content.byte_slice(cursor, m.start - cursor)
+    rendered += replacement
+    cursor = m.end
+  }
+  rendered += content.byte_slice(cursor, content.byte_len() - cursor)
+  let out_rel = t.rel.byte_slice(0, t.rel.byte_len() - 5)
+  let out_path = p"/work/out" / out_rel
+  out_path.parent().mkdir(parents: true)?
+  out_path.write(rendered, mode: t.mode)?
+}
+
+print f"rendered {tmpls.len()}"

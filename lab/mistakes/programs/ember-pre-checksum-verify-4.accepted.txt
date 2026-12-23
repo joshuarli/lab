@@ -1,0 +1,119 @@
+type Entry = {digest: Str, name: Str}
+
+const sums_path = p"/work/SHA256SUMS"
+
+guard let content = sums_path.read_text() else {
+  eprint "error: cannot read /work/SHA256SUMS"
+  exit 2
+}
+
+var entries: List[Entry] = []
+let hexdigits = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"]
+let all_lines = content.lines()
+
+for i in range(all_lines.len()) {
+  let line = all_lines[i]
+  let line_len = line.count_chars()
+
+  var blank = true
+  for j in range(line_len) {
+    let next_j = j + 1
+    let ch = line[j..next_j]
+    if ch != " " and ch != "\t" {
+      blank = false
+    }
+  }
+  if blank {
+    continue
+  }
+
+  var bad = false
+  if line_len < 67 {
+    bad = true
+  }
+
+  if !bad {
+    for k in range(64) {
+      let next_k = k + 1
+      let ch = line[k..next_k].lower()
+      if ch not in hexdigits {
+        bad = true
+      }
+    }
+
+    let sep_space = line[64..65]
+    let sep_marker = line[65..66]
+    let digest_part = line[0..64]
+    let name_part = line[66..]
+
+    if sep_space != " " {
+      bad = true
+    }
+    if sep_marker != " " and sep_marker != "*" {
+      bad = true
+    }
+    if name_part == "" {
+      bad = true
+    }
+
+    if !bad {
+      entries += [Entry(digest: digest_part.lower(), name: name_part)]
+    }
+  }
+
+  if bad {
+    eprint f"error: malformed line {i + 1}: {line}"
+    exit 2
+  }
+}
+
+let base = p"/work"
+var ok_count = 0
+var failed_count = 0
+var missing_count = 0
+
+for entry in entries {
+  let file_path = base / entry.name
+  let kind = file_path.kind()? ?? "missing"
+  var state = "MISSING"
+
+  if kind == "file" or kind == "symlink" {
+    let cap = run.capture --text sha256sum $file_path
+    if cap.status.ok {
+      let out = cap.stdout
+      if out.count_chars() >= 64 {
+        let actual = out[0..64].lower()
+        if actual == entry.digest {
+          state = "OK"
+        } else {
+          state = "FAILED"
+        }
+      } else {
+        state = "FAILED"
+      }
+    } else {
+      if kind == "file" {
+        state = "FAILED"
+      }
+    }
+  }
+
+  print f"{state} {entry.name}"
+
+  if state == "OK" {
+    ok_count += 1
+  }
+  if state == "FAILED" {
+    failed_count += 1
+  }
+  if state == "MISSING" {
+    missing_count += 1
+  }
+}
+
+print f"ok={ok_count} failed={failed_count} missing={missing_count}"
+
+if failed_count > 0 or missing_count > 0 {
+  exit 4
+}
+exit 0

@@ -1,0 +1,209 @@
+pure is_ws(c: Str) -> Bool {
+  c == " " or c == "\t" or c == "\n" or c == "\r"
+}
+
+pure is_name_char(c: Str) -> Bool {
+  (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_"
+}
+
+pure char_at(s: Str, i: Int) -> Str {
+  s[i..i + 1]
+}
+
+pure skip_ws(s: Str, pos0: Int) -> Int {
+  var pos = pos0
+  while pos < s.count_chars() and is_ws(char_at(s, pos)) {
+    pos += 1
+  }
+  pos
+}
+
+type WordRes = {word: Str, pos: Int}
+
+pure read_word(s: Str, pos0: Int) -> WordRes {
+  var pos = pos0
+  while pos < s.count_chars() and !is_ws(char_at(s, pos)) {
+    pos += 1
+  }
+  WordRes(word: s[pos0..pos], pos: pos)
+}
+
+pure parse_table_name(text: Str) -> Str? {
+  let n = text.count_chars()
+  let start0 = skip_ws(text, 0)
+  let w1 = read_word(text, start0)
+  if w1.word.lower() == "create" {
+    let p2 = skip_ws(text, w1.pos)
+    if p2 == w1.pos {
+      return null
+    }
+    let w2 = read_word(text, p2)
+    if w2.word.lower() != "table" {
+      return null
+    }
+    let p3 = skip_ws(text, w2.pos)
+    if p3 == w2.pos {
+      return null
+    }
+    let w3 = read_word(text, p3)
+    var name_start = p3
+    if w3.word.lower() == "if" {
+      let p4 = skip_ws(text, w3.pos)
+      if p4 == w3.pos {
+        return null
+      }
+      let w4 = read_word(text, p4)
+      if w4.word.lower() != "not" {
+        return null
+      }
+      let p5 = skip_ws(text, w4.pos)
+      if p5 == w4.pos {
+        return null
+      }
+      let w5 = read_word(text, p5)
+      if w5.word.lower() != "exists" {
+        return null
+      }
+      name_start = skip_ws(text, w5.pos)
+      if name_start == w5.pos {
+        return null
+      }
+    }
+    var end = name_start
+    while end < n and is_name_char(char_at(text, end)) {
+      end += 1
+    }
+    if end == name_start {
+      return null
+    }
+    return text[name_start..end]
+  } else if w1.word.lower() == "insert" {
+    let p2 = skip_ws(text, w1.pos)
+    if p2 == w1.pos {
+      return null
+    }
+    let w2 = read_word(text, p2)
+    if w2.word.lower() != "into" {
+      return null
+    }
+    let name_start = skip_ws(text, w2.pos)
+    if name_start == w2.pos {
+      return null
+    }
+    var end = name_start
+    while end < n and is_name_char(char_at(text, end)) {
+      end += 1
+    }
+    if end == name_start {
+      return null
+    }
+    return text[name_start..end]
+  }
+  null
+}
+
+let input = p"/work/dump.sql".read_text()?
+
+var in_string = false
+var stmt: Str = ""
+var table_map: Map[List[Str]] = {}
+var statements = 0
+var skipped = 0
+var i = 0
+let total_len = input.count_chars()
+
+while i < total_len {
+  let c = char_at(input, i)
+  if in_string {
+    stmt += c
+    if c == "'" {
+      if i + 1 < total_len and char_at(input, i + 1) == "'" {
+        stmt += "'"
+        i += 2
+        continue
+      } else {
+        in_string = false
+      }
+    }
+    i += 1
+  } else if c == "'" {
+    in_string = true
+    stmt += c
+    i += 1
+  } else if c == ";" {
+    stmt += c
+    var first = 0
+    while first < stmt.count_chars() and is_ws(char_at(stmt, first)) {
+      first += 1
+    }
+    if first < stmt.count_chars() {
+      let text = stmt[first..]
+      statements += 1
+      let name = parse_table_name(text)
+      if name != null {
+        var existing: List[Str] = table_map.get(name) ?? []
+        existing += [text]
+        table_map[name] = existing
+      } else {
+        skipped += 1
+      }
+    }
+    stmt = ""
+    i += 1
+  } else {
+    stmt += c
+    i += 1
+  }
+}
+
+var malformed = false
+if in_string {
+  malformed = true
+} else {
+  var only_ws = true
+  for j in range(stmt.count_chars()) {
+    if !is_ws(char_at(stmt, j)) {
+      only_ws = false
+    }
+  }
+  if !only_ws {
+    malformed = true
+  }
+}
+
+if malformed {
+  eprint "dump.sql: malformed dump"
+  exit 2
+}
+
+let dir = p"/work/tables"
+dir.mkdir(parents: true)?
+
+let written: List[Str] = table_map.keys()
+for key in written {
+  let stmts: List[Str] = table_map.get(key) ?? []
+  var content = ""
+  for s in stmts {
+    content += s + "\n"
+  }
+  (dir / (key + ".sql")).write_atomic(content)?
+}
+
+let children = fs.children(dir)?
+for child in children {
+  if child.kind != "dir" {
+    let fname = child.name
+    var keep = false
+    for key in written {
+      if fname == key + ".sql" {
+        keep = true
+      }
+    }
+    if !keep {
+      child.path.remove()?
+    }
+  }
+}
+
+let total_table_stmts = statements - skipped
+print f"tables={written.len()} statements={total_table_stmts} skipped={skipped}"

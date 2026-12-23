@@ -1,0 +1,97 @@
+use svc
+
+type Line = {sku: Str, quantity: Int}
+
+type CartLine = {sku: Str, quantity: Int}
+
+type Cart = {order: Str, lines: List[CartLine]}
+
+pure error_kind(error: Error) -> Str {
+  match error {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    else => "Failed"
+  }
+}
+
+let cart = json.read(p"/work/cart.json")?.require(Cart)?
+let order = cart.order
+
+var aggregated: List[Line] = []
+for line in cart.lines {
+  var found = false
+  for i in range(aggregated.len()) {
+    if aggregated[i].sku == line.sku {
+      aggregated[i].quantity += line.quantity
+      found = true
+    }
+  }
+  if !found {
+    aggregated += [{sku: line.sku, quantity: line.quantity}]
+  }
+}
+
+if aggregated.len() == 0 {
+  print f"empty {order}"
+  exit 0
+}
+
+var reservations: List[svc.Reservation] = []
+var failure: Str? = null
+var failure_sku: Str? = null
+var stopped = false
+
+for line in aggregated {
+  if stopped {
+    continue
+  }
+  match svc.stock_reserve(order, line.sku, line.quantity) {
+    Ok(reservation) => reservations += [reservation]
+    Err(error) => {
+      stopped = true
+      failure_sku = line.sku
+      failure = f"rejected {line.sku} {error_kind(error)}"
+    }
+  }
+}
+
+if !stopped {
+  match svc.orders_confirm(order, [r.id for r in reservations]) {
+    Ok(_) => {
+      print f"confirmed {order}"
+      exit 0
+    }
+    Err(error) => {
+      failure = f"unconfirmed {error_kind(error)}"
+    }
+  }
+}
+
+if failure != null {
+  print failure
+}
+
+var leaked = 0
+var idx = reservations.len() - 1
+while idx >= 0 {
+  let reservation_id = reservations[idx].id
+  match svc.stock_release(reservation_id) {
+    Ok(_) => ()
+    Err(error) => {
+      leaked += 1
+      print f"leaked {reservation_id} {error_kind(error)}"
+    }
+  }
+  idx -= 1
+}
+
+if leaked == 0 {
+  exit 4
+} else {
+  exit 5
+}

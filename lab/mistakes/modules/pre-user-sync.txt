@@ -1,0 +1,71 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One user account of the directory service.
+export type Account = {name: Str, email: Str, enabled: Bool}
+
+## One page of the user list. `next` is the cursor of the following page, or null on the last page.
+export type AccountPage = {users: List[Account], next: Str?}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Reads one page of the user list. Pass null for the first page, then the previous page's `next`. Effect: read.
+export proc users_page(cursor: Str?, timeout: Duration = 10s) -> Result[AccountPage, Error] {
+  call("users.page", {cursor}, timeout)?.require(AccountPage)
+}
+
+## Creates an enabled user with this name and email. Effect: write, not idempotent.
+export proc users_create(name: Str, email: Str, timeout: Duration = 10s) -> Result[Account, Error] {
+  call("users.create", {name, email}, timeout)?.require(Account)
+}
+
+## Enables a listed user. Effect: write, not idempotent.
+export proc users_enable(name: Str, timeout: Duration = 10s) -> Result[Account, Error] {
+  call("users.enable", {name}, timeout)?.require(Account)
+}
+
+## Disables a listed user. Effect: write, not idempotent.
+export proc users_disable(name: Str, timeout: Duration = 10s) -> Result[Account, Error] {
+  call("users.disable", {name}, timeout)?.require(Account)
+}

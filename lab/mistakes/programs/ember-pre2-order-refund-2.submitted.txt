@@ -1,0 +1,56 @@
+use svc
+
+pure kind_name(error: svc.ServiceError) -> Str {
+  match error {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+cli main(store: Str) {
+  match svc.orders_list(store) {
+    Ok(orders) => {
+      var seen: List[Str] = []
+      var any_failed = false
+      for order in orders {
+        if order.id in seen {
+          continue
+        }
+        seen += [order.id]
+        if order.payment == "failed" and order.refunded == false {
+          for attempt in range(3) {
+            match svc.refunds_issue(order.id, order.cents) {
+              Ok(refund) => {
+                print f"refunded {order.id} {refund.id}"
+                break
+              }
+              Err(error) => {
+                let kind = kind_name(error)
+                if kind != "Timeout" or attempt == 2 {
+                  print f"failed {order.id} {kind}"
+                  any_failed = true
+                  break
+                }
+              }
+            }
+          }
+        }
+      }
+      if any_failed {
+        exit 4
+      }
+      exit 0
+    }
+    Err(error) => {
+      let kind = kind_name(error)
+      eprint f"{kind}"
+      exit 5
+    }
+  }
+}

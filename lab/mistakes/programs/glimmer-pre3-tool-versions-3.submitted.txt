@@ -1,0 +1,64 @@
+type Tool = {name: Str, path: Str, arg: Str, min: Str, timeout_ms: Int}
+
+const VERSION_RX = rx"\d+(\.\d+)+"
+
+pure parse_parts(v: Str) -> List[Int] {
+  [p.parse_int() ?? 0 for p in v.split(".")]
+}
+
+pure is_older(found: Str, minv: Str) -> Bool {
+  let a = parse_parts(found)
+  let b = parse_parts(minv)
+  let n = if a.len() > b.len() { a.len() } else { b.len() }
+  var i = 0
+  while i < n {
+    let av = if i < a.len() { a[i] } else { 0 }
+    let bv = if i < b.len() { b[i] } else { 0 }
+    if av < bv {
+      return true
+    }
+    if av > bv {
+      return false
+    }
+    i += 1
+  }
+  false
+}
+
+let tools = json.read(p"/work/tools.json")?.require(List[Tool])?
+var all_ok = true
+for tool in tools {
+  let result = try run.capture --text --timeout=1ms * tool.timeout_ms $tool.path "$tool.arg"
+  match result {
+    Ok(out) => {
+      if out.status.ok {
+        let matches = VERSION_RX.find(out.stdout + out.stderr)
+        if matches.len() == 0 {
+          all_ok = false
+          print f"{tool.name} unknown -"
+        } else {
+          let ver = matches[0].text
+          if is_older(ver, tool.min) {
+            all_ok = false
+            print f"{tool.name} old {ver}"
+          } else {
+            print f"{tool.name} ok {ver}"
+          }
+        }
+      } else {
+        all_ok = false
+        print f"{tool.name} unknown -"
+      }
+    }
+    Err(e) => {
+      all_ok = false
+      if e is Timeout {
+        print f"{tool.name} timeout -"
+      } else {
+        print f"{tool.name} missing -"
+      }
+    }
+  }
+}
+exit 0 if all_ok
+exit 4

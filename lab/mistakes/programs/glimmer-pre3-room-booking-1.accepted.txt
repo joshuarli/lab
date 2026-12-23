@@ -1,0 +1,98 @@
+use svc
+
+type Request = {id: Str, start: Int, end: Int}
+type Assigned = {id: Str, room: Str, reservation: Str}
+type Failed = {id: Str, kind: Str}
+type Holding = {room: Str, start: Int, end: Int}
+
+let text = p"/work/rooms.txt".read_text()?
+var rooms: List[Str] = []
+for line in text.lines() {
+  let name = line.trim()
+  if name != "" and name not in rooms {
+    rooms += [name]
+  }
+}
+
+let raw = json.read(p"/work/bookings.json")?
+let requests = raw.require(List[Request])?
+
+var assigned: List[Assigned] = []
+var unassigned: List[Str] = []
+var failed: List[Failed] = []
+var holdings: List[Holding] = []
+
+for req in requests {
+  var done = false
+  var request_failed = false
+  for room in rooms {
+    if done or request_failed {
+      break
+    }
+    var overlaps = false
+    for h in holdings {
+      if h.room == room and req.start < h.end and h.start < req.end {
+        overlaps = true
+      }
+    }
+    if overlaps {
+      continue
+    }
+    let result = svc.rooms_reserve(room, req.id, req.start, req.end)
+    match result {
+      Ok(res) => {
+        assigned += [Assigned(id: req.id, room: room, reservation: res.id)]
+        holdings += [Holding(room: room, start: req.start, end: req.end)]
+        done = true
+      }
+      Err(e) => {
+        match e {
+          svc.ServiceError.Conflict {..} => ()
+          svc.ServiceError.Timeout {..} => {
+            failed += [Failed(id: req.id, kind: "Timeout")]
+            request_failed = true
+          }
+          svc.ServiceError.Unavailable {..} => {
+            failed += [Failed(id: req.id, kind: "Unavailable")]
+            request_failed = true
+          }
+          svc.ServiceError.RateLimited {..} => {
+            failed += [Failed(id: req.id, kind: "RateLimited")]
+            request_failed = true
+          }
+          svc.ServiceError.NotFound {..} => {
+            failed += [Failed(id: req.id, kind: "NotFound")]
+            request_failed = true
+          }
+          svc.ServiceError.PermissionDenied {..} => {
+            failed += [Failed(id: req.id, kind: "PermissionDenied")]
+            request_failed = true
+          }
+          svc.ServiceError.Invalid {..} => {
+            failed += [Failed(id: req.id, kind: "Invalid")]
+            request_failed = true
+          }
+          svc.ServiceError.Failed {..} => {
+            failed += [Failed(id: req.id, kind: "Failed")]
+            request_failed = true
+          }
+          else => {
+            failed += [Failed(id: req.id, kind: "Failed")]
+            request_failed = true
+          }
+        }
+      }
+    }
+  }
+  if !done and !request_failed {
+    unassigned += [req.id]
+  }
+}
+
+let output = {assigned: assigned, unassigned: unassigned, failed: failed}
+print (json.encode(output, field_order: ["assigned", "unassigned", "failed"])?)
+if unassigned.len() == 0 and failed.len() == 0 {
+  exit 0
+} else {
+  exit 4
+}

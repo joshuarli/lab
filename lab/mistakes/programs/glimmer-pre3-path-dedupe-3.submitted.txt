@@ -1,0 +1,57 @@
+pure normalize(entry: Str) -> Str {
+  var stack: List[Str] = []
+  for part in entry.split("/") {
+    if part == "" or part == "." {
+      continue
+    } else if part == ".." {
+      if stack.len() > 0 {
+        stack = stack[0..stack.len() - 1]
+      }
+    } else {
+      stack += [part]
+    }
+  }
+  if stack.len() == 0 {
+    return "/"
+  }
+  "/" + stack.join("/")
+}
+
+if args.len() != 1 {
+  eprint "usage: expected exactly one argument"
+  exit 2
+}
+
+let entries = args[0].split(":")
+var kept: List[Str] = []
+var seen: List[Str] = []
+
+for entry in entries {
+  if entry == "" {
+    eprint f"dropped [{entry}] empty"
+    continue
+  }
+  if !entry.starts_with("/") {
+    eprint f"dropped [{entry}] relative"
+    continue
+  }
+  let normalized = normalize(entry)
+  let path = fp"{normalized}"
+  let resolved: Path? = path.resolve() ?? null
+  var is_dir = false
+  if resolved != null {
+    is_dir = resolved.is_dir() ?? false
+  }
+  if !is_dir {
+    eprint f"dropped [{entry}] missing"
+    continue
+  }
+  if normalized in seen {
+    eprint f"dropped [{entry}] duplicate"
+    continue
+  }
+  seen += [normalized]
+  kept += [normalized]
+}
+
+print (kept.join(":"))

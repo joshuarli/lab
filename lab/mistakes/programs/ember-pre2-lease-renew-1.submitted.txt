@@ -1,0 +1,97 @@
+use svc
+
+const NOW_RE = rx"^(0|[1-9][0-9]*)$"
+const WINDOW_RE = rx"^[1-9][0-9]*$"
+
+pure kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+if args.len() != 3 {
+  eprint "usage: POOL NOW WINDOW"
+  exit 2
+}
+
+let pool = args[0]
+let now_text = args[1]
+let window_text = args[2]
+let now = now_text.parse_int() ?? -1
+let window = window_text.parse_int() ?? -1
+
+if pool.is_empty() or not NOW_RE.matches(now_text) or not WINDOW_RE.matches(window_text) or now < 0 or window < 1 {
+  eprint "usage: POOL NOW WINDOW"
+  exit 2
+}
+
+let horizon = now + window
+var renewed: List[Str] = []
+var failed = false
+
+let list_result = svc.leases_list(pool)
+match list_result {
+  Ok(leases) => {
+    var seen: List[Str] = []
+    for lease in leases {
+      continue if lease.id in seen
+      seen += [lease.id]
+      if lease.expires_at < now or lease.expires_at > horizon {
+        continue
+      }
+      let first = svc.leases_renew(pool, lease.id, lease.version)
+      match first {
+        Ok(_) => renewed += [lease.id]
+        Err(e1) => {
+          let k1 = kind_name(e1)
+          if k1 == "Conflict" {
+            let fresh_result = svc.leases_get(pool, lease.id)
+            match fresh_result {
+              Ok(fresh) => {
+                if fresh.expires_at >= now and fresh.expires_at <= horizon {
+                  let second = svc.leases_renew(pool, fresh.id, fresh.version)
+                  match second {
+                    Ok(_) => renewed += [fresh.id]
+                    Err(e2) => {
+                      let k2 = kind_name(e2)
+                      failed = true
+                      eprint f"{lease.id}: {k2}"
+                    }
+                  }
+                }
+              }
+              Err(eg) => {
+                let kg = kind_name(eg)
+                failed = true
+                eprint f"{lease.id}: {kg}"
+              }
+            }
+          } else {
+            failed = true
+            eprint f"{lease.id}: {k1}"
+          }
+        }
+      }
+    }
+  }
+  Err(le) => {
+    let kl = kind_name(le)
+    failed = true
+    eprint (kl)
+  }
+}
+
+for rid in renewed |> sort() {
+  print $rid
+}
+
+exit 4 if failed
+exit 0

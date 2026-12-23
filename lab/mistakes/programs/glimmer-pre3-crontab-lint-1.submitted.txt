@@ -1,0 +1,167 @@
+pure is_digits(s: Str) -> Bool {
+  rx"^[0-9]+$".matches(s)
+}
+
+pure name_value(s: Str, kind: Int) -> Int? {
+  let t = s.lower()
+  if kind == 3 {
+    if t == "jan" { return 1 }
+    if t == "feb" { return 2 }
+    if t == "mar" { return 3 }
+    if t == "apr" { return 4 }
+    if t == "may" { return 5 }
+    if t == "jun" { return 6 }
+    if t == "jul" { return 7 }
+    if t == "aug" { return 8 }
+    if t == "sep" { return 9 }
+    if t == "oct" { return 10 }
+    if t == "nov" { return 11 }
+    if t == "dec" { return 12 }
+    return null
+  }
+  if kind == 4 {
+    if t == "sun" { return 0 }
+    if t == "mon" { return 1 }
+    if t == "tue" { return 2 }
+    if t == "wed" { return 3 }
+    if t == "thu" { return 4 }
+    if t == "fri" { return 5 }
+    if t == "sat" { return 6 }
+    return null
+  }
+  null
+}
+
+pure field_value(s: Str, kind: Int, lo: Int, hi: Int) -> Int? {
+  if is_digits(s) {
+    let v = s.parse_int() ?? -1000000
+    if v >= lo and v <= hi { return v }
+    return null
+  }
+  if kind == 3 or kind == 4 {
+    let v = name_value(s, kind)
+    if v != null and v >= lo and v <= hi { return v }
+    return null
+  }
+  null
+}
+
+pure field_max(kind: Int) -> Int {
+  if kind == 0 { return 59 }
+  if kind == 1 { return 23 }
+  if kind == 2 { return 31 }
+  if kind == 3 { return 12 }
+  7
+}
+
+pure field_min(kind: Int) -> Int {
+  if kind == 2 or kind == 3 { return 1 }
+  0
+}
+
+pure valid_item(item: Str, kind: Int) -> Bool {
+  if item == "" { return false }
+  let lo = field_min(kind)
+  let hi = field_max(kind)
+  let slash_parts = item.split("/")
+  if slash_parts.len() > 2 { return false }
+  if slash_parts.len() == 2 {
+    let step_s = slash_parts[1]
+    if not is_digits(step_s) { return false }
+    let step = step_s.parse_int() ?? -1
+    if step < 1 or step > hi { return false }
+    let base = slash_parts[0]
+    if base == "" { return false }
+    if base != "*" and not base.contains("-") { return false }
+    if base == "*" { return true }
+    let parts = base.split("-")
+    if parts.len() != 2 { return false }
+    let a = field_value(parts[0], kind, lo, hi)
+    let b = field_value(parts[1], kind, lo, hi)
+    if a == null or b == null { return false }
+    return a <= b
+  }
+  let base = slash_parts[0]
+  if base == "*" { return true }
+  if base.contains("-") {
+    let parts = base.split("-")
+    if parts.len() != 2 { return false }
+    let a = field_value(parts[0], kind, lo, hi)
+    let b = field_value(parts[1], kind, lo, hi)
+    if a == null or b == null { return false }
+    return a <= b
+  }
+  field_value(base, kind, lo, hi) != null
+}
+
+pure valid_field(field: Str, kind: Int) -> Bool {
+  let items = field.split(",")
+  if items.len() == 0 { return false }
+  for it in items {
+    if not valid_item(it, kind) { return false }
+  }
+  true
+}
+
+pure trim_st(s: Str) -> Str {
+  let mut start = 0
+  let bytes = s
+  // Use trim for spaces/tabs in practice; also handle leading/trailing manually via regex trim below
+  // Fallback: trim() removes whitespace including space/tab
+  let t = s.trim()
+  t
+}
+
+let text = p"/work/crontab".read_text()?
+let raw_lines = text.split("\n")
+var invalid_count = 0
+var valid_count = 0
+var line_no = 0
+for raw in raw_lines {
+  line_no += 1
+  // Skip a possible trailing empty element created by final newline
+  if line_no == raw_lines.len() and raw == "" and text.ends_with("\n") {
+    continue
+  }
+  // Also if text is empty, raw_lines has one empty element: ignore it
+  if text == "" {
+    continue
+  }
+  let trimmed = trim_st(raw)
+  if trimmed == "" { continue }
+  if trimmed.starts_with("#") { continue }
+  if rx"^[A-Za-z_][A-Za-z0-9_]*=".matches(trimmed) { continue }
+  let fields = trimmed.fields()
+  var reason: Str? = null
+  if fields.len() > 0 and fields[0].starts_with("@") {
+    let m = fields[0]
+    let ok_macro = m == "@reboot" or m == "@yearly" or m == "@annually" or m == "@monthly" or m == "@weekly" or m == "@daily" or m == "@midnight" or m == "@hourly"
+    if not ok_macro {
+      reason = "unknown macro"
+    } else if fields.len() < 2 {
+      reason = "too few fields"
+    }
+  } else {
+    if fields.len() < 6 {
+      reason = "too few fields"
+    } else {
+      let names = ["bad minute", "bad hour", "bad day-of-month", "bad month", "bad day-of-week"]
+      var kind = 0
+      while kind < 5 {
+        if not valid_field(fields[kind], kind) {
+          reason = names[kind]
+          break
+        }
+        kind += 1
+      }
+    }
+  }
+  if reason != null {
+    invalid_count += 1
+    print f"{line_no}: {reason}"
+  } else {
+    valid_count += 1
+  }
+}
+print f"invalid={invalid_count} valid={valid_count}"
+exit 4 if invalid_count > 0

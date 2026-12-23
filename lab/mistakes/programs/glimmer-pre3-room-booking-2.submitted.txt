@@ -1,0 +1,105 @@
+use svc
+
+type Req = {id: Str, start: Int, end: Int}
+type AssignedRec = {id: Str, room: Str, reservation: Str}
+type FailedRec = {id: Str, kind: Str}
+type Held = {room: Str, start: Int, end: Int}
+
+let rooms_text = p"/work/rooms.txt".read_text()?
+var rooms: List[Str] = []
+for line in rooms_text.lines() {
+  let name = line.trim()
+  if name != "" and name not in rooms {
+    rooms += [name]
+  }
+}
+
+let reqs = json.read(p"/work/bookings.json")?.require(List[Req])?
+
+var assigned: List[AssignedRec] = []
+var unassigned: List[Str] = []
+var failed: List[FailedRec] = []
+var held: List[Held] = []
+
+for req in reqs {
+  var done = false
+  for room in rooms {
+    if done {
+      break
+    }
+    var skip = false
+    for h in held {
+      if h.room == room and req.start < h.end and h.start < req.end {
+        skip = true
+      }
+    }
+    if skip {
+      continue
+    }
+    let res = svc.rooms_reserve(room, req.id, req.start, req.end)
+    match res {
+      Ok(r) => {
+        assigned += [AssignedRec(id: req.id, room: room, reservation: r.id)]
+        held += [Held(room: room, start: req.start, end: req.end)]
+        done = true
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        failed += [FailedRec(id: req.id, kind: "Timeout")]
+        done = true
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        failed += [FailedRec(id: req.id, kind: "Unavailable")]
+        done = true
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        failed += [FailedRec(id: req.id, kind: "RateLimited")]
+        done = true
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        failed += [FailedRec(id: req.id, kind: "NotFound")]
+        done = true
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        failed += [FailedRec(id: req.id, kind: "PermissionDenied")]
+        done = true
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        failed += [FailedRec(id: req.id, kind: "Invalid")]
+        done = true
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        failed += [FailedRec(id: req.id, kind: "Failed")]
+        done = true
+      }
+      else => {
+      }
+    }
+  }
+  if !done and failed.len() == 0 {
+    unassigned += [req.id]
+  } else if !done {
+    // Check whether this request was failed in the last room tried;
+    // if it was, it is already recorded in failed. Detect by absence
+    // from assigned and presence of a failure for this id.
+    var was_failed = false
+    for f in failed {
+      if f.id == req.id {
+        was_failed = true
+      }
+    }
+    if !was_failed {
+      unassigned += [req.id]
+    }
+  }
+}
+
+let output = json.encode({assigned: assigned, unassigned: unassigned, failed: failed}, field_order: ["assigned", "unassigned", "failed"])?
+print (output)
+
+if assigned.len() == reqs.len() {
+  exit 0
+} else {
+  exit 4
+}

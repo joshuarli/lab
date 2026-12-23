@@ -1,0 +1,115 @@
+use svc
+
+type Applied = {sku: Str, old: Int, new: Int}
+type Mismatched = {sku: Str, expected: Int, current: Int}
+type FailedRec = {sku: Str, kind: Str}
+type Outcome = {kind: Str, sku: Str, old: Int, new: Int, current: Int, fail_kind: Str}
+
+pure kind_of(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+pure is_conflict(e: Error) -> Bool {
+  match e {
+    svc.ServiceError.Conflict {..} => true
+    else => false
+  }
+}
+
+proc classify(sku: Str, expected_old: Int, new_cents: Int) -> Outcome {
+  var result_kind = ""
+  var current = 0
+  var fail_kind = ""
+  match svc.prices_get(sku) {
+    Ok(p) => {
+      current = p.cents
+      if current != expected_old {
+        result_kind = "mismatched"
+      } else if new_cents == current {
+        result_kind = "unchanged"
+      } else {
+        match svc.prices_set(sku, expected: current, cents: new_cents) {
+          Ok(_) => result_kind = "applied"
+          Err(e) => {
+            if is_conflict(e) {
+              match svc.prices_get(sku) {
+                Ok(p2) => {
+                  current = p2.cents
+                  if current != expected_old {
+                    result_kind = "mismatched"
+                  } else {
+                    match svc.prices_set(sku, expected: current, cents: new_cents) {
+                      Ok(_) => result_kind = "applied"
+                      Err(e2) => {
+                        result_kind = "failed"
+                        fail_kind = kind_of(e2)
+                      }
+                    }
+                  }
+                }
+                Err(e2) => {
+                  result_kind = "failed"
+                  fail_kind = kind_of(e2)
+                }
+              }
+            } else {
+              result_kind = "failed"
+              fail_kind = kind_of(e)
+            }
+          }
+        }
+      }
+    }
+    Err(e) => {
+      result_kind = "failed"
+      fail_kind = kind_of(e)
+    }
+  }
+  Outcome(kind: result_kind, sku: sku, old: expected_old, new: new_cents, current: current, fail_kind: fail_kind)
+}
+
+let text = p"/work/prices.csv".read_text()?
+let lines = text.lines()
+var applied: List[Applied] = []
+var unchanged: List[Str] = []
+var mismatched: List[Mismatched] = []
+var failed: List[FailedRec] = []
+
+for idx in range(lines.len()) {
+  if idx == 0 {
+    continue
+  }
+  let raw = lines[idx]
+  if raw.trim().is_empty() {
+    continue
+  }
+  let fields = raw.split(",")
+  let sku = fields[0].trim()
+  let expected_old = fields[1].trim().parse_int()?
+  let new_cents = fields[2].trim().parse_int()?
+  let outcome = classify(sku, expected_old, new_cents)?
+  if outcome.kind == "applied" {
+    applied += [Applied(sku: sku, old: expected_old, new: new_cents)]
+  } else if outcome.kind == "unchanged" {
+    unchanged += [sku]
+  } else if outcome.kind == "mismatched" {
+    mismatched += [Mismatched(sku: sku, expected: expected_old, current: outcome.current)]
+  } else {
+    failed += [FailedRec(sku: sku, kind: outcome.fail_kind)]
+  }
+}
+
+let report = {applied: applied, unchanged: unchanged, mismatched: mismatched, failed: failed}
+print (json.encode(report, field_order: ["applied", "unchanged", "mismatched", "failed"])?)
+exit 4 if not mismatched.is_empty() or not failed.is_empty()
+exit 0

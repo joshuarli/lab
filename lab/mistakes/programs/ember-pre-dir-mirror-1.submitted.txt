@@ -1,0 +1,102 @@
+type Action = {rel: Str, order: Int, text: Str, kind: Str}
+
+var dryRun = false
+var badArg = false
+for a in args {
+  if a == "--dry-run" {
+    if dryRun {
+      badArg = true
+    }
+    dryRun = true
+  }
+  if a != "--dry-run" {
+    badArg = true
+  }
+}
+if badArg {
+  eprint "usage: main.xsh [--dry-run]"
+  exit 2
+}
+
+let srcRoot = p"/work/src"
+let dstRoot = p"/work/dst"
+
+var srcKinds: Map[Str] = {}
+for e in fs.walk(srcRoot, gitignore: false, hidden: true)? {
+  let rel = e.path.relative_to(srcRoot).display()
+  if rel != "." {
+    srcKinds[rel] = e.kind
+  }
+}
+
+var dstKinds: Map[Str] = {}
+for e in fs.walk(dstRoot, gitignore: false, hidden: true)? {
+  let rel = e.path.relative_to(dstRoot).display()
+  if rel != "." {
+    dstKinds[rel] = e.kind
+  }
+}
+
+var actions: List[Action] = []
+
+for {rel, kind} in srcKinds {
+  let dstKind = dstKinds.get(rel) ?? ""
+  if kind == "dir" and dstKind == "" {
+    actions += [Action(rel: rel, order: 1, text: f"mkdir {rel}", kind: kind)]
+  }
+  if kind == "dir" and dstKind != "" and dstKind != "dir" {
+    actions += [Action(rel: rel, order: 0, text: f"delete {rel}", kind: dstKind)]
+    actions += [Action(rel: rel, order: 1, text: f"mkdir {rel}", kind: kind)]
+  }
+  if kind == "file" and dstKind == "" {
+    actions += [Action(rel: rel, order: 1, text: f"add {rel}", kind: kind)]
+  }
+  if kind == "file" and dstKind != "" and dstKind != "file" {
+    actions += [Action(rel: rel, order: 0, text: f"rmdir {rel}", kind: dstKind)]
+    actions += [Action(rel: rel, order: 1, text: f"add {rel}", kind: kind)]
+  }
+  if kind == "file" and dstKind == "file" {
+    let sp = srcRoot / rel
+    let dp = dstRoot / rel
+    if sp.read_bytes()? != dp.read_bytes()? {
+      actions += [Action(rel: rel, order: 1, text: f"update {rel}", kind: kind)]
+    }
+  }
+}
+
+for {rel, kind} in dstKinds {
+  let srcKind = srcKinds.get(rel) ?? ""
+  if srcKind == "" and kind == "file" {
+    actions += [Action(rel: rel, order: 0, text: f"delete {rel}", kind: kind)]
+  }
+  if srcKind == "" and kind == "dir" {
+    actions += [Action(rel: rel, order: 0, text: f"rmdir {rel}", kind: kind)]
+  }
+}
+
+let plan = actions |> sort-by .order |> sort-by .rel
+for a in plan {
+  print f"{a.text}"
+}
+
+if dryRun == false {
+  let removals0 = [a for a in actions if a.order == 0]
+  let removals = removals0 |> sort-by(desc: true) .rel
+  for a in removals {
+    let target = dstRoot / a.rel
+    target.remove()
+  }
+
+  let creations0 = [a for a in actions if a.order == 1]
+  let creations = creations0 |> sort-by .rel
+  for a in creations {
+    let target = dstRoot / a.rel
+    if a.kind == "dir" {
+      target.mkdir()
+    }
+    if a.kind == "file" {
+      let source = srcRoot / a.rel
+      source.copy(to: target, overwrite: true)
+    }
+  }
+}

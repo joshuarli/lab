@@ -1,0 +1,60 @@
+type InputFile = {label: Str, path: Path}
+
+let inputs = [
+  InputFile(label: "a.jsonl", path: p"a.jsonl"),
+  InputFile(label: "b.jsonl", path: p"b.jsonl")
+]
+
+var errors: List[Str] = []
+var merged: Map[Map[Any]] = {}
+
+for input in inputs {
+  let text = input.path.read_text()?
+  let lines = text.lines()
+  for i in range(lines.len()) {
+    let raw = lines[i]
+    if raw.trim() != "" {
+      let lineNumber = i + 1
+      match json.decode(raw) {
+        Err(_) => {
+          errors += [f"{input.label}:{lineNumber}: malformed"]
+        }
+        Ok(value) => {
+          match value.require(Map[Any]) {
+            Err(_) => {
+              errors += [f"{input.label}:{lineNumber}: malformed"]
+            }
+            Ok(record) => {
+              let idResult = try { record.get("id")?.require(Str)? }
+              match idResult {
+                Err(_) => {
+                  errors += [f"{input.label}:{lineNumber}: malformed"]
+                }
+                Ok(id) => {
+                  var current: Map[Any] = merged.get(id) ?? {}
+                  for {key: fieldName, value: fieldValue} in record {
+                    current = current.set(fieldName, fieldValue)
+                  }
+                  merged = merged.set(id, current)
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+if errors.len() > 0 {
+  for message in errors {
+    eprint $message
+  }
+  exit 2
+}
+
+let ids = merged.keys() |> sort()
+for id in ids {
+  let record = merged.get(id) ?? {}
+  print (json.encode(record)?)
+}

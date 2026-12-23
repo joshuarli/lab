@@ -1,0 +1,195 @@
+use svc
+
+type Expiring = {host: Str, expires: Str, days_left: Int}
+type ErrRow = {host: Str, kind: Str}
+type Report = {expiring: List[Expiring], unknown: List[Str], errors: List[ErrRow]}
+
+pure parse_uint(s: Str) -> Int {
+  if s.count_chars() == 0 { return -1 }
+  if s.count_chars() > 9 { return -1 }
+  var v = 0
+  for i in range(s.count_chars()) {
+    let c = s[i]
+    if c < "0" or c > "9" { return -1 }
+    let d = c as Int
+    v = v * 10 + d
+  }
+  v
+}
+
+pure valid_date(s: Str) -> Bool {
+  if s.count_chars() != 10 { return false }
+  if s[4] != "-" { return false }
+  if s[7] != "-" { return false }
+  let y = parse_uint(s[0..4])
+  let m = parse_uint(s[5..7])
+  let d = parse_uint(s[8..10])
+  if y < 0 or m < 0 or d < 0 { return false }
+  if m < 1 or m > 12 { return false }
+  var dim = 31
+  if m == 4 or m == 6 or m == 9 or m == 11 { dim = 30 }
+  if m == 2 {
+    dim = 28
+    if y % 4 == 0 and y % 100 != 0 or y % 400 == 0 { dim = 29 }
+  }
+  d >= 1 and d <= dim
+}
+
+pure days_from_civil(y0: Int, m: Int, d: Int) -> Int {
+  var y = y0
+  if m <= 2 { y -= 1 }
+  var era = 0
+  if y >= 0 {
+    era = y / 400
+  } else {
+    era = (y - 399) / 400
+  }
+  var mp = 0
+  if m > 2 {
+    mp = m - 3
+  } else {
+    mp = m + 9
+  }
+  let yoe = y - era * 400
+  let doy = (153 * mp + 2) / 5 + d - 1
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+  era * 146097 + doe - 719468
+}
+
+pure date_to_days(s: Str) -> Int {
+  days_from_civil(parse_uint(s[0..4]), parse_uint(s[5..7]), parse_uint(s[8..10]))
+}
+
+var days_arg: Int = 30
+var days_seen = false
+var expect_days = false
+var today_text: Str? = null
+var usage_error: Str? = null
+
+for a in args {
+  if usage_error != null { continue }
+  if expect_days {
+    let n = parse_uint(a)
+    if n < 0 {
+      usage_error = "invalid value for --days"
+    } else {
+      days_arg = n
+    }
+    expect_days = false
+  } else if a == "--days" {
+    if days_seen {
+      usage_error = "duplicate --days"
+    } else {
+      days_seen = true
+      expect_days = true
+    }
+  } else if a.count_chars() > 0 and a[0] == "-" {
+    usage_error = "unknown option"
+  } else if today_text != null {
+    usage_error = "unexpected operand"
+  } else {
+    today_text = a
+  }
+}
+
+if expect_days and usage_error == null {
+  usage_error = "missing value for --days"
+}
+let today_str = today_text ?? ""
+if usage_error == null and today_text == null {
+  usage_error = "missing TODAY"
+}
+if usage_error == null and valid_date(today_str) == false {
+  usage_error = "invalid TODAY"
+}
+if usage_error != null {
+  eprint f"usage error: {usage_error}"
+  exit 2
+}
+
+let today_days = date_to_days(today_str)
+
+var seen: List[Str] = []
+var hosts: List[Str] = []
+for raw_line in p"/work/hosts.txt".lines()? {
+  let line = raw_line.trim()
+  if line.count_chars() == 0 { continue }
+  if line[0] == "#" { continue }
+  if line not in seen {
+    seen += [line]
+    hosts += [line]
+  }
+}
+
+var expiring: List[Expiring] = []
+var unknown_hosts: List[Str] = []
+var error_rows: List[ErrRow] = []
+
+for host in hosts {
+  var succeeded = false
+  var unknown_flag = false
+  var permanent_flag = false
+  var last_kind = "Failed"
+  var expiry_text: Str? = null
+
+  for attempt in range(3) {
+    let result = svc.certs_info(host)
+    match result {
+      Ok(c) => {
+        expiry_text = c.not_after
+        succeeded = true
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        unknown_flag = true
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        last_kind = "Timeout"
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        last_kind = "Unavailable"
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        last_kind = "RateLimited"
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        last_kind = "PermissionDenied"
+        permanent_flag = true
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        last_kind = "Invalid"
+        permanent_flag = true
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        last_kind = "Conflict"
+        permanent_flag = true
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        last_kind = "Failed"
+        permanent_flag = true
+      }
+      else => {
+        last_kind = "Failed"
+        permanent_flag = true
+      }
+    }
+    if succeeded or unknown_flag or permanent_flag { break }
+  }
+
+  if succeeded {
+    let exp = expiry_text ?? ""
+    let days_left = date_to_days(exp[0..10]) - today_days
+    if days_left <= days_arg {
+      expiring += [Expiring(host: host, expires: exp, days_left: days_left)]
+    }
+  } else if unknown_flag {
+    unknown_hosts += [host]
+  } else {
+    error_rows += [ErrRow(host: host, kind: last_kind)]
+  }
+}
+
+let sorted_expiring = expiring |> sort-by .host |> sort-by .expires
+let sorted_unknown = unknown_hosts |> sort()
+let sorted_errors = error_rows |> sort-by .host
+let report = Report(expiring: sorted_expiring, unknown: sorted_unknown, errors: sorted_errors)
+print (json.encode(report, field_order: ["expiring", "unknown", "errors"])?)

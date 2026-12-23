@@ -1,0 +1,91 @@
+use svc
+
+type Failure = {id: Str, kind: Str}
+
+pure kind_name(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+pure needs_renewal(lease: svc.Lease, now: Int, window: Int) -> Bool {
+  now <= lease.expires_at and lease.expires_at <= now + window
+}
+
+if args.len() != 3 {
+  eprint "usage: main.xsh POOL NOW WINDOW"
+  exit 2
+}
+
+let pool = args[0]
+let now_text = args[1]
+let window_text = args[2]
+
+const now_pattern = rx"^(0|[1-9][0-9]*)$"
+const window_pattern = rx"^[1-9][0-9]*$"
+
+if pool.is_empty() or not now_pattern.matches(now_text) or not window_pattern.matches(window_text) {
+  eprint "usage: main.xsh POOL NOW WINDOW"
+  exit 2
+}
+
+let now = now_text.parse_int() ?? -1
+let window = window_text.parse_int() ?? -1
+
+let leases = svc.leases_list(pool)?
+
+var seen: List[Str] = []
+var unique: List[svc.Lease] = []
+for lease in leases {
+  if lease.id not in seen {
+    seen += [lease.id]
+    unique += [lease]
+  }
+}
+
+var renewed: List[Str] = []
+var failures: List[Failure] = []
+
+for lease in unique {
+  if not needs_renewal(lease, now, window) {
+    continue
+  }
+  match svc.leases_renew(pool, lease.id, lease.version) {
+    Ok(_) => renewed += [lease.id]
+    Err(svc.ServiceError.Conflict {..}) => {
+      match svc.leases_get(pool, lease.id) {
+        Err(e) => failures += [Failure(id: lease.id, kind: kind_name(e))]
+        Ok(fresh) => {
+          if needs_renewal(fresh, now, window) {
+            match svc.leases_renew(pool, fresh.id, fresh.version) {
+              Ok(_) => renewed += [fresh.id]
+              Err(e) => failures += [Failure(id: fresh.id, kind: kind_name(e))]
+            }
+          }
+        }
+      }
+    }
+    Err(e) => failures += [Failure(id: lease.id, kind: kind_name(e))]
+  }
+}
+
+for id in renewed |> sort() {
+  print $id
+}
+
+for failure in failures |> sort-by .id {
+  eprint f"{failure.id}: {failure.kind}"
+}
+
+if not failures.is_empty() {
+  exit 4
+}
+exit 0

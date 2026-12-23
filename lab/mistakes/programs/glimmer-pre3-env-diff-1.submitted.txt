@@ -1,0 +1,88 @@
+proc parse_file(fname: Str, path: Path) -> Map[Str] {
+  var m: Map[Str] = {}
+  let text = path.read_text()?
+  let lines = text.split("\n")
+  var lineno = 1
+  for raw in lines {
+    let line = raw.trim()
+    if line == "" or line.byte_slice(0, 1) == "#" {
+      lineno += 1
+      continue
+    }
+    var s = line
+    if s.byte_len() > 6 and s.byte_slice(0, 6) == "export" {
+      let c = s.byte_slice(6, 1)
+      if c == " " or c == "\t" {
+        s = s.byte_slice(7).trim()
+      }
+    }
+    let parts = s.split("=", maxsplit: 1)
+    if parts.len() < 2 {
+      eprint f"{fname}:{lineno}: malformed line"
+      exit 2
+    }
+    let key = parts[0].trim()
+    let vraw = parts[1].trim()
+    if key == "" or not rx"^[A-Za-z0-9_.-]+$".matches(key) {
+      eprint f"{fname}:{lineno}: malformed key"
+      exit 2
+    }
+    var value = vraw
+    if vraw.byte_len() > 0 {
+      let q = vraw.byte_slice(0, 1)
+      if q == "\"" or q == "'" {
+        if vraw.byte_len() < 2 or vraw.byte_slice(vraw.byte_len() - 1, 1) != q {
+          eprint f"{fname}:{lineno}: malformed quoted value"
+          exit 2
+        }
+        value = vraw.byte_slice(1, vraw.byte_len() - 2)
+      }
+    }
+    if key in m.keys() {
+      eprint f"{fname}:{lineno}: duplicate key"
+      exit 2
+    }
+    m = m.set(key, value)
+    lineno += 1
+  }
+  m
+}
+
+let old = parse_file("old.env", p"/work/old.env")
+let new = parse_file("new.env", p"/work/new.env")
+
+var union: List[Str] = []
+for k in old.keys() {
+  union += [k]
+}
+for k in new.keys() {
+  if k not in union {
+    union += [k]
+  }
+}
+let sorted = union |> sort()
+
+var added = 0
+var removed = 0
+var changed = 0
+for k in sorted {
+  let in_old = k in old.keys()
+  let in_new = k in new.keys()
+  if in_new and not in_old {
+    print f"+{k}"
+    added += 1
+  } else if in_old and not in_new {
+    print f"-{k}"
+    removed += 1
+  } else {
+    let ov = old.get(k)?
+    let nv = new.get(k)?
+    if ov != nv {
+      print f"~{k}"
+      changed += 1
+    }
+  }
+}
+print f"added={added} removed={removed} changed={changed}"
+exit 0 if added == 0 and removed == 0 and changed == 0
+exit 4

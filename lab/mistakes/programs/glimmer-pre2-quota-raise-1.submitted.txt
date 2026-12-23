@@ -1,0 +1,67 @@
+use svc
+
+type Request = {team: Str, resource: Str, limit: Int}
+type Applied = {team: Str, resource: Str, limit: Int}
+type Rejected = {team: Str, resource: Str, reason: Str}
+type Output = {applied: List[Applied], rejected: List[Rejected]}
+
+let raw = json.read(p"/work/requests.json")?
+let requests: List[Request] = raw.require(List[Request])?
+
+var deduped: List[Request] = []
+for req in requests {
+  var found: Bool = false
+  var idx: Int = 0
+  for existing in deduped {
+    if existing.team == req.team and existing.resource == req.resource {
+      found = true
+      break
+    }
+    idx += 1
+  }
+  if found {
+    if req.limit > deduped[idx].limit {
+      deduped[idx] = Request(team: req.team, resource: req.resource, limit: req.limit)
+    }
+  } else {
+    deduped += [req]
+  }
+}
+
+var applied: List[Applied] = []
+var rejected: List[Rejected] = []
+var has_hard: Bool = false
+
+for req in deduped {
+  let got = retry [100ms, 200ms, 400ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) { svc.quota_get(req.team, req.resource)? }
+  match got {
+    Ok(quota) => {
+      if req.limit <= quota.limit {
+        rejected += [Rejected(team: req.team, resource: req.resource, reason: "not-higher")]
+      } else if quota.used >= req.limit {
+        rejected += [Rejected(team: req.team, resource: req.resource, reason: "in-use")]
+      } else {
+        let set_res = svc.quota_set(req.team, req.resource, req.limit)
+        match set_res {
+          Ok(_) => applied += [Applied(team: req.team, resource: req.resource, limit: req.limit)]
+          Err(_) => {
+            has_hard = true
+            rejected += [Rejected(team: req.team, resource: req.resource, reason: "write-failed")]
+          }
+        }
+      }
+    }
+    Err(_) => {
+      has_hard = true
+      rejected += [Rejected(team: req.team, resource: req.resource, reason: "unreadable")]
+    }
+  }
+}
+
+let out = json.encode(Output(applied: applied, rejected: rejected), field_order: ["applied", "rejected"])?
+print $out
+
+if has_hard {
+  exit 4
+}
+exit 0

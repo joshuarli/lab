@@ -1,0 +1,121 @@
+use svc
+
+type Outcome = {id: Str, succeeded: Bool, kind: Str, message: Str}
+
+pure digit_value(c: Str) -> Int {
+  match c {
+    "0" => 0
+    "1" => 1
+    "2" => 2
+    "3" => 3
+    "4" => 4
+    "5" => 5
+    "6" => 6
+    "7" => 7
+    "8" => 8
+    "9" => 9
+    else => -1
+  }
+}
+
+pure valid_cutoff(s: Str) -> Bool {
+  if s.byte_len() != 10 {
+    return false
+  }
+  if s.count_chars() != 10 {
+    return false
+  }
+  if s[4] != "-" {
+    return false
+  }
+  if s[7] != "-" {
+    return false
+  }
+  for i in range(10) {
+    if i != 4 and i != 7 {
+      if digit_value(s[i]) < 0 {
+        return false
+      }
+    }
+  }
+  let month = digit_value(s[5]) * 10 + digit_value(s[6])
+  let day = digit_value(s[8]) * 10 + digit_value(s[9])
+  if month < 1 {
+    return false
+  }
+  if month > 12 {
+    return false
+  }
+  if day < 1 {
+    return false
+  }
+  day <= 31
+}
+
+pure kind_name(error: svc.ServiceError) -> Str {
+  match error {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+if args.len() != 2 {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let collection = args[0]
+let cutoff = args[1]
+
+if valid_cutoff(cutoff) == false {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let rows = svc.records_list(collection)?
+
+var seen: List[Str] = []
+var targets: List[svc.Rec] = []
+for row in rows {
+  if row.id not in seen {
+    seen += [row.id]
+    if row.created < cutoff and row.hold == false {
+      targets += [row]
+    }
+  }
+}
+
+let outcomes = targets
+  |> par-map(jobs: 3) { |row|
+    match svc.records_delete(collection, row.id) {
+      Ok(deleted) => Outcome(id: deleted.id, succeeded: true, kind: "", message: "")
+      Err(error) => Outcome(id: row.id, succeeded: false, kind: kind_name(error), message: error.message)
+    }
+  }
+  |> collect()
+
+var deleted_ids: List[Str] = []
+var failures = 0
+for outcome in outcomes {
+  if outcome.succeeded {
+    deleted_ids += [outcome.id]
+  } else {
+    failures += 1
+    eprint f"failed {outcome.id}: {outcome.kind}: {outcome.message}"
+  }
+}
+
+let sorted_ids = deleted_ids |> sort()
+for id in sorted_ids {
+  print $id
+}
+
+if failures > 0 {
+  exit 4
+}

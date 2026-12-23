@@ -1,0 +1,186 @@
+type Parsed = {kind: Str, name: Str, key: Str, value: Str}
+
+pure parse_line(line: Str) -> Parsed {
+  let t = line.trim()
+  if t == "" {
+    return Parsed(kind: "blank", name: "", key: "", value: "")
+  }
+  if t.starts_with("#") {
+    return Parsed(kind: "comment", name: "", key: "", value: "")
+  }
+  if t.starts_with(";") {
+    return Parsed(kind: "comment", name: "", key: "", value: "")
+  }
+  if t.starts_with("[") {
+    let last = t.byte_slice(t.byte_len() - 1, 1)
+    if last == "]" {
+      if t.byte_len() >= 2 {
+        let inner = t.byte_slice(1, t.byte_len() - 2).trim()
+        if inner != "" {
+          return Parsed(kind: "header", name: inner, key: "", value: "")
+        }
+      }
+    }
+  }
+  let parts = t.split("=", maxsplit: 1)
+  if parts.len() < 2 {
+    return Parsed(kind: "bad", name: "", key: "", value: "")
+  }
+  let k = parts[0].trim()
+  if k == "" {
+    return Parsed(kind: "bad", name: "", key: "", value: "")
+  }
+  let v = parts[1].trim()
+  return Parsed(kind: "setting", name: "", key: k, value: v)
+}
+
+let base_text = p"/work/base.ini".read_text()?
+let base_lines = base_text.lines()
+
+var sec_header: Map[Int] = {}
+var sec_last: Map[Int] = {}
+var sec_key_line: Map[Map[Int]] = {}
+var sec_key_value: Map[Map[Str]] = {}
+var cur_base = ""
+var has_base = false
+
+for i in range(base_lines.len()) {
+  let line = base_lines[i]
+  let parsed = parse_line(line)
+  if parsed.kind == "bad" {
+    eprint f"base.ini:{i + 1}: malformed line"
+    exit 2
+  }
+  if parsed.kind == "header" {
+    cur_base = parsed.name
+    has_base = true
+    sec_header[cur_base] = i
+    sec_last[cur_base] = i
+    if cur_base not in sec_key_line {
+      sec_key_line[cur_base] = {}
+      sec_key_value[cur_base] = {}
+    }
+  }
+  if parsed.kind == "comment" {
+    if has_base {
+      sec_last[cur_base] = i
+    }
+  }
+  if parsed.kind == "setting" {
+    if has_base {
+      sec_last[cur_base] = i
+      var km: Map[Int] = sec_key_line.get(cur_base) ?? {}
+      km[parsed.key] = i
+      sec_key_line[cur_base] = km
+      var vm: Map[Str] = sec_key_value.get(cur_base) ?? {}
+      vm[parsed.key] = parsed.value
+      sec_key_value[cur_base] = vm
+    }
+  }
+}
+
+let override_text = p"/work/override.ini".read_text()?
+let override_lines = override_text.lines()
+
+var replacements: Map[Str] = {}
+var additions: Map[List[Str]] = {}
+var suffix: List[Str] = []
+var updated_count = 0
+var added_count = 0
+var section_count = 0
+var cur_over = ""
+var cur_existing = false
+var has_over = false
+
+for i in range(override_lines.len()) {
+  let line = override_lines[i]
+  let parsed = parse_line(line)
+  if parsed.kind == "bad" {
+    eprint f"override.ini:{i + 1}: malformed line"
+    exit 2
+  }
+  if parsed.kind == "header" {
+    cur_over = parsed.name
+    has_over = true
+    if cur_over in sec_header {
+      cur_existing = true
+    }
+    if cur_over not in sec_header {
+      cur_existing = false
+      section_count += 1
+      suffix += [""]
+      suffix += [f"[{cur_over}]"]
+    }
+  }
+  if parsed.kind == "setting" {
+    if has_over {
+      var formatted = ""
+      if parsed.value == "" {
+        formatted = f"{parsed.key} ="
+      }
+      if parsed.value != "" {
+        formatted = f"{parsed.key} = {parsed.value}"
+      }
+      if cur_existing {
+        var vm: Map[Str] = sec_key_value.get(cur_over) ?? {}
+        if parsed.key in vm {
+          if vm[parsed.key] != parsed.value {
+            var lm: Map[Int] = sec_key_line.get(cur_over) ?? {}
+            let idx = lm[parsed.key]
+            replacements[f"{idx}"] = formatted
+            updated_count += 1
+          }
+        }
+        if parsed.key not in vm {
+          added_count += 1
+          var lst: List[Str] = additions.get(cur_over) ?? []
+          lst += [formatted]
+          additions[cur_over] = lst
+        }
+      }
+      if cur_existing != true {
+        suffix += [formatted]
+      }
+    }
+  }
+}
+
+var out_lines: List[Str] = []
+var cur_build = ""
+var has_build = false
+
+for i in range(base_lines.len()) {
+  let parsed = parse_line(base_lines[i])
+  if parsed.kind == "header" {
+    cur_build = parsed.name
+    has_build = true
+  }
+  var line = base_lines[i]
+  let rep = replacements.get(f"{i}") ?? ""
+  if rep != "" {
+    line = rep
+  }
+  out_lines += [line]
+  if has_build {
+    let last_idx = sec_last.get(cur_build) ?? -1
+    if last_idx == i {
+      var adds: List[Str] = additions.get(cur_build) ?? []
+      for a in adds {
+        out_lines += [a]
+      }
+    }
+  }
+}
+
+for extra in suffix {
+  out_lines += [extra]
+}
+
+var merged = ""
+for line in out_lines {
+  merged += line + "\n"
+}
+
+p"/work/merged.ini".write_atomic(merged)?
+print f"updated={updated_count} added={added_count} sections={section_count}"
+exit 0

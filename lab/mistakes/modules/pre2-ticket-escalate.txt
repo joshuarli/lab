@@ -1,0 +1,64 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One support ticket. `opened_at` is a UTC time written YYYY-MM-DDTHH:MM:SSZ.
+export type Ticket = {id: Str, state: Str, opened_at: Str, escalated: Bool}
+
+## One page of the ticket list. `next` is the cursor of the following page, or null on the last page.
+export type Page = {tickets: List[Ticket], next: Str?}
+
+## A ticket that has been escalated, with its new escalation level.
+export type Escalation = {id: Str, level: Int}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Reads one page of the ticket list. Pass null for the first page, then the previous page's `next`. Effect: read.
+export proc tickets_page(cursor: Str?, timeout: Duration = 10s) -> Result[Page, Error] {
+  call("tickets.page", {cursor}, timeout)?.require(Page)
+}
+
+## Escalates one ticket to the next level. Effect: write, not idempotent.
+export proc tickets_escalate(id: Str, timeout: Duration = 10s) -> Result[Escalation, Error] {
+  call("tickets.escalate", {id}, timeout)?.require(Escalation)
+}

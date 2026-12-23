@@ -1,0 +1,39 @@
+type PathCounts = Map[Int]
+
+const pattern = rx"^([^ ]+) ([^ ]+) ([^ ]+) \[([^\]]+)\] \"([A-Z]+) (/[^ \"]*) (HTTP/[0-9]+\.[0-9]+)\" ([2345][0-9][0-9]) ([0-9]+|-)$"
+const path_pattern = rx"^([^?]*)(\?.*)?$"
+
+let log_path = p"/work/access.log"
+guard let lines = log_path.bytes_lines() else {
+  eprint "cannot read /work/access.log"
+  exit 2
+}
+
+var malformed = 0
+var paths: Map[PathCounts] = {}
+
+for line_bytes in lines {
+  match line_bytes.utf8() {
+    Err(_) => malformed += 1
+    Ok(text) => {
+      if text != "" {
+        let caps = pattern.captures(text)
+        if caps.len() == 0 {
+          malformed += 1
+        } else {
+          let target = caps[6]
+          let path_caps = path_pattern.captures(target)
+          let path = path_caps[1]
+          let status = caps[8]
+          let class = status[0..1] + "xx"
+          var inner = paths.get(path) ?? {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0}
+          inner[class] = (inner.get(class) ?? 0) + 1
+          paths[path] = inner
+        }
+      }
+    }
+  }
+}
+
+let result = {"malformed": malformed, "paths": paths}
+print (json.encode(result, field_order: ["malformed", "paths"])?)

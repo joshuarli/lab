@@ -1,0 +1,159 @@
+type Person = {name: Str, country: Str}
+
+pure parse_csv(text: Str) -> List[List[Str]] {
+  var chars: List[Str] = []
+  for c in text {
+    chars += [c]
+  }
+  var records: List[List[Str]] = []
+  var i: Int = 0
+  let n = chars.len()
+  while i < n {
+    var fields: List[Str] = []
+    var done_record = false
+    while !done_record {
+      var field = ""
+      if i < n and chars[i] == "\"" {
+        i += 1
+        var closed = false
+        while i < n and !closed {
+          if chars[i] == "\"" {
+            if i + 1 < n and chars[i + 1] == "\"" {
+              field += "\""
+              i += 2
+            } else {
+              i += 1
+              closed = true
+            }
+          } else {
+            field += chars[i]
+            i += 1
+          }
+        }
+      } else {
+        while i < n and chars[i] != "," and chars[i] != "\n" {
+          field += chars[i]
+          i += 1
+        }
+      }
+      fields += [field]
+      if i < n and chars[i] == "," {
+        i += 1
+      } else if i < n and chars[i] == "\n" {
+        i += 1
+        done_record = true
+      } else {
+        done_record = true
+      }
+    }
+    records += [fields]
+  }
+  records
+}
+
+pure has_column(header: List[Str], col: Str) -> Bool {
+  for h in header {
+    if h == col {
+      return true
+    }
+  }
+  false
+}
+
+pure index_of(header: List[Str], col: Str) -> Int {
+  for idx in range(header.len()) {
+    if header[idx] == col {
+      return idx
+    }
+  }
+  -1
+}
+
+pure encode_field(field: Str) -> Str {
+  var need = false
+  for c in field {
+    if c == "," or c == "\"" or c == "\n" {
+      need = true
+    }
+  }
+  if !need {
+    return field
+  }
+  var out = "\""
+  for c in field {
+    if c == "\"" {
+      out += "\"\""
+    } else {
+      out += c
+    }
+  }
+  out += "\""
+  out
+}
+
+pure encode_record(fields: List[Str]) -> Str {
+  var out = ""
+  for idx in range(fields.len()) {
+    if idx > 0 {
+      out += ","
+    }
+    out += encode_field(fields[idx])
+  }
+  out
+}
+
+let users_text = p"/work/users.csv".read_text()?
+let orders_text = p"/work/orders.csv".read_text()?
+let users_records = parse_csv(users_text)
+let orders_records = parse_csv(orders_text)
+var users_header: List[Str] = []
+var orders_header: List[Str] = []
+if users_records.len() > 0 {
+  users_header = users_records[0]
+}
+if orders_records.len() > 0 {
+  orders_header = orders_records[0]
+}
+if !has_column(users_header, "user_id") or !has_column(users_header, "name") or !has_column(users_header, "country") {
+  eprint "missing required column in users.csv"
+  exit 2
+}
+if !has_column(orders_header, "order_id") or !has_column(orders_header, "user_id") or !has_column(orders_header, "amount") {
+  eprint "missing required column in orders.csv"
+  exit 2
+}
+let uid_u = index_of(users_header, "user_id")
+let name_i = index_of(users_header, "name")
+let country_i = index_of(users_header, "country")
+let oid_o = index_of(orders_header, "order_id")
+let uid_o = index_of(orders_header, "user_id")
+let amt_o = index_of(orders_header, "amount")
+var users: Map[Person] = {}
+for r in range(1, users_records.len()) {
+  let rec = users_records[r]
+  let u = Person(name: rec[name_i], country: rec[country_i])
+  users = users.set(rec[uid_u], u)
+}
+var out_text = "order_id,user_id,name,country,amount\n"
+var joined: Int = 0
+var skipped: Int = 0
+for r in range(1, orders_records.len()) {
+  let rec = orders_records[r]
+  let uid = rec[uid_o]
+  match users.get(uid) {
+    Ok(u) => {
+      out_text += encode_record([rec[oid_o], uid, u.name, u.country, rec[amt_o]])
+      out_text += "\n"
+      joined += 1
+    }
+    Err(_) => {
+      skipped += 1
+    }
+  }
+}
+p"/work/joined.csv".write_atomic(out_text)?
+print f"{joined}"
+if skipped > 0 {
+  eprint f"skipped {skipped}"
+}
+exit 0

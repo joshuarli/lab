@@ -1,0 +1,227 @@
+proc usage_error() {
+  eprint "usage: main [--start TIME] [--end TIME]"
+  exit 2
+}
+
+pure is_digit_at(s: Str, i: Int) -> Bool {
+  let c = s.byte_slice(i, 1)
+  "0" <= c and c <= "9"
+}
+
+pure parse_ts(s: Str) -> Int {
+  if s.byte_len() != s.count_chars() {
+    return -1
+  }
+  var n = s.byte_len()
+  if n == 20 {
+  } else if n == 22 {
+  } else if n == 23 {
+  } else if n == 24 {
+  } else {
+    return -1
+  }
+  if s.byte_slice(4, 1) != "-" {
+    return -1
+  }
+  if s.byte_slice(7, 1) != "-" {
+    return -1
+  }
+  if s.byte_slice(10, 1) != "T" {
+    return -1
+  }
+  if s.byte_slice(13, 1) != ":" {
+    return -1
+  }
+  if s.byte_slice(16, 1) != ":" {
+    return -1
+  }
+  if s.byte_slice(n - 1, 1) != "Z" {
+    return -1
+  }
+  if is_digit_at(s, 0) and is_digit_at(s, 1) and is_digit_at(s, 2) and is_digit_at(s, 3) and is_digit_at(s, 5) and is_digit_at(s, 6) and is_digit_at(s, 8) and is_digit_at(s, 9) and is_digit_at(s, 11) and is_digit_at(s, 12) and is_digit_at(s, 14) and is_digit_at(s, 15) and is_digit_at(s, 17) and is_digit_at(s, 18) {
+  } else {
+    return -1
+  }
+  var millis = 0
+  if n > 20 {
+    if s.byte_slice(19, 1) != "." {
+      return -1
+    }
+    var j = 20
+    while j < n - 1 {
+      if is_digit_at(s, j) {
+      } else {
+        return -1
+      }
+      j += 1
+    }
+    if n == 22 {
+      var f = s.byte_slice(20, 1) as Int
+      millis = f * 100
+    } else if n == 23 {
+      var f = s.byte_slice(20, 2) as Int
+      millis = f * 10
+    } else if n == 24 {
+      millis = s.byte_slice(20, 3) as Int
+    }
+  }
+  var year = s.byte_slice(0, 4) as Int
+  var month = s.byte_slice(5, 2) as Int
+  var day = s.byte_slice(8, 2) as Int
+  var hour = s.byte_slice(11, 2) as Int
+  var minute = s.byte_slice(14, 2) as Int
+  var second = s.byte_slice(17, 2) as Int
+  var key = year
+  key = key * 100 + month
+  key = key * 100 + day
+  key = key * 100 + hour
+  key = key * 100 + minute
+  key = key * 100 + second
+  key = key * 1000 + millis
+  return key
+}
+
+var start_key: Int? = null
+var end_key: Int? = null
+var has_start = false
+var has_end = false
+
+var idx = 0
+while idx < args.len() {
+  let opt = args[idx]
+  if opt == "--start" {
+    if has_start {
+      usage_error()
+    }
+    if idx + 1 >= args.len() {
+      usage_error()
+    }
+    let v = args[idx + 1]
+    let k = parse_ts(v)
+    if k == -1 {
+      usage_error()
+    }
+    start_key = k
+    has_start = true
+    idx += 2
+  } else if opt == "--end" {
+    if has_end {
+      usage_error()
+    }
+    if idx + 1 >= args.len() {
+      usage_error()
+    }
+    let v = args[idx + 1]
+    let k = parse_ts(v)
+    if k == -1 {
+      usage_error()
+    }
+    end_key = k
+    has_end = true
+    idx += 2
+  } else {
+    usage_error()
+  }
+}
+
+let text = io.stdin_text()?
+let all_parts = text.split(separator: "\n")
+var line_count = 0
+if text == "" {
+  line_count = 0
+} else {
+  line_count = all_parts.len()
+  if all_parts[all_parts.len() - 1] == "" {
+    line_count -= 1
+  }
+}
+
+var debug_count = 0
+var info_count = 0
+var warn_count = 0
+var error_count = 0
+var kept = 0
+var skipped = 0
+var first_text: Str? = null
+var last_text: Str? = null
+var first_key: Int? = null
+var last_key: Int? = null
+
+var li = 0
+while li < line_count {
+  let line = all_parts[li]
+  let parts = line.split(separator: " ", maxsplit: 2)
+  var valid = false
+  var ts_text = ""
+  var level = ""
+  var key = -1
+  if parts.len() == 3 {
+    ts_text = parts[0]
+    level = parts[1]
+    let msg = parts[2]
+    var level_ok = false
+    if level == "DEBUG" {
+      level_ok = true
+    } else if level == "INFO" {
+      level_ok = true
+    } else if level == "WARN" {
+      level_ok = true
+    } else if level == "ERROR" {
+      level_ok = true
+    }
+    if level_ok {
+      if msg != "" {
+        key = parse_ts(ts_text)
+        if key != -1 {
+          valid = true
+        }
+      }
+    }
+  }
+  if valid {
+    var inside = true
+    if start_key != null {
+      if key < start_key {
+        inside = false
+      }
+    }
+    if end_key != null {
+      if key >= end_key {
+        inside = false
+      }
+    }
+    if inside {
+      kept += 1
+      if level == "DEBUG" {
+        debug_count += 1
+      } else if level == "INFO" {
+        info_count += 1
+      } else if level == "WARN" {
+        warn_count += 1
+      } else if level == "ERROR" {
+        error_count += 1
+      }
+      if first_key == null {
+        first_key = key
+        first_text = ts_text
+      } else if key < first_key {
+        first_key = key
+        first_text = ts_text
+      }
+      if last_key == null {
+        last_key = key
+        last_text = ts_text
+      } else if key >= last_key {
+        last_key = key
+        last_text = ts_text
+      }
+    }
+  } else {
+    skipped += 1
+  }
+  li += 1
+}
+
+let result = {counts: {DEBUG: debug_count, INFO: info_count, WARN: warn_count, ERROR: error_count}, kept: kept, skipped: skipped, first: first_text, last: last_text}
+let out = json.encode(result)?
+print (out)

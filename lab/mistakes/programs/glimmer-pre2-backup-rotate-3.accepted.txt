@@ -1,0 +1,174 @@
+pure digits_ok(s: Str) -> Bool {
+  for c in s {
+    if !rx"^[0-9]$".matches(c) {
+      return false
+    }
+  }
+  true
+}
+
+pure leap_year(y: Int) -> Bool {
+  y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+}
+
+pure days_in_month(y: Int, m: Int) -> Int {
+  match m {
+    1 => 31
+    2 => if leap_year(y) { 29 } else { 28 }
+    3 => 31
+    4 => 30
+    5 => 31
+    6 => 30
+    7 => 31
+    8 => 31
+    9 => 30
+    10 => 31
+    11 => 30
+    else => 31
+  }
+}
+
+type Dated = {name: Str, prefix: Str, date: Str}
+
+type Entry = {accessed: Int, blocks_512: Int, executable: Bool, ext: Str, gid: Int, group_executable: Bool, kind: Str, mode: Int, modified: Int, name: Str, other_executable: Bool, owner_executable: Bool, path: Path, setgid: Bool, setuid: Bool, size: Int, sticky: Bool, uid: Int, world_writable: Bool}
+
+pure parse_dated(name: Str) -> Dated? {
+  var stem = name
+  var i = 0
+  for c in name {
+    if c == "." {
+      stem = name[0..i]
+      break
+    }
+    i += 1
+  }
+  let n = stem.count_chars()
+  if n < 12 {
+    return null
+  }
+  let dash_pos = n - 11
+  if stem[dash_pos..dash_pos + 1] != "-" {
+    return null
+  }
+  let date_part = stem[dash_pos + 1..]
+  if date_part.count_chars() != 10 {
+    return null
+  }
+  if date_part[4..5] != "-" or date_part[7..8] != "-" {
+    return null
+  }
+  let ys = date_part[0..4]
+  let ms = date_part[5..7]
+  let ds = date_part[8..10]
+  if !digits_ok(ys) or !digits_ok(ms) or !digits_ok(ds) {
+    return null
+  }
+  let y = ys.parse_int() ?? -1
+  let m = ms.parse_int() ?? -1
+  let d = ds.parse_int() ?? -1
+  if m < 1 or m > 12 {
+    return null
+  }
+  if d < 1 or d > days_in_month(y, m) {
+    return null
+  }
+  let prefix = stem[0..dash_pos]
+  if prefix.count_chars() == 0 {
+    return null
+  }
+  Dated(name: name, prefix: prefix, date: date_part)
+}
+
+var dry_run = false
+var keep = 0
+var valid = true
+if args.len() == 1 {
+  let k = args[0]
+  if k == "" or !digits_ok(k) {
+    valid = false
+  } else {
+    let v = k.parse_int() ?? 0
+    if v < 1 {
+      valid = false
+    } else {
+      keep = v
+    }
+  }
+} else if args.len() == 2 {
+  if args[0] != "--dry-run" {
+    valid = false
+  } else {
+    dry_run = true
+    let k = args[1]
+    if k == "" or !digits_ok(k) {
+      valid = false
+    } else {
+      let v = k.parse_int() ?? 0
+      if v < 1 {
+        valid = false
+      } else {
+        keep = v
+      }
+    }
+  }
+} else {
+  valid = false
+}
+if !valid {
+  eprint "usage: main [--dry-run] KEEP"
+  exit 2
+}
+
+let dir = p"/work/backups"
+var files: List[Entry] = []
+for e in fs.children(dir)? {
+  if e.kind == "file" {
+    files += [e]
+  }
+}
+let sorted_files = files |> sort-by .name
+
+var dated_list: List[Dated] = []
+for e in sorted_files {
+  let d = parse_dated(e.name)
+  if d != null {
+    dated_list += [d]
+  }
+}
+
+var keep_set: Map[Bool] = {}
+var seen_prefixes: List[Str] = []
+for d in dated_list {
+  if d.prefix not in seen_prefixes {
+    seen_prefixes += [d.prefix]
+    var group: List[Dated] = []
+    for d2 in dated_list {
+      if d2.prefix == d.prefix {
+        group += [d2]
+      }
+    }
+    let by_name = group |> sort-by .name
+    let ordered = by_name |> sort-by .date
+    var idx = 0
+    for item in ordered {
+      if idx >= ordered.len() - keep {
+        keep_set[item.name] = true
+      }
+      idx += 1
+    }
+  }
+}
+
+for e in sorted_files {
+  let d = parse_dated(e.name)
+  if d == null {
+    print f"skip {e.name}"
+  } else if keep_set.get(e.name) ?? false {
+    print f"keep {e.name}"
+  } else {
+    print f"delete {e.name}"
+    if !dry_run {
+      e.path.remove()?
+    }
+  }
+}

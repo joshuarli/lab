@@ -1,0 +1,120 @@
+pure trim_space_tab(s: Str) -> Str {
+  let lead = rx"^[ \t]+".replace(s, with: "")
+  let tail = rx"[ \t]+$".replace(lead, with: "")
+  tail
+}
+
+pure unescape_from(s: Str, i: Int) -> Str? {
+  if i >= s.count_chars() {
+    return ""
+  }
+  let c = s[i]
+  if c == "\\" {
+    if i + 1 >= s.count_chars() {
+      return null
+    }
+    let d = s[i + 1]
+    if d == "\"" or d == "\\" {
+      let rest = unescape_from(s, i + 2)
+      if rest != null {
+        return d + rest
+      }
+      return null
+    }
+    return null
+  }
+  if c == "\"" {
+    return null
+  }
+  let rest = unescape_from(s, i + 1)
+  if rest != null {
+    return c + rest
+  }
+  return null
+}
+
+var envmap: Map[Str] = {}
+var bad: List[Int] = []
+var line_no = 0
+
+for line in p"/work/app.env".lines()? {
+  line_no += 1
+  if rx"^[ \t]*$".matches(line) {
+    continue
+  }
+  if rx"^[ \t]*#".matches(line) {
+    continue
+  }
+  let parts = rx"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$".captures(line)
+  if parts.len() == 0 {
+    bad += [line_no]
+    continue
+  }
+  let name = parts[1]
+  let rawval = trim_space_tab(parts[2])
+  if rawval.starts_with("\"") {
+    if rawval.count_chars() < 2 {
+      bad += [line_no]
+      continue
+    }
+    if not rawval.ends_with("\"") {
+      bad += [line_no]
+      continue
+    }
+    let interior = rawval[1..rawval.count_chars() - 1]
+    let un = unescape_from(interior, 0)
+    if un == null {
+      bad += [line_no]
+      continue
+    }
+    envmap[name] = un
+  } else {
+    if rawval.starts_with("'") {
+      if rawval.count_chars() < 2 {
+        bad += [line_no]
+        continue
+      }
+      if not rawval.ends_with("'") {
+        bad += [line_no]
+        continue
+      }
+      let interior = rawval[1..rawval.count_chars() - 1]
+      if rx"'".matches(interior) {
+        bad += [line_no]
+        continue
+      }
+      envmap[name] = interior
+    } else {
+      envmap[name] = rawval
+    }
+  }
+}
+
+if bad.len() > 0 {
+  for n in bad {
+    eprint f"app.env:{n}: malformed line"
+  }
+  exit 2
+}
+
+let cap = try run.capture --text printenv PATH
+match cap {
+  Ok(out) => {
+    if out.status.ok {
+      if "PATH" not in envmap {
+        envmap["PATH"] = out.stdout.trim()
+      }
+    }
+  }
+  Err(_) => ()
+}
+
+let cmd = process.command_argv(args[0], args)
+let result = unix.exec_env(cmd, envmap)
+match result {
+  Ok(_) => ()
+  Err(_) => {
+    eprint "cannot start command"
+    exit 127
+  }
+}

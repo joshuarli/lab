@@ -1,0 +1,77 @@
+use svc
+
+type Applied = {sku: Str, old: Int, new: Int}
+type Mismatched = {sku: Str, expected: Int, current: Int}
+type FailedItem = {sku: Str, kind: Str}
+
+pure kind_of(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+let text = p"prices.csv".read_text()?
+let lines = text.lines()
+
+var applied: List[Applied] = []
+var unchanged: List[Str] = []
+var mismatched: List[Mismatched] = []
+var failed: List[FailedItem] = []
+
+for i in range(lines.len()) {
+  if i == 0 {
+    continue
+  }
+  let line = lines[i]
+  if line.trim().is_empty() {
+    continue
+  }
+  let parts = line.split(",")
+  let sku = parts[0].trim()
+  let expected_old = parts[1].trim() as Int
+  let new_price = parts[2].trim() as Int
+
+  match svc.prices_get(sku) {
+    Err(e) => failed += [FailedItem(sku: sku, kind: kind_of(e))]
+    Ok(current) => {
+      if current.cents != expected_old {
+        mismatched += [Mismatched(sku: sku, expected: expected_old, current: current.cents)]
+      } else if new_price == current.cents {
+        unchanged += [sku]
+      } else {
+        match svc.prices_set(sku, current.cents, new_price) {
+          Ok(_) => applied += [Applied(sku: sku, old: expected_old, new: new_price)]
+          Err(svc.ServiceError.Conflict {..}) => {
+            match svc.prices_get(sku) {
+              Err(e2) => failed += [FailedItem(sku: sku, kind: kind_of(e2))]
+              Ok(fresh) => {
+                if fresh.cents != expected_old {
+                  mismatched += [Mismatched(sku: sku, expected: expected_old, current: fresh.cents)]
+                } else {
+                  match svc.prices_set(sku, current.cents, new_price) {
+                    Ok(_) => applied += [Applied(sku: sku, old: expected_old, new: new_price)]
+                    Err(e3) => failed += [FailedItem(sku: sku, kind: kind_of(e3))]
+                  }
+                }
+              }
+            }
+          }
+          Err(e) => failed += [FailedItem(sku: sku, kind: kind_of(e))]
+        }
+      }
+    }
+  }
+}
+
+let report = {applied: applied, unchanged: unchanged, mismatched: mismatched, failed: failed}
+print (json.encode(report, field_order: ["applied", "unchanged", "mismatched", "failed"])?)
+exit 4 if !mismatched.is_empty() or !failed.is_empty()
+exit 0

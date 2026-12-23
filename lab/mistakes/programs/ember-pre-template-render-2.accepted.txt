@@ -1,0 +1,109 @@
+pure is_blank(c: Str) -> Bool {
+  c == " " or c == "\t"
+}
+
+pure is_ident_start(c: Str) -> Bool {
+  c == "_" or (c >= "A" and c <= "Z") or (c >= "a" and c <= "z")
+}
+
+pure is_ident_part(c: Str) -> Bool {
+  is_ident_start(c) or (c >= "0" and c <= "9")
+}
+
+type Tmpl = {rel: Str, full: Path, mode: Int}
+type Plan = {dest_rel: Str, mode: Int, rendered: Str}
+
+let templates_root = p"/work/templates"
+let out_root = p"/work/out"
+let vars: Map[Any] = json.read(p"/work/vars.json")?.require(Map[Any])?
+
+let filtered: List[Tmpl] = collect {
+  for entry in fs.walk(templates_root, gitignore: false, hidden: true)? {
+    let rel = entry.path.relative_to(templates_root).display()
+    yield Tmpl(rel: rel, full: entry.path, mode: entry.mode % 4096) when entry.kind == "file" and entry.name.byte_len() >= 5 and entry.name.byte_slice(entry.name.byte_len() - 5, 5) == ".tmpl"
+  }
+}
+
+let templates: List[Tmpl] = filtered |> sort-by .rel
+var plans: List[Plan] = []
+var err_lines: List[Str] = []
+
+for t in templates {
+  let text = t.full.read_text()?
+  let chars: List[Str] = [text[i..i + 1] for i in range(text.count_chars())]
+  var rendered: Str = ""
+  var missing: List[Str] = []
+  var i: Int = 0
+
+  while i < chars.len() {
+    if chars[i] == "{" and i + 1 < chars.len() and chars[i + 1] == "{" {
+      var j: Int = i + 2
+      while j < chars.len() and is_blank(chars[j]) {
+        j += 1
+      }
+      var matched: Bool = false
+      var var_name: Str = ""
+      var end_pos: Int = i
+      if j < chars.len() and is_ident_start(chars[j]) {
+        let name_start: Int = j
+        while j < chars.len() and is_ident_part(chars[j]) {
+          j += 1
+        }
+        let name_end: Int = j
+        while j < chars.len() and is_blank(chars[j]) {
+          j += 1
+        }
+        if j + 1 < chars.len() and chars[j] == "}" and chars[j + 1] == "}" {
+          matched = true
+          var_name = chars[name_start..name_end].join("")
+          end_pos = j + 2
+        }
+      }
+      if matched {
+        if var_name not in vars {
+          if var_name not in missing {
+            missing += [var_name]
+            err_lines += [f"{t.rel}: missing {var_name}"]
+          }
+          rendered += "{"
+        } else {
+          let value = vars[var_name]
+          var replacement: Str = ""
+          if value is Str {
+            replacement = value
+          }
+          if value is Int {
+            replacement = f"{value}"
+          }
+          rendered += replacement
+        }
+        i = end_pos
+      } else {
+        rendered += "{"
+        i += 1
+      }
+    } else {
+      rendered += chars[i]
+      i += 1
+    }
+  }
+
+  plans += [Plan(dest_rel: t.rel.byte_slice(0, t.rel.byte_len() - 5), mode: t.mode, rendered: rendered)]
+}
+
+if err_lines.len() > 0 {
+  for line in err_lines {
+    eprint f"{line}"
+  }
+  exit 2
+}
+
+out_root.mkdir(parents: true)?
+for plan in plans {
+  let dest = out_root / plan.dest_rel
+  dest.parent().mkdir(parents: true)?
+  dest.write(plan.rendered, mode: plan.mode)?
+}
+
+print f"rendered {templates.len()}"
+exit 0

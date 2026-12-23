@@ -1,0 +1,157 @@
+type FileEntry = {path: Str, size: Int, sha256: Str}
+
+pure is_blank(c: Str) -> Bool {
+  if c == " " {
+    return true
+  }
+  if c == "\t" {
+    return true
+  }
+  return false
+}
+
+pure trim_st(s: Str) -> Str {
+  let n = s.count_chars()
+  var lo = 0
+  var hi = n
+  while lo < hi {
+    let c = s[lo..lo + 1]
+    if !is_blank(c) {
+      break
+    }
+    lo += 1
+  }
+  while hi > lo {
+    let c = s[hi - 1..hi]
+    if !is_blank(c) {
+      break
+    }
+    hi -= 1
+  }
+  return s[lo..hi]
+}
+
+pure wild(pat: Str, name: Str) -> Bool {
+  let plen = pat.count_chars()
+  let nlen = name.count_chars()
+  var pi = 0
+  var ni = 0
+  var star = -1
+  var mark = 0
+  while ni < nlen {
+    if pi < plen {
+      let pc = pat[pi..pi + 1]
+      if pc == "?" {
+        pi += 1
+        ni += 1
+        continue
+      }
+      if pc == name[ni..ni + 1] {
+        pi += 1
+        ni += 1
+        continue
+      }
+      if pc == "*" {
+        star = pi
+        mark = ni
+        pi += 1
+        continue
+      }
+    }
+    if star != -1 {
+      pi = star + 1
+      mark += 1
+      ni = mark
+      continue
+    }
+    return false
+  }
+  while pi < plen {
+    if pat[pi..pi + 1] != "*" {
+      return false
+    }
+    pi += 1
+  }
+  return true
+}
+
+pure is_excluded(rel: Str, patterns: List[Str]) -> Bool {
+  for part in rel.split("/") {
+    for pat in patterns {
+      if wild(pat, part) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+pure same_entries(a: List[FileEntry], b: List[FileEntry]) -> Bool {
+  if a.len() != b.len() {
+    return false
+  }
+  for i in range(a.len()) {
+    let ea = a[i]
+    let eb = b[i]
+    if ea.path != eb.path {
+      return false
+    }
+    if ea.size != eb.size {
+      return false
+    }
+    if ea.sha256 != eb.sha256 {
+      return false
+    }
+  }
+  return true
+}
+
+let tree = p"/work/tree"
+let exclude_path = p"/work/exclude.txt"
+let manifest = p"/work/manifest.json"
+
+var patterns: List[Str] = []
+if exclude_path.exists()? {
+  for line in exclude_path.lines()? {
+    let trimmed = trim_st(line)
+    if trimmed.count_chars() > 0 and !trimmed.starts_with("#") {
+      patterns += [trimmed]
+    }
+  }
+}
+
+var results: List[FileEntry] = []
+if tree.exists()? {
+  for entry in fs.walk(tree, gitignore: false, hidden: true)? {
+    if entry.kind == "file" {
+      let rel = entry.path.relative_to(tree).display()
+      if !is_excluded(rel, patterns) {
+        let data = entry.path.read_bytes()?
+        results += [FileEntry(path: rel, size: entry.size, sha256: data.sha256().hex())]
+      }
+    }
+  }
+}
+
+let sorted = results |> sort-by .path
+let new_text = json.encode(sorted)?
+
+var unchanged = false
+if manifest.exists()? {
+  let parsed = try { json.read(manifest) }
+  if parsed is Ok(_) {
+    let existing_value = parsed?
+    let required = existing_value.require(List[FileEntry])
+    if required is Ok(_) {
+      let old = required?
+      unchanged = same_entries(old, sorted)
+    }
+  }
+}
+
+if unchanged {
+  print f"unchanged {sorted.len()}"
+} else {
+  manifest.write_atomic(new_text)?
+  print f"updated {sorted.len()}"
+}

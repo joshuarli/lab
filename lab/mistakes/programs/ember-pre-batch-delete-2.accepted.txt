@@ -1,0 +1,135 @@
+use svc
+
+pure digit_char(c: Str) -> Bool {
+  c in "0123456789"
+}
+
+if args.len() != 2 {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let collection = args[0]
+let cutoff = args[1]
+
+var valid: Bool = cutoff.count_chars() == 10
+if valid {
+  if cutoff[4..5] != "-" {
+    valid = false
+  }
+  if cutoff[7..8] != "-" {
+    valid = false
+  }
+}
+if valid {
+  if !digit_char(cutoff[0..1]) {
+    valid = false
+  }
+  if !digit_char(cutoff[1..2]) {
+    valid = false
+  }
+  if !digit_char(cutoff[2..3]) {
+    valid = false
+  }
+  if !digit_char(cutoff[3..4]) {
+    valid = false
+  }
+  if !digit_char(cutoff[5..6]) {
+    valid = false
+  }
+  if !digit_char(cutoff[6..7]) {
+    valid = false
+  }
+  if !digit_char(cutoff[8..9]) {
+    valid = false
+  }
+  if !digit_char(cutoff[9..10]) {
+    valid = false
+  }
+}
+if valid {
+  let month = cutoff[5..7] as Int
+  let day = cutoff[8..10] as Int
+  if month < 1 or month > 12 {
+    valid = false
+  }
+  if day < 1 or day > 31 {
+    valid = false
+  }
+}
+if !valid {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let rows = svc.records_list(collection)?
+
+var seen: Map[Bool] = {}
+var targets: List[Str] = []
+for row in rows {
+  if row.id not in seen {
+    seen[row.id] = true
+    if !row.hold {
+      if row.created < cutoff {
+        targets += [row.id]
+      }
+    }
+  }
+}
+
+let results = targets
+  |> par-map(jobs: 3, settle: true) { |id|
+    svc.records_delete(collection, id)?
+  }
+  |> collect()
+
+var deleted_ids: List[Str] = []
+var any_failed: Bool = false
+for i in range(results.len()) {
+  match results[i] {
+    Ok(deleted) => deleted_ids += [deleted.id]
+    Err(svc.ServiceError.Timeout {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: Timeout"
+    }
+    Err(svc.ServiceError.Unavailable {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: Unavailable"
+    }
+    Err(svc.ServiceError.RateLimited {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: RateLimited"
+    }
+    Err(svc.ServiceError.NotFound {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: NotFound"
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: PermissionDenied"
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: Invalid"
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: Conflict"
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: Failed"
+    }
+    Err(error) => {
+      any_failed = true
+      eprint f"failed to delete {targets[i]}: Failed: {error.message}"
+    }
+  }
+}
+
+let sorted_ids = deleted_ids |> sort()
+for id in sorted_ids {
+  print $id
+}
+
+exit 4 if any_failed

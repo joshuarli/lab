@@ -1,0 +1,42 @@
+type Row = {file: Str, exit: Int?}
+
+if args.len() == 0 {
+  eprint "usage: COMMAND [ARGS...]"
+  exit 2
+}
+
+let prog = args[0]
+var cmd_args: List[Str] = args[1..]
+let root = p"/work/in"
+
+let children = fs.children(root)?
+let files = children
+  |> where .kind == "file"
+  |> sort-by .name
+  |> collect()
+
+let mapped = files
+  |> par-map(jobs: 3) { |entry|
+    let argv: List[Str] = [prog, @cmd_args, entry.path.display()]
+    let captured = try run.capture @argv
+    match captured {
+      Ok(out) => Row(file: entry.name, exit: out.status.exit_code() ?? null)
+      Err(_) => Row(file: entry.name, exit: null)
+    }
+  }
+
+let results: List[Row] = mapped
+  |> collect()
+
+var all_ok = true
+for result in results {
+  if result.exit != 0 {
+    all_ok = false
+  }
+  print (json.encode(result, field_order: ["file", "exit"])?)
+}
+
+if all_ok {
+  exit 0
+}
+exit 4

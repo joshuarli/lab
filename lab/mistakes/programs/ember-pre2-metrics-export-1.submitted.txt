@@ -1,0 +1,75 @@
+use svc
+
+proc fetch_page(metric: Str, page: Int) -> svc.Page {
+  for attempt in range(3) {
+    match svc.metrics_page(metric, page) {
+      Ok(p) => return p
+      Err(svc.ServiceError.Timeout {..}) => continue
+      Err(svc.ServiceError.Unavailable {..}) => continue
+      Err(svc.ServiceError.RateLimited {..}) => continue
+      Err(e) => fail e.message
+    }
+  }
+  fail "metrics page could not be read"
+}
+
+cli main(metric: Str) {
+  var counts: Map[Int] = {}
+  var mins: Map[Int] = {}
+  var maxs: Map[Int] = {}
+  var sums: Map[Int] = {}
+
+  var page_num = 1
+  var total_pages = 1
+  while page_num <= total_pages {
+    let result = try { fetch_page(metric, page_num) }
+    match result {
+      Ok(page) => {
+        total_pages = page.pages
+        for sample in page.samples {
+          let host = sample.host
+          let maybe_value = sample.value
+          if maybe_value != null {
+            let value = maybe_value
+            let c = counts.get(host) ?? 0
+            counts[host] = c + 1
+            sums[host] = (sums.get(host) ?? 0) + value
+            if c == 0 {
+              mins[host] = value
+              maxs[host] = value
+            } else {
+              let cur_min = mins.get(host) ?? value
+              if value < cur_min {
+                mins[host] = value
+              }
+              let cur_max = maxs.get(host) ?? value
+              if value > cur_max {
+                maxs[host] = value
+              }
+            }
+          }
+        }
+        page_num += 1
+      }
+      Err(e) => {
+        eprint f"failed to read page {page_num}"
+        exit 4
+      }
+    }
+  }
+
+  let hosts = counts.keys() |> sort()
+  var csv = "host,count,min,max,mean\n"
+  for host in hosts {
+    let c = counts.get(host) ?? 0
+    let mn = mins.get(host) ?? 0
+    let mx = maxs.get(host) ?? 0
+    let s = sums.get(host) ?? 0
+    let mean = (s * 2 + c) / (c * 2)
+    csv += f"{host},{c},{mn},{mx},{mean}\n"
+  }
+
+  let dest = p"/work/metrics.csv"
+  dest.write_atomic(csv)
+  print f"{hosts.len()}"
+}

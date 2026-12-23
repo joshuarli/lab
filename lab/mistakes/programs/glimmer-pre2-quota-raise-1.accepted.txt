@@ -1,0 +1,66 @@
+use svc
+
+type Request = {team: Str, resource: Str, limit: Int}
+type Applied = {team: Str, resource: Str, limit: Int}
+type Rejected = {team: Str, resource: Str, reason: Str}
+type Output = {applied: List[Applied], rejected: List[Rejected]}
+
+let requests = json.read(p"/work/requests.json")?.require(List[Request])?
+
+var order: List[Str] = []
+var best: Map[Request] = {}
+
+for req in requests {
+  let key = f"{req.team} {req.resource}"
+  if best.get(key) is Err(_) {
+    order += [key]
+    best = best.set(key, req)
+  } else {
+    let cur = best.get(key) ?? req
+    if req.limit > cur.limit {
+      best = best.set(key, req)
+    }
+  }
+}
+
+var merged: List[Request] = []
+for key in order {
+  merged += [best.get(key) ?? Request(team: "", resource: "", limit: 0)]
+}
+
+var applied: List[Applied] = []
+var rejected: List[Rejected] = []
+var any_hard = false
+
+for req in merged {
+  match svc.quota_get(req.team, req.resource) {
+    Err(_) => {
+      rejected += [Rejected(team: req.team, resource: req.resource, reason: "unreadable")]
+      any_hard = true
+    }
+    Ok(quota) => {
+      if req.limit <= quota.limit {
+        rejected += [Rejected(team: req.team, resource: req.resource, reason: "not-higher")]
+      } else {
+        if quota.used >= req.limit {
+          rejected += [Rejected(team: req.team, resource: req.resource, reason: "in-use")]
+        } else {
+          match svc.quota_set(req.team, req.resource, req.limit) {
+            Err(_) => {
+              rejected += [Rejected(team: req.team, resource: req.resource, reason: "write-failed")]
+              any_hard = true
+            }
+            Ok(_) => {
+              applied += [Applied(team: req.team, resource: req.resource, limit: req.limit)]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+let output = Output(applied: applied, rejected: rejected)
+print (json.encode(output)?)
+exit 4 if any_hard
+exit 0

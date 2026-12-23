@@ -1,0 +1,111 @@
+use svc
+
+type Entry = {ref: Str, cents: Int}
+
+proc fetch_invoice(cursor: Str?, attempt: Int) -> Result[svc.InvoicePage, Error] {
+  let r = svc.invoices_page(cursor)
+  match r {
+    Ok(page) => r
+    Err(svc.ServiceError.RateLimited {..}) => if attempt < 3 { fetch_invoice(cursor, attempt + 1) } else { r }
+    else => r
+  }
+}
+
+proc fetch_payment(cursor: Str?, attempt: Int) -> Result[svc.PaymentPage, Error] {
+  let r = svc.payments_page(cursor)
+  match r {
+    Ok(page) => r
+    Err(svc.ServiceError.RateLimited {..}) => if attempt < 3 { fetch_payment(cursor, attempt + 1) } else { r }
+    else => r
+  }
+}
+
+proc fail_invoice(r: Result[svc.InvoicePage, Error]) -> svc.InvoicePage {
+  match r {
+    Ok(page) => page
+    Err(svc.ServiceError.Timeout {..}) => { eprint "failed: Timeout"; exit 5 }
+    Err(svc.ServiceError.Unavailable {..}) => { eprint "failed: Unavailable"; exit 5 }
+    Err(svc.ServiceError.RateLimited {..}) => { eprint "failed: RateLimited"; exit 5 }
+    Err(svc.ServiceError.NotFound {..}) => { eprint "failed: NotFound"; exit 5 }
+    Err(svc.ServiceError.PermissionDenied {..}) => { eprint "failed: PermissionDenied"; exit 5 }
+    Err(svc.ServiceError.Invalid {..}) => { eprint "failed: Invalid"; exit 5 }
+    Err(svc.ServiceError.Conflict {..}) => { eprint "failed: Conflict"; exit 5 }
+    Err(svc.ServiceError.Failed {..}) => { eprint "failed: Failed"; exit 5 }
+    else => { eprint "failed: Failed"; exit 5 }
+  }
+}
+
+proc fail_payment(r: Result[svc.PaymentPage, Error]) -> svc.PaymentPage {
+  match r {
+    Ok(page) => page
+    Err(svc.ServiceError.Timeout {..}) => { eprint "failed: Timeout"; exit 5 }
+    Err(svc.ServiceError.Unavailable {..}) => { eprint "failed: Unavailable"; exit 5 }
+    Err(svc.ServiceError.RateLimited {..}) => { eprint "failed: RateLimited"; exit 5 }
+    Err(svc.ServiceError.NotFound {..}) => { eprint "failed: NotFound"; exit 5 }
+    Err(svc.ServiceError.PermissionDenied {..}) => { eprint "failed: PermissionDenied"; exit 5 }
+    Err(svc.ServiceError.Invalid {..}) => { eprint "failed: Invalid"; exit 5 }
+    Err(svc.ServiceError.Conflict {..}) => { eprint "failed: Conflict"; exit 5 }
+    Err(svc.ServiceError.Failed {..}) => { eprint "failed: Failed"; exit 5 }
+    else => { eprint "failed: Failed"; exit 5 }
+  }
+}
+
+var invoices: List[svc.Invoice] = []
+var cursor: Str? = null
+var done = false
+while not done {
+  let page = fail_invoice(fetch_invoice(cursor, 1))
+  invoices += page.items
+  if page.next == null {
+    done = true
+  } else {
+    cursor = page.next
+  }
+}
+
+var payments: List[svc.Payment] = []
+cursor = null
+done = false
+while not done {
+  let page = fail_payment(fetch_payment(cursor, 1))
+  payments += page.items
+  if page.next == null {
+    done = true
+  } else {
+    cursor = page.next
+  }
+}
+
+var totals: Map[Int] = {}
+for inv in invoices {
+  totals[inv.ref] = 0
+}
+
+var orphans: List[Str] = []
+for pay in payments {
+  let key = pay.ref.trim().upper()
+  if key in totals {
+    totals[key] = (totals.get(key) ?? 0) + pay.cents
+  } else {
+    orphans += [pay.id]
+  }
+}
+
+var unpaid: List[Entry] = []
+var overpaid: List[Entry] = []
+for inv in invoices {
+  let total = totals.get(inv.ref) ?? 0
+  if total < inv.cents {
+    unpaid += [Entry(ref: inv.ref, cents: inv.cents - total)]
+  } else if total > inv.cents {
+    overpaid += [Entry(ref: inv.ref, cents: total - inv.cents)]
+  }
+}
+
+unpaid = unpaid |> sort-by .ref
+overpaid = overpaid |> sort-by .ref
+
+let output = {unpaid: unpaid, overpaid: overpaid, orphans: orphans}
+print (json.encode(output, field_order: ["unpaid", "overpaid", "orphans"])?)
+exit 0 if unpaid.len() == 0 and overpaid.len() == 0 and orphans.len() == 0
+exit 4

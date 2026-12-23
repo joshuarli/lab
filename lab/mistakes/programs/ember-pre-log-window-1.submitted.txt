@@ -1,0 +1,244 @@
+pure is_timestamp(s: Str) -> Bool {
+  let n = s.byte_len()
+  if n != 20 and n != 22 and n != 23 and n != 24 {
+    return false
+  }
+  if s.byte_len() != s.count_chars() {
+    return false
+  }
+  var valid = true
+  for i in range(n) {
+    let c = s.byte_slice(i, 1)
+    if i == 4 {
+      if c != "-" {
+        valid = false
+      }
+    }
+    if i == 7 {
+      if c != "-" {
+        valid = false
+      }
+    }
+    if i == 10 {
+      if c != "T" {
+        valid = false
+      }
+    }
+    if i == 13 {
+      if c != ":" {
+        valid = false
+      }
+    }
+    if i == 16 {
+      if c != ":" {
+        valid = false
+      }
+    }
+    if i == n - 1 {
+      if c != "Z" {
+        valid = false
+      }
+    }
+    if i == 19 and n > 20 {
+      if c != "." {
+        valid = false
+      }
+    }
+    var digit_pos = true
+    if i == 4 or i == 7 or i == 10 or i == 13 or i == 16 {
+      digit_pos = false
+    }
+    if i == n - 1 {
+      digit_pos = false
+    }
+    if i == 19 and n > 20 {
+      digit_pos = false
+    }
+    if digit_pos {
+      if c < "0" {
+        valid = false
+      }
+      if c > "9" {
+        valid = false
+      }
+    }
+  }
+  return valid
+}
+
+pure normalize(s: Str) -> Str {
+  let base = s.byte_slice(0, 19)
+  let n = s.byte_len()
+  if n == 20 {
+    return base + ".000"
+  }
+  let frac = s.byte_slice(20, n - 21)
+  if frac.byte_len() == 1 {
+    return base + "." + frac + "00"
+  }
+  if frac.byte_len() == 2 {
+    return base + "." + frac + "0"
+  }
+  return base + "." + frac
+}
+
+var start_norm: Str? = null
+var end_norm: Str? = null
+var have_start = false
+var have_end = false
+var want_start = false
+var want_end = false
+
+for a in args {
+  if want_start {
+    if is_timestamp(a) {
+      start_norm = normalize(a)
+      have_start = true
+      want_start = false
+    }
+    if is_timestamp(a) == false {
+      eprint "usage: [--start TIME] [--end TIME]"
+      exit 2
+    }
+  }
+  if want_end {
+    if is_timestamp(a) {
+      end_norm = normalize(a)
+      have_end = true
+      want_end = false
+    }
+    if is_timestamp(a) == false {
+      eprint "usage: [--start TIME] [--end TIME]"
+      exit 2
+    }
+  }
+  if want_start == false and want_end == false {
+    if a == "--start" {
+      if have_start {
+        eprint "usage: [--start TIME] [--end TIME]"
+        exit 2
+      }
+      want_start = true
+    }
+    if a == "--end" {
+      if have_end {
+        eprint "usage: [--start TIME] [--end TIME]"
+        exit 2
+      }
+      want_end = true
+    }
+    if a != "--start" and a != "--end" {
+      eprint "usage: [--start TIME] [--end TIME]"
+      exit 2
+    }
+  }
+}
+
+if want_start or want_end {
+  eprint "usage: [--start TIME] [--end TIME]"
+  exit 2
+}
+
+let text = io.stdin_text()?
+let raw_lines = text.split("\n")
+
+var debug_count = 0
+var info_count = 0
+var warn_count = 0
+var error_count = 0
+var kept = 0
+var skipped = 0
+var first_text: Str? = null
+var last_text: Str? = null
+var first_norm: Str? = null
+var last_norm: Str? = null
+
+for idx in range(raw_lines.len()) {
+  let line = raw_lines[idx]
+  if idx == raw_lines.len() - 1 and line == "" {
+    continue
+  }
+  let parts = line.split(" ", maxsplit: 2)
+  var is_entry = false
+  var ts = ""
+  var level = ""
+  var message = ""
+  if parts.len() == 3 {
+    ts = parts[0]
+    level = parts[1]
+    message = parts[2]
+    is_entry = is_timestamp(ts)
+    if message == "" {
+      is_entry = false
+    }
+    if level != "DEBUG" and level != "INFO" and level != "WARN" and level != "ERROR" {
+      is_entry = false
+    }
+  }
+  if is_entry == false {
+    skipped += 1
+    continue
+  }
+  let norm = normalize(ts)
+  var inside = true
+  if start_norm != null {
+    let lo = start_norm ?? ""
+    if norm < lo {
+      inside = false
+    }
+  }
+  if end_norm != null {
+    let hi = end_norm ?? ""
+    if norm >= hi {
+      inside = false
+    }
+  }
+  if inside == false {
+    continue
+  }
+  kept += 1
+  if level == "DEBUG" {
+    debug_count += 1
+  }
+  if level == "INFO" {
+    info_count += 1
+  }
+  if level == "WARN" {
+    warn_count += 1
+  }
+  if level == "ERROR" {
+    error_count += 1
+  }
+  var update_first = false
+  if first_norm == null {
+    update_first = true
+  }
+  if first_norm != null {
+    let cur_first = first_norm ?? ""
+    if norm < cur_first {
+      update_first = true
+    }
+  }
+  if update_first {
+    first_norm = norm
+    first_text = ts
+  }
+  var update_last = false
+  if last_norm == null {
+    update_last = true
+  }
+  if last_norm != null {
+    let cur_last = last_norm ?? ""
+    if norm >= cur_last {
+      update_last = true
+    }
+  }
+  if update_last {
+    last_norm = norm
+    last_text = ts
+  }
+}
+
+var counts: Map[Int] = {"DEBUG": debug_count, "INFO": info_count, "WARN": warn_count, "ERROR": error_count}
+let result = {counts: counts, kept: kept, skipped: skipped, first: first_text, last: last_text}
+print (json.encode(result)?)

@@ -1,0 +1,115 @@
+use svc
+
+type SheetRow = {sku: Str, count: Str, locked: Str}
+type Adjusted = {sku: Str, delta: Int}
+type Failed = {sku: Str, kind: Str}
+
+pure stock_kind(r: Result[List[svc.Count], Error]) -> Str {
+  match r {
+    Ok(_) => "Ok"
+    Err(svc.ServiceError.Timeout {..}) => "Timeout"
+    Err(svc.ServiceError.Unavailable {..}) => "Unavailable"
+    Err(svc.ServiceError.RateLimited {..}) => "RateLimited"
+    Err(svc.ServiceError.NotFound {..}) => "NotFound"
+    Err(svc.ServiceError.PermissionDenied {..}) => "PermissionDenied"
+    Err(svc.ServiceError.Invalid {..}) => "Invalid"
+    Err(svc.ServiceError.Conflict {..}) => "Conflict"
+    Err(svc.ServiceError.Failed {..}) => "Failed"
+    else => "Failed"
+  }
+}
+
+pure ledger_kind(r: Result[svc.Entry, Error]) -> Str {
+  match r {
+    Ok(_) => "Ok"
+    Err(svc.ServiceError.Timeout {..}) => "Timeout"
+    Err(svc.ServiceError.Unavailable {..}) => "Unavailable"
+    Err(svc.ServiceError.RateLimited {..}) => "RateLimited"
+    Err(svc.ServiceError.NotFound {..}) => "NotFound"
+    Err(svc.ServiceError.PermissionDenied {..}) => "PermissionDenied"
+    Err(svc.ServiceError.Invalid {..}) => "Invalid"
+    Err(svc.ServiceError.Conflict {..}) => "Conflict"
+    Err(svc.ServiceError.Failed {..}) => "Failed"
+    else => "Failed"
+  }
+}
+
+let site = args[0]
+let sheet = csv.read(p"/work/stock.csv")?.require(List[SheetRow])?
+
+var warehouse: List[svc.Count] = []
+var warehouse_ok = false
+var last_kind = "Failed"
+var attempt = 0
+while attempt < 3 and warehouse_ok == false {
+  attempt += 1
+  let r = svc.stock_list(site)
+  let k = stock_kind(r)
+  if k == "Ok" {
+    warehouse = r ?? []
+    warehouse_ok = true
+  }
+  if k != "Ok" {
+    last_kind = k
+  }
+  if k != "Timeout" and k != "Unavailable" and k != "RateLimited" and k != "Ok" {
+    attempt = 3
+  }
+}
+
+if warehouse_ok == false {
+  eprint f"{last_kind}"
+  exit 5
+}
+
+var sheet_counts: Map[Int] = {}
+var locked_map: Map[Bool] = {}
+for row in sheet {
+  let c = row.count as Int
+  sheet_counts = sheet_counts.set(row.sku, c)
+  if row.locked == "yes" {
+    locked_map = locked_map.set(row.sku, true)
+  }
+}
+
+var warehouse_counts: Map[Int] = {}
+for entry in warehouse {
+  warehouse_counts = warehouse_counts.set(entry.sku, entry.count)
+}
+
+var all_skus: Map[Bool] = {}
+for sku in sheet_counts.keys() {
+  all_skus = all_skus.set(sku, true)
+}
+for sku in warehouse_counts.keys() {
+  all_skus = all_skus.set(sku, true)
+}
+
+let skus = all_skus.keys() |> sort()
+
+var adjusted: List[Adjusted] = []
+var locked_list: List[Str] = []
+var failed: List[Failed] = []
+
+for sku in skus {
+  let sheet_count = sheet_counts.get(sku) ?? 0
+  let warehouse_count = warehouse_counts.get(sku) ?? 0
+  if sheet_count != warehouse_count {
+    let is_locked = locked_map.get(sku) ?? false
+    if is_locked {
+      locked_list += [sku]
+    } else {
+      let delta = warehouse_count - sheet_count
+      let r = svc.ledger_adjust(site, sku, delta)
+      if r is Err(_) {
+        failed += [Failed(sku: sku, kind: ledger_kind(r))]
+      } else {
+        adjusted += [Adjusted(sku: sku, delta: delta)]
+      }
+    }
+  }
+}
+
+let output = {adjusted: adjusted, failed: failed, locked: locked_list}
+print (json.encode(output)?)
+exit 4 if failed.len() > 0

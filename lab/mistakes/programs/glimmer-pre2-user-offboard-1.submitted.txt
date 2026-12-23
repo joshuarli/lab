@@ -1,0 +1,141 @@
+use svc
+
+let listed = svc.users_list("departed")
+match listed {
+  Ok(accounts) => {
+    var any_failed = false
+    for account in accounts {
+      if account.disabled {
+        print (json.encode({name: account.name, result: "skipped", step: null, kind: null}, field_order: ["name", "result", "step", "kind"])?)
+      } else {
+        var revoke_ok = false
+        var revoke_kind: Str? = null
+        for attempt in range(3) {
+          if revoke_ok or revoke_kind != null {
+            break
+          }
+          let rev = svc.tokens_revoke(account.name)
+          match rev {
+            Ok(_) => {
+              revoke_ok = true
+            }
+            Err(svc.ServiceError.Timeout {..}) => {
+              if attempt == 2 {
+                revoke_kind = "Timeout"
+              }
+            }
+            Err(svc.ServiceError.Unavailable {..}) => {
+              if attempt == 2 {
+                revoke_kind = "Unavailable"
+              }
+            }
+            Err(svc.ServiceError.RateLimited {..}) => {
+              if attempt == 2 {
+                revoke_kind = "RateLimited"
+              }
+            }
+            Err(svc.ServiceError.NotFound {..}) => {
+              revoke_kind = "NotFound"
+            }
+            Err(svc.ServiceError.PermissionDenied {..}) => {
+              revoke_kind = "PermissionDenied"
+            }
+            Err(svc.ServiceError.Invalid {..}) => {
+              revoke_kind = "Invalid"
+            }
+            Err(svc.ServiceError.Conflict {..}) => {
+              revoke_kind = "Conflict"
+            }
+            Err(svc.ServiceError.Failed {..}) => {
+              revoke_kind = "Failed"
+            }
+            else => {
+              revoke_kind = "Failed"
+            }
+          }
+        }
+        if not revoke_ok {
+          any_failed = true
+          print (json.encode({name: account.name, result: "failed", step: "revoke", kind: revoke_kind}, field_order: ["name", "result", "step", "kind"])?)
+        } else {
+          let dis = svc.users_disable(account.name)
+          var disable_kind: Str? = null
+          match dis {
+            Ok(_) => {
+              print (json.encode({name: account.name, result: "offboarded", step: null, kind: null}, field_order: ["name", "result", "step", "kind"])?)
+            }
+            Err(svc.ServiceError.Timeout {..}) => {
+              disable_kind = "Timeout"
+            }
+            Err(svc.ServiceError.Unavailable {..}) => {
+              disable_kind = "Unavailable"
+            }
+            Err(svc.ServiceError.RateLimited {..}) => {
+              disable_kind = "RateLimited"
+            }
+            Err(svc.ServiceError.NotFound {..}) => {
+              disable_kind = "NotFound"
+            }
+            Err(svc.ServiceError.PermissionDenied {..}) => {
+              disable_kind = "PermissionDenied"
+            }
+            Err(svc.ServiceError.Invalid {..}) => {
+              disable_kind = "Invalid"
+            }
+            Err(svc.ServiceError.Conflict {..}) => {
+              disable_kind = "Conflict"
+            }
+            Err(svc.ServiceError.Failed {..}) => {
+              disable_kind = "Failed"
+            }
+            else => {
+              disable_kind = "Failed"
+            }
+          }
+          if disable_kind != null {
+            any_failed = true
+            print (json.encode({name: account.name, result: "failed", step: "disable", kind: disable_kind}, field_order: ["name", "result", "step", "kind"])?)
+          }
+        }
+      }
+    }
+    exit 4 if any_failed
+    exit 0
+  }
+  Err(svc.ServiceError.Timeout {..}) => {
+    eprint "Timeout"
+    exit 5
+  }
+  Err(svc.ServiceError.Unavailable {..}) => {
+    eprint "Unavailable"
+    exit 5
+  }
+  Err(svc.ServiceError.RateLimited {..}) => {
+    eprint "RateLimited"
+    exit 5
+  }
+  Err(svc.ServiceError.NotFound {..}) => {
+    eprint "NotFound"
+    exit 5
+  }
+  Err(svc.ServiceError.PermissionDenied {..}) => {
+    eprint "PermissionDenied"
+    exit 5
+  }
+  Err(svc.ServiceError.Invalid {..}) => {
+    eprint "Invalid"
+    exit 5
+  }
+  Err(svc.ServiceError.Conflict {..}) => {
+    eprint "Conflict"
+    exit 5
+  }
+  Err(svc.ServiceError.Failed {..}) => {
+    eprint "Failed"
+    exit 5
+  }
+  else => {
+    eprint "Failed"
+    exit 5
+  }
+}

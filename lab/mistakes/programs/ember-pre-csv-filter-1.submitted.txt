@@ -1,0 +1,346 @@
+type Pred = {idx: Int, op: Str, value: Str}
+
+const NUMBER_RE = rx"^-?[0-9]+(\.[0-9]+)?$"
+
+pure is_number(s: Str) -> Bool {
+  if s.count_chars() == 0 {
+    return false
+  }
+  return NUMBER_RE.matches(s)
+}
+
+pure find_char(s: Str, target: Str) -> Int {
+  for i in range(s.count_chars()) {
+    if s[i] == target {
+      return i
+    }
+  }
+  return -1
+}
+
+pure strip_leading_zeros(s: Str) -> Str {
+  if s.count_chars() > 1 and s[0] == "0" {
+    return strip_leading_zeros(s[1..])
+  }
+  return s
+}
+
+pure is_all_zeros(s: Str) -> Bool {
+  for i in range(s.count_chars()) {
+    if s[i] != "0" {
+      return false
+    }
+  }
+  return true
+}
+
+pure pad_right_zeros(s: Str, width: Int) -> Str {
+  var out = s
+  while out.count_chars() < width {
+    out = out + "0"
+  }
+  return out
+}
+
+pure cmp_magnitude_text(a: Str, b: Str) -> Int {
+  var mag = 0
+  var i = 0
+  while i < a.count_chars() and mag == 0 {
+    if a[i] != b[i] {
+      let da = find_char("0123456789", a[i])
+      let db = find_char("0123456789", b[i])
+      if da > db {
+        mag = 1
+      } else {
+        mag = -1
+      }
+    }
+    i = i + 1
+  }
+  return mag
+}
+
+pure cmp_decimal(a: Str, b: Str) -> Int {
+  var neg_a = false
+  var abs_a = a
+  if a.count_chars() > 0 and a[0] == "-" {
+    neg_a = true
+    abs_a = a[1..]
+  }
+  var neg_b = false
+  var abs_b = b
+  if b.count_chars() > 0 and b[0] == "-" {
+    neg_b = true
+    abs_b = b[1..]
+  }
+  let dot_a = find_char(abs_a, ".")
+  var int_a = abs_a
+  var frac_a = ""
+  if dot_a >= 0 {
+    int_a = abs_a[0..dot_a]
+    frac_a = abs_a[dot_a + 1..]
+  }
+  let dot_b = find_char(abs_b, ".")
+  var int_b = abs_b
+  var frac_b = ""
+  if dot_b >= 0 {
+    int_b = abs_b[0..dot_b]
+    frac_b = abs_b[dot_b + 1..]
+  }
+  int_a = strip_leading_zeros(int_a)
+  int_b = strip_leading_zeros(int_b)
+  let zero_a = int_a == "0" and is_all_zeros(frac_a)
+  let zero_b = int_b == "0" and is_all_zeros(frac_b)
+  var sign_a = 0
+  if zero_a == false {
+    if neg_a {
+      sign_a = -1
+    } else {
+      sign_a = 1
+    }
+  }
+  var sign_b = 0
+  if zero_b == false {
+    if neg_b {
+      sign_b = -1
+    } else {
+      sign_b = 1
+    }
+  }
+  if sign_a != sign_b {
+    if sign_a < sign_b {
+      return -1
+    } else {
+      return 1
+    }
+  }
+  if sign_a == 0 {
+    return 0
+  }
+  var mag = 0
+  if int_a.count_chars() != int_b.count_chars() {
+    if int_a.count_chars() > int_b.count_chars() {
+      mag = 1
+    } else {
+      mag = -1
+    }
+  } else {
+    mag = cmp_magnitude_text(int_a, int_b)
+    if mag == 0 {
+      var width = frac_a.count_chars()
+      if frac_b.count_chars() > width {
+        width = frac_b.count_chars()
+      }
+      let fa = pad_right_zeros(frac_a, width)
+      let fb = pad_right_zeros(frac_b, width)
+      mag = cmp_magnitude_text(fa, fb)
+    }
+  }
+  if sign_a > 0 {
+    return mag
+  } else {
+    return -mag
+  }
+}
+
+pure csv_escape(field: Str) -> Str {
+  var needs = false
+  for i in range(field.count_chars()) {
+    let ch = field[i]
+    if ch == "," or ch == "\"" or ch == "\n" or ch == "\r" {
+      needs = true
+    }
+  }
+  if needs == false {
+    return field
+  }
+  var out = "\""
+  for i in range(field.count_chars()) {
+    let ch = field[i]
+    if ch == "\"" {
+      out = out + "\"\""
+    } else {
+      out = out + ch
+    }
+  }
+  out = out + "\""
+  return out
+}
+
+pure encode_record(row: List[Str]) -> Str {
+  var out = ""
+  var first = true
+  for field in row {
+    if first == false {
+      out = out + ","
+    }
+    first = false
+    out = out + csv_escape(field)
+  }
+  return out
+}
+
+let input_path = p"/work/data.csv"
+let output_path = p"/work/out.csv"
+let text = input_path.read_text()?
+
+var records: List[List[Str]] = []
+var record: List[Str] = []
+var field = ""
+var in_quotes = false
+var at_field_start = true
+var i = 0
+let n = text.count_chars()
+while i < n {
+  let ch = text[i]
+  if in_quotes {
+    if ch == "\"" {
+      if i + 1 < n and text[i + 1] == "\"" {
+        field = field + "\""
+        i = i + 2
+      } else {
+        in_quotes = false
+        i = i + 1
+      }
+    } else {
+      field = field + ch
+      i = i + 1
+    }
+  } else if at_field_start and ch == "\"" {
+    in_quotes = true
+    at_field_start = false
+    i = i + 1
+  } else if ch == "," {
+    record += [field]
+    field = ""
+    at_field_start = true
+    i = i + 1
+  } else if ch == "\n" {
+    record += [field]
+    field = ""
+    at_field_start = true
+    records += [record]
+    record = []
+    i = i + 1
+  } else {
+    field = field + ch
+    at_field_start = false
+    i = i + 1
+  }
+}
+if record.len() > 0 or field.count_chars() > 0 or at_field_start == false {
+  record += [field]
+  records += [record]
+}
+
+var headers: List[Str] = []
+if records.len() > 0 {
+  headers = records[0]
+}
+var rows: List[List[Str]] = []
+if records.len() > 1 {
+  rows = records[1..]
+}
+
+var preds: List[Pred] = []
+for arg in args {
+  let n_arg = arg.count_chars()
+  var idx = -1
+  for j in range(n_arg) {
+    if idx == -1 {
+      let ch = arg[j]
+      if ch == "=" or ch == "!" or ch == "<" or ch == ">" {
+        idx = j
+      }
+    }
+  }
+  if idx == -1 {
+    eprint "usage error: invalid predicate"
+    exit 2
+  }
+  let column = arg[0..idx]
+  var two = ""
+  if idx + 2 <= n_arg {
+    two = arg[idx..idx + 2]
+  }
+  var op = ""
+  var value_start = idx + 1
+  if two == ">=" or two == "<=" or two == "!=" {
+    op = two
+    value_start = idx + 2
+  } else if arg[idx] == ">" or arg[idx] == "<" or arg[idx] == "=" {
+    op = arg[idx]
+  } else {
+    eprint "usage error: invalid predicate"
+    exit 2
+  }
+  let value = arg[value_start..]
+  var col_idx = -1
+  for j in range(headers.len()) {
+    if headers[j] == column {
+      col_idx = j
+    }
+  }
+  if col_idx == -1 {
+    eprint "usage error: unknown column"
+    exit 2
+  }
+  if op == ">" or op == ">=" or op == "<" or op == "<=" {
+    if is_number(value) == false {
+      eprint "usage error: invalid numeric value"
+      exit 2
+    }
+  }
+  preds += [Pred(idx: col_idx, op: op, value: value)]
+}
+
+var output = ""
+var kept_count = 0
+if records.len() > 0 {
+  output = output + encode_record(headers) + "\n"
+  for row in rows {
+    var keep = true
+    for pred in preds {
+      let row_field = row[pred.idx]
+      if pred.op == "=" {
+        if row_field != pred.value {
+          keep = false
+        }
+      } else if pred.op == "!=" {
+        if row_field == pred.value {
+          keep = false
+        }
+      } else {
+        if is_number(row_field) == false {
+          keep = false
+        } else {
+          let c = cmp_decimal(row_field, pred.value)
+          if pred.op == ">" {
+            if c <= 0 {
+              keep = false
+            }
+          } else if pred.op == ">=" {
+            if c < 0 {
+              keep = false
+            }
+          } else if pred.op == "<" {
+            if c >= 0 {
+              keep = false
+            }
+          } else if pred.op == "<=" {
+            if c > 0 {
+              keep = false
+            }
+          }
+        }
+      }
+    }
+    if keep {
+      kept_count = kept_count + 1
+      output = output + encode_record(row) + "\n"
+    }
+  }
+}
+
+output_path.write_atomic(output)
+print (kept_count)

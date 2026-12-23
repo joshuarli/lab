@@ -1,0 +1,122 @@
+type Tmpl = {rel: Str, path: Path, mode: Int, rendered: Str, missing: List[Str]}
+type RawTmpl = {rel: Str, path: Path, mode: Int}
+type Scan = {names: List[Str], rendered: Str}
+
+pure ident_start(c: Str) -> Bool {
+  (c >= "A" and c <= "Z") or (c >= "a" and c <= "z") or c == "_"
+}
+
+pure ident_part(c: Str) -> Bool {
+  (c >= "0" and c <= "9") or ident_start(c)
+}
+
+pure scan_template(chars: List[Str], vars: Map[Str]) -> Scan {
+  var names: List[Str] = []
+  var rendered = ""
+  var i = 0
+  while i < chars.len() {
+    var matched = false
+    var name = ""
+    var after = i + 1
+    if i + 1 < chars.len() and chars[i] == "{" and chars[i + 1] == "{" {
+      var j = i + 2
+      while j < chars.len() and (chars[j] == " " or chars[j] == "\t") {
+        j += 1
+      }
+      if j < chars.len() and ident_start(chars[j]) {
+        let start_name = j
+        j += 1
+        while j < chars.len() and ident_part(chars[j]) {
+          j += 1
+        }
+        var k = start_name
+        while k < j {
+          name += chars[k]
+          k += 1
+        }
+        while j < chars.len() and (chars[j] == " " or chars[j] == "\t") {
+          j += 1
+        }
+        if j + 1 < chars.len() and chars[j] == "}" and chars[j + 1] == "}" {
+          matched = true
+          after = j + 2
+        }
+      }
+    }
+    if matched {
+      names += [name]
+      rendered += vars.get(name) ?? ""
+      i = after
+    } else {
+      rendered += chars[i]
+      i += 1
+    }
+  }
+  Scan(names: names, rendered: rendered)
+}
+
+let root = p"/work/templates"
+let raw_vars = json.read(p"/work/vars.json")?.require(Map[Any])?
+var vars: Map[Str] = {}
+for {key, value} in raw_vars {
+  if value is Str {
+    vars[key] = value
+  } else {
+    if value is Int {
+      vars[key] = f"{value}"
+    }
+  }
+}
+
+let entries = fs.walk(root, gitignore: false, hidden: true)?
+var raw_tmpls: List[RawTmpl] = []
+for entry in entries {
+  if entry.kind == "file" {
+    let rel_path = entry.path.relative_to(root)
+    let rel = rel_path.display()
+    if rel.byte_len() >= 5 and rel.byte_slice(rel.byte_len() - 5, 5) == ".tmpl" {
+      raw_tmpls += [RawTmpl(rel: rel, path: entry.path, mode: entry.mode % 4096)]
+    }
+  }
+}
+raw_tmpls = raw_tmpls |> sort-by .rel
+
+var tmpls: List[Tmpl] = []
+for t in raw_tmpls {
+  var chars: List[Str] = []
+  for ch in t.path.read_text()? {
+    chars += [ch]
+  }
+  let scanned = scan_template(chars, vars)
+  var missing: List[Str] = []
+  for name in scanned.names {
+    if !(name in vars) and !(name in missing) {
+      missing += [name]
+    }
+  }
+  tmpls += [Tmpl(rel: t.rel, path: t.path, mode: t.mode, rendered: scanned.rendered, missing: missing)]
+}
+
+var error_lines: List[Str] = []
+for t in tmpls {
+  for name in t.missing {
+    let line = f"{t.rel}: missing {name}"
+    error_lines += [line]
+  }
+}
+
+if error_lines.len() > 0 {
+  for line in error_lines {
+    eprint f"{line}"
+  }
+  exit 2
+}
+
+for t in tmpls {
+  let out_rel = t.rel.byte_slice(0, t.rel.byte_len() - 5)
+  let out_path = p"/work/out" / out_rel
+  out_path.parent().mkdir(parents: true)?
+  out_path.write(t.rendered, mode: t.mode)?
+}
+
+print f"rendered {tmpls.len()}"

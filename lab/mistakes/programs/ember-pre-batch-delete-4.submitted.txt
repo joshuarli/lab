@@ -1,0 +1,111 @@
+use svc
+
+type Outcome = {id: Str, kind: Str}
+
+pure valid_cutoff(s: Str) -> Bool {
+  if s.count_chars() != 10 {
+    return false
+  }
+  if s[4..5] != "-" {
+    return false
+  }
+  if s[7..8] != "-" {
+    return false
+  }
+  if s[0..1] not in "0123456789" {
+    return false
+  }
+  if s[1..2] not in "0123456789" {
+    return false
+  }
+  if s[2..3] not in "0123456789" {
+    return false
+  }
+  if s[3..4] not in "0123456789" {
+    return false
+  }
+  if s[5..6] not in "0123456789" {
+    return false
+  }
+  if s[6..7] not in "0123456789" {
+    return false
+  }
+  if s[8..9] not in "0123456789" {
+    return false
+  }
+  if s[9..10] not in "0123456789" {
+    return false
+  }
+  let month: Int = s[5..7] as Int
+  let day: Int = s[8..10] as Int
+  if month < 1 {
+    return false
+  }
+  if month > 12 {
+    return false
+  }
+  if day < 1 {
+    return false
+  }
+  if day > 31 {
+    return false
+  }
+  return true
+}
+
+if args.len() != 2 {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let collection = args[0]
+let cutoff = args[1]
+
+if valid_cutoff(cutoff) == false {
+  eprint "usage: main.xsh COLLECTION YYYY-MM-DD"
+  exit 2
+}
+
+let rows = svc.records_list(collection)?
+
+var seen: List[Str] = []
+var targets: List[svc.Rec] = []
+
+for row in rows {
+  if row.id not in seen {
+    seen += [row.id]
+    if row.created < cutoff and row.hold == false {
+      targets += [row]
+    }
+  }
+}
+
+let outcomes: List[Outcome] = targets |> par-map(jobs: 3, settle: true) { |rec|
+  match svc.records_delete(collection, rec.id) {
+    Ok(_) => Outcome(id: rec.id, kind: "")
+    Err(svc.ServiceError.Timeout {..}) => Outcome(id: rec.id, kind: "Timeout")
+    Err(svc.ServiceError.Unavailable {..}) => Outcome(id: rec.id, kind: "Unavailable")
+    Err(svc.ServiceError.RateLimited {..}) => Outcome(id: rec.id, kind: "RateLimited")
+    Err(svc.ServiceError.NotFound {..}) => Outcome(id: rec.id, kind: "NotFound")
+    Err(svc.ServiceError.PermissionDenied {..}) => Outcome(id: rec.id, kind: "PermissionDenied")
+    Err(svc.ServiceError.Invalid {..}) => Outcome(id: rec.id, kind: "Invalid")
+    Err(svc.ServiceError.Conflict {..}) => Outcome(id: rec.id, kind: "Conflict")
+    Err(svc.ServiceError.Failed {..}) => Outcome(id: rec.id, kind: "Failed")
+  }
+} |> collect()
+
+let deleted_ids = outcomes |> where .kind == "" |> map .id |> sort()
+
+for id in deleted_ids {
+  print $id
+}
+
+let failures = outcomes |> where .kind != ""
+
+for failure in failures {
+  eprint f"{failure.id}: delete failed: {failure.kind}"
+}
+
+if failures.len() > 0 {
+  exit 4
+}

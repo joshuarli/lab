@@ -1,0 +1,149 @@
+type Vars = Map[Any]
+type Template = {rel: Str, path: Path, mode: Int, text: Str}
+type Hit = {start: Int, endIdx: Int, name: Str}
+
+pure bat(text: Str, i: Int) -> Int {
+  text.byte_at(i) ?? -1
+}
+
+pure is_blank(b: Int) -> Bool {
+  b == 32 or b == 9
+}
+
+pure is_name_start(b: Int) -> Bool {
+  (b >= 97 and b <= 122) or (b >= 65 and b <= 90) or b == 95
+}
+
+pure is_name_char(b: Int) -> Bool {
+  is_name_start(b) or (b >= 48 and b <= 57)
+}
+
+pure try_parse(text: Str, i: Int) -> Hit? {
+  let n = text.byte_len()
+  if i + 1 >= n {
+    return null
+  }
+  if bat(text, i) != 123 or bat(text, i + 1) != 123 {
+    return null
+  }
+  var j = i + 2
+  while j < n and is_blank(bat(text, j)) {
+    j += 1
+  }
+  if j >= n {
+    return null
+  }
+  if !is_name_start(bat(text, j)) {
+    return null
+  }
+  let name_start = j
+  while j < n and is_name_char(bat(text, j)) {
+    j += 1
+  }
+  let name_end = j
+  while j < n and is_blank(bat(text, j)) {
+    j += 1
+  }
+  if j + 1 >= n {
+    return null
+  }
+  if bat(text, j) != 125 or bat(text, j + 1) != 125 {
+    return null
+  }
+  return Hit(start: i, endIdx: j + 2, name: text.byte_slice(name_start, name_end - name_start))
+}
+
+pure scan(text: Str) -> List[Hit] {
+  var hits: List[Hit] = []
+  var i = 0
+  while i < text.byte_len() {
+    let parsed = try_parse(text, i)
+    if parsed != null {
+      hits += [parsed]
+      i = parsed.endIdx
+    } else {
+      i += 1
+    }
+  }
+  hits
+}
+
+pure to_text(v: Any) -> Str {
+  if v is Str {
+    return v
+  }
+  if v is Int {
+    return f"{v}"
+  }
+  ""
+}
+
+pure render(text: Str, vars: Vars) -> Str {
+  var out = ""
+  var pos = 0
+  for hit in scan(text) {
+    if hit.start > pos {
+      out += text.byte_slice(pos, hit.start - pos)
+    }
+    out += to_text(vars[hit.name])
+    pos = hit.endIdx
+  }
+  if pos < text.byte_len() {
+    out += text.byte_slice(pos, text.byte_len() - pos)
+  }
+  out
+}
+
+pure has_suffix(s: Str, suffix: Str) -> Bool {
+  s.byte_len() >= suffix.byte_len() and s.byte_slice(s.byte_len() - suffix.byte_len(), suffix.byte_len()) == suffix
+}
+
+let root = p"/work/templates"
+let outroot = p"/work/out"
+let raw = json.read(p"/work/vars.json")?
+let vars = raw.require(Vars)?
+
+let collected = collect {
+  for entry in fs.walk(root, gitignore: false, hidden: true)? {
+    if entry.kind == "file" and has_suffix(entry.name, ".tmpl") {
+      let txt = entry.path.read_text()?
+      let rel = entry.path.relative_to(root)
+      yield Template(rel: rel.display(), path: entry.path, mode: entry.mode, text: txt)
+    }
+  }
+}
+
+let templates = collected |> sort-by .rel
+
+var missing_lines: List[Str] = []
+var any_missing = false
+for t in templates {
+  var seen_names: List[Str] = []
+  for hit in scan(t.text) {
+    if hit.name not in seen_names {
+      seen_names += [hit.name]
+      if hit.name not in vars {
+        any_missing = true
+        missing_lines += [f"{t.rel}: missing {hit.name}"]
+      }
+    }
+  }
+}
+
+if any_missing {
+  for line in missing_lines {
+    eprint f"{line}"
+  }
+  exit 2
+}
+
+for t in templates {
+  let rendered = render(t.text, vars)
+  let rel_no = t.rel.byte_slice(0, t.rel.byte_len() - 5)
+  let dest = outroot / rel_no
+  let parent = dest.parent()
+  parent.mkdir()?
+  dest.write(rendered, mode: t.mode % 4096)?
+}
+
+print f"rendered {templates.len()}"

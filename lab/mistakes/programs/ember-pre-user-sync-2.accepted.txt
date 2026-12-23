@@ -1,0 +1,106 @@
+use svc
+
+type Desired = {name: Str, email: Str}
+type Failed = {name: Str, action: Str, kind: Str}
+
+let raw = json.read(p"/work/users.json")?
+let desired = raw.require(List[Desired])?
+
+var byName: Map[svc.Account] = {}
+var seenNames: List[Str] = []
+var cursor: Str? = null
+var finished = false
+
+for i in range(20) {
+  if finished {
+    continue
+  }
+  let page = svc.users_page(cursor)?
+  for account in page.users {
+    if account.name not in seenNames {
+      byName[account.name] = account
+      seenNames += [account.name]
+    }
+  }
+  cursor = page.next
+  if page.next == null {
+    finished = true
+  }
+}
+
+var desiredByName: Map[Desired] = {}
+for user in desired {
+  desiredByName[user.name] = user
+}
+let desiredNames = desiredByName.keys()
+
+var created: List[Str] = []
+var enabled: List[Str] = []
+var disabled: List[Str] = []
+var failed: List[Failed] = []
+var unchanged = 0
+
+for user in desired {
+  if user.name in seenNames {
+    let existing = byName.get(user.name)?
+    if existing.enabled {
+      unchanged += 1
+    } else {
+      match svc.users_enable(user.name) {
+        Ok(_) => enabled += [user.name]
+        Err(svc.ServiceError.Timeout {..}) => failed += [Failed(name: user.name, action: "enable", kind: "Timeout")]
+        Err(svc.ServiceError.Unavailable {..}) => failed += [Failed(name: user.name, action: "enable", kind: "Unavailable")]
+        Err(svc.ServiceError.RateLimited {..}) => failed += [Failed(name: user.name, action: "enable", kind: "RateLimited")]
+        Err(svc.ServiceError.NotFound {..}) => failed += [Failed(name: user.name, action: "enable", kind: "NotFound")]
+        Err(svc.ServiceError.PermissionDenied {..}) => failed += [Failed(name: user.name, action: "enable", kind: "PermissionDenied")]
+        Err(svc.ServiceError.Invalid {..}) => failed += [Failed(name: user.name, action: "enable", kind: "Invalid")]
+        Err(svc.ServiceError.Conflict {..}) => failed += [Failed(name: user.name, action: "enable", kind: "Conflict")]
+        Err(svc.ServiceError.Failed {..}) => failed += [Failed(name: user.name, action: "enable", kind: "Failed")]
+        else => failed += [Failed(name: user.name, action: "enable", kind: "Failed")]
+      }
+    }
+  } else {
+    match svc.users_create(user.name, user.email) {
+      Ok(_) => created += [user.name]
+      Err(svc.ServiceError.Timeout {..}) => failed += [Failed(name: user.name, action: "create", kind: "Timeout")]
+      Err(svc.ServiceError.Unavailable {..}) => failed += [Failed(name: user.name, action: "create", kind: "Unavailable")]
+      Err(svc.ServiceError.RateLimited {..}) => failed += [Failed(name: user.name, action: "create", kind: "RateLimited")]
+      Err(svc.ServiceError.NotFound {..}) => failed += [Failed(name: user.name, action: "create", kind: "NotFound")]
+      Err(svc.ServiceError.PermissionDenied {..}) => failed += [Failed(name: user.name, action: "create", kind: "PermissionDenied")]
+      Err(svc.ServiceError.Invalid {..}) => failed += [Failed(name: user.name, action: "create", kind: "Invalid")]
+      Err(svc.ServiceError.Conflict {..}) => failed += [Failed(name: user.name, action: "create", kind: "Conflict")]
+      Err(svc.ServiceError.Failed {..}) => failed += [Failed(name: user.name, action: "create", kind: "Failed")]
+      else => failed += [Failed(name: user.name, action: "create", kind: "Failed")]
+    }
+  }
+}
+
+for {key: name, value: account} in byName {
+  if name not in desiredNames {
+    if account.enabled {
+      match svc.users_disable(name) {
+        Ok(_) => disabled += [name]
+        Err(svc.ServiceError.Timeout {..}) => failed += [Failed(name: name, action: "disable", kind: "Timeout")]
+        Err(svc.ServiceError.Unavailable {..}) => failed += [Failed(name: name, action: "disable", kind: "Unavailable")]
+        Err(svc.ServiceError.RateLimited {..}) => failed += [Failed(name: name, action: "disable", kind: "RateLimited")]
+        Err(svc.ServiceError.NotFound {..}) => failed += [Failed(name: name, action: "disable", kind: "NotFound")]
+        Err(svc.ServiceError.PermissionDenied {..}) => failed += [Failed(name: name, action: "disable", kind: "PermissionDenied")]
+        Err(svc.ServiceError.Invalid {..}) => failed += [Failed(name: name, action: "disable", kind: "Invalid")]
+        Err(svc.ServiceError.Conflict {..}) => failed += [Failed(name: name, action: "disable", kind: "Conflict")]
+        Err(svc.ServiceError.Failed {..}) => failed += [Failed(name: name, action: "disable", kind: "Failed")]
+        else => failed += [Failed(name: name, action: "disable", kind: "Failed")]
+      }
+    } else {
+      unchanged += 1
+    }
+  }
+}
+
+let sortedCreated = created |> sort()
+let sortedEnabled = enabled |> sort()
+let sortedDisabled = disabled |> sort()
+let sortedFailed = failed |> sort-by .name
+
+let output = json.encode({created: sortedCreated, enabled: sortedEnabled, disabled: sortedDisabled, failed: sortedFailed, unchanged: unchanged}, field_order: ["created", "enabled", "disabled", "failed", "unchanged"])?
+print $output
+exit 4 if sortedFailed.len() > 0

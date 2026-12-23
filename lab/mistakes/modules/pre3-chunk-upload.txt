@@ -1,0 +1,74 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## An open upload.
+export type Session = {id: Str}
+
+## The number of bytes the service has committed so far for an upload.
+export type Committed = {committed: Int}
+
+## The size in bytes and the lowercase hexadecimal SHA-256 digest of the content the service holds for an upload.
+export type Finished = {size: Int, sha256: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Opens an upload of `size` bytes under `name`. Effect: write, not idempotent.
+export proc uploads_open(name: Str, size: Int, timeout: Duration = 10s) -> Result[Session, Error] {
+  call("uploads.open", {name, size}, timeout)?.require(Session)
+}
+
+## Appends `data` to an upload, accepted only when `offset` equals the committed offset. Returns the new committed offset. Effect: write, not idempotent.
+export proc uploads_append(id: Str, offset: Int, data: Str, timeout: Duration = 10s) -> Result[Committed, Error] {
+  call("uploads.append", {id, offset, data}, timeout)?.require(Committed)
+}
+
+## Reports how many bytes the service has committed for an upload. Effect: read.
+export proc uploads_status(id: Str, timeout: Duration = 10s) -> Result[Committed, Error] {
+  call("uploads.status", {id}, timeout)?.require(Committed)
+}
+
+## Closes an upload and reports the size and SHA-256 of what the service holds. Effect: write, not idempotent.
+export proc uploads_finish(id: Str, timeout: Duration = 10s) -> Result[Finished, Error] {
+  call("uploads.finish", {id}, timeout)?.require(Finished)
+}

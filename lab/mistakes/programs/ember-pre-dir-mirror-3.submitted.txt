@@ -1,0 +1,114 @@
+type EntryInfo = {kind: Str, path: Path, rel: Str}
+type PlanItem = {action: Str, line: Str, prio: Int, rel: Str}
+
+var dryRun = false
+for arg in args {
+  if arg == "--dry-run" {
+    if dryRun {
+      eprint "usage: main.xsh [--dry-run]"
+      exit 2
+    }
+    dryRun = true
+  } else {
+    eprint "usage: main.xsh [--dry-run]"
+    exit 2
+  }
+}
+
+const srcRoot = p"/work/src"
+const dstRoot = p"/work/dst"
+
+var srcEntries: List[EntryInfo] = []
+var dstEntries: List[EntryInfo] = []
+var srcKinds: Map[Str] = {}
+var dstKinds: Map[Str] = {}
+var srcPaths: Map[Path] = {}
+
+for entry in fs.walk(srcRoot, gitignore: false, hidden: true)? {
+  let rel = entry.path.relative_to(srcRoot).display()
+  if rel != "." {
+    srcEntries += [EntryInfo(kind: entry.kind, path: entry.path, rel: rel)]
+    srcKinds[rel] = entry.kind
+    srcPaths[rel] = entry.path
+  }
+}
+
+for entry in fs.walk(dstRoot, gitignore: false, hidden: true)? {
+  let rel = entry.path.relative_to(dstRoot).display()
+  if rel != "." {
+    dstEntries += [EntryInfo(kind: entry.kind, path: entry.path, rel: rel)]
+    dstKinds[rel] = entry.kind
+  }
+}
+
+var plan: List[PlanItem] = []
+
+for e in srcEntries {
+  let rel = e.rel
+  if rel not in dstKinds {
+    if e.kind == "dir" {
+      plan += [PlanItem(action: "mkdir", line: f"mkdir {rel}", prio: 1, rel: rel)]
+    } else {
+      plan += [PlanItem(action: "add", line: f"add {rel}", prio: 1, rel: rel)]
+    }
+  } else {
+    if dstKinds[rel] != e.kind {
+      if e.kind == "dir" {
+        plan += [PlanItem(action: "mkdir", line: f"mkdir {rel}", prio: 1, rel: rel)]
+      } else {
+        plan += [PlanItem(action: "add", line: f"add {rel}", prio: 1, rel: rel)]
+      }
+    } else {
+      if e.kind == "file" {
+        let dstPath = dstRoot / rel
+        if e.path.read_bytes()? != dstPath.read_bytes()? {
+          plan += [PlanItem(action: "update", line: f"update {rel}", prio: 1, rel: rel)]
+        }
+      }
+    }
+  }
+}
+
+for e in dstEntries {
+  let rel = e.rel
+  var removeIt = false
+  if rel not in srcKinds {
+    removeIt = true
+  } else {
+    if srcKinds[rel] != e.kind {
+      removeIt = true
+    }
+  }
+  if removeIt {
+    var action = "delete"
+    if e.kind == "dir" {
+      action = "rmdir"
+    }
+    plan += [PlanItem(action: action, line: f"{action} {rel}", prio: 0, rel: rel)]
+  }
+}
+
+let sortedPlan = plan |> sort-by .prio |> sort-by .rel
+
+for item in sortedPlan {
+  let line = item.line
+  print $line
+}
+
+if dryRun {
+} else {
+  for item in sortedPlan {
+    let rel = item.rel
+    let destPath = dstRoot / rel
+    if item.action == "mkdir" {
+      destPath.mkdir()
+    } else {
+      if item.action == "add" or item.action == "update" {
+        let sourcePath = srcPaths[rel]
+        sourcePath.copy(to: destPath, overwrite: true)
+      } else {
+        destPath.remove()
+      }
+    }
+  }
+}

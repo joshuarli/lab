@@ -1,0 +1,81 @@
+use svc
+
+type Transfer = {id: Str, from: Str, to: Str, sku: Str, quantity: Int}
+type Out = {id: Str, outcome: Str, kind: Str?}
+
+pure kind_of(r: Result[svc.Level, Error]) -> Str {
+  match r {
+    Ok(_) => "Failed"
+    Err(svc.ServiceError.Timeout {..}) => "Timeout"
+    Err(svc.ServiceError.Unavailable {..}) => "Unavailable"
+    Err(svc.ServiceError.RateLimited {..}) => "RateLimited"
+    Err(svc.ServiceError.NotFound {..}) => "NotFound"
+    Err(svc.ServiceError.PermissionDenied {..}) => "PermissionDenied"
+    Err(svc.ServiceError.Invalid {..}) => "Invalid"
+    Err(svc.ServiceError.Conflict {..}) => "Conflict"
+    Err(svc.ServiceError.Failed {..}) => "Failed"
+    else => "Failed"
+  }
+}
+
+let transfers = json.read(p"/work/transfers.json")?.require(List[Transfer])?
+
+var all_done = true
+
+for t in transfers {
+  var outcome = ""
+  var kind: Str? = null
+
+  let level_r = svc.stock_level(t.from, t.sku)
+  match level_r {
+    Ok(level) => {
+      if level.on_hand < t.quantity {
+        outcome = "insufficient"
+      } else {
+        let withdraw_r = svc.stock_withdraw(t.from, t.sku, t.quantity)
+        match withdraw_r {
+          Ok(_) => {
+            let deposit_r = svc.stock_deposit(t.to, t.sku, t.quantity)
+            match deposit_r {
+              Ok(_) => {
+                outcome = "done"
+              }
+              Err(_) => {
+                let deposit_kind = kind_of(deposit_r)
+                let compensating_r = svc.stock_deposit(t.from, t.sku, t.quantity)
+                match compensating_r {
+                  Ok(_) => {
+                    outcome = "rolled-back"
+                    kind = deposit_kind
+                  }
+                  Err(_) => {
+                    outcome = "stuck"
+                    kind = kind_of(compensating_r)
+                  }
+                }
+              }
+            }
+          }
+          Err(_) => {
+            outcome = "failed"
+            kind = kind_of(withdraw_r)
+          }
+        }
+      }
+    }
+    Err(_) => {
+      outcome = "failed"
+      kind = kind_of(level_r)
+    }
+  }
+
+  if outcome != "done" {
+    all_done = false
+  }
+
+  let out = Out(id: t.id, outcome: outcome, kind: kind)
+  print (json.encode(out, field_order: ["id", "outcome", "kind"])?)
+}
+
+exit 4 unless all_done
+exit 0

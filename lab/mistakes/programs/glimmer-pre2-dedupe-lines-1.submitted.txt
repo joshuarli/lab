@@ -1,0 +1,38 @@
+var seen: List[Str] = []
+var kept: List[Str] = []
+var texts: List[Str] = []
+
+for arg in args {
+  let path = p"$arg"
+  let kind = path.kind()? ?? "missing"
+  if kind != "file" {
+    eprint f"error: {arg} is not an existing regular file"
+    exit 2
+  }
+  let text = match try path.read_text() {
+    Ok(value) => value
+    Err(error) => {
+      eprint f"error: {arg}: {error.message}"
+      exit 2
+    }
+  }
+  texts += [text]
+}
+
+for text in texts {
+  for raw_line in text.lines() {
+    let line = rx"[ \t\r]+$".replace(raw_line, with: "")
+    if line != "" and line not in seen {
+      seen += [line]
+      kept += [line]
+    }
+  }
+}
+
+var out_text = ""
+for line in kept {
+  out_text += line + "\n"
+}
+
+p"/work/out.txt".write_atomic(out_text)?
+print (kept.len())

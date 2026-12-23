@@ -1,0 +1,175 @@
+type Vars = Map[Any]
+type Tmpl = {rel: Str, src: Path, mode: Int, rendered: Str}
+
+pure is_blank(c: Str) -> Bool {
+  return c == " " or c == "\t"
+}
+
+pure is_id_start(c: Str) -> Bool {
+  if c == "_" {
+    return true
+  }
+  if c >= "a" and c <= "z" {
+    return true
+  }
+  return c >= "A" and c <= "Z"
+}
+
+pure is_id_cont(c: Str) -> Bool {
+  if c == "_" {
+    return true
+  }
+  if c >= "a" and c <= "z" {
+    return true
+  }
+  if c >= "A" and c <= "Z" {
+    return true
+  }
+  return c >= "0" and c <= "9"
+}
+
+pure char_at(text: Str, pos: Int) -> Str {
+  let a = try { text.byte_slice(pos, 1) } ?? ""
+  if a != "" {
+    return a
+  }
+  let b = try { text.byte_slice(pos, 2) } ?? ""
+  if b != "" {
+    return b
+  }
+  let c = try { text.byte_slice(pos, 3) } ?? ""
+  if c != "" {
+    return c
+  }
+  return text.byte_slice(pos, 4)
+}
+
+let root = p"/work/templates"
+let out_root = p"/work/out"
+
+let vars_raw = json.read(p"/work/vars.json")?
+let vars = vars_raw.require(Vars)?
+
+var var_names: List[Str] = []
+for {key, value} in vars {
+  var_names += [key]
+  if value is Str {
+    var_names += []
+  }
+}
+
+var found: List[Tmpl] = []
+for entry in fs.walk(root, gitignore: false, hidden: true)? {
+  if entry.kind == "file" {
+    let rel = entry.path.relative_to(root).display()
+    let rel_len = rel.byte_len()
+    if rel_len >= 5 and rel.byte_slice(rel_len - 5, 5) == ".tmpl" {
+      found += [Tmpl(rel: rel, src: entry.path, mode: entry.mode % 4096, rendered: "")]
+    }
+  }
+}
+
+let tmpls = found |> sort-by .rel
+
+var ready: List[Tmpl] = []
+var any_missing = false
+
+for t in tmpls {
+  let text = t.src.read_text()?
+  let text_len = text.byte_len()
+  var rendered = ""
+  var pos = 0
+  var idx = 0
+  var seen_missing: List[Str] = []
+
+  while idx < text_len {
+    let ch = char_at(text, idx)
+    let ch_len = ch.byte_len()
+    if ch == "{" and idx + ch_len < text_len and char_at(text, idx + ch_len) == "{" {
+      var j = idx + ch_len + 1
+      while j < text_len {
+        let cj = char_at(text, j)
+        if is_blank(cj) {
+          j += cj.byte_len()
+        } else {
+          break
+        }
+      }
+      var matched = false
+      var match_end = idx
+      var name = ""
+      if j < text_len and is_id_start(char_at(text, j)) {
+        var k = j
+        while k < text_len {
+          let ck = char_at(text, k)
+          if is_id_cont(ck) {
+            k += ck.byte_len()
+          } else {
+            break
+          }
+        }
+        var m = k
+        while m < text_len {
+          let cm = char_at(text, m)
+          if is_blank(cm) {
+            m += cm.byte_len()
+          } else {
+            break
+          }
+        }
+        if m + 1 < text_len and char_at(text, m) == "}" and char_at(text, m + 1) == "}" {
+          matched = true
+          match_end = m + 2
+          name = text.byte_slice(j, k - j)
+        }
+      }
+      if matched {
+        if pos < idx {
+          rendered += text.byte_slice(pos, idx - pos)
+        }
+        if name in var_names {
+          let v = vars.get(name) ?? ""
+          if v is Str {
+            rendered += v
+          }
+          if v is Int {
+            rendered += f"{v}"
+          }
+        }
+        if name not in var_names and name not in seen_missing {
+          seen_missing += [name]
+          any_missing = true
+          eprint f"{t.rel}: missing {name}"
+        }
+        pos = match_end
+        idx = match_end
+      } else {
+        idx += ch_len
+      }
+    } else {
+      idx += ch_len
+    }
+  }
+
+  if pos < text_len {
+    rendered += text.byte_slice(pos, text_len - pos)
+  }
+
+  ready += [Tmpl(rel: t.rel, src: t.src, mode: t.mode, rendered: rendered)]
+}
+
+if any_missing {
+  exit 2
+}
+
+for t in ready {
+  let dest_rel_len = t.rel.byte_len() - 5
+  let dest_rel = t.rel.byte_slice(0, dest_rel_len)
+  let dest = out_root / dest_rel
+  let dir = dest.parent()
+  dir.mkdir(parents: true)
+  dest.write(t.rendered, mode: t.mode)
+}
+
+let count = ready.len()
+print f"rendered {count}"

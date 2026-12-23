@@ -1,0 +1,61 @@
+proc rec(dir: Path, rel: Str, dry_run: Bool) -> Result[Bool] {
+  let entries = collect {
+    for e in fs.children(dir)? {
+      yield e
+    }
+  }
+  let sorted = entries |> sort-by .name
+  var has_keep = false
+  for e in sorted {
+    if e.name == ".keep" and e.kind == "file" {
+      has_keep = true
+    }
+  }
+  if has_keep {
+    return Ok(false)
+  }
+  var all_removed = true
+  for e in sorted {
+    if e.kind == "dir" {
+      let child_rel = if rel == "" { e.name } else { f"{rel}/{e.name}" }
+      let removed = rec(e.path, child_rel, dry_run)?
+      if not removed {
+        all_removed = false
+      }
+    } else {
+      all_removed = false
+    }
+  }
+  if all_removed {
+    if dry_run {
+      print f"would remove {rel}"
+    } else {
+      dir.remove_dir()?
+      print f"removed {rel}"
+    }
+    return Ok(true)
+  }
+  return Ok(false)
+}
+
+var dry_run = false
+var root: Path? = null
+if args.len() == 1 {
+  root = args[0] as Path
+} else if args.len() == 2 and args[0] == "--dry-run" {
+  dry_run = true
+  root = args[1] as Path
+} else {
+  eprint "usage: [--dry-run] ROOT"
+  exit 2
+}
+if root == null {
+  eprint "usage: [--dry-run] ROOT"
+  exit 2
+}
+let root_path = root as Path
+if root_path.is_dir() ?? false == false {
+  eprint f"error: {root_path.display()} is not an existing directory"
+  exit 2
+}
+rec(root_path, "", dry_run)?

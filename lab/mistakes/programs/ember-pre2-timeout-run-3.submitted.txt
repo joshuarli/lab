@@ -1,0 +1,85 @@
+type Job = {name: Str, command: List[Str], timeout_ms: Int, after: List[Str]}
+
+var jobs: List[Job] = []
+var valid = true
+
+let read_result = try json.read(p"/work/jobs.json")
+match read_result {
+  Ok(raw) => {
+    match raw.require(List[Job]) {
+      Ok(parsed) => {
+        var seen: List[Str] = []
+        for job in parsed {
+          if job.name == "" { valid = false }
+          if job.name in seen { valid = false }
+          if job.command.len() == 0 { valid = false }
+          if job.timeout_ms <= 0 { valid = false }
+          for dep in job.after {
+            if dep not in seen { valid = false }
+          }
+          seen += [job.name]
+        }
+        if valid { jobs = parsed }
+      }
+      Err(_) => { valid = false }
+    }
+  }
+  Err(_) => { valid = false }
+}
+
+if valid == false {
+  eprint "invalid jobs file"
+  exit 2
+}
+
+var statuses: Map[Str] = {}
+var any_bad = false
+
+for job in jobs {
+  var status = "skipped"
+  var exit_value: Int? = null
+  var skip = false
+
+  for dep in job.after {
+    let dep_status = statuses.get(dep) ?? ""
+    if dep_status != "ok" { skip = true }
+  }
+
+  if skip {
+    status = "skipped"
+  } else {
+    let argv = job.command
+    let timeout = 1ms * job.timeout_ms
+    let result = try run.capture --text --timeout=timeout @argv
+    match result {
+      Ok(out) => {
+        if out.status.ok {
+          status = "ok"
+          exit_value = 0
+        } else {
+          status = "failed"
+          match out.status.exit_code() {
+            Ok(code) => { exit_value = code }
+            Err(_) => { exit_value = null }
+          }
+        }
+      }
+      Err(error) => {
+        if error is Timeout {
+          status = "timeout"
+        } else {
+          status = "failed"
+        }
+        exit_value = null
+      }
+    }
+  }
+
+  statuses[job.name] = status
+  if status != "ok" { any_bad = true }
+  let line = json.encode({name: job.name, status: status, exit: exit_value}, field_order: ["name", "status", "exit"])?
+  print f"{line}"
+}
+
+exit 4 if any_bad
+exit 0

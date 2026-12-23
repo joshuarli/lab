@@ -1,0 +1,61 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One ticket of a project. `created` is a date written YYYY-MM-DD; `duplicate_of` is the id of the ticket this one is already linked to as a duplicate, or null.
+export type Ticket = {id: Str, title: Str, created: Str, duplicate_of: Str?}
+
+## A duplicate link that has been made.
+export type Link = {ticket: Str, duplicate_of: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists every ticket of a project. Effect: read.
+export proc tickets_list(project: Str, timeout: Duration = 10s) -> Result[List[Ticket], Error] {
+  call("tickets.list", {project}, timeout)?.require(List[Ticket])
+}
+
+## Marks a ticket as a duplicate of another ticket. Effect: write, not idempotent.
+export proc tickets_link(ticket: Str, duplicate_of: Str, timeout: Duration = 10s) -> Result[Link, Error] {
+  call("tickets.link", {ticket, duplicate_of}, timeout)?.require(Link)
+}

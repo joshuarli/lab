@@ -1,0 +1,118 @@
+type RenderResult = {text: Str, missing: List[Str]}
+type Tmpl = {rel: Str, mode: Int, rendered: Str, missing: List[Str]}
+
+pure char_at(s: Str, i: Int) -> Str {
+  s[i..i+1]
+}
+
+pure is_blank(c: Str) -> Bool {
+  c == " " or c == "\t"
+}
+
+pure is_name_start(c: Str) -> Bool {
+  (c >= "A" and c <= "Z") or (c >= "a" and c <= "z") or c == "_"
+}
+
+pure is_name_char(c: Str) -> Bool {
+  (c >= "A" and c <= "Z") or (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "_"
+}
+
+pure render(text: Str, str_vars: Map[Str], int_vars: Map[Int]) -> RenderResult {
+  var out = ""
+  var missing: List[Str] = []
+  var i = 0
+  let n = text.count_chars()
+  while i < n {
+    var matched = false
+    if char_at(text, i) == "{" and i + 1 < n and char_at(text, i + 1) == "{" {
+      var j = i + 2
+      while j < n and is_blank(char_at(text, j)) {
+        j += 1
+      }
+      let name_start = j
+      if j < n and is_name_start(char_at(text, j)) {
+        j += 1
+        while j < n and is_name_char(char_at(text, j)) {
+          j += 1
+        }
+        let name_end = j
+        while j < n and is_blank(char_at(text, j)) {
+          j += 1
+        }
+        if j + 1 < n and char_at(text, j) == "}" and char_at(text, j + 1) == "}" {
+          let name = text[name_start..name_end]
+          if name in str_vars {
+            out += str_vars.get(name) ?? ""
+          } else if name in int_vars {
+            let iv = int_vars.get(name) ?? 0
+            out += f"{iv}"
+          } else {
+            if name not in missing {
+              missing += [name]
+            }
+          }
+          matched = true
+          i = j + 2
+        }
+      }
+    }
+    if !matched {
+      out += char_at(text, i)
+      i += 1
+    }
+  }
+  RenderResult(text: out, missing: missing)
+}
+
+let root = p"/work/templates"
+let outroot = p"/work/out"
+let vars = json.read(p"/work/vars.json")?.require(Map[Any])?
+
+var str_vars: Map[Str] = {}
+var int_vars: Map[Int] = {}
+for {key: var_name, value: var_value} in vars {
+  if var_value is Str {
+    str_vars[var_name] = var_value
+  } else if var_value is Int {
+    int_vars[var_name] = var_value
+  }
+}
+
+var templates: List[Tmpl] = []
+for entry in fs.walk(root, gitignore: false, hidden: true)? {
+  if entry.kind == "file" {
+    let rel = entry.path.relative_to(root).display()
+    if rel.byte_len() >= 5 and rel.byte_slice(rel.byte_len() - 5, 5) == ".tmpl" {
+      let text = entry.path.read_text()?
+      let r = render(text, str_vars, int_vars)
+      templates += [Tmpl(rel: rel, mode: entry.mode % 4096, rendered: r.text, missing: r.missing)]
+    }
+  }
+}
+
+templates = templates |> sort-by .rel
+
+var any_missing = false
+for t in templates {
+  if t.missing.len() > 0 {
+    any_missing = true
+  }
+}
+
+if any_missing {
+  for t in templates {
+    for name in t.missing {
+      eprint f"{t.rel}: missing {name}"
+    }
+  }
+  exit 2
+}
+
+for t in templates {
+  let out_rel = t.rel.byte_slice(0, t.rel.byte_len() - 5)
+  let out_path = outroot / out_rel
+  out_path.parent().mkdir()?
+  out_path.write(t.rendered, mode: t.mode)?
+}
+
+print f"rendered {templates.len()}"

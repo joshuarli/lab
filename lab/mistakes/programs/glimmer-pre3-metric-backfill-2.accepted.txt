@@ -1,0 +1,165 @@
+use svc
+
+type Point = {day: Str, value: Int}
+
+proc is_digits(s: Str) -> Bool {
+  if s.byte_len() == 0 {
+    return false
+  }
+  for c in s {
+    if !(c in "0123456789") {
+      return false
+    }
+  }
+  true
+}
+
+proc epoch_of(s: Str) -> Result[Int, Error] {
+  if s.byte_len() != 10 {
+    fail "bad date"
+  }
+  if s[4..5] != "-" or s[7..8] != "-" {
+    fail "bad date"
+  }
+  if !is_digits(s[0..4]) or !is_digits(s[5..7]) or !is_digits(s[8..10]) {
+    fail "bad date"
+  }
+  let y = s[0..4] as Int
+  let m = s[5..7] as Int
+  let d = s[8..10] as Int
+  let ep = time.from_calendar(y, m, d, utc: true)?
+  Ok(ep)
+}
+
+if args.len() != 4 {
+  eprint "usage: METRIC FROM TO BATCH"
+  exit 2
+}
+let metric = args[0]
+let from_s = args[1]
+let to_s = args[2]
+let batch_s = args[3]
+if !is_digits(batch_s) {
+  eprint "invalid BATCH"
+  exit 2
+}
+var batch: Int = 0
+match batch_s as Int {
+  Ok(v) => batch = v,
+  Err(_) => {
+    eprint "invalid BATCH"
+    exit 2
+  }
+}
+if batch < 1 {
+  eprint "invalid BATCH"
+  exit 2
+}
+var from_ep: Int = 0
+var to_ep: Int = 0
+match epoch_of(from_s) {
+  Ok(v) => from_ep = v,
+  Err(_) => {
+    eprint "invalid FROM date"
+    exit 2
+  }
+}
+match epoch_of(to_s) {
+  Ok(v) => to_ep = v,
+  Err(_) => {
+    eprint "invalid TO date"
+    exit 2
+  }
+}
+if from_ep > to_ep {
+  eprint "FROM after TO"
+  exit 2
+}
+
+var fill: Map[Int] = {}
+let fill_path = p"/work/fill.csv"
+match fill_path.read_text() {
+  Ok(text) => {
+    var first = true
+    for line in text.lines() {
+      if first {
+        first = false
+        continue
+      }
+      let parts = line.split(",")
+      if parts.len() == 2 {
+        match parts[1] as Int {
+          Ok(v) => fill[parts[0]] = v,
+          Err(_) => ()
+        }
+      }
+    }
+  },
+  Err(_) => ()
+}
+
+let existing = svc.series_points(metric, from_s, to_s)?
+var have: Map[Bool] = {}
+for pt in existing {
+  have[pt.day] = true
+}
+
+var all_days: List[Str] = []
+var ep = from_ep
+while ep <= to_ep {
+  let ds = time.format(ep, "%Y-%m-%d", utc: true)?
+  all_days += [ds]
+  ep += 86400000000000
+}
+
+var gaps: List[Str] = []
+for ds in all_days {
+  match have.get(ds) {
+    Ok(_) => (),
+    Err(_) => gaps += [ds]
+  }
+}
+var fillable: List[Point] = []
+for ds in gaps {
+  match fill.get(ds) {
+    Ok(v) => fillable += [Point(day: ds, value: v)],
+    Err(_) => ()
+  }
+}
+var filled: List[Str] = []
+var failed: List[Str] = []
+var idx = 0
+while idx < fillable.len() {
+  var end = idx + batch
+  if end > fillable.len() {
+    end = fillable.len()
+  }
+  let chunk = fillable[idx..end]
+  match svc.series_backfill(metric, chunk) {
+    Ok(_) => {
+      for pt in chunk {
+        filled += [pt.day]
+      }
+    },
+    Err(_) => {
+      for pt in chunk {
+        failed += [pt.day]
+      }
+    }
+  }
+  idx = end
+}
+var unfilled: List[Str] = []
+for ds in gaps {
+  match fill.get(ds) {
+    Ok(_) => (),
+    Err(_) => unfilled += [ds]
+  }
+}
+
+let out = {gaps: gaps.len(), filled: filled, unfilled: unfilled, failed: failed}
+print (json.encode(out)?)
+if failed.len() > 0 {
+  exit 4
+}
+exit 0

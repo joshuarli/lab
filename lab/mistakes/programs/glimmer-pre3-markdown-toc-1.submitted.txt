@@ -1,0 +1,99 @@
+let path = p"/work/doc.md"
+let text = path.read_text()?
+let raw_lines = text.lines()
+var lines: List[Str] = raw_lines
+
+var start_idx: Int? = null
+var end_idx: Int? = null
+var start_count = 0
+var end_count = 0
+for i in range(lines.len()) {
+  if lines[i] == "<!-- toc:start -->" {
+    start_count += 1
+    start_idx = i
+  }
+  if lines[i] == "<!-- toc:end -->" {
+    end_count += 1
+    end_idx = i
+  }
+}
+
+if start_count != 1 or end_count != 1 or start_idx == null or end_idx == null or start_idx >= end_idx {
+  eprint "invalid toc markers"
+  exit 2
+}
+
+let s = start_idx ?? 0
+let e = end_idx ?? 0
+
+var in_code = false
+var entries: List[Str] = []
+var counts: Map[Int] = {}
+
+for i in range(lines.len()) {
+  if i == s or i == e {
+    continue
+  }
+  if i > s and i < e {
+    continue
+  }
+  let line = lines[i]
+  if line.starts_with("```") {
+    in_code = not in_code
+    continue
+  }
+  if in_code {
+    continue
+  }
+  var level: Int? = null
+  var rest: Str? = null
+  if line.starts_with("### ") {
+    level = 3
+    rest = line.byte_slice(4)
+  } else if line.starts_with("## ") {
+    level = 2
+    rest = line.byte_slice(3)
+  }
+  if level == null or rest == null {
+    continue
+  }
+  let heading = rest.trim()
+  if heading == "" {
+    continue
+  }
+  var slug = rx"[^a-z0-9 -]".replace(heading.lower(), with: "")
+  slug = slug.replace(from: " ", with: "-")
+  if slug == "" {
+    continue
+  }
+  let seen = counts.get(slug) ?? 0
+  counts[slug] = seen + 1
+  let final_slug = when seen == 0 {
+    slug
+  } else {
+    f"{slug}-{seen}"
+  }
+  if level == 3 {
+    entries += [f"  - [{heading}](#{final_slug})"]
+  } else {
+    entries += [f"- [{heading}](#{final_slug})"]
+  }
+}
+
+var new_lines: List[Str] = []
+for i in range(s + 1) {
+  new_lines += [lines[i]]
+}
+for entry in entries {
+  new_lines += [entry]
+}
+for i in range(e, lines.len()) {
+  new_lines += [lines[i]]
+}
+
+var new_text = ""
+if new_lines.len() > 0 {
+  new_text = new_lines.join("\n") + "\n"
+}
+path.write_atomic(new_text)?
+print f"entries={entries.len()}"

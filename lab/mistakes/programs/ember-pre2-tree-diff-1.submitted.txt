@@ -1,0 +1,80 @@
+type Info = {hash: Digest?, target: Str}
+
+let root_a = p"/work/a"
+let root_b = p"/work/b"
+
+let a_is_dir = root_a.is_dir() ?? false
+let b_is_dir = root_b.is_dir() ?? false
+
+if a_is_dir and b_is_dir {
+} else {
+  eprint "error: /work/a and /work/b must be directories"
+  exit 2
+}
+
+var a_map: Map[Info] = {}
+for entry in fs.walk(root_a, gitignore: false, hidden: true)? {
+  if entry.kind == "file" {
+    let rel_path = entry.path.strip_prefix(root_a)?
+    let rel = f"{rel_path}"
+    let bytes = entry.path.read_bytes()?
+    let digest = bytes.sha256()
+    a_map[rel] = Info(hash: digest, target: "")
+  } else if entry.kind == "symlink" {
+    let rel_path = entry.path.strip_prefix(root_a)?
+    let rel = f"{rel_path}"
+    let target_path = entry.path.readlink()?
+    let target = f"{target_path}"
+    a_map[rel] = Info(hash: null, target: target)
+  }
+}
+
+var b_map: Map[Info] = {}
+for entry in fs.walk(root_b, gitignore: false, hidden: true)? {
+  if entry.kind == "file" {
+    let rel_path = entry.path.strip_prefix(root_b)?
+    let rel = f"{rel_path}"
+    let bytes = entry.path.read_bytes()?
+    let digest = bytes.sha256()
+    b_map[rel] = Info(hash: digest, target: "")
+  } else if entry.kind == "symlink" {
+    let rel_path = entry.path.strip_prefix(root_b)?
+    let rel = f"{rel_path}"
+    let target_path = entry.path.readlink()?
+    let target = f"{target_path}"
+    b_map[rel] = Info(hash: null, target: target)
+  }
+}
+
+var all_paths: List[Str] = []
+for {key, value} in a_map {
+  all_paths += [key]
+}
+for {key, value} in b_map {
+  if a_map.get(key) == null {
+    all_paths += [key]
+  }
+}
+
+let sorted_paths = all_paths |> sort()
+
+var lines: List[Str] = []
+for rel in sorted_paths {
+  let a_info = a_map.get(rel)
+  let b_info = b_map.get(rel)
+  if a_info != null and b_info != null {
+    if a_info != b_info {
+      lines += [f"~ {rel}"]
+    }
+  } else if a_info != null {
+    lines += [f"- {rel}"]
+  } else if b_info != null {
+    lines += [f"+ {rel}"]
+  }
+}
+
+for line in lines {
+  print $line
+}
+
+exit 4 if lines.len() > 0

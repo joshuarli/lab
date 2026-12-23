@@ -1,0 +1,55 @@
+type Row = {name: Str, total: Int}
+
+let root = p"/work/root"
+var okdir = false
+match try { fs.stat(root, follow_symlinks: false)? } {
+  Ok(v) => okdir = v.kind == "dir"
+  Err(_) => okdir = false
+}
+if not okdir {
+  eprint "error: /work/root does not exist or is not a directory"
+  exit 2
+}
+
+let children = collect {
+  for e in fs.children(root)? {
+    yield e
+  }
+}
+let sorted_children = children |> sort-by .name
+var seen: Map[Bool] = {}
+let rows = collect {
+  for entry in sorted_children {
+    var total = 0
+    if entry.kind == "file" {
+      let s = fs.stat(entry.path, follow_symlinks: false)?
+      let key = f"{s.dev}:{s.ino}"
+      if key not in seen {
+        seen[key] = true
+        total += s.size
+      }
+    } else if entry.kind == "dir" {
+      let subs = collect {
+        for e in fs.walk(entry.path, gitignore: false, hidden: true)? {
+          yield e
+        }
+      }
+      for e in subs {
+        if e.kind == "file" {
+          let s = fs.stat(e.path, follow_symlinks: false)?
+          let key = f"{s.dev}:{s.ino}"
+          if key not in seen {
+            seen[key] = true
+            total += s.size
+          }
+        }
+      }
+    }
+    yield Row(name: entry.name, total: total)
+  }
+}
+let by_name = rows |> sort-by .name
+let ordered = by_name |> sort-by(desc: true) .total
+for row in ordered {
+  print f"{row.total}\t{row.name}"
+}

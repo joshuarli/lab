@@ -1,0 +1,93 @@
+type DesiredUser = {name: Str, email: Str}
+
+type FailedChange = {name: Str, action: Str, kind: Str}
+
+pure failure_kind(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+let desired_input = json.read(p"/work/users.json")?
+let desired = desired_input.require(List[DesiredUser])?
+
+var accounts: Map[svc.Account] = {}
+var cursor: Str? = null
+var finished = false
+
+for i in range(20) {
+  if !finished {
+    let page = svc.users_page(cursor)?
+    for account in page.users {
+      accounts[account.name] = account
+    }
+    cursor = page.next
+    if cursor == null {
+      finished = true
+    }
+  }
+}
+
+var desired_by_name: Map[DesiredUser] = {}
+for user in desired {
+  desired_by_name[user.name] = user
+}
+
+var created: List[Str] = []
+var enabled: List[Str] = []
+var disabled: List[Str] = []
+var failed: List[FailedChange] = []
+var unchanged = 0
+
+for user in desired {
+  match accounts.get(user.name) {
+    Ok(account) => {
+      if account.enabled {
+        unchanged += 1
+      } else {
+        match svc.users_enable(user.name) {
+          Ok(_) => enabled += [user.name]
+          Err(e) => failed += [FailedChange(name: user.name, action: "enable", kind: failure_kind(e))]
+        }
+      }
+    }
+    Err(_) => {
+      match svc.users_create(user.name, user.email) {
+        Ok(_) => created += [user.name]
+        Err(e) => failed += [FailedChange(name: user.name, action: "create", kind: failure_kind(e))]
+      }
+    }
+  }
+}
+
+for {key: name, value: account} in accounts {
+  if name in desired_by_name {
+    ()
+  } else if account.enabled {
+    match svc.users_disable(name) {
+      Ok(_) => disabled += [name]
+      Err(e) => failed += [FailedChange(name: name, action: "disable", kind: failure_kind(e))]
+    }
+  } else {
+    unchanged += 1
+  }
+}
+
+let output = {
+  created: created |> sort(),
+  enabled: enabled |> sort(),
+  disabled: disabled |> sort(),
+  failed: failed |> sort-by .name,
+  unchanged: unchanged
+}
+
+print (json.encode(output, field_order: ["created", "enabled", "disabled", "failed", "unchanged"])?)
+exit 4 if failed.len() > 0

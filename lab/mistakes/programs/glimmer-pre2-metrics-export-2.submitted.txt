@@ -1,0 +1,49 @@
+use svc
+
+type Agg = {count: Int, min: Int, max: Int, sum: Int}
+
+cli main(metric: Str) {
+  var stats: Map[Agg] = {}
+  var total: Int = 1
+  var page: Int = 1
+  while page <= total {
+    var attempts: Int = 0
+    var page_data: Page? = null
+    var failed: Bool = false
+    while page_data == null and !failed {
+      attempts += 1
+      match svc.metrics_page(metric, page) {
+        Ok(p) => page_data = p
+        Err(svc.ServiceError.Timeout {..}) => failed = attempts >= 3
+        Err(svc.ServiceError.Unavailable {..}) => failed = attempts >= 3
+        Err(svc.ServiceError.RateLimited {..}) => failed = attempts >= 3
+        else => failed = true
+      }
+    }
+    if failed {
+      eprint f"failed to read page {page}"
+      exit 4
+    }
+    let p = page_data ?? {pages: 1, samples: []}
+    total = p.pages
+    for sample in p.samples {
+      if sample.value != null {
+        let v = sample.value ?? 0
+        match stats.get(sample.host) {
+          Ok(a) => stats[sample.host] = Agg(count: a.count + 1, min: if v < a.min { v } else { a.min }, max: if v > a.max { v } else { a.max }, sum: a.sum + v)
+          else => stats[sample.host] = Agg(count: 1, min: v, max: v, sum: v)
+        }
+      }
+    }
+    page += 1
+  }
+  var text: Str = "host,count,min,max,mean\n"
+  let hosts = stats.keys() |> sort()
+  for host in hosts {
+    let a = stats.get(host) ?? Agg(count: 0, min: 0, max: 0, sum: 0)
+    let mean = (2 * a.sum + a.count) / (2 * a.count)
+    text += f"{host},{a.count},{a.min},{a.max},{mean}\n"
+  }
+  p"/work/metrics.csv".write_atomic(text)?
+  print (hosts.len())
+}

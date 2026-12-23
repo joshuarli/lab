@@ -1,0 +1,63 @@
+use svc
+
+type Agg = {count: Int, min: Int, max: Int, sum: Int}
+
+cli main(metric: Str) {
+  var stats: Map[Agg] = {}
+  var pages_total: Int = 1
+  var first: Bool = true
+  var page: Int = 1
+  while first or page <= pages_total {
+    if not first {
+      page += 1
+    } else {
+      first = false
+    }
+    var attempts: Int = 0
+    var page_data: Page? = null
+    var failed: Bool = false
+    while page_data == null and not failed {
+      attempts += 1
+      match svc.metrics_page(metric, page) {
+        Ok(p) => page_data = p
+        Err(svc.ServiceError.Timeout {..}) => failed = attempts >= 3
+        Err(svc.ServiceError.Unavailable {..}) => failed = attempts >= 3
+        Err(svc.ServiceError.RateLimited {..}) => failed = attempts >= 3
+        else => failed = true
+      }
+    }
+    if failed {
+      eprint f"failed to read page {page}"
+      exit 4
+    }
+    let p = page_data ?? {pages: 1, samples: []}
+    pages_total = p.pages
+    if first {
+      // first page already processed below; continue
+    }
+    for sample in p.samples {
+      if sample.value != null {
+        let v = sample.value ?? 0
+        let existing = stats.get(sample.host)
+        match existing {
+          Ok(a) => stats[sample.host] = Agg(count: a.count + 1, min: if v < a.min { v } else { a.min }, max: if v > a.max { v } else { a.max }, sum: a.sum + v)
+          else => stats[sample.host] = Agg(count: 1, min: v, max: v, sum: v)
+        }
+      }
+    }
+    if first {
+      first = false
+      // loop condition will advance page; need to avoid re-checking first flag logic
+      // We set a marker by using page <= pages_total with first false on next iteration
+    }
+  }
+  var text: Str = "host,count,min,max,mean\n"
+  let hosts = stats.keys() |> sort()
+  for host in hosts {
+    let a = stats.get(host) ?? Agg(count: 0, min: 0, max: 0, sum: 0)
+    let mean = (2 * a.sum + a.count) / (2 * a.count)
+    text += f"{host},{a.count},{a.min},{a.max},{mean}\n"
+  }
+  p"/work/metrics.csv".write_atomic(text)?
+  print (hosts.len())
+}

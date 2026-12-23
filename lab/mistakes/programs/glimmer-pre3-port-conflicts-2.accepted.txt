@@ -1,0 +1,146 @@
+type PortItem = {host: Str, protocol: Str?}
+type Service = {name: Str, ports: List[PortItem]}
+type Interval = {lo: Int, hi: Int, proto: Str}
+type Collision = {first: Str, second: Str, proto: Str, lo: Int, hi: Int}
+type ParsedService = {name: Str, intervals: List[Interval]}
+
+proc parse_port(text: Str) -> Int {
+  let value = match text.parse_int_decimal() {
+    Ok(v) => v
+    Err(_) => {
+      eprint f"invalid port number: {text}"
+      exit 2
+    }
+  }
+  if value < 1 or value > 65535 {
+    eprint f"port out of range: {text}"
+    exit 2
+  }
+  value
+}
+
+proc parse_host(text: Str) -> Interval {
+  let parts = text.split("-")
+  if parts.len() == 1 {
+    let v = parse_port(parts[0])?
+    Interval(lo: v, hi: v, proto: "tcp")
+  } else if parts.len() == 2 {
+    let lo = parse_port(parts[0])?
+    let hi = parse_port(parts[1])?
+    if lo > hi {
+      eprint f"invalid range: {text}"
+      exit 2
+    }
+    Interval(lo: lo, hi: hi, proto: "tcp")
+  } else {
+    eprint f"invalid host: {text}"
+    exit 2
+  }
+}
+
+let raw_result = json.read(p"services.json")
+let raw = match raw_result {
+  Ok(v) => v
+  Err(e) => {
+    eprint f"invalid JSON: {e.message}"
+    exit 2
+  }
+}
+
+let services_result = raw.require(List[Service])
+let services = match services_result {
+  Ok(v) => v
+  Err(e) => {
+    eprint f"invalid services data: {e.message}"
+    exit 2
+  }
+}
+
+var seen_names: List[Str] = []
+for svc in services {
+  if svc.name == "" {
+    eprint "service name is empty"
+    exit 2
+  }
+  if svc.name.split(" ").len() > 1 or svc.name.split("\t").len() > 1 or svc.name.split("\n").len() > 1 or svc.name.split("\r").len() > 1 or svc.name.split("\u{0c}").len() > 1 or svc.name.split("\u{0b}").len() > 1 {
+    eprint f"service name contains whitespace: {svc.name}"
+    exit 2
+  }
+  if svc.name in seen_names {
+    eprint f"duplicate service name: {svc.name}"
+    exit 2
+  }
+  seen_names += [svc.name]
+}
+
+var parsed: List[ParsedService] = []
+for svc in services {
+  var intervals: List[Interval] = []
+  for item in svc.ports {
+    let proto = item.protocol ?? "tcp"
+    if proto != "tcp" and proto != "udp" {
+      eprint f"invalid protocol: {proto}"
+      exit 2
+    }
+    let base_result = parse_host(item.host)
+    let base = match base_result {
+      Ok(v) => v
+      Err(e) => {
+        eprint f"invalid host: {e.message}"
+        exit 2
+      }
+    }
+    intervals += [Interval(lo: base.lo, hi: base.hi, proto: proto)]
+  }
+  parsed += [ParsedService(name: svc.name, intervals: intervals)]
+}
+
+var collisions: List[Collision] = []
+for i in range(parsed.len()) {
+  for j in range(parsed.len()) {
+    if j <= i {
+      continue
+    }
+    let a = parsed[i]
+    let b = parsed[j]
+    let first = if a.name < b.name { a.name } else { b.name }
+    let second = if a.name < b.name { b.name } else { a.name }
+    for x in a.intervals {
+      for y in b.intervals {
+        if x.proto == y.proto {
+          let lo = if x.lo > y.lo { x.lo } else { y.lo }
+          let hi = if x.hi < y.hi { x.hi } else { y.hi }
+          if lo <= hi {
+            collisions += [Collision(first: first, second: second, proto: x.proto, lo: lo, hi: hi)]
+          }
+        }
+      }
+    }
+  }
+}
+
+let sorted = collisions
+  |> sort-by { |c| c.hi }
+  |> sort-by { |c| c.lo }
+  |> sort-by { |c| c.proto }
+  |> sort-by { |c| c.second }
+  |> sort-by { |c| c.first }
+
+var seen_keys: List[Str] = []
+var unique: List[Collision] = []
+for c in sorted {
+  let shared = if c.lo == c.hi { f"{c.lo}" } else { f"{c.lo}-{c.hi}" }
+  let key = f"{c.first} {c.second} {c.proto} {shared}"
+  if key not in seen_keys {
+    seen_keys += [key]
+    unique += [c]
+  }
+}
+
+for c in unique {
+  let shared = if c.lo == c.hi { f"{c.lo}" } else { f"{c.lo}-{c.hi}" }
+  print f"{c.first} {c.second} {c.proto} {shared}"
+}
+
+exit 4 if unique.len() > 0
+exit 0

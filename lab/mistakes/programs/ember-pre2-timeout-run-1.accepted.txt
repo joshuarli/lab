@@ -1,0 +1,100 @@
+type Job = {name: Str, command: List[Str], timeout_ms: Int, after: List[Str]}
+type ResultLine = {name: Str, status: Str, exit: Int?}
+
+let rawResult = json.read(p"jobs.json")
+guard let raw = rawResult else {
+  eprint "invalid jobs file"
+  exit 2
+}
+let jobsResult = raw.require(List[Job])
+guard let jobs = jobsResult else {
+  eprint "invalid jobs file"
+  exit 2
+}
+
+var earlier: List[Str] = []
+var valid = true
+for job in jobs {
+  if job.name == "" {
+    valid = false
+  }
+  if job.name in earlier {
+    valid = false
+  }
+  if job.command.len() == 0 {
+    valid = false
+  }
+  if job.timeout_ms <= 0 {
+    valid = false
+  }
+  for dep in job.after {
+    if dep not in earlier {
+      valid = false
+    }
+  }
+  earlier += [job.name]
+}
+if !valid {
+  eprint "invalid jobs file"
+  exit 2
+}
+
+let acceptAll = [code for code in range(256)]
+var statuses: Map[Str] = {}
+var anyNonOk = false
+
+for job in jobs {
+  var status = "failed"
+  var exitCode: Int? = null
+  var shouldSkip = false
+  for dep in job.after {
+    let depStatus = statuses.get(dep) ?? "missing"
+    if depStatus != "ok" {
+      shouldSkip = true
+    }
+  }
+  if shouldSkip {
+    status = "skipped"
+  } else {
+    let argv = job.command
+    let limit = 1ms * job.timeout_ms
+    let attempt = try run.capture --bytes --timeout=limit --accept=acceptAll @argv
+    match attempt {
+      Ok(out) => {
+        let codeResult = out.status.exit_code()
+        match codeResult {
+          Ok(code) => {
+            exitCode = code
+            if code == 0 {
+              status = "ok"
+            } else {
+              status = "failed"
+            }
+          }
+          Err(e) => {
+            status = "failed"
+            exitCode = null
+          }
+        }
+      }
+      Err(e) => {
+        if e is Timeout {
+          status = "timeout"
+        } else {
+          status = "failed"
+        }
+        exitCode = null
+      }
+    }
+  }
+  statuses[job.name] = status
+  if status != "ok" {
+    anyNonOk = true
+  }
+  let line = ResultLine(name: job.name, status: status, exit: exitCode)
+  let encoded = json.encode(line, field_order: ["name", "status", "exit"])?
+  print f"{encoded}"
+}
+
+exit 4 if anyNonOk
+exit 0

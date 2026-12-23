@@ -1,0 +1,80 @@
+use svc
+
+type Outcome = {id: Str, ok: Bool, kind: Str}
+
+pure is_digits(text: Str) -> Bool {
+  for i in range(text.byte_len()) {
+    if text[i..i + 1] not in "0123456789" {
+      return false
+    }
+  }
+  true
+}
+
+pure valid_cutoff(text: Str) -> Bool {
+  if text.byte_len() != 10 {
+    return false
+  }
+  if text.count_chars() != 10 {
+    return false
+  }
+  if text[4..5] != "-" {
+    return false
+  }
+  if text[7..8] != "-" {
+    return false
+  }
+  if not is_digits(text[0..4]) {
+    return false
+  }
+  if not is_digits(text[5..7]) {
+    return false
+  }
+  if not is_digits(text[8..10]) {
+    return false
+  }
+  let month = text[5..7] as Int
+  let day = text[8..10] as Int
+  month >= 1 and month <= 12 and day >= 1 and day <= 31
+}
+
+cli main(collection: Str, cutoff: Str) {
+  if not valid_cutoff(cutoff) {
+    eprint "usage: main.xsh <collection> <cutoff YYYY-MM-DD>"
+    exit 2
+  }
+
+  let rows = svc.records_list(collection)?
+  let targets = rows |> unique-by .id |> where not .hold and .created < cutoff
+
+  let outcomes = targets
+    |> par-map(jobs: 3) { |row|
+      match svc.records_delete(collection, row.id) {
+        Ok(_) => Outcome(id: row.id, ok: true, kind: "")
+        Err(svc.ServiceError.Timeout {..}) => Outcome(id: row.id, ok: false, kind: "Timeout")
+        Err(svc.ServiceError.Unavailable {..}) => Outcome(id: row.id, ok: false, kind: "Unavailable")
+        Err(svc.ServiceError.RateLimited {..}) => Outcome(id: row.id, ok: false, kind: "RateLimited")
+        Err(svc.ServiceError.NotFound {..}) => Outcome(id: row.id, ok: false, kind: "NotFound")
+        Err(svc.ServiceError.PermissionDenied {..}) => Outcome(id: row.id, ok: false, kind: "PermissionDenied")
+        Err(svc.ServiceError.Invalid {..}) => Outcome(id: row.id, ok: false, kind: "Invalid")
+        Err(svc.ServiceError.Conflict {..}) => Outcome(id: row.id, ok: false, kind: "Conflict")
+        Err(svc.ServiceError.Failed {..}) => Outcome(id: row.id, ok: false, kind: "Failed")
+      }
+    }
+    |> collect()
+
+  let deleted = outcomes |> where .ok |> map .id |> sort()
+  for id in deleted {
+    print f"{id}"
+  }
+
+  var any_failed = false
+  for outcome in outcomes {
+    if not outcome.ok {
+      any_failed = true
+      eprint f"failed {outcome.id}: {outcome.kind}"
+    }
+  }
+
+  exit 4 if any_failed
+}

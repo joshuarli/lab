@@ -1,0 +1,92 @@
+const skip_rx = rx"^[ \t]*$"
+const comment_rx = rx"^[ \t]*#"
+const name_rx = rx"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+const dq_full_rx = rx"""^"([^"\\]|\\["\\])*"$"""
+const dq_start_rx = rx"""^["]"""
+const sq_full_rx = rx"^'[^']*'$"
+const sq_start_rx = rx"^'"
+const esc_quote_rx = rx"""\\["]"""
+const esc_backslash_rx = rx"\\\\"
+const lead_ws_rx = rx"^[ \t]+"
+const trail_ws_rx = rx"[ \t]+$"
+
+pure trim_space_tab(s: Str) -> Str {
+  let a = lead_ws_rx.replace(s, with: "")
+  trail_ws_rx.replace(a, with: "")
+}
+
+proc cannot_start(e: Error) {
+  eprint f"cannot start command: {e.message}"
+  exit 127
+}
+
+let text = p"/work/app.env".read_text()?
+let lines = text.split("\n")
+var file_env: Map[Str] = {}
+var bad: List[Int] = []
+
+for i in range(lines.len()) {
+  let line = lines[i]
+  let n = i + 1
+  if skip_rx.matches(line) {
+    continue
+  }
+  if comment_rx.matches(line) {
+    continue
+  }
+  let caps = name_rx.captures(line)
+  if caps.len() != 3 {
+    bad += [n]
+    continue
+  }
+  let name = caps[1]
+  let v = trim_space_tab(caps[2])
+  var value: Str = v
+  var ok = true
+  if dq_full_rx.matches(v) {
+    let interior = v.byte_slice(1, v.byte_len() - 2)
+    var decoded = esc_quote_rx.replace(interior, with: "\"")
+    decoded = esc_backslash_rx.replace(decoded, with: "\\\\")
+    value = decoded
+  } else if sq_full_rx.matches(v) {
+    value = v.byte_slice(1, v.byte_len() - 2)
+  } else if dq_start_rx.matches(v) {
+    ok = false
+  } else if sq_start_rx.matches(v) {
+    ok = false
+  }
+  if !ok {
+    bad += [n]
+    continue
+  }
+  file_env = file_env.set(name, value)
+}
+
+if bad.len() > 0 {
+  for n in bad {
+    eprint f"app.env:{n}: malformed line"
+  }
+  exit 2
+}
+
+var own_path: Str? = null
+let probe = run.capture --text /usr/bin/printenv PATH
+if probe.status.ok {
+  own_path = probe.stdout.trim()
+}
+
+var final_env: Map[Str] = {}
+if own_path != null {
+  final_env = final_env.set("PATH", own_path)
+}
+for {key: k, value: val} in file_env {
+  final_env = final_env.set(k, val)
+}
+
+let command = process.command_argv(args[0], args)
+let result = unix.exec_env(command, final_env)
+match result {
+  Ok(_) => ()
+  Err(e) => cannot_start(e)
+}
+exit 127

@@ -1,0 +1,218 @@
+use svc
+
+type Expiring = {host: Str, expires: Str, days_left: Int}
+type Broken = {host: Str, kind: Str}
+
+pure is_valid_date(y: Int, m: Int, d: Int) -> Bool {
+  if m < 1 or m > 12 {
+    return false
+  }
+  var max_day = 31
+  if m == 4 or m == 6 or m == 9 or m == 11 {
+    max_day = 30
+  }
+  if m == 2 {
+    max_day = 28
+    var leap = false
+    if y % 400 == 0 {
+      leap = true
+    }
+    if y % 4 == 0 and y % 100 != 0 {
+      leap = true
+    }
+    if leap {
+      max_day = 29
+    }
+  }
+  return d >= 1 and d <= max_day
+}
+
+pure days_from_civil(y: Int, m: Int, d: Int) -> Int {
+  var yn = y
+  if m <= 2 {
+    yn = y - 1
+  }
+  var era = yn / 400
+  if yn < 0 and yn % 400 != 0 {
+    era -= 1
+  }
+  let yoe = yn - era * 400
+  var mp = m - 3
+  if m <= 2 {
+    mp = m + 9
+  }
+  let numerator = 153 * mp + 2
+  let doy = numerator / 5 + d - 1
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+  return era * 146097 + doe - 719468
+}
+
+pure has_only_digits(s: Str) -> Bool {
+  if s.count_chars() == 0 {
+    return false
+  }
+  for i in range(s.count_chars()) {
+    let c = s[i..i + 1]
+    let is_digit = c >= "0" and c <= "9"
+    if !is_digit {
+      return false
+    }
+  }
+  return true
+}
+
+var days_limit: Int = 30
+var days_seen = false
+var expect_days_value = false
+var today_text: Str? = null
+var bad_usage = false
+
+for a in args {
+  if expect_days_value {
+    if !has_only_digits(a) {
+      bad_usage = true
+    } else {
+      let parsed = a.parse_int() ?? -1
+      if parsed < 0 {
+        bad_usage = true
+      } else {
+        days_limit = parsed
+      }
+    }
+    expect_days_value = false
+  } else if a == "--days" {
+    if days_seen {
+      bad_usage = true
+    } else {
+      days_seen = true
+      expect_days_value = true
+    }
+  } else if a.byte_len() > 0 and a[0..1] == "-" {
+    bad_usage = true
+  } else if today_text == null {
+    today_text = a
+  } else {
+    bad_usage = true
+  }
+}
+
+if expect_days_value {
+  bad_usage = true
+}
+if today_text == null {
+  bad_usage = true
+}
+if bad_usage {
+  eprint "usage: main.xsh [--days N] TODAY"
+  exit 2
+}
+
+var today_valid = false
+var today_days = 0
+if today_text != null {
+  let ts = today_text ?? ""
+  if ts.count_chars() == 10 and ts.byte_len() == 10 {
+    if ts[4..5] == "-" and ts[8..9] == "-" {
+      if has_only_digits(ts[0..4]) and has_only_digits(ts[5..7]) and has_only_digits(ts[8..10]) {
+        let ty = ts[0..4].parse_int() ?? -1
+        let tm = ts[5..7].parse_int() ?? -1
+        let td = ts[8..10].parse_int() ?? -1
+        if ty >= 0 and is_valid_date(ty, tm, td) {
+          today_valid = true
+          today_days = days_from_civil(ty, tm, td)
+        }
+      }
+    }
+  }
+}
+if !today_valid {
+  eprint "usage: main.xsh [--days N] TODAY"
+  exit 2
+}
+
+var hosts: List[Str] = []
+for line in p"/work/hosts.txt".lines()? {
+  let trimmed = line.trim()
+  if trimmed.count_chars() > 0 {
+    if trimmed[0..1] != "#" {
+      if trimmed not in hosts {
+        hosts += [trimmed]
+      }
+    }
+  }
+}
+
+let sorted_hosts = hosts |> sort()
+var expiring: List[Expiring] = []
+var unknown_hosts: List[Str] = []
+var broken: List[Broken] = []
+
+for host in sorted_hosts {
+  var done = false
+  for attempt in range(3) {
+    if !done {
+      let r = svc.certs_info(host)
+      match r {
+        Ok(cert) => {
+          let es = cert.not_after[0..10]
+          let ey = es[0..4].parse_int() ?? 0
+          let em = es[5..7].parse_int() ?? 0
+          let ed = es[8..10].parse_int() ?? 0
+          let days_left = days_from_civil(ey, em, ed) - today_days
+          if days_left <= days_limit {
+            expiring += [{host: host, expires: cert.not_after, days_left: days_left}]
+          }
+          done = true
+        }
+        Err(svc.ServiceError.NotFound {..}) => {
+          unknown_hosts += [host]
+          done = true
+        }
+        Err(svc.ServiceError.Timeout {..}) => {
+          if attempt == 2 {
+            broken += [{host: host, kind: "Timeout"}]
+            done = true
+          }
+        }
+        Err(svc.ServiceError.Unavailable {..}) => {
+          if attempt == 2 {
+            broken += [{host: host, kind: "Unavailable"}]
+            done = true
+          }
+        }
+        Err(svc.ServiceError.RateLimited {..}) => {
+          if attempt == 2 {
+            broken += [{host: host, kind: "RateLimited"}]
+            done = true
+          }
+        }
+        Err(svc.ServiceError.PermissionDenied {..}) => {
+          broken += [{host: host, kind: "PermissionDenied"}]
+          done = true
+        }
+        Err(svc.ServiceError.Invalid {..}) => {
+          broken += [{host: host, kind: "Invalid"}]
+          done = true
+        }
+        Err(svc.ServiceError.Conflict {..}) => {
+          broken += [{host: host, kind: "Conflict"}]
+          done = true
+        }
+        Err(svc.ServiceError.Failed {..}) => {
+          broken += [{host: host, kind: "Failed"}]
+          done = true
+        }
+        else => {
+          broken += [{host: host, kind: "Failed"}]
+          done = true
+        }
+      }
+    }
+  }
+}
+
+let expiring_sorted = expiring |> sort-by .host |> sort-by .expires
+let unknown_sorted = unknown_hosts |> sort()
+let broken_sorted = broken |> sort-by .host
+let out = {errors: broken_sorted, expiring: expiring_sorted, unknown: unknown_sorted}
+print (json.encode(out)?)

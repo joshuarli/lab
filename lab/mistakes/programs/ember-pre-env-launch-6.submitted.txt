@@ -1,0 +1,79 @@
+const skip_re = rx"""^[ \t]*($|#)"""
+const name_re = rx"""^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"""
+const trim_left_re = rx"""^[ \t]+"""
+const trim_right_re = rx"""[ \t]+$"""
+const dq_start_re = rx"""^\""""
+const dq_full_re = rx"""^"(([^"\\]|\\["\\])*)"$"""
+const sq_start_re = rx"""^'"""
+const sq_full_re = rx"""^'([^']*)'$"""
+const backslash_re = rx"""\\"""
+const escaped_quote_re = rx"""\\""" + """""" + rx"""\""""
+const sentinel_re = rx""""""
+const path_re = rx"""(?:^|\x00)PATH=([^\x00]*)"""
+
+var environment: Map[Str] = {}
+let own_environ = p"/proc/self/environ".read_text() ?? ""
+if path_re.matches(own_environ) {
+  environment = environment.set("PATH", path_re.captures(own_environ)[1])
+}
+
+var bad: List[Int] = []
+var line_no = 0
+let env_file = p"/work/app.env"
+for line in env_file.lines()? {
+  line_no += 1
+  if skip_re.matches(line) {
+    continue
+  }
+  if name_re.matches(line) {
+    let caps = name_re.captures(line)
+    let name = caps[1]
+    let rest = caps[2]
+    let left_trimmed = trim_left_re.replace(rest, with: "")
+    let trimmed = trim_right_re.replace(left_trimmed, with: "")
+    var value = trimmed
+    var malformed = false
+    if dq_start_re.matches(trimmed) {
+      if dq_full_re.matches(trimmed) {
+        let inner = dq_full_re.captures(trimmed)[1]
+        var unescaped = backslash_re.replace(inner, with: "")
+        unescaped = escaped_quote_re.replace(unescaped, with: "\"")
+        unescaped = sentinel_re.replace(unescaped, with: "\\")
+        value = unescaped
+      } else {
+        malformed = true
+      }
+    } else {
+      if sq_start_re.matches(trimmed) {
+        if sq_full_re.matches(trimmed) {
+          value = sq_full_re.captures(trimmed)[1]
+        } else {
+          malformed = true
+        }
+      } else {
+        value = trimmed
+      }
+    }
+    if malformed {
+      bad += [line_no]
+    } else {
+      environment = environment.set(name, value)
+    }
+  } else {
+    bad += [line_no]
+  }
+}
+
+if bad.len() > 0 {
+  for bad_line in bad {
+    eprint f"app.env:{bad_line}: malformed line"
+  }
+  exit 2
+}
+
+let command = process.command_argv(args[0], args)
+let result = unix.exec_env(command, environment)
+if result is Err(_) {
+  eprint "cannot start command"
+  exit 127
+}

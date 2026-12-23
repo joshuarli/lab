@@ -1,0 +1,173 @@
+type Entry = {name: Str, path: Path, kind: Str}
+
+proc usage_error() -> Int {
+  eprint "usage: [--dry-run] KEEP"
+  exit 2
+}
+
+pure is_leap(year: Int) -> Bool {
+  year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+}
+
+pure days_in_month(year: Int, month: Int) -> Int {
+  if month == 1 or month == 3 or month == 5 or month == 7 or month == 8 or month == 10 or month == 12 {
+    31
+  } else if month == 4 or month == 6 or month == 9 or month == 11 {
+    30
+  } else if month == 2 {
+    if is_leap(year) { 29 } else { 28 }
+  } else {
+    0
+  }
+}
+
+pure digits_ok(s: Str) -> Bool {
+  let n = s.count_chars()
+  var i = 0
+  while i < n {
+    let c = s[i..i + 1]
+    if c < "0" or c > "9" {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
+pure parse_digits(s: Str) -> Int {
+  let zero = "0" as Int
+  var v = 0
+  for c in s {
+    let digit = c as Int
+    v = v * 10 + digit - zero
+  }
+  v
+}
+
+pure valid_date(y: Int, m: Int, d: Int) -> Bool {
+  m >= 1 and m <= 12 and d >= 1 and d <= days_in_month(y, m)
+}
+
+var dry_run = false
+var keep_n = 0
+
+if args.len() == 1 {
+  if args[0].starts_with("-") {
+    exit usage_error()
+  }
+  if !digits_ok(args[0]) or args[0].count_chars() == 0 {
+    exit usage_error()
+  }
+  keep_n = parse_digits(args[0])
+  if keep_n < 1 {
+    exit usage_error()
+  }
+} else if args.len() == 2 {
+  if args[0] != "--dry-run" {
+    exit usage_error()
+  }
+  if args[1].starts_with("-") {
+    exit usage_error()
+  }
+  if !digits_ok(args[1]) or args[1].count_chars() == 0 {
+    exit usage_error()
+  }
+  keep_n = parse_digits(args[1])
+  if keep_n < 1 {
+    exit usage_error()
+  }
+  dry_run = true
+} else {
+  exit usage_error()
+}
+
+let children = fs.children(p"/work/backups")?
+var entries: List[Entry] = []
+for child in children {
+  if child.kind == "file" {
+    entries += [Entry(name: child.name, path: child.path, kind: child.kind)]
+  }
+}
+
+let sorted_entries = entries |> sort-by .name
+
+type Dated = {name: Str, prefix: Str, date: Str, path: Path}
+
+var dated_list: List[Dated] = []
+
+for entry in sorted_entries {
+  let name = entry.name
+  var dot_pos = -1
+  var idx = 0
+  for c in name {
+    if c == "." {
+      dot_pos = idx
+      break
+    }
+    idx += 1
+  }
+  let stem = if dot_pos < 0 { name } else { name[0..dot_pos] }
+  let slen = stem.count_chars()
+  var is_dated = false
+  var prefix = ""
+  var date = ""
+  if slen >= 12 {
+    let dash_part = stem[slen - 11..slen]
+    if dash_part[0..1] == "-" and dash_part[5..6] == "-" and dash_part[8..9] == "-" and digits_ok(dash_part[1..5]) and digits_ok(dash_part[6..8]) and digits_ok(dash_part[9..11]) {
+      let y = parse_digits(dash_part[1..5])
+      let m = parse_digits(dash_part[6..8])
+      let d = parse_digits(dash_part[9..11])
+      if valid_date(y, m, d) {
+        is_dated = true
+        prefix = stem[0..slen - 11]
+        date = dash_part[1..11]
+      }
+    }
+  }
+  if is_dated {
+    dated_list += [Dated(name: name, prefix: prefix, date: date, path: entry.path)]
+  }
+}
+
+var keep_names: List[Str] = []
+var delete_names: List[Str] = []
+
+var seen_prefixes: List[Str] = []
+for item in dated_list {
+  if item.prefix not in seen_prefixes {
+    seen_prefixes += [item.prefix]
+  }
+}
+
+for prefix in seen_prefixes {
+  let group = [d for d in dated_list if d.prefix == prefix]
+  let by_name = group |> sort-by(desc: true) .name
+  let ranked = by_name |> sort-by(desc: true) .date
+  var idx = 0
+  for d in ranked {
+    if idx < keep_n {
+      keep_names += [d.name]
+    } else {
+      delete_names += [d.name]
+    }
+    idx += 1
+  }
+}
+
+for entry in sorted_entries {
+  if entry.name in keep_names {
+    print f"keep {entry.name}"
+  } else if entry.name in delete_names {
+    print f"delete {entry.name}"
+  } else {
+    print f"skip {entry.name}"
+  }
+}
+
+if !dry_run {
+  for entry in sorted_entries {
+    if entry.name in delete_names {
+      entry.path.remove()?
+    }
+  }
+}

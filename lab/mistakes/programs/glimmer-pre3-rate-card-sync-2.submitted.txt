@@ -1,0 +1,107 @@
+use svc
+
+type Out = {updated: Int, skipped: Int, batches: Int, version: Int, failed: Str?}
+
+pure kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+cli main(card: Str, size: Int) {
+  let raw = json.read(p"/work/rates.json")?
+  let local = raw.require(List[svc.Rate])?
+  let first = svc.rates_list(card)?
+  var version: Int = first.version
+  var table_map: Map[Int] = {}
+  for r in first.rates {
+    table_map[r.sku] = r.cents
+  }
+  var changes: List[svc.Rate] = []
+  var skipped: Int = 0
+  for entry in local {
+    let existing = table_map.get(entry.sku)
+    if existing is Ok(c) and c == entry.cents {
+      skipped += 1
+    } else {
+      changes += [entry]
+    }
+  }
+  var updated: Int = 0
+  var batches: Int = 0
+  var failed: Str? = null
+  var stopped: Bool = false
+  var start: Int = 0
+  while start < changes.len() and !stopped {
+    var end: Int = start + size
+    if end > changes.len() {
+      end = changes.len()
+    }
+    let batch = changes[start..end]
+    match svc.rates_update(card, version, batch) {
+      Ok(v) => {
+        updated += batch.len()
+        batches += 1
+        version = v.version
+        start = end
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        match svc.rates_list(card) {
+          Ok(table) => {
+            version = table.version
+            var new_map: Map[Int] = {}
+            for r in table.rates {
+              new_map[r.sku] = r.cents
+            }
+            var rest: List[svc.Rate] = []
+            for entry in batch {
+              let existing = new_map.get(entry.sku)
+              if existing is Ok(c) and c == entry.cents {
+                skipped += 1
+              } else {
+                rest += [entry]
+              }
+            }
+            if rest.len() == 0 {
+              start = end
+            } else {
+              match svc.rates_update(card, version, rest) {
+                Ok(v2) => {
+                  updated += rest.len()
+                  batches += 1
+                  version = v2.version
+                  start = end
+                }
+                Err(e2) => {
+                  failed = kind_name(e2)
+                  stopped = true
+                }
+              }
+            }
+          }
+          Err(e) => {
+            failed = kind_name(e)
+            stopped = true
+          }
+        }
+      }
+      Err(e) => {
+        failed = kind_name(e)
+        stopped = true
+      }
+    }
+  }
+  let out = Out(updated: updated, skipped: skipped, batches: batches, version: version, failed: failed)
+  let text = json.encode(out, field_order: ["updated", "skipped", "batches", "version", "failed"])?
+  print (text)
+  exit 5 if failed != null
+  exit 0
+}

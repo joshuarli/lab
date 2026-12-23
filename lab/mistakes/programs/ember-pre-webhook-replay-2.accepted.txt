@@ -1,0 +1,118 @@
+use svc
+
+type Delivery = {id: Str, endpoint: Str, attempts: Int}
+
+let text = p"/work/failed.jsonl".read_text()?
+var remaining: List[Str] = []
+var replayedIds: List[Str] = []
+var dropped = 0
+var blockedByEndpoint: Map[Bool] = {}
+
+for line in text.lines() {
+  if line.trim() == "" {
+    continue
+  }
+  match json.decode(line) {
+    Err(_) => {
+      remaining += [line]
+    }
+    Ok(raw) => {
+      match raw.require(Delivery) {
+        Err(_) => {
+          remaining += [line]
+        }
+        Ok(delivery) => {
+          if delivery.attempts >= 5 {
+            remaining += [line]
+          } else {
+            var blocked = false
+            match blockedByEndpoint.get(delivery.endpoint) {
+              Ok(cached) => {
+                blocked = cached
+              }
+              Err(_) => {
+                match svc.endpoints_state(delivery.endpoint) {
+                  Err(_) => {
+                    blocked = true
+                  }
+                  Ok(state) => {
+                    blocked = state.paused
+                  }
+                }
+                blockedByEndpoint[delivery.endpoint] = blocked
+              }
+            }
+            if blocked {
+              remaining += [line]
+            } else {
+              var outcome = "failing"
+              match svc.webhooks_replay(delivery.id, delivery.endpoint) {
+                Ok(rep) => {
+                  if rep.status >= 200 and rep.status <= 299 {
+                    outcome = "replayed"
+                  }
+                }
+                Err(svc.ServiceError.Conflict {..}) => {
+                  outcome = "replayed"
+                }
+                Err(svc.ServiceError.NotFound {..}) => {
+                  outcome = "gone"
+                }
+                Err(_) => {
+                  outcome = "failing"
+                }
+              }
+              if outcome == "replayed" {
+                replayedIds += [delivery.id]
+              } else if outcome == "gone" {
+                dropped += 1
+              } else {
+                let path: List[Any] = ["attempts"]
+                match json.set(raw, path, delivery.attempts + 1) {
+                  Ok(updated) => {
+                    match json.encode(updated) {
+                      Ok(encoded) => {
+                        remaining += [encoded]
+                      }
+                      Err(_) => {
+                        remaining += [line]
+                      }
+                    }
+                  }
+                  Err(_) => {
+                    remaining += [line]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+if replayedIds.len() > 0 {
+  var appended = ""
+  let replayedPath = p"/work/replayed.txt"
+  if replayedPath.exists() ?? false {
+    appended = replayedPath.read_text()?
+  }
+  for id in replayedIds {
+    appended += id + "\n"
+  }
+  replayedPath.write_atomic(appended)?
+}
+
+var output = ""
+for kept in remaining {
+  output += kept + "\n"
+}
+p"/work/failed.jsonl".write_atomic(output)?
+
+print f"replayed={replayedIds.len()} dropped={dropped} kept={remaining.len()}"
+
+if remaining.len() == 0 {
+  exit 0
+}
+exit 4

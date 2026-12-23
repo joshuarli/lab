@@ -1,0 +1,85 @@
+use svc
+
+type Linked = {ticket: Str, of: Str}
+type FailedRec = {ticket: Str, kind: Str}
+type Call = {ticket: Str, of: Str}
+
+pure normalize(title: Str) -> Str {
+  var s = title.lower()
+  let puncts: List[Str] = ["!", "\"", "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "-", ".", "/", ":", ";", "<", "=", ">", "?", "@", "[", "\\", "]", "^", "_", "`", "{", "|", "}", "~"]
+  for p in puncts {
+    s = s.replace(p, with: "")
+  }
+  s = s.replace("\t", with: " ")
+  let collapsed = rx" +".replace(s, with: " ")
+  collapsed.trim()
+}
+
+pure kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+pure is_conflict(e: Error) -> Bool {
+  match e {
+    svc.ServiceError.Conflict {..} => true
+    else => false
+  }
+}
+
+cli main(project: Str) {
+  let tickets = svc.tickets_list(project)?
+  var groups: Map[List[svc.Ticket]] = {}
+  for t in tickets {
+    if t.duplicate_of == null {
+      let n = normalize(t.title)
+      if n != "" {
+        var existing: List[svc.Ticket] = groups.get(n) ?? []
+        existing += [t]
+        groups[n] = existing
+      }
+    }
+  }
+  var calls: List[Call] = []
+  for {key, value} in groups {
+    if value.len() >= 2 {
+      let sorted = value |> sort-by .id |> sort-by .created
+      let oldest = sorted[0]
+      for dup in sorted[1..] {
+        calls += [Call(ticket: dup.id, of: oldest.id)]
+      }
+    }
+  }
+  let ordered = calls |> sort-by .ticket
+  var linked: List[Linked] = []
+  var skipped: List[Str] = []
+  var failed: List[FailedRec] = []
+  for call in ordered {
+    let r = svc.tickets_link(call.ticket, duplicate_of: call.of)
+    match r {
+      Ok(v) => linked += [Linked(ticket: v.ticket, of: v.duplicate_of)]
+      Err(e) => {
+        if is_conflict(e) {
+          skipped += [call.ticket]
+        } else {
+          failed += [FailedRec(ticket: call.ticket, kind: kind_name(e))]
+        }
+      }
+    }
+  }
+  let out = json.encode({linked: linked, skipped: skipped, failed: failed})?
+  print $out
+  if failed.len() > 0 {
+    exit 4
+  }
+  exit 0
+}

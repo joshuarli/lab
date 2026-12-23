@@ -1,0 +1,122 @@
+use svc
+
+cli main(pipeline: Str) {
+  let graph = svc.jobs_graph(pipeline)?
+  let jobs = graph.jobs
+
+  var known: Map[Bool] = {}
+  for job in jobs {
+    known[job.id] = true
+  }
+
+  var invalid = false
+  for job in jobs {
+    for need in job.needs {
+      if need not in known {
+        invalid = true
+      }
+    }
+  }
+  if invalid {
+    eprint "unknown dependency in job graph"
+    exit 2
+  }
+
+  var placed: List[Str] = []
+  var remaining: List[svc.Job] = jobs
+  var order: List[svc.Job] = []
+
+  while remaining.len() > 0 {
+    var best: svc.Job? = null
+    for job in remaining {
+      var ready = true
+      for need in job.needs {
+        if need not in placed {
+          ready = false
+        }
+      }
+      if ready {
+        if best == null {
+          best = job
+        } else {
+          let current = best?
+          if job.id < current.id {
+            best = job
+          }
+        }
+      }
+    }
+    if best == null {
+      eprint "cycle in job graph"
+      exit 2
+    }
+    let chosen = best?
+    order += [chosen]
+    placed += [chosen.id]
+    var next_remaining: List[svc.Job] = []
+    for job in remaining {
+      if job.id != chosen.id {
+        next_remaining += [job]
+      }
+    }
+    remaining = next_remaining
+  }
+
+  var succeeded: Map[Bool] = {}
+  var all_ok = true
+  for job in order {
+    var skip = false
+    for need in job.needs {
+      let ok = succeeded.get(need) ?? false
+      if ok == false {
+        skip = true
+      }
+    }
+    if skip {
+      succeeded[job.id] = false
+      all_ok = false
+      print f"{job.id} skipped"
+    } else {
+      let triggered = try {
+        let started = svc.jobs_trigger(job.id)?
+        started
+      }
+      match triggered {
+        Ok(started) => {
+          let waited = try {
+            let finished = svc.jobs_wait(started.run_id)?
+            finished
+          }
+          match waited {
+            Ok(finished) => {
+              if finished.state == "succeeded" {
+                succeeded[job.id] = true
+                print f"{job.id} succeeded"
+              } else {
+                succeeded[job.id] = false
+                all_ok = false
+                print f"{job.id} failed"
+              }
+            }
+            else => {
+              succeeded[job.id] = false
+              all_ok = false
+              print f"{job.id} failed"
+            }
+          }
+        }
+        else => {
+          succeeded[job.id] = false
+          all_ok = false
+          print f"{job.id} failed"
+        }
+      }
+    }
+  }
+
+  if all_ok {
+    exit 0
+  } else {
+    exit 4
+  }
+}

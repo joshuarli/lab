@@ -1,0 +1,47 @@
+type Row = {name: Str, total: Int}
+
+const root = p"/work/root"
+let kind = root.kind()? ?? "missing"
+if kind != "dir" {
+  eprint "error: /work/root does not exist or is not a directory"
+  exit 2
+}
+
+var seen: List[Str] = []
+let children = collect {
+  for child in fs.children(root)? {
+    yield child
+  }
+}
+let ordered = children |> sort-by .name
+
+var rows: List[Row] = []
+for child in ordered {
+  var total: Int = 0
+  if child.kind == "file" {
+    let st = fs.stat(child.path)?
+    let key = f"{st.dev}:{st.ino}"
+    if key not in seen {
+      seen += [key]
+      total += st.size
+    }
+  } else if child.kind == "dir" {
+    for entry in fs.walk(child.path, gitignore: false, hidden: true)? {
+      if entry.kind == "file" {
+        let st = fs.stat(entry.path)?
+        let key = f"{st.dev}:{st.ino}"
+        if key not in seen {
+          seen += [key]
+          total += st.size
+        }
+      }
+    }
+  }
+  rows += [Row(name: child.name, total: total)]
+}
+
+let by_name = rows |> sort-by .name
+let sorted = by_name |> sort-by(desc: true) .total
+for row in sorted {
+  print f"{row.total}\t{row.name}"
+}

@@ -1,0 +1,71 @@
+proc visit(directory: Path, rel: Str, dry_run: Bool, is_root: Bool) -> Bool {
+  let entries = fs.children(directory)? |> sort-by .name
+  var has_keep = false
+  for entry in entries {
+    if entry.name == ".keep" and entry.kind == "file" {
+      has_keep = true
+    }
+  }
+  if has_keep {
+    return false
+  }
+  var remaining = false
+  for entry in entries {
+    var child_rel = entry.name
+    if rel != "" {
+      child_rel = f"{rel}/{entry.name}"
+    }
+    if entry.kind == "dir" {
+      let removed_child = visit(entry.path, child_rel, dry_run, false)?
+      if !removed_child {
+        remaining = true
+      }
+    } else {
+      remaining = true
+    }
+  }
+  if remaining {
+    return false
+  }
+  if is_root {
+    return false
+  }
+  if dry_run {
+    print f"would remove {rel}"
+  } else {
+    directory.remove_dir()?
+    print f"removed {rel}"
+  }
+  return true
+}
+
+var dry_run = false
+var root_text = ""
+var usage_bad = false
+if args.len() == 1 {
+  root_text = args[0]
+} else if args.len() == 2 {
+  if args[0] == "--dry-run" {
+    dry_run = true
+    root_text = args[1]
+  } else {
+    usage_bad = true
+  }
+} else {
+  usage_bad = true
+}
+if root_text == "" or root_text.starts_with("-") {
+  usage_bad = true
+}
+if usage_bad {
+  eprint "usage: main.xsh [--dry-run] ROOT"
+  exit 2
+}
+let root = fp"{root_text}"
+let root_is_dir = root.is_dir() ?? false
+if !root_is_dir {
+  eprint "usage: main.xsh [--dry-run] ROOT"
+  exit 2
+}
+let _ = visit(root, "", dry_run, true)?
+exit 0

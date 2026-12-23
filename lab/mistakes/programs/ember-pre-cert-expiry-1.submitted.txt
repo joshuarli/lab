@@ -1,0 +1,246 @@
+use svc
+
+type Lookup = {ok: Bool, kind: Str, not_after: Str}
+type Exp = {host: Str, expires: Str, days_left: Int}
+type ErrRec = {host: Str, kind: Str}
+type Out = {expiring: List[Exp], unknown: List[Str], errors: List[ErrRec]}
+
+pure digit(c: Str) -> Int {
+  if c == "0" { return 0 }
+  if c == "1" { return 1 }
+  if c == "2" { return 2 }
+  if c == "3" { return 3 }
+  if c == "4" { return 4 }
+  if c == "5" { return 5 }
+  if c == "6" { return 6 }
+  if c == "7" { return 7 }
+  if c == "8" { return 8 }
+  if c == "9" { return 9 }
+  return -1
+}
+
+pure two_of(s: Str, i: Int) -> Int {
+  digit(s[i]) * 10 + digit(s[i + 1])
+}
+
+pure year_of(s: Str) -> Int {
+  digit(s[0]) * 1000 + digit(s[1]) * 100 + digit(s[2]) * 10 + digit(s[3])
+}
+
+pure is_leap(y: Int) -> Bool {
+  return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+}
+
+pure valid_date(s: Str) -> Bool {
+  if s.byte_len() != 10 { return false }
+  if s[4] != "-" { return false }
+  if s[7] != "-" { return false }
+  if digit(s[0]) < 0 { return false }
+  if digit(s[1]) < 0 { return false }
+  if digit(s[2]) < 0 { return false }
+  if digit(s[3]) < 0 { return false }
+  if digit(s[5]) < 0 { return false }
+  if digit(s[6]) < 0 { return false }
+  if digit(s[8]) < 0 { return false }
+  if digit(s[9]) < 0 { return false }
+  let y = year_of(s)
+  let m = two_of(s, 5)
+  let d = two_of(s, 8)
+  if m < 1 { return false }
+  if m > 12 { return false }
+  var dim = 31
+  if m == 4 or m == 6 or m == 9 or m == 11 { dim = 30 }
+  if m == 2 {
+    if is_leap(y) {
+      dim = 29
+    } else {
+      dim = 28
+    }
+  }
+  if d < 1 { return false }
+  if d > dim { return false }
+  return true
+}
+
+pure date_to_days(s: Str) -> Int {
+  let y0 = year_of(s)
+  let m = two_of(s, 5)
+  let d = two_of(s, 8)
+  var y = y0
+  if m <= 2 { y = y0 - 1 }
+  let era = y / 400
+  let yoe = y - era * 400
+  var mp = m + 9
+  if m > 2 { mp = m - 3 }
+  let doy = (153 * mp + 2) / 5 + d - 1
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+  return era * 146097 + doe - 719468
+}
+
+pure kind_of(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+pure classify(r: Result[svc.Cert, Error]) -> Lookup {
+  match r {
+    Ok(c) => Lookup(ok: true, kind: "", not_after: c.not_after)
+    Err(e) => Lookup(ok: false, kind: kind_of(e), not_after: "")
+  }
+}
+
+pure is_transient(k: Str) -> Bool {
+  if k == "Timeout" { return true }
+  if k == "Unavailable" { return true }
+  if k == "RateLimited" { return true }
+  return false
+}
+
+var days_limit = 30
+var seen_days = false
+var want_days = false
+var operand_seen = false
+var today_text = ""
+var bad_usage = false
+
+for arg in args {
+  if want_days {
+    var v = 0
+    var ok = true
+    if arg.byte_len() == 0 { ok = false }
+    for i in range(arg.byte_len()) {
+      let dd = digit(arg[i])
+      if dd < 0 {
+        ok = false
+      } else if v <= 10000000 {
+        v = v * 10 + dd
+      }
+    }
+    if ok {
+      days_limit = v
+    } else {
+      bad_usage = true
+    }
+    want_days = false
+  } else if arg == "--days" {
+    if seen_days {
+      bad_usage = true
+    } else {
+      seen_days = true
+      want_days = true
+    }
+  } else if arg.byte_len() > 0 and arg[0] == "-" {
+    bad_usage = true
+  } else if operand_seen {
+    bad_usage = true
+  } else {
+    operand_seen = true
+    today_text = arg
+  }
+}
+
+if want_days { bad_usage = true }
+if !operand_seen { bad_usage = true }
+if !valid_date(today_text) { bad_usage = true }
+
+if bad_usage {
+  eprint "usage: [--days N] TODAY"
+  exit 2
+}
+
+let today_days = date_to_days(today_text)
+
+let hosts_file = p"/work/hosts.txt"
+var hosts: List[Str] = []
+var seen: Map[Bool] = {}
+
+for line in hosts_file.lines()? {
+  let trimmed = line.trim()
+  if trimmed.byte_len() == 0 { continue }
+  if trimmed[0] == "#" { continue }
+  if trimmed in seen { continue }
+  seen[trimmed] = true
+  hosts += [trimmed]
+}
+
+var expiring: List[Exp] = []
+var unknown_hosts: List[Str] = []
+var broken: List[ErrRec] = []
+
+for host in hosts {
+  var done_ok = false
+  var not_after = ""
+  var is_unknown = false
+  var err_kind = ""
+  var settled = false
+
+  let lk1 = classify(svc.certs_info(host))
+  if lk1.ok {
+    done_ok = true
+    not_after = lk1.not_after
+    settled = true
+  } else if lk1.kind == "NotFound" {
+    is_unknown = true
+    settled = true
+  } else if !is_transient(lk1.kind) {
+    err_kind = lk1.kind
+    settled = true
+  }
+
+  if !settled {
+    let lk2 = classify(svc.certs_info(host))
+    if lk2.ok {
+      done_ok = true
+      not_after = lk2.not_after
+      settled = true
+    } else if lk2.kind == "NotFound" {
+      is_unknown = true
+      settled = true
+    } else if !is_transient(lk2.kind) {
+      err_kind = lk2.kind
+      settled = true
+    }
+  }
+
+  if !settled {
+    let lk3 = classify(svc.certs_info(host))
+    if lk3.ok {
+      done_ok = true
+      not_after = lk3.not_after
+    } else if lk3.kind == "NotFound" {
+      is_unknown = true
+    } else {
+      err_kind = lk3.kind
+    }
+    settled = true
+  }
+
+  if done_ok {
+    let exp_days = date_to_days(not_after[0..10])
+    let days_left = exp_days - today_days
+    if days_left <= days_limit {
+      expiring += [Exp(host: host, expires: not_after, days_left: days_left)]
+    }
+  } else if is_unknown {
+    unknown_hosts += [host]
+  } else {
+    broken += [ErrRec(host: host, kind: err_kind)]
+  }
+}
+
+let exp_by_host = expiring |> sort-by .host
+let exp_sorted = exp_by_host |> sort-by .expires
+let unknown_sorted = unknown_hosts |> sort()
+let broken_sorted = broken |> sort-by .host
+
+let payload = json.encode(Out(expiring: exp_sorted, unknown: unknown_sorted, errors: broken_sorted))?
+print $payload

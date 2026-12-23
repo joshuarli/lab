@@ -1,0 +1,75 @@
+use svc
+
+type Out = {name: Str, result: Str, step: Str?, kind: Str?}
+
+pure kind_of(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout => "Timeout"
+    svc.ServiceError.Unavailable => "Unavailable"
+    svc.ServiceError.RateLimited => "RateLimited"
+    svc.ServiceError.NotFound => "NotFound"
+    svc.ServiceError.PermissionDenied => "PermissionDenied"
+    svc.ServiceError.Invalid => "Invalid"
+    svc.ServiceError.Conflict => "Conflict"
+    svc.ServiceError.Failed => "Failed"
+    else => "Failed"
+  }
+}
+
+pure is_transient(e: svc.ServiceError) -> Bool {
+  match e {
+    svc.ServiceError.Timeout => true
+    svc.ServiceError.Unavailable => true
+    svc.ServiceError.RateLimited => true
+    else => false
+  }
+}
+
+let listed = svc.users_list("departed")
+match listed {
+  Err(e) => {
+    eprint kind_of(e)
+    exit 5
+  }
+  Ok(accounts) => {
+    var any_failed = false
+    for account in accounts {
+      if account.disabled {
+        print (json.encode(Out(name: account.name, result: "skipped", step: null, kind: null), field_order: ["name", "result", "step", "kind"])?)
+      } else {
+        var revoke_ok = false
+        var revoke_kind: Str? = null
+        var attempt = 0
+        while attempt < 3 and !revoke_ok {
+          attempt += 1
+          match svc.tokens_revoke(account.name) {
+            Ok(_) => revoke_ok = true
+            Err(e) => {
+              revoke_kind = kind_of(e)
+              if !is_transient(e) or attempt >= 3 {
+                attempt = 3
+              }
+            }
+          }
+        }
+        if !revoke_ok {
+          any_failed = true
+          print (json.encode(Out(name: account.name, result: "failed", step: "revoke", kind: revoke_kind), field_order: ["name", "result", "step", "kind"])?)
+        } else {
+          match svc.users_disable(account.name) {
+            Ok(_) => print (json.encode(Out(name: account.name, result: "offboarded", step: null, kind: null), field_order: ["name", "result", "step", "kind"])?)
+            Err(e) => {
+              any_failed = true
+              print (json.encode(Out(name: account.name, result: "failed", step: "disable", kind: kind_of(e)), field_order: ["name", "result", "step", "kind"])?)
+            }
+          }
+        }
+      }
+    }
+    if any_failed {
+      exit 4
+    } else {
+      exit 0
+    }
+  }
+}

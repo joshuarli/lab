@@ -1,0 +1,184 @@
+use svc
+
+type Expiring = {host: Str, expires: Str, days_left: Int}
+type ErrorRec = {host: Str, kind: Str}
+type Report = {expiring: List[Expiring], unknown: List[Str], errors: List[ErrorRec]}
+
+pure parse_nonneg(s: Str) -> Int {
+  if s == "" {
+    return -1
+  }
+  if s.byte_len() != s.count_chars() {
+    return -1
+  }
+  for i in range(s.count_chars()) {
+    let c = s[i..i + 1]
+    if c < "0" or c > "9" {
+      return -1
+    }
+  }
+  s.parse_int() ?? -1
+}
+
+var today: Str? = null
+var days = 30
+var seen_days = false
+var expecting_days = false
+
+for i in range(args.len()) {
+  let a = args[i]
+  if expecting_days {
+    let parsed_days = parse_nonneg(a)
+    if parsed_days < 0 {
+      eprint "usage: [--days N] TODAY"
+      exit 2
+    }
+    days = parsed_days
+    expecting_days = false
+    continue
+  }
+  if i == 0 and a == "--" {
+    continue
+  }
+  if a == "--days" {
+    if seen_days {
+      eprint "usage: [--days N] TODAY"
+      exit 2
+    }
+    seen_days = true
+    expecting_days = true
+    continue
+  }
+  if a.byte_len() > 0 and a[0..1] == "-" {
+    eprint "usage: [--days N] TODAY"
+    exit 2
+  }
+  if today != null {
+    eprint "usage: [--days N] TODAY"
+    exit 2
+  }
+  today = a
+}
+
+if expecting_days {
+  eprint "usage: [--days N] TODAY"
+  exit 2
+}
+if today == null {
+  eprint "usage: [--days N] TODAY"
+  exit 2
+}
+
+let today_str = today ?? ""
+if today_str.byte_len() != 10 or today_str.count_chars() != 10 {
+  eprint "usage: [--days N] TODAY"
+  exit 2
+}
+if today_str[4..5] != "-" or today_str[7..8] != "-" {
+  eprint "usage: [--days N] TODAY"
+  exit 2
+}
+let ty = parse_nonneg(today_str[0..4])
+let tm = parse_nonneg(today_str[5..7])
+let td = parse_nonneg(today_str[8..10])
+if ty < 0 or tm < 0 or td < 0 {
+  eprint "usage: [--days N] TODAY"
+  exit 2
+}
+
+var today_ns = 0
+match time.from_calendar(ty, tm, td, utc: true) {
+  Ok(v) => {
+    today_ns = v
+  }
+  Err(_) => {
+    eprint "usage: [--days N] TODAY"
+    exit 2
+  }
+}
+
+var hosts: List[Str] = []
+for line in p"/work/hosts.txt".lines()? {
+  let trimmed = line.trim()
+  if trimmed == "" {
+    continue
+  }
+  if trimmed[0..1] == "#" {
+    continue
+  }
+  if trimmed not in hosts {
+    hosts += [trimmed]
+  }
+}
+
+var expiring: List[Expiring] = []
+var unknown_hosts: List[Str] = []
+var errors: List[ErrorRec] = []
+
+for host in hosts {
+  var settled = false
+  for attempt in range(3) {
+    let result = svc.certs_info(host)
+    match result {
+      Ok(cert) => {
+        let expiry_date = cert.not_after[0..10]
+        let ey = parse_nonneg(expiry_date[0..4])
+        let em = parse_nonneg(expiry_date[5..7])
+        let ed = parse_nonneg(expiry_date[8..10])
+        let expiry_ns = time.from_calendar(ey, em, ed, utc: true)?
+        let days_left = (expiry_ns - today_ns) / 86400000000000
+        if days_left <= days {
+          expiring += [Expiring(host: host, expires: cert.not_after, days_left: days_left)]
+        }
+        settled = true
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        unknown_hosts += [host]
+        settled = true
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        if attempt == 2 {
+          errors += [ErrorRec(host: host, kind: "Timeout")]
+          settled = true
+        }
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        if attempt == 2 {
+          errors += [ErrorRec(host: host, kind: "Unavailable")]
+          settled = true
+        }
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        if attempt == 2 {
+          errors += [ErrorRec(host: host, kind: "RateLimited")]
+          settled = true
+        }
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        errors += [ErrorRec(host: host, kind: "PermissionDenied")]
+        settled = true
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        errors += [ErrorRec(host: host, kind: "Invalid")]
+        settled = true
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        errors += [ErrorRec(host: host, kind: "Conflict")]
+        settled = true
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        errors += [ErrorRec(host: host, kind: "Failed")]
+        settled = true
+      }
+    }
+    if settled {
+      break
+    }
+  }
+}
+
+let expiring_sorted = expiring |> sort-by .host |> sort-by .expires
+let unknown_sorted = unknown_hosts |> sort()
+let errors_sorted = errors |> sort-by .host
+let report = Report(expiring: expiring_sorted, unknown: unknown_sorted, errors: errors_sorted)
+print (json.encode(report)?)

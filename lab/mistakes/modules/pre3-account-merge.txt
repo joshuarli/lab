@@ -1,0 +1,74 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One account: its id, its email and its creation time (UTC, `YYYY-MM-DDTHH:MM:SSZ`).
+export type Account = {id: Str, email: Str, created: Str}
+
+## One item owned by an account.
+export type Item = {id: Str, name: Str}
+
+## The id of an account that was deleted.
+export type Removed = {id: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists every account of a workspace. Effect: read.
+export proc accounts_list(workspace: Str, timeout: Duration = 10s) -> Result[List[Account], Error] {
+  call("accounts.list", {workspace}, timeout)?.require(List[Account])
+}
+
+## Lists the items an account owns. Effect: read.
+export proc items_list(account: Str, timeout: Duration = 10s) -> Result[List[Item], Error] {
+  call("items.list", {account}, timeout)?.require(List[Item])
+}
+
+## Moves an item to another account and returns the item. Effect: write, not idempotent.
+export proc items_move(item: Str, to: Str, timeout: Duration = 10s) -> Result[Item, Error] {
+  call("items.move", {item, to}, timeout)?.require(Item)
+}
+
+## Deletes an account. Effect: write, not idempotent.
+export proc accounts_delete(id: Str, timeout: Duration = 10s) -> Result[Removed, Error] {
+  call("accounts.delete", {id}, timeout)?.require(Removed)
+}

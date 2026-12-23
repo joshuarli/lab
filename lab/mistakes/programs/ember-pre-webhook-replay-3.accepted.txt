@@ -1,0 +1,103 @@
+use svc
+
+type Delivery = {id: Str, endpoint: Str, attempts: Int}
+
+pure bumped(line: Str, attempts: Int) -> Str {
+  let value = json.decode(line)?
+  let updated = json.set(value, ["attempts"], attempts)?
+  json.encode(updated)?
+}
+
+let failed_path = p"/work/failed.jsonl"
+let replayed_path = p"/work/replayed.txt"
+
+var text = ""
+if failed_path.exists()? {
+  text = failed_path.read_text()?
+}
+
+var kept_lines: List[Str] = []
+var replayed_ids: List[Str] = []
+var dropped = 0
+var cache: Map[Bool] = {}
+
+for line in text.lines() {
+  if line.trim() == "" {
+    continue
+  }
+
+  var del: Delivery? = null
+  match json.decode(line) {
+    Ok(v) => {
+      match v.require(Delivery) {
+        Ok(d) => del = d
+        Err(_) => ()
+      }
+    }
+    Err(_) => ()
+  }
+
+  if del == null {
+    kept_lines += [line]
+    continue
+  }
+
+  if del.attempts >= 5 {
+    kept_lines += [line]
+    continue
+  }
+
+  var blocked = false
+  match cache.get(del.endpoint) {
+    Ok(b) => blocked = b
+    Err(_) => {
+      match svc.endpoints_state(del.endpoint) {
+        Ok(st) => blocked = st.paused
+        Err(_) => blocked = true
+      }
+      cache[del.endpoint] = blocked
+    }
+  }
+
+  if blocked {
+    kept_lines += [line]
+    continue
+  }
+
+  match svc.webhooks_replay(del.id, del.endpoint) {
+    Ok(rep) => {
+      if rep.status >= 200 and rep.status <= 299 {
+        replayed_ids += [del.id]
+      } else {
+        kept_lines += [bumped(line, del.attempts + 1)]
+      }
+    }
+    Err(svc.ServiceError.Conflict {..}) => replayed_ids += [del.id]
+    Err(svc.ServiceError.NotFound {..}) => dropped += 1
+    Err(_) => kept_lines += [bumped(line, del.attempts + 1)]
+  }
+}
+
+if replayed_ids.len() > 0 {
+  var existing = ""
+  if replayed_path.exists()? {
+    existing = replayed_path.read_text()?
+  }
+  for id in replayed_ids {
+    existing += id + "\n"
+  }
+  replayed_path.write_atomic(existing)?
+}
+
+var failed_text = ""
+for kept_line in kept_lines {
+  failed_text += kept_line + "\n"
+}
+failed_path.write_atomic(failed_text)?
+
+print f"replayed={replayed_ids.len()} dropped={dropped} kept={kept_lines.len()}"
+
+if kept_lines.len() == 0 {
+  exit 0
+}
+exit 4

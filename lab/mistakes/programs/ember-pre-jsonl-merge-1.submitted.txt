@@ -1,0 +1,56 @@
+type Parsed = {id: Str, obj: Map[Any]}
+type State = {merged: Map[Map[Any]], errors: List[Str]}
+
+proc parse_line(line: Str) -> Parsed {
+  let obj = json.decode(line)?.require(Map[Any])?
+  let id_value = obj.get("id")?
+  let id = id_value.require(Str)?
+  return Parsed(id: id, obj: obj)
+}
+
+proc process_file(fname: Str, path: Path, merged_in: Map[Map[Any]], errors_in: List[Str]) -> State {
+  var merged: Map[Map[Any]] = merged_in
+  var errors: List[Str] = errors_in
+  let text = path.read_text()?
+  var lineno = 0
+  for line in text.lines() {
+    lineno += 1
+    if line.trim() != "" {
+      match parse_line(line) {
+        Ok(parsed) => {
+          var current: Map[Any] = merged.get(parsed.id) ?? {}
+          for {key: k, value: v} in parsed.obj {
+            current = current.set(k, v)
+          }
+          merged = merged.set(parsed.id, current)
+        }
+        Err(e) => errors += [f"{fname}:{lineno}: {e.message}"]
+      }
+    }
+  }
+  return State(merged: merged, errors: errors)
+}
+
+var merged: Map[Map[Any]] = {}
+var errors: List[Str] = []
+
+let state_a = process_file("a.jsonl", p"a.jsonl", merged, errors)?
+merged = state_a.merged
+errors = state_a.errors
+
+let state_b = process_file("b.jsonl", p"b.jsonl", merged, errors)?
+merged = state_b.merged
+errors = state_b.errors
+
+if errors.len() > 0 {
+  for err in errors {
+    eprint $err
+  }
+  exit 2
+}
+
+let ids = merged.keys() |> sort()
+for id in ids {
+  let record: Map[Any] = merged.get(id) ?? {}
+  print (json.encode(record)?)
+}

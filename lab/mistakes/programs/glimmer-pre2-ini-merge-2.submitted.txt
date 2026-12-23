@@ -1,0 +1,147 @@
+type Entry = {key: Str, idx: Int, value: Str}
+type SecInfo = {last_nonblank: Int, entries: List[Entry]}
+type OSetting = {key: Str, value: Str}
+type OSection = {name: Str, settings: List[OSetting]}
+type LineInfo = {kind: Str, name: Str, key: Str, value: Str}
+
+pure trim_st(s: Str) -> Str {
+  s.trim()
+}
+
+pure classify(raw: Str) -> LineInfo {
+  let t = trim_st(raw)
+  if t == "" {
+    LineInfo(kind: "blank", name: "", key: "", value: "")
+  } else if t.starts_with("#") or t.starts_with(";") {
+    LineInfo(kind: "comment", name: "", key: "", value: "")
+  } else if t.starts_with("[") and t.ends_with("]") and t.count_chars() >= 2 {
+    let inner = trim_st(t[1..t.count_chars() - 1])
+    if inner != "" {
+      LineInfo(kind: "header", name: inner, key: "", value: "")
+    } else {
+      LineInfo(kind: "bad", name: "", key: "", value: "")
+    }
+  } else if "=" in t {
+    let parts = t.split("=", maxsplit: 1)
+    let k = trim_st(parts[0])
+    let v = trim_st(parts[1])
+    if k != "" {
+      LineInfo(kind: "setting", name: "", key: k, value: v)
+    } else {
+      LineInfo(kind: "bad", name: "", key: "", value: "")
+    }
+  } else {
+    LineInfo(kind: "bad", name: "", key: "", value: "")
+  }
+}
+
+pure format_setting(key: Str, value: Str) -> Str {
+  if value == "" {
+    f"{key} ="
+  } else {
+    f"{key} = {value}"
+  }
+}
+
+let base_text = p"/work/base.ini".read_text()?
+let override_text = p"/work/override.ini".read_text()?
+let base_lines: List[Str] = if base_text == "" { [] } else { base_text.lines() }
+let override_lines: List[Str] = if override_text == "" { [] } else { override_text.lines() }
+
+for i in range(base_lines.len()) {
+  let info = classify(base_lines[i])
+  if info.kind == "bad" {
+    eprint f"base.ini:{i + 1}: malformed line"
+    exit 2
+  }
+}
+for i in range(override_lines.len()) {
+  let info = classify(override_lines[i])
+  if info.kind == "bad" {
+    eprint f"override.ini:{i + 1}: malformed line"
+    exit 2
+  }
+}
+
+var out: List[Str] = []
+for line in base_lines {
+  out += [line]
+}
+var base_secs: Map[SecInfo] = {}
+var cur: Str? = null
+for i in range(base_lines.len()) {
+  let info = classify(base_lines[i])
+  if info.kind == "header" {
+    cur = info.name
+    base_secs[info.name] = SecInfo(last_nonblank: i, entries: [])
+  } else if info.kind != "blank" and cur != null {
+    var sec = base_secs[cur ?? ""]
+    sec.last_nonblank = i
+    if info.kind == "setting" {
+      sec.entries += [Entry(key: info.key, idx: i, value: info.value)]
+    }
+    base_secs[cur ?? ""] = sec
+  }
+}
+
+var override_secs: List[OSection] = []
+var cur_name: Str? = null
+for line in override_lines {
+  let info = classify(line)
+  if info.kind == "header" {
+    cur_name = info.name
+    override_secs += [OSection(name: info.name, settings: [])]
+  } else if info.kind == "setting" and cur_name != null {
+    var last = override_secs[override_secs.len() - 1]
+    last.settings += [OSetting(key: info.key, value: info.value)]
+    override_secs[override_secs.len() - 1] = last
+  }
+}
+
+var updated = 0
+var added = 0
+var sections_added = 0
+
+for osec in override_secs {
+  if osec.name in base_secs {
+    var sec = base_secs[osec.name]
+    for os in osec.settings {
+      var found_idx = -1
+      for j in range(sec.entries.len()) {
+        if sec.entries[j].key == os.key {
+          found_idx = j
+        }
+      }
+      if found_idx != -1 {
+        let e = sec.entries[found_idx]
+        if e.value != os.value {
+          out[e.idx] = format_setting(os.key, os.value)
+          updated += 1
+          sec.entries[found_idx] = Entry(key: os.key, idx: e.idx, value: os.value)
+        }
+      } else {
+        let pos = sec.last_nonblank + 1
+        out = out[..pos] + [format_setting(os.key, os.value)] + out[pos..]
+        for j in range(sec.entries.len()) {
+          if sec.entries[j].idx >= pos {
+            sec.entries[j] = Entry(key: sec.entries[j].key, idx: sec.entries[j].idx + 1, value: sec.entries[j].value)
+          }
+        }
+        sec.entries += [Entry(key: os.key, idx: pos, value: os.value)]
+        sec.last_nonblank = pos
+        added += 1
+      }
+      base_secs[osec.name] = sec
+    }
+  } else {
+    out += ["", f"[{osec.name}]"]
+    for os in osec.settings {
+      out += [format_setting(os.key, os.value)]
+    }
+    sections_added += 1
+  }
+}
+
+let merged_text = if out.len() == 0 { "" } else { out.join("\n") + "\n" }
+p"/work/merged.ini".write_atomic(merged_text)?
+print f"updated={updated} added={added} sections={sections_added}"
