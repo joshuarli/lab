@@ -69,6 +69,15 @@ The interval CLI must end its single JSON result with one newline.
 python3 lab/xsh_port.py "$OUT" --xsh "$CODEMODE_ROOT" --guest overlay < "$CONSOLE"
 ```
 
+## Python references from Git history
+
+Buildlib no longer ships Python. The judges still compare XSH with the
+original Python behaviour by reading it from pinned commits:
+`REVISION` in `xsh/buildlib_reference.py` and the `*_BASE` constants in
+`xsh_history.py`. `BUILDLIB_VM` only locates a Buildlib clone with full
+history, so any current checkout works and a shallow one does not. Those
+commits are ancestors of Buildlib's `main`. Moving a pin changes the oracle.
+
 ## Manual guest queue
 
 `autonomy.py` runs one disposable Linux guest for each FX ticket on arm64
