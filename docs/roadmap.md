@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Resume at the [agent handoff](#agent-handoff) from 2026-12-22 23:18 UTC.**
+**Resume at the [agent handoff](#agent-handoff) updated 2026-12-23 02:00 UTC.**
 
 **Active campaign — [XSH Autonomy](#xsh-autonomy)** on the 48 GB M5 Max.
 Start with the [Buildlib repairs](../lab/evidence/refresh/2026-12-22-buildlib.md),
@@ -54,8 +54,15 @@ new caller. [Ticket 22](../lab/evidence/refresh/2026-12-22-fleet-tests.md#propos
 produced a live regression test. The model edit and the revised proposal
 both passed all 18 graph and task runner tests and detected seven mutations.
 
-**Next** — Resolve the [lock integration](../lab/evidence/refresh/2026-12-22-locks.md)
-and resume the [Laputa image repair](../lab/evidence/refresh/2026-12-22-rootfs.md).
+**Next** — Follow the open proposals in the [handoff](#take-over-the-open-changes),
+then continue [XSH agent fluency](#xsh-agent-fluency) and small unclaimed
+P3 tickets. Joshua merged the [lock and quoting repairs](../lab/evidence/refresh/2026-12-22-locks.md#integration)
+in Buildlib #153. The [Laputa image repair](../lab/evidence/refresh/2026-12-22-rootfs.md#live-result)
+passed its live guest run and is under review. Throughput work is parked:
+the limit is wrong or uncompilable programs, not tokens per second.
+Use `--adaptive` for single-worker research queues. The [budget
+comparison](../lab/evidence/refresh/2026-12-22-budget.md#decision) accepted
+one ticket in eight against none, which does not show a higher success rate.
 Joshua merged the handwritten [manifest repair](../lab/evidence/refresh/2026-12-22-manifest.md#independently-merged-repair)
 in [Buildlib #148](https://github.com/laputa-systems/buildlib/pull/148).
 Keep ticket 25 as an independent replay.
@@ -115,51 +122,41 @@ tickets per machine-hour. The [overnight goal](#xsh-autonomy) remains
 15 review-ready changes from 20 genuine tickets. The sealed evaluation
 has not run. Prefer useful unclaimed small P3 work in any tier, including
 real ports, regressions and repairs with independent checks. Keep human
-review and merge decisions separate from guest acceptance. Joshua
-merged Buildlib #148 independently. None of the six PRs below had
-merged at handoff.
+review and merge decisions separate from guest acceptance.
 
 ### Take over the open changes
 
 First refresh GitHub, the fleet claim service and actual branches.
-The previous agent released Buildlib #114, #115 and Laputa #54. Use
-the existing PR branches and obtain a fresh claim before resuming issue
-work. Run `fleet/fleet claim --help` from `~/repos/laputa-systems/stuff`.
-Check local instructions, active agents and other owners before editing.
-Avoid the primary checkout of another active campaign. Each worktree
-below is under its repository's `.work/wt/` and is reproducible from Git.
-Check `pr-watch OWNER/REPO#N` for changes since the handoff.
+Run `fleet/fleet claim --help` from `~/repos/laputa-systems/stuff` and
+obtain a fresh claim before resuming issue work. Check local instructions,
+active agents and other owners before editing. Avoid the primary checkout
+of another active campaign. Each worktree below is under its repository's
+`.work/wt/` and is reproducible from Git. Check `pr-watch OWNER/REPO#N`
+for changes. All of these wait for Joshua's review.
 
-| PR and worktree | Branch and verified revision | State at handoff and next check |
+| PR and worktree | Branch and verified revision | State on 2026-12-23 and next check |
 | --- | --- | --- |
-| [Buildlib #150](https://github.com/laputa-systems/buildlib/pull/150) · `lab-mold` | `fix/mold-lock-assets` · `8e398ed27fa9` | **First priority.** Both Linux differential jobs failed. Python rejects the legacy gzip pin that XSH installs. See [reproduction](../lab/evidence/refresh/2026-12-22-locks.md#result). |
-| [Buildlib #151](https://github.com/laputa-systems/buildlib/pull/151) · `lab-relock` | `fix/replace-tool-lock` · `0dce1be18364` | Assisted INT4 writer and tests. 40/40 locally. Check the same Python boundary and pending jobs. |
-| [Buildlib #149](https://github.com/laputa-systems/buildlib/pull/149) · `quoted` | `fix/target-repr` · `27ed81ce19c2` | INT4-derived quoting repair. Follow pending and cancelled jobs. |
-| [Buildlib #152](https://github.com/laputa-systems/buildlib/pull/152) · `lock-numbers` | `fix/json-number-diagnostics` · `c64b617470b5` | Separately written numeric repair. 836 comparisons, 89 release tests. Follow pending jobs and check integration with #149. |
-| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) · `settlement-causes` | `test/settlement-causes` · `e650045b262a` | Glimmer-derived regression tests. 18 caller tests and seven mutations. Five cancelled jobs. |
-| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `0c8200a3484f` | Diagnostic for discarded nested Results. Three failed checks, including a prior registry fetch timeout. Recheck actual logs and coordinate with XSH owners. |
+| [Laputa #108](https://github.com/laputa-systems/laputa/pull/108) · `qemu-tail` | `fix/qemu-rootfs-tail` · `a128e35e35d8` | LAP-118. Checks pass. QEMU boot and installer proofs not run. |
+| [Laputa #109](https://github.com/laputa-systems/laputa/pull/109) · `scrub-receipt` | `fix/scrub-attempt-receipt` · `01f5e5a34ddc` | LAP-114. Checks pass. The drill's host half and QEMU schedule proof not run. |
+| [Laputa #110](https://github.com/laputa-systems/laputa/pull/110) · `stream-digests` | `perf/stream-file-digests` · `45e588077649` | LAP-117. Checks pass. Slower on many small files, far less memory on large ones. |
+| [XSH #1187](https://github.com/laputa-systems/xsh/pull/1187) · `checker-fixes` | `fix/checker-repairs` · `0a753bc22d0b` | F1. Correct `not` advice and help for text idioms. Hosted checks pending. |
+| [XSH #1188](https://github.com/laputa-systems/xsh/pull/1188) · `checker-fixes` | `feat/repair-spelling` · `1a5cd081e` | F1. `xsht lint --fix` repairs rejected spellings. Stacked on #1187: retarget to master after it merges. Hosted checks pending. |
+| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `539e3d17a005` | Diagnostic for discarded nested Results. Checks pass. Shares lint-code counts with #1188, so whichever merges second needs a rebase. |
+| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) · `settlement-causes` | `test/settlement-causes` · `670d76bab8c3` | Glimmer-derived regression tests, 43 lines left to merge. One cancelled job. |
 
-For #150 check [Buildlib #145](https://github.com/laputa-systems/buildlib/pull/145)
-first. If Python still ships, align the live validators and test
-`make test-xsh` including `tools install mold`. If removal has landed,
-rebase and prove both archive paths on the remaining implementation.
-Keep the behavioral differential intact while it applies. Do not count
-hosted failures as passed because focused checks passed. Refresh all
-affected contracts before proposing a merge. No CI changes or merges
-were authorized by this handoff.
+Buildlib #149 to #152 merged through #153. Buildlib #145 removed its
+Python implementation, so its Python parity check is gone. The lab's
+[differential references](../lab/README.md#python-references-from-git-history)
+read the old Python from pinned commits. Do not return Python to Buildlib.
+No CI changes or merges were authorized by this handoff.
 
-### Resume the next real ticket
+### Pick the next ticket
 
-[Laputa #54](https://github.com/laputa-systems/laputa/issues/54) is
-reproduced. The clean local `qemu-tail` worktree on `fix/qemu-rootfs-tail`
-is at `23734a5e9dc0`. No product edits, model run or PR yet. Use the
-[complete fixture, commands and integration plan](../lab/evidence/refresh/2026-12-22-rootfs.md).
-The XSH harness branch `feat/codemode-module-pairs` at `5cbc5dcfff4f`
-is pushed as an experimental pin. It has no PR. The scripted guest
-passed. Check the actual installer layout as well as the real formatter
-and e2fsck. Look for overlap with Laputa #105. After this ticket repeat
-fleet triage for fresh P3 work, retaining independently tested proposals
-and recording failures as well as successes.
+Refresh `TODO.md`, claims and open PRs in each repository first. On
+2026-12-22 these were small and unclaimed: Laputa LAP-122 (input rules in
+`mdev.conf`), LAP-115 (same file as #109, so wait for it) and Buildlib
+BLIB-17 (its text still names the removed Python). Keep independently
+tested proposals and record failures as well as successes.
 
 ### Operating constraints
 
