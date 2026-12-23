@@ -51,31 +51,27 @@ obtain a fresh claim before resuming issue work. Check local instructions,
 active agents and other owners before editing. Avoid the primary checkout
 of another active campaign. Each worktree below is under its repository's
 `.work/wt/` and is reproducible from Git. Check `pr-watch OWNER/REPO#N`
-for changes. All of these wait for Joshua's review.
+for changes. On 2026-12-23 Joshua asked for the checker changes to be
+consolidated, qualified and deployed, so #1336 and #1345 merge once Test and
+Lint are green. The other rows wait for his review.
 
 | PR and worktree | Branch and head | State on 2026-12-23 and next check |
 | --- | --- | --- |
 | [XSH #1272](https://github.com/laputa-systems/xsh/pull/1272) · `ember-isolation` | `fix/codemode-ember-context` · `4c1a6f6daca5` | E1. Keeps personal context out of Ember calls. Checks pass. |
-| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) · `checker-fixes` | `feat/repair-try-expression` · `8b3c1f368516` | F1. Exact repair for `try` before an expression. Checks pass. Shares lint-code counts with #1029: whichever merges second needs a rebase. |
-| [XSH #1029](https://github.com/laputa-systems/xsh/pull/1029) · `try-result-binding` | `feat/try-match-result` · `f1c6ceb28e3f` | F3. Finds discarded nested Results. Checks pass. |
-| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) · `map-loop-help` | `feat/map-loop-help` · `a7275222cbde` | E4. Names the mistake in a map loop, a call on a module that is not imported, and a general error passed as one family. Checks pass. |
-| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) · `status-help` | `feat/status-match-help` · `dde878e2f9cc` | E4. Explains statuses, digests in strings and open error matches. Checks pass. |
+| [XSH #1336](https://github.com/laputa-systems/xsh/pull/1336) · `mistake-help-3` | `feat/checker-help` · `61be43a58` | F1, F3, E4. Holds the final commits of #1029, #1264, #1302, #1316, #1329, #1331 and #1332, which close when it merges, and one more batch from the corpus. Merge when Test and Lint are green, then release and pin it in usr. |
+| [XSH #1345](https://github.com/laputa-systems/xsh/pull/1345) · `mistake-help-3` | `feat/exact-repair-profile` · `6f5906209` | F1. `xsht lint --fix --only exact` applies every repair with one meaning. Stacked on #1336. |
 | [XSH #1317](https://github.com/laputa-systems/xsh/pull/1317) · `ember-budget` | `fix/ember-output-limit` · `4cd6de9bb` | E1. Gives Ember room for its reasoning in Code Mode. |
 | [XSH #1320](https://github.com/laputa-systems/xsh/pull/1320) · `guide-trials` | `feat/codemode-guide-trials` · `5da67dc42bca` | F4. Compares guides in Code Mode, with exact repair in the author loop. Checks pass. |
-| [XSH #1329](https://github.com/laputa-systems/xsh/pull/1329) · `mistake-help` | `fix/mistake-help` · `dbb410450` | E4. First batch from the mistake corpus. Checks pass. |
-| [XSH #1331](https://github.com/laputa-systems/xsh/pull/1331) · `exact-repairs` | `feat/exact-repairs` · `2940769d5` | F1. Three more exact repairs. Stacked on #1329. Checks pass. |
-| [XSH #1332](https://github.com/laputa-systems/xsh/pull/1332) · `mistake-help-2` | `fix/mistake-help-2` · `129a82c9e` | E4. Eleven more mistakes explained. Stacked on #1331. Shares notes with #1302 and #1316: whichever merges second keeps one owner for each note. |
-| [usr #306](https://github.com/joshuarli/usr/pull/306) · `~/usr` `xsht-guide` | `feat/pinned-xsht` · `aecb58cf88d2` | F5. Pins `xsht` with the runtime and replaces the handwritten XSH rules with its guide. Remove the old `~/.local/bin/xsht` before the next `sh sync`. |
 | [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
 | [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
 
 XSH #1187, #1188 and #1229 are in
-`release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4`, which the usr migration
-(F5) pins. Exact repair in the lab's author loop can now use it. Buildlib #145
+`release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4`, which usr pins for both
+the runtime and the checker since usr #306 (F5). Exact repair in the lab's author loop can now use it. Buildlib #145
 removed its Python implementation. The lab's
 [differential references](../lab/README.md#python-references-from-git-history)
 read the old Python from pinned commits. Do not return Python to Buildlib.
-No CI changes or merges were authorized by this handoff.
+No CI changes and no other merges are authorized.
 
 ### Pick the next ticket
 
@@ -132,9 +128,9 @@ reasoning. Change XSH. Measure again on matched tasks, then on fresh ones.
 | --- | --- |
 | E1 | **Qualify the Ember author.** No personal rules, skills or tools reach it. Each run records the CLI version, flags, guide digests, toolchain and images. The [record](../lab/evidence/refresh/2026-12-23-ember.md) lists what is proved and what is not. |
 | E2 | **Mistake corpus.** [Built](../lab/mistakes/README.md): 234 programs that did not work, each beside one that did. Replay it on every change to the checker, a repair or the grammar, and add new mistakes from fresh tasks. It sits beside the functional conformance tests and does not replace them. |
-| E3 | **Language forms.** Apply the [policy](#language-policy). Exact repair already covers an `else` on its own line, redundant parentheses and `try` before an expression, so accepting them saves a repair run, not a model turn. In the mistake corpus, what repair cannot fix is a type named like a built-in record (first error in 9 programs) and an inline record type (7). `Result ?? null` (11), `s[i]` on text (12) and `print name` (10) also occur. Decide these first. Each form needs the grammar, the checker, the formatter, conformance tests and a Code Mode comparison. |
+| E3 | **Meaning before spelling.** Rank by what Ember gets wrong in its 122 corpus programs: a `Result` read as an optional or a plain value (17), map iteration (13), one character of a text (10), a caught error that is not the service's own family (6). These are API questions, so write a proposal for each with its evidence, and never add a silent conversion. Spelling comes after, under the [policy](#language-policy): a type named like a standard record, an inline record type (first error in 1 Ember and 6 Glimmer programs) and `print name` (9 Glimmer programs, no Ember one, and the checker already names the fix). New syntax needs the grammar, the checker, the formatter, conformance tests and a Code Mode comparison. |
 | E4 | **Diagnostics and guide.** Continue [XSH agent fluency](#xsh-agent-fluency). |
-| E5 | **Fleet tickets.** Give Ember real tickets, with the author outside the guest and the judge inside it. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |
+| E5 | **Fresh tasks.** Every exposed Code Mode split (`pre`, `pre2`, `pre3`) has shaped the tools, so stop tuning on them, and keep the held-out split sealed. Use the 24 new `pre4` tasks once, for the integrated toolchain. Then give Ember real fleet tickets, maintenance and Python ports, with the author outside the guest and the judge inside it. The corpus is a regression screen, not a target. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |
 | E6 | **Transfer.** Repeat accepted gains on fresh tasks and one other model, then compare XSH with Python on the same tasks. |
 
 **Measures.** Independently accepted XSH tasks per elapsed hour, first-program
@@ -228,11 +224,11 @@ compiled.
 
 | Item | Work and acceptance |
 | --- | --- |
-| F1 | **Repair before advice (XSH).** `xsht lint --fix --only CODE,...` applies exact checker fixes and touches nothing else. #1187 and #1188 are on `master`. #1264 adds `try` before an expression. Next: a short name for the exact set, and the help gaps listed under E4. Each needs a regression test. |
+| F1 | **Repair before advice (XSH).** `xsht lint --fix --only CODE,...` applies exact checker fixes and touches nothing else. #1187 and #1188 are on `master`, and #1336 adds the rest. Three copies of the list had drifted apart: nine codes in usr, nine in Code Mode and fourteen in the corpus replay. #1345 gives `xsht` the one list, as `--only exact`. It leaves out repairs that choose for the author, such as discarding a result. Once a release has it, switch usr's `xsh.md`, Code Mode's `EXACT_REPAIRS` and `lab/mistakes/replay.xsh` to it. |
 | F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Released through #1229 on 2026-12-23. Its examples are already checked. Add topic cards only when repeated failures justify one. |
 | F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
 | F4 | **Guide selection (lab).** Follow the staged comparison below. |
-| F5 | **Fleet adoption (usr).** Replace the handwritten `xsh.md` with a short skill that runs `xsht guide`. Open as [usr #306](https://github.com/joshuarli/usr/pull/306), pinned to the release that has F2. |
+| F5 | **Fleet adoption (usr).** [usr #306](https://github.com/joshuarli/usr/pull/306) replaced the handwritten `xsh.md` with a pointer to `xsht guide` and pins the checker with the runtime. Next: pin the release that has #1336. On a Mac with the old `~/.local/bin/xsht`, remove that file before `sh sync`, which otherwise stops on the conflict. |
 
 Compare in two stages. First screen on the exposed Code Mode tasks with the
 stateless author and isolated grading: the pinned guide, then one
