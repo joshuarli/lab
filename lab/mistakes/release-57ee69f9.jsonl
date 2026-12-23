@@ -150,8 +150,8 @@
 {"errors":[],"name":"glimmer-pre2-inventory-transfer-1","result":"accepted"}
 {"errors":[],"name":"glimmer-pre2-inventory-transfer-2","result":"accepted"}
 {"errors":[{"code":"parse.not-prefix","explained":true},{"code":"parse.not-prefix","explained":true},{"code":"parse.not-prefix","explained":true},{"code":"parse.not-prefix","explained":true}],"name":"glimmer-pre2-lease-renew-1","result":"rejected"}
-{"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-lease-renew-2","result":"rejected"}
-{"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-lease-renew-3","result":"rejected"}
+{"errors":[{"code":"check.unreachable-match-arm","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-lease-renew-2","result":"rejected"}
+{"errors":[{"code":"check.unreachable-match-arm","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-lease-renew-3","result":"rejected"}
 {"errors":[{"code":"check.match-value-exhaustive","explained":false}],"name":"glimmer-pre2-lease-renew-4","result":"rejected"}
 {"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-lease-renew-5","result":"rejected"}
 {"errors":[{"code":"check.type-mismatch","explained":true}],"name":"glimmer-pre2-log-split-1","result":"rejected"}
@@ -164,8 +164,8 @@
 {"errors":[{"code":"parse.expected-token","explained":true},{"code":"parse.expected-terminator","explained":false},{"code":"parse.expected-token","explained":false},{"code":"parse.set-literal","explained":true},{"code":"parse.expected-terminator","explained":false},{"code":"parse.expected-expression","explained":false},{"code":"parse.expected-terminator","explained":false},{"code":"parse.expected-expression","explained":false},{"code":"parse.expected-expression","explained":false},{"code":"parse.expected-token","explained":true}],"name":"glimmer-pre2-mirror-pick-3","result":"rejected"}
 {"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-order-refund-1","result":"rejected"}
 {"errors":[{"code":"parse.not-prefix","explained":true},{"code":"parse.not-prefix","explained":true}],"name":"glimmer-pre2-price-cas-1","result":"repaired"}
-{"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-price-cas-2","result":"rejected"}
-{"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.if-condition","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-price-cas-3","result":"rejected"}
+{"errors":[{"code":"check.unreachable-match-arm","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-price-cas-2","result":"rejected"}
+{"errors":[{"code":"check.unreachable-match-arm","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.if-condition","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-price-cas-3","result":"rejected"}
 {"errors":[{"code":"check.match-value-exhaustive","explained":false}],"name":"glimmer-pre2-price-cas-4","result":"rejected"}
 {"errors":[{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-process-batch-1","result":"rejected"}
 {"errors":[{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-process-batch-2","result":"rejected"}
@@ -179,7 +179,7 @@
 {"errors":[{"code":"check.null-safe-field","explained":false},{"code":"check.null-safe-field","explained":false},{"code":"check.null-safe-field","explained":false},{"code":"check.null-safe-field","explained":false},{"code":"check.unknown-method","explained":false},{"code":"check.unknown-method","explained":false},{"code":"check.unknown-method","explained":false},{"code":"check.unknown-method","explained":false}],"name":"glimmer-pre2-tree-diff-1","result":"rejected"}
 {"errors":[{"code":"check.type-mismatch","explained":true},{"code":"check.type-mismatch","explained":true},{"code":"check.type-mismatch","explained":true},{"code":"check.type-mismatch","explained":true}],"name":"glimmer-pre2-tree-diff-2","result":"rejected"}
 {"errors":[{"code":"parse.not-prefix","explained":true}],"name":"glimmer-pre2-user-offboard-1","result":"repaired"}
-{"errors":[{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-user-offboard-2","result":"rejected"}
+{"errors":[{"code":"check.unreachable-match-arm","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.type-mismatch","explained":false}],"name":"glimmer-pre2-user-offboard-2","result":"rejected"}
 {"errors":[{"code":"parse.match-else-arm","explained":false}],"name":"glimmer-pre2-user-offboard-3","result":"rejected"}
 {"errors":[{"code":"parse.expected-token","explained":true},{"code":"parse.expected-token","explained":true}],"name":"glimmer-pre3-archive-manifest-1","result":"rejected"}
 {"errors":[{"code":"parse.not-prefix","explained":true},{"code":"parse.not-prefix","explained":true}],"name":"glimmer-pre3-cart-checkout-1","result":"rejected"}
@@ -220,7 +220,7 @@
 {"errors":[{"code":"check.pattern-test-binding","explained":false},{"code":"check.unresolved-name","explained":false},{"code":"check.pattern-test-binding","explained":false},{"code":"check.unresolved-name","explained":false}],"name":"glimmer-pre3-rate-card-sync-2","result":"rejected"}
 {"errors":[{"code":"parse.not-prefix","explained":true},{"code":"parse.not-prefix","explained":true}],"name":"glimmer-pre3-room-booking-1","result":"repaired"}
 {"errors":[{"code":"parse.bare-path-literal","explained":true},{"code":"parse.expected-terminator","explained":false},{"code":"parse.bare-path-literal","explained":true},{"code":"parse.expected-terminator","explained":false},{"code":"parse.expected-token","explained":false},{"code":"parse.bare-path-literal","explained":true},{"code":"parse.expected-terminator","explained":false}],"name":"glimmer-pre3-room-booking-2","result":"rejected"}
-{"errors":[],"name":"glimmer-pre3-room-booking-3","result":"accepted"}
+{"errors":[{"code":"check.unreachable-match-arm","explained":false}],"name":"glimmer-pre3-room-booking-3","result":"rejected"}
 {"errors":[],"name":"glimmer-pre3-sql-split-1","result":"accepted"}
 {"errors":[],"name":"glimmer-pre3-sql-split-2","result":"accepted"}
 {"errors":[{"code":"check.regex-literal","explained":false},{"code":"check.type-mismatch","explained":false},{"code":"check.assign-let","explained":false}],"name":"glimmer-pre3-ticket-dedupe-1","result":"rejected"}

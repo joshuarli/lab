@@ -20,17 +20,19 @@ xsh lab/mistakes/replay.xsh XSHT OUT.jsonl --against lab/mistakes/release-57ee69
 ```
 
 The replay only runs the checker, in about four seconds. It fails when a
-toolchain rejects an accepted program. For each submitted program it records
-the errors, whether each one carries a help or a note, and whether the exact
-repairs that toolchain knows are enough. `--against` prints what changed. An
-error marked `(bare)` states a problem without explaining it.
+toolchain rejects an accepted program, or when a checker or repair run ends in
+a way it does not know. For each submitted program it records the errors and
+warnings (both make `xsht check` fail), whether each one carries a help or a
+note, and whether the exact repairs are enough: those named in `replay.xsh`
+that the toolchain also lists. `--against` prints what changed. An error marked
+`(bare)` states a problem without explaining it.
 
 | Toolchain | Ember repaired | Ember bare first error | Glimmer repaired | Glimmer bare first error |
 | --- | ---: | ---: | ---: | ---: |
-| Release `57ee69f9` | 13 | 44 | 9 | 47 |
-| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) | 14 | 44 | 13 | 47 |
-| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) | 13 | 24 | 9 | 40 |
-| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) | 13 | 35 | 9 | 43 |
+| Release `57ee69f9` | 13 | 44 | 9 | 48 |
+| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) | 14 | 44 | 13 | 48 |
+| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) | 13 | 24 | 9 | 46 |
+| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) | 13 | 35 | 9 | 44 |
 
 ## Limits
 
