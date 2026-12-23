@@ -54,6 +54,7 @@ it there. The lab keeps the page and the measurements, and links to it.
 | --- | --- |
 | Map lookup | Should a missing key be an absent value and not a failed operation? Compare today's `get`, a lookup that returns an optional value, and an explicit fallback. Before any model call, settle missing keys, stored `null`, nested optionals and existing callers. |
 | Structured diagnostics | Do agents repair faster from the checker's JSON than from its text? The JSON is 1.6 times the size of the text over 195 rejected corpus programs, and 0.9 times without the labels, which often hold the explanation. Screen on exposed tasks. |
+| Durable workflows | Does an explicit journal of finished steps, written as an ordinary XSH library with no language change, remove real machinery from workflows that get interrupted? Start on paper: rewrite two or three workflows that really are interrupted, and compare them with today's receipts and safe reruns. Cover crashes as well as clean restarts, outside actions whose outcome is unknown, and a program that changed before it resumed. Reject it if it removes no real machinery, as effect handlers failed to in XSH-530. |
 
 Build a shared driver once two studies have needed the same manual steps. Build
 a store of candidate toolchains once building them is what slows a study down.
