@@ -22,11 +22,25 @@ class Checkpoint:
 
 
 @dataclass(frozen=True)
+class Budget:
+    tokens: int = 2048
+    calls: int = 12
+    grace: int = 0
+
+    def admits(self, calls: list["Call"], source: bytes | None) -> bool:
+        if len(calls) < self.calls:
+            return True
+        recent = {call.snapshot for call in calls[-PROGRESS_CALLS:]} | {source}
+        return len(calls) < self.calls + self.grace and len(recent) > 1
+
+
+@dataclass(frozen=True)
 class Model(Checkpoint):
     context: int
     external_engine: Literal["splash"] | None
     draft: Checkpoint | None = None
     thinking: bool = True
+    budget: Budget = Budget()
 
     @property
     def pins(self) -> dict[str, str]:
@@ -48,8 +62,8 @@ OQ4E_DFLASH = replace(OQ4E, draft=Checkpoint("Muse-Glimmer-1.5-30B-assistant",
 INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d968bf", 32768, "splash",
              Checkpoint("Muse-Glimmer-1.5-30B-INT4-assistant", "1966a87abdb368b106ae19d1382667ecf6d0b928"))
 INT4_NO_THINKING = replace(INT4, thinking=False)
-CALL_LIMIT = 12
-TOKEN_LIMIT = 2048
+INT4_ADAPTIVE = replace(INT4, budget=Budget(tokens=4096, grace=12))
+PROGRESS_CALLS = 3
 GUEST_SECONDS = 225
 PAIR_FILE_LIMIT = 32768
 PAIR_HEADER_LIMIT = 7 + 1 + 2 * (4 * ((PAIR_FILE_LIMIT + 2) // 3)) + 1 + 1
@@ -64,14 +78,14 @@ SAMPLING = dict(temperature=1.0, top_p=0.95, top_k=20,
 
 
 def settings(model: Model) -> dict:
-    metadata = dict(context_window=model.context, max_output_tokens=TOKEN_LIMIT, supports_tool_use=True,
+    metadata = dict(context_window=model.context, max_output_tokens=model.budget.tokens, supports_tool_use=True,
                     supports_vision=False, output_limit_field="max_tokens", request=SAMPLING,
                     reasoning_efforts={"low": {"chat_template_kwargs": SAMPLING["chat_template_kwargs"]}})
     local = dict(protocol="openai-chat-completions", base_url="http://127.0.0.1:8000/v1",
                  auth={"type": "none"}, model_metadata={model.name: metadata})
     return dict(provider="omlx", models={"omlx": model.name}, effort="low", providers={"omlx": local},
                 permission_mode="full-access", yolo_acknowledged=True, context=True,
-                max_agent_steps=CALL_LIMIT, auto_compact_percent=80)
+                max_agent_steps=model.budget.calls + model.budget.grace, auto_compact_percent=80)
 
 
 def message(item: dict) -> dict:
@@ -179,7 +193,7 @@ def request(payload: bytes, model: Model, *, prompt: str | None = None) -> tuple
     except (KeyError, AttributeError, TypeError, RecursionError) as exc:
         raise ValueError("malformed FX request") from exc
     fixed = dict(model=model.name, stream=True, stream_options=dict(include_usage=True),
-                 max_tokens=TOKEN_LIMIT, tools=tools, messages=messages, **model.sampling)
+                 max_tokens=model.budget.tokens, tools=tools, messages=messages, **model.sampling)
     if tools is None:
         del fixed["tools"]
     else:
@@ -279,7 +293,7 @@ async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[byt
                 call.output = usage["completion_tokens"]
                 call.reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
                 call.prompt_tokens = usage.get("prompt_tokens")
-                if (type(call.output) is not int or not 0 <= call.output <= TOKEN_LIMIT
+                if (type(call.output) is not int or not 0 <= call.output <= model.budget.tokens
                         or call.prompt_tokens is not None and (type(call.prompt_tokens) is not int or call.prompt_tokens < 0)
                         or call.reasoning is not None and (type(call.reasoning) is not int
                                                           or not 0 <= call.reasoning <= call.output)):
@@ -326,7 +340,7 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
                 source = artifact(snapshot, paired=paired)
             payload = await reader.readexactly(length)
             body, shells, compaction = request(payload, author.model, prompt=None if calls else prompt)
-            if len(calls) >= CALL_LIMIT:
+            if not author.model.budget.admits(calls, source):
                 raise GuestCallLimit
             started = time.monotonic()
             call = Call(started - origin, source, shells=shells, compaction=compaction)

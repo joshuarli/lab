@@ -65,6 +65,36 @@ def test_host_selects_thinking_without_changing_fx(request_body: dict) -> None:
     assert link.INT4_NO_THINKING.pins == link.INT4.pins
 
 
+def test_adaptive_budget_changes_only_limits(request_body: dict) -> None:
+    request_body.update(model=link.INT4.name, max_tokens=99999)
+    raw = json.dumps(request_body).encode()
+    standard, adaptive = (json.loads(link.request(raw, model)[0]) for model in (link.INT4, link.INT4_ADAPTIVE))
+    assert adaptive == standard | dict(max_tokens=4096) and standard["max_tokens"] == 2048
+    before, after = link.settings(link.INT4), link.settings(link.INT4_ADAPTIVE)
+    metadata = after["providers"]["omlx"]["model_metadata"][link.INT4.name]
+    assert (before["max_agent_steps"], after["max_agent_steps"], metadata["max_output_tokens"]) == (12, 24, 4096)
+    metadata["max_output_tokens"] = 2048
+    assert after | dict(max_agent_steps=12) == before
+
+
+def test_extra_calls_require_recent_edits() -> None:
+    def used(*sources: bytes | None) -> list[link.Call]:
+        return [link.Call(0, source) for source in sources]
+
+    fixed, adaptive = link.INT4.budget, link.INT4_ADAPTIVE.budget
+    changing = [str(n).encode() for n in range(24)]
+    idle = [b"same"] * 12
+    assert fixed.admits(used(*changing[:11]), b"new") and not fixed.admits(used(*changing[:12]), b"new")
+    assert adaptive.admits(used(*idle[:11]), b"same")
+    assert not adaptive.admits(used(*idle), b"same")
+    assert not adaptive.admits(used(*[None] * 12), None)
+    assert adaptive.admits(used(*idle), b"new")
+    assert adaptive.admits(used(*idle[:9], b"old", b"same", b"same"), b"same")
+    assert not adaptive.admits(used(*idle[:8], b"old", b"same", b"same", b"same"), b"same")
+    assert adaptive.admits(used(*changing[:23]), b"new")
+    assert not adaptive.admits(used(*changing), b"new")
+
+
 def test_only_pinned_followup_compaction_can_omit_tools() -> None:
     system = dict(role="system", content=link.COMPACTION_SYSTEM)
     user = dict(role="user", content="[Turn in progress]\nWork so far")
@@ -188,7 +218,7 @@ def test_serial_limits(request_body: dict) -> None:
         reader = asyncio.StreamReader()
         reader.feed_data(frame)
         reader.feed_eof()
-        initial = link.CALL_LIMIT if full else 0
+        initial = link.INT4.budget.calls if full else 0
         calls = [link.Call(0) for _ in range(initial)]
 
         class Writer:
@@ -791,9 +821,10 @@ def test_failed_lane_stops_siblings() -> None:
     assert stopped == [1]
 
 
-@pytest.mark.parametrize(("exhaust", "off"), [(False, False), (True, False), (False, True)])
+@pytest.mark.parametrize(("exhaust", "model"), [(False, link.INT4), (True, link.INT4), (False, link.INT4_NO_THINKING),
+                                                (True, link.INT4_ADAPTIVE), (False, link.INT4_ADAPTIVE)])
 def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-                                         exhaust: bool, off: bool) -> None:
+                                         exhaust: bool, model: link.Model) -> None:
     if "FX_GUEST_BIN" not in os.environ:
         pytest.skip("requires Buildlib and the pinned arm64 tools")
     root = tmp_path / "trial"
@@ -803,9 +834,11 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
     barrier = asyncio.Barrier(2)
     starts = []
     attempts = 0
+    off = model is link.INT4_NO_THINKING
+    revisions = 14 if model is link.INT4_ADAPTIVE and not exhaust else 0
     if exhaust:
         settings = link.settings
-        monkeypatch.setattr(link, "settings", lambda model: settings(model) | {"max_agent_steps": link.CALL_LIMIT + 1})
+        monkeypatch.setattr(link, "settings", lambda model: settings(model) | {"max_agent_steps": link.INT4.budget.calls + 1})
 
     async def stream(body: bytes, call: link.Call):
         nonlocal attempts
@@ -820,19 +853,22 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
         elif exhaust and call.snapshot == sources[Task.HOST].encode():
             attempts += 1
             action = "shell", dict(action="run", command=f"echo {attempts}")
+        elif attempts < revisions and call.snapshot == (sources[Task.HOST] + "\n" * attempts).encode():
+            attempts += 1
+            action = "write_file", dict(path="solution.xsh", content=sources[Task.HOST] + "\n" * attempts)
         for event in runner.scripted_reply(1 + attempts, action, link.INT4):
             yield event
 
     @asynccontextmanager
-    async def serve(directory: Path, model: link.Model, archive: Path, lanes: int):
-        assert directory == root and model == (link.INT4_NO_THINKING if off else link.INT4) and lanes == 2
+    async def serve(directory: Path, chosen: link.Model, archive: Path, lanes: int):
+        assert directory == root and chosen == model and lanes == 2
         starts.append(archive)
-        yield link.Author(model, stream)
+        yield link.Author(chosen, stream)
 
     monkeypatch.setattr(runner, "serving", serve)
     archive = tmp_path / "pinned.tgz"
     args = runner.parse([str(root), "--tasks", *sources, "--int4", str(archive), "--lanes", "2",
-                         *(["--no-thinking"] if off else [])])
+                         *(["--no-thinking"] if off else ["--adaptive"] if model is link.INT4_ADAPTIVE else [])])
     asyncio.run(asyncio.wait_for(runner.run(args), 60))
     assert starts == [archive]
     result = report(root)
@@ -843,14 +879,16 @@ def test_scripted_lanes_share_one_server(tmp_path: Path, monkeypatch: pytest.Mon
     assert [row["task"] for row in data["tasks"]] == list(sources)
     for task, source in sources.items():
         if task == Task.HOST and exhaust:
-            assert attempts == link.CALL_LIMIT - 1
+            assert attempts == link.INT4.budget.calls - 1
             row = data["tasks"][0]
             assert row["outcome"] == "call_limit" and row["first_observed_pass"] and not row["accepted"]
             for name in ("guest.cpio", "proposal.patch", "solution.xsh"):
                 assert not (root / task / name).exists()
             continue
-        assert (root / task / "solution.xsh").read_text() == source
+        assert (root / task / "solution.xsh").read_text() == source + "\n" * (revisions if task == Task.HOST else 0)
         assert (root / task / "proposal.patch").exists() == (task != Task.TREE)
+    if revisions:
+        assert data["tasks"][0]["calls"] == revisions + 2
     first, second, third = [json.loads((root / task / "result.json").read_text()) for task in sources]
     assert (first["lane"], second["lane"]) == (1, 2)
     assert second["start_s"] < first["start_s"] + first["agent_s"]
@@ -878,6 +916,9 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
                   ["--report", "--dflash"], ["--fixture", "--dflash"],
                   ["--tasks", "publish", "--no-thinking"], ["--fixture", "--no-thinking"],
                   ["--tasks", "settle", "--int4", "a", "--no-thinking", "--no-thinking"],
+                  ["--tasks", "publish", "--adaptive"], ["--fixture", "--adaptive"], ["--report", "--adaptive"],
+                  ["--tasks", "settle", "--int4", "a", "--adaptive", "--adaptive"],
+                  ["--tasks", "settle", "--int4", "a", "--adaptive", "--no-thinking"],
                   ["--report", "--no-thinking"], ["--tasks", "settle", "--dflash", "--no-thinking"],
                   ["--tasks", "settle", "--dflash", "--dflash"],
                   ["--tasks", "settle", "--dflash", "--int4", "a"],
@@ -900,7 +941,8 @@ def test_queue_usage(capsys: pytest.CaptureFixture) -> None:
     speculative = runner.parse(["out", "--tasks", "settle", "--dflash"])
     assert speculative.int4 is None and speculative.dflash
     official = runner.parse(["out", "--tasks", "settle", "--int4", "splash.tgz"])
-    assert official.int4 == Path("splash.tgz") and not official.no_thinking
+    assert official.int4 == Path("splash.tgz") and not official.no_thinking and not official.adaptive
+    assert runner.parse(["out", "--tasks", "settle", "--int4", "a", "--adaptive"]).adaptive
     assert runner.parse(["out", "--tasks", "settle", "--int4", "a", "--no-thinking"]).no_thinking
     discovery = runner.parse(["out", "--tasks", "publish", "--tools=discover"])
     lint = runner.parse(["out", "--tasks", "publish", "--tools=lint"])
@@ -920,7 +962,7 @@ def records(tmp_path: Path) -> Path:
     if "CODEMODE_XSH" not in os.environ:
         pytest.skip("requires the trusted native XSH reader")
     root = tmp_path / "queue records"
-    plan = dict(tasks=[Task.CHILD, Task.TREE, Task.SAVE], aid="both", calls=link.CALL_LIMIT, max_tokens=link.TOKEN_LIMIT,
+    plan = dict(tasks=[Task.CHILD, Task.TREE, Task.SAVE], aid="both", calls=link.INT4.budget.calls, max_tokens=link.INT4.budget.tokens,
                 **asdict(CONTROL), build=runner.BUILD, models=link.OQ4E.pins,
                 host={"private": "unreported"})
     for name in plan["tasks"]:
@@ -958,6 +1000,30 @@ def report(root: Path) -> subprocess.CompletedProcess[str]:
 def test_report_rejects_premature_call_limit(records: Path) -> None:
     path = records / Task.SAVE / "result.json"
     runner.save(path, json.loads(path.read_bytes()) | dict(outcome="call_limit"))
+    assert "short of the call limit" in report(records).stderr
+
+
+def test_report_adaptive_budget(records: Path) -> None:
+    file = records / "plan.json"
+    plan = json.loads(file.read_bytes()) | dict(lanes=1, grace=2, max_tokens=4096)
+    runner.save(file, plan)
+    start = 8.0
+    for task in plan["tasks"]:
+        target = records / task / "result.json"
+        ticket = json.loads(target.read_bytes()) | dict(lane=1, start_s=start)
+        start += ticket["total_s"]
+        runner.save(target, ticket)
+    last = json.loads(target.read_bytes()) | dict(outcome="call_limit")
+    last["calls"] = [dict(output=0, reasoning=0)] * 13
+    runner.save(target, last)
+    result = report(records)
+    assert result.returncode == 0, result.stderr
+    data = json.loads(result.stdout)
+    assert data["config"]["budget"] == dict(calls=12, grace=2, max_tokens=4096)
+    assert data["tasks"][2]["calls"] == 13
+    runner.save(target, last | dict(calls=last["calls"] + last["calls"][:2]))
+    assert "inconsistent task or call counts" in report(records).stderr
+    runner.save(target, last | dict(calls=last["calls"][:11]))
     assert "short of the call limit" in report(records).stderr
 
 
@@ -1074,7 +1140,7 @@ def test_report_rejects_inconsistent_records(records: Path, problem: str, diagno
         elif problem == "final":
             ticket["edits"][0]["final"] = True
         else:
-            ticket["calls"][0]["output"] = -1 if problem == "charge" else link.TOKEN_LIMIT + 1
+            ticket["calls"][0]["output"] = -1 if problem == "charge" else link.INT4.budget.tokens + 1
         runner.save(file, ticket)
     result = report(records)
     assert result.returncode == 1 and not result.stdout and diagnostic in result.stderr, result

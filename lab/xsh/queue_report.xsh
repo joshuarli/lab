@@ -3,7 +3,7 @@
 type Track = {harness: Str, module_revision: Str, guide: Str, api: Str}
 type Template = {enable_thinking: Bool}
 type Sampling = {chat_template_kwargs: Template}
-type Plan = {tasks: List[Str], lanes: Int?, aid: Str, tools: Str?, calls: Int, max_tokens: Int, harness: Str,
+type Plan = {tasks: List[Str], lanes: Int?, aid: Str, tools: Str?, calls: Int, grace: Int?, max_tokens: Int, harness: Str,
   module_revision: Str, guide: Str, api: Str, build: Str, models: Map[Str], timing_preflight: Bool?, sampling: Sampling?}
 type Call = {output: Int?, reasoning: Int?, prompt_tokens: Int?, seconds: Float?, first_output_s: Float?}
 type Agent = {task: Str, lane: Int, start_s: Float, recorded_output_per_s: Float, first_output_s: List[Float]}
@@ -24,10 +24,10 @@ proc read(file: Path) -> Result[Any, Error] {
 }
 
 proc review(dir: Path, name: Str, ticket: Ticket, plan: Plan) -> Result[Review, Error] {
-  if ticket.task != name or ticket.cases <= 0 or ticket.calls.is_empty() or ticket.calls.len() > plan.calls {
+  if ticket.task != name or ticket.cases <= 0 or ticket.calls.is_empty() or ticket.calls.len() > plan.calls + (plan.grace ?? 0) {
     fail f"{name} has inconsistent task or call counts"
   }
-  if ticket.outcome == "call_limit" and ticket.calls.len() != plan.calls {
+  if ticket.outcome == "call_limit" and ticket.calls.len() < plan.calls {
     fail f"{name} stopped short of the call limit"
   }
   if ticket.outcome not in ["submitted", "agent_failed", "no_artifact", "timeout", "call_limit"] {
@@ -191,6 +191,9 @@ proc report(root: Path, known: List[Str], tracks: List[Track]) -> Result[Str, Er
     var options = config.set("lanes", lanes)
     if let sampling = plan.sampling {
       options = options.set("enable_thinking", sampling.chat_template_kwargs.enable_thinking)
+    }
+    if let grace = plan.grace {
+      options = options.set("budget", {calls: plan.calls, grace, max_tokens: plan.max_tokens})
     }
     return json.encode({config: options, summary, tasks, timing})
   }

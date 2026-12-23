@@ -130,6 +130,13 @@ low effort. The bridge replaces the template settings with
 Confirm the engine effort and returned usage before interpreting a run.
 The default and daily settings are unchanged.
 
+For the [budget comparison](evidence/refresh/2026-12-22-budget.md),
+add `--adaptive` to `--int4`. Each call may use 4,096 output tokens
+instead of 2,048. After 12 calls the bridge allows up to 12 more, each
+only if the submitted files changed within the last three calls.
+The guest deadline, prompts and judges stay the same. The report
+adds `config.budget`. It cannot be combined with `--no-thinking`.
+
 For the [concurrency experiment](evidence/refresh/2026-12-22-lanes.md)
 use `--lanes 2` or `--lanes 4` with `--fixture` or a live `--int4`
 queue. Supply at least one distinct ticket per lane for a live run.
@@ -138,7 +145,7 @@ its own VM, temporary storage, tools and serial socket. A lane picks
 up the next ticket after grading. A harness failure cancels the
 remaining guests. Confirm memory headroom before a live run.
 
-The bridge allows 12 inference calls per ticket, including compaction.
+By default the bridge allows 12 inference calls per ticket, including compaction.
 After the initial tool request, FX can also send its pinned summary
 instruction and one text transcript without tools. The bridge records
 that form as `compaction` and uses the same model and output limit.
