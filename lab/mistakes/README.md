@@ -29,10 +29,13 @@ that the toolchain also lists. `--against` prints what changed. An error marked
 
 | Toolchain | Ember repaired | Ember bare first error | Glimmer repaired | Glimmer bare first error |
 | --- | ---: | ---: | ---: | ---: |
-| Release `57ee69f9` | 13 | 44 | 9 | 48 |
-| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) | 14 | 44 | 13 | 48 |
-| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) | 13 | 24 | 9 | 46 |
-| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) | 13 | 35 | 9 | 44 |
+| Release `57ee69f9` | 13 | 44 | 10 | 48 |
+| [XSH #1264](https://github.com/laputa-systems/xsh/pull/1264) | 14 | 44 | 14 | 48 |
+| [XSH #1302](https://github.com/laputa-systems/xsh/pull/1302) | 13 | 24 | 10 | 46 |
+| [XSH #1316](https://github.com/laputa-systems/xsh/pull/1316) | 13 | 35 | 10 | 44 |
+| [XSH #1329](https://github.com/laputa-systems/xsh/pull/1329) | 14 | 41 | 11 | 41 |
+| [XSH #1331](https://github.com/laputa-systems/xsh/pull/1331), on #1329 | 17 | 39 | 12 | 39 |
+| [XSH #1332](https://github.com/laputa-systems/xsh/pull/1332), on #1331 | 17 | 24 | 12 | 13 |
 
 ## Limits
 

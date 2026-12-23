@@ -20,15 +20,19 @@ type Answer = {name: Str, result: Outcome, errors: List[Finding]}
 
 const EXACT = [
   "parse.detached-else",
-  "parse.quoted-field-label",
+  "parse.dollar-name",
+  "parse.match-guard",
   "parse.not-prefix",
+  "parse.quoted-field-label",
   "parse.try-expression",
+  "parse.unsupported-boolean-operator",
   "check.ambiguous-grouping",
   "check.mixed-logical",
   "check.redundant-parens",
   "check.removed-abort",
   "check.removed-fs-function",
   "check.removed-set-function",
+  "lint.prefer-in",
 ]
 
 proc errors(xsht: Path, main: Path) [fs, process, error] -> Result[List[Finding], Error] {
