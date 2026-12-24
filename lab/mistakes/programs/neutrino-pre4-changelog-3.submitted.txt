@@ -1,0 +1,105 @@
+if args.len() > 0 {
+  eprint "usage: xsht changelog"
+  exit 2
+}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+
+type Commit = {
+  kind: Str,
+  scope: Str?,
+  desc: Str,
+  breaking: Bool
+}
+
+let parsed: List[Commit] = []
+let unparsed: List[Str] = []
+
+const pattern = rx"^([a-z]+)(?:\(([A-Za-z0-9_\-./]+)\))?(!)?: (.+)$"
+
+const allowed = ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"]
+
+for line in lines {
+  let s = line.trim()
+  if s.is_empty() {
+    continue
+  }
+  if pattern.matches(s) {
+    let captures = pattern.captures(s)
+    let kind = captures[1]
+    let scope = captures[2]
+    let bang = captures[3]
+    let desc = captures[4]
+    if kind in allowed and desc.is_empty() == false {
+      let breaking = bang == "!"
+      let scope_value = if scope.is_empty() { null } else { scope }
+      parsed.push(Commit(kind: kind, scope: scope_value, desc: desc, breaking: breaking))
+    } else {
+      unparsed.push(s)
+    }
+  } else {
+    unparsed.push(s)
+  }
+}
+
+for s in unparsed {
+  eprint f"unparsed: {s}"
+}
+
+let breaking: List[Commit] = []
+let features: List[Commit] = []
+let fixes: List[Commit] = []
+let performance: List[Commit] = []
+let documentation: List[Commit] = []
+let other: List[Commit] = []
+
+for c in parsed {
+  if c.breaking {
+    breaking.push(c)
+  } else if c.kind == "feat" {
+    features.push(c)
+  } else if c.kind == "fix" {
+    fixes.push(c)
+  } else if c.kind == "perf" {
+    performance.push(c)
+  } else if c.kind == "docs" {
+    documentation.push(c)
+  } else {
+    other.push(c)
+  }
+}
+
+let out: List[Str] = []
+
+let print_section = proc(name: Str, commits: List[Commit]) {
+  if commits.len() == 0 {
+    return
+  }
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push(f"### {name}")
+  for c in commits {
+    if c.scope == null {
+      out.push(f"- {c.desc}")
+    } else {
+      out.push(f"- [{c.scope}] {c.desc}")
+    }
+  }
+}
+
+print_section("Breaking Changes", breaking)
+print_section("Features", features)
+print_section("Fixes", fixes)
+print_section("Performance", performance)
+print_section("Documentation", documentation)
+print_section("Other", other)
+
+if out.len() > 0 {
+  print out.join("\n")
+}
+
+if unparsed.len() > 0 {
+  exit 4
+}

@@ -1,0 +1,103 @@
+if args.len() > 0 {
+  eprint "usage: main.xsh"
+  exit 2
+}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+let subjects = []
+for line in lines {
+  let trimmed = line.trim()
+  if trimmed.is_empty() { continue }
+  subjects += [trimmed]
+}
+
+type Section = {name: Str, items: List[Str]}
+
+let breaking: List[Str] = []
+let features: List[Str] = []
+let fixes: List[Str] = []
+let performance: List[Str] = []
+let docs: List[Str] = []
+let other: List[Str] = []
+let unparsed: List[Str] = []
+
+const re = rx"^(?P<type_value>[a-z]+)(?:\((?P<scope>[A-Za-z0-9\-_/.]+)\))?(?P<bang>!)?: (?P<desc>.+)$"
+
+for subject in subjects {
+  let matched = re.captures(subject)
+  if matched.len() < 4 {
+    unparsed += [subject]
+    continue
+  }
+  let type_value = matched[1]
+  let scope = matched[2]
+  let bang = matched[3]
+  let desc = matched[4]
+  if type_value not in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+    unparsed += [subject]
+    continue
+  }
+  let entry = desc
+  if scope != "" {
+    entry = f"[{scope}] {desc}"
+  }
+  if bang != "" {
+    breaking += [entry]
+  } else if type_value == "feat" {
+    features += [entry]
+  } else if type_value == "fix" {
+    fixes += [entry]
+  } else if type_value == "perf" {
+    performance += [entry]
+  } else if type_value == "docs" {
+    docs += [entry]
+  } else {
+    other += [entry]
+  }
+}
+
+for subject in unparsed {
+  eprint f"unparsed: {subject}"
+}
+
+let sections: List[Section] = []
+if breaking.len() > 0 {
+  sections += [Section(name: "Breaking Changes", items: breaking)]
+}
+if features.len() > 0 {
+  sections += [Section(name: "Features", items: features)]
+}
+if fixes.len() > 0 {
+  sections += [Section(name: "Fixes", items: fixes)]
+}
+if performance.len() > 0 {
+  sections += [Section(name: "Performance", items: performance)]
+}
+if docs.len() > 0 {
+  sections += [Section(name: "Documentation", items: docs)]
+}
+if other.len() > 0 {
+  sections += [Section(name: "Other", items: other)]
+}
+
+let out = ""
+let first = true
+for section in sections {
+  if !first {
+    out += "\n\n"
+  }
+  out += f"### {section.name}\n"
+  for item in section.items {
+    out += f"- {item}\n"
+  }
+  first = false
+}
+
+if sections.len() > 0 {
+  print $out
+}
+
+if unparsed.len() > 0 {
+  exit 4
+}

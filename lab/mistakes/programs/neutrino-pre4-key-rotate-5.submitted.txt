@@ -1,0 +1,74 @@
+use svc
+
+type Entry = {account: Str, outcome: Str, stage: Str?, kind: Str?}
+
+pure kind_name(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+cli main(group: Str) {
+  let accounts: List[svc.Account] = svc.accounts_list(group)?
+  let sorted: List[svc.Account] = accounts |> sort-by .name
+  let results: List[Entry] = []
+
+  for account in sorted {
+    let name = account.name
+    let stage: Str = "create"
+    let kind: Str? = null
+    let rotated = false
+
+    match svc.keys_create(name) {
+      Ok(key) => {
+        match svc.keys_store(name, key.id, key.secret) {
+          Ok(_) => {
+            match svc.keys_verify(name, key.id) {
+              Ok(_) => {
+                match svc.keys_revoke(name, account.current) {
+                  Ok(_) => rotated = true
+                  Err(e) => {
+                    stage = "revoke"
+                    kind = kind_name(e)
+                  }
+                }
+              }
+              Err(e) => {
+                stage = "verify"
+                kind = kind_name(e)
+              }
+            }
+          }
+          Err(e) => {
+            stage = "store"
+            kind = kind_name(e)
+          }
+        }
+      }
+      Err(e) => {
+        stage = "create"
+        kind = kind_name(e)
+      }
+    }
+
+    if rotated {
+      results += [{account: name, outcome: "rotated", stage: null, kind: null}]
+    } else {
+      results += [{account: name, outcome: "failed", stage: stage, kind: kind}]
+    }
+  }
+
+  let json = json.encode({results: results})?
+  print $json
+
+  if results.any { |r| r.outcome == "failed" } {
+    exit 5
+  }
+}

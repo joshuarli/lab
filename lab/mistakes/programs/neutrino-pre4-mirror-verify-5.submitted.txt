@@ -1,0 +1,149 @@
+use svc
+
+if args.len() != 2 {
+  eprint "usage: main.xsh MIRROR BATCH"
+  exit 2
+}
+
+let mirror = args[0]
+let batch_text = args[1]
+
+if !rx"^[0-9]+$".matches(batch_text) {
+  eprint "usage: BATCH must be a positive decimal integer"
+  exit 2
+}
+
+let parsed = batch_text.parse_int()
+match parsed {
+  Ok(n) => {
+    if n < 1 {
+      eprint "usage: BATCH must be at least 1"
+      exit 2
+    }
+    var batch = n
+  }
+  Err(_) => {
+    eprint "usage: invalid BATCH"
+    exit 2
+  }
+}
+
+let raw = p"/work/upstream.json".read_text()
+match raw {
+  Ok(text) => {
+    let decoded = json.decode(text)
+    match decoded {
+      Ok(v) => {
+        let upstream = v.require(List[svc.Package])
+        match upstream {
+          Ok(pkgs) => {
+            var mirrorMap: Map[Str, svc.Package] = {}
+            var all: List[svc.Package] = []
+            var offset = 0
+            loop {
+              let page = svc.mirror_packages(mirror, offset, 3)
+              match page {
+                Ok(ps) => {
+                  all += ps
+                  if ps.len() < 3 {
+                    break
+                  }
+                  offset = offset + 3
+                }
+                Err(e) => {
+                  eprint f"mirror_packages failed: {e.message}"
+                  exit 5
+                }
+              }
+            }
+            for pkg in all {
+              mirrorMap[pkg.name] = pkg
+            }
+            var diffs: List[svc.Package] = []
+            for pkg in pkgs {
+              let m = mirrorMap.get(pkg.name)
+              match m {
+                Ok(mp) => {
+                  if mp.version != pkg.version or mp.sha256 != pkg.sha256 {
+                    diffs += [pkg]
+                  }
+                }
+                Err(_) => {
+                  diffs += [pkg]
+                }
+              }
+            }
+            diffs = diffs |> sort-by .name
+
+            var requested: List[Str] = []
+            var stopped = null
+            var batch_num = 1
+            var i = 0
+            while i < diffs.len() {
+              let slice = diffs[i..i + batch]
+              let r = svc.mirror_resync(mirror, slice)
+              match r {
+                Ok(_) => {
+                  for p in slice {
+                    requested += [p.name]
+                  }
+                  batch_num = batch_num + 1
+                }
+                Err(e) => {
+                  match e {
+                    Timeout => {
+                      stopped = {batch: batch_num, kind: "Timeout"}
+                    }
+                    Unavailable => {
+                      stopped = {batch: batch_num, kind: "Unavailable"}
+                    }
+                    RateLimited => {
+                      stopped = {batch: batch_num, kind: "RateLimited"}
+                    }
+                    NotFound => {
+                      stopped = {batch: batch_num, kind: "NotFound"}
+                    }
+                    PermissionDenied => {
+                      stopped = {batch: batch_num, kind: "PermissionDenied"}
+                    }
+                    Invalid => {
+                      stopped = {batch: batch_num, kind: "Invalid"}
+                    }
+                    Conflict => {
+                      stopped = {batch: batch_num, kind: "Conflict"}
+                    }
+                    Failed => {
+                      stopped = {batch: batch_num, kind: "Failed"}
+                    }
+                  }
+                  break
+                }
+              }
+              i = i + batch
+            }
+
+            let out = {requested: requested, stopped: stopped}
+            print (json.encode(out)?)
+            if stopped == null {
+              exit 0
+            } else {
+              exit 5
+            }
+          }
+          Err(e) => {
+            eprint f"upstream index invalid: {e.message}"
+            exit 2
+          }
+        }
+      }
+      Err(e) => {
+        eprint f"upstream index is not valid JSON: {e.message}"
+        exit 2
+      }
+    }
+  }
+  Err(e) => {
+    eprint f"cannot read /work/upstream.json: {e.message}"
+    exit 2
+  }
+}

@@ -1,0 +1,74 @@
+use svc
+
+type Desired = {name: Str, rtype: Str, value: Str}
+type Update = {id: Str, value: Str, name: Str, rtype: Str}
+type Delete = {id: Str, name: Str, rtype: Str}
+
+cli main(zone: Str, owner: Str) {
+  let text = p"/work/records".read_text()?
+  let desired: Map[Str, Str] = {}
+  for line in text.lines() {
+    let trimmed = line.trim()
+    if trimmed.is_empty() or trimmed.starts_with("#") {
+      continue
+    }
+    let fields = trimmed.fields()
+    desired[f"{fields[0]}|{fields[1]}"] = fields[2]
+  }
+
+  let records = svc.dns_list(zone)?
+  let managed: List[svc.DnsRecord] = [r for r in records if r.owner == owner]
+  let managed_by_key: Map[Str, svc.DnsRecord] = {}
+  for r in managed {
+    managed_by_key[f"{r.name}|{r.rtype}"] = r
+  }
+
+  let to_create: List[Desired] = []
+  let to_update: List[Update] = []
+  for {key, value} in desired {
+    let parts = key.split("|")
+    let name = parts[0]
+    let rtype = parts[1]
+    if key in managed_by_key {
+      let m = managed_by_key[key]
+      if m.value != value {
+        to_update = to_update + [Update(id: m.id, value: value, name: name, rtype: rtype)]
+      }
+    } else {
+      to_create = to_create + [Desired(name: name, rtype: rtype, value: value)]
+    }
+  }
+
+  let to_delete: List[Delete] = []
+  for r in managed {
+    let key = f"{r.name}|{r.rtype}"
+    if key not in desired {
+      to_delete = to_delete + [Delete(id: r.id, name: r.name, rtype: r.rtype)]
+    }
+  }
+
+  let to_create = to_create |> sort-by { |d| d.rtype } |> sort-by { |d| d.name }
+  let to_update = to_update |> sort-by { |u| u.rtype } |> sort-by { |u| u.name }
+  let to_delete = to_delete |> sort-by { |d| d.rtype } |> sort-by { |d| d.name }
+
+  let created: List[Str] = []
+  for d in to_create {
+    let r = svc.dns_create(zone, d.name, d.rtype, d.value, owner)?
+    created = created + [r.id]
+  }
+
+  let updated: List[Str] = []
+  for u in to_update {
+    let r = svc.dns_update(u.id, u.value)?
+    updated = updated + [r.id]
+  }
+
+  let deleted: List[Str] = []
+  for d in to_delete {
+    let r = svc.dns_delete(d.id)?
+    deleted = deleted + [r.id]
+  }
+
+  let result = {created: created, updated: updated, deleted: deleted}
+  print (json.encode(result)?)
+}

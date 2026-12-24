@@ -1,0 +1,106 @@
+let manifest = p"/work/manifest.txt".read_text()?
+let dest = p"/work/dest"
+let src = p"/work/src"
+
+var refused = false
+
+let lines = manifest.split("\n")
+for line in lines {
+  if line.byte_len() == 0 { continue }
+  if line.starts_with("#") { continue }
+
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let path = fields[1]
+
+  var safe_path = true
+  let parts = path.split("/")
+  for p in parts {
+    if p.byte_len() == 0 or p == "." or p == ".." {
+      safe_path = false
+    }
+  }
+
+  if !safe_path {
+    print f"refused {path} bad-path"
+    refused = true
+    continue
+  }
+
+  let dst = dest / path
+
+  if dst.exists(follow_symlinks: false)? {
+    print f"refused {path} exists"
+    refused = true
+    continue
+  }
+
+  var parents_ok = true
+  let n = parts.len()
+  for i in range(1, n) {
+    let prefix = parts[0..i].join("/")
+    let p = dest / prefix
+    if !(p.is_dir() ?? false) {
+      parents_ok = false
+    }
+  }
+  if !parents_ok {
+    print f"refused {path} parent"
+    refused = true
+    continue
+  }
+
+  if kind == "dir" {
+    let mode_str = fields[2]
+    var mode = 0
+    let m = mode_str.count_chars()
+    for i in range(m) {
+      let ch = mode_str.byte_slice(offset: i, length: 1)
+      let d = ch.parse_int()?
+      mode = mode * 8 + d
+    }
+    dst.mkdir()?
+    dst.chmod(mode)?
+    print f"installed dir {path}"
+  } else if kind == "file" {
+    let source = fields[2]
+    let mode_str = fields[3]
+
+    var safe_source = true
+    let sp = source.split("/")
+    for p in sp {
+      if p.byte_len() == 0 or p == "." or p == ".." {
+        safe_source = false
+      }
+    }
+    let src_file = src / source
+    if !safe_source or !(src_file.is_file() ?? false) {
+      print f"refused {path} source"
+      refused = true
+      continue
+    }
+
+    var mode = 0
+    let m = mode_str.count_chars()
+    for i in range(m) {
+      let ch = mode_str.byte_slice(offset: i, length: 1)
+      let d = ch.parse_int()?
+      mode = mode * 8 + d
+    }
+    let data = src_file.read_bytes()?
+    dst.write(data, mode)?
+    print f"installed file {path}"
+  } else if kind == "link" {
+    let target = fields[2]
+    dst.symlink(to: fp"{target}")?
+    print f"installed link {path}"
+  } else {
+    print f"refused {path} bad-path"
+    refused = true
+  }
+}
+
+if refused {
+  exit 4
+}
+exit 0

@@ -1,0 +1,113 @@
+let manifest = p"/work/manifest.txt".read_text()?
+let lines = manifest.split("\n")
+let dest = p"/work/dest"
+let src = p"/work/src"
+
+pure safe_path(text: Str) -> Bool {
+  if text == "" {
+    return false
+  }
+  let ok = true
+  for part in text.split("/") {
+    if part == "" or part == "." or part == ".." {
+      ok = false
+      break
+    }
+  }
+  ok
+}
+
+pure octal_mode(text: Str) -> Int {
+  let value = 0
+  for i in range(text.byte_len()) {
+    let ch = text.byte_slice(i, 1)
+    value = value * 8 + (ch as Int)
+  }
+  value
+}
+
+let refused = 0
+let out = []
+
+for line in lines {
+  if line == "" {
+    continue
+  }
+  if line.starts_with("#") {
+    continue
+  }
+
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let path = fields[1]
+
+  if !safe_path(path) {
+    out += [f"refused {path} bad-path"]
+    refused += 1
+    continue
+  }
+
+  let target_path = dest.join(path)
+
+  if target_path.exists()? {
+    out += [f"refused {path} exists"]
+    refused += 1
+    continue
+  }
+
+  let parts = path.split("/")
+  let parent_ok = true
+  for i in range(parts.len() - 1) {
+    let parent = dest.join(parts[0..i].join("/"))
+    if !parent.is_dir()? {
+      parent_ok = false
+      break
+    }
+  }
+  if !parent_ok {
+    out += [f"refused {path} parent"]
+    refused += 1
+    continue
+  }
+
+  if kind == "dir" {
+    let mode = fields[2]
+    let mode_int = octal_mode(mode)
+    target_path.mkdir()?
+    target_path.chmod(mode: mode_int)?
+    out += [f"installed dir {path}"]
+  } else if kind == "file" {
+    let source = fields[2]
+    let mode = fields[3]
+    if !safe_path(source) {
+      out += [f"refused {path} source"]
+      refused += 1
+      continue
+    }
+    let source_path = src.join(source)
+    if !source_path.is_file()? {
+      out += [f"refused {path} source"]
+      refused += 1
+      continue
+    }
+    let bytes = source_path.read_bytes()?
+    let mode_int = octal_mode(mode)
+    target_path.write(bytes, mode: mode_int)?
+    out += [f"installed file {path}"]
+  } else if kind == "link" {
+    let target = fields[2]
+    target_path.symlink(to: fp"{target}")?
+    out += [f"installed link {path}"]
+  } else {
+    out += [f"refused {path} bad-path"]
+    refused += 1
+  }
+}
+
+let text = out.join("\n")
+if text.byte_len() > 0 {
+  print text
+}
+if refused > 0 {
+  exit 4
+}

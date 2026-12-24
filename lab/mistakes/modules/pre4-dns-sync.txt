@@ -1,0 +1,71 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One DNS record in a zone, with its id, name, record type, value and owner.
+export type DnsRecord = {id: Str, name: Str, rtype: Str, value: Str, owner: Str}
+
+## The id of a deleted DNS record.
+export type Deleted = {id: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists every record of a zone, by all owners. Effect: read.
+export proc dns_list(zone: Str, timeout: Duration = 10s) -> Result[List[DnsRecord], Error] {
+  call("dns.list", {zone}, timeout)?.require(List[DnsRecord])
+}
+
+## Creates a record in a zone and returns it. Effect: write, not idempotent.
+export proc dns_create(zone: Str, name: Str, rtype: Str, value: Str, owner: Str, timeout: Duration = 10s) -> Result[DnsRecord, Error] {
+  call("dns.create", {zone, name, rtype, value, owner}, timeout)?.require(DnsRecord)
+}
+
+## Changes the value of a record and returns it. Effect: write, not idempotent.
+export proc dns_update(id: Str, value: Str, timeout: Duration = 10s) -> Result[DnsRecord, Error] {
+  call("dns.update", {id, value}, timeout)?.require(DnsRecord)
+}
+
+## Deletes a record. Effect: write, not idempotent.
+export proc dns_delete(id: Str, timeout: Duration = 10s) -> Result[Deleted, Error] {
+  call("dns.delete", {id}, timeout)?.require(Deleted)
+}

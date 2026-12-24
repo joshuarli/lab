@@ -1,0 +1,119 @@
+let manifest = p"/work/manifest.txt"
+let text = manifest.read_text()?
+
+var refused = false
+var lines = text.split("\n")
+for line in lines {
+  if line.byte_len() == 0 { continue }
+  if line.starts_with("#") { continue }
+
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let path = fields[1]
+
+  if kind == "dir" {
+    let mode = parse_octal(fields[2])
+    if not safe_path(path) {
+      refused = true
+      print (f"refused {path} bad-path")
+      continue
+    }
+    let dest = p"/work/dest/" / path
+    if dest.exists()? {
+      refused = true
+      print (f"refused {path} exists")
+      continue
+    }
+    if not parent_ok(dest) {
+      refused = true
+      print (f"refused {path} parent")
+      continue
+    }
+    dest.mkdir(parents: false)?
+    print (f"installed dir {path}")
+  } else if kind == "file" {
+    let source = fields[2]
+    let mode = parse_octal(fields[3])
+    if not safe_path(path) {
+      refused = true
+      print (f"refused {path} bad-path")
+      continue
+    }
+    let dest = p"/work/dest/" / path
+    if dest.exists()? {
+      refused = true
+      print (f"refused {path} exists")
+      continue
+    }
+    if not parent_ok(dest) {
+      refused = true
+      print (f"refused {path} parent")
+      continue
+    }
+    if not safe_path(source) {
+      refused = true
+      print (f"refused {path} source")
+      continue
+    }
+    let src = p"/work/src/" / source
+    if not src.is_file()? {
+      refused = true
+      print (f"refused {path} source")
+      continue
+    }
+    let bytes = src.read_bytes()?
+    dest.write(bytes, mode: mode)?
+    print (f"installed file {path}")
+  } else if kind == "link" {
+    let target = fields[2]
+    if not safe_path(path) {
+      refused = true
+      print (f"refused {path} bad-path")
+      continue
+    }
+    let dest = p"/work/dest/" / path
+    if dest.exists()? {
+      refused = true
+      print (f"refused {path} exists")
+      continue
+    }
+    if not parent_ok(dest) {
+      refused = true
+      print (f"refused {path} parent")
+      continue
+    }
+    dest.symlink(to: p"{target}")?
+    print (f"installed link {path}")
+  }
+}
+
+if refused {
+  exit 4
+} else {
+  exit 0
+}
+
+pure safe_path(text: Str) -> Bool {
+  if text.byte_len() == 0 { return false }
+  for comp in text.split("/") {
+    if comp.byte_len() == 0 { return false }
+    if comp == "." or comp == ".." { return false }
+  }
+  return true
+}
+
+pure parse_octal(text: Str) -> Int {
+  var value = 0
+  for ch in text {
+    let digit = ch.byte_len() == 1 && "0" <= ch && ch <= "7"
+    if not digit { return 0 }
+    value = value * 8 + (ch.byte_slice(0, 1).parse_int() ?? 0)
+  }
+  return value
+}
+
+pure parent_ok(dest: Path) -> Bool {
+  let parent = dest.parent()?
+  if parent == null { return true }
+  return parent.is_dir()?
+}

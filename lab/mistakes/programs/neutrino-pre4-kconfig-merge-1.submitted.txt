@@ -1,0 +1,84 @@
+let args = args
+if args.len() == 0 {
+  eprint "usage: xsht-merge-config <fragment>..."
+  exit 2
+}
+
+type Override = {key: Str, before: Str, after: Str}
+
+const name_re = rx"^[A-Z_][A-Z0-9_]*$"
+const unset_re = rx"^# ([A-Z_][A-Z0-9_]*) is not set$"
+const trim_re = rx"^[ \t]*(.*)[ \t]*$"
+
+let config: Map[Str, Str] = {}
+let overrides: List[Override] = []
+
+for path in args {
+  match Path(path).read_text() {
+    Ok(text) => {
+      for raw_line in text.split("\n") {
+        let line = trim_re.captures(raw_line)[1]
+        if line.is_empty() {
+          continue
+        }
+        if unset_re.matches(line) {
+          let name = unset_re.captures(line)[1]
+          if name_re.matches(name) {
+            let old = config.get(name)?
+            if old != null {
+              overrides += [Override(key: name, before: old, after: "n")]
+            }
+            config.set(name, "n")
+          } else {
+            continue
+          }
+          continue
+        }
+        if line.starts_with("#") {
+          continue
+        }
+        let eq = line.index_of("=")
+        if eq == -1 {
+          continue
+        }
+        let key = line[0..eq]
+        let value = line[eq + 1..]
+        if not name_re.matches(key) {
+          continue
+        }
+        let old = config.get(key)?
+        if old != null {
+          overrides += [Override(key: key, before: old, after: value)]
+        }
+        config.set(key, value)
+      }
+    }
+    Err(e) => {
+      eprint f"cannot read fragment: {path}: {e.message}"
+      exit 2
+    }
+  }
+}
+
+let requested = Path("/work/requested.txt").read_text()?
+let missing: List[Str] = []
+let seen: Map[Str, Bool] = {}
+for raw_line in requested.split("\n") {
+  let line = trim_re.captures(raw_line)[1]
+  if line.is_empty() {
+    continue
+  }
+  if not seen.get(line)? {
+    seen.set(line, true)
+    if config.get(line)? == null {
+      missing += [line]
+    }
+  }
+}
+
+let output = {
+  config: config,
+  overridden: overrides,
+  missing: missing
+}
+print json.encode(output)?

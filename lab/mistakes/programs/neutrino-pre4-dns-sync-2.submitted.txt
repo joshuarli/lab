@@ -1,0 +1,80 @@
+use svc
+
+let zone = args[0]
+let owner = args[1]
+
+let text = p"/work/records".read_text()?
+
+type Desired = {name: Str, rtype: Str, value: Str}
+
+var desired: Map[Str, Desired] = {}
+for line in text.lines() {
+  let trimmed = line.trim()
+  if trimmed.is_empty() { continue }
+  if trimmed.starts_with("#") { continue }
+  let fields = trimmed.fields()
+  let name = fields[0]
+  let rtype = fields[1]
+  let value = fields[2]
+  desired = desired.set(f"{name}|{rtype}", Desired(name: name, rtype: rtype, value: value))
+}
+
+let managed_list = svc.dns_list(zone)?
+var managed: Map[Str, svc.DnsRecord] = {}
+for r in managed_list {
+  if r.owner == owner {
+    managed = managed.set(f"{r.name}|{r.rtype}", r)
+  }
+}
+
+var creates: List[Desired] = []
+var updates: List[svc.DnsRecord] = []
+var deletes: List[svc.DnsRecord] = []
+
+for key in desired.keys() {
+  let d = desired.get(key)?
+  let m = managed.get(key) ?? null
+  if m == null {
+    creates = creates + [d]
+  } else if m.value != d.value {
+    updates = updates + [m]
+  }
+}
+
+for key in managed.keys() {
+  if key not in desired {
+    let m = managed.get(key)?
+    deletes = deletes + [m]
+  }
+}
+
+let creates_sorted = creates
+  |> sort-by { |d| d.rtype }
+  |> sort-by { |d| d.name }
+let updates_sorted = updates
+  |> sort-by { |r| r.rtype }
+  |> sort-by { |r| r.name }
+let deletes_sorted = deletes
+  |> sort-by { |r| r.rtype }
+  |> sort-by { |r| r.name }
+
+var created_ids: List[Str] = []
+var updated_ids: List[Str] = []
+var deleted_ids: List[Str] = []
+
+for d in creates_sorted {
+  let r = svc.dns_create(zone, d.name, d.rtype, d.value, owner)?
+  created_ids = created_ids + [r.id]
+}
+
+for m in updates_sorted {
+  let r = svc.dns_update(m.id, desired.get(f"{m.name}|{m.rtype}")?.value)?
+  updated_ids = updated_ids + [r.id]
+}
+
+for m in deletes_sorted {
+  let r = svc.dns_delete(m.id)?
+  deleted_ids = deleted_ids + [r.id]
+}
+
+print json.encode({created: created_ids, updated: updated_ids, deleted: deleted_ids})?

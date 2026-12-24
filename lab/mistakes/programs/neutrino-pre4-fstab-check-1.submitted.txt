@@ -1,0 +1,62 @@
+type Entry = {line: Int, mountpoint: Str, options: List[Str]}
+
+let fstab = p"/work/fstab".read_text()?
+let required = p"/work/required".read_text()?
+
+let fstab_lines = fstab.split("\n")
+let required_lines = required.split("\n")
+
+var malformed: List[Str] = []
+var valid: List[Entry] = []
+
+for i in range(fstab_lines.len()) {
+  let line = fstab_lines[i]
+  let trimmed = line.trim()
+  if trimmed.is_empty() or trimmed.starts_with("#") {
+    continue
+  }
+  let fields = line.fields()
+  if fields.len() != 6 {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  let mountpoint = fields[1]
+  let options_field = fields[3]
+  if not mountpoint.starts_with("/") {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  let option_names = options_field.split(",")
+  var ok = true
+  for o in option_names {
+    if o.is_empty() {
+      ok = false
+    }
+  }
+  if not ok or option_names.is_empty() {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  valid.append(Entry(line: i + 1, mountpoint: mountpoint, options: option_names))
+}
+
+var dup_map: Map[Str] = {}
+for e in valid {
+  dup_map[e.mountpoint] = true
+}
+
+var duplicates: List[Str] = []
+for m in dup_map.keys() {
+  let count = 0
+  for e in valid {
+    if e.mountpoint == m {
+      count = count + 1
+    }
+  }
+  if count >= 2 {
+    duplicates.append(f"duplicate {m}")
+  }
+}
+duplicates = duplicates |> sort()
+
+var required_entries: List[...] = []

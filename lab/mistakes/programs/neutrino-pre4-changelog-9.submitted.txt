@@ -1,0 +1,123 @@
+if args.len() > 0 {
+  eprint "usage: commits takes no arguments"
+  exit 2
+}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+
+var breaking: List[Str] = []
+var features: List[Str] = []
+var fixes: List[Str] = []
+var perf: List[Str] = []
+var docs: List[Str] = []
+var other: List[Str] = []
+var parse_ok = true
+
+let rx = rx"^([a-z]+)(\(([A-Za-z0-9\-_/.]+)\))?(!)?: (.+)$"
+
+for line in lines {
+  let trimmed = line.trim()
+  if trimmed.is_empty() {
+    continue
+  }
+  if rx.matches(trimmed) {
+    let parts = rx.captures(trimmed)
+    let type = parts[1]
+    let scope = parts[3]
+    let breaking = parts[4].is_empty() == false
+    let desc = parts[5]
+    if type not in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+      eprint f"unparsed: {trimmed}"
+      parse_ok = false
+      continue
+    }
+    if breaking {
+      breaking.push(f"- [{scope}] {desc}")
+    } else {
+      let entry = if scope.is_empty() {
+        f"- {desc}"
+      } else {
+        f"- [{scope}] {desc}"
+      }
+      if type == "feat" {
+        features.push(entry)
+      } else if type == "fix" {
+        fixes.push(entry)
+      } else if type == "perf" {
+        perf.push(entry)
+      } else if type == "docs" {
+        docs.push(entry)
+      } else {
+        other.push(entry)
+      }
+    }
+  } else {
+    eprint f"unparsed: {trimmed}"
+    parse_ok = false
+  }
+}
+
+var out: List[Str] = []
+
+if breaking.len() > 0 {
+  out.push("### Breaking Changes")
+  for e in breaking {
+    out.push(e)
+  }
+}
+if features.len() > 0 {
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push("### Features")
+  for e in features {
+    out.push(e)
+  }
+}
+if fixes.len() > 0 {
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push("### Fixes")
+  for e in fixes {
+    out.push(e)
+  }
+}
+if perf.len() > 0 {
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push("### Performance")
+  for e in perf {
+    out.push(e)
+  }
+}
+if docs.len() > 0 {
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push("### Documentation")
+  for e in docs {
+    out.push(e)
+  }
+}
+if other.len() > 0 {
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push("### Other")
+  for e in other {
+    out.push(e)
+  }
+}
+
+if out.len() > 0 {
+  print out.join("\n")
+}
+
+if parse_ok {
+  exit 0
+} else {
+  exit 4
+}

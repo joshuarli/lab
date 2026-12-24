@@ -1,0 +1,66 @@
+use svc
+
+cli main(grace: Int) {
+  if grace < 0 {
+    exit 2
+  }
+
+  var manifests: List[svc.Manifest] = []
+  var offset = 0
+  loop {
+    let page = svc.manifests_list(offset, 4)?
+    manifests += page
+    if page.len() < 4 {
+      break
+    }
+    offset += 4
+  }
+
+  var blobs: List[svc.Blob] = []
+  offset = 0
+  loop {
+    let page = svc.blobs_list(offset, 5)?
+    blobs += page
+    if page.len() < 5 {
+      break
+    }
+    offset += 5
+  }
+
+  let referenced = [m.blob for m in manifests].unique()
+
+  var deleted: List[Str] = []
+  var failed: List[{id: Str, kind: Str}] = []
+  var protected: List[{id: Str, reason: Str}] = []
+
+  var eligible: List[svc.Blob] = []
+  for b in blobs {
+    if b.id in referenced {
+      protected += [{id: b.id, reason: "referenced"}]
+    } else if b.age_s < grace {
+      protected += [{id: b.id, reason: "young"}]
+    } else {
+      eligible += [b]
+    }
+  }
+
+  let results = eligible
+    |> par-map(jobs: 3) { |b|
+      svc.blobs_delete(b.id)
+    }
+    |> collect()
+
+  for r in results {
+    match r {
+      Ok(v) => deleted += [v.id]
+      Err(e) => failed += [{id: b.id, kind: kind_of(e)}]
+    }
+  }
+
+  let result = {
+    deleted: deleted.sort(),
+    failed: failed.sort-by .id,
+    protected: protected.sort-by .id
+  }
+  print (json.encode(result)?)
+}

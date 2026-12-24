@@ -1,0 +1,50 @@
+use svc
+
+let grace = args[0].parse_int()?
+
+let manifests: List[svc.Manifest] = []
+var m_offset = 0
+while true {
+  let page = svc.manifests_list(m_offset, 4)?
+  manifests += page
+  if page.len() < 4 { break }
+  m_offset += 4
+}
+
+let blobs: List[svc.Blob] = []
+var b_offset = 0
+while true {
+  let page = svc.blobs_list(b_offset, 5)?
+  blobs += page
+  if page.len() < 5 { break }
+  b_offset += 5
+}
+
+let referenced: Set[Str] = []
+for m in manifests {
+  referenced += [m.blob]
+}
+
+let eligible: List[svc.Blob] = []
+for b in blobs {
+  if b.id not in referenced and b.age_s >= grace {
+    eligible += [b]
+  }
+}
+
+let results: List[Result[svc.Deleted]] = [
+  for b in eligible |> par-map(jobs: 3, settle: true) { |x|
+    svc.blobs_delete(x.id)
+  } |> collect()
+]
+
+let deleted: List[Str] = []
+let failed: List[{id: Str, kind: Str}] = []
+let protected: List[{id: Str, reason: Str}] = []
+
+for r in results {
+  match r {
+    Ok(d) => deleted += [d.id]
+    Err(e) => failed += [{id: ?, kind: ?}]
+  }
+}

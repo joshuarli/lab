@@ -1,0 +1,87 @@
+type Rotated = {n: Int, path: Path}
+
+let args = args
+if args.len() != 3 {
+  eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let dir_str = args[0]
+let max_str = args[1]
+let keep_str = args[2]
+
+let digits_re = rx"^[0-9]+$"
+if !(digits_re.matches(max_str)) {
+  eprint "invalid MAX_BYTES: must be ASCII digits, value greater than zero"
+  exit 2
+}
+if !(digits_re.matches(keep_str)) {
+  eprint "invalid KEEP: must be ASCII digits, value greater than zero"
+  exit 2
+}
+
+let max_bytes = max_str.parse_int()?
+let keep = keep_str.parse_int()?
+if max_bytes <= 0 {
+  eprint "MAX_BYTES must be greater than zero"
+  exit 2
+}
+if keep <= 0 {
+  eprint "KEEP must be greater than zero"
+  exit 2
+}
+
+let dir = p"{dir_str}"
+if !(dir.is_dir()?) {
+  eprint "DIR is not an existing directory"
+  exit 2
+}
+
+let app_log: Path? = null
+let app_kind: Str? = null
+let rotated: List[Rotated] = []
+let rotated_re = rx"^app\.log\.([1-9][0-9]*)$"
+for entry in fs.children(dir)? {
+  if entry.name == "app.log" {
+    app_log = entry.path
+    app_kind = entry.kind
+  } else if rotated_re.matches(entry.name) {
+    let m = rotated_re.captures(entry.name)
+    if m.len() == 2 {
+      let n = m[1].parse_int()?
+      if entry.kind == "file" {
+        rotated += [{n: n, path: entry.path}]
+      }
+    }
+  }
+}
+
+if app_log == null {
+  exit 0
+}
+if app_kind != "file" {
+  eprint "app.log is not a regular file"
+  exit 2
+}
+
+let size = 0
+for entry in fs.children(dir)? {
+  if entry.name == "app.log" {
+    size = entry.size
+  }
+}
+if size <= max_bytes {
+  exit 0
+}
+
+let sorted = rotated |> sort-by(desc: true) { |e| e.n }
+for entry in sorted {
+  if entry.n + 1 > keep {
+    entry.path.remove()?
+  } else {
+    entry.path.rename(to: fp"{dir}/app.log.{entry.n + 1}")?
+  }
+}
+
+app_log.rename(to: fp"{dir}/app.log.1")?
+exit 0

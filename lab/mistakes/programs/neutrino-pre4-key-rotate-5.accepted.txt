@@ -1,0 +1,93 @@
+use svc
+
+type Out = {account: Str, outcome: Str, stage: Str?, kind: Str?}
+
+let group = args[0]
+let raw_accounts = svc.accounts_list(group)?
+let accounts = raw_accounts |> sort-by .name
+
+var results: List[Out] = []
+var any_failed = false
+
+for account in accounts {
+  var stage: Str? = "create"
+  var kind: Str? = null
+  var new_id = ""
+  var new_secret = ""
+
+  match svc.keys_create(account.name) {
+    Ok(k) => {
+      new_id = k.id
+      new_secret = k.secret
+      ()
+    }
+    Err(svc.ServiceError.Timeout {..}) => kind = "Timeout"
+    Err(svc.ServiceError.Unavailable {..}) => kind = "Unavailable"
+    Err(svc.ServiceError.RateLimited {..}) => kind = "RateLimited"
+    Err(svc.ServiceError.NotFound {..}) => kind = "NotFound"
+    Err(svc.ServiceError.PermissionDenied {..}) => kind = "PermissionDenied"
+    Err(svc.ServiceError.Invalid {..}) => kind = "Invalid"
+    Err(svc.ServiceError.Conflict {..}) => kind = "Conflict"
+    Err(svc.ServiceError.Failed {..}) => kind = "Failed"
+    else => kind = "Failed"
+  }
+
+  if kind == null {
+    stage = "store"
+    match svc.keys_store(account.name, new_id, new_secret) {
+      Ok(_) => ()
+      Err(svc.ServiceError.Timeout {..}) => kind = "Timeout"
+      Err(svc.ServiceError.Unavailable {..}) => kind = "Unavailable"
+      Err(svc.ServiceError.RateLimited {..}) => kind = "RateLimited"
+      Err(svc.ServiceError.NotFound {..}) => kind = "NotFound"
+      Err(svc.ServiceError.PermissionDenied {..}) => kind = "PermissionDenied"
+      Err(svc.ServiceError.Invalid {..}) => kind = "Invalid"
+      Err(svc.ServiceError.Conflict {..}) => kind = "Conflict"
+      Err(svc.ServiceError.Failed {..}) => kind = "Failed"
+      else => kind = "Failed"
+    }
+  }
+
+  if kind == null {
+    stage = "verify"
+    match svc.keys_verify(account.name, new_id) {
+      Ok(_) => ()
+      Err(svc.ServiceError.Timeout {..}) => kind = "Timeout"
+      Err(svc.ServiceError.Unavailable {..}) => kind = "Unavailable"
+      Err(svc.ServiceError.RateLimited {..}) => kind = "RateLimited"
+      Err(svc.ServiceError.NotFound {..}) => kind = "NotFound"
+      Err(svc.ServiceError.PermissionDenied {..}) => kind = "PermissionDenied"
+      Err(svc.ServiceError.Invalid {..}) => kind = "Invalid"
+      Err(svc.ServiceError.Conflict {..}) => kind = "Conflict"
+      Err(svc.ServiceError.Failed {..}) => kind = "Failed"
+      else => kind = "Failed"
+    }
+  }
+
+  if kind == null {
+    stage = "revoke"
+    match svc.keys_revoke(account.name, account.current) {
+      Ok(_) => ()
+      Err(svc.ServiceError.Timeout {..}) => kind = "Timeout"
+      Err(svc.ServiceError.Unavailable {..}) => kind = "Unavailable"
+      Err(svc.ServiceError.RateLimited {..}) => kind = "RateLimited"
+      Err(svc.ServiceError.NotFound {..}) => kind = "NotFound"
+      Err(svc.ServiceError.PermissionDenied {..}) => kind = "PermissionDenied"
+      Err(svc.ServiceError.Invalid {..}) => kind = "Invalid"
+      Err(svc.ServiceError.Conflict {..}) => kind = "Conflict"
+      Err(svc.ServiceError.Failed {..}) => kind = "Failed"
+      else => kind = "Failed"
+    }
+  }
+
+  if kind == null {
+    results += [Out(account: account.name, outcome: "rotated", stage: null, kind: null)]
+  } else {
+    results += [Out(account: account.name, outcome: "failed", stage: stage, kind: kind)]
+    any_failed = true
+  }
+}
+
+let line = json.encode({results: results})?
+print f"{line}"
+exit 5 if any_failed

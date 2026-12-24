@@ -1,0 +1,73 @@
+let installed = p"/work/installed".read_text()?
+let available = p"/work/available".read_text()?
+
+type Version = {parts: List[Int], revision: Int}
+
+pure parse_version(text: Str) -> Version {
+  let rev_text = text.split("-", 1)
+  let base = rev_text[0]
+  let rev = if rev_text.len() == 2 { rev_text[1].parse_int()? } else { 0 }
+  let parts = base.split(".")
+  var parts_ints: List[Int] = []
+  for part in parts {
+    parts_ints += [part.parse_int()?]
+  }
+  {parts: parts_ints, revision: rev}
+}
+
+pure compare_versions(a: Version, b: Version) -> Int {
+  let n = if a.parts.len() > b.parts.len() { a.parts.len() } else { b.parts.len() }
+  var i = 0
+  var result = 0
+  while i < n {
+    let av = if i < a.parts.len() { a.parts[i] } else { 0 }
+    let bv = if i < b.parts.len() { b.parts[i] } else { 0 }
+    if av != bv {
+      result = av - bv
+      break
+    }
+    i += 1
+  }
+  if result == 0 {
+    if a.revision != b.revision {
+      result = a.revision - b.revision
+    }
+  }
+  result
+}
+
+pure parse_file(text: Str) -> Map[Str, Str] {
+  var versions: Map[Str, Str] = {}
+  for line in text.lines() {
+    let trimmed = line.trim()
+    if trimmed.is_empty() {
+      continue
+    }
+    let fields = trimmed.fields()
+    let name = fields[0]
+    let version = fields[1]
+    versions = versions.set(name, version)
+  }
+  versions
+}
+
+let installed_map = parse_file(installed)
+let available_map = parse_file(available)
+
+let names: List[Str] = (installed_map.keys() + available_map.keys()) |> unique-by .name |> sort()
+
+for name in names {
+  let installed_version = installed_map.get(name) ?? null
+  let available_version = available_map.get(name) ?? null
+  if installed_version == null and available_version != null {
+    print f"new {name} {available_version}"
+  } else if available_version == null and installed_version != null {
+    print f"vanished {name} {installed_version}"
+  } else if installed_version != null and available_version != null {
+    let installed_v = parse_version(installed_version)
+    let available_v = parse_version(available_version)
+    if compare_versions(available_v, installed_v) > 0 {
+      print f"upgrade {name} {installed_version} -> {available_version}"
+    }
+  }
+}

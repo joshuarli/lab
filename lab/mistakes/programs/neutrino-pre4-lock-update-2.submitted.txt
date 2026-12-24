@@ -1,0 +1,83 @@
+let lock_text = p"/work/lock.txt".read_text()?
+let updates_text = p"/work/updates.txt".read_text()?
+
+var lock_lines: List[Str] = lock_text.split("\n")
+if lock_text != "" and lock_lines.len() > 0 and lock_lines[-1] == "" {
+  lock_lines = lock_lines[0..lock_lines.len() - 1]
+}
+if lock_text == "" { lock_lines = [] }
+
+var update_lines: List[Str] = updates_text.split("\n")
+if updates_text != "" and update_lines.len() > 0 and update_lines[-1] == "" {
+  update_lines = update_lines[0..update_lines.len() - 1]
+}
+if updates_text == "" { update_lines = [] }
+
+const name_re = rx"^([A-Za-z0-9_.-]+)=(.*)$"
+
+var pins: Map[Str, Int] = {}
+for i in range(lock_lines.len()) {
+  let line = lock_lines[i]
+  if name_re.matches(line) {
+    let caps = name_re.captures(line)
+    pins[caps[1]] = i
+  }
+}
+
+var refused: List[Str] = []
+var reasons: List[Str] = []
+var accepted: Map[Str, Str] = {}
+
+for line in update_lines {
+  if line == "" { continue }
+  if name_re.matches(line) {
+    let caps = name_re.captures(line)
+    let name = caps[1]
+    let value = caps[2]
+    if !(name in pins) {
+      refused += [line]
+      reasons += ["unknown"]
+    } else if name in accepted {
+      refused += [line]
+      reasons += ["repeated"]
+    } else {
+      accepted[name] = value
+    }
+  } else {
+    refused += [line]
+    reasons += ["malformed"]
+  }
+}
+
+if refused.len() > 0 {
+  for i in range(refused.len()) {
+    eprint f"refused {refused[i]} {reasons[i]}"
+  }
+  exit 2
+}
+
+var new_lines: List[Str] = []
+for line in lock_lines {
+  if name_re.matches(line) {
+    let caps = name_re.captures(line)
+    let name = caps[1]
+    if name in accepted {
+      new_lines += [name + "=" + accepted[name]]
+    } else {
+      new_lines += [line]
+    }
+  } else {
+    new_lines += [line]
+  }
+}
+
+let new_text = new_lines.join("\n")
+if lock_text != "" and lock_text.ends_with("\n") { new_text += "\n" }
+
+p"/work/lock.txt".write_atomic(new_text)?
+
+for {name, value} in accepted {
+  let old_line = lock_lines[pins[name]]
+  let old_caps = name_re.captures(old_line)
+  print f"{name} {old_caps[2]} -> {value}"
+}

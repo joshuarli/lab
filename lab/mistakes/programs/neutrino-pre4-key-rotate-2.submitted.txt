@@ -1,0 +1,53 @@
+use svc
+
+type Row = {account: Str, outcome: Str, stage: Str?, kind: Str?}
+
+pure kind_name(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+cli main(group: Str) {
+  let accounts = svc.accounts_list(group)?
+
+  var results: List[Row] = []
+
+  for account in accounts |> sort-by .name {
+    let key = svc.keys_create(account.name)
+    if key is Ok(k) {
+      let store = svc.keys_store(account.name, k.id, k.secret)
+      if store is Ok(_) {
+        let verify = svc.keys_verify(account.name, k.id)
+        if verify is Ok(_) {
+          let revoke = svc.keys_revoke(account.name, account.current)
+          if revoke is Ok(_) {
+            results += [{account: account.name, outcome: "rotated", stage: null, kind: null}]
+          } else {
+            results += [{account: account.name, outcome: "failed", stage: "revoke", kind: kind_name(revoke.err())}]
+          }
+        } else {
+          results += [{account: account.name, outcome: "failed", stage: "verify", kind: kind_name(verify.err())}]
+        }
+      } else {
+        results += [{account: account.name, outcome: "failed", stage: "store", kind: kind_name(store.err())}]
+      }
+    } else {
+      results += [{account: account.name, outcome: "failed", stage: "create", kind: kind_name(key.err())}]
+    }
+  }
+
+  print json.encode({results: results})?
+
+  if results.len() > 0 and results.any { |r| r.outcome == "failed" } {
+    exit 5
+  }
+  exit 0
+}

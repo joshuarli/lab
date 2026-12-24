@@ -1,0 +1,160 @@
+use svc
+
+let args = args
+
+if args.len() != 1 {
+  eprint "usage: main.xsh COMMIT"
+  exit 2
+}
+
+let commit = args[0]
+
+let checks = svc.checks_list(commit)
+if checks is Err(_) {
+  let err = checks
+  match err {
+    Err(e) => {
+      match e {
+        svc.ServiceError.Timeout {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Timeout"})?)
+        svc.ServiceError.Unavailable {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Unavailable"})?)
+        svc.ServiceError.RateLimited {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "RateLimited"})?)
+        svc.ServiceError.NotFound {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "NotFound"})?)
+        svc.ServiceError.PermissionDenied {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "PermissionDenied"})?)
+        svc.ServiceError.Invalid {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Invalid"})?)
+        svc.ServiceError.Conflict {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Conflict"})?)
+        svc.ServiceError.Failed {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Failed"})?)
+      }
+    }
+  }
+  exit 5
+}
+
+let approvals = svc.approvals_list(commit)
+if approvals is Err(_) {
+  let err = approvals
+  match err {
+    Err(e) => {
+      match e {
+        svc.ServiceError.Timeout {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Timeout"})?)
+        svc.ServiceError.Unavailable {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Unavailable"})?)
+        svc.ServiceError.RateLimited {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "RateLimited"})?)
+        svc.ServiceError.NotFound {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "NotFound"})?)
+        svc.ServiceError.PermissionDenied {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "PermissionDenied"})?)
+        svc.ServiceError.Invalid {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Invalid"})?)
+        svc.ServiceError.Conflict {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Conflict"})?)
+        svc.ServiceError.Failed {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Failed"})?)
+      }
+    }
+  }
+  exit 5
+}
+
+let checks_list: List[svc.Check] = checks
+let approvals_list: List[svc.Approval] = approvals
+
+let reasons: List[Str] = []
+
+if checks_list.len() == 0 {
+  reasons += ["no-checks"]
+} else {
+  let pending = false
+  for c in checks_list {
+    if c.status != "completed" {
+      pending = true
+    }
+  }
+  if pending {
+    reasons += ["checks-pending"]
+  }
+  let failed = false
+  for c in checks_list {
+    if c.status == "completed" and not (c.conclusion == "success" or c.conclusion == "skipped") {
+      failed = true
+    }
+  }
+  if failed {
+    reasons += ["checks-failed"]
+  }
+}
+
+if reasons.len() > 0 {
+  print (json.encode({allowed: false, reasons: reasons, deployment: null, error: null})?)
+  exit 4
+}
+
+let deployments = svc.deployments_list(commit)
+if deployments is Err(_) {
+  let err = deployments
+  match err {
+    Err(e) => {
+      match e {
+        svc.ServiceError.Timeout {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Timeout"})?)
+        svc.ServiceError.Unavailable {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Unavailable"})?)
+        svc.ServiceError.RateLimited {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "RateLimited"})?)
+        svc.ServiceError.NotFound {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "NotFound"})?)
+        svc.ServiceError.PermissionDenied {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "PermissionDenied"})?)
+        svc.ServiceError.Invalid {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Invalid"})?)
+        svc.ServiceError.Conflict {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Conflict"})?)
+        svc.ServiceError.Failed {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Failed"})?)
+      }
+    }
+  }
+  exit 5
+}
+
+let deployments_list: List[svc.Deployment] = deployments
+
+let approval_count = 0
+for a in approvals_list {
+  if a.state == "approved" {
+    approval_count += 1
+  }
+}
+
+let blocked = false
+for a in approvals_list {
+  if a.state == "changes_requested" {
+    blocked = true
+  }
+}
+
+if blocked {
+  reasons += ["blocked-review"]
+}
+if approval_count < 2 {
+  reasons += ["not-enough-approvals"]
+}
+
+if reasons.len() > 0 {
+  print (json.encode({allowed: false, reasons: reasons, deployment: null, error: null})?)
+  exit 4
+}
+
+let deployment_id: Str? = null
+if deployments_list.len() > 0 {
+  deployment_id = deployments_list[0].id
+} else {
+  let created = svc.deployments_create(commit)
+  if created is Err(_) {
+    let err = created
+    match err {
+      Err(e) => {
+        match e {
+          svc.ServiceError.Timeout {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Timeout"})?)
+          svc.ServiceError.Unavailable {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Unavailable"})?)
+          svc.ServiceError.RateLimited {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "RateLimited"})?)
+          svc.ServiceError.NotFound {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "NotFound"})?)
+          svc.ServiceError.PermissionDenied {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "PermissionDenied"})?)
+          svc.ServiceError.Invalid {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Invalid"})?)
+          svc.ServiceError.Conflict {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Conflict"})?)
+          svc.ServiceError.Failed {..} => print (json.encode({allowed: false, reasons: [], deployment: null, error: "Failed"})?)
+        }
+      }
+    }
+    exit 5
+  }
+  deployment_id = created.id
+}
+
+print (json.encode({allowed: true, reasons: [], deployment: deployment_id, error: null})?)
+exit 0

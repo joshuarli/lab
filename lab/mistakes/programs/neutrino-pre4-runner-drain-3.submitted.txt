@@ -1,0 +1,43 @@
+let args = args
+
+if args.len() != 1 {
+  eprint "usage: main.xsh RUNNER"
+  exit 2
+}
+
+let runner = args[0]
+
+var polls = 0
+var cancelled: List[Str] = []
+var removed = false
+type Stopped = {stage: Str, job: Str?, kind: Str}
+var stopped: Stopped? = null
+
+match svc.runner_pause(runner) {
+  Ok(_) => {}
+  Err(e) => {
+    stopped = {stage: "pause", job: null, kind: kind_of(e)}
+  }
+}
+
+if stopped == null {
+  while polls < 4 {
+    match svc.jobs_list(runner) {
+      Ok(jobs) => {
+        polls = polls + 1
+        let running = [j for j in jobs if j.state == "running"]
+        if running.len() == 0 {
+          break
+        }
+        if polls >= 4 {
+          break
+        }
+      }
+      Err(e) => {
+        polls = polls + 1
+        stopped = {stage: "list", job: null, kind: kind_of(e)}
+        break
+      }
+    }
+  }
+}

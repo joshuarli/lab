@@ -1,0 +1,125 @@
+type Entry = {device: Str, mountpoint: Str, fstype: Str, options: List[Str], dump: Str, pass: Str}
+type RequiredEntry = {mountpoint: Str, options: List[Str]}
+
+let fstab_text = p"/work/fstab".read_text()?
+let fstab_lines = fstab_text.lines()
+
+var malformed_lines: List[Int] = []
+var valid_entries: List[Entry] = []
+
+for i in range(fstab_lines.len()) {
+  let line = fstab_lines[i]
+  let trimmed = line.trim()
+  if trimmed.is_empty() {
+    continue
+  }
+  if trimmed.starts_with("#") {
+    continue
+  }
+
+  let fields = line.fields()
+  if fields.len() != 6 {
+    malformed_lines += [i + 1]
+    continue
+  }
+
+  let mountpoint = fields[1]
+  if !mountpoint.starts_with("/") {
+    malformed_lines += [i + 1]
+    continue
+  }
+
+  let options_field = fields[3]
+  let options = options_field.split(",")
+  var options_ok = true
+  for option in options {
+    if option.is_empty() {
+      options_ok = false
+      break
+    }
+  }
+  if !options_ok {
+    malformed_lines += [i + 1]
+    continue
+  }
+
+  valid_entries += [Entry(device: fields[0], mountpoint: mountpoint, fstype: fields[2], options: options, dump: fields[4], pass: fields[5])]
+}
+
+var seen_mountpoints: Map[Int] = {}
+for entry in valid_entries {
+  let mountpoint = entry.mountpoint
+  let count = seen_mountpoints.get(mountpoint) ?? 0
+  seen_mountpoints[mountpoint] = count + 1
+}
+
+var duplicate_mountpoints: List[Str] = []
+for entry in valid_entries {
+  let mountpoint = entry.mountpoint
+  let count = seen_mountpoints.get(mountpoint) ?? 0
+  if count >= 2 and mountpoint not in duplicate_mountpoints {
+    duplicate_mountpoints += [mountpoint]
+  }
+}
+duplicate_mountpoints = duplicate_mountpoints |> sort()
+
+let required_text = p"/work/required".read_text()?
+let required_lines = required_text.lines()
+
+var required_entries: List[RequiredEntry] = []
+for i in range(required_lines.len()) {
+  let line = required_lines[i]
+  let trimmed = line.trim()
+  if trimmed.is_empty() {
+    continue
+  }
+  if trimmed.starts_with("#") {
+    continue
+  }
+  let fields = line.fields()
+  let mountpoint = fields[0]
+  let options = fields[1..]
+  required_entries += [RequiredEntry(mountpoint: mountpoint, options: options)]
+}
+required_entries = required_entries |> sort-by .mountpoint
+
+var findings: List[Str] = []
+
+for line_number in malformed_lines {
+  findings += [f"malformed {line_number}"]
+}
+
+for mountpoint in duplicate_mountpoints {
+  findings += [f"duplicate {mountpoint}"]
+}
+
+for required in required_entries {
+  let mountpoint = required.mountpoint
+  var found: Entry? = null
+  for entry in valid_entries {
+    if entry.mountpoint == mountpoint {
+      found = entry
+      break
+    }
+  }
+  if found == null {
+    findings += [f"missing {mountpoint}"]
+  } else {
+    let entry = found
+    for option in required.options {
+      if option not in entry.options {
+        findings += [f"wrong-option {mountpoint} {option}"]
+      }
+    }
+  }
+}
+
+for finding in findings {
+  print $finding
+}
+
+if findings.len() == 0 {
+  exit 0
+} else {
+  exit 4
+}

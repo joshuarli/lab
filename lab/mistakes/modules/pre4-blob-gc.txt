@@ -1,0 +1,69 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One manifest record and the id of the blob it references.
+export type Manifest = {id: Str, blob: Str}
+
+## One stored blob and its age in seconds.
+export type Blob = {id: Str, age_s: Int}
+
+## The id of a deleted blob.
+export type Deleted = {id: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists manifest records: at most `limit` of them, starting at position `offset`. Effect: read.
+export proc manifests_list(offset: Int, limit: Int, timeout: Duration = 10s) -> Result[List[Manifest], Error] {
+  call("manifests.list", {offset, limit}, timeout)?.require(List[Manifest])
+}
+
+## Lists stored blobs: at most `limit` of them, starting at position `offset`. Effect: read.
+export proc blobs_list(offset: Int, limit: Int, timeout: Duration = 10s) -> Result[List[Blob], Error] {
+  call("blobs.list", {offset, limit}, timeout)?.require(List[Blob])
+}
+
+## Deletes one blob and returns its id. Effect: write, not idempotent.
+export proc blobs_delete(id: Str, timeout: Duration = 10s) -> Result[Deleted, Error] {
+  call("blobs.delete", {id}, timeout)?.require(Deleted)
+}

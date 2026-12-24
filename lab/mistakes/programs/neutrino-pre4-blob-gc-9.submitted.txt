@@ -1,0 +1,72 @@
+use svc
+
+let grace = args[0].parse_int()?
+
+var manifests: List[svc.Manifest] = []
+for i in range(100000) {
+  let page = svc.manifests_list(i * 4, 4)?
+  manifests += page
+  if page.len() < 4 { break }
+}
+
+var blobs: List[svc.Blob] = []
+for i in range(100000) {
+  let page = svc.blobs_list(i * 5, 5)?
+  blobs += page
+  if page.len() < 5 { break }
+}
+
+var referenced: List[Str] = []
+for m in manifests {
+  if m.blob not in referenced { referenced += [m.blob] }
+}
+
+var deleted: List[Str] = []
+var failed: List[svc.FailedEntry] = []
+var protected: List[svc.ProtectedEntry] = []
+var eligible: List[svc.Blob] = []
+
+type FailedEntry = {id: Str, kind: Str}
+type ProtectedEntry = {id: Str, reason: Str}
+
+for b in blobs {
+  if b.id in referenced {
+    protected += [ProtectedEntry(id: b.id, reason: "referenced")]
+  } else if b.age_s < grace {
+    protected += [ProtectedEntry(id: b.id, reason: "young")]
+  } else {
+    eligible += [b]
+  }
+}
+
+let results = eligible |> par-map(jobs: 3, settle: true) { |b|
+  {id: b.id, r: svc.blobs_delete(b.id)}
+} |> collect()
+
+for item in results {
+  match item.r {
+    Ok(v) => deleted += [v.id]
+    Err(e) => {
+      let kind = match e {
+        svc.ServiceError.Timeout {..} => "Timeout"
+        svc.ServiceError.Unavailable {..} => "Unavailable"
+        svc.ServiceError.RateLimited {..} => "RateLimited"
+        svc.ServiceError.NotFound {..} => "NotFound"
+        svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+        svc.ServiceError.Invalid {..} => "Invalid"
+        svc.ServiceError.Conflict {..} => "Conflict"
+        svc.ServiceError.Failed {..} => "Failed"
+      }
+      failed += [FailedEntry(id: item.id, kind: kind)]
+    }
+  }
+}
+
+let out = {
+  deleted: deleted |> sort(),
+  failed: failed |> sort-by { |e| e.id },
+  protected: protected |> sort-by { |e| e.id }
+}
+print json.encode(out)?
+
+exit 4 unless failed.len() == 0

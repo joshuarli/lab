@@ -1,0 +1,96 @@
+use svc
+
+let args = args
+if args.len() != 2 {
+  eprint "usage: main.xsh ROLLOUT CERT"
+  exit 2
+}
+let rollout = args[0]
+let cert = args[1]
+
+var installed: List[Str] = []
+var healthy: List[Str] = []
+var stopped_group: Str? = null
+var stopped_host: Str? = null
+var stopped_stage: Str? = null
+var stopped_kind: Str? = null
+
+match svc.groups_list(rollout) {
+  Ok(groups) => {
+    var done = false
+    for g in groups {
+      if done { break }
+      for h in g.hosts {
+        match svc.cert_install(h, cert) {
+          Ok(_) => {
+            installed += [h]
+          }
+          Err(e) => {
+            stopped_group = g.name
+            stopped_host = h
+            stopped_stage = "install"
+            stopped_kind = e.kind
+            done = true
+          }
+        }
+        if done { break }
+      }
+      if done { break }
+      if not done {
+        for h in g.hosts {
+          match svc.health_check(h) {
+            Ok(result) => {
+              if result.healthy {
+                healthy += [h]
+              } else {
+                stopped_group = g.name
+                stopped_host = h
+                stopped_stage = "health"
+                stopped_kind = null
+                done = true
+              }
+            }
+            Err(e) => {
+              stopped_group = g.name
+              stopped_host = h
+              stopped_stage = "health"
+              stopped_kind = e.kind
+              done = true
+            }
+          }
+          if done { break }
+        }
+      }
+    }
+  }
+  Err(e) => {
+    stopped_stage = "groups"
+    stopped_kind = e.kind
+  }
+}
+
+let stopped = if stopped_stage == null {
+  null
+} else {
+  {
+    group: stopped_group,
+    host: stopped_host,
+    stage: stopped_stage,
+    kind: stopped_kind
+  }
+}
+
+let output = {
+  installed: installed,
+  healthy: healthy,
+  stopped: stopped
+}
+print json.encode(output)?
+
+if stopped_stage == null {
+  exit 0
+} else if stopped_kind == null {
+  exit 4
+} else {
+  exit 5
+}

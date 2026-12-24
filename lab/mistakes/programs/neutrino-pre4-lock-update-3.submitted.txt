@@ -1,0 +1,106 @@
+type Pin = {name: Str, value: Str, index: Int}
+
+let lock_path = p"/work/lock.txt"
+let updates_path = p"/work/updates.txt"
+
+let lock_text = lock_path.read_text()?
+let lock_lines = collect {
+  for line in lock_path.lines()? {
+    yield line
+  }
+}
+
+var pins: Map[Str, Pin] = {}
+var lock_is_pin: List[Bool] = []
+var lock_name: List[Str] = []
+var lock_value: List[Str] = []
+
+const name_regex = rx"^([A-Za-z0-9_.-]+)=(.*)$"
+
+for i in range(lock_lines.len()) {
+  let line = lock_lines[i]
+  if name_regex.matches(line) {
+    let m = name_regex.captures(line)
+    let name = m[1]
+    let value = m[2]
+    pins[name] = Pin(name: name, value: value, index: i)
+    lock_is_pin[i] = true
+    lock_name[i] = name
+    lock_value[i] = value
+  } else {
+    lock_is_pin[i] = false
+    lock_name[i] = ""
+    lock_value[i] = ""
+  }
+}
+
+var accepted: Map[Str, Str] = {}
+var refused: List[Str] = []
+var refused_reasons: List[Str] = []
+var accepted_names: List[Str] = []
+var accepted_old: List[Str] = []
+var accepted_new: List[Str] = []
+
+var seen_accepted: List[Str] = []
+
+for line in updates_path.lines()? {
+  if line == "" {
+    continue
+  }
+  if not name_regex.matches(line) {
+    refused.append(line)
+    refused_reasons.append("malformed")
+    continue
+  }
+  let m = name_regex.captures(line)
+  let name = m[1]
+  let new_value = m[2]
+  if not (name in pins) {
+    refused.append(line)
+    refused_reasons.append("unknown")
+    continue
+  }
+  if name in seen_accepted {
+    refused.append(line)
+    refused_reasons.append("repeated")
+    continue
+  }
+  let pin = pins[name]
+  seen_accepted.append(name)
+  accepted[name] = new_value
+  accepted_names.append(name)
+  accepted_old.append(pin.value)
+  accepted_new.append(new_value)
+}
+
+if refused.len() > 0 {
+  for i in range(refused.len()) {
+    eprint f"refused {refused[i]} {refused_reasons[i]}"
+  }
+  exit 2
+}
+
+var new_lock_lines: List[Str] = []
+for i in range(lock_lines.len()) {
+  if lock_is_pin[i] {
+    let name = lock_name[i]
+    if name in accepted {
+      let prefix = lock_lines[i].split("=", 1)[0]
+      new_lock_lines.append(prefix + "=" + accepted[name])
+    } else {
+      new_lock_lines.append(lock_lines[i])
+    }
+  } else {
+    new_lock_lines.append(lock_lines[i])
+  }
+}
+
+let new_text = new_lock_lines.join("\n")
+if lock_text.ends_with("\n") {
+  new_text = new_text + "\n"
+}
+lock_path.write_atomic(new_text)?
+
+for i in range(accepted_names.len()) {
+  print f"{accepted_names[i]} {accepted_old[i]} -> {accepted_new[i]}"
+}

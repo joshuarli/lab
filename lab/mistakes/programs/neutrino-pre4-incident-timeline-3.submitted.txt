@@ -1,0 +1,45 @@
+use svc
+
+let args = args
+
+if args.len() == 0 {
+  eprint "usage: xsh main.xsh <source> [<source> ...]"
+  exit 2
+}
+
+let sources = args |> sort()
+let events: List[svc.Event] = []
+let seen: Map[Str] = {}
+let duplicates: Int = 0
+let unavailable: List[Str] = []
+
+for source in sources {
+  let offset = 0
+  let ok = true
+  while ok {
+    let page = svc.events_page(source, offset, 3)
+    match page {
+      Ok(evs) => {
+        for e in evs {
+          if not (e.id in seen) {
+            seen[e.id] = true
+            events += [e]
+          } else {
+            duplicates += 1
+          }
+        }
+        if evs.len() == 3 {
+          offset += 3
+        } else {
+          ok = false
+        }
+      }
+      Err(_) => {
+        unavailable += [source]
+        ok = false
+      }
+    }
+  }
+}
+
+let sorted = events |> sort-by { |e| e.at } |> sort-by { |e| e.id }

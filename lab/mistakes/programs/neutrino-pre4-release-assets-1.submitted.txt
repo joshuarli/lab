@@ -1,0 +1,77 @@
+use svc
+
+cli main(release: Str) {
+  let assets_path = p"/work/assets"
+  let existing = svc.assets_list(release)?
+  let by_name: Map[Str, svc.Asset] = {}
+  for a in existing {
+    by_name[a.name] = a
+  }
+
+  let local: List[{name: Str, path: Path, size: Int, sha256: Str}] = []
+  for entry in fs.children(assets_path)? {
+    if entry.kind == "file" {
+      let bytes = entry.path.read_bytes()?
+      let size = bytes.len()
+      let sha = bytes.sha256().hex()
+      local.push({name: entry.name, path: entry.path, size: size, sha256: sha})
+    }
+  }
+  let sorted = local |> sort-by { |e| e.name }
+
+  let uploaded: List[Str] = []
+  let skipped: List[Str] = []
+  let failed: List[{name: Str, kind: Str}] = []
+  let published = false
+
+  for asset in sorted {
+    let existing_asset = by_name.get(asset.name)
+    match existing_asset {
+      Ok(a) => if a.size == asset.size and a.sha256 == asset.sha256 {
+        skipped.push(asset.name)
+      } else {
+        match svc.assets_upload(release, asset.name, asset.size, asset.sha256) {
+          Ok(_) => uploaded.push(asset.name)
+          Err(e) => {
+            failed.push({name: asset.name, kind: kind_of(e)})
+            break
+          }
+        }
+      }
+      Err(_) => {
+        match svc.assets_upload(release, asset.name, asset.size, asset.sha256) {
+          Ok(_) => uploaded.push(asset.name)
+          Err(e) => {
+            failed.push({name: asset.name, kind: kind_of(e)})
+            break
+          }
+        }
+      }
+    }
+  }
+
+  if failed.len() == 0 {
+    match svc.releases_publish(release) {
+      Ok(_) => published = true
+      Err(_) => published = false
+    }
+  }
+
+  print json.encode({uploaded: uploaded, skipped: skipped, failed: failed, published: published})?
+  if failed.len() > 0 {
+    exit 4
+  }
+}
+
+pure kind_of(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}

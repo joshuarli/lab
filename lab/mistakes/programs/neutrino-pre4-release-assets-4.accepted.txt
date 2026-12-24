@@ -1,0 +1,70 @@
+use svc
+
+type Local = {name: Str, size: Int, sha256: Str}
+type Failed = {name: Str, kind: Str}
+
+let release = args[0]
+
+let existing = svc.assets_list(release)?
+var existing_by_name: Map[Str, svc.Asset] = {}
+for a in existing {
+  existing_by_name[a.name] = a
+}
+
+let entries = fs.children(p"/work/assets")?
+let local: List[Local] = collect {
+  for e in entries {
+    if e.kind == "file" {
+      let bytes = e.path.read_bytes()?
+      yield Local(name: e.name, size: bytes.len(), sha256: bytes.sha256().hex())
+    }
+  }
+}
+let local_sorted = local |> sort-by .name
+
+var uploaded: List[Str] = []
+var skipped: List[Str] = []
+var failed: List[Failed] = []
+var published = false
+
+for a in local_sorted {
+  var existing_asset: svc.Asset? = null
+  match existing_by_name.get(a.name) {
+    Ok(v) => existing_asset = v
+    Err(_) => {}
+  }
+  if existing_asset != null and existing_asset.size == a.size and existing_asset.sha256 == a.sha256 {
+    skipped += [a.name]
+  } else {
+    match svc.assets_upload(release, a.name, a.size, a.sha256) {
+      Ok(_) => uploaded += [a.name]
+      Err(e) => {
+        var kind: Str = ""
+        match e {
+          svc.ServiceError.Timeout => kind = "Timeout"
+          svc.ServiceError.Unavailable => kind = "Unavailable"
+          svc.ServiceError.RateLimited => kind = "RateLimited"
+          svc.ServiceError.NotFound => kind = "NotFound"
+          svc.ServiceError.PermissionDenied => kind = "PermissionDenied"
+          svc.ServiceError.Invalid => kind = "Invalid"
+          svc.ServiceError.Conflict => kind = "Conflict"
+          svc.ServiceError.Failed => kind = "Failed"
+        }
+        failed += [Failed(name: a.name, kind: kind)]
+        published = false
+        print (json.encode({uploaded: uploaded, skipped: skipped, failed: failed, published: published})?)
+        exit 4
+      }
+    }
+  }
+}
+
+if failed.len() == 0 {
+  match svc.releases_publish(release) {
+    Ok(_) => published = true
+    Err(_) => published = false
+  }
+}
+
+print (json.encode({uploaded: uploaded, skipped: skipped, failed: failed, published: published})?)
+exit 0

@@ -1,0 +1,93 @@
+use svc
+
+type Failure = {id: Str, kind: Str}
+type Protected = {id: Str, reason: Str}
+
+let grace = args[0].parse_int()?
+
+let manifests: List[svc.Manifest] = []
+var m_offset = 0
+while true {
+  let page = svc.manifests_list(m_offset, 4)?
+  manifests += page
+  if page.len() < 4 { break }
+  m_offset += 4
+}
+
+let blobs: List[svc.Blob] = []
+var b_offset = 0
+while true {
+  let page = svc.blobs_list(b_offset, 5)?
+  blobs += page
+  if page.len() < 5 { break }
+  b_offset += 5
+}
+
+let referenced: List[Str] = []
+for m in manifests {
+  if m.blob not in referenced {
+    referenced += [m.blob]
+  }
+}
+
+let eligible: List[svc.Blob] = []
+for b in blobs {
+  if b.id not in referenced and b.age_s >= grace {
+    eligible += [b]
+  }
+}
+
+let results = eligible
+  |> par-map(jobs: 3, settle: true) { |x|
+    svc.blobs_delete(x.id)
+  }
+  |> collect()
+
+let deleted: List[Str] = []
+let failed: List[Failure] = []
+
+for i in range(results.len()) {
+  match results[i] {
+    Ok(d) => deleted += [d.id]
+    Err(e) => {
+      let kind = match e {
+        svc.ServiceError.Timeout {..} => "Timeout"
+        svc.ServiceError.Unavailable {..} => "Unavailable"
+        svc.ServiceError.RateLimited {..} => "RateLimited"
+        svc.ServiceError.NotFound {..} => "NotFound"
+        svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+        svc.ServiceError.Invalid {..} => "Invalid"
+        svc.ServiceError.Conflict {..} => "Conflict"
+        svc.ServiceError.Failed {..} => "Failed"
+        else => "Unknown"
+      }
+      failed += [Failure(id: eligible[i].id, kind: kind)]
+    }
+  }
+}
+
+let protected: List[Protected] = []
+for b in blobs {
+  let is_eligible = false
+  for e in eligible {
+    if e.id == b.id { is_eligible = true }
+  }
+  if not is_eligible {
+    let reason = if b.id in referenced { "referenced" } else { "young" }
+    protected += [Protected(id: b.id, reason: reason)]
+  }
+}
+
+let sorted_deleted = deleted |> sort()
+let sorted_failed = failed |> sort-by .id
+let sorted_protected = protected |> sort-by .id
+
+let out = json.encode({
+  deleted: sorted_deleted,
+  failed: sorted_failed,
+  protected: sorted_protected
+})?
+
+print $out
+
+if failed.len() > 0 { exit 4 }

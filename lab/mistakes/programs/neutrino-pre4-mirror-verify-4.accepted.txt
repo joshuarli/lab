@@ -1,0 +1,222 @@
+use svc
+
+type Upkg = {name: Str, version: Str, sha256: Str}
+
+const batchRe = rx"^[0-9]+$"
+
+if args.len() != 2 {
+  eprint "usage: main.xsh MIRROR BATCH"
+  exit 2
+}
+
+let mirror = args[0]
+let batchText = args[1]
+
+if batchRe.matches(batchText) == false {
+  eprint "usage: main.xsh MIRROR BATCH"
+  exit 2
+}
+
+var batchSize = 0
+let parsed = batchText.parse_int()
+match parsed {
+  Ok(v) => {
+    if v < 1 {
+      eprint "usage: main.xsh MIRROR BATCH"
+      exit 2
+    }
+    batchSize = v
+  }
+  Err(_) => {
+    eprint "usage: main.xsh MIRROR BATCH"
+    exit 2
+  }
+}
+
+let readRes = p"/work/upstream.json".read_text()
+if readRes is Err(_) {
+  eprint "error: cannot read upstream index"
+  exit 2
+}
+let upstreamText = readRes?
+
+let decodeRes = json.decode(upstreamText)
+if decodeRes is Err(_) {
+  eprint "error: cannot decode upstream index"
+  exit 2
+}
+let decoded = decodeRes?
+
+let requireRes = decoded.require(List[Upkg])
+if requireRes is Err(_) {
+  eprint "error: upstream index has invalid shape"
+  exit 2
+}
+let upstream = requireRes?
+
+var mirrorPkgs: List[Upkg] = []
+var offset = 0
+var pagingDone = false
+var pagingFailed = false
+
+while pagingDone == false {
+  let pageRes = svc.mirror_packages(mirror, offset, 3)
+  match pageRes {
+    Ok(page) => {
+      for p in page {
+        mirrorPkgs += [Upkg(name: p.name, version: p.version, sha256: p.sha256)]
+      }
+      if page.len() == 3 {
+        offset += 3
+      } else {
+        pagingDone = true
+      }
+    }
+    Err(_) => {
+      pagingFailed = true
+      pagingDone = true
+    }
+  }
+}
+
+if pagingFailed {
+  eprint "error: mirror_packages failed"
+  exit 5
+}
+
+var byName: Map[Upkg] = {}
+for p in mirrorPkgs {
+  byName[p.name] = p
+}
+
+var diff: List[Upkg] = []
+for u in upstream {
+  let found = byName.get(u.name)
+  match found {
+    Ok(m) => {
+      var differ = false
+      if m.version != u.version {
+        differ = true
+      }
+      if m.sha256 != u.sha256 {
+        differ = true
+      }
+      if differ {
+        diff += [u]
+      }
+    }
+    Err(_) => {
+      diff += [u]
+    }
+  }
+}
+
+let diffSorted = diff |> sort-by .name
+
+var requested: List[Str] = []
+var stoppedBatch = 0
+var stoppedKind = ""
+var stopFlag = false
+var start = 0
+var batchNo = 1
+
+while start < diffSorted.len() {
+  if stopFlag {
+    start = diffSorted.len()
+  } else {
+    var end = start + batchSize
+    if end > diffSorted.len() {
+      end = diffSorted.len()
+    }
+    let batchSlice = diffSorted[start..end]
+    let pkgs = [svc.Package(name: u.name, version: u.version, sha256: u.sha256) for u in batchSlice]
+    let resyncRes = svc.mirror_resync(mirror, pkgs)
+    match resyncRes {
+      Ok(_) => {
+        for u in batchSlice {
+          requested += [u.name]
+        }
+        start = end
+        batchNo += 1
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "Timeout"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "Unavailable"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "RateLimited"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "NotFound"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "PermissionDenied"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "Invalid"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "Conflict"
+        start = diffSorted.len()
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "Failed"
+        start = diffSorted.len()
+      }
+      else => {
+        stopFlag = true
+        stoppedBatch = batchNo
+        stoppedKind = "Failed"
+        start = diffSorted.len()
+      }
+    }
+  }
+}
+
+if stopFlag {
+  let out = {requested: requested, stopped: {batch: stoppedBatch, kind: stoppedKind}}
+  let enc = json.encode(out)
+  match enc {
+    Ok(s) => print f"{s}"
+    Err(_) => {
+      eprint "error: cannot encode result"
+      exit 5
+    }
+  }
+  exit 5
+} else {
+  let out = {requested: requested, stopped: null}
+  let enc = json.encode(out)
+  match enc {
+    Ok(s) => print f"{s}"
+    Err(_) => {
+      eprint "error: cannot encode result"
+      exit 5
+    }
+  }
+  exit 0
+}

@@ -1,0 +1,54 @@
+let grace = args[0].parse_int()?
+
+let manifests: List[Manifest] = []
+for i in range(100000) {
+  let page = svc.manifests_list(i * 4, 4)?
+  manifests += page
+  if page.len() < 4 { break }
+}
+
+let blobs: List[Blob] = []
+for i in range(100000) {
+  let page = svc.blobs_list(i * 5, 5)?
+  blobs += page
+  if page.len() < 5 { break }
+}
+
+let referenced: List[Str] = []
+for m in manifests {
+  if m.blob not in referenced { referenced += [m.blob] }
+}
+
+type FailedEntry = {id: Str, kind: Str}
+type ProtectedEntry = {id: Str, reason: Str}
+
+let deleted: List[Str] = []
+let failed: List[FailedEntry] = []
+let protected: List[ProtectedEntry] = []
+let eligible: List[Blob] = []
+
+for b in blobs {
+  if b.id in referenced {
+    protected += [ProtectedEntry(id: b.id, reason: "referenced")]
+  } else if b.age_s < grace {
+    protected += [ProtectedEntry(id: b.id, reason: "young")]
+  } else {
+    eligible += [b]
+  }
+}
+
+let results = eligible |> par-map(jobs: 3, settle: true) { |b|
+  svc.blobs_delete(b.id)
+} |> collect()
+
+for r in results {
+  match r {
+    Ok(v) => deleted += [v.id]
+    Err(e) => {
+      match e {
+        ServiceError.Timeout {..} => failed += [FailedEntry(id: eligible[0].id, kind: "Timeout")]
+        ...
+      }
+    }
+  }
+}

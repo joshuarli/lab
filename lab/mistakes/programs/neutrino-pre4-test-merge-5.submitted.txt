@@ -1,0 +1,91 @@
+type Row = {test: Str, status: Str}
+
+let tests_path = p"/work/tests.txt"
+
+if args.len() == 0 {
+  eprint "usage: xsh main.xsh <result-file>..."
+  exit 2
+}
+
+let r = tests_path.read_text()
+match r {
+  Ok(text) => {
+    let tests: List[Str] = []
+    for line in text.split("\n") {
+      let trimmed = line.trim()
+      if trimmed.is_empty() { continue }
+      tests += [trimmed]
+    }
+  }
+  Err(e) => {
+    eprint f"cannot read tests file: {e.message}"
+    exit 2
+  }
+}
+
+let histories: Map[Str, List[Str]] = {}
+
+for path_arg in args {
+  let r = fp"{path_arg}".read_text()
+  match r {
+    Ok(text) => {
+      for line in text.split("\n") {
+        let trimmed = line.trim()
+        if trimmed.is_empty() { continue }
+        let decoded = json.decode(trimmed)
+        match decoded {
+          Ok(value) => {
+            let validated = value.require(Row)
+            match validated {
+              Ok(line_obj) => {
+                if line_obj.status != "pass" and line_obj.status != "fail" {
+                  eprint f"invalid status in {path_arg}: {line_obj.status}"
+                  exit 2
+                }
+                if line_obj.test not in tests {
+                  eprint f"unknown test in {path_arg}: {line_obj.test}"
+                  exit 2
+                }
+                histories[line_obj.test] = (histories.get(line_obj.test) ?? []) + [line_obj.status]
+              }
+              Err(e) => {
+                eprint f"invalid line in {path_arg}: {e.message}"
+                exit 2
+              }
+            }
+          }
+          Err(e) => {
+            eprint f"invalid JSON line in {path_arg}: {e.message}"
+            exit 2
+          }
+        }
+      }
+    }
+    Err(e) => {
+      eprint f"cannot read result file: {path_arg}"
+      exit 2
+    }
+  }
+}
+
+let sorted_tests = tests |> sort()
+var bad = false
+
+for t in sorted_tests {
+  let history = histories.get(t) ?? []
+  var verdict = "missing"
+  if history.len() > 0 {
+    let all_pass = true
+    let all_fail = true
+    for s in history {
+      if s != "pass" { all_pass = false }
+      if s != "fail" { all_fail = false }
+    }
+    if all_pass { verdict = "passed" } else if all_fail { verdict = "failed"; bad = true } else { verdict = "flaky" }
+  }
+  if verdict == "missing" { bad = true }
+  print f"{t} {verdict}"
+}
+
+if bad { exit 4 }
+exit 0

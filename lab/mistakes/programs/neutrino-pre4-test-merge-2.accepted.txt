@@ -1,0 +1,89 @@
+type Row = {test: Str, status: Str}
+
+if args.is_empty() {
+  eprint "usage: expected at least one result file"
+  exit 2
+}
+
+let testsText = p"/work/tests.txt".read_text()?
+var tests: List[Str] = []
+for rawLine in testsText.split("\n") {
+  let name = rawLine.trim()
+  if !name.is_empty() {
+    tests += [name]
+  }
+}
+
+var hist: Map[List[Str]] = {}
+for name in tests {
+  hist = hist.set(name, [])
+}
+
+for arg in args {
+  let path = fp"{arg}"
+  var text: Str = ""
+  match path.read_text() {
+    Ok(t) => {
+      text = t
+    }
+    Err(_) => {
+      eprint "error: cannot read result file"
+      exit 2
+    }
+  }
+
+  for rawLine in text.split("\n") {
+    let line = rawLine.trim()
+    if !line.is_empty() {
+      match json.decode(line) {
+        Ok(v) => {
+          match v.require(Row) {
+            Ok(row) => {
+              if row.status != "pass" and row.status != "fail" {
+                eprint "error: invalid status"
+                exit 2
+              }
+              if row.test not in hist {
+                eprint "error: unknown test"
+                exit 2
+              }
+              var cur = hist.get(row.test) ?? []
+              cur += [row.status]
+              hist = hist.set(row.test, cur)
+            }
+            Err(_) => {
+              eprint "error: invalid result line"
+              exit 2
+            }
+          }
+        }
+        Err(_) => {
+          eprint "error: invalid JSON"
+          exit 2
+        }
+      }
+    }
+  }
+}
+
+let sortedTests = tests |> sort()
+var anyBad = false
+for name in sortedTests {
+  let h = hist.get(name) ?? []
+  let allPass = h |> all { . == "pass" }
+  let allFail = h |> all { . == "fail" }
+  var verdict: Str = "flaky"
+  if h.is_empty() {
+    verdict = "missing"
+  } else if allPass {
+    verdict = "passed"
+  } else if allFail {
+    verdict = "failed"
+  }
+  if verdict == "failed" or verdict == "missing" {
+    anyBad = true
+  }
+  print f"{name} {verdict}"
+}
+
+exit 4 if anyBad

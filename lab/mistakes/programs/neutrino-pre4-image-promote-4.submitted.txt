@@ -1,0 +1,42 @@
+use svc
+
+cli main(image: Str, tag: Str, from: Str, to: Str) {
+  let arches = svc.images_arches(image)?
+  let arches_sorted = arches |> sort()
+
+  let src_manifests = svc.images_manifests(image, from)?
+
+  let missing: List[Str] = [a for a in arches_sorted if not (src_manifests |> any { |m| m.arch == a })]
+  if missing.len() > 0 {
+    let out = {status: "blocked", copied: [], missing: missing, tag: null}
+    print json.encode(out, field_order: ["status", "copied", "missing", "tag"])?
+    exit 4
+  }
+
+  let src_tag = svc.images_tag_get(image, from, tag)?
+  let desired = src_tag.digest
+
+  let dst_manifests = svc.images_manifests(image, to)?
+  let copied: List[{arch: Str, digest: Str}] = []
+
+  for arch in arches_sorted {
+    let src_digest = src_manifests |> any { |m| m.arch == arch } |> .digest
+    let dst_has = dst_manifests |> any { |m| m.arch == arch }
+    if not dst_has {
+      let copied_manifest = svc.images_copy(image, from, to, src_digest)?
+      copied += [{arch: arch, digest: copied_manifest.digest}]
+    }
+  }
+
+  let dst_tag = svc.images_tag_get(image, to, tag)?
+  let status: Str
+  if dst_tag.digest == desired {
+    status = "unchanged"
+  } else {
+    svc.images_tag_set(image, to, tag, desired)?
+    status = "promoted"
+  }
+
+  let out = {status: status, copied: copied, missing: [], tag: desired}
+  print json.encode(out, field_order: ["status", "copied", "missing", "tag"])?
+}

@@ -1,0 +1,114 @@
+type ProcInfo = {pid: Str, name: Str, user: Str, size_kb: Int}
+type LargestRow = {pid: Str, name: Str, size_kb: Int}
+type Agg = {count: Int, size_kb: Int}
+type UserRow = {user: Str, count: Int, size_kb: Int}
+
+const digits_re = rx"^[0-9]+$"
+const vm_re = rx"^[0-9]+ kB$"
+
+pure parse_entry(pid: Str, text: Str) -> ProcInfo? {
+  var name_val: Str? = null
+  var user_val: Str? = null
+  var vm_val: Str? = null
+  var name_count: Int = 0
+  var user_count: Int = 0
+  var vm_count: Int = 0
+
+  for line in text.split("\n") {
+    let parts = line.split(":", maxsplit: 1)
+    if parts.len() > 1 {
+      let key = parts[0]
+      let value = parts[1].trim()
+      if key == "Name" {
+        name_count += 1
+        name_val = value
+      }
+      if key == "User" {
+        user_count += 1
+        user_val = value
+      }
+      if key == "VmRSS" {
+        vm_count += 1
+        vm_val = value
+      }
+    }
+  }
+
+  if name_count != 1 or user_count != 1 or vm_count != 1 {
+    return null
+  }
+
+  let name_text = name_val ?? ""
+  if name_text == "" {
+    return null
+  }
+
+  let user_text = user_val ?? ""
+  if user_text == "" {
+    return null
+  }
+
+  let vm_text = vm_val ?? ""
+  if vm_re.matches(vm_text) {
+    let digits = vm_text.split(" ")[0]
+    let size = digits.parse_int() ?? -1
+    if size >= 0 {
+      return ProcInfo(pid: pid, name: name_text, user: user_text, size_kb: size)
+    }
+  }
+
+  return null
+}
+
+cli main(dir: Path) {
+  match fs.children(dir) {
+    Err(_) => {
+      eprint "error: cannot read directory"
+      exit 2
+    }
+    Ok(entries) => {
+      var skipped: List[Str] = []
+      var procs: List[ProcInfo] = []
+      var user_map: Map[Agg] = {}
+
+      for entry in entries {
+        if digits_re.matches(entry.name) {
+          if entry.kind == "file" {
+            let text_result = try { entry.path.read_text()? }
+            match text_result {
+              Ok(text) => {
+                let maybe_item = parse_entry(entry.name, text)
+                if maybe_item != null {
+                  let item = maybe_item ?? ProcInfo(pid: entry.name, name: "", user: "", size_kb: 0)
+                  procs += [item]
+                  let current = user_map.get(item.user) ?? Agg(count: 0, size_kb: 0)
+                  user_map = user_map.set(item.user, Agg(count: current.count + 1, size_kb: current.size_kb + item.size_kb))
+                } else {
+                  skipped += [entry.name]
+                }
+              }
+              Err(_) => {
+                skipped += [entry.name]
+              }
+            }
+          } else {
+            skipped += [entry.name]
+          }
+        }
+      }
+
+      var user_rows: List[UserRow] = []
+      for user_name in user_map.keys() {
+        let agg = user_map.get(user_name) ?? Agg(count: 0, size_kb: 0)
+        user_rows += [UserRow(user: user_name, count: agg.count, size_kb: agg.size_kb)]
+      }
+
+      let largest_rows: List[LargestRow] = [LargestRow(pid: p.pid, name: p.name, size_kb: p.size_kb) for p in procs]
+      let sorted_skipped = skipped |> sort()
+      let sorted_users = user_rows |> sort-by .user
+      let top_three = largest_rows |> sort-by .pid |> sort-by(desc: true) .size_kb |> take(3)
+      let output = {skipped: sorted_skipped, users: sorted_users, largest: top_three}
+      print (json.encode(output)?)
+    }
+  }
+}

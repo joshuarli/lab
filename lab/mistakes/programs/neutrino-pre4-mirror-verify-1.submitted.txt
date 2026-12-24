@@ -1,0 +1,74 @@
+use svc
+
+if args.len() != 2 {
+  eprint "usage: MIRROR BATCH"
+  exit 2
+}
+
+let mirror = args[0]
+let batch_text = args[1]
+if not rx"^[0-9]+$".matches(batch_text) {
+  eprint "usage: MIRROR BATCH"
+  exit 2
+}
+match batch_text.parse_int() {
+  Ok(batch) => {
+    if batch < 1 {
+      eprint "usage: MIRROR BATCH"
+      exit 2
+    }
+  }
+  Err(_) => {
+    eprint "usage: MIRROR BATCH"
+    exit 2
+  }
+}
+
+match p"/work/upstream.json".read_text() {
+  Ok(text) => {
+    match json.decode(text) {
+      Ok(value) => {
+        match value.require(List[svc.Package]) {
+          Ok(upstream) => {
+            let upstream_by_name: Map[Str] = {}
+            for p in upstream {
+              upstream_by_name[p.name] = p
+            }
+
+            var mirror_packages: List[svc.Package] = []
+            var offset = 0
+            while true {
+              match svc.mirror_packages(mirror, offset, 3) {
+                Ok(page) => {
+                  if page.len() < 3 {
+                    break
+                  }
+                  mirror_packages += page
+                  offset += 3
+                }
+                Err(e) => {
+                  eprint f"mirror_packages failed: {e.message}"
+                  exit 5
+                }
+              }
+            }
+
+            let differing = upstream |> where { p in upstream if not (mirror_packages |> map .name |> any { n in ... }) }
+          }
+          Err(e) => {
+            eprint f"upstream index invalid: {e.message}"
+            exit 2
+          }
+        }
+      }
+      Err(e) => {
+        eprint f"upstream index invalid: {e.message}"
+        exit 2
+      }
+    }
+  }
+  Err(e) => {
+    eprint f"upstream index unreadable: {e.message}"
+    exit 2
+  }
+}

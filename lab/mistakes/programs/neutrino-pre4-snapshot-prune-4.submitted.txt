@@ -1,0 +1,21 @@
+use svc
+
+cli main(volume: Str, today: Str) {
+  if args.len() != 2 {
+    eprint "usage: xsh main.xsh -- VOLUME TODAY"
+    exit 2
+  }
+  let vol = args[0]
+  let today = args[1]
+
+  match svc.snapshots_list(vol) {
+    Ok(snaps) => {
+      let kept_daily: List[Str] = []
+      ...
+    }
+    Err(e) => {
+      eprint f"snapshots_list failed: {e.message}"
+      exit 5
+    }
+  }
+}

@@ -1,0 +1,118 @@
+if args.len() != 1 {
+  eprint $"usage: xsh main.xsh ROOT"
+  exit 2
+}
+let root = fp"{args[0]}"
+if root.exists()? == false or root.is_dir()? == false {
+  eprint $"usage: ROOT must be an existing directory"
+  exit 2
+}
+
+let services: List[Str] = []
+for e in fs.children(root)? {
+  if e.kind == "dir" {
+    services += [e.name]
+  }
+}
+services.sort()
+
+let existing: Map[Str] = {}
+for name in services {
+  existing[name] = true
+}
+
+let deps: Map[Str] = {}
+for name in services {
+  let service_dir = fp"{root}/{name}"
+  let entries = fs.children(service_dir)?
+  let depends_entry: Option[{name: Str, path: Path, kind: Str}] = null
+  for e in entries {
+    if e.name == "depends" {
+      depends_entry = e
+    }
+  }
+  if depends_entry != null {
+    let de = depends_entry
+    if de.kind != "file" {
+      eprint $"usage: depends for {name} is not a regular file"
+      exit 2
+    }
+    let text = de.path.read_text()?
+    let lines = text.lines()
+    let dep_list: List[Str] = []
+    for line in lines {
+      let trimmed = line.trim()
+      if trimmed != "" {
+        if trimmed not in dep_list {
+          dep_list += [trimmed]
+        }
+      }
+    }
+    deps[name] = dep_list
+  } else {
+    deps[name] = []
+  }
+}
+
+let in_cycle: Map[Str] = {}
+for name in services {
+  let found = false
+  let stack: List[Str] = [name]
+  let path: List[Str] = []
+  let visited: Map[Str] = {}
+  while stack.len() > 0 and !found {
+    let cur = stack[0]
+    stack.drop(1)
+    if cur in path {
+      found = true
+      break
+    }
+    if cur not in visited {
+      visited[cur] = true
+      path += [cur]
+      for dep in deps[cur] {
+        if dep in existing and dep not in path {
+          stack += [dep]
+        }
+      }
+    }
+  }
+  if found {
+    in_cycle[name] = true
+  }
+}
+
+let findings: List[Str] = []
+for name in services {
+  let service_dir = fp"{root}/{name}"
+  let entries = fs.children(service_dir)?
+  let run_entry: Option[{name: Str, path: Path, kind: Str, executable: Bool}] = null
+  for e in entries {
+    if e.name == "run" {
+      run_entry = e
+    }
+  }
+  if run_entry == null or run_entry.kind != "file" {
+    findings += [f"missing-run {name}"]
+  } else {
+    if !run_entry.executable {
+      findings += [f"not-executable {name}"]
+    }
+  }
+  for dep in deps[name] {
+    if dep not in existing {
+      findings += [f"dangling {name} {dep}"]
+    }
+  }
+  if in_cycle[name] {
+    findings += [f"cycle {name}"]
+  }
+}
+
+for finding in findings {
+  print $finding
+}
+if findings.len() > 0 {
+  exit 4
+}
+exit 0

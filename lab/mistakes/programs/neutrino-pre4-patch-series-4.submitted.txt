@@ -1,0 +1,53 @@
+let text = p"/work/series".read_text()?
+var counts: Map[Str] = {}
+for line in text.lines() {
+  let t = line.trim()
+  if t.is_empty() or t.starts_with("#") {
+    continue
+  }
+  counts[t] = (counts.get(t) ?? 0) + 1
+}
+
+let entries = fs.children(p"/work/patches")?
+var files: List[{name: Str, size: Int}] = []
+for e in entries {
+  if e.kind == "file" {
+    files += [{name: e.name, size: e.size}]
+  }
+}
+
+let names = counts.keys() |> sort-by .name
+let fileNames = [f.name for f in files] |> sort-by .name
+
+let fileSet: Map[Str] = {}
+for f in files {
+  fileSet[f.name] = true
+}
+
+# group 1: duplicates
+for n in names {
+  if counts[n] > 1 {
+    print f"duplicate {n}"
+  }
+}
+
+# group 2: missing
+for n in names {
+  if not (n in fileSet) {
+    print f"missing {n}"
+  }
+}
+
+# group 3: unlisted
+for f in files {
+  if not (f.name in counts) {
+    print f"unlisted {f.name}"
+  }
+}
+
+# group 4: empty
+for f in files {
+  if f.size == 0 {
+    print f"empty {f.name}"
+  }
+}

@@ -1,0 +1,13 @@
+let args = args
+if args.len() == 0 {
+  eprint "usage: xsh main.xsh -- RESULT_FILE..."
+  exit 2
+}
+
+let tests_text = p"/work/tests.txt".read_text()?
+let tests = []
+for line in tests_text.split("\n") {
+  let s = line.trim()
+  if s.is_empty() { continue }
+  tests.push(s)
+}

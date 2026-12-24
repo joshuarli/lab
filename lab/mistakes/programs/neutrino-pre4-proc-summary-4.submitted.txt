@@ -1,0 +1,80 @@
+cli main(dir: Path) {
+  if args.len() != 1 {
+    eprint "usage: xsh main.xsh DIR"
+    exit 2
+  }
+  let dir = args[0]
+  if not dir.exists()? {
+    eprint "not a readable directory: " + dir.display()
+    exit 2
+  }
+  if not dir.is_dir()? {
+    eprint "not a directory: " + dir.display()
+    exit 2
+  }
+
+  var skipped: List[Str] = []
+  var users: Map[Str, {count: Int, size_kb: Int}] = {}
+  var processes: List[{pid: Str, name: Str, size_kb: Int}] = []
+
+  for entry in fs.children(dir)? {
+    if not entry.kind == "file" {
+      continue
+    }
+    let name = entry.name
+    if name.all { |c| c in "0123456789" } {
+      let text = entry.path.read_text()?
+      let lines = text.split("\n")
+      var name_value: Str? = null
+      var user_value: Str? = null
+      var vm_value: Str? = null
+      var name_count = 0
+      var user_count = 0
+      var vm_count = 0
+      for line in lines {
+        let idx = line.index_of(":") ?? -1
+        if idx < 0 {
+          continue
+        }
+        let key = line[0..idx].trim()
+        if key != "Name" and key != "User" and key != "VmRSS" {
+          continue
+        }
+        let value = line[idx + 1..].trim()
+        if key == "Name" {
+          name_count = name_count + 1
+          name_value = value
+        } else if key == "User" {
+          user_count = user_count + 1
+          user_value = value
+        } else {
+          vm_count = vm_count + 1
+          vm_value = value
+        }
+      }
+      if name_count == 1 and user_count == 1 and vm_count == 1 and name_value != null and user_value != null and vm_value != null and name_value.len() > 0 and user_value.len() > 0 {
+        let size = vm_value.parse_int()?
+        let rest = vm_value[size.len()..]
+        if rest.trim() == "kB" {
+          processes += [{pid: name, name: name_value, size_kb: size}]
+          let cur = users.get(user_value) ?? {count: 0, size_kb: 0}
+          users[user_value] = {count: cur.count + 1, size_kb: cur.size_kb + size}
+        } else {
+          skipped += [name]
+        }
+      } else {
+        skipped += [name]
+      }
+    }
+  }
+
+  let users_list = users.keys() |> map { |u|
+    let v = users[u]
+    {user: u, count: v.count, size_kb: v.size_kb}
+  } |> sort()
+
+  let largest = processes |> sort-by(desc: true) { |p| p.size_kb } |> take(3)
+
+  let out = {skipped: skipped, users: users_list, largest: largest}
+  print json.encode(out)?
+}

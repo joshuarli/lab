@@ -1,0 +1,115 @@
+use svc
+
+cli main(volume: Str, today: Str) {
+  if args.len() != 2 {
+    eprint "usage: xsh main.xsh -- VOLUME TODAY"
+    exit 2
+  }
+  let vol = args[0]
+  let today = args[1]
+
+  match svc.snapshots_list(vol) {
+    Ok(snaps) => {
+      let parts = today.split("-")
+      let y = parts[0].parse_int()?
+      let m = parts[1].parse_int()?
+      let d = parts[2].parse_int()?
+      let today_ns = time.from_calendar(year: y, month: m, day: d, utc: true)?
+
+      let day_ns = 86400 * 1000000000
+      let kept: List[Str] = []
+      let to_delete: List[Str] = []
+
+      for s in snaps {
+        let date = s.taken[..10]
+        let parts2 = date.split("-")
+        let sy = parts2[0].parse_int()?
+        let sm = parts2[1].parse_int()?
+        let sd = parts2[2].parse_int()?
+        let sn = time.from_calendar(year: sy, month: sm, day: sd, utc: true)?
+        let diff = (today_ns - sn) / day_ns
+
+        let day_newest = true
+        for other in snaps {
+          if other.taken[..10] == date and other.taken > s.taken {
+            day_newest = false
+            break
+          }
+        }
+
+        let sunday = false
+        let mm = sm + 12 * (sy - 1900)
+        let h = (sd + 6 * (mm + 1)) % 7
+        let weekday = (h + 1) % 7
+        if weekday == 0 {
+          sunday = true
+        }
+
+        let retained = false
+        if day_newest {
+          if diff >= 0 and diff <= 6 {
+            retained = true
+          }
+          if sunday and diff >= 0 and diff <= 34 {
+            retained = true
+          }
+        }
+
+        let newest = true
+        for other in snaps {
+          if other.taken > s.taken {
+            newest = false
+            break
+          }
+        }
+
+        if not (retained or s.held or newest) {
+          to_delete.push(s.id)
+        }
+      }
+
+      let sorted = to_delete
+      let deleted: List[Str] = []
+      let stopped: Removed? = null
+      let stopped_kind: Str? = null
+
+      for id in sorted {
+        match svc.snapshots_delete(id) {
+          Ok(r) => {
+            deleted.push(id)
+          }
+          Err(e) => {
+            stopped = r
+            stopped_kind = e.kind
+            break
+          }
+        }
+      }
+
+      let kept_ids = []
+      for s in snaps {
+        if not (deleted.contains(s.id)) {
+          kept_ids.push(s.id)
+        }
+      }
+
+      let sorted_kept = kept_ids |> sort-by { |id| snaps.find(|s| s.id == id)?.taken }
+      let stopped_obj = if stopped == null {
+        null
+      } else {
+        {id: stopped.id, kind: stopped_kind}
+      }
+
+      let out = {
+        deleted: deleted,
+        kept: sorted_kept,
+        stopped: stopped_obj
+      }
+      print json.encode(out)?
+    }
+    Err(e) => {
+      eprint f"snapshots_list failed: {e.message}"
+      exit 5
+    }
+  }
+}

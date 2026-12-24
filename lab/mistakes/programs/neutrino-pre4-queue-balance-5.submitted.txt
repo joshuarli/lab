@@ -1,0 +1,68 @@
+use svc
+
+type Fail = {from: Str, to: Str, kind: Str}
+type Output = {moved: List[svc.Move], failed: Fail?}
+
+cli main(pool: Str) {
+  let queues = svc.queues_list(pool)?
+  var pending: List[Int] = [q.pending for q in queues]
+  var moves: List[svc.Move] = []
+  var failed: Fail? = null
+
+  while pending.len() > 0 {
+    let excess = [i for i in range(pending.len()) if pending[i] > queues[i].limit]
+    if excess.len() == 0 { break }
+
+    let source_index = excess[0]
+    for i in excess {
+      let src_excess = pending[i] - queues[i].limit
+      let cur_excess = pending[source_index] - queues[source_index].limit
+      if src_excess > cur_excess {
+        source_index = i
+      } else if src_excess == cur_excess and queues[i].id < queues[source_index].id {
+        source_index = i
+      }
+    }
+
+    let dest_index = -1
+    let dest_free = -1
+    for i in range(pending.len()) {
+      let free = queues[i].limit - pending[i]
+      if free > 0 and (dest_index == -1 or free > dest_free or (free == dest_free and queues[i].id < queues[dest_index].id)) {
+        dest_index = i
+        dest_free = free
+      }
+    }
+
+    if dest_index == -1 { break }
+
+    let r = svc.queues_move(queues[source_index].id, queues[dest_index].id)
+    if r is Err(e) {
+      failed = Fail(from: queues[source_index].id, to: queues[dest_index].id, kind: match e {
+        svc.ServiceError.Timeout => "Timeout"
+        svc.ServiceError.Unavailable => "Unavailable"
+        svc.ServiceError.RateLimited => "RateLimited"
+        svc.ServiceError.NotFound => "NotFound"
+        svc.ServiceError.PermissionDenied => "PermissionDenied"
+        svc.ServiceError.Invalid => "Invalid"
+        svc.ServiceError.Conflict => "Conflict"
+        svc.ServiceError.Failed => "Failed"
+        else => "Failed"
+      })
+      break
+    }
+
+    let m = r?
+    moves += [m]
+    pending[source_index] -= 1
+    pending[dest_index] += 1
+  }
+
+  let result = Output(moved: moves, failed: failed)
+  print (json.encode(result)?)
+
+  if failed == null {
+    exit 0
+  }
+  exit 4
+}

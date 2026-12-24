@@ -1,0 +1,88 @@
+if args.len() > 0 {
+  eprint "usage: changelog"
+  exit 2
+}
+
+type Commit = {kind: Str, scope: Str?, desc: Str, breaking: Bool}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+
+var parsed: List[Commit] = []
+var unparsed: List[Str] = []
+
+let allowed = ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"]
+let re = rx"^([a-z]+)(?:\(([A-Za-z0-9_/.-]+)\))?(!)?: (.+)$"
+
+for raw in lines {
+  let line = raw.trim()
+  if line.is_empty() {
+    continue
+  }
+
+  let m = re.captures(line)
+  if m.len() == 5 {
+    let kind = m[1]
+    let scope = if m[2].is_empty() { null } else { m[2] }
+    let breaking = m[3] == "!"
+    let desc = m[4]
+    if kind in allowed {
+      parsed += [Commit(kind: kind, scope: scope, desc: desc, breaking: breaking)]
+    } else {
+      unparsed += [line]
+    }
+  } else {
+    unparsed += [line]
+  }
+}
+
+for line in unparsed {
+  eprint f"unparsed: {line}"
+}
+
+var sections: Map[List[Commit]] = {}
+for c in parsed {
+  let section = if c.breaking {
+    "Breaking Changes"
+  } else if c.kind == "feat" {
+    "Features"
+  } else if c.kind == "fix" {
+    "Fixes"
+  } else if c.kind == "perf" {
+    "Performance"
+  } else if c.kind == "docs" {
+    "Documentation"
+  } else {
+    "Other"
+  }
+  if section not in sections {
+    sections[section] = []
+  }
+  sections[section] += [c]
+}
+
+let order = ["Breaking Changes", "Features", "Fixes", "Performance", "Documentation", "Other"]
+var out: List[Str] = []
+for name in order {
+  if name in sections and sections[name].len() > 0 {
+    if out.len() > 0 {
+      out += [""]
+    }
+    out += [f"### {name}"]
+    for c in sections[name] {
+      if c.scope == null {
+        out += [f"- {c.desc}"]
+      } else {
+        out += [f"- [{c.scope}] {c.desc}"]
+      }
+    }
+  }
+}
+
+if out.len() > 0 {
+  print (out.join("\n"))
+}
+
+if unparsed.len() > 0 {
+  exit 4
+}

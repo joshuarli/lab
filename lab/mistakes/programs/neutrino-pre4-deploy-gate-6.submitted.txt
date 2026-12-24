@@ -1,0 +1,67 @@
+if args.len() != 1 {
+  eprint "usage: main.xsh <commit>"
+  exit 2
+}
+
+let commit = args[0]
+
+let checks = svc.checks_list(commit)
+match checks {
+  Ok(c) => {
+    let approvals = svc.approvals_list(commit)
+    match approvals {
+      Ok(a) => {
+        let reasons: List[Str] = []
+        if c.len() == 0 {
+          reasons += ["no-checks"]
+        }
+        if [x for x in c if x.status != "completed"].len() > 0 {
+          reasons += ["checks-pending"]
+        }
+        if [x for x in c if x.status == "completed" and (x.conclusion != "success" and x.conclusion != "skipped")].len() > 0 {
+          reasons += ["checks-failed"]
+        }
+        if [x for x in a if x.state == "changes_requested"].len() > 0 {
+          reasons += ["blocked-review"]
+        }
+        if [x for x in a if x.state == "approved"].len() < 2 {
+          reasons += ["not-enough-approvals"]
+        }
+        if reasons.len() > 0 {
+          print ({allowed: false, reasons: reasons, deployment: null, error: null})
+          exit 4
+        }
+        let deployments = svc.deployments_list(commit)
+        match deployments {
+          Ok(d) => {
+            let id = d.len() > 0 ? d[0].id : null
+            if d.len() == 0 {
+              let created = svc.deployments_create(commit)
+              match created {
+                Ok(cd) => { id = cd.id }
+                Err(e) => {
+                  print ({allowed: false, reasons: [], deployment: null, error: "Timeout"})
+                  exit 5
+                }
+              }
+            }
+            print ({allowed: true, reasons: [], deployment: id, error: null})
+            exit 0
+          }
+          Err(e) => {
+            print ({allowed: false, reasons: [], deployment: null, error: "Timeout"})
+            exit 5
+          }
+        }
+      }
+      Err(e) => {
+        print ({allowed: false, reasons: [], deployment: null, error: "Timeout"})
+        exit 5
+      }
+    }
+  }
+  Err(e) => {
+    print ({allowed: false, reasons: [], deployment: null, error: "Timeout"})
+    exit 5
+  }
+}

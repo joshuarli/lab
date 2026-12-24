@@ -1,0 +1,14 @@
+use svc
+
+type Failed = {name: Str, kind: Str}
+
+let release = args[0]
+
+let existing = svc.assets_list(release)?
+var existing_by_name: Map[Str, svc.Asset] = {}
+for a in existing {
+  existing_by_name[a.name] = a
+}
+
+let entries = fs.children(p"/work/assets")?
+var local: List[{name: Str, size: Int, sha256: Str}] = []

@@ -1,0 +1,131 @@
+use svc
+
+if args.len() != 2 {
+  eprint "usage: main.xsh ROLLOUT CERT"
+  exit 2
+}
+
+let rollout = args[0]
+let cert = args[1]
+
+var installed: List[Str] = []
+var healthy: List[Str] = []
+var stopped_group: Str? = null
+var stopped_host: Str? = null
+var stopped_stage: Str? = null
+var stopped_kind: Str? = null
+var stopped = false
+
+match svc.groups_list(rollout) {
+  Ok(groups) => {
+    for g in groups {
+      if stopped { break }
+      for h in g.hosts {
+        if stopped { break }
+        match svc.cert_install(h, cert) {
+          Ok(_) => {
+            installed += [h]
+          }
+          Err(e) => {
+            stopped_group = g.name
+            stopped_host = h
+            stopped_stage = "install"
+            stopped_kind = match e {
+              svc.ServiceError.Timeout {..} => "Timeout"
+              svc.ServiceError.Unavailable {..} => "Unavailable"
+              svc.ServiceError.RateLimited {..} => "RateLimited"
+              svc.ServiceError.NotFound {..} => "NotFound"
+              svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+              svc.ServiceError.Invalid {..} => "Invalid"
+              svc.ServiceError.Conflict {..} => "Conflict"
+              svc.ServiceError.Failed {..} => "Failed"
+              else => "Unknown"
+            }
+            stopped = true
+            break
+          }
+        }
+      }
+      if stopped { break }
+      if !stopped {
+        for h in g.hosts {
+          if stopped { break }
+          match svc.health_check(h) {
+            Ok(result) => {
+              if result.healthy {
+                healthy += [h]
+              } else {
+                stopped_group = g.name
+                stopped_host = h
+                stopped_stage = "health"
+                stopped_kind = null
+                stopped = true
+                break
+              }
+            }
+            Err(e) => {
+              stopped_group = g.name
+              stopped_host = h
+              stopped_stage = "health"
+              stopped_kind = match e {
+                svc.ServiceError.Timeout {..} => "Timeout"
+                svc.ServiceError.Unavailable {..} => "Unavailable"
+                svc.ServiceError.RateLimited {..} => "RateLimited"
+                svc.ServiceError.NotFound {..} => "NotFound"
+                svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+                svc.ServiceError.Invalid {..} => "Invalid"
+                svc.ServiceError.Conflict {..} => "Conflict"
+                svc.ServiceError.Failed {..} => "Failed"
+                else => "Unknown"
+              }
+              stopped = true
+              break
+            }
+          }
+        }
+      }
+    }
+  }
+  Err(e) => {
+    stopped_stage = "groups"
+    stopped_kind = match e {
+      svc.ServiceError.Timeout {..} => "Timeout"
+      svc.ServiceError.Unavailable {..} => "Unavailable"
+      svc.ServiceError.RateLimited {..} => "RateLimited"
+      svc.ServiceError.NotFound {..} => "NotFound"
+      svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+      svc.ServiceError.Invalid {..} => "Invalid"
+      svc.ServiceError.Conflict {..} => "Conflict"
+      svc.ServiceError.Failed {..} => "Failed"
+      else => "Unknown"
+    }
+    stopped = true
+  }
+}
+
+let stopped_value = if stopped == false {
+  null
+} else {
+  {
+    group: stopped_group,
+    host: stopped_host,
+    stage: stopped_stage,
+    kind: stopped_kind
+  }
+}
+
+let output = {
+  installed: installed,
+  healthy: healthy,
+  stopped: stopped_value
+}
+
+print (json.encode(output)?)
+
+if stopped == false {
+  exit 0
+} else if stopped_kind == null {
+  exit 4
+} else {
+  exit 5
+}

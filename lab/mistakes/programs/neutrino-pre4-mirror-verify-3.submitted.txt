@@ -1,0 +1,146 @@
+use svc
+
+type Stopped = {batch: Int, kind: Str}
+
+if args.len() != 2 {
+  eprint "usage: MIRROR BATCH"
+  exit 2
+}
+
+let mirror = args[0]
+let batch_text = args[1]
+if !rx"^[0-9]+$".matches(batch_text) {
+  eprint "usage: MIRROR BATCH"
+  exit 2
+}
+
+match batch_text.parse_int() {
+  Ok(batch) => {
+    if batch < 1 {
+      eprint "usage: MIRROR BATCH"
+      exit 2
+    }
+  }
+  Err(_) => {
+    eprint "usage: MIRROR BATCH"
+    exit 2
+  }
+}
+
+match p"/work/upstream.json".read_text() {
+  Ok(text) => {
+    match json.decode(text) {
+      Ok(value) => {
+        match value.require(List[svc.Package]) {
+          Ok(upstream) => {
+            var mirror_by_name: Map[svc.Package] = {}
+            var offset = 0
+            while true {
+              match svc.mirror_packages(mirror, offset, 3) {
+                Ok(page) => {
+                  if page.len() < 3 {
+                    break
+                  }
+                  for p in page {
+                    mirror_by_name[p.name] = p
+                  }
+                  offset += 3
+                }
+                Err(e) => {
+                  eprint f"mirror_packages failed: {e.message}"
+                  exit 5
+                }
+              }
+            }
+
+            var differing: List[svc.Package] = []
+            for p in upstream {
+              match mirror_by_name.get(p.name) {
+                Ok(m) => {
+                  if m.version != p.version or m.sha256 != p.sha256 {
+                    differing += [p]
+                  }
+                }
+                Err(_) => {
+                  differing += [p]
+                }
+              }
+            }
+
+            let sorted_differing = differing |> sort-by .name
+
+            var requested: List[Str] = []
+            var stopped: Stopped? = null
+
+            let n = sorted_differing.len()
+            var i = 0
+            var batch_number = 1
+            while i < n {
+              let batch_packages = sorted_differing[i..i + batch]
+              match svc.mirror_resync(mirror, batch_packages) {
+                Ok(_) => {
+                  for p in batch_packages {
+                    requested += [p.name]
+                  }
+                  batch_number += 1
+                  i += batch
+                }
+                Err(e) => {
+                  match e {
+                    svc.ServiceError.Timeout {..} => {
+                      stopped = {batch: batch_number, kind: "Timeout"}
+                    }
+                    svc.ServiceError.Unavailable {..} => {
+                      stopped = {batch: batch_number, kind: "Unavailable"}
+                    }
+                    svc.ServiceError.RateLimited {..} => {
+                      stopped = {batch: batch_number, kind: "RateLimited"}
+                    }
+                    svc.ServiceError.NotFound {..} => {
+                      stopped = {batch: batch_number, kind: "NotFound"}
+                    }
+                    svc.ServiceError.PermissionDenied {..} => {
+                      stopped = {batch: batch_number, kind: "PermissionDenied"}
+                    }
+                    svc.ServiceError.Invalid {..} => {
+                      stopped = {batch: batch_number, kind: "Invalid"}
+                    }
+                    svc.ServiceError.Conflict {..} => {
+                      stopped = {batch: batch_number, kind: "Conflict"}
+                    }
+                    svc.ServiceError.Failed {..} => {
+                      stopped = {batch: batch_number, kind: "Failed"}
+                    }
+                  }
+                  break
+                }
+              }
+            }
+
+            let stopped_json = if stopped == null { "null" } else { json.encode(stopped)? }
+            let line = "{\"requested\": " + json.encode(requested)? + ", \"stopped\": " + stopped_json + "}"
+            print line
+
+            if stopped == null {
+              exit 0
+            } else {
+              exit 5
+            }
+          }
+          Err(e) => {
+            eprint f"upstream index invalid: {e.message}"
+            exit 2
+          }
+        }
+      }
+      Err(e) => {
+        eprint f"upstream index invalid: {e.message}"
+        exit 2
+      }
+    }
+  }
+  Err(e) => {
+    eprint f"upstream index unreadable: {e.message}"
+    exit 2
+  }
+}

@@ -1,0 +1,79 @@
+if args.len() == 0 {
+  eprint "usage: xsh main.xsh -- RESULT_FILE..."
+  exit 2
+}
+
+var tests: List[Str] = []
+for line in p"/work/tests.txt".read_text()?.split("\n") {
+  let s = line.trim()
+  if s.is_empty() { continue }
+  tests += [s]
+}
+
+type ResultLine = {test: Str, status: Str}
+
+var history: Map[Str, List[Str]] = {}
+
+for file in args {
+  match p(file).read_text() {
+    Ok(text) => {
+      for line in text.split("\n") {
+        let s = line.trim()
+        if s.is_empty() { continue }
+        match json.decode(s) {
+          Ok(value) => {
+            match value.require(ResultLine) {
+              Ok(record) => {
+                if record.status != "pass" and record.status != "fail" {
+                  eprint f"{file}: invalid status: {record.status}"
+                  exit 2
+                }
+                let h = history.get(record.test) ?? []
+                history[record.test] = h + [record.status]
+              }
+              Err(e) => {
+                eprint f"{file}: invalid result line: {e.message}"
+                exit 2
+              }
+            }
+          }
+          Err(e) => {
+            eprint f"{file}: invalid JSON: {e.message}"
+            exit 2
+          }
+        }
+      }
+    }
+    Err(e) => {
+      eprint f"{file}: {e.message}"
+      exit 2
+    }
+  }
+}
+
+let bad = false
+for test in tests |> sort() {
+  let h = history.get(test) ?? []
+  let verdict = ""
+  if h.is_empty() {
+    verdict = "missing"
+    bad = true
+  } else {
+    let passed = h |> all { |x| x == "pass" }
+    let failed = h |> all { |x| x == "fail" }
+    if passed {
+      verdict = "passed"
+    } else if failed {
+      verdict = "failed"
+      bad = true
+    } else {
+      verdict = "flaky"
+    }
+  }
+  print f"{test} {verdict}"
+}
+
+if bad {
+  exit 4
+}
+exit 0

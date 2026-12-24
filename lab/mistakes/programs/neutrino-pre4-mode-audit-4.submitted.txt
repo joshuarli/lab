@@ -1,0 +1,69 @@
+cli main(root: Path, fix: Bool = false) {
+  let args = args
+  if args.len() == 1 {
+    let root_arg = args[0]
+  } else if args.len() == 2 {
+    if args[0] == "--fix" {
+      let root_arg = args[1]
+      fix = true
+    } else {
+      print "usage: xsh main.xsh [--fix] ROOT"
+      exit 2
+    }
+  } else {
+    print "usage: xsh main.xsh [--fix] ROOT"
+    exit 2
+  }
+  if not root_arg.exists()? {
+    print "ROOT is not an existing directory"
+    exit 2
+  }
+  if not root_arg.is_dir()? {
+    print "ROOT is not an existing directory"
+    exit 2
+  }
+
+  let policy_path = p"/work/policy.txt"
+  let text = policy_path.read_text()?
+  let lines = text.split("\n")
+  var rules: List[{path: Str, mode: Int, index: Int}] = []
+  var bad = false
+  for line in lines {
+    let trimmed = line.trim()
+    if trimmed == "" or trimmed.starts_with("#") {
+      continue
+    }
+    let fields = trimmed.fields()
+    if fields.len() != 2 {
+      bad = true
+      continue
+    }
+    let mode_text = fields[0]
+    let path_text = fields[1]
+    if not rx"[0-7]{3}".matches(mode_text) {
+      bad = true
+      continue
+    }
+    if not path_text.starts_with("/") {
+      bad = true
+      continue
+    }
+    if path_text.ends_with("/") and path_text != "/" {
+      bad = true
+      continue
+    }
+    let mode = mode_text.parse_int()?
+    # octal parse: parse_int may only parse decimal. Use manual parse.
+    let mode2 = 0
+    for ch in mode_text {
+      mode2 = mode2 * 8 + (ch.byte_len() == 1 ? ch.parse_int()? : 0)
+    }
+    rules += [{path: path_text, mode: mode2, index: rules.len()}]
+  }
+  if bad {
+    print "policy file is malformed"
+    exit 2
+  }
+
+  ...
+}

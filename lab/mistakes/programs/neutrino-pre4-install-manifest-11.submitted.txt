@@ -1,0 +1,130 @@
+##! Install entries from a manifest into /work/dest.
+
+let manifest = p"/work/manifest.txt"
+let dest = p"/work/dest"
+let src = p"/work/src"
+
+var refused = false
+
+pure safe_relative(path: Str) -> Bool {
+  if path.count_chars() == 0 {
+    return false
+  }
+  let parts = path.split("/")
+  for part in parts {
+    if part.count_chars() == 0 {
+      return false
+    }
+    if part == "." or part == ".." {
+      return false
+    }
+  }
+  return true
+}
+
+pure parse_mode(text: Str) -> Int {
+  let value = 0
+  for i in range(text.byte_len()) {
+    let digit = text.byte_slice(i, 1).parse_int()?
+    if digit > 7 {
+      return 0
+    }
+    value = value * 8 + digit
+  }
+  return value
+}
+
+for line in manifest.lines()? {
+  if line.count_chars() == 0 {
+    continue
+  }
+  if line.starts_with("#") {
+    continue
+  }
+
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let path = fields[1]
+
+  if !safe_relative(path) {
+    print f"refused {path} bad-path"
+    refused = true
+    continue
+  }
+
+  let dest_path = dest / path
+
+  if dest_path.exists(follow_symlinks: false)? {
+    print f"refused {path} exists"
+    refused = true
+    continue
+  }
+
+  let parts = path.split("/")
+  let parent_ok = true
+  for i in range(1, parts.len()) {
+    let prefix = parts[0..i].join("/")
+    let parent = dest / prefix
+    if !parent.exists(follow_symlinks: false)? {
+      parent_ok = false
+      break
+    }
+    if !parent.is_dir()? {
+      parent_ok = false
+      break
+    }
+  }
+
+  if !parent_ok {
+    print f"refused {path} parent"
+    refused = true
+    continue
+  }
+
+  if kind == "dir" {
+    let mode = parse_mode(fields[2])
+    dest_path.mkdir(parents: false)?
+    dest_path.chmod(mode)?
+    print f"installed dir {path}"
+  } else if kind == "file" {
+    let source = fields[2]
+    let mode = parse_mode(fields[3])
+    if !safe_relative(source) {
+      print f"refused {path} source"
+      refused = true
+      continue
+    }
+    let src_path = src / source
+    if !src_path.exists(follow_symlinks: false)? {
+      print f"refused {path} source"
+      refused = true
+      continue
+    }
+    if !src_path.is_file()? {
+      print f"refused {path} source"
+      refused = true
+      continue
+    }
+    let bytes = src_path.read_bytes()?
+    dest_path.write(bytes, mode: mode)?
+    print f"installed file {path}"
+  } else if kind == "link" {
+    let target = fields[2]
+    if target.count_chars() == 0 {
+      print f"refused {path} bad-path"
+      refused = true
+      continue
+    }
+    dest_path.symlink(to: fp"{target}")?
+    print f"installed link {path}"
+  } else {
+    print f"refused {path} bad-path"
+    refused = true
+  }
+}
+
+if refused {
+  exit 4
+} else {
+  exit 0
+}

@@ -1,0 +1,72 @@
+use svc
+
+type Outcome = {account: Str, outcome: Str, stage: Str?, kind: Str?}
+
+pure kind_name(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout",
+    svc.ServiceError.Unavailable {..} => "Unavailable",
+    svc.ServiceError.RateLimited {..} => "RateLimited",
+    svc.ServiceError.NotFound {..} => "NotFound",
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied",
+    svc.ServiceError.Invalid {..} => "Invalid",
+    svc.ServiceError.Conflict {..} => "Conflict",
+    svc.ServiceError.Failed {..} => "Failed",
+    else => "Failed"
+  }
+}
+
+cli main(group: Str) {
+  let accounts = svc.accounts_list(group)?
+  let ordered = accounts |> sort-by .name
+  var results: List[Outcome] = []
+  var all_ok = true
+
+  for account in ordered {
+    let name = account.name
+    let current = account.current
+    let stage: Str? = null
+    let kind: Str? = null
+    let outcome: Str = "rotated"
+
+    match svc.keys_create(name) {
+      Ok(key) =>
+        match svc.keys_store(name, key.id, key.secret) {
+          Ok(_) =>
+            match svc.keys_verify(name, key.id) {
+              Ok(_) =>
+                match svc.keys_revoke(name, current) {
+                  Ok(_) =>
+                    // rotated
+                    ()
+                  Err(e) =>
+                    outcome = "failed"
+                    stage = "revoke"
+                    kind = kind_name(e)
+                    all_ok = false
+                }
+              Err(e) =>
+                outcome = "failed"
+                stage = "verify"
+                kind = kind_name(e)
+                all_ok = false
+            }
+          Err(e) =>
+            outcome = "failed"
+            stage = "store"
+            kind = kind_name(e)
+            all_ok = false
+        }
+      Err(e) =>
+        outcome = "failed"
+        stage = "create"
+        kind = kind_name(e)
+        all_ok = false
+    }
+
+    results += [{account: name, outcome: outcome, stage: stage, kind: kind}]
+  }
+
+  print (json.encode(results)?)
+  exit 0 unless all_ok
+}

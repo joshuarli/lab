@@ -1,0 +1,102 @@
+use svc
+
+cli main(volume: Str, today: Str) {
+  match svc.snapshots_list(volume) {
+    Ok(snaps) => {
+      let parts = today.split("-")
+      let ty = parts[0].parse_int()?
+      let tm = parts[1].parse_int()?
+      let td = parts[2].parse_int()?
+      let today_ns = time.from_calendar(year: ty, month: tm, day: td, utc: true)?
+
+      let day_ns = 86400 * 1000000000
+      let to_delete: List[Str] = []
+
+      for s in snaps {
+        let date = s.taken[..10]
+        let dparts = date.split("-")
+        let sy = dparts[0].parse_int()?
+        let sm = dparts[1].parse_int()?
+        let sd = dparts[2].parse_int()?
+        let snap_ns = time.from_calendar(year: sy, month: sm, day: sd, utc: true)?
+        let diff = (today_ns - snap_ns) / day_ns
+
+        let day_newest = true
+        for other in snaps {
+          if other.taken[..10] == date and other.taken > s.taken {
+            day_newest = false
+            break
+          }
+        }
+
+        let mm = sm + 12 * (sy - 1900)
+        let h = (sd + 6 * (mm + 1)) % 7
+        let weekday = (h + 1) % 7
+        let sunday = weekday == 0
+
+        let retained = false
+        if day_newest {
+          if diff >= 0 and diff <= 6 {
+            retained = true
+          }
+          if sunday and diff >= 0 and diff <= 34 {
+            retained = true
+          }
+        }
+
+        let newest = true
+        for other in snaps {
+          if other.taken > s.taken {
+            newest = false
+            break
+          }
+        }
+
+        if !(retained or s.held or newest) {
+          to_delete.push(s.id)
+        }
+      }
+
+      let deleted: List[Str] = []
+      let stopped: Removed? = null
+      let stopped_kind: Str? = null
+
+      for id in to_delete {
+        match svc.snapshots_delete(id) {
+          Ok(r) => {
+            deleted.push(id)
+          }
+          Err(e) => {
+            stopped = r
+            stopped_kind = e.kind
+            break
+          }
+        }
+      }
+
+      let sorted_snaps = snaps |> sort-by { |s| s.taken }
+      let kept_ids: List[Str] = []
+      for s in sorted_snaps {
+        if !(deleted.contains(s.id)) {
+          kept_ids.push(s.id)
+        }
+      }
+
+      let stopped_obj: {id: Str, kind: Str}? = null
+      if stopped != null {
+        stopped_obj = {id: stopped.id, kind: stopped_kind}
+      }
+
+      let out = {
+        deleted: deleted,
+        kept: kept_ids,
+        stopped: stopped_obj
+      }
+      print json.encode(out)?
+    }
+    Err(e) => {
+      eprint f"snapshots_list failed: {e.message}"
+      exit 5
+    }
+  }
+}

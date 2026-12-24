@@ -1,0 +1,79 @@
+type Entry = { device: Str, mountpoint: Str, fstype: Str, options: List[Str], dump: Str, pass: Str }
+type Required = { mountpoint: Str, options: List[Str] }
+
+let fstab_text = p"/work/fstab".read_text()?
+let required_text = p"/work/required".read_text()?
+
+var entries: List[Entry] = []
+var counts: Map[Int] = {}
+var malformed_lines: List[Int] = []
+
+for i in range(fstab_text.lines().len()) {
+  let line = fstab_text.lines()[i]
+  let s = line.trim()
+  if s.is_empty() or s.starts_with("#") { continue }
+  let fields = s.fields()
+  if fields.len() != 6 or not fields[1].starts_with("/") {
+    malformed_lines.push(i + 1)
+    continue
+  }
+  let opts = fields[3].split(",")
+  var ok = true
+  for o in opts {
+    if o.is_empty() { ok = false }
+  }
+  if not ok {
+    malformed_lines.push(i + 1)
+    continue
+  }
+  let entry = Entry(device: fields[0], mountpoint: fields[1], fstype: fields[2], options: opts, dump: fields[4], pass: fields[5])
+  entries.push(entry)
+  counts[entry.mountpoint] = (counts.get(entry.mountpoint) ?? 0) + 1
+}
+
+var required_entries: List[Required] = []
+for line in required_text.lines() {
+  let s = line.trim()
+  if s.is_empty() or s.starts_with("#") { continue }
+  let fields = s.fields()
+  let mp = fields[0]
+  let opts = fields[1..]
+  required_entries.push(Required(mountpoint: mp, options: opts))
+}
+
+var findings = 0
+for line_no in malformed_lines {
+  print f"malformed {line_no}"
+  findings = findings + 1
+}
+
+let dups = [k for k in counts.keys() if (counts.get(k) ?? 0) >= 2] |> sort()
+for mp in dups {
+  print f"duplicate {mp}"
+  findings = findings + 1
+}
+
+let sorted_required = required_entries |> sort-by .mountpoint
+for req in sorted_required {
+  let entry = null
+  for e in entries {
+    if e.mountpoint == req.mountpoint { entry = e; break }
+  }
+  if entry == null {
+    print f"missing {req.mountpoint}"
+    findings = findings + 1
+  } else {
+    for opt in req.options {
+      if opt not in entry.options {
+        print f"wrong-option {req.mountpoint} {opt}"
+        findings = findings + 1
+      }
+    }
+  }
+}
+
+if findings == 0 {
+  exit 0
+} else {
+  exit 4
+}

@@ -1,0 +1,38 @@
+if args.len() > 0 {
+  eprint "usage: xsht changelog"
+  exit 2
+}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+
+type Commit = {
+  type: Str,
+  scope: Str?,
+  desc: Str,
+  breaking: Bool
+}
+
+let parsed: List[Commit] = []
+let unparsed: List[Str] = []
+
+const pattern = rx"^(?P<type>[a-z]+)(?:\((?P<scope>[A-Za-z0-9_\-./]+)\))?(?:!)?: (?P<desc>.*)$"
+
+for line in lines {
+  let s = line.trim()
+  if s.is_empty() {
+    continue
+  }
+  let matched = pattern.matches(s)
+  if matched {
+    let captures = pattern.captures(s)
+    let type = captures[1]
+    let scope = captures[2]
+    let desc = captures[4]
+    let breaking = captures[3] == "!"
+    if scope.is_empty() {
+      let scope2 = null
+      ...
+    }
+  }
+}

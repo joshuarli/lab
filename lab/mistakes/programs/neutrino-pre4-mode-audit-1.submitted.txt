@@ -1,0 +1,28 @@
+let args = args: List[Str]
+
+if args.len() == 1 {
+  let fix = false
+  let root = args[0]
+} else if args.len() == 2 {
+  if args[0] == "--fix" {
+    let fix = true
+    let root = args[1]
+  } else {
+    print "usage error: expected ROOT or --fix ROOT" >& 2
+    exit 2
+  }
+} else {
+  print "usage error: expected ROOT or --fix ROOT" >& 2
+  exit 2
+}
+
+if not root.exists()? {
+  print "usage error: ROOT is not an existing directory" >& 2
+  exit 2
+}
+if not root.is_dir()? {
+  print "usage error: ROOT is not a directory" >& 2
+  exit 2
+}
+
+let policy_text = p"/work/policy.txt".read_text()?

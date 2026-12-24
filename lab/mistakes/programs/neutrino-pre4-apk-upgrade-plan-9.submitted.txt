@@ -1,0 +1,63 @@
+type Version = {parts: List[Int], revision: Int}
+type Package = {name: Str, version_text: Str, parsed: Version}
+
+proc parse_version(text: Str) -> Version {
+  let parts = text.split("-r")
+  let base = parts[0]
+  let revision_text = if parts.len() == 2 { parts[1] } else { "0" }
+  let revision = revision_text.parse_int()?
+  var items: List[Int] = []
+  for p in base.split(".") {
+    items += [p.parse_int()?]
+  }
+  Version(parts: items, revision: revision)
+}
+
+proc parse_file(text: Str) -> Map[Str, Package] {
+  var m: Map[Str, Package] = {}
+  for line in text.lines() {
+    let trimmed = line.trim()
+    if trimmed.is_empty() { continue }
+    let fields = trimmed.fields()
+    let name = fields[0]
+    let version_text = fields[1]
+    m[name] = Package(name: name, version_text: version_text, parsed: parse_version(version_text)?)
+  }
+  m
+}
+
+proc version_gt(a: Version, b: Version) -> Bool {
+  let n = if a.parts.len() > b.parts.len() { a.parts.len() } else { b.parts.len() }
+  for i in range(n) {
+    let av = if i < a.parts.len() { a.parts[i] } else { 0 }
+    let bv = if i < b.parts.len() { b.parts[i] } else { 0 }
+    if av != bv { return av > bv }
+  }
+  return a.revision > b.revision
+}
+
+let installed = parse_file(p"/work/installed".read_text()?)
+let available = parse_file(p"/work/available".read_text()?)
+
+var names: List[Str] = []
+for name in installed.keys() {
+  if name not in names { names += [name] }
+}
+for name in available.keys() {
+  if name not in names { names += [name] }
+}
+let sorted = names |> sort()
+
+for name in sorted {
+  let installed_p = if let Ok(value) = installed.get(name) { value } else { null }
+  let available_p = if let Ok(value) = available.get(name) { value } else { null }
+  if installed_p != null and available_p != null {
+    if version_gt(installed_p.parsed, available_p.parsed) {
+      print f"upgrade {name} {installed_p.version_text} -> {available_p.version_text}"
+    }
+  } else if installed_p != null {
+    print f"vanished {name} {installed_p.version_text}"
+  } else if available_p != null {
+    print f"new {name} {available_p.version_text}"
+  }
+}

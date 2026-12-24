@@ -1,0 +1,92 @@
+cli main(grace: Int) {
+  if grace < 0 {
+    exit 2
+  }
+
+  let manifests: List[Manifest] = []
+  var offset = 0
+  while true {
+    let page = svc.manifests_list(offset, 4)?
+    for m in page {
+      manifests += [m]
+    }
+    if page.len() < 4 {
+      break
+    }
+    offset += 4
+  }
+
+  let blobs: List[Blob] = []
+  var offset = 0
+  while true {
+    let page = svc.blobs_list(offset, 5)?
+    for b in page {
+      blobs += [b]
+    }
+    if page.len() < 5 {
+      break
+    }
+    offset += 5
+  }
+
+  let referenced = [m.blob for m in manifests].unique()
+  let referenced_set: Map[Str] = {}
+  for id in referenced {
+    referenced_set[id] = true
+  }
+
+  let eligible: List[Blob] = []
+  let protected: List[{id: Str, reason: Str}] = []
+  for b in blobs {
+    if b.id in referenced_set {
+      protected += [{id: b.id, reason: "referenced"}]
+    } else if b.age_s < grace {
+      protected += [{id: b.id, reason: "young"}]
+    } else {
+      eligible += [b]
+    }
+  }
+
+  let results = [b for b in eligible] |> par-map(jobs: 3) { |b|
+    let r = try svc.blobs_delete(b.id)
+    match r {
+      Ok(d) => { id: b.id, kind: "ok" }
+      Err(e) => match e {
+        ServiceError.Timeout {..} => { id: b.id, kind: "Timeout" }
+        ServiceError.Unavailable {..} => { id: b.id, kind: "Unavailable" }
+        ServiceError.RateLimited {..} => { id: b.id, kind: "RateLimited" }
+        ServiceError.NotFound {..} => { id: b.id, kind: "NotFound" }
+        ServiceError.PermissionDenied {..} => { id: b.id, kind: "PermissionDenied" }
+        ServiceError.Invalid {..} => { id: b.id, kind: "Invalid" }
+        ServiceError.Conflict {..} => { id: b.id, kind: "Conflict" }
+        ServiceError.Failed {..} => { id: b.id, kind: "Failed" }
+      }
+    }
+  }
+
+  let deleted: List[Str] = []
+  let failed: List[{id: Str, kind: Str}] = []
+  for r in results {
+    if r.kind == "ok" {
+      deleted += [r.id]
+    } else {
+      failed += [{id: r.id, kind: r.kind}]
+    }
+  }
+
+  let deleted_sorted = deleted |> sort()
+  let failed_sorted = failed |> sort-by(desc: false) { |f| f.id }
+  let protected_sorted = protected |> sort-by { |p| p.id }
+
+  let output = {
+    deleted: deleted_sorted,
+    failed: failed_sorted,
+    protected: protected_sorted
+  }
+  print json.encode(output)?
+
+  if failed.len() == 0 {
+    exit 0
+  }
+  exit 4
+}

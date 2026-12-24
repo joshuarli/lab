@@ -1,0 +1,121 @@
+pure is_safe(p: Str) -> Bool {
+  if p.byte_len() == 0 {
+    return false
+  }
+  let comps = p.split("/")
+  for c in comps {
+    if c.byte_len() == 0 {
+      return false
+    }
+    if c == "." {
+      return false
+    }
+    if c == ".." {
+      return false
+    }
+  }
+  true
+}
+
+pure parse_mode(s: Str) -> Int {
+  var mode = 0
+  for i in range(s.byte_len()) {
+    let ch = s.byte_slice(i, 1)
+    let d = ch as Int
+    mode = mode * 8 + d
+  }
+  mode
+}
+
+const dest_root = p"/work/dest"
+const src_root = p"/work/src"
+let text = p"/work/manifest.txt".read_text()?
+var refused = false
+for line in text.split("\n") {
+  if line.byte_len() == 0 {
+    continue
+  }
+  if line.starts_with("#") {
+    continue
+  }
+  let parts = line.split(" ")
+  let kind = parts[0]
+  let entry_path = parts[1]
+  var source_str = ""
+  var mode_str = ""
+  var target_str = ""
+  if kind == "file" {
+    source_str = parts[2]
+    mode_str = parts[3]
+  }
+  if kind == "dir" {
+    mode_str = parts[2]
+  }
+  if kind == "link" {
+    target_str = parts[2]
+  }
+  var reason_text = ""
+  var refused_entry = false
+  if !is_safe(entry_path) {
+    reason_text = "bad-path"
+    refused_entry = true
+  }
+  let dest_p = dest_root / entry_path
+  if !refused_entry {
+    let exists = dest_p.exists(follow_symlinks: false) ?? false
+    if exists {
+      reason_text = "exists"
+      refused_entry = true
+    }
+  }
+  if !refused_entry {
+    let comps = entry_path.split("/")
+    var cur = dest_root
+    for idx in range(comps.len() - 1) {
+      cur = cur / comps[idx]
+      let is_d = cur.is_dir() ?? false
+      if !is_d {
+        reason_text = "parent"
+        refused_entry = true
+      }
+    }
+  }
+  if kind == "file" and !refused_entry {
+    if !is_safe(source_str) {
+      reason_text = "source"
+      refused_entry = true
+    } else {
+      let src_p = src_root / source_str
+      let is_f = src_p.is_file() ?? false
+      if !is_f {
+        reason_text = "source"
+        refused_entry = true
+      }
+    }
+  }
+  if refused_entry {
+    print f"refused {entry_path} {reason_text}"
+    refused = true
+  } else {
+    if kind == "dir" {
+      let mode = parse_mode(mode_str)
+      dest_p.mkdir(parents: false)
+      dest_p.chmod(mode)
+    }
+    if kind == "file" {
+      let mode = parse_mode(mode_str)
+      let src_p = src_root / source_str
+      let data = src_p.read_bytes()?
+      dest_p.write(data, mode: mode)
+    }
+    if kind == "link" {
+      let target_p = fp"{target_str}"
+      dest_p.symlink(to: target_p)
+    }
+    print f"installed {kind} {entry_path}"
+  }
+}
+if refused {
+  exit 4
+}
+exit 0

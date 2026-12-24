@@ -1,0 +1,230 @@
+type Rule = {path_str: Str, mode_int: Int, mode_str: Str, path_bytes: Int}
+type Audited = {report_path: Str, fs_path: Path, mode_int: Int}
+type Mismatch = {report_path: Str, fs_path: Path, actual_str: Str, expected_int: Int, expected_str: Str}
+
+pure digit_at(s: Str, i: Int) -> Int {
+  s.byte_slice(i, 1).parse_int()?
+}
+
+pure perm_value(p: Str, idx: Int, rbit: Int, wbit: Int, xbit: Int) -> Int {
+  var v = 0
+  let c = p.byte_slice(idx, 1)
+  if c == "r" {
+    v += rbit
+  }
+  if c == "w" {
+    v += wbit
+  }
+  if c == "x" or c == "t" or c == "s" {
+    v += xbit
+  }
+  v
+}
+
+pure ls_mode(p: Str) -> Int {
+  perm_value(p, 1, 4, 2, 1) * 64 + perm_value(p, 4, 4, 2, 1) * 8 + perm_value(p, 7, 4, 2, 1)
+}
+
+var fix = false
+var root_str = ""
+if args.len() == 1 {
+  root_str = args[0]
+} else if args.len() == 2 and args[0] == "--fix" {
+  fix = true
+  root_str = args[1]
+} else {
+  eprint "usage: main.xsh [--fix] ROOT"
+  exit 2
+}
+
+if root_str == "" {
+  eprint "usage: main.xsh [--fix] ROOT"
+  exit 2
+}
+
+let policy_path = p"/work/policy.txt"
+let policy_read = policy_path.read_text()
+guard let policy_text = policy_read else {
+  eprint "error: cannot read policy"
+  exit 2
+}
+
+var rules: List[Rule] = []
+const field_rx = rx"^([^ \t]+)[ \t]+([^ \t]+)$"
+const mode_rx = rx"^[0-7]{3}$"
+for line in policy_text.split("\n") {
+  var t = line
+  while t.starts_with(" ") or t.starts_with("\t") {
+    let new_len = t.byte_len() - 1
+    t = t.byte_slice(1, new_len)
+  }
+  while t.ends_with(" ") or t.ends_with("\t") {
+    let new_len = t.byte_len() - 1
+    t = t.byte_slice(0, new_len)
+  }
+  if t == "" {
+    continue
+  }
+  if t.starts_with("#") {
+    continue
+  }
+  if !field_rx.matches(t) {
+    eprint "error: malformed policy"
+    exit 2
+  }
+  let caps = field_rx.captures(t)
+  let mode_str = caps[1]
+  let path_s = caps[2]
+  if !mode_rx.matches(mode_str) {
+    eprint "error: malformed policy"
+    exit 2
+  }
+  if !path_s.starts_with("/") {
+    eprint "error: malformed policy"
+    exit 2
+  }
+  if path_s != "/" and path_s.ends_with("/") {
+    eprint "error: malformed policy"
+    exit 2
+  }
+  let mode_int = digit_at(mode_str, 0) * 64 + digit_at(mode_str, 1) * 8 + digit_at(mode_str, 2)
+  rules += [Rule(path_str: path_s, mode_int: mode_int, mode_str: mode_str, path_bytes: path_s.byte_len())]
+}
+
+let root_path = fp"{root_str}"
+let root_is_dir = root_path.is_dir() ?? false
+if !root_is_dir {
+  eprint "error: root is not an existing directory"
+  exit 2
+}
+
+var audited: List[Audited] = []
+var root_found = false
+for entry in fs.walk(root_path, gitignore: false, hidden: true)? {
+  let rel_text = entry.path.relative_to(root_path).display()
+  var reported = root_str + "/" + rel_text
+  if rel_text == "." or rel_text == "" {
+    reported = root_str
+    root_found = true
+  }
+  if entry.kind == "file" or entry.kind == "dir" {
+    audited += [Audited(report_path: reported, fs_path: entry.path, mode_int: entry.mode)]
+  }
+}
+
+if !root_found {
+  let cwd_raw = run.text pwd
+  let cwd = cwd_raw.trim()
+  var raw_abs = cwd + "/" + root_str
+  if root_str.starts_with("/") {
+    raw_abs = root_str
+  }
+  var parts: List[Str] = []
+  for comp in raw_abs.split("/") {
+    if comp != "" and comp != "." {
+      if comp == ".." {
+        if parts.len() > 0 {
+          let new_len = parts.len() - 1
+          parts = parts[0..new_len]
+        }
+      } else {
+        parts += [comp]
+      }
+    }
+  }
+  if parts.len() > 0 {
+    let last_idx = parts.len() - 1
+    let root_name = parts[last_idx]
+    let parent_count = parts.len() - 1
+    var parent_str = "/"
+    if parent_count > 0 {
+      var built = ""
+      for part in parts[0..parent_count] {
+        built = built + "/" + part
+      }
+      parent_str = built
+    }
+    let parent_path = fp"{parent_str}"
+    for child in fs.children(parent_path)? {
+      if child.name == root_name {
+        if child.kind != "dir" {
+          eprint "error: root is not an existing directory"
+          exit 2
+        }
+        audited += [Audited(report_path: root_str, fs_path: child.path, mode_int: child.mode)]
+        root_found = true
+      }
+    }
+  }
+}
+
+if !root_found {
+  let ls_out = run.text ls -ld $root_str
+  let ls_fields = ls_out.trim().fields()
+  if ls_fields.len() == 0 {
+    eprint "error: root is not an existing directory"
+    exit 2
+  }
+  let perm_str = ls_fields[0]
+  if !perm_str.starts_with("d") {
+    eprint "error: root is not an existing directory"
+    exit 2
+  }
+  audited += [Audited(report_path: root_str, fs_path: root_path, mode_int: ls_mode(perm_str))]
+  root_found = true
+}
+
+var mismatches: List[Mismatch] = []
+for item in audited {
+  var found = false
+  var best_len = -1
+  var best_mode = 0
+  var best_mode_str = ""
+  for rule in rules {
+    var matched = false
+    if rule.path_str == "/" {
+      matched = true
+    } else if item.report_path == rule.path_str {
+      matched = true
+    } else if item.report_path.starts_with(rule.path_str + "/") {
+      matched = true
+    }
+    if matched and rule.path_bytes >= best_len {
+      found = true
+      best_len = rule.path_bytes
+      best_mode = rule.mode_int
+      best_mode_str = rule.mode_str
+    }
+  }
+  if found {
+    let actual = item.mode_int % 512
+    if actual != best_mode {
+      let a1 = actual / 64
+      let rem1 = actual % 64
+      let a2 = rem1 / 8
+      let a3 = rem1 % 8
+      let actual_str = f"{a1}{a2}{a3}"
+      mismatches += [Mismatch(report_path: item.report_path, fs_path: item.fs_path, actual_str: actual_str, expected_int: best_mode, expected_str: best_mode_str)]
+    }
+  }
+}
+
+let sorted = mismatches |> sort-by .report_path
+
+if fix {
+  for m in sorted {
+    m.fs_path.chmod(m.expected_int)?
+  }
+}
+
+for m in sorted {
+  print f"{m.report_path} {m.actual_str} {m.expected_str}"
+}
+
+if fix {
+  exit 0
+}
+if sorted.len() > 0 {
+  exit 4
+}
+exit 0

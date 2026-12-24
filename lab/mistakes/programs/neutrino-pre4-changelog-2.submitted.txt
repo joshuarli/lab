@@ -1,0 +1,107 @@
+if args.len() > 0 {
+  eprint "usage: xsht changelog"
+  exit 2
+}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+
+type Commit = {
+  type: Str,
+  scope: Str?,
+  desc: Str,
+  breaking: Bool
+}
+
+let parsed: List[Commit] = []
+let unparsed: List[Str] = []
+
+const pattern = rx"^(?P<type>[a-z]+)(?:\((?P<scope>[A-Za-z0-9_\-./]+)\))?(?:(?P<bang>!)?:) (?P<desc>.+)$"
+
+for line in lines {
+  let s = line.trim()
+  if s.is_empty() {
+    continue
+  }
+  if pattern.matches(s) {
+    let captures = pattern.captures(s)
+    let commit_type = captures[1]
+    let scope = captures[2]
+    let bang = captures[3]
+    let desc = captures[4]
+    let allowed = ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"]
+    if commit_type in allowed and desc.is_empty() == false {
+      let breaking = bang == "!"
+      let scope_value = if scope.is_empty() { null } else { scope }
+      parsed.push(Commit(type: commit_type, scope: scope_value, desc: desc, breaking: breaking))
+    } else {
+      unparsed.push(s)
+    }
+  } else {
+    unparsed.push(s)
+  }
+}
+
+for line in unparsed {
+  eprint f"unparsed: {line}"
+}
+
+let breaking: List[Commit] = []
+let features: List[Commit] = []
+let fixes: List[Commit] = []
+let performance: List[Commit] = []
+let docs: List[Commit] = []
+let other: List[Commit] = []
+
+for c in parsed {
+  if c.breaking {
+    breaking.push(c)
+  } else if c.type == "feat" {
+    features.push(c)
+  } else if c.type == "fix" {
+    fixes.push(c)
+  } else if c.type == "perf" {
+    performance.push(c)
+  } else if c.type == "docs" {
+    docs.push(c)
+  } else {
+    other.push(c)
+  }
+}
+
+let sections: List[(Str, List[Commit])] = [
+  ("Breaking Changes", breaking),
+  ("Features", features),
+  ("Fixes", fixes),
+  ("Performance", performance),
+  ("Documentation", docs),
+  ("Other", other)
+]
+
+let out: List[Str] = []
+for section in sections {
+  let name = section[0]
+  let commits = section[1]
+  if commits.len() == 0 {
+    continue
+  }
+  if out.len() > 0 {
+    out.push("")
+  }
+  out.push(f"### {name}")
+  for c in commits {
+    if c.scope == null {
+      out.push(f"- {c.desc}")
+    } else {
+      out.push(f"- [{c.scope}] {c.desc}")
+    }
+  }
+}
+
+if out.len() > 0 {
+  print out.join("\n")
+}
+
+if unparsed.len() > 0 {
+  exit 4
+}

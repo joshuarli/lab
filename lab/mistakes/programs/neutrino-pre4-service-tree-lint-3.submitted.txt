@@ -1,0 +1,149 @@
+let root = args[0]?
+if args.len() != 1 {
+  eprint "usage: xsh main.xsh ROOT"
+  exit 2
+}
+let root_path = fp"$root"
+if root_path.is_dir() ?? false {
+  eprint "usage: ROOT must be an existing directory"
+  exit 2
+}
+
+let services: List[Str] = []
+let deps: Map[Str, List[Str]] = {}
+let run_kind: Map[Str, Str] = {}
+let has_run: Map[Str, Bool] = {}
+let exec_run: Map[Str, Bool] = {}
+let bad_depends: Str? = null
+
+for entry in fs.children(root_path, ordered: true)? {
+  if entry.kind == "dir" {
+    let name = entry.name
+    services += [name]
+    let service_dir = entry.path
+    let run_path = service_dir / "run"
+    let has_run = false
+    let exec_run = false
+    let depends_entry: Map[Str, Str]? = null
+    let run_entry: Map[Str, Str]? = null
+    for child in fs.children(service_dir, stat: true)? {
+      if child.name == "run" {
+        run_entry = { kind: child.kind, executable: child.executable }
+      } else if child.name == "depends" {
+        depends_entry = { kind: child.kind }
+      }
+    }
+    if run_entry != null {
+      has_run = run_entry.kind == "file"
+      exec_run = run_entry.executable
+    }
+    let has_depends = depends_entry != null
+    if has_depends {
+      if depends_entry.kind != "file" {
+        eprint "usage: depends in $name is not a regular file"
+        exit 2
+      }
+      let text = (service_dir / "depends").read_text()?
+      let lines = text.lines()
+      let parsed: List[Str] = []
+      for line in lines {
+        let trimmed = line.trim()
+        if trimmed != "" {
+          if parsed.index(trimmed) == -1 {
+            parsed += [trimmed]
+          }
+        }
+      }
+      deps[name] = parsed
+    } else {
+      deps[name] = []
+    }
+    run_kind[name] = if has_run then "file" else "missing"
+    has_run[name] = has_run
+    exec_run[name] = exec_run
+  }
+}
+
+let cycles: List[Str] = []
+let graph: Map[Str, List[Str]] = {}
+for name in services {
+  let edges: List[Str] = []
+  for dep in deps[name] ?? [] {
+    if services.index(dep) != -1 {
+      edges += [dep]
+    }
+  }
+  graph[name] = edges
+}
+
+let visited: Map[Str, Int] = {}
+let order: List[Str] = []
+let gray: Map[Str, Bool] = {}
+let black: Map[Str, Bool] = {}
+
+for start in services {
+  if !black[start] {
+    let stack = [start]
+    while stack.len() > 0 {
+      let node = stack[0]
+      stack = stack[1..]
+      if !gray[node] && !black[node] {
+        gray[node] = true
+        order += [node]
+        for next in graph[node] ?? [] {
+          if !black[next] {
+            stack += [next]
+          }
+        }
+      } else if !black[node] {
+        // skip
+      }
+      black[node] = true
+    }
+  }
+}
+
+let cycle_nodes: List[Str] = []
+for name in services {
+  let edges = graph[name] ?? []
+  let reach: Map[Str, Bool] = {}
+  let queue = [name]
+  while queue.len() > 0 {
+    let cur = queue[0]
+    queue = queue[1..]
+    if !reach[cur] {
+      reach[cur] = true
+      for next in edges[cur] ?? [] {
+        if !reach[next] {
+          queue += [next]
+        }
+      }
+    }
+  }
+  if reach[name] {
+    cycle_nodes += [name]
+  }
+}
+
+let findings: List[Str] = []
+for name in services {
+  if !has_run[name] {
+    findings += [f"missing-run {name}"]
+  } else if !exec_run[name] {
+    findings += [f"not-executable {name}"]
+  }
+  for dep in deps[name] ?? [] {
+    if services.index(dep) == -1 {
+      findings += [f"dangling {name} {dep}"]
+    }
+  }
+  if cycle_nodes.index(name) != -1 {
+    findings += [f"cycle {name}"]
+  }
+}
+
+for finding in findings {
+  print $finding
+}
+exit 4 if findings.len() > 0
+exit 0

@@ -1,0 +1,111 @@
+type Entry = {line: Int, mountpoint: Str, options: List[Str]}
+type Req = {mountpoint: Str, options: List[Str]}
+
+let fstab = p"/work/fstab".read_text()?
+let required = p"/work/required".read_text()?
+
+let fstab_lines = fstab.split("\n")
+let required_lines = required.split("\n")
+
+var malformed: List[Str] = []
+var valid: List[Entry] = []
+
+for i in range(fstab_lines.len()) {
+  let line = fstab_lines[i]
+  let trimmed = line.trim()
+  if trimmed.is_empty() or trimmed.starts_with("#") {
+    continue
+  }
+  let fields = line.fields()
+  if fields.len() != 6 {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  let mountpoint = fields[1]
+  let options_field = fields[3]
+  if !mountpoint.starts_with("/") {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  let option_names = options_field.split(",")
+  if option_names.is_empty() {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  var ok = true
+  for o in option_names {
+    if o.is_empty() {
+      ok = false
+    }
+  }
+  if !ok {
+    malformed.append(f"malformed {i + 1}")
+    continue
+  }
+  valid.append(Entry(line: i + 1, mountpoint: mountpoint, options: option_names))
+}
+
+var counts: Map[Int] = {}
+for e in valid {
+  let n = counts.get(e.mountpoint) ?? 0
+  counts[e.mountpoint] = n + 1
+}
+
+var dup_keys: List[Str] = []
+for m in counts.keys() {
+  if counts.get(m) ?? 0 >= 2 {
+    dup_keys.append(m)
+  }
+}
+dup_keys = dup_keys |> sort()
+
+var reqs: List[Req] = []
+for line in required_lines {
+  let trimmed = line.trim()
+  if trimmed.is_empty() or trimmed.starts_with("#") {
+    continue
+  }
+  let fields = line.fields()
+  let mountpoint = fields[0]
+  let options = fields[1..]
+  reqs.append(Req(mountpoint: mountpoint, options: options))
+}
+reqs = reqs |> sort-by { |r| r.mountpoint }
+
+var out: List[Str] = []
+for line in malformed {
+  out.append(line)
+}
+for m in dup_keys {
+  out.append(f"duplicate {m}")
+}
+
+for r in reqs {
+  let entry = null
+  for e in valid {
+    if e.mountpoint == r.mountpoint {
+      entry = e
+      break
+    }
+  }
+  if entry == null {
+    out.append(f"missing {r.mountpoint}")
+  } else {
+    let e = entry
+    for opt in r.options {
+      if !(opt in e.options) {
+        out.append(f"wrong-option {r.mountpoint} {opt}")
+      }
+    }
+  }
+}
+
+for line in out {
+  print $line
+}
+
+if out.len() == 0 {
+  exit 0
+} else {
+  exit 4
+}

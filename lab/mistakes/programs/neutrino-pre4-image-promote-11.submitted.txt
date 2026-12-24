@@ -1,0 +1,60 @@
+use svc
+
+type Copied = {arch: Str, digest: Str}
+
+cli main(image: Str, tag: Str, from_channel: Str, to_channel: Str) {
+  let arches = svc.images_arches(image)?
+  let source_manifests = svc.images_manifests(image, from_channel)?
+
+  let sorted_arches = arches |> sort()
+
+  var missing: List[Str] = []
+  for arch in sorted_arches {
+    var found = false
+    for m in source_manifests {
+      if m.arch == arch { found = true }
+    }
+    if !found { missing += [arch] }
+  }
+
+  if missing.len() > 0 {
+    print (json.encode({status: "blocked", copied: [], missing: missing, tag: null})?)
+    exit 4
+  }
+
+  let source_tag = svc.images_tag_get(image, from_channel, tag)?
+  if source_tag.digest == null {
+    fail "source tag digest missing"
+  }
+  let desired = source_tag.digest
+
+  let target_manifests = svc.images_manifests(image, to_channel)?
+
+  var copied: List[Copied] = []
+  for arch in sorted_arches {
+    var has_target = false
+    for m in target_manifests {
+      if m.arch == arch { has_target = true }
+    }
+    if !has_target {
+      var source_digest: Str? = null
+      for m in source_manifests {
+        if m.arch == arch { source_digest = m.digest }
+      }
+      if source_digest == null {
+        fail "source manifest digest missing"
+      }
+      let copied_manifest = svc.images_copy(image, from_channel, to_channel, source_digest)?
+      copied += [{arch: arch, digest: copied_manifest.digest}]
+    }
+  }
+
+  let target_tag = svc.images_tag_get(image, to_channel, tag)?
+
+  let status: Str = if target_tag.digest == desired { "unchanged" } else { "promoted" }
+  if target_tag.digest != desired {
+    svc.images_tag_set(image, to_channel, tag, desired)?
+  }
+
+  print (json.encode({status: status, copied: copied, missing: [], tag: desired})?)
+}

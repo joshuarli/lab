@@ -1,0 +1,82 @@
+type Override = {key: Str, before: Str, after: Str}
+
+const name_re = rx"^[A-Z][A-Z0-9_]*$"
+const rule2_re = rx"^# ([A-Z][A-Z0-9_]*) is not set$"
+
+var config: Map[Str] = {}
+var overrides: List[Override] = []
+
+if args.len() == 0 {
+  eprint "usage: xsh -- FRAGMENT..."
+  exit 2
+}
+
+for path in args {
+  let p = fp"{path}"
+  match p.read_text() {
+    Ok(text) => {
+      for line in text.split("\n") {
+        let line = line.trim()
+        if line.is_empty() { continue }
+        let m = rule2_re.captures(line)
+        if m.len() >= 2 {
+          let name = m[1]
+          let old = config.get(name)
+          match old {
+            Ok(old_v) => {
+              overrides += [Override(key: name, before: old_v, after: "n")]
+              config = config.set(name, "n")
+            }
+            else => {
+              config = config.set(name, "n")
+            }
+          }
+          continue
+        }
+        if line.starts_with("#") { continue }
+        let parts = line.split(separator: "=", maxsplit: 1)
+        if parts.len() == 2 {
+          let name = parts[0]
+          if name_re.matches(name) {
+            let value = parts[1]
+            let old = config.get(name)
+            match old {
+              Ok(old_v) => {
+                overrides += [Override(key: name, before: old_v, after: value)]
+                config = config.set(name, value)
+              }
+              else => {
+                config = config.set(name, value)
+              }
+            }
+          }
+        }
+      }
+    }
+    Err(e) => {
+      eprint f"cannot read {path}: {e.message}"
+      exit 2
+    }
+  }
+}
+
+let requested = p"/work/requested.txt".read_text()?
+var seen: List[Str] = []
+var missing: List[Str] = []
+for line in requested.split("\n") {
+  let line = line.trim()
+  if line.is_empty() { continue }
+  if line not in seen {
+    seen += [line]
+    let present = config.get(line)
+    match present {
+      Ok(_) => {}
+      else => {
+        missing += [line]
+      }
+    }
+  }
+}
+
+let out = json.encode({config: config, overridden: overrides, missing: missing}, field_order: ["config", "overridden", "missing"])?
+print $out

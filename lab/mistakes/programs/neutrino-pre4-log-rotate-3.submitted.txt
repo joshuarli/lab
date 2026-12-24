@@ -1,0 +1,93 @@
+cli main(dir: Path, max_bytes: Str, keep: Str) {
+  var ok = true
+  var err = ""
+
+  if dir.is_dir() ?? false == false {
+    ok = false
+    err = "DIR must be an existing directory"
+  }
+
+  if ok {
+    if rx"^[0-9]+$".matches(max_bytes) == false {
+      ok = false
+      err = "MAX_BYTES must be digits"
+    } else {
+      let mb = max_bytes.parse_int()?
+      if mb <= 0 {
+        ok = false
+        err = "MAX_BYTES must be greater than zero"
+      }
+    }
+  }
+
+  if ok {
+    if rx"^[0-9]+$".matches(keep) == false {
+      ok = false
+      err = "KEEP must be digits"
+    } else {
+      let k = keep.parse_int()?
+      if k <= 0 {
+        ok = false
+        err = "KEEP must be greater than zero"
+      }
+    }
+  }
+
+  if !ok {
+    eprint $err
+    exit 2
+  }
+
+  let entries = fs.children(dir)?
+  var app_log: Path? = null
+  var app_log_kind: Str? = null
+  var app_log_size: Int? = null
+
+  for entry in entries {
+    if entry.name == "app.log" {
+      app_log = entry.path
+      app_log_kind = entry.kind
+      app_log_size = entry.size
+    }
+  }
+
+  if app_log == null {
+    exit 0
+  }
+
+  if app_log_kind != "file" {
+    eprint "app.log must be a regular file"
+    exit 2
+  }
+
+  let mb = max_bytes.parse_int()?
+  let k = keep.parse_int()?
+
+  if app_log_size! <= mb {
+    exit 0
+  }
+
+  type Rotated = {number: Int, path: Path}
+
+  let regex = rx"^app\.log\.([1-9][0-9]*)$"
+  let rotated: List[Rotated] = []
+  for entry in entries {
+    if regex.matches(entry.name) {
+      let n = regex.captures(entry.name)[1].parse_int()?
+      rotated.push({number: n, path: entry.path})
+    }
+  }
+
+  let sorted = rotated |> sort-by(desc: true) { |e| e.number }
+
+  for r in sorted {
+    if r.number + 1 > k {
+      r.path.remove()?
+    } else {
+      r.path.rename(to: fp"{dir}/app.log.{r.number + 1}")?
+    }
+  }
+
+  app_log.rename(to: fp"{dir}/app.log.1")?
+  exit 0
+}

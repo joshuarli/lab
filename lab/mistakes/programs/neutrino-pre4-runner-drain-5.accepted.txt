@@ -1,0 +1,86 @@
+use svc
+
+if args.len() != 1 {
+  eprint "usage: main RUNNER"
+  exit 2
+}
+
+let runner = args[0]
+
+pure kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout => "Timeout"
+    svc.ServiceError.Unavailable => "Unavailable"
+    svc.ServiceError.RateLimited => "RateLimited"
+    svc.ServiceError.NotFound => "NotFound"
+    svc.ServiceError.PermissionDenied => "PermissionDenied"
+    svc.ServiceError.Invalid => "Invalid"
+    svc.ServiceError.Conflict => "Conflict"
+    svc.ServiceError.Failed => "Failed"
+    else => "Unknown"
+  }
+}
+
+match svc.runner_pause(runner) {
+  Ok(_) => {}
+  Err(e) => {
+    let line = json.encode({polls: 0, cancelled: [], removed: false, stopped: {stage: "pause", job: null, kind: kind_name(e)}})?
+    print $line
+    exit 5
+  }
+}
+
+var polls = 0
+var last: List[svc.Job]? = null
+var cancelled: List[Str] = []
+var removed = false
+
+for i in range(4) {
+  polls += 1
+  match svc.jobs_list(runner) {
+    Ok(jobs) => {
+      last = jobs
+      if !(jobs |> any { .state == "running" }) {
+        break
+      }
+    }
+    Err(e) => {
+      let line = json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: {stage: "list", job: null, kind: kind_name(e)}})?
+      print $line
+      exit 5
+    }
+  }
+}
+
+let jobs = last ?? []
+let sorted = jobs |> sort-by .id
+
+for job in sorted {
+  if job.state == "finished" {
+    continue
+  }
+  match svc.jobs_cancel(job.id) {
+    Ok(_) => {
+      cancelled += [job.id]
+    }
+    Err(e) => {
+      let line = json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: {stage: "cancel", job: job.id, kind: kind_name(e)}})?
+      print $line
+      exit 5
+    }
+  }
+}
+
+match svc.runner_remove(runner) {
+  Ok(_) => {
+    removed = true
+    let line = json.encode({polls: polls, cancelled: cancelled, removed: true, stopped: null})?
+    print $line
+    exit 0
+  }
+  Err(e) => {
+    let line = json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: {stage: "remove", job: null, kind: kind_name(e)}})?
+    print $line
+    exit 5
+  }
+}

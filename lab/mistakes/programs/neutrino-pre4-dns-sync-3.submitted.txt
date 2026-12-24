@@ -1,0 +1,41 @@
+use svc
+
+type Desired = {name: Str, rtype: Str, value: Str}
+
+cli main(zone: Str, owner: Str) {
+  let text = p"/work/records".read_text()?
+
+  var desired: Map[Str, Desired] = {}
+  for line in text.lines() {
+    let trimmed = line.trim()
+    if trimmed.is_empty() { continue }
+    if trimmed.starts_with("#") { continue }
+    let fields = trimmed.fields()
+    let key = f"{fields[0]}|{fields[1]}"
+    desired[key] = Desired(name: fields[0], rtype: fields[1], value: fields[2])
+  }
+
+  let records = svc.dns_list(zone)?
+  var managed: List[DnsRecord] = []
+  for r in records {
+    if r.owner == owner {
+      managed += [r]
+    }
+  }
+
+  let desired_sorted = [d for d in desired.values()]
+    |> sort-by { |d| d.rtype }
+    |> sort-by { |d| d.name }
+
+  let managed_sorted = managed
+    |> sort-by { |r| r.rtype }
+    |> sort-by { |r| r.name }
+
+  var created: List[Str] = []
+  var updated: List[Str] = []
+  var deleted: List[Str] = []
+
+  for d in desired_sorted {
+    let key = f"{d.name}|{d.rtype}"
+    if key not in managed_sorted_by_key { ... }
+  }

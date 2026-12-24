@@ -1,0 +1,59 @@
+use svc
+
+type Copied = {arch: Str, digest: Str}
+type Out = {status: Str, copied: List[Copied], missing: List[Str], tag: Str?}
+
+let image = args[0]
+let tag = args[1]
+let from_ch = args[2]
+let to_ch = args[3]
+
+let required = svc.images_arches(image)?
+let sorted_required = required |> sort()
+let source = svc.images_manifests(image, from_ch)?
+
+var src_by_arch: Map[Str] = {}
+for m in source {
+  src_by_arch[m.arch] = m.digest
+}
+
+let missing = [a for a in sorted_required if a not in src_by_arch]
+
+if missing.len() > 0 {
+  var blocked_copied: List[Copied] = []
+  let blocked_out: Out = {status: "blocked", copied: blocked_copied, missing: missing, tag: null}
+  let blocked_line = json.encode(blocked_out, field_order: ["status", "copied", "missing", "tag"])?
+  print $blocked_line
+  exit 4
+}
+
+let src_tag = svc.images_tag_get(image, from_ch, tag)?
+let desired = src_tag.digest ?? ""
+
+let target = svc.images_manifests(image, to_ch)?
+var tgt_by_arch: Map[Str] = {}
+for m in target {
+  tgt_by_arch[m.arch] = m.digest
+}
+
+var copied: List[Copied] = []
+for arch in sorted_required {
+  let src_digest = src_by_arch.get(arch) ?? ""
+  let tgt_digest = tgt_by_arch.get(arch) ?? ""
+  if tgt_digest != src_digest {
+    let cm = svc.images_copy(image, from_ch, to_ch, src_digest)?
+    copied += [Copied(arch: arch, digest: cm.digest)]
+  }
+}
+
+let tgt_tag = svc.images_tag_get(image, to_ch, tag)?
+var status = "unchanged"
+if tgt_tag.digest != desired {
+  let set_tag = svc.images_tag_set(image, to_ch, tag, desired)?
+  status = "promoted"
+}
+
+var no_missing: List[Str] = []
+let final_out: Out = {status: status, copied: copied, missing: no_missing, tag: desired}
+let final_line = json.encode(final_out, field_order: ["status", "copied", "missing", "tag"])?
+print $final_line

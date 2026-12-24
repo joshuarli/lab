@@ -1,0 +1,120 @@
+cli main() {
+  if args.len() != 1 {
+    eprint "usage: xsh main.xsh DIR"
+    exit 2
+  }
+  let dir = args[0]
+  if !dir.exists()? {
+    eprint "not a readable directory: " + dir.display()
+    exit 2
+  }
+  if !dir.is_dir()? {
+    eprint "not a directory: " + dir.display()
+    exit 2
+  }
+
+  type UserEntry = {user: Str, count: Int, size_kb: Int}
+  type ProcessEntry = {pid: Str, name: Str, size_kb: Int}
+  type LargestEntry = {pid: Str, name: Str, size_kb: Int}
+
+  var skipped: List[Str] = []
+  var users: Map[Str, UserEntry] = {}
+  var processes: List[ProcessEntry] = []
+
+  for entry in fs.children(dir)? {
+    let name = entry.name
+    if name.len() == 0 {
+      continue
+    }
+    var all_digits = true
+    for ch in name {
+      if ch < "0" or ch > "9" {
+        all_digits = false
+        break
+      }
+    }
+    if !all_digits {
+      continue
+    }
+    if entry.kind != "file" {
+      skipped += [name]
+      continue
+    }
+    let text = entry.path.read_text()?
+    let lines = text.split("\n")
+    var name_count = 0
+    var user_count = 0
+    var vm_count = 0
+    var name_value: Str? = null
+    var user_value: Str? = null
+    var vm_value: Str? = null
+    for line in lines {
+      let idx = line.index_of(":") ?? -1
+      if idx < 0 {
+        continue
+      }
+      let key = line[0..idx].trim()
+      if key != "Name" and key != "User" and key != "VmRSS" {
+        continue
+      }
+      let value = line[idx + 1..].trim()
+      if key == "Name" {
+        name_count = name_count + 1
+        name_value = value
+      } else if key == "User" {
+        user_count = user_count + 1
+        user_value = value
+      } else {
+        vm_count = vm_count + 1
+        vm_value = value
+      }
+    }
+    if name_count != 1 or user_count != 1 or vm_count != 1 or name_value == null or user_value == null or vm_value == null {
+      skipped += [name]
+      continue
+    }
+    let name_str = name_value
+    let user_str = user_value
+    let vm_str = vm_value
+    if name_str.len() == 0 or user_str.len() == 0 {
+      skipped += [name]
+      continue
+    }
+    let digits = vm_str.trim()
+    var ok = false
+    var number_text = ""
+    for ch in digits {
+      if ch >= "0" and ch <= "9" {
+        number_text = number_text + ch
+      } else {
+        ok = true
+        break
+      }
+    }
+    if ok {
+      skipped += [name]
+      continue
+    }
+    if number_text.len() == 0 {
+      skipped += [name]
+      continue
+    }
+    if digits != number_text + " kB" {
+      skipped += [name]
+      continue
+    }
+    let size = number_text.parse_int()?
+    processes += [{pid: name, name: name_str, size_kb: size}]
+    let cur = users.get(user_str) ?? {user: user_str, count: 0, size_kb: 0}
+    users[user_str] = {user: user_str, count: cur.count + 1, size_kb: cur.size_kb + size}
+  }
+
+  let skipped_sorted = skipped |> sort()
+  let users_list = users.keys() |> map { |u|
+    let v = users[u]
+    {user: u, count: v.count, size_kb: v.size_kb}
+  } |> sort()
+  let largest = processes |> sort-by(desc: true) { |p| p.size_kb } |> take(3)
+  let out = {skipped: skipped_sorted, users: users_list, largest: largest}
+  print json.encode(out)?
+}

@@ -1,0 +1,66 @@
+let args = args
+if args.len() != 2 {
+  eprint "usage: main ROLLOUT CERT"
+  exit 2
+}
+let rollout = args[0]
+let cert = args[1]
+
+use svc
+
+var installed: List[Str] = []
+var healthy: List[Str] = []
+var stopped: {group: Str?, host: Str?, stage: Str, kind: Str?} = {group: null, host: null, stage: "groups", kind: null}
+var status = 0
+
+match svc.groups_list(rollout) {
+  Ok(groups) => {
+    for g in groups {
+      for h in g.hosts {
+        match svc.cert_install(h, cert) {
+          Ok(_) => installed += [h]
+          Err(e) => {
+            let kind = kind_of(e)
+            stopped = {group: g.name, host: h, stage: "install", kind: kind}
+            status = 5
+            break
+          }
+        }
+        if status == 5 { break }
+      }
+      if status == 5 { break }
+      for h in g.hosts {
+        match svc.health_check(h) {
+          Ok(result) => {
+            if result.healthy {
+              healthy += [h]
+            } else {
+              stopped = {group: g.name, host: h, stage: "health", kind: null}
+              status = 4
+              break
+            }
+          }
+          Err(e) => {
+            let kind = kind_of(e)
+            stopped = {group: g.name, host: h, stage: "health", kind: kind}
+            status = 5
+            break
+          }
+        }
+        if status != 0 { break }
+      }
+      if status != 0 { break }
+    }
+  }
+  Err(e) => {
+    stopped = {group: null, host: null, stage: "groups", kind: kind_of(e)}
+    status = 5
+  }
+}
+
+if status == 0 {
+  stopped = null
+}
+
+print json.encode({installed: installed, healthy: healthy, stopped: stopped}, field_order: ["installed", "healthy", "stopped"])
+exit status

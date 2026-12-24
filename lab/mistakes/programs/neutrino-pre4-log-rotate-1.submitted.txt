@@ -1,0 +1,76 @@
+cli main(dir: Path, max_bytes: Str, keep: Str) {
+  let ok = true
+  let err = ""
+
+  if dir.is_dir() ?? false == false {
+    ok = false
+    err = "DIR must be an existing directory"
+  }
+
+  if ok {
+    if rx"^[0-9]+$".matches(max_bytes) == false {
+      ok = false
+      err = "MAX_BYTES must be digits"
+    } else {
+      let mb = max_bytes.parse_int()?
+      if mb <= 0 {
+        ok = false
+        err = "MAX_BYTES must be greater than zero"
+      }
+    }
+  }
+
+  if ok {
+    if rx"^[0-9]+$".matches(keep) == false {
+      ok = false
+      err = "KEEP must be digits"
+    } else {
+      let k = keep.parse_int()?
+      if k <= 0 {
+        ok = false
+        err = "KEEP must be greater than zero"
+      }
+    }
+  }
+
+  if !ok {
+    eprint err
+    exit 2
+  }
+
+  let entries = fs.children(dir)?
+  let app_log: Path? = null
+  let app_log_kind: Str? = null
+
+  for entry in entries {
+    if entry.name == "app.log" {
+      app_log = entry.path
+      app_log_kind = entry.kind
+    }
+  }
+
+  if app_log == null {
+    exit 0
+  }
+
+  if app_log_kind != "file" {
+    eprint "app.log must be a regular file"
+    exit 2
+  }
+
+  let size = app_log.size?
+  if size <= max_bytes.parse_int()? {
+    exit 0
+  }
+
+  let rotated: List[{number: Int, path: Path}] = []
+  let regex = rx"^app\.log\.([1-9][0-9]*)$"
+  for entry in fs.children(dir)? {
+    if rx"^app\.log\.([1-9][0-9]*)$".matches(entry.name) {
+      let n = entry.name.parse_int()?
+      // parse_int would fail on "app.log.1"; use regex captures instead
+      rotated.push({number: 0, path: entry.path})
+    }
+  }
+  exit 0
+}

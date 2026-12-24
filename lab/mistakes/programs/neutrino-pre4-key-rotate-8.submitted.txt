@@ -1,0 +1,78 @@
+use svc
+
+type Entry = {account: Str, outcome: Str, stage: Str?, kind: Str?}
+
+pure kind_name(err: svc.ServiceError) -> Str {
+  match err {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+cli main(group: Str) {
+  let accounts = svc.accounts_list(group)?
+  let sorted = accounts |> sort-by .name
+
+  let results: List[Entry] = []
+
+  for account in sorted {
+    let outcome: Str = "failed"
+    let stage: Str? = null
+    let kind: Str? = null
+
+    match svc.keys_create(account.name) {
+      Ok(k) => {
+        match svc.keys_store(account.name, k.id, k.secret) {
+          Ok(_) => {
+            match svc.keys_verify(account.name, k.id) {
+              Ok(_) => {
+                match svc.keys_revoke(account.name, account.current) {
+                  Ok(_) => {
+                    outcome = "rotated"
+                    stage = null
+                    kind = null
+                  }
+                  Err(e) => {
+                    outcome = "failed"
+                    stage = "revoke"
+                    kind = kind_name(e)
+                  }
+                }
+              }
+              Err(e) => {
+                outcome = "failed"
+                stage = "verify"
+                kind = kind_name(e)
+              }
+            }
+          }
+          Err(e) => {
+            outcome = "failed"
+            stage = "store"
+            kind = kind_name(e)
+          }
+        }
+      }
+      Err(e) => {
+        outcome = "failed"
+        stage = "create"
+        kind = kind_name(e)
+      }
+    }
+
+    results += [{account: account.name, outcome: outcome, stage: stage, kind: kind}]
+  }
+
+  print (json.encode({results: results})?)
+
+  if results.any { |r| r.outcome == "failed" } {
+    exit 5
+  }
+  exit 0
+}

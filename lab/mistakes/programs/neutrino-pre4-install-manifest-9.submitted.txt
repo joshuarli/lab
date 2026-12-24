@@ -1,0 +1,89 @@
+##! Install entries from a manifest into /work/dest.
+
+let manifest = p"/work/manifest.txt"
+let dest = p"/work/dest"
+let src = p"/work/src"
+
+var refused = false
+var lines: List[Str] = []
+
+let text = manifest.read_text()?
+let raw_lines = text.lines()
+for line in raw_lines {
+  if line.count_chars() == 0 {
+    continue
+  }
+  if line.starts_with("#") {
+    continue
+  }
+  lines.push(line)
+}
+
+for line in lines {
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let path = fields[1]
+  let mode_text = fields[2]
+  let source = fields[2]
+  let target = fields[2]
+
+  let safe_path = safe_relative(path)
+  if !safe_path {
+    print f"refused {path} bad-path"
+    refused = true
+    continue
+  }
+
+  let dest_path = dest / path
+  let exists = dest_path.exists()?
+  if exists {
+    print f"refused {path} exists"
+    refused = true
+    continue
+  }
+
+  let parent_ok = parent_ok(dest, path)
+  if !parent_ok {
+    print f"refused {path} parent"
+    refused = true
+    continue
+  }
+
+  if kind == "dir" {
+    let mode = mode_int(mode_text)
+    dest_path.mkdir(parents: false)?
+    dest_path.chmod(mode)?
+    print f"installed dir {path}"
+  } else if kind == "file" {
+    let mode = mode_int(fields[3])
+    let source_path = fields[2]
+    let safe_source = safe_relative(source_path)
+    let src_path = src / source_path
+    if !safe_source || !src_path.is_file()? {
+      print f"refused {path} source"
+      refused = true
+      continue
+    }
+    let bytes = src_path.read_bytes()?
+    dest_path.write(bytes, mode: mode)?
+    print f"installed file {path}"
+  } else if kind == "link" {
+    let target_path = fields[2]
+    if target_path.count_chars() == 0 {
+      print f"refused {path} bad-path"
+      refused = true
+      continue
+    }
+    dest_path.symlink(to: target_path)?
+    print f"installed link {path}"
+  } else {
+    print f"refused {path} bad-path"
+    refused = true
+  }
+}
+
+if refused {
+  exit 4
+} else {
+  exit 0
+}

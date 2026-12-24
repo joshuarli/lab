@@ -1,0 +1,62 @@
+type Version = {raw: Str, parts: List[Int], rev: Int}
+
+pure parse_version(raw: Str) -> Version {
+  let revparts = raw.split("-r")
+  let rev: Int = if revparts.len() == 2 { revparts[1].parse_int()? } else { 0 }
+  let parts: List[Int] = []
+  for p in revparts[0].split(".") {
+    parts += [p.parse_int()?]
+  }
+  Version(raw: raw, parts: parts, rev: rev)
+}
+
+pure version_gt(a: Version, b: Version) -> Bool {
+  let n = if a.parts.len() > b.parts.len() { a.parts.len() } else { b.parts.len() }
+  for i in range(n) {
+    let av = if i < a.parts.len() { a.parts[i] } else { 0 }
+    let bv = if i < b.parts.len() { b.parts[i] } else { 0 }
+    if av != bv {
+      return av > bv
+    }
+  }
+  a.rev > b.rev
+}
+
+let installed_map: Map[Version] = {}
+let available_map: Map[Version] = {}
+
+let installed_text = p"/work/installed".read_text()?
+let available_text = p"/work/available".read_text()?
+
+for line in installed_text.lines() {
+  let fields = line.fields()
+  if fields.len() == 0 { continue }
+  installed_map[fields[0]] = parse_version(fields[1])
+}
+
+for line in available_text.lines() {
+  let fields = line.fields()
+  if fields.len() == 0 { continue }
+  available_map[fields[0]] = parse_version(fields[1])
+}
+
+let names: List[Str] = []
+for n in installed_map.keys() {
+  if n not in names { names += [n] }
+}
+for n in available_map.keys() {
+  if n not in names { names += [n] }
+}
+let sorted_names = names |> sort()
+
+for name in sorted_names {
+  let iv = installed_map.get(name) ?? null
+  let av = available_map.get(name) ?? null
+  if iv == null {
+    print f"new {name} {av.raw}"
+  } else if av == null {
+    print f"vanished {name} {iv.raw}"
+  } else if version_gt(av, iv) {
+    print f"upgrade {name} {iv.raw} -> {av.raw}"
+  }
+}

@@ -1,0 +1,84 @@
+if args.len() != 1 {
+  eprint "usage: main RUNNER"
+  exit 2
+}
+
+let runner = args[0]
+
+pure kind_name(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout => "Timeout"
+    svc.ServiceError.Unavailable => "Unavailable"
+    svc.ServiceError.RateLimited => "RateLimited"
+    svc.ServiceError.NotFound => "NotFound"
+    svc.ServiceError.PermissionDenied => "PermissionDenied"
+    svc.ServiceError.Invalid => "Invalid"
+    svc.ServiceError.Conflict => "Conflict"
+    svc.ServiceError.Failed => "Failed"
+  }
+}
+
+match svc.runner_pause(runner) {
+  Ok(_) => {}
+  Err(e) => {
+    print json.encode({polls: 0, cancelled: [], removed: false, stopped: {stage: "pause", job: null, kind: kind_name(e)}})
+    exit 5
+  }
+}
+
+let polls = 0
+let last: List[svc.Job]? = null
+let cancelled: List[Str] = []
+let removed = false
+let stopped: svc.Job? = null
+
+for i in range(4) {
+  polls += 1
+  match svc.jobs_list(runner) {
+    Ok(jobs) => {
+      last = jobs
+      let any_running = jobs |> any { .state == "running" }
+      if not any_running {
+        break
+      }
+    }
+    Err(e) => {
+      print json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: {stage: "list", job: null, kind: kind_name(e)}})
+      exit 5
+    }
+  }
+}
+
+if last == null {
+  print json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: null})
+  exit 0
+}
+
+let jobs = last?
+let sorted = jobs |> sort-by .id
+for job in sorted {
+  if job.state == "finished" {
+    continue
+  }
+  match svc.jobs_cancel(job.id) {
+    Ok(_) => {
+      cancelled += [job.id]
+    }
+    Err(e) => {
+      print json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: {stage: "cancel", job: job.id, kind: kind_name(e)}})
+      exit 5
+    }
+  }
+}
+
+match svc.runner_remove(runner) {
+  Ok(_) => {
+    removed = true
+    print json.encode({polls: polls, cancelled: cancelled, removed: true, stopped: null})
+    exit 0
+  }
+  Err(e) => {
+    print json.encode({polls: polls, cancelled: cancelled, removed: false, stopped: {stage: "remove", job: null, kind: kind_name(e)}})
+    exit 5
+  }
+}

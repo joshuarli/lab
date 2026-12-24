@@ -1,0 +1,97 @@
+use svc
+
+if args.len() != 1 {
+  eprint "usage: main.xsh COMMIT"
+  exit 2
+}
+
+let commit = args[0]
+
+match svc.checks_list(commit) {
+  Ok(checks) => {
+    match svc.approvals_list(commit) {
+      Ok(approvals) => {
+        var reasons: List[Str] = []
+
+        if checks.len() == 0 {
+          reasons += ["no-checks"]
+        } else {
+          let pending = false
+          for c in checks {
+            if c.status != "completed" {
+              pending = true
+            }
+          }
+          if pending {
+            reasons += ["checks-pending"]
+          }
+
+          let failed = false
+          for c in checks {
+            if c.status == "completed" and not (c.conclusion == "success" or c.conclusion == "skipped") {
+              failed = true
+            }
+          }
+          if failed {
+            reasons += ["checks-failed"]
+          }
+        }
+
+        let blocked = false
+        let approved = 0
+        for a in approvals {
+          if a.state == "changes_requested" {
+            blocked = true
+          }
+          if a.state == "approved" {
+            approved += 1
+          }
+        }
+
+        if blocked {
+          reasons += ["blocked-review"]
+        }
+        if approved < 2 {
+          reasons += ["not-enough-approvals"]
+        }
+
+        if reasons.len() > 0 {
+          print (json.encode({allowed: false, reasons: reasons, deployment: null, error: null})?)
+          exit 4
+        }
+
+        match svc.deployments_list(commit) {
+          Ok(deployments) => {
+            if deployments.len() > 0 {
+              print (json.encode({allowed: true, reasons: [], deployment: deployments[0].id, error: null})?)
+              exit 0
+            }
+
+            match svc.deployments_create(commit) {
+              Ok(d) => {
+                print (json.encode({allowed: true, reasons: [], deployment: d.id, error: null})?)
+                exit 0
+              }
+              Err(e) => {
+                print (json.encode({allowed: false, reasons: [], deployment: null, error: kind_name(e)})?)
+                exit 5
+              }
+            }
+          }
+          Err(e) => {
+            print (json.encode({allowed: false, reasons: [], deployment: null, error: kind_name(e)})?)
+            exit 5
+          }
+        }
+      }
+      Err(e) => {
+        print (json.encode({allowed: false, reasons: [], deployment: null, error: kind_name(e)})?)
+        exit 5
+      }
+    }
+  }
+  Err(e) => {
+    print (json.encode({allowed: false, reasons: [], deployment: null, error: kind_name(e)})?)
+    exit 5
+  }
+}

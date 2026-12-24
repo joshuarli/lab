@@ -1,0 +1,125 @@
+pure in_cycle(start: Str, graph: Map[List[Str]>, names: List[Str]) -> Bool {
+  var queue: List[Str] = []
+  let start_deps = graph.get(start) ?? []
+  for dep in start_deps {
+    if dep in names {
+      queue += [dep]
+    }
+  }
+  var visited: List[Str] = []
+  var i = 0
+  while i < queue.len() {
+    let cur = queue[i]
+    if cur == start {
+      return true
+    }
+    if cur not in visited {
+      visited += [cur]
+      let cur_deps = graph.get(cur) ?? []
+      for dep in cur_deps {
+        if dep in names and dep not in visited and dep not in queue {
+          queue += [dep]
+        }
+      }
+    }
+    i += 1
+  }
+  return false
+}
+
+if args.len() != 1 {
+  eprint "usage: ROOT"
+  exit 2
+}
+
+let root_arg = args[0]
+let root = fp"{root_arg}"
+let root_result = fs.children(root, stat: true)
+
+match root_result {
+  Ok(root_stream) => {
+    let root_entries = root_stream |> sort-by .name
+    var service_names: List[Str] = []
+    var run_findings: Map[Str] = {}
+    var deps_map: Map[List[Str]> = {}
+
+    for entry in root_entries {
+      if entry.kind == "dir" {
+        let name = entry.name
+        service_names += [name]
+        run_findings[name] = "missing-run"
+        var dep_list: List[Str] = []
+        let svc_result = fs.children(entry.path, stat: true)
+        match svc_result {
+          Ok(svc_stream) => {
+            for child in svc_stream {
+              if child.name == "run" {
+                if child.kind == "file" {
+                  if child.owner_executable or child.group_executable or child.other_executable {
+                    run_findings[name] = ""
+                  } else {
+                    run_findings[name] = "not-executable"
+                  }
+                }
+              }
+              if child.name == "depends" {
+                if child.kind != "file" {
+                  eprint "usage: depends is not a regular file"
+                  exit 2
+                }
+                guard let text = child.path.read_text() else {
+                  eprint "usage: cannot read depends"
+                  exit 2
+                }
+                for raw_line in text.split("\n") {
+                  let dep_name = raw_line.trim()
+                  if dep_name != "" and dep_name not in dep_list {
+                    dep_list += [dep_name]
+                  }
+                }
+              }
+            }
+          }
+          Err(_) => {
+            eprint "usage: cannot read service directory"
+            exit 2
+          }
+        }
+        deps_map[name] = dep_list
+      }
+    }
+
+    var findings: List[Str] = []
+    for name in service_names {
+      let run_finding = run_findings.get(name) ?? ""
+      if run_finding == "missing-run" {
+        findings += [f"missing-run {name}"]
+      }
+      if run_finding == "not-executable" {
+        findings += [f"not-executable {name}"]
+      }
+      let deps = deps_map.get(name) ?? []
+      for dep in deps {
+        if dep not in service_names {
+          findings += [f"dangling {name} {dep}"]
+        }
+      }
+      if in_cycle(name, deps_map, service_names) {
+        findings += [f"cycle {name}"]
+      }
+    }
+
+    for line in findings {
+      print $line
+    }
+
+    if findings.len() > 0 {
+      exit 4
+    }
+    exit 0
+  }
+  Err(_) => {
+    eprint "usage: ROOT is not an existing directory"
+    exit 2
+  }
+}

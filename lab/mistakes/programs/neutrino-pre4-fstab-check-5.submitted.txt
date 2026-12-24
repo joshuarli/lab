@@ -1,0 +1,103 @@
+type Entry = {line: Int, mountpoint: Str, options: List[Str]}
+type Required = {mountpoint: Str, options: List[Str]}
+
+let fstab = p"/work/fstab".read_text()?
+let required = p"/work/required".read_text()?
+
+var entries: List[Entry] = []
+var malformed_lines: List[Int] = []
+
+let fstab_lines = fstab.lines()
+for i in range(fstab_lines.len()) {
+  let line = fstab_lines[i].trim()
+  if line.is_empty() {
+    continue
+  }
+  if line.starts_with("#") {
+    continue
+  }
+  let fields = line.fields()
+  if fields.len() != 6 {
+    malformed_lines += [i + 1]
+    continue
+  }
+  let mountpoint = fields[1]
+  let options_text = fields[3]
+  if !mountpoint.starts_with("/") {
+    malformed_lines += [i + 1]
+    continue
+  }
+  let option_parts = options_text.split(",")
+  let ok = option_parts.len() > 0
+  for o in option_parts {
+    if o.is_empty() {
+      ok = false
+    }
+  }
+  if !ok {
+    malformed_lines += [i + 1]
+    continue
+  }
+  entries += [Entry(line: i + 1, mountpoint: mountpoint, options: option_parts)]
+}
+
+var findings: List[Str] = []
+for line_no in malformed_lines {
+  findings += [f"malformed {line_no}"]
+}
+
+var counts: Map[Int] = {}
+for e in entries {
+  let n = counts.get(e.mountpoint) ?? 0
+  counts[e.mountpoint] = n + 1
+}
+var duplicates: List[Str] = []
+for mp in counts.keys() {
+  let n = counts.get(mp) ?? 0
+  if n > 1 {
+    duplicates += [mp]
+  }
+}
+for mp in duplicates |> sort() {
+  findings += [f"duplicate {mp}"]
+}
+
+var req_records: List[Required] = []
+let req_lines = required.lines()
+for line in req_lines {
+  let trimmed = line.trim()
+  if trimmed.is_empty() or trimmed.starts_with("#") {
+    continue
+  }
+  let fields = trimmed.fields()
+  req_records += [Required(mountpoint: fields[0], options: fields[1..])]
+}
+let sorted_req = req_records |> sort-by { |r| r.mountpoint }
+
+for r in sorted_req {
+  var first_entry: Entry? = null
+  for e in entries {
+    if e.mountpoint == r.mountpoint {
+      first_entry = e
+      break
+    }
+  }
+  if first_entry == null {
+    findings += [f"missing {r.mountpoint}"]
+  } else {
+    let entry = first_entry
+    for opt in r.options {
+      if !(opt in entry.options) {
+        findings += [f"wrong-option {r.mountpoint} {opt}"]
+      }
+    }
+  }
+}
+
+for f in findings {
+  print $f
+}
+
+if findings.len() > 0 {
+  exit 4
+}

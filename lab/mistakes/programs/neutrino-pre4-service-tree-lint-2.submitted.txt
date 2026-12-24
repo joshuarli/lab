@@ -1,0 +1,39 @@
+let root = fp"$args[0]"
+if args.len() != 1 {
+  eprint "usage: xsh main.xsh ROOT"
+  exit 2
+}
+if root.is_dir() ?? false {
+  eprint "usage: ROOT must be an existing directory"
+  exit 2
+}
+
+let services: List[Str] = []
+let deps: Map[Str, List[Str]] = {}
+let has_run: Map[Str, Str] = {}
+let missing_run: Map[Str, Bool] = {}
+let not_executable: Map[Str, Bool] = {}
+let bad_depends: Bool = false
+
+for entry in fs.children(root)? {
+  if entry.kind == "dir" {
+    let name = entry.name
+    services += [name]
+    let run_path = entry.path / "run"
+    let run_kind = "absent"
+    if run_path.exists() ?? false {
+      if run_path.is_dir() ?? false {
+        run_kind = "dir"
+      } else {
+        run_kind = "file"
+      }
+    }
+    if run_kind == "file" {
+      let mode = 0
+      if run_path.read_text()? == "" { }
+      let executable = false
+      let file_entry = fs.children(entry.path, stat: true)?
+      ...
+    }
+  }
+}

@@ -1,0 +1,78 @@
+let args = args
+
+if args.len() == 0 {
+  eprint "usage: xsh main.xsh FRAGMENT..."
+  exit 2
+}
+
+let config: Map[Str] = {}
+let overrides: List[{key: Str, before: Str, after: Str}] = []
+
+for fragment in args {
+  let path = p"$fragment"
+  let text = path.read_text()
+  if text is Err(_) {
+    eprint "error: cannot read fragment: $fragment"
+    exit 2
+  }
+  let lines = text.split("\n")
+  for line in lines {
+    let line = line.trim()
+    if line.is_empty() {
+      continue
+    }
+    let name: Str? = null
+    let value: Str? = null
+
+    let rx = rx"^# ([A-Z][A-Z0-9_]*) is not set$"
+    if rx.matches(line) {
+      let parts = rx.captures(line)
+      let name = parts[1]
+      let value = "n"
+    } else {
+      let rx2 = rx"^([A-Z][A-Z0-9_]*)=(.*)$"
+      if rx2.matches(line) {
+        let parts = rx2.captures(line)
+        let name = parts[1]
+        let value = parts[2]
+      }
+    }
+
+    if name != null and value != null {
+      let key = name
+      let new_value = value
+      if key in config {
+        let old_value = config[key]
+        overrides += [{key: key, before: old_value, after: new_value}]
+      }
+      config[key] = new_value
+    }
+  }
+}
+
+let requested_path = p"/work/requested.txt"
+let requested_text = requested_path.read_text()?
+let requested = []
+for line in requested_text.split("\n") {
+  let line = line.trim()
+  if line.is_empty() {
+    continue
+  }
+  if line not in requested {
+    requested += [line]
+  }
+}
+
+let missing = []
+for name in requested {
+  if name not in config {
+    missing += [name]
+  }
+}
+
+let out = {
+  config: config,
+  overridden: overrides,
+  missing: missing
+}
+print json.encode(out)?

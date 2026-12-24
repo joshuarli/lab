@@ -1,0 +1,112 @@
+let args = args
+if args.len() != 1 {
+  eprint "usage: xsh main.xsh ROOT"
+  exit 2
+}
+let root = fp"{args[0]}"
+if root.exists()? == false or root.is_dir()? == false {
+  eprint "usage: ROOT must be an existing directory"
+  exit 2
+}
+
+let services = []
+for e in fs.children(root)? {
+  if e.kind == "dir" {
+    services += [e.name]
+  }
+}
+services.sort()
+
+let deps: Map[Str] = {}
+for name in services {
+  let depends = fp"{root}/{name}/depends"
+  let text = depends.read_text()?
+  let lines = text.lines()
+  let deps_list: List[Str] = []
+  for line in lines {
+    let trimmed = line.trim()
+    if trimmed != "" {
+      if trimmed not in deps_list {
+        deps_list += [trimmed]
+      }
+    }
+  }
+  deps[name] = deps_list
+}
+
+let existing = {}
+for name in services {
+  existing[name] = true
+}
+
+let in_cycle: Map[Str] = {}
+for name in services {
+  if deps[name].len() == 0 {
+    continue
+  }
+  let reachable: List[Str] = []
+  let stack: List[Str] = []
+  let visited: Map[Str] = {}
+  let path: List[Str] = []
+  let found = false
+  // DFS for cycle containing name
+  let stack = [name]
+  let visited = {}
+  let path = []
+  let found = false
+  while stack.len() > 0 and not found {
+    let cur = stack[0]
+    stack.drop(1)
+    if cur in path {
+      found = true
+      break
+    }
+    if cur not in visited {
+      visited[cur] = true
+      path += [cur]
+      for dep in deps[cur] {
+        if dep in existing and dep not in path {
+          stack += [dep]
+        }
+      }
+    }
+  }
+  if found {
+    in_cycle[name] = true
+  }
+}
+
+let findings: List[Str] = []
+for name in services {
+  let run = fp"{root}/{name}/run"
+  let run_exists = run.exists()?
+  let run_is_regular = false
+  if run_exists {
+    let run_kind = run.kind()?
+    run_is_regular = run_kind == "file"
+  }
+  if not run_exists or not run_is_regular {
+    findings += [f"missing-run {name}"]
+  } else {
+    let exec_bits = run.executable()?
+    if not exec_bits {
+      findings += [f"not-executable {name}"]
+    }
+  }
+  for dep in deps[name] {
+    if dep not in existing {
+      findings += [f"dangling {name} {dep}"]
+    }
+  }
+  if in_cycle[name] {
+    findings += [f"cycle {name}"]
+  }
+}
+
+for finding in findings {
+  print finding
+}
+if findings.len() > 0 {
+  exit 4
+}
+exit 0

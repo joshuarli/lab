@@ -1,0 +1,94 @@
+use svc
+
+let argv = args
+
+if argv.len() != 1 {
+  eprint "usage: main.xsh RUNNER"
+  exit 2
+}
+
+let runner = argv[0]
+
+var polls = 0
+var cancelled: List[Str] = []
+var removed = false
+type Stopped = {stage: Str, job: Str?, kind: Str}
+var stopped: Stopped? = null
+
+pure kind_of(e: svc.ServiceError) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}
+
+match svc.runner_pause(runner) {
+  Ok(_) => {}
+  Err(e) => {
+    stopped = {stage: "pause", job: null, kind: kind_of(e)}
+  }
+}
+
+if stopped == null {
+  var last_jobs: List[svc.Job] = []
+  var done = false
+  while polls < 4 and not done {
+    match svc.jobs_list(runner) {
+      Ok(jobs) => {
+        polls = polls + 1
+        last_jobs = jobs
+        let running = [j for j in jobs if j.state == "running"]
+        if running.len() == 0 {
+          done = true
+        }
+      }
+      Err(e) => {
+        polls = polls + 1
+        stopped = {stage: "list", job: null, kind: kind_of(e)}
+        done = true
+      }
+    }
+  }
+}
+
+if stopped == null {
+  let to_cancel = [j for j in last_jobs if j.state == "running" or j.state == "queued"]
+  let sorted = to_cancel |> sort()
+  for j in sorted {
+    match svc.jobs_cancel(j.id) {
+      Ok(_) => {
+        cancelled = cancelled + [j.id]
+      }
+      Err(e) => {
+        stopped = {stage: "cancel", job: j.id, kind: kind_of(e)}
+        break
+      }
+    }
+  }
+}
+
+if stopped == null {
+  match svc.runner_remove(runner) {
+    Ok(_) => {
+      removed = true
+    }
+    Err(e) => {
+      stopped = {stage: "remove", job: null, kind: kind_of(e)}
+    }
+  }
+}
+
+let out = {polls: polls, cancelled: cancelled, removed: removed, stopped: stopped}
+print json.encode(out)?
+
+if stopped == null {
+  exit 0
+} else {
+  exit 5
+}

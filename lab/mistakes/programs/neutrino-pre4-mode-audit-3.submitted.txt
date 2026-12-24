@@ -1,0 +1,147 @@
+let args: List[Str] = args
+
+if args.len() == 1 {
+  let fix = false
+  let root_text = args[0]
+} else if args.len() == 2 {
+  if args[0] == "--fix" {
+    let fix = true
+    let root_text = args[1]
+  } else {
+    eprint "usage error: expected ROOT or --fix ROOT"
+    exit 2
+  }
+} else {
+  eprint "usage error: expected ROOT or --fix ROOT"
+  exit 2
+}
+
+let root = p"{root_text}"
+if !root.exists()? {
+  eprint "usage error: ROOT is not an existing directory"
+  exit 2
+}
+if !root.is_dir()? {
+  eprint "usage error: ROOT is not a directory"
+  exit 2
+}
+
+let policy_text = p"/work/policy.txt".read_text()?
+let lines = policy_text.split("\n")
+type Rule = {mode: Int, path: Str}
+type Mismatch = {path: Str, actual: Int, expected: Int}
+
+let rules: List[Rule] = []
+
+for line in lines {
+  let trimmed = line.trim()
+  if trimmed.len() == 0 or trimmed.starts_with("#") {
+    continue
+  }
+  let fields = trimmed.fields()
+  if fields.len() != 2 {
+    eprint "usage error: malformed policy"
+    exit 2
+  }
+  let mode_text = fields[0]
+  let path_text = fields[1]
+  if mode_text.len() != 3 {
+    eprint "usage error: malformed policy"
+    exit 2
+  }
+  let ok_mode = true
+  for ch in mode_text {
+    if ch < "0" or ch > "7" {
+      ok_mode = false
+      break
+    }
+  }
+  if !ok_mode {
+    eprint "usage error: malformed policy"
+    exit 2
+  }
+  if !path_text.starts_with("/") {
+    eprint "usage error: malformed policy"
+    exit 2
+  }
+  if path_text != "/" and path_text.ends_with("/") {
+    eprint "usage error: malformed policy"
+    exit 2
+  }
+  let mode = 0
+  for ch in mode_text {
+    let d = ch.parse_int()?
+    mode = mode * 8 + d
+  }
+  rules += [{mode: mode, path: path_text}]
+}
+
+let mismatches: List[Mismatch] = []
+
+for entry in fs.walk(root, gitignore: false, hidden: true)? {
+  if entry.kind != "dir" and entry.kind != "file" {
+    continue
+  }
+  let path = if entry.path.relative_to(root).display() == "" {
+    root_text
+  } else {
+    root_text + "/" + entry.path.relative_to(root).display()
+  }
+  let winning_rule: Rule? = null
+  let best_len = -1
+  let best_index = -1
+  for i in range(rules.len()) {
+    let rule = rules[i]
+    if rule.path == "/" {
+      let len = rule.path.byte_len()
+      if len > best_len {
+        best_len = len
+        best_index = i
+      } else if len == best_len and i > best_index {
+        best_index = i
+      }
+    } else if path == rule.path or path.starts_with(rule.path + "/") {
+      let len = rule.path.byte_len()
+      if len > best_len {
+        best_len = len
+        best_index = i
+      } else if len == best_len and i > best_index {
+        best_index = i
+      }
+    }
+  }
+  if best_index < 0 {
+    continue
+  }
+  let rule = rules[best_index]
+  if entry.mode != rule.mode {
+    mismatches += [{path: path, actual: entry.mode, expected: rule.mode}]
+  }
+}
+
+let sorted = mismatches |> sort-by { |m| m.path }
+
+for m in sorted {
+  let actual_s = ""
+  let expected_s = ""
+  for i in range(3) {
+    let d = (m.actual // (8 ** (2 - i))) % 8
+    actual_s += f"{d}"
+    let d2 = (m.expected // (8 ** (2 - i))) % 8
+    expected_s += f"{d2}"
+  }
+  print f"{m.path} {actual_s} {expected_s}"
+}
+
+if !fix {
+  if mismatches.len() > 0 {
+    exit 4
+  }
+  exit 0
+}
+
+for m in mismatches {
+  let path = p"{m.path}"
+  path.chmod(m.expected)?
+}
+exit 0

@@ -1,0 +1,48 @@
+let args = args
+if args.len() == 0 {
+  eprint "usage: main.xsh <source>..."
+  exit 2
+}
+
+let sources: List[Str] = args |> sort()
+let kept: List[Event] = []
+let seen: List[Str] = []
+let unavailable: List[Str] = []
+var duplicates = 0
+
+for source in sources {
+  let events: List[Event] = []
+  var offset = 0
+  var done = false
+  while not done {
+    let r = svc.events_page(source, offset, 3)
+    match r {
+      Ok(page) => {
+        for e in page {
+          if e.id not in seen {
+            seen += [e.id]
+            kept += [e]
+          } else {
+            duplicates += 1
+          }
+        }
+        if page.len() == 3 {
+          offset = offset + 3
+        } else {
+          done = true
+        }
+      }
+      Err(_) => {
+        unavailable += [source]
+        done = true
+      }
+    }
+  }
+}
+
+let out = {events: kept |> sort-by { |e| e.id } |> sort-by { |e| e.at }, unavailable: unavailable, duplicates: duplicates}
+print (json.encode(out)?)
+if unavailable.len() == 0 {
+  exit 0
+}
+exit 4

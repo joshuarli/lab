@@ -1,0 +1,107 @@
+cli main(root: Path, fix: Bool = false) {
+  if !root.exists()? {
+    print "ROOT is not an existing directory"
+    exit 2
+  }
+  if !root.is_dir()? {
+    print "ROOT is not an existing directory"
+    exit 2
+  }
+
+  let policy_path = p"/work/policy.txt"
+  let text = policy_path.read_text()?
+  var rules: List[Rule] = []
+  var bad = false
+  for line in text.split("\n") {
+    let trimmed = line.trim()
+    if trimmed == "" or trimmed.starts_with("#") {
+      continue
+    }
+    let fields = trimmed.fields()
+    if fields.len() != 2 {
+      bad = true
+      continue
+    }
+    let mode_text = fields[0]
+    let path_text = fields[1]
+    if !rx"[0-7]{3}".matches(mode_text) {
+      bad = true
+      continue
+    }
+    if !path_text.starts_with("/") {
+      bad = true
+      continue
+    }
+    if path_text.ends_with("/") and path_text != "/" {
+      bad = true
+      continue
+    }
+    let mode = 0
+    for i in range(3) {
+      let digit = mode_text.byte_slice(i, 1).parse_int()?
+      mode = mode * 8 + digit
+    }
+    rules += [Rule(path: path_text, mode: mode, index: rules.len())]
+  }
+  if bad {
+    print "policy file is malformed"
+    exit 2
+  }
+
+  type Entry = {path: Str, mode: Int}
+
+  let root_path = root.display()
+  var entries: List[Entry] = []
+  let root_mode = root.mode()?
+  entries += [Entry(path: root_path, mode: root_mode)]
+
+  let walk_entries = collect {
+    for entry in fs.walk(root, gitignore: false, hidden: true)? {
+      if entry.kind == "dir" or entry.kind == "file" {
+        entries += [Entry(path: root_path + "/" + entry.path.relative_to(root).display(), mode: entry.mode)]
+      }
+    }
+  }
+
+  let mismatches: List[{path: Str, actual: Int, expected: Int}] = []
+  for entry in entries {
+    var best_index = -1
+    var best_len = -1
+    for i in range(rules.len()) {
+      let rule = rules[i]
+      let path = entry.path
+      if rule.path == "/" or path == rule.path or path.starts_with(rule.path + "/") {
+        let len = rule.path.byte_len()
+        if len > best_len or (len == best_len and i > best_index) {
+          best_len = len
+          best_index = i
+        }
+      }
+    }
+    if best_index < 0 {
+      continue
+    }
+    let expected = rules[best_index].mode
+    if entry.mode != expected {
+      mismatches += [{path: entry.path, actual: entry.mode, expected: expected}]
+    }
+  }
+
+  let sorted = mismatches |> sort-by .path
+  for m in sorted {
+    print f"{m.path} {octal(m.actual)} {octal(m.expected)}"
+  }
+
+  if !fix {
+    if sorted.len() > 0 {
+      exit 4
+    }
+    exit 0
+  }
+
+  for m in sorted {
+    let p = p"{m.path}"
+    p.chmod(m.expected)?
+  }
+  exit 0
+}

@@ -1,0 +1,40 @@
+use svc
+
+cli main(group: Str) {
+  let accounts = svc.accounts_list(group)?
+  var results: List[{account: Str, outcome: Str, stage: Str?, kind: Str?}] = []
+
+  for account in accounts |> sort-by .name {
+    let key = svc.keys_create(account.name)
+    if key is Ok(k) {
+      let store = svc.keys_store(account.name, k.id, k.secret)
+      if store is Ok(_) {
+        let verify = svc.keys_verify(account.name, k.id)
+        if verify is Ok(_) {
+          let revoke = svc.keys_revoke(account.name, account.current)
+          if revoke is Ok(_) {
+            results += [{account: account.name, outcome: "rotated", stage: null, kind: null}]
+          } else {
+            let e = revoke.err()
+            results += [{account: account.name, outcome: "failed", stage: "revoke", kind: kind_name(e)}]
+          }
+        } else {
+          let e = verify.err()
+          results += [{account: account.name, outcome: "failed", stage: "verify", kind: kind_name(e)}]
+        }
+      } else {
+        let e = store.err()
+        results += [{account: account.name, outcome: "failed", stage: "store", kind: kind_name(e)}]
+      }
+    } else {
+      let e = key.err()
+      results += [{account: account.name, outcome: "failed", stage: "create", kind: kind_name(e)}]
+    }
+  }
+
+  print json.encode({"results": results})?
+  if results.len() > 0 and results.any { |r| r.outcome == "failed" } {
+    exit 5
+  }
+  exit 0
+}

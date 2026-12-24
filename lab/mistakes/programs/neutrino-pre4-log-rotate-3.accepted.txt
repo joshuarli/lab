@@ -1,0 +1,95 @@
+pure is_digits(s: Str) -> Bool {
+  rx"^[0-9]+$".matches(s)
+}
+
+pure parse_positive(s: Str) -> Int {
+  if is_digits(s) {
+    s.parse_int() ?? 0
+  } else {
+    0
+  }
+}
+
+pure rotated_number(name: Str) -> Int {
+  let caps = rx"^app\.log\.([1-9][0-9]*)$".captures(name)
+  if caps.len() > 1 {
+    caps[1].parse_int() ?? 0
+  } else {
+    0
+  }
+}
+
+type Rot = {num: Int, path: Path}
+
+if args.len() != 3 {
+  eprint "usage: DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let max_bytes = parse_positive(args[1])
+if max_bytes == 0 {
+  eprint "usage: MAX_BYTES must be a positive decimal integer"
+  exit 2
+}
+
+let keep = parse_positive(args[2])
+if keep == 0 {
+  eprint "usage: KEEP must be a positive decimal integer"
+  exit 2
+}
+
+let dir: Path = args[0] as Path
+let dir_ok = dir.is_dir() ?? false
+if dir_ok == false {
+  eprint "usage: DIR must be an existing directory"
+  exit 2
+}
+
+var has_app = false
+var app_kind = ""
+var app_size = 0
+var app_path: Path = dir / "app.log"
+var rotated: List[Rot] = []
+
+for entry in fs.children(dir)? {
+  if entry.name == "app.log" {
+    has_app = true
+    app_kind = entry.kind
+    app_size = entry.size
+    app_path = entry.path
+  } else {
+    if entry.kind == "file" {
+      let n = rotated_number(entry.name)
+      if n > 0 {
+        rotated += [Rot(num: n, path: entry.path)]
+      }
+    }
+  }
+}
+
+if has_app == false {
+  exit 0
+}
+
+if app_kind != "file" {
+  eprint "usage: app.log is not a regular file"
+  exit 2
+}
+
+if app_size <= max_bytes {
+  exit 0
+}
+
+rotated = rotated |> sort-by(desc: true) .num
+
+for r in rotated {
+  if r.num + 1 > keep {
+    r.path.remove()?
+  } else {
+    let dest = dir / f"app.log.{r.num + 1}"
+    r.path.rename(to: dest)?
+  }
+}
+
+let first_dest = dir / "app.log.1"
+app_path.rename(to: first_dest)?

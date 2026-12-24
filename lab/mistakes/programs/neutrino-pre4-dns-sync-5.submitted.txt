@@ -1,0 +1,70 @@
+use svc
+
+type Desired = {name: Str, rtype: Str, value: Str}
+
+cli main(zone: Str, owner: Str) {
+  let text = p"/work/records".read_text()?
+
+  var desired: Map[Str, Desired] = {}
+  for line in text.lines() {
+    let trimmed = line.trim()
+    if trimmed.is_empty() { continue }
+    if trimmed.starts_with("#") { continue }
+    let fields = trimmed.fields()
+    let key = f"{fields[0]}|{fields[1]}"
+    desired[key] = Desired(name: fields[0], rtype: fields[1], value: fields[2])
+  }
+
+  let records = svc.dns_list(zone)?
+  var managed: Map[Str, svc.DnsRecord] = {}
+  var managed_list: List[svc.DnsRecord] = []
+  for r in records {
+    if r.owner == owner {
+      let key = f"{r.name}|{r.rtype}"
+      managed[key] = r
+      managed_list += [r]
+    }
+  }
+
+  var desired_list: List[Desired] = []
+  for {key, value: d} in desired {
+    desired_list += [d]
+  }
+
+  let desired_sorted = desired_list
+    |> sort-by { |d| d.rtype }
+    |> sort-by { |d| d.name }
+
+  let managed_sorted = managed_list
+    |> sort-by { |r| r.rtype }
+    |> sort-by { |r| r.name }
+
+  var created: List[Str] = []
+  var updated: List[Str] = []
+  var deleted: List[Str] = []
+
+  for d in desired_sorted {
+    let key = f"{d.name}|{d.rtype}"
+    if key not in managed {
+      let r = svc.dns_create(zone, d.name, d.rtype, d.value, owner)?
+      created += [r.id]
+    } else {
+      let m = managed[key]
+      if m.value != d.value {
+        let r = svc.dns_update(m.id, d.value)?
+        updated += [r.id]
+      }
+    }
+  }
+
+  for r in managed_sorted {
+    let key = f"{r.name}|{r.rtype}"
+    if key not in desired {
+      let d = svc.dns_delete(r.id)?
+      deleted += [d.id]
+    }
+  }
+
+  let line = json.encode({created: created, updated: updated, deleted: deleted})?
+  print $line
+}

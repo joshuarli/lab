@@ -1,0 +1,79 @@
+use svc
+
+cli main(group: Str) {
+  let accounts = svc.accounts_list(group)?
+  let sorted = accounts |> sort-by .name
+
+  let results: List[{account: Str, outcome: Str, stage: Str?, kind: Str?}] = []
+
+  for account in sorted {
+    let outcome: Str = "failed"
+    let stage: Str? = null
+    let kind: Str? = null
+    let key: Key? = null
+
+    let created = svc.keys_create(account.name)
+    if created is Err(e) {
+      outcome = "failed"
+      stage = "create"
+      kind = kind_name(e)
+    } else {
+      key = created.Ok
+      let stored = svc.keys_store(account.name, key.id, key.secret)
+      if stored is Err(e) {
+        outcome = "failed"
+        stage = "store"
+        kind = kind_name(e)
+      } else {
+        let verified = svc.keys_verify(account.name, key.id)
+        if verified is Err(e) {
+          outcome = "failed"
+          stage = "verify"
+          kind = kind_name(e)
+        } else {
+          let revoked = svc.keys_revoke(account.name, account.current)
+          if revoked is Err(e) {
+            outcome = "failed"
+            stage = "revoke"
+            kind = kind_name(e)
+          } else {
+            outcome = "rotated"
+            stage = null
+            kind = null
+          }
+        }
+      }
+    }
+
+    results += [{account: account.name, outcome: outcome, stage: stage, kind: kind}]
+  }
+
+  print (json.encode({results: results})?)
+
+  if results.len() == 0 {
+    exit 0
+  }
+  let any_failed = false
+  for r in results {
+    if r.outcome == "failed" {
+      any_failed = true
+    }
+  }
+  if any_failed {
+    exit 5
+  }
+  exit 0
+}
+
+pure kind_name(err: svc.ServiceError) -> Str {
+  match err {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+  }
+}

@@ -1,0 +1,72 @@
+type Override = {key: Str, before: Str, after: Str}
+
+var config: Map[Str, Str] = {}
+var overrides: List[Override] = []
+
+let args = args: List[Str]
+
+if args.len() == 0 {
+  eprint "usage: xsh FRAGMENT..."
+  exit 2
+}
+
+for fragment in args {
+  let text = fragment.read_text()?
+  let lines = text.split(separator: "\n")
+  for line in lines {
+    let line = line.trim()
+    if line.is_empty() {
+      continue
+    }
+
+    if rx"^# ([A-Z][A-Z0-9_]*) is not set$".captures(line).len() == 2 {
+      let name = rx"^# ([A-Z][A-Z0-9_]*) is not set$".captures(line)[1]
+      assign(name, "n")
+      continue
+    }
+
+    if line.starts_with("#") {
+      continue
+    }
+
+    if line.contains("=") {
+      let parts = line.split(separator: "=", maxsplit: 1)
+      let name = parts[0]
+      let value = parts[1]
+      if rx"^[A-Z][A-Z0-9_]*$".matches(name) {
+        assign(name, value)
+      }
+    }
+  }
+}
+
+let requested_text = p"/work/requested.txt".read_text()?
+let requested_lines = requested_text.split(separator: "\n")
+var requested: List[Str] = []
+for line in requested_lines {
+  let line = line.trim()
+  if line.is_empty() {
+    continue
+  }
+  if line not in requested {
+    requested += [line]
+  }
+}
+
+var missing: List[Str] = []
+for name in requested {
+  if config.get(name) is Err(_) {
+    missing += [name]
+  }
+}
+
+let output = { config: config, overridden: overrides, missing: missing }
+print (json.encode(output, field_order: ["config", "overridden", "missing"])?)
+
+proc assign(name: Str, value: Str) -> Unit {
+  let old = config.get(name) ?? null
+  if old != null {
+    overrides += [Override(key: name, before: old, after: value)]
+  }
+  config[name] = value
+}

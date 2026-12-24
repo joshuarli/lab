@@ -1,0 +1,85 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One service account and the id of its current access key.
+export type Account = {name: Str, current: Str}
+
+## A newly created access key and its secret.
+export type Key = {id: Str, secret: Str}
+
+## The id of the key whose secret was stored.
+export type Stored = {key: Str}
+
+## The id of a key that works.
+export type Verified = {key: Str}
+
+## The id of a revoked key.
+export type Revoked = {key: Str}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists the service accounts of a group. Effect: read.
+export proc accounts_list(group: Str, timeout: Duration = 10s) -> Result[List[Account], Error] {
+  call("accounts.list", {group}, timeout)?.require(List[Account])
+}
+
+## Creates a new pending access key for an account. Effect: write, not idempotent.
+export proc keys_create(account: Str, timeout: Duration = 10s) -> Result[Key, Error] {
+  call("keys.create", {account}, timeout)?.require(Key)
+}
+
+## Stores the secret of a new access key. Effect: write, not idempotent.
+export proc keys_store(account: Str, key: Str, secret: Str, timeout: Duration = 10s) -> Result[Stored, Error] {
+  call("keys.store", {account, key, secret}, timeout)?.require(Stored)
+}
+
+## Verifies that an access key works; it fails when the key does not work. Effect: read.
+export proc keys_verify(account: Str, key: Str, timeout: Duration = 10s) -> Result[Verified, Error] {
+  call("keys.verify", {account, key}, timeout)?.require(Verified)
+}
+
+## Revokes an access key. Effect: write, not idempotent.
+export proc keys_revoke(account: Str, key: Str, timeout: Duration = 10s) -> Result[Revoked, Error] {
+  call("keys.revoke", {account, key}, timeout)?.require(Revoked)
+}

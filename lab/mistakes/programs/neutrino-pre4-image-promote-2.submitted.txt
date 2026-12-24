@@ -1,0 +1,62 @@
+use svc
+
+type Copy = {arch: Str, digest: Str}
+type Out = {status: Str, copied: List[Copy], missing: List[Str], tag: Str?}
+
+let image = args[0]
+let tag = args[1]
+let from = args[2]
+let to = args[3]
+
+let arches = svc.images_arches(image)?
+let source_manifests = svc.images_manifests(image, from)?
+
+let source_digests: Map[Str] = {}
+for m in source_manifests {
+  source_digests[m.arch] = m.digest
+}
+
+let sorted_arches = arches |> sort()
+
+let missing: List[Str] = []
+for arch in sorted_arches {
+  if arch not in source_digests {
+    missing += [arch]
+  }
+}
+
+if missing.len() > 0 {
+  let value = Out(status: "blocked", copied: [], missing: missing, tag: null)
+  print (json.encode(value)?)
+  exit 4
+}
+
+let source_tag = svc.images_tag_get(image, from, tag)?
+let desired_digest = source_tag.digest
+
+let target_manifests = svc.images_manifests(image, to)?
+let target_digests: Map[Str] = {}
+for m in target_manifests {
+  target_digests[m.arch] = m.digest
+}
+
+let copied: List[Copy] = []
+for arch in sorted_arches {
+  if arch not in target_digests {
+    let source_digest = source_digests[arch]
+    let copied_manifest = svc.images_copy(image, from, to, source_digest)?
+    copied += [Copy(arch: copied_manifest.arch, digest: copied_manifest.digest)]
+  }
+}
+
+let target_tag = svc.images_tag_get(image, to, tag)?
+var status = "promoted"
+if target_tag.digest == desired_digest {
+  status = "unchanged"
+} else {
+  svc.images_tag_set(image, to, tag, desired_digest)?
+}
+
+let value = Out(status: status, copied: copied, missing: [], tag: desired_digest)
+print (json.encode(value)?)
+exit 0

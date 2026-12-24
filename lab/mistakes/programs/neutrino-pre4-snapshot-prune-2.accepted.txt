@@ -1,0 +1,105 @@
+use svc
+
+pure days_from_civil(y0: Int, m: Int, d: Int) -> Int {
+  let y = if m <= 2 { y0 - 1 } else { y0 }
+  let era = y / 400
+  let yoe = y - era * 400
+  let mp = if m > 2 { m - 3 } else { m + 9 }
+  let doy = (153 * mp + 2) / 5 + d - 1
+  let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+  era * 146097 + doe - 719468
+}
+
+pure date_days(s: Str) -> Int {
+  days_from_civil(s[0..4].parse_int() ?? 0, s[5..7].parse_int() ?? 0, s[8..10].parse_int() ?? 0)
+}
+
+if args.len() != 2 {
+  eprint "usage: main VOLUME TODAY"
+  exit 2
+}
+
+let volume = args[0]
+let today = args[1]
+let today_days = date_days(today)
+
+guard let snaps = svc.snapshots_list(volume) else {
+  eprint "failed to list snapshots"
+  exit 5
+}
+
+let sorted = snaps |> sort-by .taken
+
+var newest_taken = ""
+var best_by_date: Map[Str] = {}
+for s in snaps {
+  if s.taken > newest_taken {
+    newest_taken = s.taken
+  }
+  let date_str = s.taken[0..10]
+  let cur = best_by_date.get(date_str) ?? ""
+  if s.taken > cur {
+    best_by_date[date_str] = s.taken
+  }
+}
+
+var planned: List[Str] = []
+for s in sorted {
+  let date_str = s.taken[0..10]
+  let days = date_days(date_str)
+  let day_newest = (best_by_date.get(date_str) ?? "") == s.taken
+  let rem = (days % 7 + 7) % 7
+  let is_sunday = rem == 3
+  let in_daily = days >= today_days - 6 and days <= today_days
+  let in_weekly = days >= today_days - 34 and days <= today_days
+  let retained = day_newest and (in_daily or (is_sunday and in_weekly))
+  let protected = retained or s.held or s.taken == newest_taken
+  if !protected {
+    planned += [s.id]
+  }
+}
+
+var deleted: List[Str] = []
+var stopped_id: Str? = null
+var stopped_kind: Str? = null
+for id in planned {
+  let kind = match svc.snapshots_delete(id) {
+    Ok(_) => ""
+    Err(svc.ServiceError.Timeout {..}) => "Timeout"
+    Err(svc.ServiceError.Unavailable {..}) => "Unavailable"
+    Err(svc.ServiceError.RateLimited {..}) => "RateLimited"
+    Err(svc.ServiceError.NotFound {..}) => "NotFound"
+    Err(svc.ServiceError.PermissionDenied {..}) => "PermissionDenied"
+    Err(svc.ServiceError.Invalid {..}) => "Invalid"
+    Err(svc.ServiceError.Conflict {..}) => "Conflict"
+    Err(svc.ServiceError.Failed {..}) => "Failed"
+    else => "Failed"
+  }
+  if kind == "" {
+    deleted += [id]
+  } else {
+    stopped_id = id
+    stopped_kind = kind
+    break
+  }
+}
+
+var kept: List[Str] = []
+for s in sorted {
+  if s.id not in deleted {
+    kept += [s.id]
+  }
+}
+
+var stopped: Any = null
+if stopped_id != null {
+  stopped = {id: stopped_id ?? "", kind: stopped_kind ?? ""}
+}
+
+let out = {deleted: deleted, kept: kept, stopped: stopped}
+print (json.encode(out)?)
+
+if stopped_id != null {
+  exit 5
+}
+exit 0

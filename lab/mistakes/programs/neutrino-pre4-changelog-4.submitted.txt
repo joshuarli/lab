@@ -1,0 +1,86 @@
+let args = args
+
+if args.len() > 0 {
+  eprint "usage: changelog"
+  exit 2
+}
+
+let text = p"/work/commits.txt".read_text()?
+let lines = text.split("\n")
+
+var parsed: List[{type: Str, scope: Str?, desc: Str, breaking: Bool}] = []
+var unparsed: List[Str] = []
+
+for raw in lines {
+  let line = raw.trim()
+  if line.is_empty() {
+    continue
+  }
+
+  let re = rx"^([a-z]+)(?:\(([A-Za-z0-9\-_/.]+)\))?(!)?: (.+)$"
+  let m = re.captures(line)
+  if m.len() == 4 {
+    let type = m[0]
+    let scope = if m[1].is_empty() { null } else { m[1] }
+    let breaking = m[2] == "!"
+    let desc = m[3]
+    if type in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+      parsed.push({type: type, scope: scope, desc: desc, breaking: breaking})
+    } else {
+      unparsed.push(line)
+    }
+  } else {
+    unparsed.push(line)
+  }
+}
+
+for line in unparsed {
+  eprint f"unparsed: {line}"
+}
+
+var sections: Map[Str] = {}
+for c in parsed {
+  if c.breaking {
+    let section = "Breaking Changes"
+  } else if c.type == "feat" {
+    let section = "Features"
+  } else if c.type == "fix" {
+    let section = "Fixes"
+  } else if c.type == "perf" {
+    let section = "Performance"
+  } else if c.type == "docs" {
+    let section = "Documentation"
+  } else {
+    let section = "Other"
+  }
+  if !(section in sections) {
+    sections[section] = []
+  }
+  sections[section].push(c)
+}
+
+let order = ["Breaking Changes", "Features", "Fixes", "Performance", "Documentation", "Other"]
+let out: List[Str] = []
+for name in order {
+  if name in sections && sections[name].len() > 0 {
+    if out.len() > 0 {
+      out.push("")
+    }
+    out.push(f"### {name}")
+    for c in sections[name] {
+      if c.scope == null {
+        out.push(f"- {c.desc}")
+      } else {
+        out.push(f"- [{c.scope}] {c.desc}")
+      }
+    }
+  }
+}
+
+if out.len() > 0 {
+  print out.join("\n")
+}
+
+if unparsed.len() > 0 {
+  exit 4
+}

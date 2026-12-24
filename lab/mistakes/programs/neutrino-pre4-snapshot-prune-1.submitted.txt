@@ -1,0 +1,66 @@
+use svc
+
+let args = args
+if args.len() != 2 {
+  eprint "usage: main.xsh VOLUME TODAY"
+  exit 2
+}
+
+let volume = args[0]
+let today = args[1]
+
+let r = svc.snapshots_list(volume)
+if r is Err(e) {
+  eprint f"snapshots_list failed: {e.message}"
+  exit 5
+}
+
+let snapshots: List[svc.Snapshot] = r?
+
+let parts = today.split("-")
+let ty = parts[0].parse_int()?
+let tm = parts[1].parse_int()?
+let td = parts[2].parse_int()?
+let today_ns = time.from_calendar(year: ty, month: tm, day: td, utc: true)?
+
+let day_ns = 86400_000_000_000
+
+let dates: Map[Str] = {}
+for s in snapshots {
+  dates[s.taken[..10]] = s
+}
+
+let newest_taken = ""
+for s in snapshots {
+  if s.taken > newest_taken { newest_taken = s.taken }
+}
+
+let day_newest: Map[Str] = {}
+for s in snapshots {
+  let d = s.taken[..10]
+  if s.taken > day_newest.get(d)?.taken {
+    day_newest[d] = s
+  }
+}
+
+let kept_by_policy: Map[Str] = {}
+for s in snapshots {
+  let d = s.taken[..10]
+  let p = d.split("-")
+  let dy = p[0].parse_int()?
+  let dm = p[1].parse_int()?
+  let dd = p[2].parse_int()?
+  let d_ns = time.from_calendar(year: dy, month: dm, day: dd, utc: true)?
+  let day_index = d_ns / day_ns
+  let weekday = (day_index + 4) % 7
+  let daily = d_ns >= today_ns - 6 * day_ns and d_ns <= today_ns
+  let weekly = weekday == 0 and d_ns >= today_ns - 34 * day_ns and d_ns <= today_ns
+  if day_newest[d]?.id == s.id and (daily or weekly) {
+    kept_by_policy[s.id] = true
+  }
+}
+
+let protected: Map[Str] = {}
+for s in snapshots {
+  if kept_by_policy.get(s.id)?.?.then(true) { protected[s.id] = true }
+}

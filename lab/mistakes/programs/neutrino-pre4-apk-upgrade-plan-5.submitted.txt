@@ -1,0 +1,76 @@
+let installedText = p"/work/installed".read_text()?
+let availableText = p"/work/available".read_text()?
+
+var installed: Map[Str, Str] = {}
+var available: Map[Str, Str] = {}
+
+for line in installedText.lines() {
+  let line = line.trim()
+  if line.is_empty() { continue }
+  let fields = line.fields()
+  installed[fields[0]] = fields[1]
+}
+
+for line in availableText.lines() {
+  let line = line.trim()
+  if line.is_empty() { continue }
+  let fields = line.fields()
+  available[fields[0]] = fields[1]
+}
+
+type Version = { parts: List[Int], rev: Int }
+
+pure parse_version(v: Str) -> Version {
+  var nums: List[Int] = []
+  let revParts = v.split("-")
+  for p in revParts[0].split(".") {
+    nums += [p.parse_int()?]
+  }
+  let rev = if revParts.len() == 2 { revParts[1].parse_int()? } else { 0 }
+  Version(parts: nums, rev: rev)
+}
+
+pure version_cmp(a: Version, b: Version) -> Int {
+  let n = if a.parts.len() > b.parts.len() { a.parts.len() } else { b.parts.len() }
+  for i in range(n) {
+    let x = if i < a.parts.len() { a.parts[i] } else { 0 }
+    let y = if i < b.parts.len() { b.parts[i] } else { 0 }
+    if x != y { return x - y }
+  }
+  return a.rev - b.rev
+}
+
+var names: List[Str] = installed.keys() |> sort()
+for name in available.keys() {
+  if name not in names {
+    names += [name]
+  }
+}
+names = names |> sort()
+
+var out: List[Str] = []
+for name in names {
+  let iv = match installed.get(name) {
+    Ok(v) => v
+    else => null
+  }
+  let av = match available.get(name) {
+    Ok(v) => v
+    else => null
+  }
+  if iv == null and av == null { continue }
+  if iv == null {
+    out += [f"new {name} {av}"]
+  } else if av == null {
+    out += [f"vanished {name} {iv}"]
+  } else {
+    let cmp = version_cmp(parse_version(iv), parse_version(av))
+    if cmp > 0 {
+      out += [f"upgrade {name} {iv} -> {av}"]
+    }
+  }
+}
+
+for line in out {
+  print $line
+}

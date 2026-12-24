@@ -1,0 +1,85 @@
+use svc
+
+type Protected = {id: Str, reason: Str}
+type Failed = {id: Str, kind: Str}
+type Output = {deleted: List[Str], failed: List[Failed], protected: List[Protected]}
+
+proc kind_name(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+let grace = args[0].parse_int()?
+
+var manifests: List[svc.Manifest] = []
+var m_offset = 0
+while true {
+  let page = svc.manifests_list(m_offset, 4)?
+  manifests += page
+  if page.len() < 4 {
+    break
+  }
+  m_offset += 4
+}
+
+var blobs: List[svc.Blob] = []
+var b_offset = 0
+while true {
+  let page = svc.blobs_list(b_offset, 5)?
+  blobs += page
+  if page.len() < 5 {
+    break
+  }
+  b_offset += 5
+}
+
+let referenced = [m.blob for m in manifests]
+
+var eligible: List[svc.Blob] = []
+var protected_items: List[Protected] = []
+for b in blobs {
+  if b.id in referenced {
+    protected_items += [Protected(id: b.id, reason: "referenced")]
+  } else if b.age_s < grace {
+    protected_items += [Protected(id: b.id, reason: "young")]
+  } else {
+    eligible += [b]
+  }
+}
+
+let delete_results = eligible
+  |> par-map(jobs: 3, settle: true) { |b| svc.blobs_delete(b.id)? }
+  |> collect()
+
+var deleted: List[Str] = []
+var failed: List[Failed] = []
+for i in range(eligible.len()) {
+  let r = delete_results[i]
+  match r {
+    Ok(d) => deleted += [d.id]
+    Err(e) => failed += [Failed(id: eligible[i].id, kind: kind_name(e))]
+  }
+}
+
+let deleted_sorted = deleted
+  |> sort()
+  |> collect()
+let failed_sorted = failed
+  |> sort-by .id
+  |> collect()
+let protected_sorted = protected_items
+  |> sort-by .id
+  |> collect()
+
+let output = Output(deleted: deleted_sorted, failed: failed_sorted, protected: protected_sorted)
+print (json.encode(output)?)
+exit 4 unless failed_sorted.is_empty()

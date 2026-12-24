@@ -1,0 +1,76 @@
+##! Bindings for this task's fixture service.
+
+## A failed service call. The variant names the failure kind; Timeout, Unavailable and RateLimited are transient, the others are not.
+export error ServiceError = Timeout | Unavailable | RateLimited | NotFound | PermissionDenied | Invalid | Conflict | Failed
+
+## One architecture manifest of an image in a channel.
+export type Manifest = {digest: Str, arch: Str}
+
+## The digest a tag names in a channel, or null when the tag is absent.
+export type Tag = {digest: Str?}
+
+type Reply = {kind: Str, message: Str}
+
+pure failure(kind: Str, message: Str) -> ServiceError {
+  match kind {
+    "Timeout" => ServiceError.Timeout(message)
+    "Unavailable" => ServiceError.Unavailable(message)
+    "RateLimited" => ServiceError.RateLimited(message)
+    "NotFound" => ServiceError.NotFound(message)
+    "PermissionDenied" => ServiceError.PermissionDenied(message)
+    "Invalid" => ServiceError.Invalid(message)
+    "Conflict" => ServiceError.Conflict(message)
+    else => ServiceError.Failed(message)
+  }
+}
+
+proc call(operation: Str, input: Any, timeout: Duration) -> Result[Any] {
+  let request = {
+    method: "POST",
+    url: f"http://127.0.0.1:8080/call/{operation}",
+    headers: [{name: "content-type", value: "application/json"}],
+    body: bytes.from_text(json.encode(input)?),
+    timeout: timeout,
+    fail_status: false,
+  }
+  let response = match net.request(request) {
+    Ok(answer) => answer
+    Err(is Timeout) => {
+      return Err(ServiceError.Timeout(f"{operation} did not answer within {timeout}"))
+    }
+    Err(error) => {
+      return Err(ServiceError.Unavailable(f"{operation}: {error.message}"))
+    }
+  }
+  let decoded = json.decode(response.body.utf8()?)?
+  if response.status == 200 {
+    return json.get(decoded, ["output"])
+  }
+  let reply = decoded.require(Reply)?
+  Err(failure(reply.kind, reply.message))
+}
+
+## Lists the architectures an image must have. Effect: read.
+export proc images_arches(image: Str, timeout: Duration = 10s) -> Result[List[Str], Error] {
+  call("images.arches", {image}, timeout)?.require(List[Str])
+}
+
+## Lists the manifests of an image in a channel. Effect: read.
+export proc images_manifests(image: Str, channel: Str, timeout: Duration = 10s) -> Result[List[Manifest], Error] {
+  call("images.manifests", {image, channel}, timeout)?.require(List[Manifest])
+}
+
+## Copies a manifest into a channel. Effect: write, not idempotent.
+export proc images_copy(image: Str, from: Str, to: Str, digest: Str, timeout: Duration = 10s) -> Result[Manifest, Error] {
+  call("images.copy", {image, from, to, digest}, timeout)?.require(Manifest)
+}
+
+## Reads the digest a tag names in a channel. Effect: read.
+export proc images_tag_get(image: Str, channel: Str, tag: Str, timeout: Duration = 10s) -> Result[Tag, Error] {
+  call("images.tag_get", {image, channel, tag}, timeout)?.require(Tag)
+}
+
+## Makes a tag name a digest in a channel. Effect: write, not idempotent.
+export proc images_tag_set(image: Str, channel: Str, tag: Str, digest: Str, timeout: Duration = 10s) -> Result[Tag, Error] {
+  call("images.tag_set", {image, channel, tag, digest}, timeout)?.require(Tag)
+}

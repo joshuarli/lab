@@ -1,0 +1,67 @@
+use svc
+
+let pool = args[0]
+
+type Move = {from: Str, to: Str}
+type Failed = {from: Str, to: Str, kind: Str}
+
+var queues: List[Queue] = svc.queues_list(pool)?
+var moved: List[Move] = []
+var failed: Failed? = null
+
+while true {
+  let source: Queue? = null
+  for q in queues {
+    let excess = q.pending - q.limit
+    if excess > 0 {
+      if source == null or excess > source.pending - source.limit {
+        source = q
+      } else if excess == source.pending - source.limit and source.id > q.id {
+        source = q
+      }
+    }
+  }
+  if source == null { break }
+
+  let dest: Queue? = null
+  for q in queues {
+    let free = q.limit - q.pending
+    if free > 0 {
+      if dest == null or free > dest.limit - dest.pending {
+        dest = q
+      } else if free == dest.limit - dest.pending and dest.id > q.id {
+        dest = q
+      }
+    }
+  }
+  if dest == null { break }
+
+  let r = svc.queues_move(source.id, dest.id)
+  match r {
+    Ok(move) => {
+      moved += [{from: source.id, to: dest.id}]
+      for q in queues {
+        if q.id == source.id { q.pending = q.pending - 1 } else if q.id == dest.id { q.pending = q.pending + 1 }
+      }
+    }
+    Err(e) => {
+      var kind: Str = ""
+      match e {
+        svc.ServiceError.Timeout {..} => kind = "Timeout"
+        svc.ServiceError.Unavailable {..} => kind = "Unavailable"
+        svc.ServiceError.RateLimited {..} => kind = "RateLimited"
+        svc.ServiceError.NotFound {..} => kind = "NotFound"
+        svc.ServiceError.PermissionDenied {..} => kind = "PermissionDenied"
+        svc.ServiceError.Invalid {..} => kind = "Invalid"
+        svc.ServiceError.Conflict {..} => kind = "Conflict"
+        svc.ServiceError.Failed {..} => kind = "Failed"
+        else => kind = "Unknown"
+      }
+      failed = {from: source.id, to: dest.id, kind: kind}
+      break
+    }
+  }
+}
+
+print json.encode({moved: moved, failed: failed})
+exit 0 if failed == null else exit 4
