@@ -45,6 +45,15 @@ profile. B and C share one run that alternates their order, and A runs beside
 it. The digests are added here before the first call. All arms use a
 case-sensitive disk.
 
+**Correction, 01:27 UTC on December 24, before the counted run.** That revision
+still held Ember to Luna's cap of 8,192 output tokens. The earlier comparison
+used 32,768 ([XSH #1317](https://github.com/laputa-systems/xsh/pull/1317)), and
+34 of its programs passed 8,192. The first run was stopped two minutes in, after
+the cap had thrown out 2 of 36 trials. All 144 trials start again on
+`a220f2c3bc4eecc39ff56581c016a71af4c53868` (branch `exp/pre4-run`), which is
+the registered revision plus #1317. The 34 finished trials are not counted. The
+results of five, all in arm A, had been seen by then; none from B or C had.
+
 | Arm | Input | SHA-256 |
 | --- | --- | --- |
 | A | `xsh` | `4579a7f5a044d43fc0c3ffda50db9dfe44a40c605ac96186eafca972582c3b98` |
