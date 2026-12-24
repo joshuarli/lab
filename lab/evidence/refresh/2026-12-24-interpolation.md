@@ -75,3 +75,35 @@ Reopen this if failed programs often confuse the two forms, or for the smaller
 question of dropping `fp` alone, by letting an `f"..."` become a path where a
 path is expected. That idea is untested and must first show that path bytes
 survive.
+
+## Correction, 2026-12-24
+
+The rejection stands, but its main reason was wrong. A review pointed out that
+XSH already converts the two forms differently: `$path` in a command word keeps
+a path's bytes, and `{path}` in an `f` string becomes display text. Sharing one
+notation would not add that difference. The first point under
+[Why the rule differs](#why-the-rule-differs) is therefore no reason to refuse.
+
+Two reasons remain against the full proposal, where every plain string can
+insert a value:
+
+- Shell, Dockerfile and GraphQL text written without a raw prefix could insert
+  an XSH value with no error. Up to 243 existing strings name something that is
+  also bound in their file.
+- A plain string could no longer be trusted as the exact text the author wrote,
+  so it could not be used as a path without a conversion.
+
+There is also a smaller proposal that the study did not judge: keep the `f` and
+`fp` prefixes and write `$name` or `${expr}` inside them. Neither reason above
+applies to it. It is rejected for now on other evidence:
+
+- **Authors do not confuse the forms.** 166 of the 234 failed Ember and Glimmer
+  programs use `{...}` in an `f` string, with 793 holes. None of them has a `$`
+  there. This counts strings that fit on one line.
+- **The checker already names the fix** for `f"$name"` and `f"${name}"`.
+- **It would add a trap.** In a command, `$name.bak` reads a field, so
+  `fp"$dir/$name.tar"` would too, or the two would differ again.
+- **It costs more than it saves.** About 40,000 strings would change. A third of
+  the 53,513 holes are not bare names and would get longer.
+
+Reopen the smaller proposal if capable authors start to confuse the two forms.

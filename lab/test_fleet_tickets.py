@@ -81,3 +81,32 @@ def test_the_call_limit_stops_the_author(tmp_path, monkeypatch):
     monkeypatch.setattr(fleet, "CALL_LIMIT", 0)
     with pytest.raises(fleet.BudgetSpent):
         fleet.Author(tmp_path).ask("one", "text")
+
+
+def test_an_unreadable_judgement_is_not_charged_to_the_author(tmp_path, monkeypatch):
+    class Author:
+        out = tmp_path
+
+        def ask(self, name, text):
+            (tmp_path / "calls" / name).mkdir(parents=True)
+            return block("a\n", "b\n"), 1, 1
+
+    def unreadable(*_):
+        raise json.JSONDecodeError("cut", "", 0)
+
+    (tmp_path / "m.xsh").write_text("a\n")
+    monkeypatch.setattr(fleet, "judge", unreadable)
+    trial = fleet.Trial("t", "B", 1)
+    with pytest.raises(json.JSONDecodeError):
+        fleet.attempt_trial(trial, "t-B1", Author(), tmp_path, tmp_path, dict(module="m.xsh"), "", "")
+    assert trial.verdicts == []
+
+
+def test_a_resumed_trial_keeps_the_interrupted_call_in_the_budget(tmp_path, monkeypatch):
+    monkeypatch.setattr(fleet.Path, "home", lambda: tmp_path / "home")
+    author = fleet.Author(tmp_path)
+    (tmp_path / "calls/one").mkdir()
+    monkeypatch.setattr(fleet.subprocess, "run", lambda *_, **__: fleet.subprocess.CompletedProcess([], 1))
+    with pytest.raises(fleet.LostCall):
+        author.ask("one", "text")
+    assert len(list(tmp_path.glob("calls/*"))) == 2

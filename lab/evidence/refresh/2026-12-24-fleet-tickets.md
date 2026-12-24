@@ -169,3 +169,116 @@ true, the commit predates its test registration, so write `xsht-config.ini` with
 `module_path = xsh` and `test_roots` naming the test files. From `cwd`, run
 `xsht test` with the test files, or their base names when `cwd` is not `.`. Then
 restore `module` from `base` and run it again.
+
+---
+
+## Results
+
+Run on 2026-12-24. Nothing above this line changed after the first call that
+counts.
+
+**Ember fixes most small fleet defects, but its patches fall one short of the
+bar for merging.** In the deciding sample, 19 of 20 tickets were accepted and
+14 of those 19 patches were marked *merge*. The rule asks for three quarters,
+which is 15.
+
+| Sample | Accepted | At the first attempt | Merge | Merge after changes | Wrong |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **B, first** | **19 of 20** | **18** | **14** | **4** | **1** |
+| B, second | 19 of 20 | 15 | 16 | 1 | 2 |
+| C, first | 17 of 20 | 12 | 13 | 2 | 2 |
+| C, second | 20 of 20 | 17 | 17 | 2 | 1 |
+
+| Arm | Accepted | Tokens per accepted ticket | Author time |
+| --- | ---: | ---: | ---: |
+| B | 38 of 40 | 21,211 | 654 s |
+| C, with the lessons | 37 of 40 | 23,080 | 698 s |
+
+All 80 trials finished in 8 minutes 53 seconds, four at a time, and none was
+lost. The median trial took 18 seconds. That is about 500 accepted patches an hour, but only for a
+queue where the module is already found and the tests already exist.
+
+### Outcome by the rules
+
+- **Author.** The second row applies: record the largest cause of failure, then
+  test an agent inside the guest. One different mark would have reached the
+  first row. The next step is an agent in the guest either way.
+- **Lessons.** Dropped for good. The lessons lost one ticket, and the 95%
+  interval of the difference runs from 5 fewer to 2 more.
+
+### What failed
+
+Five of 80 trials ended without an accepted patch. Of the 25 rejected attempts,
+the checker stopped 22, a hidden test 2 and a broken test 1.
+
+- **Largest cause: an XSH checker defect.** `stuff-clean` caused 9 of the 22
+  checker rejections and 2 of the 5 failures. Its two procedures call each
+  other and declare no return type. The checker then loses the type of the
+  caught error, and rejects the correct one-character fix with a message that names
+  neither the type nor the cause. Ember repeated the same fix until its
+  attempts ran out. Declaring the return types, as the shipped fix does, avoids
+  it. Eleven lines reproduce it with XSH `e48e6c54`.
+- **A compiler defect.** `stuff-legacy-scripting` failed once on valid code
+  with the internal error `ground UInt index receiver has no checked type`. It
+  needs a function with its own error family that indexes the result of a
+  method on a slice, as in `record[..tab].split(" ")[0]`. Also still there in
+  `e48e6c54`.
+- **Two programs were wrong:** `laputa-phase` and `laputa-store`, once each,
+  both in arm C.
+
+### What the reviewer found
+
+Opus read the 67 different patches without being told the author. It marked 52
+*merge*, 9 *merge after changes* and 6 *wrong*. Every one of the 15 had passed
+all tests. Most of them miss something the ticket states and no test checks:
+
+- `stuff-registry-sources`: a root without Git must skip nothing. Three
+  of four patches let an enclosing repository decide.
+- `stuff-owned-command-selection`: some package installs are not recognised,
+  such as `cd web; npm ci`.
+- `stuff-gc`: two patches leave a path on which a clean checkout of an ignored
+  entry can be removed.
+- `laputa-route`: all four also match the name of a sound card.
+
+So the tests of a ticket do not show that a patch is ready. A queue needs an
+independent review of each patch against the ticket's text.
+
+### Every ticket
+
+The mark of each accepted patch, with the attempts it took.
+
+| Ticket | B1 | B2 | C1 | C2 |
+| --- | --- | --- | --- | --- |
+| `stuff-clean` | checker | merge (2) | checker | merge (3) |
+| `buildlib-tool-install` | merge (2) | merge (1) | merge (2) | merge (1) |
+| `laputa-backup-quiesce` | merge (1) | merge (2) | merge (2) | merge (1) |
+| `laputa-phase` | merge after changes (1) | merge (1) | hidden test | merge (1) |
+| `laputa-route` | merge after changes (1) | merge after changes (2) | merge after changes (2) | merge after changes (1) |
+| `stuff-retention` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `buildlib-tool-cache` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `laputa-store` | merge (1) | merge (1) | hidden test | merge (1) |
+| `laputa-sources` | merge (1) | merge (2) | merge (1) | merge (1) |
+| `stuff-laputa-rustix` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `stuff-registry-sources` | wrong (1) | wrong (1) | wrong (1) | merge (2) |
+| `stuff-lint-workflow` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `stuff-audit-sandbox` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `stuff-legacy-scripting` | merge (1) | checker | merge (1) | merge (2) |
+| `stuff-gc` | merge after changes (1) | merge (1) | merge after changes (2) | merge (1) |
+| `stuff-owned-command-selection` | merge after changes (1) | wrong (1) | wrong (1) | wrong (1) |
+| `stuff-baseline` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `stuff-tools-lock` | merge (1) | merge (1) | merge (1) | merge (1) |
+| `stuff-musl` | merge (1) | merge (1) | merge (2) | merge after changes (1) |
+| `laputa-qemu` | merge (1) | merge (1) | merge (1) | merge (1) |
+
+### Limits
+
+- One reviewer marked each patch once. I read the five patches that
+  decided the first sample and agree with the marks. The one for
+  `laputa-route` is the strictest, because the old code also searched those fields.
+- Age makes no visible difference: 39 of 40 trials on the ten oldest fixes were
+  accepted, and 36 of 40 on the ten newest. No patch repeats the shipped
+  fix.
+- Six calls from a start that was stopped before the design was committed are
+  excluded. They count towards the budget: 106 of 240 calls.
+- This measured writing a patch for a known module. It says nothing about
+  finding the module, running the tests or working without supervision.

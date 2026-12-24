@@ -61,7 +61,7 @@ review raised.
 | [Durable workflows](../lab/evidence/refresh/2026-12-24-durable-workflows.md) | Reject a journal library. Keys made from inputs, fresh observation and saved trials already resume, and say more than step names. Found a lost restart in xsh-infra (Laputa LAP-171). |
 | [Strings](../lab/evidence/refresh/2026-12-24-strings.md) | Defer `text[i]`. The meaning is clear and no fresh program needed it. Seeking by position is slow, so fix that in XSH first. |
 | [Block libraries](../lab/evidence/refresh/2026-12-24-block-libraries.md) | Reject. Against the best library XSH allows today, blocks remove 4 to 6% of two real descriptions. Defaults in Buildlib's `task_runner` remove 26%. |
-| [One `$` interpolation](../lab/evidence/refresh/2026-12-24-interpolation.md) | Reject. `$path` would keep a path's bytes in a command word and lose them in text. |
+| [One `$` interpolation](../lab/evidence/refresh/2026-12-24-interpolation.md) | Reject. Embedded shell could insert values unnoticed, and a plain string could no longer serve as an exact path. Its [first reasoning](../lab/evidence/refresh/2026-12-24-interpolation.md#correction-2026-12-24) was corrected. |
 
 Build a shared driver once two studies have needed the same manual steps. Build
 a store of candidate toolchains once building them is what slows a study down.

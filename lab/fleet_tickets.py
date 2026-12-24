@@ -75,7 +75,7 @@ class Trial:
     ticket: str
     arm: str
     sample: int
-    verdict: str = "lost"
+    verdict: Verdict | None = None
     attempts: int = 0
     verdicts: list[str] = field(default_factory=list)
     input_tokens: int = 0
@@ -205,6 +205,8 @@ class Author:
         with self.lock:
             if sum(1 for _ in self.out.glob("calls/*")) >= CALL_LIMIT:
                 raise BudgetSpent
+            if call.exists():
+                call.rename(call.with_name(f"interrupted-{uuid.uuid4().hex[:8]}-{name}"))
             call.mkdir()
         (call / "room").mkdir()
         (call / "prompt.md").write_text(text)
@@ -224,8 +226,8 @@ class Author:
 
 
 JUDGE = r"""
-cp -R /tree /tmp/repo && cd /tmp/repo && git init -q . && git add -A && git -c user.name=a -c user.email=a@a commit -qm base
-cp /work/module.xsh "$MODULE"
+{ cp -R /tree /tmp/repo && cd /tmp/repo && git init -q . && git add -A && git -c user.name=a -c user.email=a@a commit -qm base &&
+  cp /work/module.xsh "$MODULE" && [ -d "$TEST_CWD" ]; } || exit 1
 if ! timeout 120 xsht check "$MODULE" > /work/check.log 2>&1; then
   timeout 120 xsht lint --fix --only exact "$MODULE" > /work/repair.log 2>&1
   cp "$MODULE" /work/repaired.xsh
@@ -303,9 +305,11 @@ def attempt_trial(trial: Trial, attempt_name: str, author: Author, toolchain: Pa
         trial.attempts = attempt
         (author.out / "calls" / call / "reply.txt").write_text(reply)
         try:
-            judged = judge(toolchain, tree, ticket, apply(original, reply), author.out / "calls" / call / "judge")
+            module = apply(original, reply)
         except ValueError as error:
             judged = Judged(Verdict.DOES_NOT_APPLY, f"It does not apply: {error}.")
+        else:
+            judged = judge(toolchain, tree, ticket, module, author.out / "calls" / call / "judge")
         trial.verdicts.append(judged.verdict + (" after repair" if judged.repaired else ""))
         trial.verdict = judged.verdict
         if judged.verdict in (Verdict.ACCEPTED, Verdict.HIDDEN_TEST):
@@ -399,7 +403,7 @@ def main() -> None:
             return
         with lock, results.open("a") as stream:
             stream.write(json.dumps(asdict(finished)) + "\n")
-        print(name, f"{trial.arm}{trial.sample}", finished.verdict, finished.verdicts, f"{finished.seconds:.0f}s", finished.lost or "", flush=True)
+        print(name, f"{trial.arm}{trial.sample}", finished.verdict or "lost", finished.verdicts, f"{finished.seconds:.0f}s", finished.lost or "", flush=True)
 
     with ThreadPoolExecutor(options.jobs) as pool:
         list(pool.map(work, order(tickets)))
