@@ -284,8 +284,8 @@ def model_settings(models: Path, model: inference.Model) -> dict:
 
 def memory_sample() -> tuple[int, int]:
     pressure = subprocess.check_output(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
-                                       text=True, timeout=2).strip()
-    stats = subprocess.check_output(["/usr/bin/vm_stat"], text=True, timeout=2)
+                                       text=True, timeout=10).strip()
+    stats = subprocess.check_output(["/usr/bin/vm_stat"], text=True, timeout=10)
     pages = re.findall(r"^Swapouts:[ \t]+([0-9]+)\.?[ \t]*$", stats, re.MULTILINE)
     if not pressure.isdecimal() or len(pages) != 1:
         raise RuntimeError("cannot determine host pressure and swapouts")

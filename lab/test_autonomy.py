@@ -373,7 +373,7 @@ def test_dedicated_server_refuses_conflicts(tmp_path: Path, monkeypatch: pytest.
 def test_memory_sample(monkeypatch: pytest.MonkeyPatch, pressure: str, stats: str,
                        expected: tuple[int, int] | None) -> None:
     def probe(command, *, timeout, text):
-        assert timeout == 2 and text
+        assert timeout == 10 and text
         return {("/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"): pressure,
                 ("/usr/bin/vm_stat",): stats}[tuple(command)]
 
