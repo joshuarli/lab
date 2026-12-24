@@ -369,7 +369,8 @@ async def exchange(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, o
         await writer.wait_closed()
 
 
-async def guest(kit: Path, xsh: Path, stage: Path, calls: list[Call], author: Author) -> int:
+async def guest(kit: Path, xsh: Path, stage: Path, calls: list[Call], author: Author,
+                seconds: float = GUEST_SECONDS) -> int:
     origin = time.monotonic()
     prompt = (stage / "payload/work/task.md").read_text().rstrip("\n")
     paired = (stage / "payload/pair").is_file()
@@ -390,7 +391,7 @@ async def guest(kit: Path, xsh: Path, stage: Path, calls: list[Call], author: Au
                 lane = asyncio.create_task(exchange(reader, writer, origin, calls, author, prompt=prompt, paired=paired))
                 stopped = asyncio.create_task(vm.wait())
                 try:
-                    async with asyncio.timeout(origin + GUEST_SECONDS - time.monotonic()):
+                    async with asyncio.timeout(origin + seconds - time.monotonic()):
                         await asyncio.wait([lane, stopped], return_when=asyncio.FIRST_COMPLETED)
                         if lane.done():
                             await lane
