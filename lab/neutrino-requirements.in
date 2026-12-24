@@ -1,0 +1,4 @@
+numpy
+tokenizers<1.0,>=0.20
+jinja2
+huggingface_hub

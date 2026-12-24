@@ -1,0 +1,30 @@
+{
+  "runtime": {
+    "package": "fermion-research",
+    "version": "0.3.22",
+    "url": "https://files.pythonhosted.org/packages/d4/f6/92166f971f2b627d796be252fe8cf9886a80d9546bd35369dd4f3b20d268/fermion_research-0.3.22-py3-none-any.whl",
+    "sha256": "2bd7549fc17e8c1b3d6f4b9926b53acc089c2f072a94e6675e8f1c4d2a112b07",
+    "python": "3.13",
+    "native": {
+      "libfermion_n2.dylib": "e5c48e9027f786d51c19fb844263a4bceab93dd27f08a98578914a9c244bd091",
+      "fermion_n2.metallib": "93a3d48fd3a5e5af53f476c6b209f8107dac8de44eb4735339b12d38187457e4"
+    }
+  },
+  "weights": [
+    {
+      "repo": "FermionResearch/Neutrino-2",
+      "revision": "3e753d9616225ccd4faa5f816c7084ca60a66f85",
+      "file": "neutrino-2-mac.weights",
+      "bytes": 4841920896,
+      "sha256": "08112f22b4d24b6e71f2ea0b5f7dc01f086deab90045c36d524f78ea3a92e1e2"
+    },
+    {
+      "repo": "FermionResearch/Neutrino-2-Draft",
+      "revision": "b4df6aa9a9b54f915b93ff43dea3b03d37b1979f",
+      "file": "neutrino-2-draft-mac.weights",
+      "bytes": 137539456,
+      "sha256": "ccb03b2bb175fa30121ce34923b56ed00ccce7bde80ddc5e361528dde42e5cb7"
+    }
+  ],
+  "license": "Fermion Community License 1.1; runtime Python Apache-2.0; native library source not published"
+}

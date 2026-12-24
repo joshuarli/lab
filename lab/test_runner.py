@@ -59,7 +59,9 @@ def test_missing_fx_usage_is_incomplete(tmp_path, session_id):
 def test_local_checkpoint_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fx = lab.read_json(lab.REPO / "fx/settings.json")
     native = guest_inference.OQ4E
-    assert fx["models"] == {"omlx": lab.MODEL_ID} == {"omlx": native.name}
+    assert fx["provider"] == "omlx"
+    assert lab.MODEL_ID == native.name
+    assert fx["models"] == {"omlx": native.name, "neutrino": guest_inference.NEUTRINO.name}
     assert native.pins == {lab.MODEL_ID: lab.PINS["model_revision"]}
     assert guest_inference.OQ4E_DFLASH.pins == {**native.pins, lab.DRAFT_DIR.name: lab.PINS["draft_revision"]}
     assert list(fx["providers"]["omlx"]["model_metadata"]) == [native.name]

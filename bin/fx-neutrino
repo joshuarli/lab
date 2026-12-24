@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+here=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+home="${NEUTRINO_HOME:-$HOME/.local/share/neutrino}"
+fx_bin="${FX_BIN:-$HOME/.local/share/qwen4/fx/current/bin/fx}"
+if [ ! -x "$fx_bin" ]; then
+  echo "fx-neutrino: set FX_BIN to the pinned FX executable" >&2
+  exit 127
+fi
+
+python3 "$here/../lab/neutrino.py" serve >&2
+NEUTRINO_API_KEY=$(cat "$home/api-key")
+export NEUTRINO_API_KEY
+FX_HOME=$(CDPATH='' cd -- "$here/../fx" && pwd) FX_PROVIDER=neutrino FX_MAX_CONCURRENT_SUBAGENTS=1 exec "$fx_bin" "$@"
