@@ -125,9 +125,8 @@ Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) an
 Use the [research task format](research/README.md) for independent questions.
 Research proposals do not change the existing execution or merge authorization.
 
-| Task | Next step |
-| --- | --- |
-| [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md) | Running: usage count, source audit and native fixture checks. Live trials wait for an approved author that can use the guest. |
+No task is open. [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
+closed on 2026-12-24 with **defer**: too few model calls run only Git.
 
 ### Agent-first XSH
 

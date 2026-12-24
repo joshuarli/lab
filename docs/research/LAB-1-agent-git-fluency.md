@@ -1,5 +1,5 @@
 # LAB-1: Measure and improve agent Git fluency
-Status: running
+Status: completed
 Priority: P3 (assumed)
 Effort: L
 
@@ -243,4 +243,8 @@ those projects; no cross-repo changes in this task.
 
 ## Decision
 
-Pending. No benchmark has been run and no candidate has been qualified.
+**Defer** (2026-12-24). Only 0.8% to 1.1% of coordinator model calls and 6.5%
+of worker calls run nothing but Git, and 0.1% to 1.3% follow another Git-only
+call. Even a perfect skill would save coordinators about one call in a hundred,
+so no live trial was run and no skill or typed operation was written.
+[Evidence, limits and what would reopen it](../../lab/evidence/refresh/2026-12-24-agent-git-fluency.md).
