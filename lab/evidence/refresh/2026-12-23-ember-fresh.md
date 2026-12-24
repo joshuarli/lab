@@ -50,10 +50,20 @@ case-sensitive disk.
 | A | `xsh` | `4579a7f5a044d43fc0c3ffda50db9dfe44a40c605ac96186eafca972582c3b98` |
 | A | `xsht` | `fd9e0d6fcb8e6e36c5dec2cb5896d9a2c8c2f595f3f621fbf15306da980b210c` |
 | A | Control guide | `2d3067b46d007e699680e757300fba4d85348841e3db24fc931dd0d11ad8e88e` |
+| B, C | `xsh` | `2c6d50b75ea2a7ba3d557d50f3ece0c5f02c0be3d33945f3c54f37c83cf28e33` |
+| B, C | `xsht` | `8414cacc410f4d429827cddfe323c0278b6b63a066fcc525e5458c74e9ae8615` |
+| B | Control guide | `9eeea1ccacdb15cf934232f5ba4ad29b8804b7866d2ea9822587c72fd05cd62e` |
+| C | Lessons guide | `f2316337b309252734c689c6d6b603039c9779af6d803006a99cbe2c7630efdb` |
+
+The B and C binaries are the Linux arm64 package that XSH's release workflow
+built and tested for `f0c706485e2959b9e9902eb22c18df630262fcd9` (run
+51462131664). Publishing was still queued when the trials began, so the
+published files must be compared with these digests afterwards.
 
 Arm A ran one trial of the exposed task `pre-symlink-audit` on the task
 revision to prove that this harness still runs the old toolchain. With
-`--repair`, the harness refuses that toolchain before any call.
+`--repair`, the harness refuses that toolchain before any call. Arms B and C
+ran one trial each of the same exposed task.
 
 ## Reading the result
 
