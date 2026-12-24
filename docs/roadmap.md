@@ -93,6 +93,9 @@ failures as well as successes.
   [Status](#status). Any agent with tools stays inside the disposable,
   diskless Buildlib guest. No host agent runs or unrestricted checkouts.
   Grade offline, then review changes before integration.
+- Ember calls on Joshua's included subscription need no further permission
+  (Joshua, 2026-12-24). Each design still states its own budget. This does not
+  cover paid routes.
 - Never print or copy the files in `~/.config/muse`. The harness links the
   login. Set `MUSE_NO_AUTO_UPDATE=1`, because the `muse` launcher otherwise
   updates itself in the background.
@@ -246,7 +249,7 @@ compiled.
 | F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Released through #1229 on 2026-12-23. Its examples are already checked. Since XSH #1570 there is also `xsht guide shell`, and `xsht guide python` is a quarter of its old length; both reach agents with the next release and pin. Add topic cards only when repeated failures justify one. |
 | F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
 | F4 | **Guide selection (lab).** Follow the staged comparison below. |
-| F5 | **Fleet adoption (usr).** [usr #306](https://github.com/joshuarli/usr/pull/306) replaced the handwritten `xsh.md` with a pointer to `xsht guide` and pins the checker with the runtime. [usr #330](https://github.com/joshuarli/usr/pull/330) puts the command itself in the working contract, because an agent in xts read `xsh.md` and still skipped the guide. usr, Stuff and Buildlib pin `e48e6c54`. [usr #333](https://github.com/joshuarli/usr/pull/333) pins `0701d5d2`, the first release with `xsht guide shell`, and waits for Joshua. After it merges, count first errors in agent sessions again. A static check of every buildlib, stuff, fx, laputa and usr source with #1358's checker found no file that it newly rejects. The usr branch `build/xsh-pin-next` repairs the 22 usr files that failed the checker and takes the new pin when it exists. Buildlib and Stuff need only the pin. Another agent moves Laputa's. On a Mac with the old `~/.local/bin/xsht`, remove that file before `sh sync`, which otherwise stops on the conflict. |
+| F5 | **Fleet adoption (usr).** [usr #306](https://github.com/joshuarli/usr/pull/306) replaced the handwritten `xsh.md` with a pointer to `xsht guide` and pins the checker with the runtime. [usr #330](https://github.com/joshuarli/usr/pull/330) puts the command itself in the working contract, because an agent in xts read `xsh.md` and still skipped the guide. Stuff and Buildlib pin `e48e6c54`. [usr #333](https://github.com/joshuarli/usr/pull/333), merged on 2026-12-24, pins `0701d5d2`, the first release with `xsht guide shell`. Once enough agent sessions have used it, count their first errors again. A static check of every buildlib, stuff, fx, laputa and usr source with #1358's checker found no file that it newly rejects. The usr branch `build/xsh-pin-next` repairs the 22 usr files that failed the checker and takes the new pin when it exists. Buildlib and Stuff need only the pin. Another agent moves Laputa's. On a Mac with the old `~/.local/bin/xsht`, remove that file before `sh sync`, which otherwise stops on the conflict. |
 
 Compare in two stages. First screen on the exposed Code Mode tasks with the
 stateless author and isolated grading: the pinned guide, then one
