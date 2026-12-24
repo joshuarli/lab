@@ -92,3 +92,107 @@ again, the run stops until the cause is found.
   test file. The author can see it.
 - Medium thinking and a plain shell loop are one setting. The result says
   nothing about FX or another harness.
+
+---
+
+## Results
+
+Run on 2026-12-24. Nothing above this line changed after the first call that
+counts.
+
+**Ember solved all 20 tickets on its own, and a reviewer would merge 14 of the
+patches as they are.** That is one short of the bar again. It found the right module every time, and
+in every trial it added a test that fails without its fix.
+
+| Measure | Agent in the guest | Author without tools, first sample |
+| --- | ---: | ---: |
+| Accepted, of 20 | **20** | 19 |
+| Accepted and marked *merge* | **14** | 13 |
+| Merge after changes | 4 | 5 |
+| Wrong | 2 | 1 |
+| Input tokens per ticket | 687,000 | 15,000 |
+| Output tokens per ticket | 27,000 | 4,400 |
+
+The marks in both columns come from this run's review, so they share one standard.
+The two results are the same within the noise of 20 tickets. What the agent adds is
+that nobody has to name the module or write the tests.
+
+The queue took 54 minutes for 20 tickets, one at a time: 22 accepted patches an hour, 15 of
+them fit to merge. The median ticket took 135 seconds and 23.5 replies. The run
+used 430 of 500 calls, and no trial was lost.
+
+### Outcome by the rule
+
+The second row applies: fix the largest cause of failure, then repeat once with
+tickets this lab has not used.
+
+**The largest cause is a change that goes further than the ticket.** It accounts for three of the
+six patches marked down, and the rules already said to change nothing else:
+
+- `stuff-owned-command-selection` (wrong) rewrote the shared command parser, so
+  the rule now also reports other tools, which had to stay as they are.
+- `stuff-retention` widened the check that decides whether an action is approved.
+- `laputa-store` now deletes an existing generation that fails verification. It
+  used to refuse.
+
+The other three missed a case. All three are real:
+
+- `stuff-gc` (wrong): when `ROOT/OWNER` is itself a Git checkout, a catalogued
+  checkout inside it is no longer protected from removal.
+- `stuff-registry-sources`: one submodule makes Git reject the whole
+  list, so ignored directories are checked again.
+- `laputa-route`: a sound card's name can count as its playback field.
+
+All six passed every hidden test and Ember's own tests. Ember also read its diff again
+before it finished, as the rules ask, and kept these changes. So the next version needs a
+second reader, not a longer instruction.
+
+### Where the replies went
+
+- 33 of 430 replies ran nothing, because they held no command.
+- `stuff-clean` needed 29 replies. About ten went to the checker defect that
+  also stopped the author without tools: a recursive procedure without a return
+  type loses the type of its error. XSH has fixed it since (`8c0f34b573`).
+- Five trials used 29 or 30 of 30 replies. All were accepted, but the limit was close.
+
+### Every ticket
+
+| Ticket | Replies | Seconds | Agent | Without tools |
+| --- | ---: | ---: | --- | --- |
+| `stuff-clean` | 29 | 204 | merge | not accepted |
+| `buildlib-tool-install` | 24 | 229 | merge | merge |
+| `laputa-backup-quiesce` | 19 | 123 | merge | merge |
+| `laputa-phase` | 14 | 147 | merge | merge after changes |
+| `laputa-route` | 14 | 62 | merge after changes | merge after changes |
+| `stuff-retention` | 30 | 166 | merge after changes | merge |
+| `buildlib-tool-cache` | 24 | 121 | merge | merge |
+| `laputa-store` | 29 | 256 | merge after changes | merge |
+| `laputa-sources` | 23 | 119 | merge | merge |
+| `stuff-laputa-rustix` | 17 | 89 | merge | merge |
+| `stuff-registry-sources` | 26 | 292 | merge after changes | merge after changes |
+| `stuff-lint-workflow` | 18 | 83 | merge | merge |
+| `stuff-audit-sandbox` | 15 | 61 | merge | merge |
+| `stuff-legacy-scripting` | 15 | 83 | merge | merge |
+| `stuff-gc` | 24 | 348 | wrong | merge after changes |
+| `stuff-owned-command-selection` | 29 | 273 | wrong | wrong |
+| `stuff-baseline` | 12 | 97 | merge | merge |
+| `stuff-tools-lock` | 24 | 179 | merge | merge after changes |
+| `stuff-musl` | 29 | 225 | merge | merge |
+| `laputa-qemu` | 15 | 101 | merge | merge |
+
+### Limits
+
+- Four Opus reviewers each read the patches of five tickets, in shuffled order and
+  without being told that there were two authors. Extra files or a longer
+  patch may still have hinted at it.
+- A mark is not exact. Of the 19 older patches, three got another mark than in the
+  first review, and that moved their *merge* count from 14 to 13. A result
+  of 14 against a bar of 15 is within that noise. The rule stands as written.
+- I read the six patches marked down and agree that each defect is there. I did
+  not read the 14 others as closely.
+- An independent review of the runner found two ways to cheat that are still open: a patch's code
+  could write its own test result in the judge, and a command could write to the
+  guest's serial line. I searched all patches and commands and found neither. An
+  unattended queue must close both first.
+- The review also found defects that did not occur in this run, such as processes
+  that outlive their command. They were fixed after it.
