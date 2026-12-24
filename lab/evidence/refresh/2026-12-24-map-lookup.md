@@ -79,8 +79,8 @@ the same `match`. Only 54 of them read with `.get`. The others wrap
 `require`, `read_text`, `parse_int`, `fs.stat` and more. Another 12 places
 write `if k in m { m.get(k)? } else { null }`.
 
-A script rewrote the 226 places outside XSH's `tests/` to `E ?? null`. The #1367 checker then compared
-each repository with its original.
+A script rewrote the 226 places outside XSH's `tests/` to `E ?? null`. The
+#1367 checker then compared each repository with its original.
 
 | Repository | Rewritten | Lines saved | In files that check cleanly alone | Newly refused |
 | --- | ---: | ---: | ---: | ---: |
@@ -105,14 +105,17 @@ their own build, so they prove nothing. Nothing was run, only checked.
 
 ### 3. Callers that C would break
 
-`.get(…)?` appears 2,879 times and `.get(…) ??` 2,616 times in the five
-repositories. Some are not map lookups, but the limit was 100. C would also
-make `get` lose the difference between a missing key and a stored `null`,
+`.get(…)?` appears 2,879 times in the five repositories, and `?` refuses an
+optional value, so C breaks it. Some of those are not map lookups, but the limit
+was 100. The 2,616 uses of `.get(…) ??` would keep working. C would also make
+`get` lose the difference between a missing key and a stored `null`,
 because an optional has one layer. That fails a "must hold" line. **Rejected.**
 
 ### 4. The 29 corpus programs
 
-A accepts 3 more programs as written. Eleven of the 29 wrote `?? null` without
+A accepts 4 more programs of the corpus as written, and a fifth after an exact
+repair. That is with #1367 merged onto XSH `90ebbba3c` (`ca4d1d27b`), against
+`90ebbba3c` alone. Eleven of the 29 wrote `?? null` without
 being told that it exists. The rest compare a stored `Result` with `null`; they
 stay refused, and the message names the repair. B would accept none of the 29 as
 written, because nobody wrote its name.
@@ -128,14 +131,30 @@ authors do not reach for it. **Rejected** in favour of A.
   `p.read_text() ?? null` treats "permission denied" as absent. The author
   writes that `null`, and the 174 places that are not lookups do the same
   today.
-- Accepting a program is not the same as the program being right.
+- Accepting a program is not the same as the program being right, so step 5
+  judges the new ones. They are only five.
+
+### 5. Are the newly accepted programs right?
+
+Yes, all five. Code Mode's offline judge ran each one with a Linux build of
+`ca4d1d27b`, with the known-good version of the same program as a control. The
+five programs and the five controls were all judged correct. The release
+`f0c706485` refuses all five programs and accepts all five controls.
+
+| Program | Uses `?? null` on |
+| --- | --- |
+| `ember-pre2-process-batch-1` | an exit code |
+| `glimmer-pre2-csv-join-3` | a map lookup |
+| `glimmer-pre2-log-split-3` | `read_text` |
+| `glimmer-pre3-path-dedupe-3` | `resolve` |
+| `glimmer-pre2-log-split-2`, after exact repair | `read_text` |
 
 ### Before #1367 merges
 
-1. Merge master into it and pass CI.
-2. Judge the three newly accepted corpus programs with Code Mode's offline
-   judge. A change that turns a refusal into wrong output is a loss.
-3. Joshua's decision, because it changes the language contract.
+1. Pass CI with master merged in.
+2. Joshua's decision, because it changes the language contract.
+
+The conclusion is in XSH as `docs/rfc/map-lookup.md`, on the #1367 branch.
 
 Reopen the question if optionals gain a second layer, or if programs that use
 `?? null` are found hiding failures that mattered.
