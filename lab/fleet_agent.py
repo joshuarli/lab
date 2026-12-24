@@ -37,7 +37,7 @@ GUEST_SECONDS = 10_800
 COMMAND_SECONDS = 420
 SHOWN = 10_000
 COMMAND = re.compile(r"<command>(.*?)</command>", re.S)
-MISCLOSED = re.compile(r"</[\w:]*parameter>\s*(</[\w:]+>\s*)*$")
+MISCLOSED = re.compile(r"</\w+:parameter>\s*(</[\w:]+>\s*)*$")
 SYSTEM = "You are a software engineer. You work in a repository through commands that you write in your replies."
 RULES = f"""You work in the Git repository /work/repo on a Linux machine without network. xsh, xsht, git and python3 are installed.
 Reply with one command in this form, after at most a few sentences:
@@ -81,7 +81,7 @@ as_author sh -c '
 git apply --whitespace=nowarn /patch.diff || exit 3
 for test in $TESTS; do mkdir -p "$(dirname "$test")" && rm -rf "$test" && cp "/tree/$test" "$test" || exit 3; done
 if test -n "$ADDED"; then
-    mkdir -p "$(dirname "$ADDED")" && cp /added.xsh "$ADDED" || exit 3
+    mkdir -p "$(dirname "$ADDED")" && cp /added.xsh "$ADDED" || exit 1
     if test -n "$LISTED"; then printf "  %s\n" "$ADDED" >> xsht-config.ini; fi
 fi
 cd "$TEST_CWD" || exit 3'
@@ -119,6 +119,7 @@ class Trial:
     author_seconds: float = 0
     seconds: float = 0
     lost: str | None = None
+    session: bool = False
 
 
 def prepare(kit: Path, source: Path, toolchain: Path) -> None:
@@ -246,7 +247,7 @@ def parsed(reply: str) -> str | None:
     done = re.search(r"<done/>\s*$", COMMAND.sub("", reply))
     if len(commands) == 1 and not done:
         return commands[0].strip("\n")
-    if done and not commands:
+    if done and "<command>" not in reply:
         return None
     raise ValueError(f"Nothing ran: the reply has {len(commands)} commands{' and says that you are done' if done else ''}. "
                      "Send one <command> block, or <done/> without a command.")
@@ -383,7 +384,7 @@ class Bench:
 
     def trial(self, ticket: dict, text: str, author: fleet.Author, reader: fleet.Author, turn: str) -> Trial:
         name = ticket["name"]
-        trial, stage, steps = Trial(name), self.out / "trials" / (name + turn), []
+        trial, stage, steps = Trial(name, session=self.session), self.out / "trials" / (name + turn), []
         first: list[str | None] = []
 
         session = [str(uuid.uuid4())] if self.session else []
@@ -491,6 +492,8 @@ def main() -> None:
     results = out / "results.jsonl"
     author, reader = fleet.Author(out, SYSTEM, CALL_LIMIT), fleet.Author(out, READER, CALL_LIMIT)
     rows = [json.loads(line) for line in results.read_text().splitlines()] if results.exists() else []
+    if any(row.get("session", False) != options.session for row in rows):
+        raise SystemExit(f"{results} holds trials of the other session setting")
     done = {row["ticket"] for row in rows if row["verdict"]}
     for ticket in tickets:
         if ticket["name"] in done:

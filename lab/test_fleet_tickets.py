@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -81,6 +82,25 @@ def test_both_sets_have_a_text_for_every_ticket_and_share_no_module():
     first, second = (json.loads((fleet.LAB / f"tasks/{name}.json").read_text()) for name in ("fleet-tickets", "fleet-tickets-2"))
     assert list(fleet.texts("fleet-ticket-texts-2")) == [ticket["name"] for ticket in second]
     assert not {(ticket["repository"], ticket["module"]) for ticket in first} & {(ticket["repository"], ticket["module"]) for ticket in second}
+
+
+def test_a_session_is_kept_in_the_run_and_not_with_the_users_own(tmp_path, monkeypatch):
+    calls = []
+
+    def run(command, env, stdout, **_):
+        calls.append((command, env))
+        stdout.write(b"{}")
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(fleet.subprocess, "run", run)
+    monkeypatch.setattr(fleet, "reply_from", lambda _: ("reply", 1, 1))
+    author = fleet.Author(tmp_path)
+    author.ask("one", "text", "an-id")
+    author.ask("two", "text")
+    (kept, state), (single, plain) = calls
+    assert kept[kept.index("--session-id") + 1] == "an-id" and "--no-session-log" not in kept
+    assert all(state[name].startswith(str(tmp_path)) for name in ("XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"))
+    assert "--no-session-log" in single and "--session-id" not in single and "XDG_DATA_HOME" not in plain
 
 
 def test_the_call_limit_stops_the_author(tmp_path):

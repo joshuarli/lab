@@ -38,6 +38,28 @@ def test_a_command_closed_like_a_tool_call_still_runs():
     assert agent.parsed(command("echo '</parameter>'")) == "echo '</parameter>'"
 
 
+@pytest.mark.parametrize("reply", ["<command>\nls\n</x:parameter>\n<done/>", "<command>\ncat > a.xml <<'E'\n<parameter>x</parameter>\n"])
+def test_a_command_that_is_cut_off_is_not_dropped_or_run(reply):
+    with pytest.raises(ValueError, match="Nothing ran"):
+        agent.parsed(reply)
+
+
+def test_a_test_added_after_a_review_decides_too(tmp_path, monkeypatch):
+    ticket = dict(name="t", tests=["a_test.xsh"], cwd=".", config=False, must_start_passing=["a_test.xsh::new"], must_keep_passing=[],
+                  added_test=dict(path="b_test.xsh", listed=True, must_start_passing=[], must_keep_passing=["b_test.xsh::kept"]))
+    commands, output = [], judged(("a_test.xsh::new", "passed"), ("b_test.xsh::kept", "failed"), status=1)
+
+    def run(argv, **_):
+        commands.append(argv)
+        return SimpleNamespace(stdout=output, stderr="", returncode=0)
+
+    rows = output.replace('"outcome": "failed"', '"outcome": "failed", "reason": null')
+    output = rows
+    monkeypatch.setattr(agent.subprocess, "run", run)
+    assert agent.judge(tmp_path, tmp_path, tmp_path, ticket, "patch", tmp_path / "work").verdict == agent.Verdict.BROKEN_TEST
+    assert commands[0][-2:] == ["a_test.xsh", "b_test.xsh"] and "ADDED=b_test.xsh" in commands[0] and "LISTED=yes" in commands[0]
+
+
 def test_a_command_may_share_a_line_with_the_text():
     assert agent.parsed("I look. <command>ls -la\npwd</command>") == "ls -la\npwd"
     assert agent.parsed("All tests pass. <done/>\n") is None

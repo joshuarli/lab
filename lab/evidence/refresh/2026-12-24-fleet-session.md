@@ -25,7 +25,7 @@ One trial each, with a second reader, on tickets of the first set.
 | Accepted, of the same 5 | 5 | 4 |
 
 The left column is the first run, which had no reader and so needed fewer replies. The allowance is shown in whole percent, and
-the five trials moved it from 90% to 92%, so the saving lies between a half and three quarters. `stuff-musl` is the one that was not accepted: its patch
+the five trials moved it from 90% to 92%, so the saving lies between about 54% and 85%. `stuff-musl` is the one that was not accepted: its patch
 passed the hidden tests before the reading, and the author used up its 32 replies on the findings. It needed
 29 of 30 in the first run. Trials did not become faster. Most of the time goes to writing, not to reading.
 
