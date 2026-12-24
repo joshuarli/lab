@@ -77,10 +77,9 @@ def test_every_ticket_runs_twice_in_each_arm_and_has_a_text():
     assert list(fleet.texts()) == [ticket["name"] for ticket in tickets]
 
 
-def test_the_call_limit_stops_the_author(tmp_path, monkeypatch):
-    monkeypatch.setattr(fleet, "CALL_LIMIT", 0)
+def test_the_call_limit_stops_the_author(tmp_path):
     with pytest.raises(fleet.BudgetSpent):
-        fleet.Author(tmp_path).ask("one", "text")
+        fleet.Author(tmp_path, limit=0).ask("one", "text")
 
 
 def test_an_unreadable_judgement_is_not_charged_to_the_author(tmp_path, monkeypatch):

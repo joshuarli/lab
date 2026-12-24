@@ -190,8 +190,8 @@ def reply_from(stdout: str) -> tuple[str, int, int]:
 
 
 class Author:
-    def __init__(self, out: Path):
-        self.out, self.lock = out, threading.Lock()
+    def __init__(self, out: Path, system: str = SYSTEM, limit: int = CALL_LIMIT):
+        self.out, self.system, self.limit, self.lock = out, system, limit, threading.Lock()
         self.config = out / "muse-config"
         (self.config / "muse").mkdir(parents=True, exist_ok=True)
         for name in ("auth.json", ".auth.json.lock"):
@@ -203,7 +203,7 @@ class Author:
     def ask(self, name: str, text: str) -> tuple[str, int, int]:
         call = self.out / "calls" / name
         with self.lock:
-            if sum(1 for _ in self.out.glob("calls/*")) >= CALL_LIMIT:
+            if sum(1 for _ in self.out.glob("calls/*")) >= self.limit:
                 raise BudgetSpent
             if call.exists():
                 call.rename(call.with_name(f"interrupted-{uuid.uuid4().hex[:8]}-{name}"))
@@ -213,7 +213,7 @@ class Author:
         environment = dict(HOME=str(Path.home()), PATH=f"{Path.home()}/.local/lib/harness-shims:/opt/homebrew/bin:/usr/bin:/bin",
                            XDG_CONFIG_HOME=str(self.config), MUSE_NO_AUTO_UPDATE="1")
         command = ["muse", "exec", "--json", *ISOLATION, "--model", MODEL, "--reasoning-effort", "medium", "--workspace", str(call / "room"),
-                   "-c", f"run.system_prompt={json.dumps(SYSTEM)}", "--prompt-file", str(call / "prompt.md")]
+                   "-c", f"run.system_prompt={json.dumps(self.system)}", "--prompt-file", str(call / "prompt.md")]
         with (call / "events.jsonl").open("wb") as stdout, (call / "stderr").open("wb") as stderr:
             try:
                 status = subprocess.run(command, cwd=call / "room", env=environment, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
@@ -238,17 +238,15 @@ echo tested > /work/stage
 """
 
 
-def judge(toolchain: Path, tree: Path, ticket: dict, module: str, work: Path) -> Judged:
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
-    (work / "module.xsh").write_text(module)
+def offline(script: str, toolchain: Path, tree: Path, ticket: dict, work: Path, *options: str) -> str:
+    """Run a judge script on the tree and return the stage it reached; LostCall when it reached none."""
     tests = [Path(test).name if ticket["cwd"] != "." else test for test in ticket["tests"]]
     name = "fleet-ticket-" + uuid.uuid4().hex[:12]
     command = ["docker", "run", "--rm", "--name", name, "--network", "none", "--cap-drop", "ALL", "--cpus", "3", "--memory", "3g",
                "--pids-limit", "1024", "--user", "502:20", "--tmpfs", "/tmp:rw,exec,size=1500m,mode=1777", "-e", "HOME=/tmp", "-e", "TMPDIR=/tmp",
                "-e", f"MODULE={ticket['module']}", "-e", f"TEST_CWD={ticket['cwd']}", "-v", f"{toolchain}/xsh:/usr/local/bin/xsh:ro",
-               "-v", f"{toolchain}/xsht:/usr/local/bin/xsht:ro", "-v", f"{tree}:/tree:ro", "-v", f"{work}:/work", IMAGE,
-               "sh", "-c", JUDGE, "judge", *tests]
+               "-v", f"{toolchain}/xsht:/usr/local/bin/xsht:ro", "-v", f"{tree}:/tree:ro", "-v", f"{work}:/work", *options, IMAGE,
+               "sh", "-c", script, "judge", *tests]
     try:
         run = subprocess.run(command, capture_output=True, text=True, timeout=900)
     except subprocess.TimeoutExpired as error:
@@ -256,9 +254,22 @@ def judge(toolchain: Path, tree: Path, ticket: dict, module: str, work: Path) ->
         raise LostCall("the judge did not finish") from error
     if run.returncode or not (work / "stage").exists():
         raise LostCall(f"the judge failed: {run.stderr[-500:]}")
+    return (work / "stage").read_text().strip()
+
+
+def judge(toolchain: Path, tree: Path, ticket: dict, module: str, work: Path) -> Judged:
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    (work / "module.xsh").write_text(module)
+    stage = offline(JUDGE, toolchain, tree, ticket, work)
     repaired = (work / "repaired.xsh").exists()
-    if (work / "stage").read_text().strip() == "checker":
+    if stage == "checker":
         return Judged(Verdict.CHECKER, "The checker rejects the module:\n\n" + (work / "check.log").read_text()[:FEEDBACK_LIMIT], repaired)
+    return tested(ticket, work, repaired)
+
+
+def tested(ticket: dict, work: Path, repaired: bool = False) -> Judged:
+    """The verdict of the test events that a judge script left."""
     events = work / "events.jsonl"
     rows = [json.loads(line) for line in events.read_text().splitlines()] if events.exists() else []
     results = {row["case_id"]: row for row in rows if row["event"] == "case_finished"}
