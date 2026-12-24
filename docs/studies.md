@@ -49,9 +49,8 @@ it there. The lab keeps the page and the measurements, and links to it.
 
 ## Queue
 
-| Study | Question and first step |
-| --- | --- |
-| Strings and bytes | Can taking one character or one part of a text be natural without an unclear Unicode meaning? Indexing a string is 10 of the mistakes in the 234-program corpus. Start on paper with those ten and the fleet's own string code. |
+Empty. A new study needs a question that a mistake count, a fleet program or a
+review raised.
 
 ## Finished
 
@@ -60,6 +59,7 @@ it there. The lab keeps the page and the measurements, and links to it.
 | [Map lookup](../lab/evidence/refresh/2026-12-24-map-lookup.md) | Adopt `m.get(k) ?? null` ([XSH #1367](https://github.com/laputa-systems/xsh/pull/1367)). Reject a second lookup method and a changed `get`. |
 | [Structured diagnostics](../lab/evidence/refresh/2026-12-24-structured-diagnostics.md) | Reject. Text already led to a correct program in 34 of 45 repairs, and a new format could fix at most one more. |
 | [Durable workflows](../lab/evidence/refresh/2026-12-24-durable-workflows.md) | Reject a journal library. Keys made from inputs, fresh observation and saved trials already resume, and say more than step names. Found a lost restart in xsh-infra (Laputa LAP-171). |
+| [Strings](../lab/evidence/refresh/2026-12-24-strings.md) | Defer `text[i]`. The meaning is clear and no fresh program needed it. Seeking by position is slow, so fix that in XSH first. |
 
 Build a shared driver once two studies have needed the same manual steps. Build
 a store of candidate toolchains once building them is what slows a study down.
