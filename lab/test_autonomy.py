@@ -1,9 +1,10 @@
 import asyncio
 import base64
 from contextlib import asynccontextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import errno
 import hashlib
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
 from pathlib import Path
@@ -207,6 +208,40 @@ def test_prompt_usage(monkeypatch: pytest.MonkeyPatch) -> None:
     for invalid in (-1, True, "100"):
         with pytest.raises(ValueError, match="usage"):
             asyncio.run(stream(invalid))
+
+
+def test_refused_request_is_distinct_from_a_broken_stream(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Refuse(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.send_error(400)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    async def ask() -> None:
+        async for _ in link.completion(b"{}", link.Call(0), link.NEUTRINO):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Refuse) as server:
+        monkeypatch.setattr(link, "HOST_PORT", server.server_port)
+        threading.Thread(target=server.handle_request).start()
+        with pytest.raises(link.RequestRefused):
+            asyncio.run(ask())
+
+
+def test_role_profile_offers_only_its_pinned_tools() -> None:
+    tools = [dict(function=dict(name=name)) for name in ("glob_files", "grep_files", "read_file", "shell")]
+    encoded = json.dumps(tools[:3], sort_keys=True, separators=(",", ":")).encode()
+    scout = link.Toolset(frozenset({"glob_files", "grep_files", "read_file"}), hashlib.sha256(encoded).hexdigest())
+    model = replace(link.NEUTRINO, tools=scout)
+    unknown = dict(id="a", type="function", function=dict(name="bash", arguments="{}"))
+    messages = [dict(role="user", content="hello"), dict(role="assistant", content=None, tool_calls=[unknown])]
+    body = dict(model=model.name, stream=True, messages=messages, tools=tools)
+    data, _, _ = link.request(json.dumps(body).encode(), model)
+    assert json.loads(data)["tools"] == tools[:3]
+    assert json.loads(data)["messages"][1]["tool_calls"] == [unknown]
+    with pytest.raises(ValueError, match="tool definitions changed"):
+        link.request(json.dumps(body | dict(tools=tools[:2])).encode(), model)
 
 
 def unused_stream(body, call):

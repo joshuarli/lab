@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import tarfile
 import time
+from typing import Literal
 import zlib
 
 import autonomy
@@ -35,7 +36,8 @@ PINS = {
 }
 MODEL = replace(inference.NEUTRINO, budget=inference.Budget(tokens=4096, calls=40))
 PROFILES = LAB.parent / "fx/agents"
-SCHEMAS = {
+type Role = Literal["scout", "mechanic"]
+SCHEMAS: dict[Role, str] = {
     "scout": "b5a735245ca5dd62a23a5f1db2d55460c0885f8b1d7723f13db1421f532516f8",
     "mechanic": "7a7d2cbbd9244fad010e79cda8ea36c51411cbcc289807d7f09cb1decd6325f9",
 }
@@ -64,12 +66,12 @@ def prepare(kit: Path, source: Path) -> None:
         subprocess.run(["docker", "rm", name], check=True, stdout=subprocess.DEVNULL)
 
 
-def shipped(role: str) -> inference.Model:
+def shipped(role: Role) -> inference.Model:
     names = frozenset(lab.read_json(PROFILES / role / "profile.json")["tools"])
     return replace(MODEL, tools=inference.Toolset(names, SCHEMAS[role]))
 
 
-def stage_task(stage: Path, task: str, prompt: str, role: str | None) -> None:
+def stage_task(stage: Path, task: str, prompt: str, role: Role | None) -> None:
     autonomy.payload(stage, prompt, MODEL)
     image = stage / "image"
     lab.copy_fixture(image / "work", task)
@@ -116,7 +118,7 @@ def recorded(author: inference.Author, texts: list[str], transcript: Path) -> in
 
 
 async def attempt(kit: Path, xsh: Path, stage: Path, task: str, prompt: str, author: inference.Author,
-                  role: str | None = None) -> dict:
+                  role: Role | None = None) -> dict:
     if role:
         author = replace(author, model=shipped(role))
     stage_task(stage, task, prompt, role)
@@ -161,7 +163,7 @@ async def scout_fixture(kit: Path, xsh: Path, stage: Path) -> None:
         raise RuntimeError(f"the scripted scout failed: {record} {seen[1:]}")
 
 
-async def fixture(kit: Path, xsh: Path, stage: Path, role: str | None) -> None:
+async def fixture(kit: Path, xsh: Path, stage: Path, role: Role | None) -> None:
     actions = [("shell", dict(action="run", command="PYTHONPATH=$PWD/src python3 -m pytest -p no:parallel -q tests/test_partition.py tests/test_campaign.py::test_hooks_weights_groups_and_pin_via_plan")),
                ("write_file", dict(path="tests/test_added.py", content="def test_added():\n    assert True\n")), None]
     seen: list[str] = []
