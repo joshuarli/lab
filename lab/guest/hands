@@ -1,28 +1,19 @@
 #!/bin/sh
 set -eu
-export HOME=/home/probe SHELL=/bin/sh PATH=/usr/local/bin:/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1
-if test "${1:-}" = check; then
-    test "$(id -u)" = 1001
-    if ip route get 192.0.2.1 || ip route get 10.0.2.2 || touch /outside; then exit 1; fi
-    xsh --version
-    exec xsht --version
-fi
-cd /work/repo
-git config --global user.name agent
-git config --global user.email agent@localhost
-git init -q .
-git add -A -f
-git commit -qm base
-git tag base
+room=/run/hands
+mkdir -m 755 -p "$room"
 exec 3<>/dev/vport0p1
 while IFS= read -r line <&3; do
-    printf '%s' "$line" | base64 -d >/tmp/command
+    printf '%s' "$line" | base64 -d >"$room/command"
+    chmod 644 "$room/command"
     status=0
-    setsid -w sh -c 'echo $$ >/tmp/session; exec timeout -k 5 300 sh /tmp/command' </dev/null >/tmp/output 2>&1 3>&- || status=$?
-    pkill -KILL -s "$(cat /tmp/session)" || test "$?" = 1
+    setpriv --reuid 1001 --regid 1001 --clear-groups --no-new-privs env -i HOME=/home/probe SHELL=/bin/sh PATH=/usr/local/bin:/usr/bin:/bin \
+        PYTHONDONTWRITEBYTECODE=1 sh -c 'cd /work/repo && exec setsid -w timeout -k 5 300 sh "$1"' sh "$room/command" \
+        </dev/null >"$room/output" 2>&1 3>&- || status=$?
+    setpriv --reuid 1001 --regid 1001 --clear-groups --no-new-privs sh -c 'kill -KILL -1' 2>/dev/null 3>&- || test "$?" = 1
     {
         printf '%s ' "$status"
-        head -c 1000000 /tmp/output | base64 | tr -d '\n'
+        head -c 1000000 "$room/output" | base64 | tr -d '\n'
         echo
     } >&3
 done

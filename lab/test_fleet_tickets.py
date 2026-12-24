@@ -77,6 +77,12 @@ def test_every_ticket_runs_twice_in_each_arm_and_has_a_text():
     assert list(fleet.texts()) == [ticket["name"] for ticket in tickets]
 
 
+def test_both_sets_have_a_text_for_every_ticket_and_share_no_module():
+    first, second = (json.loads((fleet.LAB / f"tasks/{name}.json").read_text()) for name in ("fleet-tickets", "fleet-tickets-2"))
+    assert list(fleet.texts("fleet-ticket-texts-2")) == [ticket["name"] for ticket in second]
+    assert not {(ticket["repository"], ticket["module"]) for ticket in first} & {(ticket["repository"], ticket["module"]) for ticket in second}
+
+
 def test_the_call_limit_stops_the_author(tmp_path):
     with pytest.raises(fleet.BudgetSpent):
         fleet.Author(tmp_path, limit=0).ask("one", "text")

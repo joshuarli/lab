@@ -20,7 +20,7 @@ test ! -e /sys/class/net/eth0 && test -z "$routes" || fail
 ip link set lo up
 if test -f /clock; then date -s "@$(cat /clock)" >/dev/null || fail; fi
 chmod 600 /dev/hvc0 /dev/vport0p0 /dev/console
-chown 1001:1001 /dev/vport0p1
+if test -f /hands; then chmod 600 /dev/vport0p1; else chown 1001:1001 /dev/vport0p1; fi
 echo 'probe:x:1001:1001:probe:/home/probe:/bin/sh' >>/etc/passwd
 echo 'probe:x:1001:' >>/etc/group
 chown -R 1001:1001 /work /home/probe
@@ -30,6 +30,10 @@ echo GUEST-READY
 rc=0
 su probe -c /agent >/tmp/agent.log 2>&1 || rc=$?
 echo "FX-STATUS $rc"
+if test -f /hands; then
+    test "$rc" = 0 || fail
+    /hands
+fi
 find /work -name __pycache__ -prune -exec rm -rf {} +
 rm -rf /work/.pytest_cache
 tar -czf /tmp/work.tgz -C /work . || fail

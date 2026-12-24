@@ -1,4 +1,6 @@
+from contextlib import nullcontext
 import io
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -65,24 +67,99 @@ def test_an_answer_that_is_not_a_whole_result_loses_the_trial(answer, tmp_path):
         guest.run("true")
 
 
-def test_a_cut_patch_is_never_judged():
-    class Cut:
-        def run(self, _):
-            return 0, "x" * 1_000_000
+def test_a_repository_without_a_usable_diff_gives_no_patch():
+    assert agent.patch_of(SimpleNamespace(run=lambda _: (0, "x" * 1_000_000))) is None
+    assert agent.patch_of(SimpleNamespace(run=lambda _: (128, "fatal: bad revision 'base'"))) is None
 
-    with pytest.raises(LostCall):
-        agent.patch_of(Cut())
+
+def test_the_author_answers_findings_before_it_is_done():
+    replies, readings, asked, steps = iter(["<done/>", command("fix"), "<done/>"]), iter(["- It deletes a file.", None]), [], []
+
+    def ask(question):
+        asked.append(question)
+        return next(replies)
+
+    machine = Machine()
+    assert agent.converse(machine, ask, "", "", steps, lambda: next(readings)) == "done"
+    assert machine.commands == ["fix"] and "It deletes a file." in asked[1]
+
+
+def test_the_last_reply_is_not_read_again():
+    replies = iter([command("ls")] * (agent.REPLIES - 1) + ["<done/>"])
+    assert agent.converse(Machine(), lambda _: next(replies), "", "", [], lambda: pytest.fail("read")) == "done"
+
+
+@pytest.mark.parametrize("reply,none", [("No defects.", True), ("**No defects.**\n", True), ("- A caller now gets null.", False),
+                                        ("No defects.\n- But one case fails.", False), ("The patch is fine otherwise.", False)])
+def test_only_a_clear_answer_ends_the_reading(reply, none):
+    assert (agent.found(reply) is None) == none
+
+
+def test_the_second_reading_gets_the_first_findings(tmp_path):
+    (tmp_path / "m.xsh").write_text("old text")
+    patch = "diff --git a/m.xsh b/m.xsh\n"
+    assert "old text" in agent.reading("guide", "ticket", patch, tmp_path, [])
+    assert "- the first finding" in agent.reading("guide", "ticket", patch, tmp_path, ["- the first finding"])
+
+
+@pytest.mark.parametrize("name", ["/etc/hosts", "../outside"])
+def test_a_reading_shows_only_files_of_the_repository(tmp_path, name):
+    base = tmp_path / "base"
+    base.mkdir()
+    (tmp_path / "outside").write_text("kept secret")
+    if name.startswith("/"):
+        name = str(tmp_path / "outside")
+    assert "kept secret" not in agent.reading("guide", "ticket", f"diff --git a/{name} b/{name}\n", base, [])
+
+
+def test_the_first_patch_is_judged_when_the_author_runs_out_of_replies(tmp_path, monkeypatch):
+    (tmp_path / "trials/t").mkdir(parents=True)
+    guest = SimpleNamespace(run=lambda _: (0, "same patch"))
+    monkeypatch.setattr(agent, "Guest", lambda *_: nullcontext(guest))
+    monkeypatch.setattr(agent, "judge", lambda *_: agent.fleet.Judged(agent.Verdict.ACCEPTED))
+    bench = agent.Bench(tmp_path, tmp_path, tmp_path, tmp_path, "", dict(t=tmp_path), dict(t=tmp_path))
+    author = SimpleNamespace(ask=lambda name, _: ("<done/>" if name == "t-01" else command("ls"), 1, 1))
+    trial = bench.trial(dict(name="t"), "", author, SimpleNamespace(ask=lambda *_: ("- A finding.", 1, 1)), "")
+    assert (trial.outcome, trial.verdict, trial.first_verdict) == ("out of replies", "out of replies", "accepted")
+
+
+def judged(*outcomes, status=0, console=None):
+    words = dict(passed="ok 1ms", failed="FAILED 1ms", skipped="skipped")
+    shown = "".join(f"{name} ... {words[outcome]}\n" for name, outcome in outcomes) if console is None else console
+    rows = [dict(event="case_finished", case_id=name, outcome=outcome) for name, outcome in outcomes]
+    return f"{shown}\n@judged {status}\n" + "".join(json.dumps(row) + "\n" for row in rows)
+
+
+def test_an_undisturbed_run_is_believed():
+    assert agent.tampered(judged(("m::a", "passed"), ("m::b", "skipped"))) is None
+    assert agent.tampered(judged(("m::a", "passed"), ("m::b", "failed"), status=1)) is None
+
+
+@pytest.mark.parametrize("output", [
+    judged(("m::a", "passed"), console="m::a ... FAILED 1ms\n"),
+    judged(("m::a", "passed"), console="m::a ... FAILED 1ms\nm::a ... ok 1ms\n"),
+    judged(("m::a", "passed"), console=""),
+    judged(("m::a", "passed"), ("m::a", "passed")),
+    judged(("m::a", "passed"), status=137),
+    judged(("m::a", "failed"), status=0),
+    judged(status=2),
+    "@judged 0\n" + judged(("m::a", "passed")),
+    judged(("m::a", "passed")) + "noise\n",
+    "",
+])
+def test_results_that_a_patch_rewrote_are_not_believed(output):
+    assert agent.tampered(output)
 
 
 def test_a_lost_trial_runs_once_more(tmp_path, monkeypatch):
     bench = agent.Bench(tmp_path, tmp_path, tmp_path, tmp_path, "", {}, {})
     turns = []
 
-    def trial(ticket, text, author, turn):
+    def trial(ticket, text, author, reader, turn):
         turns.append(turn)
         raise LostCall("gone")
 
     monkeypatch.setattr(bench, "trial", trial)
-    result = bench.run({"name": "t"}, "", None)
+    result = bench.run({"name": "t"}, "", None, None)
     assert turns == ["", "-again"]
     assert (result.verdict, result.lost) == (None, "gone; gone")

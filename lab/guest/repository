@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+export HOME=/home/probe PATH=/usr/local/bin:/usr/bin:/bin
+if test "${1:-}" = check; then
+    test "$(id -u)" = 1001
+    if ip route get 192.0.2.1 || ip route get 10.0.2.2 || touch /outside; then exit 1; fi
+    if echo >/dev/vport0p1; then exit 1; fi
+    xsh --version
+    exec xsht --version
+fi
+cd /work/repo
+git config --global user.name agent
+git config --global user.email agent@localhost
+git init -q .
+git add -A -f
+git commit -qm base
+git tag base

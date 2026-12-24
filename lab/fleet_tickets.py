@@ -89,8 +89,8 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def texts() -> dict[str, str]:
-    parts = re.split(r"^## (\S+)\n", (LAB / "tasks/fleet-ticket-texts.md").read_text(), flags=re.M)
+def texts(name: str = "fleet-ticket-texts") -> dict[str, str]:
+    parts = re.split(r"^## (\S+)\n", (LAB / f"tasks/{name}.md").read_text(), flags=re.M)
     return {name: body.strip() for name, body in zip(parts[1::2], parts[2::2])}
 
 

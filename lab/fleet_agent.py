@@ -1,7 +1,8 @@
-"""Let Muse Ember repair 20 fleet repositories from inside a disposable guest and judge its patches offline.
+"""Let Muse Ember repair fleet repositories from inside a disposable guest and judge its patches offline.
 
 The author on the host has no tools: each reply is text that holds one command. The command runs only in a guest without
-network, disk or host directory. The design and the decision rule are in lab/evidence/refresh/2026-12-24-fleet-agent.md.
+network, disk or host directory. A second reader, also without tools, compares each patch with its ticket before the author is done.
+The design and the decision rule are in lab/evidence/refresh/2026-12-24-fleet-reader.md.
 """
 
 from argparse import ArgumentParser
@@ -17,6 +18,7 @@ import socket
 import subprocess
 import tempfile
 import time
+import uuid
 
 import fleet_tickets as fleet
 from fleet_tickets import LostCall, Verdict
@@ -27,8 +29,9 @@ KIT = {
     "root/bin/busybox": "5cedfa78664f5f3dc5e0bb41d95b48aeda0f4583b46447783e5361f5b091e0cc",
 }
 UNUSED = ("root/.rustup", "root/.cargo", "opt/llvm", "dev", "proc", "sys", ".dockerenv")
-CALL_LIMIT = 500
-REPLIES = 30
+CALL_LIMIT = 700
+REPLIES = 32
+READINGS = 2
 MEGABYTES = 3072
 GUEST_SECONDS = 10_800
 COMMAND_SECONDS = 420
@@ -55,14 +58,38 @@ Resolve the ticket below. Nobody can answer questions.
 The files as you leave them are your patch. You do not need to commit. When you are done, reply with <done/> alone on a line and no command.
 You have {REPLIES} replies in total. Work that is not finished by then counts as failed."""
 
+READER = "You review patches. You compare a patch with its ticket and report defects. You have no tools."
+READING = """Below are a maintenance ticket, a patch that another engineer wrote for it, and the files the patch changes as they were before.
+The program is written in XSH. The guide explains the language. The patch passes the tests its author ran, and tests miss things.
+
+Report only defects you can show, of these two kinds:
+
+1. **Beyond the ticket.** The patch changes behaviour that the ticket does not ask to change: another caller or case now gets a different result, a check
+   becomes wider or narrower, or something is removed or deleted that was kept before. Name the behaviour before and after.
+2. **Ticket not met.** A statement of the ticket does not hold for some input. Go through the ticket sentence by sentence, and think of input the tests may
+   leave out. Name the input, the result, and the statement.
+
+Do not report style, naming, missing comments, or what the ticket leaves open. Do not suggest more features. A longer patch than needed is not a defect.
+
+For each defect write one short paragraph that starts with "- ". When there is none, reply with exactly: No defects."""
+
 JUDGE = r"""
+as_author() { setpriv --reuid 502 --regid 20 --clear-groups --no-new-privs "$@"; }
+as_author sh -c '
 { cp -R /base /tmp/repo && cd /tmp/repo && git init -q . && git add -A -f && git -c user.name=a -c user.email=a@a commit -qm base; } || exit 1
-git apply --whitespace=nowarn /work/patch.diff 2> /work/apply.log || { echo unapplied > /work/stage; exit 0; }
-for test in $TESTS; do mkdir -p "$(dirname "$test")" && rm -rf "$test" && cp "/tree/$test" "$test" || exit 1; done
-cd "$TEST_CWD" || exit 1
-timeout 420 xsht test -j 2 --events-jsonl /work/events.jsonl "$@" > /work/test.log 2>&1
-echo tested > /work/stage
+git apply --whitespace=nowarn /patch.diff || exit 3
+for test in $TESTS; do mkdir -p "$(dirname "$test")" && rm -rf "$test" && cp "/tree/$test" "$test" || exit 3; done
+cd "$TEST_CWD" || exit 3'
+case $? in 0) ;; 3) echo @unapplied; exit 0 ;; *) exit 1 ;; esac
+cd "/tmp/repo/$TEST_CWD"
+{ timeout -k 5 420 setpriv --reuid 502 --regid 20 --clear-groups --no-new-privs xsht test -j 2 --events-jsonl /tmp/events.jsonl "$@" 2>&1
+  status=$?
+  as_author sh -c 'kill -KILL -1' 2>/dev/null
+  printf '\n@judged %s\n' "$status"; } | cat
+timeout 20 cat /tmp/events.jsonl 2>/dev/null
+exit 0
 """
+JUDGED = re.compile(r"^@judged (\d+)\n", re.M)
 
 
 @dataclass
@@ -78,6 +105,8 @@ class Trial:
     verdict: str | None = None
     outcome: str = ""
     replies: int = 0
+    first_verdict: str | None = None
+    readings: list[str] = field(default_factory=list)
     changed: list[str] = field(default_factory=list)
     input_tokens: int = 0
     output_tokens: int = 0
@@ -103,7 +132,8 @@ def prepare(kit: Path, source: Path, toolchain: Path) -> None:
     for name in ("xsh", "xsht"):
         shutil.copy(toolchain / name, partial / "root/usr/local/bin" / name)
     shutil.copy(fleet.LAB / "guest/init", partial / "root/init")
-    shutil.copy(fleet.LAB / "guest/hands", partial / "root/agent")
+    shutil.copy(fleet.LAB / "guest/repository", partial / "root/agent")
+    shutil.copy(fleet.LAB / "guest/hands", partial / "root/hands")
     shutil.copy(fleet.LAB / "guest/boot.xsh", partial / "boot.xsh")
     for file in (partial / "root").rglob("*"):
         file.chmod(0o755)
@@ -220,8 +250,8 @@ def prompt(guide: str, text: str, steps: list[Step]) -> str:
     return "\n\n".join([*parts, f"# Now\n\nWrite reply {len(steps) + 1} of {REPLIES}.\n"])
 
 
-def converse(guest: Guest, ask: Callable[[str], str], guide: str, text: str, steps: list[Step]) -> str:
-    """Take replies and run their commands until the author is done or has used all replies."""
+def converse(guest: Guest, ask: Callable[[str], str], guide: str, text: str, steps: list[Step], read: Callable[[], str | None] = lambda: None) -> str:
+    """Take replies and run their commands until the author is done and a reader has no findings, or all replies are used."""
     while len(steps) < REPLIES:
         reply = ask(prompt(guide, text, steps))
         try:
@@ -230,29 +260,93 @@ def converse(guest: Guest, ask: Callable[[str], str], guide: str, text: str, ste
             steps.append(Step(reply, None, str(error)))
             continue
         if command is None:
-            steps.append(Step(reply, None, ""))
-            return "done"
+            findings = read() if len(steps) + 1 < REPLIES else None
+            steps.append(Step(reply, None, findings or ""))
+            if findings is None:
+                return "done"
+            continue
         status, output = guest.run(command)
         steps.append(Step(reply, command, f"Exit status {status}.\n\n{clip(output)}"))
     return "out of replies"
 
 
-def patch_of(guest: Guest) -> str:
-    status, diff = guest.run("git add -A && git diff --cached --no-ext-diff --no-color --binary base")
-    if status or len(diff) >= 1_000_000:
-        raise LostCall(f"the guest returned no usable patch: {diff[-300:]}")
-    return diff
+def patch_of(guest: Guest) -> str | None:
+    """The work so far as a diff; None when the author left a repository that gives none."""
+    status, diff = guest.run("export GIT_INDEX_FILE=/tmp/patch-index && git read-tree base && git add -A && "
+                             "git diff --cached --no-ext-diff --no-color --no-renames --binary --src-prefix=a/ --dst-prefix=b/ base")
+    return None if status or len(diff) >= 1_000_000 else diff
+
+
+def reading(guide: str, text: str, patch: str, base: Path, earlier: list[str]) -> str:
+    """What the second reader sees. It learns nothing about the hidden tests or the shipped fix."""
+    changed = [name for name in re.findall(r"^diff --git a/(\S+) b/\1$", patch, re.M) if (base / name).resolve().is_relative_to(base.resolve())]
+    names = [name for name in changed if (base / name).is_file() and "test" not in name]
+    before = "\n\n".join(f"## {name}\n\n~~~\n{(base / name).read_text(errors='replace')[:120_000]}\n~~~" for name in names)
+    findings = "".join(f"\n\n# Findings on an earlier version of this patch\n\nThe author knows them. Never report the opposite of one.\n\n{reply}" for reply in earlier)
+    return (f"{READING}\n\n# Guide to XSH\n\n{guide}\n\n# Ticket\n\n{text}{findings}\n\n# Patch\n\n~~~diff\n{patch[:200_000]}\n~~~\n\n"
+            f"# Files before the patch\n\nTest files are not shown here.\n\n{before}\n")
+
+
+def found(reply: str) -> str | None:
+    """The reader's findings as the author sees them, or None when there are none."""
+    if re.search(r"^\W*no defects\W*$", reply, re.I | re.M) and not re.search(r"^- ", reply, re.M):
+        return None
+    return (f"You are not done yet. A second engineer compared your patch with the ticket and reports:\n\n{reply.strip()}\n\n"
+            "They may be wrong. Check each point against the ticket and the code, and fix the ones that are right. Where your patch changes more than the "
+            "ticket asks, take that part back. Then run the tests again and reply with <done/>.")
 
 
 def judge(toolchain: Path, base: Path, tree: Path, ticket: dict, patch: str, work: Path) -> fleet.Judged:
-    """Apply the patch to the base commit, put the fix's tests in place, and run them."""
+    """Apply the patch to the base commit, put the fix's tests in place, and run them.
+
+    Patched code runs as the test runner's user and could rewrite the events file or stop the runner. It cannot take back what the runner has printed or
+    change the exit status, which another user reports. All three must agree.
+    """
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     (work / "patch.diff").write_text(patch)
-    stage = fleet.offline(JUDGE, toolchain, tree, ticket, work, "-v", f"{base}:/base:ro", "-e", f"TESTS={' '.join(ticket['tests'])}")
-    if stage == "unapplied":
-        raise LostCall(f"the patch does not apply to its own base: {(work / 'apply.log').read_text()[:300]}")
+    tests = [Path(test).name if ticket["cwd"] != "." else test for test in ticket["tests"]]
+    name = "fleet-agent-" + uuid.uuid4().hex[:12]
+    command = ["docker", "run", "--rm", "--name", name, "--network", "none", "--cap-drop", "ALL", "--cpus", "3", "--memory", "3g",
+               "--pids-limit", "1024", "--read-only", "--user", "0:0", "--cap-add", "SETUID", "--cap-add", "SETGID", "--cap-add", "KILL", "--tmpfs", "/tmp:rw,exec,size=1500m,mode=1777", "-e", "HOME=/tmp",
+               "-e", "TMPDIR=/tmp", "-e", f"TEST_CWD={ticket['cwd']}", "-e", f"TESTS={' '.join(ticket['tests'])}",
+               "-v", f"{toolchain}/xsh:/usr/local/bin/xsh:ro", "-v", f"{toolchain}/xsht:/usr/local/bin/xsht:ro", "-v", f"{tree}:/tree:ro",
+               "-v", f"{base}:/base:ro", "-v", f"{work / 'patch.diff'}:/patch.diff:ro", fleet.IMAGE, "sh", "-c", JUDGE, "judge", *tests]
+    try:
+        run = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=900)
+    except subprocess.TimeoutExpired as error:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        raise LostCall("the judge did not finish") from error
+    console, *rest = JUDGED.split(run.stdout)
+    (work / "test.log").write_text(console)
+    (work / "events.jsonl").write_text(rest[-1] if rest else "")
+    if run.returncode:
+        raise LostCall(f"the judge failed: {run.stderr[-500:]}")
+    if run.stdout == "@unapplied\n":
+        return fleet.Judged(Verdict.DOES_NOT_APPLY)
+    if problem := tampered(run.stdout):
+        return fleet.Judged(Verdict.BROKEN_TEST, problem)
     return fleet.tested(ticket, work)
+
+
+def tampered(output: str) -> str | None:
+    """Why a judge's output cannot come from one undisturbed run, or None."""
+    parts = JUDGED.split(output)
+    if len(parts) != 3:
+        return "the run did not end once"
+    console, status, events = parts
+    try:
+        cases = [(row["case_id"], row["outcome"]) for row in map(json.loads, events.splitlines()) if row["event"] == "case_finished"]
+    except (ValueError, TypeError, KeyError):
+        return "the events cannot be read"
+    if len(cases) != len({name for name, _ in cases}):
+        return "a test finished twice"
+    for name, outcome in cases:
+        if outcome == "passed" and (console.count(f"{name} ... ok") != 1 or f"{name} ... FAILED" in console):
+            return f"{name} passed in the events but not on the console"
+    if int(status) != any(outcome not in ("passed", "skipped") for _, outcome in cases):
+        return f"the test runner ended with {status}, which does not fit its results"
+    return None
 
 
 @dataclass
@@ -265,40 +359,53 @@ class Bench:
     trees: dict[str, Path]
     bases: dict[str, Path]
 
-    def trial(self, ticket: dict, text: str, author: fleet.Author, turn: str) -> Trial:
+    def trial(self, ticket: dict, text: str, author: fleet.Author, reader: fleet.Author, turn: str) -> Trial:
         name = ticket["name"]
         trial, stage, steps = Trial(name), self.out / "trials" / (name + turn), []
+        first: list[str | None] = []
 
-        def ask(question: str) -> str:
+        def ask(who: fleet.Author, call: str, question: str) -> str:
             started = time.monotonic()
-            reply, used, made = author.ask(f"{name}{turn}-{len(steps) + 1:02}", question)
+            reply, used, made = who.ask(f"{name}{turn}-{call}", question)
             trial.author_seconds += time.monotonic() - started
             trial.input_tokens += used
             trial.output_tokens += made
             return reply
 
+        def read() -> str | None:
+            patch = patch_of(guest)
+            first.append(patch)
+            if not patch or len(trial.readings) == READINGS:
+                return None
+            reply = ask(reader, f"reader-{len(trial.readings) + 1}", reading(self.guide, text, patch, self.bases[name], trial.readings))
+            trial.readings.append(reply)
+            return found(reply)
+
         try:
             with Guest(self.kit, self.xsh, stage, self.bases[name]) as guest:
-                trial.outcome = converse(guest, ask, self.guide, text, steps)
-                patch = patch_of(guest)
+                trial.outcome = converse(guest, lambda question: ask(author, f"{len(steps) + 1:02}", question), self.guide, text, steps, read)
+                patch = patch_of(guest) or ""
         finally:
             (stage / "steps.json").write_text(json.dumps([asdict(step) for step in steps], indent=1))
         trial.replies = len(steps)
         (stage / "patch.diff").write_text(patch)
+        (stage / "first.diff").write_text(first[0] or "" if first else patch)
         trial.changed = re.findall(r"^diff --git a/(\S+)", patch, re.M)
-        if not patch:
-            trial.verdict = "no patch"
-        else:
-            judged = judge(self.toolchain, self.bases[name], self.trees[name], ticket, patch, stage / "judge")
-            trial.verdict = judged.verdict if trial.outcome == "done" else f"unfinished, {judged.verdict}"
+        trial.verdict = self.verdict(ticket, patch, stage / "judge") if trial.outcome == "done" else trial.outcome
+        if first:
+            trial.first_verdict = trial.verdict if first[0] == patch and trial.outcome == "done" else self.verdict(ticket, first[0] or "", stage / "judge-first")
         return trial
 
-    def run(self, ticket: dict, text: str, author: fleet.Author) -> Trial:
+    def verdict(self, ticket: dict, patch: str, work: Path) -> str:
+        name = ticket["name"]
+        return judge(self.toolchain, self.bases[name], self.trees[name], ticket, patch, work).verdict if patch else "no patch"
+
+    def run(self, ticket: dict, text: str, author: fleet.Author, reader: fleet.Author) -> Trial:
         """One trial. A trial lost to the provider or the runner runs once more."""
         started, lost = time.monotonic(), None
         for turn in ("", "-again"):
             try:
-                trial = self.trial(ticket, text, author, turn)
+                trial = self.trial(ticket, text, author, reader, turn)
                 break
             except LostCall as error:
                 lost = f"{lost}; {error}" if lost else str(error)
@@ -318,10 +425,10 @@ class Bench:
             _, probe = guest.run("ip route; ls -d /Users /dev/vd* /sys/class/net/eth* 2>/dev/null; id -u; git status --short; free -m | sed -n 2p")
             _, events = guest.run(f"cd {ticket['cwd']} && xsht test -j 2 --events-jsonl /tmp/events.jsonl {' '.join(tests)} >/tmp/log 2>&1; cat /tmp/events.jsonl")
             outcome = converse(guest, lambda _: next(replies), "", "", [])
-            patch = patch_of(guest)
+            patch = patch_of(guest) or ""
         rows = [json.loads(line) for line in events.splitlines() if line.startswith("{")]
         passed = {row["case_id"] for row in rows if row["event"] == "case_finished" and row["outcome"] == "passed"}
-        old = "".join((self.bases[name] / test).read_text() for test in ticket["tests"])
+        old = "".join((self.bases[name] / test).read_text() for test in ticket["tests"] if (self.bases[name] / test).exists())
         broken = [case for case in ticket["must_keep_passing"] if case not in passed and case.split("::")[1] in old]
         judged = judge(self.toolchain, self.bases[name], self.trees[name], ticket, patch, stage / "judge")
         print(name, outcome, judged.verdict, "in the guest", f"{len(broken)} of {len(ticket['must_keep_passing'])} fail", broken[:3],
@@ -337,13 +444,14 @@ def main() -> None:
     parser.add_argument("--repositories", type=Path, required=True, help="directory with the stuff, buildlib and laputa checkouts")
     parser.add_argument("--kit", type=Path, required=True, help="a kit from bench/codemode/guest/prepare.xsh")
     parser.add_argument("--xsh", type=Path, required=True, help="a native xsh that runs the kit's boot script")
+    parser.add_argument("--set", choices=("fleet-tickets", "fleet-tickets-2"), default="fleet-tickets-2", help="the tickets in lab/tasks")
     parser.add_argument("--ticket", action="append", default=[], help="only this ticket")
     options = parser.parse_args()
     os.umask(0o022)
     out, toolchain = options.out.resolve(), options.toolchain.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    tickets = json.loads((fleet.LAB / "tasks/fleet-tickets.json").read_text())
-    texts, guide = fleet.texts(), fleet.guides(toolchain, out)["B"]
+    tickets = json.loads((fleet.LAB / f"tasks/{options.set}.json").read_text())
+    texts, guide = fleet.texts(options.set.replace("tickets", "ticket-texts")), fleet.guides(toolchain, out)["B"]
     tickets = [ticket for ticket in tickets if not options.ticket or ticket["name"] in options.ticket]
     prepare(out / "kit", options.kit.resolve(), toolchain)
     trees = {ticket["name"]: fleet.export(options.repositories, ticket, out) for ticket in tickets}
@@ -354,14 +462,15 @@ def main() -> None:
         print(f"{good} of {len(tickets)} tickets work in the guest")
         raise SystemExit(good != len(tickets))
 
-    results, author = out / "results.jsonl", fleet.Author(out, SYSTEM, CALL_LIMIT)
+    results = out / "results.jsonl"
+    author, reader = fleet.Author(out, SYSTEM, CALL_LIMIT), fleet.Author(out, READER, CALL_LIMIT)
     rows = [json.loads(line) for line in results.read_text().splitlines()] if results.exists() else []
     done = {row["ticket"] for row in rows if row["verdict"]}
     for ticket in tickets:
         if ticket["name"] in done:
             continue
         try:
-            trial = bench.run(ticket, texts[ticket["name"]], author)
+            trial = bench.run(ticket, texts[ticket["name"]], author, reader)
         except fleet.BudgetSpent:
             raise SystemExit("the call budget is spent")
         with results.open("a") as stream:
