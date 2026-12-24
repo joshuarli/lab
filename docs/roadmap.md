@@ -59,7 +59,7 @@ consolidated, qualified and deployed. #1336, #1345 and #1358 are merged,
 the last through #1393 (`f0c706485`). #1360, #1379, #1367, #1272,
 #1317, #1320, #1366, #1388 and #1391 merged on 2026-12-24, as did the work in
 #1439 and #1477. #1476 was dropped for a ticket (XSH-626).
-XSH #1561, Laputa #145 and Stuff #546 and #556 merged the same day. XSH
+XSH #1561, Laputa #145, Stuff #546 and #556 and usr #318 merged the same day. XSH
 #1560 was closed because #1559 fixes the same defect. Another campaign owns
 the Buildlib #168 rollout to graviola, tansu and asterinas.
 The next release that has macOS files goes into the usr, Stuff and Buildlib
@@ -67,7 +67,8 @@ pins (`xsh-pin-next` in each). The rows below wait for his review.
 
 | PR and worktree | Branch and head | State on 2026-12-24 and next check |
 | --- | --- | --- |
-| [usr #318](https://github.com/joshuarli/usr/pull/318) · `zig-pin` | `build/zig-pin` · `57008205e` | Zig `release-0e00b494`. Approved. Merge once its macOS job has run: two attempts got no runner. |
+| [usr #325](https://github.com/joshuarli/usr/pull/325) | `build/bun-pin` · `d0c5ebd70` | Bun `release-999027c5`, the build that Stuff #556 approved. |
+| [XSH #1563](https://github.com/laputa-systems/xsh/pull/1563) | `docs/rfc-block-and-interpolation` · `48a72ba432` | Records two finished [studies](studies.md#finished): no blocks for description libraries, and no single `$` interpolation. |
 | [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
 | [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
 
