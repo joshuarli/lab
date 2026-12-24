@@ -37,6 +37,12 @@ class Budget:
 
 
 @dataclass(frozen=True)
+class Toolset:
+    names: frozenset[str]
+    schema: str
+
+
+@dataclass(frozen=True)
 class Model(Checkpoint):
     context: int
     external_engine: Literal["splash"] | None
@@ -44,6 +50,7 @@ class Model(Checkpoint):
     thinking: bool = True
     budget: Budget = Budget()
     request: dict | None = None
+    tools: Toolset | None = None
 
     @property
     def pins(self) -> dict[str, str]:
@@ -116,7 +123,7 @@ def message(item: dict) -> dict:
         result["tool_calls"] = []
         for call in calls:
             function = call["function"]
-            if (call["type"] != "function" or function["name"] not in TOOLS
+            if (call["type"] != "function" or not isinstance(function["name"], str)
                     or not isinstance(call["id"], str) or not isinstance(function["arguments"], str)):
                 raise ValueError("unexpected tool call")
             result["tool_calls"].append(dict(id=call["id"], type="function",
@@ -183,6 +190,7 @@ def shell_results(messages: list[dict]) -> tuple[Shell, ...]:
 
 
 def request(payload: bytes, model: Model, *, prompt: str | None = None) -> tuple[bytes, tuple[Shell, ...], bool]:
+    offered = model.tools or Toolset(frozenset(TOOLS), SCHEMA)
     try:
         body = json.loads(payload)
         if body["model"] != model.name or body["stream"] is not True:
@@ -193,7 +201,7 @@ def request(payload: bytes, model: Model, *, prompt: str | None = None) -> tuple
         if prompt is not None and messages[-1] != {"role": "user", "content": prompt}:
             raise ValueError("unexpected initial FX prompt")
         if "tools" in body:
-            tools = [tool for tool in body["tools"] if tool["function"]["name"] in TOOLS]
+            tools = [tool for tool in body["tools"] if tool["function"]["name"] in offered.names]
         else:
             if (prompt is not None or len(messages) != 2 or messages != body["messages"]
                     or messages[0] != {"role": "system", "content": COMPACTION_SYSTEM}
@@ -209,8 +217,9 @@ def request(payload: bytes, model: Model, *, prompt: str | None = None) -> tuple
         del fixed["tools"]
     else:
         encoded = json.dumps(tools, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-        if hashlib.sha256(encoded).hexdigest() != SCHEMA:
-            raise ValueError("FX tool definitions changed")
+        found = hashlib.sha256(encoded).hexdigest()
+        if found != offered.schema:
+            raise ValueError(f"FX tool definitions changed: {found}")
     return json.dumps(fixed, ensure_ascii=False).encode(), shell_results(messages), tools is None
 
 

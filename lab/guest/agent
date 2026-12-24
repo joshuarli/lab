@@ -12,4 +12,6 @@ fi
 nc -lk -s 127.0.0.1 -p 8000 -e /bin/forward &
 sleep 1
 kill -0 "$!"
-exec fx ask --json --stream-events --provider omlx --effort low "$(cat /task.md)"
+profile=
+test ! -f /profile || profile="--profile $(cat /profile)"
+exec fx $profile ask --json --stream-events --provider omlx --effort low "$(cat /task.md)"
