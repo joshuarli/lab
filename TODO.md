@@ -2,6 +2,7 @@
 
 Start at the [agent handoff](docs/roadmap.md#agent-handoff), then follow [agent-first XSH](docs/roadmap.md#agent-first-xsh). Start no local model inference.
 
+- **Research** — [LAB-1: Agent Git fluency](docs/research/LAB-1-agent-git-fluency.md); follow the [research task format](docs/research/README.md) and roadmap sequencing.
 - **Containment** — Any agent with tools runs only in the pinned Buildlib guest. Muse runs on the host only as a tool-less text author. Keep FX evaluations off the host. Requalify changes to the route before live use. Keep [host memory stops](lab/README.md#manual-guest-queue) active for every model.
 - **XSH** — Include [affected callers](lab/evidence/refresh/2026-12-22-integration.md) when changing types. Measure whether authors use the [new binding advice](lab/evidence/refresh/2026-12-22-binding.md) on fresh work. Test [typed parsing](lab/evidence/refresh/2026-12-22-telemetry.md) separately. Preserve the [matched pairs](lab/README.md#active-xsh-evaluation) and [offline queue report](lab/README.md#review-a-completed-queue). Keep development tickets separate from the sealed qualification split.
 - **Fluency** — Follow the [XSH agent fluency](docs/roadmap.md#xsh-agent-fluency) items in order. The [guide screen](lab/evidence/refresh/2026-12-22-guides.md) puts exact repair before guide text. Next is what repair cannot fix.

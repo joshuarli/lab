@@ -120,6 +120,15 @@ Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) an
 
 ## Sequence
 
+### Fleet research tasks
+
+Use the [research task format](research/README.md) for independent questions.
+Research proposals do not change the existing execution or merge authorization.
+
+| Task | Next step |
+| --- | --- |
+| [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md) | Source audit and deterministic preflight; live trials wait for qualified routes and budget. |
+
 ### Agent-first XSH
 
 **Mission.** Find what makes agents fail at XSH and remove it, first in the
