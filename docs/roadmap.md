@@ -12,7 +12,10 @@ campaign is [agent-first XSH](#agent-first-xsh).
 
 - **Author:** Muse Ember (`muse-ember-1.1`) through the Muse CLI. The CLI offers
   no Glimmer model.
-- **Local inference is stopped.** Do not start any until Joshua allows it. The
+- **Neutrino-2 is not a local replacement.** Joshua allowed one local
+  experiment. It failed as a scout and as an XSH author, and repaired 9 of 16
+  small Python defects ([results](../lab/evidence/refresh/2026-12-24-neutrino.md)).
+- **Other local inference is stopped.** Do not start any until Joshua allows it. The
   Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **Parked:** oMLX work, quantization, speculative decoding, other engines,
@@ -53,7 +56,8 @@ of another active campaign. Each worktree below is under its repository's
 `.work/wt/` and is reproducible from Git. Check `pr-watch OWNER/REPO#N`
 for changes. On 2026-12-23 Joshua asked for the checker changes to be
 consolidated, qualified and deployed. #1336, #1345 and #1358 are merged,
-the last through #1393 (`f0c706485`). #1360 and #1379 merged on 2026-12-24.
+the last through #1393 (`f0c706485`). #1360, #1379 and #1367 merged on 2026-12-24,
+as did the work in #1439 and #1477. #1476 was dropped for a ticket (XSH-626).
 The next release that has macOS files goes into the usr, Stuff and Buildlib
 pins (`xsh-pin-next` in each). The rows below wait for his review.
 
@@ -61,13 +65,9 @@ pins (`xsh-pin-next` in each). The rows below wait for his review.
 | --- | --- | --- |
 | [XSH #1272](https://github.com/laputa-systems/xsh/pull/1272) · `ember-isolation` | `fix/codemode-ember-context` · `4c1a6f6daca5` | E1. Keeps personal context out of Ember calls. Checks pass. |
 | [XSH #1391](https://github.com/laputa-systems/xsh/pull/1391) · `trailing-blocks-rfc` | `docs/trailing-blocks-rfc` · `db918d009` | Records why XSH rejected trailing blocks. Waits for Joshua's merge. |
-| [XSH #1367](https://github.com/laputa-systems/xsh/pull/1367) · `null-fallback` | `feat/null-fallback` · `bc19339eb` | E3. `m.get(k) ?? null` gives an optional value. The [map lookup study](../lab/evidence/refresh/2026-12-24-map-lookup.md) recommends it. Joshua decides the merge once CI is green. |
-| [XSH #1477](https://github.com/laputa-systems/xsh/pull/1477) · `verifier-size` | `fix/verifier-scoped-producers` · `426b1dc6a` | Fixes the compiler defect that `pre4` found: the checker accepted a program that then would not load. |
-| [XSH #1476](https://github.com/laputa-systems/xsh/pull/1476) · `todo-format` | `docs/todo-format` | Puts ticket examples back under their own tickets, so that `todo check` passes. Overlaps with #1449 in `TODO.md`: merge one, then update the other. |
 | [Stuff #546](https://github.com/laputa-systems/stuff/pull/546), then [usr #318](https://github.com/joshuarli/usr/pull/318) · `zig-pin` | `build/zig-pin` · `422efaacb`, `57008205e` | Zig `release-0e00b494`. Merge Stuff first. |
 | [XSH #1366](https://github.com/laputa-systems/xsh/pull/1366) · `pre4-tasks` | `bench/pre4-tasks` · `3b463bcae` | E5. The 24 fresh tasks, on #1320. Do not tune XSH on them. |
 | [XSH #1388](https://github.com/laputa-systems/xsh/pull/1388) · `exact-harness` | `feat/codemode-exact-profile` · `fa3be8040` | F1. Code Mode asks `xsht` for its `exact` profile. Based on #1366. The `pre4` comparison runs from this commit. |
-| [XSH #1439](https://github.com/laputa-systems/xsh/pull/1439) · `missing-use` | `feat/exact-missing-import` · `258a7ca67` | F1. Adds the `use` a file lacks, as an exact repair. The review of `84135c1fa` found four defects: it offered an import that closes a cycle or reuses a destructured name, and it hid the errors that an added import reveals. They are fixed with tests, and a second review of the fix found nothing more. Joshua decides the merge. |
 | [XSH #1317](https://github.com/laputa-systems/xsh/pull/1317) · `ember-budget` | `fix/ember-output-limit` · `4cd6de9bb` | E1. Gives Ember room for its reasoning in Code Mode. |
 | [XSH #1320](https://github.com/laputa-systems/xsh/pull/1320) · `guide-trials` | `feat/codemode-guide-trials` · `5da67dc42bca` | F4. Compares guides in Code Mode, with exact repair in the author loop. Checks pass. |
 | [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |

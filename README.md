@@ -17,7 +17,9 @@ ready for human review.
   stack was Muse Glimmer 1.5 30B oQ4e, native FX and one oMLX process on the
   M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3).
   [Startup and retrieval checks](lab/evidence/refresh/2026-12-22-glimmer.md)
-  support that configuration.
+  support that configuration. [Neutrino-2](lab/evidence/refresh/2026-12-24-neutrino.md)
+  was tried on 2026-12-24 and not adopted. `make neutrino-setup`, `neutrino-serve`
+  and `neutrino-stop` run it for small, tested repairs only.
 
 This repository moved from `joshuarli/qwen4` to [joshuarli/lab](https://github.com/joshuarli/lab).
 The FX release directory, sessions and oMLX integration branch kept their

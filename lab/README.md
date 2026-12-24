@@ -130,6 +130,10 @@ available for diagnosis. There is no `complete.json` or throughput
 credit. These counters include other workloads. Leave enough room
 before launching, even when pressure is normal.
 
+[`lab/role_guest.py`](role_guest.py) runs the scout and mechanic tasks in the same
+guest and grades them in an offline container. `--profiles` uses the profiles in
+[`fx/agents`](../fx/agents). It was built for [Neutrino-2](evidence/refresh/2026-12-24-neutrino.md).
+
 The weights for both routes were deleted on 2026-12-23. The
 [roadmap](../docs/roadmap.md#local-inference-parked) lists their revisions.
 A live run needs a free dedicated listener
