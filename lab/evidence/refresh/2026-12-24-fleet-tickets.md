@@ -1,7 +1,8 @@
 # Can Ember fix real fleet defects?
 
 Design, written on 2026-12-24 before any model call on these tickets. Results
-go below it. **The run has not started.**
+go below it. The texts, the runner and the last
+changes to the design were committed before the first call.
 
 ## Question
 
@@ -69,11 +70,13 @@ commit, module, test file and test name.
 | `stuff-musl` | `xsh/repomod/musl.xsh` | `59db25e7c` | 429 | 73 | 1 / 19 |
 | `laputa-qemu` | `system/qemu.xsh` | `a31e67a10` | 678 | 9 | 1 / 25 |
 
-**Still to do before the first call.** Write each ticket as a problem statement:
-what goes wrong, what is wanted, and every name or message the tests compare
-exactly. It must not describe the fix. A reader who has not seen the ticket
-compares it with the tests and reports any rule the tests apply and the ticket
-does not state. Commit the texts with their digests here.
+[The ticket texts](../../tasks/fleet-ticket-texts.md) say what goes wrong, what
+is wanted, and every name or message the tests compare exactly. They do not
+describe the fix. Two readers who had not seen the fixes compared each text with
+its tests and its module. They found two tickets that a correct patch could have
+failed, `laputa-store` and `laputa-phase`, and unclear wording in others. All of
+it was corrected before the first call. For `laputa-store` that meant stating a
+file layout that its test requires, which comes close to describing the fix.
 
 ## Arms
 
@@ -92,6 +95,7 @@ without tools. Each arm takes every ticket twice, and the arms alternate.
 | Guide, arm B | `3b79482a0b67b7e9f7f791d41b4e38d22cd0a527d83772da40b45382cb2dd816` |
 | Guide, arm C | `e08049a90c00ca859570c45a3886ef7bc92ad2e91e7d5a4afcd77c05d81013f5` |
 | Judge image | `fed05abfa97c947798fd88621278a2ecd9c7334a840ac638a2c7719b461bb0c6` |
+| Ticket texts | `9da859fd6656f21f59a1cb7b0f5a108842e8b9a1cd1579856921b6bbb239f46b` |
 
 The author sees the ticket, the module at its base commit, the exported
 signatures of the modules it imports, and the guide. It answers with exact
@@ -110,6 +114,10 @@ Tests can accept a poor patch. So a reviewer from another model family, who is
 not told who wrote it, reads each accepted patch beside the fix that shipped and
 marks it *merge*, *merge after changes* or *wrong*.
 
+[The runner](../../fleet_tickets.py) judges the shipped fix and the original
+module of all 20 tickets as registered: every fix is accepted and every original
+fails only its hidden tests. A call may take 15 minutes.
+
 ## Measures
 
 - **Primary:** tickets accepted within three attempts, and accepted tickets per
@@ -125,8 +133,11 @@ Read the author from arm B, first sample:
 | Tickets accepted, of 20 | Then |
 | --- | --- |
 | 15 or more, and at least three quarters of them marked *merge* | Qualify an unattended queue of live tickets, with an agent inside the guest |
-| 8 to 14, or 15 or more with fewer marked *merge* | Fix the largest cause of failure in XSH or in the ticket form, then repeat on new tickets |
+| 8 to 14, or 15 or more with fewer marked *merge* | Record the largest cause of failure as an XSH or ticket-form defect, then test an agent inside the guest |
 | Fewer than 8 | Stop using a tool-less author for maintenance, and test an agent inside the guest |
+
+In every case the next experiment is an agent that works inside a repository. No
+result leads to another round of tuning the author without tools.
 
 Read the lessons from all 40 pairs:
 
