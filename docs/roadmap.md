@@ -56,20 +56,16 @@ of another active campaign. Each worktree below is under its repository's
 `.work/wt/` and is reproducible from Git. Check `pr-watch OWNER/REPO#N`
 for changes. On 2026-12-23 Joshua asked for the checker changes to be
 consolidated, qualified and deployed. #1336, #1345 and #1358 are merged,
-the last through #1393 (`f0c706485`). #1360, #1379 and #1367 merged on 2026-12-24,
-as did the work in #1439 and #1477. #1476 was dropped for a ticket (XSH-626).
+the last through #1393 (`f0c706485`). #1360, #1379, #1367, #1272,
+#1317, #1320, #1366, #1388 and #1391 merged on 2026-12-24, as did the work in
+#1439 and #1477. #1476 was dropped for a ticket (XSH-626).
 The next release that has macOS files goes into the usr, Stuff and Buildlib
 pins (`xsh-pin-next` in each). The rows below wait for his review.
 
 | PR and worktree | Branch and head | State on 2026-12-24 and next check |
 | --- | --- | --- |
-| [XSH #1272](https://github.com/laputa-systems/xsh/pull/1272) · `ember-isolation` | `fix/codemode-ember-context` · `4c1a6f6daca5` | E1. Keeps personal context out of Ember calls. Checks pass. |
-| [XSH #1391](https://github.com/laputa-systems/xsh/pull/1391) · `trailing-blocks-rfc` | `docs/trailing-blocks-rfc` · `db918d009` | Records why XSH rejected trailing blocks. Waits for Joshua's merge. |
+| [Laputa #145](https://github.com/laputa-systems/laputa/pull/145) · `infra-lost-trigger` | `docs/infra-lost-trigger` · `fa6012fe8` | Files LAP-171: `xsh-infra` skips a restart for good when a deploy stops before it. Found by the durable workflow study. |
 | [Stuff #546](https://github.com/laputa-systems/stuff/pull/546), then [usr #318](https://github.com/joshuarli/usr/pull/318) · `zig-pin` | `build/zig-pin` · `422efaacb`, `57008205e` | Zig `release-0e00b494`. Merge Stuff first. |
-| [XSH #1366](https://github.com/laputa-systems/xsh/pull/1366) · `pre4-tasks` | `bench/pre4-tasks` · `3b463bcae` | E5. The 24 fresh tasks, on #1320. Do not tune XSH on them. |
-| [XSH #1388](https://github.com/laputa-systems/xsh/pull/1388) · `exact-harness` | `feat/codemode-exact-profile` · `fa3be8040` | F1. Code Mode asks `xsht` for its `exact` profile. Based on #1366. The `pre4` comparison runs from this commit. |
-| [XSH #1317](https://github.com/laputa-systems/xsh/pull/1317) · `ember-budget` | `fix/ember-output-limit` · `4cd6de9bb` | E1. Gives Ember room for its reasoning in Code Mode. |
-| [XSH #1320](https://github.com/laputa-systems/xsh/pull/1320) · `guide-trials` | `feat/codemode-guide-trials` · `5da67dc42bca` | F4. Compares guides in Code Mode, with exact repair in the author loop. Checks pass. |
 | [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
 | [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
 
