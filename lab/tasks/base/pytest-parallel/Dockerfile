@@ -1,5 +1,5 @@
 FROM oci.17166969.xyz/fleet/alpine@sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793
-COPY --from=oci.17166969.xyz/owned-tools@sha256:cd325e1e2ad50b6361cab193506fd569072ed7d5cdf0709fb941b918c639efcf /opt/laputa/cpython /opt/laputa/cpython
+COPY --from=oci.17166969.xyz/owned-tools@sha256:eec462469e1c37ed397ef3aab7a8e4fbcff940729e31b948ff7efdcc89118ba2 /opt/laputa/cpython /opt/laputa/cpython
 COPY --from=ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 /uv /usr/local/bin/uv
 ENV PATH=/opt/laputa/cpython/bin:$PATH UV_PYTHON=/opt/laputa/cpython/bin/python3.15 UV_PYTHON_DOWNLOADS=never
 
