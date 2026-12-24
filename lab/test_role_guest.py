@@ -35,7 +35,8 @@ def test_returned_files_are_unpacked(tmp_path: Path) -> None:
     member("../outside.py", 1),
     member("link", kind=tarfile.SYMTYPE, link="/etc/passwd"),
     member("large", 5_000_000),
-], ids=["traversal", "symlink", "size"])
+    member("pipe", kind=tarfile.FIFOTYPE),
+], ids=["traversal", "symlink", "size", "pipe"])
 def test_hostile_archives_are_refused(tmp_path: Path, bad: tarfile.TarInfo) -> None:
     stage = tmp_path / "stage"
     stage.mkdir()

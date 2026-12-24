@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import tarfile
 import time
+import zlib
 
 import autonomy
 import guest_inference as inference
@@ -35,6 +36,7 @@ PINS = {
 MODEL = replace(inference.NEUTRINO, budget=inference.Budget(tokens=4096, calls=40))
 SECONDS = 900
 ARCHIVE_LIMIT = 200_000
+UNPACKED_LIMIT = 4_000_000
 
 
 def prepare(kit: Path, source: Path) -> None:
@@ -74,9 +76,12 @@ def unpack(stage: Path) -> None:
     data = base64.b64decode(found[0], validate=True)
     if len(data) > ARCHIVE_LIMIT:
         raise ValueError(f"the artifact from {stage} has {len(data)} bytes")
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
-        members = archive.getmembers()
-        if sum(member.size for member in members) > 4_000_000 or not all(member.isfile() or member.isdir() for member in members):
+    inflate = zlib.decompressobj(wbits=31)
+    unpacked = inflate.decompress(data, UNPACKED_LIMIT)
+    if not inflate.eof:
+        raise ValueError(f"the artifact from {stage} is incomplete or over {UNPACKED_LIMIT} bytes")
+    with tarfile.open(fileobj=io.BytesIO(unpacked), mode="r:") as archive:
+        if not all(member.isfile() or member.isdir() for member in archive.getmembers()):
             raise ValueError(f"unexpected files in the artifact from {stage}")
         archive.extractall(stage / "tree", filter="data")
 
@@ -108,7 +113,12 @@ async def attempt(kit: Path, xsh: Path, stage: Path, task: str, prompt: str, aut
         outcome = "call_limit"
     seconds = time.monotonic() - started
     if outcome == "finished":
-        unpack(stage)
+        try:
+            unpack(stage)
+        except (ValueError, tarfile.TarError, zlib.error) as error:
+            print(f"refused: {error}", flush=True)
+            shutil.rmtree(stage / "tree", ignore_errors=True)
+            outcome = "bad_artifact"
     record = dict(task=task, outcome=outcome, seconds=seconds, answer=texts[-1] if texts and outcome == "finished" else "",
                   calls=[{key: value for key, value in asdict(call).items() if key != "snapshot"} for call in calls])
     autonomy.save(stage / "result.json", record)
@@ -132,7 +142,22 @@ async def fixture(kit: Path, xsh: Path, stage: Path) -> None:
         raise RuntimeError("the scripted edit did not come back from the guest")
 
 
+def grade(stage: Path, task: str) -> dict:
+    """Judge one answer in its own container, so an answer cannot reach another one or any saved result."""
+    done = subprocess.run(["docker", "run", "--rm", "--network", "none", "--cap-drop", "ALL", "--read-only", "--tmpfs", "/tmp:exec",
+                           "-v", f"{LAB}:/lab:ro", "-v", f"{stage}:/stage:ro", "-e", "PYTHONDONTWRITEBYTECODE=1", IMAGE,
+                           "python3", "/lab/role_grade.py", task, "/stage"], text=True, capture_output=True)
+    if done.returncode:
+        return dict(accepted=False, kind="ungraded", detail=done.stderr[-2000:])
+    return json.loads(done.stdout)
+
+
 async def run(out: Path, xsh: Path, source: Path, names: list[str], samples: int) -> None:
+    with autonomy.cancelled_by_signals():
+        await queue(out, xsh, source, names, samples)
+
+
+async def queue(out: Path, xsh: Path, source: Path, names: list[str], samples: int) -> None:
     out.mkdir(mode=0o700)
     kit = out / "kit"
     prepare(kit, source)
@@ -149,9 +174,17 @@ async def run(out: Path, xsh: Path, source: Path, names: list[str], samples: int
                 prompt = re.sub(r"\S+/venv-task/bin/python", "python3", task["prompt"])
                 record = await attempt(kit, xsh, out / task["id"] / str(sample), task["id"], prompt, author)
                 print(task["id"], sample, record["outcome"], f"{record['seconds']:.0f}s", len(record["calls"]), "calls", flush=True)
-    subprocess.run(["docker", "run", "--rm", "--network", "none", "--cap-drop", "ALL", "--read-only", "--tmpfs", "/tmp:exec",
-                    "-v", f"{LAB}:/lab:ro", "-v", f"{out.resolve()}:/run", "-e", "PYTHONDONTWRITEBYTECODE=1", IMAGE,
-                    "python3", "/lab/role_grade.py", "/run"], check=True)
+    for role in ("scout", "mechanic"):
+        accepted = total = 0
+        for task in tasks:
+            for sample in range(samples if task["role"] == role else 0):
+                stage = out / task["id"] / str(sample)
+                result = grade(stage, task["id"])
+                autonomy.save(stage / "grade.json", result)
+                print(task["id"], sample, "accepted" if result["accepted"] else "rejected",
+                      json.dumps(result.get("checks", result)), flush=True)
+                accepted, total = accepted + result["accepted"], total + 1
+        print(f"{role}: {accepted} of {total} accepted", flush=True)
 
 
 def main() -> None:
@@ -162,7 +195,10 @@ def main() -> None:
     parser.add_argument("--samples", type=int, default=0, help="live samples of each task (default: scripted check only)")
     parser.add_argument("--task", action="append", default=[], help="only this task")
     args = parser.parse_args()
-    asyncio.run(run(args.out.absolute(), args.xsh.resolve(strict=True), args.kit.resolve(strict=True), args.task, args.samples))
+    try:
+        asyncio.run(run(args.out.absolute(), args.xsh.resolve(strict=True), args.kit.resolve(strict=True), args.task, args.samples))
+    except (asyncio.CancelledError, KeyboardInterrupt) as error:
+        autonomy.die_interrupted(error)
 
 
 if __name__ == "__main__":

@@ -358,8 +358,8 @@ async def serving_neutrino(root: Path, model: inference.Model) -> AsyncIterator[
             save(root / "engine.json", health)
             yield inference.Author(model, author)
     finally:
-        await asyncio.to_thread(neutrino.stop, port)
         header.unlink()
+        await asyncio.to_thread(neutrino.stop, port)
 
 
 @asynccontextmanager

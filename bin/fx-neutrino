@@ -9,7 +9,8 @@ if [ ! -x "$fx_bin" ]; then
   exit 127
 fi
 
+fx_home=$(CDPATH='' cd -- "$here/../fx" && pwd)
 python3 "$here/../lab/neutrino.py" serve >&2
 NEUTRINO_API_KEY=$(cat "$home/api-key")
 export NEUTRINO_API_KEY
-FX_HOME=$(CDPATH='' cd -- "$here/../fx" && pwd) FX_PROVIDER=neutrino FX_MAX_CONCURRENT_SUBAGENTS=1 exec "$fx_bin" "$@"
+FX_HOME="$fx_home" FX_PROVIDER=neutrino FX_MAX_CONCURRENT_SUBAGENTS=1 exec "$fx_bin" "$@"

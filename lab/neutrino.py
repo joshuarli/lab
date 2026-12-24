@@ -51,7 +51,8 @@ def fetch(url: str, path: Path, sha256: str) -> None:
     part = path.with_name(path.name + ".part")
     subprocess.run(["curl", "-q", "-fsSL", "--retry", "3", "-C", "-", "-o", part, url], check=True)
     if (found := digest(part)) != sha256:
-        raise Failure(f"{part} has SHA-256 {found}, expected {sha256}; delete it and run setup again")
+        part.unlink()
+        raise Failure(f"{url} has SHA-256 {found}, expected {sha256}")
     part.replace(path)
 
 
@@ -108,7 +109,9 @@ def setup() -> None:
 
 
 def listeners(port: int) -> set[int]:
-    found = subprocess.run(["/usr/sbin/lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"], text=True, stdout=subprocess.PIPE)
+    found = subprocess.run(["/usr/sbin/lsof", "-wnP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"], text=True, capture_output=True)
+    if found.returncode not in (0, 1) or found.stderr:
+        raise Failure(f"cannot list the listeners on port {port}: {found.stderr.strip()}")
     return {int(pid) for pid in found.stdout.split()}
 
 
@@ -182,16 +185,22 @@ def serve(port: int = PORT, ctx: str = "32k", kv: str = "auto", *, spec: bool = 
     with (run / f"{port}.log").open("ab") as log:
         process = subprocess.Popen(command(port, ctx, kv, spec), env=env, stdin=subprocess.DEVNULL, stdout=log,
                                    stderr=log, start_new_session=True, cwd=run)
-    (run / f"{port}.pid").write_text(f"{process.pid}\n")
-    deadline = time.monotonic() + 120
-    while time.monotonic() < deadline:
-        if process.poll() is not None:
-            raise Failure(f"the server exited with {process.returncode}; see {run / f'{port}.log'}")
-        if listeners(port) == {process.pid}:
-            return check_identity(port)
-        time.sleep(0.2)
-    process.kill()
-    raise Failure(f"the server did not answer in 120 s; see {run / f'{port}.log'}")
+    record = run / f"{port}.pid"
+    try:
+        record.write_text(f"{process.pid}\n")
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                raise Failure(f"the server exited with {process.returncode}; see {run / f'{port}.log'}")
+            if listeners(port) == {process.pid}:
+                return check_identity(port)
+            time.sleep(0.2)
+        raise Failure(f"the server did not answer in 120 s; see {run / f'{port}.log'}")
+    except BaseException:
+        process.kill()
+        process.wait()
+        record.unlink(missing_ok=True)
+        raise
 
 
 def stop(port: int = PORT) -> bool:

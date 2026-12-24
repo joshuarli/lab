@@ -1,6 +1,6 @@
-"""Grade role answers. Runs only inside the offline container that role_guest.py starts.
+"""Grade one role answer. Runs only inside the offline container that role_guest.py starts.
 
-usage: role_grade.py RUN: grades each RUN/TASK/SAMPLE that has a result.json and writes grade.json beside it.
+usage: role_grade.py TASK STAGE: grades STAGE, which holds result.json, image and tree, and prints the grade as JSON.
 """
 
 import json
@@ -13,28 +13,31 @@ from grading import Grader, snapshot
 LAB = Path(__file__).resolve().parent
 
 
+def mechanic(grader: Grader, task: str, stage: Path) -> dict:
+    if not (stage / "tree").is_dir():
+        return dict(accepted=False, kind="no-artifact")
+    work = Path("/tmp/work")
+    shutil.copytree(stage / "image/work", work)
+    snapshot(work)
+    for entry in work.iterdir():
+        if entry.name != ".git":
+            shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+    shutil.copytree(stage / "tree", work, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"))
+    return grader.mechanic(task, work, stage / "image/work", Path("/tmp/out"))
+
+
 def main() -> None:
-    run = Path(sys.argv[1])
+    name, stage = sys.argv[1], Path(sys.argv[2])
     grader = Grader(Path(sys.executable), LAB / "mechanic_check.py", LAB / "tasks/base/pytest-parallel", Path("/tmp/scratch"))
-    tasks = {task["id"]: task for task in json.loads((LAB / "tasks/manifest.json").read_text())["tasks"]}
-    for file in sorted(run.glob("*/*/result.json")):
-        stage, task = file.parent, tasks[file.parent.parent.name]
-        if task["role"] == "scout":
-            grade = grader.scout(task["required"], json.loads(file.read_text())["answer"])
-        elif not (stage / "tree").is_dir():
-            grade = dict(accepted=False, kind="no-artifact")
-        else:
-            work = Path("/tmp/work") / task["id"] / stage.name
-            shutil.copytree(stage / "image/work", work)
-            snapshot(work)
-            for entry in work.iterdir():
-                if entry.name != ".git":
-                    shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
-            shutil.copytree(stage / "tree", work, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"))
-            grade = grader.mechanic(task["id"], work, stage / "image/work", Path("/tmp/out") / task["id"] / stage.name)
-        (stage / "grade.json").write_text(json.dumps(grade, indent=2) + "\n")
-        print(task["id"], stage.name, "accepted" if grade["accepted"] else "rejected",
-              json.dumps(grade.get("checks", grade)), flush=True)
+    task = next(item for item in json.loads((LAB / "tasks/manifest.json").read_text())["tasks"] if item["id"] == name)
+    match task["role"]:
+        case "scout":
+            grade = grader.scout(task["required"], json.loads((stage / "result.json").read_text())["answer"])
+        case "mechanic":
+            grade = mechanic(grader, name, stage)
+        case role:
+            raise ValueError(f"{name} has the unknown role {role}")
+    print(json.dumps(grade))
 
 
 if __name__ == "__main__":
