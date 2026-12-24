@@ -1,0 +1,44 @@
+--- control.md
++++ lessons.md
+@@ -31,6 +31,9 @@
+   `is` close with `]`.
+ - A binding or parameter may take a standard module's name, such as `path` or `csv`,
+   but then hides that module: `path.absolute(p)` after `let path = ...` is an error.
++- Negate with `!`: `if !done`. `not` appears only in `x not in xs`. Mixing `and` with `or` needs
++  parentheses: `a or (b and c)`. `??` binds looser than a comparison: `(name ?? "") == "x"`.
++- `stream`, `var`, `type`, `match`, `run`, `retry`, `loop` and `spawn` cannot name a binding.
+ - Nothing converts implicitly: `"8" + 1` is an error, `"8" as Int` converts or fails,
+   `text.parse_int() ?? 0` falls back.
+ - Parentheses that change nothing are a check error (`check.redundant-parens`): write
+@@ -72,7 +75,9 @@
+ 
+ Declare failures as a family, `error FetchError = Busy | Gone(url: Str)`; construct
+ `FetchError.Busy("message")`, match `Err(FetchError.Busy {..})`, read `.message`. An
+-imported family is qualified, as in `Err(stock.StockError.Timeout {..})`. `return` works
++imported family is qualified, as in `Err(stock.StockError.Timeout {..})`. `Err(e)` binds `e`
++as the general `Error`: a helper that receives it takes `e: Error`, matches
++`stock.StockError.Timeout {..}` inside and needs an `else =>` arm. `return` works
+ only inside a function; a script ends with `exit N`, also `exit 4 unless ok`. `if` after
+ `exit N`, `fail MSG`, `return VALUE`, `break VALUE` or `continue` guards it like `when`
+ (`exit 1 if failed`); after a bare `return` or `break` it begins the value, so write
+@@ -93,7 +98,8 @@
+ arguments as `args: List[Str]`, or declares them:
+ `cli main(dir: Path, keep: Int = 3, dry_run = false) { ... }` parses
+ `[--keep N] [--dry-run] DIR` and exits 2 with usage text on bad input. `use stock` imports
+-`stock.xsh` from the script's directory; its names are qualified, `stock.lookup(x)`.
++`stock.xsh` from the script's directory; its names are qualified, `stock.lookup(x)`, types and
++errors included, and nothing is imported for you: a script that says `stock.` needs `use stock`.
+ Use `export proc` for a procedure called by another module. A bare `proc` is private.
+ Use `##!` for module documentation, `##` immediately before an export, and ordinary
+ `#` comments for private helpers.
+@@ -132,7 +138,9 @@
+ once and keeps input order. Stage options are always named: `par-map(jobs: 3)`, never
+ `par-map(3)`. With `settle: true` a failed item yields its `Err` instead of ending the
+ stage. Also: `[x.id for x in xs if x.ok]`, `x in xs`, `xs[1..]`,
+-`xs += [y]`, `m[k] = v`, `m.get(k) ?? 0`, and `for {key, value} in m` in key order.
++`xs += [y]`, `m[k] = v`, `m.get(k) ?? 0`, and `for {key, value} in m` in key order. `m.get(k)` returns a `Result`,
++never `null`: fall back with `??` or test `k in m`. A map's entries are records with exactly
++the fields `key` and `value`; rename them as you bind: `for {key: name, value: total} in m`.
+ 
+ ## Cleanup, retries, timeouts
+ 

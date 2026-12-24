@@ -1,0 +1,685 @@
+[
+ {
+  "name": "stuff-clean",
+  "repository": "laputa-systems/stuff",
+  "fix": "c3cae26b4469f6c365e888625a683ea3e78c8c5b",
+  "base": "fd742587caa0c45f89bfd8ffd7e9eafa6121c6f4",
+  "merged": "2026-12-24",
+  "module": "xsh/repomod/clean.xsh",
+  "tests": [
+   "xsh/repomod/clean_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/clean_test.xsh::failed_removal_reports_the_entry_that_failed"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/clean_test.xsh::clean_cli_honors_repo_and_tag_filters",
+   "xsh/repomod/clean_test.xsh::dry_run_and_dirty_checkout_preserve_artifacts",
+   "xsh/repomod/clean_test.xsh::missing_and_non_artifact_checkouts_are_noops",
+   "xsh/repomod/clean_test.xsh::regular_file_candidate_is_preserved",
+   "xsh/repomod/clean_test.xsh::removes_artifact_larger_than_one_enumeration_batch",
+   "xsh/repomod/clean_test.xsh::removes_tagged_artifacts_without_following_links",
+   "xsh/repomod/clean_test.xsh::replaced_candidate_fails_identity_check",
+   "xsh/repomod/clean_test.xsh::tracked_symlink_and_nested_checkout_are_preserved",
+   "xsh/repomod/clean_test.xsh::unverified_checkout_is_never_cleaned",
+   "xsh/repomod/clean_test.xsh::zig_and_swift_artifacts_follow_tags"
+  ]
+ },
+ {
+  "name": "buildlib-tool-install",
+  "repository": "laputa-systems/buildlib",
+  "fix": "c4fdab27370380d365fb0aa6476baa0059d4281f",
+  "base": "d144c814190ae21bed6c5e24176218b451284cbd",
+  "merged": "2026-12-23",
+  "module": "src/buildlib/xsh/tool_install.xsh",
+  "tests": [
+   "src/buildlib/xsh/tool_install_test.xsh"
+  ],
+  "cwd": "src/buildlib/xsh",
+  "config": false,
+  "must_start_passing": [
+   "./tool_install_test.xsh::test_install_kache_keeps_each_products_notices_apart"
+  ],
+  "must_keep_passing": [
+   "./tool_install_test.xsh::test_cache_stage_enumeration_truncation_is_reported",
+   "./tool_install_test.xsh::test_cache_stage_listing_truncation_leaves_stale_stages",
+   "./tool_install_test.xsh::test_cli_install_default_cache_home",
+   "./tool_install_test.xsh::test_cli_install_native_target_default",
+   "./tool_install_test.xsh::test_cli_lock_install_cache_key",
+   "./tool_install_test.xsh::test_cli_lock_uses_default_lock_path",
+   "./tool_install_test.xsh::test_cli_verify_and_repair_check_every_tool_for_the_requested_target_and_cache",
+   "./tool_install_test.xsh::test_cli_verify_and_repair_report_each_tool_and_exit_by_the_worst",
+   "./tool_install_test.xsh::test_concurrent_installs_share_one_fetch_and_stage",
+   "./tool_install_test.xsh::test_entry_without_a_manifest_is_unverifiable_until_repaired",
+   "./tool_install_test.xsh::test_failed_stage_cleanup_reports_path_and_preserves_warm_hit",
+   "./tool_install_test.xsh::test_fetch_release_reports_real_http_failures",
+   "./tool_install_test.xsh::test_forge_locks_its_archives_and_installs_the_backend_beside_the_executable",
+   "./tool_install_test.xsh::test_install_accepts_inside_symlinks_and_replaces_names",
+   "./tool_install_test.xsh::test_install_bare_archives_publish_command_names",
+   "./tool_install_test.xsh::test_install_bare_symlink_payload_not_renamed",
+   "./tool_install_test.xsh::test_install_bun_keeps_its_license_beside_the_executable",
+   "./tool_install_test.xsh::test_install_cache_appears_during_install",
+   "./tool_install_test.xsh::test_install_cache_appears_invalid_during_install",
+   "./tool_install_test.xsh::test_install_cache_hit_makes_no_request_and_caches_pair",
+   "./tool_install_test.xsh::test_install_cleanup_does_not_follow_a_replaced_cache_parent",
+   "./tool_install_test.xsh::test_install_copies_hardlinked_members_apart",
+   "./tool_install_test.xsh::test_install_downloads_extracts_and_caches",
+   "./tool_install_test.xsh::test_install_flat_archive_keeps_payload_names",
+   "./tool_install_test.xsh::test_install_follows_at_most_41_links_when_checking_containment",
+   "./tool_install_test.xsh::test_install_follows_link_chains_when_checking_containment",
+   "./tool_install_test.xsh::test_install_gh_locks_installs_and_records_the_floor_targets",
+   "./tool_install_test.xsh::test_install_kache_pairs_locked_binaries",
+   "./tool_install_test.xsh::test_install_kache_pairs_locked_binaries_linux_static",
+   "./tool_install_test.xsh::test_install_member_mode_defaults_and_preserves",
+   "./tool_install_test.xsh::test_install_nested_out_of_order_members",
+   "./tool_install_test.xsh::test_install_partial_download_leaves_no_staging",
+   "./tool_install_test.xsh::test_install_publishes_a_manifest_of_every_file_and_link",
+   "./tool_install_test.xsh::test_install_publishes_execute_only_bare_archive",
+   "./tool_install_test.xsh::test_install_reaps_stages_checks_owner_kind_mode_and_liveness",
+   "./tool_install_test.xsh::test_install_reclaims_staging_left_by_a_killed_install",
+   "./tool_install_test.xsh::test_install_refuses_a_fetched_body_over_the_pinned_size",
+   "./tool_install_test.xsh::test_install_refuses_a_manifest_over_the_size_limit",
+   "./tool_install_test.xsh::test_install_refuses_a_non_directory_cache_path_before_fetching",
+   "./tool_install_test.xsh::test_install_refuses_a_payload_with_truncated_enumeration",
+   "./tool_install_test.xsh::test_install_refuses_a_served_archive_larger_than_pinned",
+   "./tool_install_test.xsh::test_install_refuses_a_symlinked_cache_parent",
+   "./tool_install_test.xsh::test_install_refuses_writes_through_escaping_links_and_rolls_back",
+   "./tool_install_test.xsh::test_install_rejects_a_duplicate_manifest_name",
+   "./tool_install_test.xsh::test_install_rejects_a_malformed_manifest_row",
+   "./tool_install_test.xsh::test_install_rejects_an_archive_manifest_member",
+   "./tool_install_test.xsh::test_install_rejects_an_invalid_manifest_escape",
+   "./tool_install_test.xsh::test_install_rejects_device_members",
+   "./tool_install_test.xsh::test_install_rejects_digest_size_and_missing_archives",
+   "./tool_install_test.xsh::test_install_rejects_links_that_leave_the_unwrapped_payload",
+   "./tool_install_test.xsh::test_install_rejects_missing_bin_and_symlink_top",
+   "./tool_install_test.xsh::test_install_rejects_unreadable_archive",
+   "./tool_install_test.xsh::test_install_rejects_unsafe_archive_members_and_link_targets",
+   "./tool_install_test.xsh::test_install_rejects_verified_archive_with_untraversable_program_link",
+   "./tool_install_test.xsh::test_install_repairs_invalid_warm_cache",
+   "./tool_install_test.xsh::test_install_repairs_partial_cache_without_program_directory",
+   "./tool_install_test.xsh::test_install_repairs_untraversable_cached_links",
+   "./tool_install_test.xsh::test_install_reuses_absolute_program_link_inside_entry",
+   "./tool_install_test.xsh::test_install_selects_target_asset",
+   "./tool_install_test.xsh::test_install_shuck_alias_and_refusal",
+   "./tool_install_test.xsh::test_install_wrapped_mold_and_git_layouts",
+   "./tool_install_test.xsh::test_install_zig_keeps_its_library_beside_the_executable",
+   "./tool_install_test.xsh::test_interrupted_publication_leaves_a_complete_or_absent_entry",
+   "./tool_install_test.xsh::test_manifest_escapes_special_names_and_reads_them_back",
+   "./tool_install_test.xsh::test_parse_install_rejects_other_commands",
+   "./tool_install_test.xsh::test_repair_covers_the_kache_pair",
+   "./tool_install_test.xsh::test_repair_refuses_to_replace_a_symlink_at_the_entry",
+   "./tool_install_test.xsh::test_verify_and_repair_manifests",
+   "./tool_install_test.xsh::test_verify_checks_files_the_manifest_records_beyond_the_programs",
+   "./tool_install_test.xsh::test_verify_fails_an_unusable_or_missing_entry_and_a_malformed_manifest",
+   "./tool_install_test.xsh::test_verify_reports_each_kind_of_damage_and_repair_fixes_it",
+   "./tool_install_test.xsh::test_verify_reports_unusable_or_malformed_entries"
+  ]
+ },
+ {
+  "name": "laputa-backup-quiesce",
+  "repository": "laputa-systems/laputa",
+  "fix": "5a01ef04435dd55562479b0352066ed08a091f16",
+  "base": "4f57087cbf73c00982336f511e721793ff78c77e",
+  "merged": "2026-12-23",
+  "module": "system/backup_quiesce.xsh",
+  "tests": [
+   "tests/system/backup_quiesce.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "tests/system/backup_quiesce.xsh::test_a_failed_xinit_leaves_no_error_file"
+  ],
+  "must_keep_passing": [
+   "tests/system/backup_quiesce.xsh::test_a_failed_release_keeps_the_record_and_a_retry_completes",
+   "tests/system/backup_quiesce.xsh::test_a_service_that_was_stopped_stays_stopped",
+   "tests/system/backup_quiesce.xsh::test_an_operator_start_after_acquisition_is_not_restarted",
+   "tests/system/backup_quiesce.xsh::test_an_operator_stop_after_acquisition_survives_recovery",
+   "tests/system/backup_quiesce.xsh::test_every_stop_and_release_request_carries_the_attempts_token",
+   "tests/system/backup_quiesce.xsh::test_hook_options_publish_the_recovery_bound",
+   "tests/system/backup_quiesce.xsh::test_interruption_between_durable_steps_never_strands_or_double_starts",
+   "tests/system/backup_quiesce.xsh::test_partial_quiesce_restores_only_what_was_stopped",
+   "tests/system/backup_quiesce.xsh::test_record_refuses_foreign_input",
+   "tests/system/backup_quiesce.xsh::test_recovery_waits_for_a_queued_request_before_deciding",
+   "tests/system/backup_quiesce.xsh::test_release_step_never_restores_a_stop_it_does_not_own",
+   "tests/system/backup_quiesce.xsh::test_transient_start_failures_are_retried_within_one_release"
+  ]
+ },
+ {
+  "name": "laputa-phase",
+  "repository": "laputa-systems/laputa",
+  "fix": "78b7ffb2fabda5c69c2f843ddf2f89266100fb58",
+  "base": "76646c5c76a4d5a0f122525fd2e43ebab75c231f",
+  "merged": "2026-12-23",
+  "module": "installer/phase.xsh",
+  "tests": [
+   "tests/system/installer_phase.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "tests/system/installer_phase.xsh::test_a_kernel_message_after_a_report_does_not_hide_it"
+  ],
+  "must_keep_passing": [
+   "tests/system/installer_phase.xsh::test_a_failed_phase_is_not_ok",
+   "tests/system/installer_phase.xsh::test_a_report_a_kernel_message_cuts_into_is_an_error",
+   "tests/system/installer_phase.xsh::test_console_noise_and_unknown_phases_are_not_reports",
+   "tests/system/installer_phase.xsh::test_every_phase_line_parses_back_to_the_phase_that_wrote_it",
+   "tests/system/installer_phase.xsh::test_media_partition_is_found_by_partuuid_across_disks",
+   "tests/system/installer_phase.xsh::test_payload_manifest_round_trips_and_checks_its_format"
+  ]
+ },
+ {
+  "name": "laputa-route",
+  "repository": "laputa-systems/laputa",
+  "fix": "14e30baa2ccb858267c64009db484ef98696dd60",
+  "base": "ff65c189356d6c38323826be2a0ae917db95c25b",
+  "merged": "2026-12-23",
+  "module": "packages/laputa-audio/route.xsh",
+  "tests": [
+   "tests/system/audio_route.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "tests/system/audio_route.xsh::test_a_card_that_mixes_several_programs_itself_is_used"
+  ],
+  "must_keep_passing": [
+   "tests/system/audio_route.xsh::test_capture_uses_a_format_rate_and_channel_count_the_microphone_has",
+   "tests/system/audio_route.xsh::test_hdmi_plays_only_when_nothing_else_does_and_the_loopback_never",
+   "tests/system/audio_route.xsh::test_sound_goes_to_the_newest_usb_card_and_returns_to_the_built_in_one"
+  ]
+ },
+ {
+  "name": "stuff-retention",
+  "repository": "laputa-systems/stuff",
+  "fix": "c48c4f561150d797a36a15b26c7f8c66ab8f34a9",
+  "base": "75f9ec798dd6144b4a1b628e268f4d4a05aaa535",
+  "merged": "2026-12-22",
+  "module": "xsh/repomod/retention.xsh",
+  "tests": [
+   "xsh/repomod/retention_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/retention_test.xsh::xsh_mutation_lane"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/retention_test.xsh::clippy_settings_and_workspace_forms",
+   "xsh/repomod/retention_test.xsh::conditional_pull_request_job",
+   "xsh/repomod/retention_test.xsh::guarantees_and_removed_targets",
+   "xsh/repomod/retention_test.xsh::hardened_coverage_requires_registration_and_cargo",
+   "xsh/repomod/retention_test.xsh::invalid_policy_is_operational",
+   "xsh/repomod/retention_test.xsh::lockfile_action_approval",
+   "xsh/repomod/retention_test.xsh::make_conditionals_and_policy_registration",
+   "xsh/repomod/retention_test.xsh::mutation_exact_pin_is_optional_and_preserves_existing_check",
+   "xsh/repomod/retention_test.xsh::pull_request_branch_filter",
+   "xsh/repomod/retention_test.xsh::python_mutation_pin_and_lock",
+   "xsh/repomod/retention_test.xsh::strict_python_settings",
+   "xsh/repomod/retention_test.xsh::strict_typing_follows_rust_scope_and_adopted_settings",
+   "xsh/repomod/retention_test.xsh::strict_workspace_members_and_exclusions",
+   "xsh/repomod/retention_test.xsh::workflow_step_refusals"
+  ]
+ },
+ {
+  "name": "buildlib-tool-cache",
+  "repository": "laputa-systems/buildlib",
+  "fix": "8e398ed27fa95841b25ae9102295880f17d39eea",
+  "base": "93ea1d6a5ee610aa62fca07248cabe176c433766",
+  "merged": "2026-12-22",
+  "module": "src/buildlib/xsh/tool_cache.xsh",
+  "tests": [
+   "src/buildlib/xsh/tool_cache_test.xsh",
+   "src/buildlib/xsh/tool_install_test.xsh",
+   "src/buildlib/xsh/tool_lock_test.xsh"
+  ],
+  "cwd": "src/buildlib/xsh",
+  "config": false,
+  "must_start_passing": [
+   "./tool_lock_test.xsh::test_lock_entry_mold_releases",
+   "./tool_cache_test.xsh::test_mold_lock",
+   "./tool_install_test.xsh::test_install_wrapped_mold_and_git_layouts"
+  ],
+  "must_keep_passing": [
+   "./tool_cache_test.xsh::cache_key_accepts_bare_tools_and_standard_release_versions",
+   "./tool_cache_test.xsh::cache_key_matches_python_for_target_order_duplicates_and_kache_pair",
+   "./tool_cache_test.xsh::cache_key_refuses_an_inconsistent_kache_pair",
+   "./tool_cache_test.xsh::cache_key_requires_integer_tokens_in_the_entire_lock",
+   "./tool_cache_test.xsh::test_cache_key_errors_and_installation_assets",
+   "./tool_cache_test.xsh::test_cached_directory_reports_unusable_program_diagnostics",
+   "./tool_cache_test.xsh::test_cached_resolves_program_directories_for_layouts",
+   "./tool_cache_test.xsh::test_default_cache_directory_and_search_path",
+   "./tool_cache_test.xsh::test_installation_plans_and_kache_pairs",
+   "./tool_cache_test.xsh::test_lock_validation_reports_exact_errors",
+   "./tool_cache_test.xsh::test_lock_validation_reports_first_failure_by_name",
+   "./tool_cache_test.xsh::test_lock_validation_reports_numbers_syntax_and_files",
+   "./tool_cache_test.xsh::test_release_rules_and_expected_assets",
+   "./tool_install_test.xsh::test_install_accepts_inside_symlinks_and_replaces_names",
+   "./tool_install_test.xsh::test_install_bare_archives_publish_command_names",
+   "./tool_install_test.xsh::test_install_cache_hit_makes_no_request_and_caches_pair",
+   "./tool_install_test.xsh::test_install_downloads_extracts_and_caches",
+   "./tool_install_test.xsh::test_install_kache_pairs_locked_binaries",
+   "./tool_install_test.xsh::test_install_member_mode_defaults_and_preserves",
+   "./tool_install_test.xsh::test_install_nested_out_of_order_members",
+   "./tool_install_test.xsh::test_install_refuses_writes_through_escaping_links_and_rolls_back",
+   "./tool_install_test.xsh::test_install_rejects_digest_size_and_missing_archives",
+   "./tool_install_test.xsh::test_install_rejects_missing_bin_and_symlink_top",
+   "./tool_install_test.xsh::test_install_rejects_unsafe_archive_members_and_link_targets",
+   "./tool_install_test.xsh::test_install_shuck_alias_and_refusal",
+   "./tool_install_test.xsh::test_verify_and_repair_manifests",
+   "./tool_install_test.xsh::test_verify_reports_unusable_or_malformed_entries",
+   "./tool_lock_test.xsh::test_lock_entry_for_a_linux_only_tool_names_a_missing_linux_target",
+   "./tool_lock_test.xsh::test_lock_entry_from_sha256sums_and_release_api",
+   "./tool_lock_test.xsh::test_lock_entry_ignores_extra_targets_and_encodes_urls",
+   "./tool_lock_test.xsh::test_lock_entry_refuses_a_release_that_leaves_out_a_target",
+   "./tool_lock_test.xsh::test_lock_entry_rejects_bad_releases",
+   "./tool_lock_test.xsh::test_lock_entry_reports_disagreeing_versions",
+   "./tool_lock_test.xsh::test_lock_entry_std_versioned_and_dev_product_isolation",
+   "./tool_lock_test.xsh::test_write_lock_keeps_an_invalid_lock",
+   "./tool_lock_test.xsh::test_write_lock_writes_python_sorted_json_and_mode"
+  ]
+ },
+ {
+  "name": "laputa-store",
+  "repository": "laputa-systems/laputa",
+  "fix": "80a731720dfa6c31edb3e5d221eec600b3b2f46f",
+  "base": "afdd93d1eadd28eff0025c2d59dae5c4c5abdf33",
+  "merged": "2026-12-22",
+  "module": "trust/store.xsh",
+  "tests": [
+   "tests/pm/trust_update_cli.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "tests/pm/trust_update_cli.xsh::trust_generations_are_readable_by_every_user",
+   "tests/pm/trust_update_cli.xsh::trust_update_killed_while_writing_the_seed_generation_recovers"
+  ],
+  "must_keep_passing": [
+   "tests/pm/trust_update_cli.xsh::trust_cli_help_lists_commands",
+   "tests/pm/trust_update_cli.xsh::trust_cli_rejects_conflicting_sources",
+   "tests/pm/trust_update_cli.xsh::trust_cli_rejects_unknown_command",
+   "tests/pm/trust_update_cli.xsh::trust_cli_status_is_read_only_under_concurrency",
+   "tests/pm/trust_update_cli.xsh::trust_cli_status_reports_uninitialized_root",
+   "tests/pm/trust_update_cli.xsh::trust_cli_update_requires_a_source",
+   "tests/pm/trust_update_cli.xsh::trust_update_changes_admissions_without_restarting_services",
+   "tests/pm/trust_update_cli.xsh::trust_update_killed_mid_transaction_recovers_cleanly"
+  ]
+ },
+ {
+  "name": "laputa-sources",
+  "repository": "laputa-systems/laputa",
+  "fix": "113d6e0714e467e4ebb2f5fbf0962e53f5d95c09",
+  "base": "9fcd66ea2f655808bf4203b3323f57677531c980",
+  "merged": "2026-12-21",
+  "module": "pm/sources.xsh",
+  "tests": [
+   "tests/pm/pm_sources.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "tests/pm/pm_sources.xsh::test_tar_strips_one_shared_directory_and_keeps_a_lone_file"
+  ],
+  "must_keep_passing": [
+   "tests/pm/pm_sources.xsh::test_cargo_lock_names_its_crates_io_crate_set",
+   "tests/pm/pm_sources.xsh::test_cargo_lock_rejects_crates_without_a_content_address",
+   "tests/pm/pm_sources.xsh::test_corrupt_cache_entry_fails_checksum_verification",
+   "tests/pm/pm_sources.xsh::test_local_repositories_are_loopback_or_file_trees",
+   "tests/pm/pm_sources.xsh::test_mirror_bytes_with_the_wrong_sha256_never_enter_the_cache",
+   "tests/pm/pm_sources.xsh::test_mirror_cargo_config_matches_repository",
+   "tests/pm/pm_sources.xsh::test_missing_url_source_without_a_mirror_says_to_run_make_fetch",
+   "tests/pm/pm_sources.xsh::test_owned_crate_download_verifies_checksum",
+   "tests/pm/pm_sources.xsh::test_repo_checksum_reads_upstream_and_caches_the_new_pin",
+   "tests/pm/pm_sources.xsh::test_repository_staging_excludes_build_and_harness_outputs",
+   "tests/pm/pm_sources.xsh::test_source_downloads_name_their_client_to_hosts_that_require_one",
+   "tests/pm/pm_sources.xsh::test_source_placeholders_expand_only_as_whole_words",
+   "tests/pm/pm_sources.xsh::test_sources_fetch_caches_pins_and_reports_dead_and_mismatched_urls",
+   "tests/pm/pm_sources.xsh::test_sources_fetch_reads_an_in_tree_lockfile_from_the_repository",
+   "tests/pm/pm_sources.xsh::test_sources_fetch_reads_the_cached_lockfile_for_its_crates",
+   "tests/pm/pm_sources.xsh::test_unreachable_http_mirror_is_asked_by_content_address",
+   "tests/pm/pm_sources.xsh::test_url_source_fills_the_cache_from_the_local_mirror",
+   "tests/pm/pm_sources.xsh::test_url_source_stages_from_a_cache_hit_without_network",
+   "tests/pm/pm_sources.xsh::test_url_sources_must_pin_a_sha256"
+  ]
+ },
+ {
+  "name": "stuff-laputa-rustix",
+  "repository": "laputa-systems/stuff",
+  "fix": "37b7af1daa47ac82b44935f79e490ffa7345fe5d",
+  "base": "c3ff6e71365920866953f4ce9116f9422f2e8c9a",
+  "merged": "2026-12-20",
+  "module": "xsh/repomod/laputa_rustix.xsh",
+  "tests": [
+   "xsh/repomod/laputa_rustix_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/laputa_rustix_test.xsh::workspace_inheritance_follows_the_root"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/laputa_rustix_test.xsh::already_migrated_is_a_fixed_point",
+   "xsh/repomod/laputa_rustix_test.xsh::failed_cargo_metadata_refuses_the_plan",
+   "xsh/repomod/laputa_rustix_test.xsh::finds_bare_workspace_and_target_dependencies",
+   "xsh/repomod/laputa_rustix_test.xsh::ignores_local_migrated_and_other_packages",
+   "xsh/repomod/laputa_rustix_test.xsh::invalid_spec_and_manifest_are_operational",
+   "xsh/repomod/laputa_rustix_test.xsh::multiline_inline_dependency_is_detected",
+   "xsh/repomod/laputa_rustix_test.xsh::plan_preserves_existing_registry_configuration",
+   "xsh/repomod/laputa_rustix_test.xsh::plan_preserves_multiline_features_and_fork_registry_policy",
+   "xsh/repomod/laputa_rustix_test.xsh::plan_rewrites_and_refreshes_only_scratch_lock",
+   "xsh/repomod/laputa_rustix_test.xsh::refuses_conflicting_or_legacy_registry_configuration",
+   "xsh/repomod/laputa_rustix_test.xsh::refuses_symlink_escape_before_running_cargo",
+   "xsh/repomod/laputa_rustix_test.xsh::scratch_copy_preserves_internal_relative_symlinks",
+   "xsh/repomod/laputa_rustix_test.xsh::skips_fixture_vendor_and_workspace_exclusions",
+   "xsh/repomod/laputa_rustix_test.xsh::symlinked_manifest_is_operational"
+  ]
+ },
+ {
+  "name": "stuff-registry-sources",
+  "repository": "laputa-systems/stuff",
+  "fix": "44cb91fa773d923a867e8947622c80af5ccceb39",
+  "base": "7290b66b1615eefe8cfcd37ca90f649607705924",
+  "merged": "2026-12-20",
+  "module": "xsh/repomod/registry_sources.xsh",
+  "tests": [
+   "xsh/repomod/registry_sources_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/registry_sources_test.xsh::lockfiles_in_ignored_directories_are_skipped"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/registry_sources_test.xsh::allowed_npm_and_scope_overrides",
+   "xsh/repomod/registry_sources_test.xsh::cargo_ancestor_and_sources",
+   "xsh/repomod/registry_sources_test.xsh::crlf_pnpm_and_project",
+   "xsh/repomod/registry_sources_test.xsh::disabled_policy_still_allows_planning",
+   "xsh/repomod/registry_sources_test.xsh::insert_existing_uv_header",
+   "xsh/repomod/registry_sources_test.xsh::isolated_fake_uv_relock",
+   "xsh/repomod/registry_sources_test.xsh::npm_platform_and_encoded_traversal",
+   "xsh/repomod/registry_sources_test.xsh::plan_config_and_check",
+   "xsh/repomod/registry_sources_test.xsh::pnpm_registry_and_links",
+   "xsh/repomod/registry_sources_test.xsh::python_existing_index_refusal",
+   "xsh/repomod/registry_sources_test.xsh::python_lock_sources",
+   "xsh/repomod/registry_sources_test.xsh::refusal_of_existing_registry_config",
+   "xsh/repomod/registry_sources_test.xsh::relock_refuses_symlink",
+   "xsh/repomod/registry_sources_test.xsh::unapproved_package_lock_and_path",
+   "xsh/repomod/registry_sources_test.xsh::workspace_pruning_and_git_ignore"
+  ]
+ },
+ {
+  "name": "stuff-lint-workflow",
+  "repository": "laputa-systems/stuff",
+  "fix": "f4ab2f8533bbd9252ba483e0a3cd6f8511cef89c",
+  "base": "0878e68f081395c8636b85d73fbceb6397d1a236",
+  "merged": "2026-12-20",
+  "module": "xsh/repomod/lint_workflow.xsh",
+  "tests": [
+   "xsh/repomod/lint_workflow_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/lint_workflow_test.xsh::missing_manual_and_symlink_findings"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/lint_workflow_test.xsh::creates_lint_and_action_lock_in_disposable_repo",
+   "xsh/repomod/lint_workflow_test.xsh::existing_workflow_has_no_plan",
+   "xsh/repomod/lint_workflow_test.xsh::malformed_python_tool_lock_refuses_plan",
+   "xsh/repomod/lint_workflow_test.xsh::plan_requires_existing_lint_target",
+   "xsh/repomod/lint_workflow_test.xsh::python_plan_includes_cpython_and_action_locks",
+   "xsh/repomod/lint_workflow_test.xsh::template_languages_and_owned_python"
+  ]
+ },
+ {
+  "name": "stuff-audit-sandbox",
+  "repository": "laputa-systems/stuff",
+  "fix": "0878e68f081395c8636b85d73fbceb6397d1a236",
+  "base": "2da88be5df552397dcedf2c6169138e1c05667d4",
+  "merged": "2026-12-20",
+  "module": "xsh/repomod/audit_sandbox.xsh",
+  "tests": [
+   "xsh/repomod/audit_sandbox_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/audit_sandbox_test.xsh::upstream_upgrade_runs_only_fake_tools_inside_scratch"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/audit_sandbox_test.xsh::cargo_edits_handle_unicode_headers_and_crlf",
+   "xsh/repomod/audit_sandbox_test.xsh::cargo_manifest_edit_preserves_layout_and_rejects_unsafe_shape",
+   "xsh/repomod/audit_sandbox_test.xsh::changed_plan_limits_outputs_and_preserves_source",
+   "xsh/repomod/audit_sandbox_test.xsh::fallback_copy_preserves_safe_links_and_source_packages",
+   "xsh/repomod/audit_sandbox_test.xsh::git_copy_tracks_visible_files_and_refuses_escaping_links",
+   "xsh/repomod/audit_sandbox_test.xsh::local_cargo_python_and_js_siblings_are_copied",
+   "xsh/repomod/audit_sandbox_test.xsh::no_tasks_and_missing_tools_do_not_create_sandbox",
+   "xsh/repomod/audit_sandbox_test.xsh::refuses_tracked_path_under_replaced_symlink",
+   "xsh/repomod/audit_sandbox_test.xsh::rejects_non_utf8_git_paths_before_copy",
+   "xsh/repomod/audit_sandbox_test.xsh::rejects_scratch_path_through_checkout_symlink",
+   "xsh/repomod/audit_sandbox_test.xsh::runs_fake_tool_in_directory_with_cache_and_reports_errors",
+   "xsh/repomod/audit_sandbox_test.xsh::target_alias_version_and_revision",
+   "xsh/repomod/audit_sandbox_test.xsh::tasks_select_ecosystems_and_order",
+   "xsh/repomod/audit_sandbox_test.xsh::upstream_source_rewrites_preserve_other_settings"
+  ]
+ },
+ {
+  "name": "stuff-legacy-scripting",
+  "repository": "laputa-systems/stuff",
+  "fix": "d3ce2ba25ca0a72fb9b8ed990a6a41f619a089bb",
+  "base": "0c36b61188fe5a7fbcd25a661abbb37c675556de",
+  "merged": "2026-12-19",
+  "module": "xsh/repomod/legacy_scripting.xsh",
+  "tests": [
+   "xsh/repomod/legacy_scripting_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/legacy_scripting_test.xsh::the_index_listing_keeps_modes_and_drops_symlinks_and_submodules"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/legacy_scripting_test.xsh::a_baseline_that_could_not_be_read_is_not_guessed",
+   "xsh/repomod/legacy_scripting_test.xsh::a_replaced_block_or_a_new_composite_action_block_is_new",
+   "xsh/repomod/legacy_scripting_test.xsh::additions_report_only_scripting_beyond_the_baseline",
+   "xsh/repomod/legacy_scripting_test.xsh::check_reads_the_working_tree_against_the_baseline_commit",
+   "xsh/repomod/legacy_scripting_test.xsh::the_rule_fails_closed_wherever_new_scripting_lands",
+   "xsh/repomod/legacy_scripting_test.xsh::unreadable_baseline_and_policy_are_operational"
+  ]
+ },
+ {
+  "name": "stuff-gc",
+  "repository": "laputa-systems/stuff",
+  "fix": "6e213a52af6f463dd0fc0bd5c84fe5ef73c896e9",
+  "base": "02a47d8a4032b23d0a24b45286e97e01489ef849",
+  "merged": "2026-12-18",
+  "module": "xsh/repomod/gc.xsh",
+  "tests": [
+   "xsh/repomod/gc_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/gc_test.xsh::a_tree_below_an_owner_directory_is_one_row",
+   "xsh/repomod/gc_test.xsh::ignored_and_pending_catalog_entries_are_protected",
+   "xsh/repomod/gc_test.xsh::unreadable_directory_is_reported_and_the_rest_collected"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/gc_test.xsh::concurrent_recovery_ref_refuses_removal",
+   "xsh/repomod/gc_test.xsh::detached_ahead_and_stash_are_preserved",
+   "xsh/repomod/gc_test.xsh::empty_root_and_invalid_workers",
+   "xsh/repomod/gc_test.xsh::force_refuses_linked_checkout",
+   "xsh/repomod/gc_test.xsh::force_refuses_recovery_ref",
+   "xsh/repomod/gc_test.xsh::force_refuses_registered_worktree",
+   "xsh/repomod/gc_test.xsh::gc_cli_preserves_unpublished_and_linked_state",
+   "xsh/repomod/gc_test.xsh::published_and_dirty_checkouts",
+   "xsh/repomod/gc_test.xsh::removes_empty_parents_after_checkout",
+   "xsh/repomod/gc_test.xsh::stray_paths_and_catalogued_checkout",
+   "xsh/repomod/gc_test.xsh::symlink_and_catalogued_origin_are_protected",
+   "xsh/repomod/gc_test.xsh::unavailable_remote_preserves_checkout",
+   "xsh/repomod/gc_test.xsh::unpublished_refs_and_hidden_untracked_are_preserved"
+  ]
+ },
+ {
+  "name": "stuff-owned-command-selection",
+  "repository": "laputa-systems/stuff",
+  "fix": "813e482a8db84e4bbd758e86eafb2b3f5a2ea6b4",
+  "base": "a902cebd69369ca909692a57678cb559bc9aa75a",
+  "merged": "2026-12-18",
+  "module": "xsh/repomod/owned_command_selection.xsh",
+  "tests": [
+   "xsh/repomod/owned_command_selection_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/repomod/owned_command_selection_test.xsh::node_is_manual_after_a_javascript_package_install"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/owned_command_selection_test.xsh::buildlib_local_setup_counts_but_cannot_be_autofixed",
+   "xsh/repomod/owned_command_selection_test.xsh::extends_existing_setup_and_normalizes_action_pin",
+   "xsh/repomod/owned_command_selection_test.xsh::inserts_setup_and_lock_without_live_edits",
+   "xsh/repomod/owned_command_selection_test.xsh::malformed_workflow_refuses_other_changes",
+   "xsh/repomod/owned_command_selection_test.xsh::permits_workflow_path_globs_and_preserves_crlf",
+   "xsh/repomod/owned_command_selection_test.xsh::refuses_conflicting_locks_aliases_and_path_filters",
+   "xsh/repomod/owned_command_selection_test.xsh::rejects_missing_runner_asset_and_late_setup",
+   "xsh/repomod/owned_command_selection_test.xsh::rejects_unprovable_or_unpinned_workflows",
+   "xsh/repomod/owned_command_selection_test.xsh::selected_pinned_setup_and_command_scanning",
+   "xsh/repomod/owned_command_selection_test.xsh::unrelated_workflow_and_heredoc_do_not_trigger"
+  ]
+ },
+ {
+  "name": "stuff-baseline",
+  "repository": "laputa-systems/stuff",
+  "fix": "f2c4cc464739cc76fed3cd94b01c32a44b2c3cbe",
+  "base": "4ffe08a4fd10939a13449eeebaa8ce6f3fce35d0",
+  "merged": "2026-12-17",
+  "module": "xsh/upgrades/baseline.xsh",
+  "tests": [
+   "xsh/upgrades/baseline_test.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "xsh/upgrades/baseline_test.xsh::offline_status_preserves_unavailable_ci"
+  ],
+  "must_keep_passing": [
+   "xsh/upgrades/baseline_test.xsh::baseline_blocks_only_its_branch_and_records_unaffected_failures",
+   "xsh/upgrades/baseline_test.xsh::baseline_classifies_captured_results_and_conflicts",
+   "xsh/upgrades/baseline_test.xsh::discovers_image_digest_repin_for_stale_consumers",
+   "xsh/upgrades/baseline_test.xsh::discovers_producer_ahead_and_fork_behind",
+   "xsh/upgrades/baseline_test.xsh::holds_and_rollout_order_shape_actions",
+   "xsh/upgrades/baseline_test.xsh::moving_and_unobserved_targets_are_rejected_or_blocked"
+  ]
+ },
+ {
+  "name": "stuff-tools-lock",
+  "repository": "laputa-systems/stuff",
+  "fix": "5aafa314915cd8ae120a23250a5d802f79efb019",
+  "base": "ec1728f4478ad14c1379e318b6480026593dd609",
+  "merged": "2026-12-17",
+  "module": "xsh/repomod/tools_lock.xsh",
+  "tests": [
+   "xsh/repomod/tools_lock_test.xsh"
+  ],
+  "cwd": ".",
+  "config": true,
+  "must_start_passing": [
+   "xsh/repomod/tools_lock_test.xsh::invalid_schema_uses_python_value_rendering"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/tools_lock_test.xsh::duplicate_keys_are_operational_and_never_fixed",
+   "xsh/repomod/tools_lock_test.xsh::findings_follow_source_order",
+   "xsh/repomod/tools_lock_test.xsh::fixture_findings_and_canonical_plan",
+   "xsh/repomod/tools_lock_test.xsh::invalid_policy_is_operational_and_not_fixed",
+   "xsh/repomod/tools_lock_test.xsh::shipped_policy_is_valid",
+   "xsh/repomod/tools_lock_test.xsh::symlink_lock_is_ignored",
+   "xsh/repomod/tools_lock_test.xsh::sync_lock_is_planned_and_conforms_afterwards",
+   "xsh/repomod/tools_lock_test.xsh::unknown_invalid_and_unreleased_tools"
+  ]
+ },
+ {
+  "name": "stuff-musl",
+  "repository": "laputa-systems/stuff",
+  "fix": "59db25e7c919b770ced4908a346e1d7c8b7c9ffe",
+  "base": "fcfff6731be0d386861e4b11e99774012592cb9b",
+  "merged": "2026-12-17",
+  "module": "xsh/repomod/musl.xsh",
+  "tests": [
+   "xsh/repomod/musl_test.xsh"
+  ],
+  "cwd": ".",
+  "config": true,
+  "must_start_passing": [
+   "xsh/repomod/musl_test.xsh::bare_temporal_value_is_rejected"
+  ],
+  "must_keep_passing": [
+   "xsh/repomod/musl_test.xsh::build_replaces_existing_layout",
+   "xsh/repomod/musl_test.xsh::failed_docker_preserves_output",
+   "xsh/repomod/musl_test.xsh::fake_build_writes_layout",
+   "xsh/repomod/musl_test.xsh::floating_rust_channel_is_rejected",
+   "xsh/repomod/musl_test.xsh::gcc_in_image_is_rejected",
+   "xsh/repomod/musl_test.xsh::invalid_manifest_does_not_replace_output",
+   "xsh/repomod/musl_test.xsh::lock_schema_unknown_key_is_rejected",
+   "xsh/repomod/musl_test.xsh::malformed_index_reports_error_and_preserves_output",
+   "xsh/repomod/musl_test.xsh::malformed_or_missing_index_does_not_replace_output",
+   "xsh/repomod/musl_test.xsh::missing_docker_does_not_create_output",
+   "xsh/repomod/musl_test.xsh::output_symlink_is_refused",
+   "xsh/repomod/musl_test.xsh::passes_build_arguments_and_never_pushes",
+   "xsh/repomod/musl_test.xsh::quoted_multiline_dates_and_comment_dates_are_accepted",
+   "xsh/repomod/musl_test.xsh::rejects_architecture_package_drift",
+   "xsh/repomod/musl_test.xsh::rejects_dockerfile_package_drift",
+   "xsh/repomod/musl_test.xsh::rejects_missing_required_image_marker",
+   "xsh/repomod/musl_test.xsh::rejects_wrong_manifest_architecture",
+   "xsh/repomod/musl_test.xsh::symlinked_canonical_source_is_rejected",
+   "xsh/repomod/musl_test.xsh::uses_expanded_docker_arg_defaults"
+  ]
+ },
+ {
+  "name": "laputa-qemu",
+  "repository": "laputa-systems/laputa",
+  "fix": "a31e67a101c40fd6edf0a7759861419f380e88ea",
+  "base": "d0c44bd3a2a8d88f7846baa21ea41320b3a1b17a",
+  "merged": "2026-11-20",
+  "module": "system/qemu.xsh",
+  "tests": [
+   "tests/system/qemu.xsh"
+  ],
+  "cwd": ".",
+  "config": false,
+  "must_start_passing": [
+   "tests/system/qemu.xsh::test_maintained_disk_order_matches_guest_enumeration"
+  ],
+  "must_keep_passing": [
+   "tests/system/qemu.xsh::test_boot_marker_names_the_selected_boot_and_its_history",
+   "tests/system/qemu.xsh::test_console_markers_fail_before_success",
+   "tests/system/qemu.xsh::test_generation_overlay_binds_guest_proof_after_run_mount",
+   "tests/system/qemu.xsh::test_qemu_command_on_linux_x86_64_is_q35_under_kvm",
+   "tests/system/qemu.xsh::test_qemu_command_on_macos_is_aarch64_under_hvf",
+   "tests/system/qemu.xsh::test_qemu_native_qualification_rejects_failure_before_a_success_marker",
+   "tests/system/qemu.xsh::test_qemu_qualification_accepts_a_guest_that_powers_off_after_completion",
+   "tests/system/qemu.xsh::test_qemu_qualification_attaches_a_second_disk_after_the_root_disk",
+   "tests/system/qemu.xsh::test_qemu_qualification_boots_the_disposable_ext2_payload",
+   "tests/system/qemu.xsh::test_qemu_qualification_keeps_native_and_laputa_completion_separate",
+   "tests/system/qemu.xsh::test_qemu_qualification_rejects_a_guest_that_exits_with_failure_after_completion",
+   "tests/system/qemu.xsh::test_qemu_qualification_rejects_a_guest_that_stays_up_after_completion",
+   "tests/system/qemu.xsh::test_qemu_qualification_rejects_a_guest_without_completion",
+   "tests/system/qemu.xsh::test_qemu_qualification_stops_a_guest_after_failure",
+   "tests/system/qemu.xsh::test_qemu_supervisor_does_not_replay_input_and_reaps_qemu_after_disconnect",
+   "tests/system/qemu.xsh::test_qemu_supervisor_rejects_capture_after_foot_reader_exits",
+   "tests/system/qemu.xsh::test_qemu_supervisor_reports_qemu_that_exits_at_startup",
+   "tests/system/qemu.xsh::test_qemu_supervisor_rescans_final_qemu_log_after_screenshot",
+   "tests/system/qemu.xsh::test_qemu_supervisor_retries_safe_qmp_operations_and_injects_once",
+   "tests/system/qemu.xsh::test_qemu_target_runs_on_linux_aarch64_under_kvm_and_rejects_other_hosts",
+   "tests/system/qemu.xsh::test_qmp_retry_type_rejects_input_dispatch",
+   "tests/system/qemu.xsh::test_qmp_socket_fits_a_unix_socket_path_from_any_checkout_depth",
+   "tests/system/qemu.xsh::test_screenshot_evidence_must_be_nonempty",
+   "tests/system/qemu.xsh::test_self_hosting_runtime_output_is_readonly_at_the_block_device",
+   "tests/system/qemu.xsh::test_virgl_profile_selects_the_gl_device_and_a_gl_display"
+  ]
+ }
+]
