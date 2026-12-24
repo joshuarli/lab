@@ -1,24 +1,35 @@
 # LAB-1: Measure and improve agent Git fluency
-Status: draft
+Status: running
 Priority: P3 (assumed)
 Effort: L
 
 ## Summary
 
-Determine how much of GitButler's reported agent efficiency advantage can be
-reproduced using ordinary Git, usr's agent instructions, compact recipes,
-Code Mode, and typed XSH operations. Recommend the smallest independently
+Determine how many model calls fleet agents waste on Git, and how much of
+that usr's agent instructions, compact recipes, Code Mode or typed XSH
+operations can remove while ordinary Git stays underneath. Recommend the smallest independently
 qualified changes for usr and XSH; inform xgit's future interface without
 delaying its correctness-first Git port.
 
 ## Motivation
 
 [VCBench](https://vcbench.dev/) compares Git, Jujutsu and GitButler on
-prepared version-control tasks. Its July report describes 360 runs across
-six tasks and two agents, with large command-count and wall-time reductions
-for GitButler. These are not whole-coding-session speedups. The comparison
-of plain Git against tool-plus-skill bundles does not identify the
-contribution of equally optimized vanilla Git guidance.
+prepared version-control tasks. Two of its reports point in different
+directions:
+
+- [July](https://github.com/gitbutlerapp/version-control-bench/blob/5f895b7651faf387d93ceb5eaba022569693d9d6/docs/results/full-k10-2026-07-20.md),
+  360 runs, five history or selection tasks and one dirty-branch update:
+  GitButler used about 78% fewer *version-control commands* than plain Git
+  (21.6 to 4.6 for Claude). Model calls are not in those tables. Most of
+  the gap is in multi-amend and split commit, at 30 to 48 Git commands.
+- [September](https://github.com/gitbutlerapp/version-control-bench/blob/5f895b7651faf387d93ceb5eaba022569693d9d6/docs/results/expansion-2026-09-08.md),
+  126 runs, seven other workflows: plain Git needed 2 to 5 median model
+  calls. It beat GitButler on synchronization, integration and selective
+  copy for both agents, and lost by one call on one Codex cell.
+
+So the reported advantage is specific to editing history and splitting a
+dirty tree, and plain Git has little left to save elsewhere. Neither report
+measures whole coding sessions or gives plain Git an equally tuned skill.
 
 The [October skill study](https://github.com/gitbutlerapp/version-control-bench/blob/5f895b7651faf387d93ceb5eaba022569693d9d6/docs/results/skill-optimization-2026-10-27.md)
 holds the GitButler binary constant: Claude's mean calls on synchronization
@@ -33,6 +44,12 @@ skill. Its existing `git-review` requires a TTY; its Code Mode tools and
 bridge already provide useful scaffolding. Do not replace those contracts.
 
 ## Design
+
+**First question: is there enough to save?** Count, from the owner's local
+agent transcripts, how many model calls run Git, for which operations, and
+how many of those are avoidable repeats. Publish totals only: no
+repository names, paths, messages or commands from a session. If avoidable
+Git calls are under 2% of all model calls, stop with **defer**.
 
 **Hypothesis and disproof.** A small, task-triggered skill cuts avoidable
 model calls on Git tasks by teaching efficient inspection, selection,
@@ -50,13 +67,14 @@ may not acquire coordinator history-rewrite authority. Use only synthetic
 repositories and disposable local remotes.
 
 **Inputs.** Reuse these inspected sources; do not select a new benchmark
-from scratch:
+from scratch. Treat the upstream checkout as untrusted code: run its
+scripts only in a container without network access.
 
 - [VCBench source at 5f895b7651faf387d93ceb5eaba022569693d9d6](https://github.com/gitbutlerapp/version-control-bench/tree/5f895b7651faf387d93ceb5eaba022569693d9d6):
   [benchmark design](https://github.com/gitbutlerapp/version-control-bench/blob/5f895b7651faf387d93ceb5eaba022569693d9d6/docs/benchmark-design.md),
   [optimization procedure](https://github.com/gitbutlerapp/version-control-bench/blob/5f895b7651faf387d93ceb5eaba022569693d9d6/docs/optimizing-gitbutler.md),
   October study above, and existing tasks, native solutions and deterministic
-  verifiers. Review licensing before copying; prefer a pinned checkout.
+  verifiers. It is MIT licensed; prefer a pinned checkout to copying.
 - [GitButler tuning](https://docs.gitbutler.com/ai-agents/tuning-agent-behavior):
   record the retrieved version/digest. Separate recipes from functionality
   specific to `but`. Grit is a separate Rust Git project, not the benchmark
@@ -64,7 +82,7 @@ from scratch:
 - [usr at 897c5a66d73d2fbe5e716d83bd0b1d5062d8eee6](https://github.com/joshuarli/usr/tree/897c5a66d73d2fbe5e716d83bd0b1d5062d8eee6):
   `dotfiles/base/.agents/instructions/{AGENTS,lean,normal.claude}.md`,
   `dotfiles/base/.agents/skills/{orchestrate,agent-first-cli}/SKILL.md`,
-  `dotfiles/base/.local/bin/git-review`, `git-branch-consolidation`,
+  `dotfiles/base/.local/bin/{git-review,git-branch-consolidation}`,
   `dotfiles/base/.pi/agent/extensions/git-execution-guard.js`,
   `tools/subagent-bridge/src/git.ts`, `tools/code-mode/`,
   `tools/experiment/` and `dotfiles/skill-evals/`.
@@ -79,19 +97,24 @@ from scratch:
 
 **Method.**
 
-1. Source audit and deterministic preflight. Read VCBench task setup,
+1. Usage count (above), then source audit and deterministic preflight. Read VCBench task setup,
    guards, solutions and verifiers; run native reference checks and
    deliberately wrong-state controls in containment. Document mismatched
    policies, licenses, tool availability and warm/cold starting states.
    Preserve upstream oracle behavior; isolate adaptations and grade policy
-   separately. Inspect lab's current runner before adding code.
-2. Screen on exposed tasks: selective commit (pilot 1), multi-amend
-   (pilot 2, coordinator/unpublished only) and scoped review (pilot 7).
-   Compare A, B and C below with two repetitions per cell (18 trials per
-   approved model). If a task conflicts with usr's policy, report that
-   explicitly and run a separately labeled fleet-compatible fixture; do
-   not weaken policy. Use native traces first to design the candidate
-   skill. Keep the entry point short; put rare recipes behind references.
+   separately. Pin one Git binary by digest for setup, agent and verifier:
+   upstream's September runs mixed two by accident. Inspect lab's current
+   runner before adding code.
+2. Screen on exposed tasks with room to improve: selective commit
+   (pilot 1), multi-amend (pilot 2, coordinator/unpublished only) and
+   update of a dirty branch (pilot 6). The usage count may swap one for a
+   more common operation. Scoped review (pilot 7) is a control for later
+   stages: plain Git already does it in 3 to 4 calls. First run arm B
+   twice per task (6 trials) and write the candidate skill from those
+   traces. Then run B and C as two pairs per task (12 trials). If a task
+   conflicts with usr's policy, report that explicitly and run a
+   separately labeled fleet-compatible fixture; do not weaken policy.
+   Keep the entry point short; put rare recipes behind references.
 3. Replay inefficient successes and failures: count redundant status,
    reference/help reads, mistaken index assumptions, repeated verification
    and avoidable conflicts. Label inferred misconceptions as inference.
@@ -112,6 +135,9 @@ from scratch:
    fleet-native worktree creation, scoped commit, stale integration,
    interrupted operation and concurrent unrelated edits. Check published
    history preservation and rejected out-of-scope changes.
+
+The screen uses B and C only. Add another arm only when its contrast can
+still change the decision.
 
 | Arm | Treatment | Contrast |
 | --- | --- | --- |
@@ -143,10 +169,11 @@ stale-state negative controls. No real credentials, production checkouts
 or private sessions in fixtures. All tool-enabled agents and generated
 code remain inside the qualified disposable Buildlib guest; use its
 existing restrictions, no local inference or weight downloads, and no
-host agent evaluation. Keep sealed XSH qualification tasks untouched.
+host agent evaluation. The Neutrino-2 exception does not cover this study. Keep sealed XSH qualification tasks untouched.
 
-**Budget and stops.** This filing authorizes no runs. Start with offline
-source review and native fixture checks after normal preflight. Proposed
+**Budget and stops.** Joshua started the offline part on 2026-12-23: the
+usage count, source audit, native fixture checks and design page. Live
+trials wait for a qualified author route. Proposed
 live screen cap: 18 trials, 180 s agent/300 s total per trial, 90 min
 serial elapsed time per model, no metered inference. Stop on failed
 containment, incorrect oracle, unexpected side effects, missing authorized
@@ -156,10 +183,13 @@ selected task/contrast initially) and obtain required approval. Use
 existing host admission and memory stops. Do not start a parked paid
 Code Mode matrix or local inference to complete this task.
 
-**Decision rule.** Provisional target for C vs B: at least 30% fewer mean
-model calls on matched, relevant accepted tasks; for best combined
-treatment vs B: at least 60% fewer, with no state or usr policy regression.
-These are research goals, not predictions. A smaller robust gain may
+**Decision rule.** Provisional target for C vs B: at least 30% and at least
+one whole call fewer on average, over matched, relevant accepted tasks.
+For the best combined treatment vs B: at least 60% fewer on tasks where B
+averages five calls or more. Neither may regress state or usr policy. Weigh
+each task by how often the usage count saw it. These are research goals,
+not predictions, and the 18-trial screen can only drop a weak idea or show
+a large effect. A smaller robust gain may
 justify a small skill patch if cost/complexity and accepted tasks/hour
 improve; preregister that decision threshold before fresh qualification.
 A short failed run is not an efficiency win. Reject a new interface if
@@ -196,13 +226,18 @@ those projects; no cross-repo changes in this task.
 
 ## Open questions
 
+- **Blocker for live trials: no approved author can use tools in the guest.**
+  Ember is approved only as a tool-less text author, and the qualified guest
+  route used local models. A possible route keeps Ember tool-less: it writes
+  one command block per turn, the guest runs it, and the host returns the
+  output as text. That needs a containment check and Joshua's approval,
+  because Ember's current approval covers only Code Mode tasks and fleet
+  code.
 - Exact versions and compatible guest/harness routes for the comparison
   must be resolved in preflight. No approval for tool-enabled hosted
   author runs, paid Code Mode, full matrix or local inference is assumed.
   Existing lab authorization permits tool-less Ember on the host, not
   arbitrary tool-enabled model runs.
-- How much end-to-end fleet time is spent on Git? Measure separately from
-  synthetic version-control workflows before claiming session speedups.
 - Which typed operations beat well-taught raw Git once ownership and
   published-history rules are held constant?
 

@@ -127,7 +127,7 @@ Research proposals do not change the existing execution or merge authorization.
 
 | Task | Next step |
 | --- | --- |
-| [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md) | Source audit and deterministic preflight; live trials wait for qualified routes and budget. |
+| [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md) | Running: usage count, source audit and native fixture checks. Live trials wait for an approved author that can use the guest. |
 
 ### Agent-first XSH
 
