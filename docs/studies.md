@@ -51,7 +51,6 @@ it there. The lab keeps the page and the measurements, and links to it.
 
 | Study | Question and first step |
 | --- | --- |
-| Durable workflows | Does an explicit journal of finished steps, written as an ordinary XSH library with no language change, remove real machinery from workflows that get interrupted? Start on paper: rewrite two or three workflows that really are interrupted, and compare them with today's receipts and safe reruns. Cover crashes as well as clean restarts, outside actions whose outcome is unknown, and a program that changed before it resumed. Reject it if it removes no real machinery, as effect handlers failed to in XSH-530. |
 | Strings and bytes | Can taking one character or one part of a text be natural without an unclear Unicode meaning? Indexing a string is 10 of the mistakes in the 234-program corpus. Start on paper with those ten and the fleet's own string code. |
 
 ## Finished
@@ -60,6 +59,7 @@ it there. The lab keeps the page and the measurements, and links to it.
 | --- | --- |
 | [Map lookup](../lab/evidence/refresh/2026-12-24-map-lookup.md) | Adopt `m.get(k) ?? null` ([XSH #1367](https://github.com/laputa-systems/xsh/pull/1367)). Reject a second lookup method and a changed `get`. |
 | [Structured diagnostics](../lab/evidence/refresh/2026-12-24-structured-diagnostics.md) | Reject. Text already led to a correct program in 34 of 45 repairs, and a new format could fix at most one more. |
+| [Durable workflows](../lab/evidence/refresh/2026-12-24-durable-workflows.md) | Reject a journal library. Keys made from inputs, fresh observation and saved trials already resume, and say more than step names. Found a lost restart in xsh-infra (Laputa LAP-171). |
 
 Build a shared driver once two studies have needed the same manual steps. Build
 a store of candidate toolchains once building them is what slows a study down.
