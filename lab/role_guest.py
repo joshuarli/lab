@@ -130,6 +130,8 @@ async def attempt(kit: Path, xsh: Path, stage: Path, task: str, prompt: str, aut
         outcome = "timeout"
     except inference.GuestCallLimit:
         outcome = "call_limit"
+    except inference.RequestRefused:
+        outcome = "refused"
     seconds = time.monotonic() - started
     if outcome == "finished":
         try:

@@ -250,6 +250,10 @@ class GuestCallLimit(Exception):
     pass
 
 
+class RequestRefused(RuntimeError):
+    pass
+
+
 async def stop_child(process: asyncio.subprocess.Process, shutdown: float) -> None:
     try:
         process.terminate()
@@ -320,7 +324,10 @@ async def completion(body: bytes, call: Call, model: Model, headers: tuple[str, 
                                                           or not 0 <= call.reasoning <= call.output)):
                     raise ValueError("invalid oMLX usage")
             yield line + b"\n"
-        if await proc.wait() or not done:
+        status = await proc.wait()
+        if status == 22:
+            raise RequestRefused("the server refused the request")
+        if status or not done:
             raise RuntimeError("incomplete oMLX stream")
 
 
