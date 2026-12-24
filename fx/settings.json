@@ -1,7 +1,8 @@
 {
   "provider": "omlx",
   "models": {
-    "omlx": "Muse-Glimmer-1.5-30B-oQ4e"
+    "omlx": "Muse-Glimmer-1.5-30B-oQ4e",
+    "neutrino": "neutrino-2"
   },
   "effort": "low",
   "permission_mode": "full-access",
@@ -55,6 +56,43 @@
                 "preserve_thinking": true,
                 "reasoning_effort": "high"
               }
+            }
+          }
+        }
+      }
+    },
+    "neutrino": {
+      "protocol": "openai-chat-completions",
+      "base_url": "http://127.0.0.1:8127/v1",
+      "auth": {
+        "type": "bearer",
+        "env": "NEUTRINO_API_KEY"
+      },
+      "timeouts": {
+        "connect_ms": 5000,
+        "first_response_ms": 900000,
+        "stall_ms": 900000
+      },
+      "model_metadata": {
+        "neutrino-2": {
+          "context_window": 32768,
+          "max_output_tokens": 8192,
+          "supports_tool_use": true,
+          "supports_vision": false,
+          "output_limit_field": "max_tokens",
+          "request": {
+            "temperature": 0.6,
+            "top_p": 0.95
+          },
+          "reasoning_efforts": {
+            "low": {
+              "reasoning_effort": "low"
+            },
+            "medium": {
+              "reasoning_effort": "medium"
+            },
+            "high": {
+              "reasoning_effort": "high"
             }
           }
         }

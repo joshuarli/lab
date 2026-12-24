@@ -22,6 +22,7 @@ import time
 
 import gate
 import guest_inference as inference
+import neutrino
 import omlx_build
 from xsh_cli import LOCK_TASKS, PAIRS, PAIR_STEMS, Task, prepare_cli, submission
 from xsh_history import CAUSES_FILE, IMAGE_FILE, JSON_FILE, LOCK_TEXT_FILE, SETTLE_FILE, TARGETS_FILE, lock_imports
@@ -336,6 +337,32 @@ async def memory_guard(root: Path) -> AsyncIterator[None]:
 
 
 @asynccontextmanager
+async def serving_neutrino(root: Path, model: inference.Model) -> AsyncIterator[inference.Author]:
+    port = inference.HOST_PORT
+    if neutrino.owned(port) is not None:
+        raise RuntimeError(f"a Neutrino-2 server already uses port {port}")
+    header = root / "neutrino-key"
+    with os.fdopen(os.open(header, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+        file.write("Authorization: Bearer " + (neutrino.HOME / "api-key").read_text().strip())
+
+    async def author(body: bytes, call: inference.Call) -> AsyncIterator[bytes]:
+        if await asyncio.to_thread(neutrino.owned, port) is None:
+            raise RuntimeError("lost the dedicated Neutrino-2 listener")
+        async with aclosing(inference.completion(body, call, model, (f"@{header}",))) as stream:
+            async for event in stream:
+                yield event
+
+    try:
+        async with memory_guard(root):
+            health = await asyncio.to_thread(neutrino.serve, port, str(model.context))
+            save(root / "engine.json", health)
+            yield inference.Author(model, author)
+    finally:
+        await asyncio.to_thread(neutrino.stop, port)
+        header.unlink()
+
+
+@asynccontextmanager
 async def serving(root: Path, model: inference.Model, archive: Path | None,
                   lanes: int = 1) -> AsyncIterator[inference.Author]:
     with socket.socket() as probe:
@@ -578,7 +605,7 @@ def validate_lanes(lanes: int, tasks: list[Task], int4: Path | None) -> None:
 
 
 async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUse.CHECK,
-                int4: Path | None = None, *, dflash: bool = False, lanes: int = 1,
+                int4: Path | None = None, *, dflash: bool = False, local: bool = False, lanes: int = 1,
                 no_thinking: bool = False, adaptive: bool = False) -> None:
     validate_lanes(lanes, tasks, int4)
     if (no_thinking or adaptive) and int4 is None:
@@ -607,10 +634,12 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
     if int4 is not None or lanes > 1:
         model = (inference.INT4_NO_THINKING if no_thinking else
                  inference.INT4_ADAPTIVE if adaptive else inference.INT4)
+    if local:
+        model = inference.NEUTRINO
     plan = dict(tasks=tasks, lanes=lanes, aid=aid, tools=tools, **asdict(track),
                 tool_schema=inference.SCHEMA, calls=model.budget.calls,
                 max_tokens=model.budget.tokens, guest_seconds=inference.GUEST_SECONDS,
-                sampling=model.sampling, build=BUILD if tasks else None, models=model.pins if tasks else {})
+                sampling=model.sampling, build=(neutrino.PINS["runtime"] if local else BUILD) if tasks else None, models=model.pins if tasks else {})
     if model.budget.grace:
         plan.update(grace=model.budget.grace, progress_calls=inference.PROGRESS_CALLS)
     if int4 is not None:
@@ -641,7 +670,8 @@ async def queue(root: Path, tasks: list[Task], aid: Aid, tools: ToolUse = ToolUs
         setup = time.monotonic() - started
         loading = 0.0
         if tasks:
-            async with serving(root, model, int4, lanes) as author:
+            engine = serving_neutrino(root, model) if local else serving(root, model, int4, lanes)
+            async with engine as author:
                 loading = time.monotonic() - started - setup
                 pending = iter(prepared)
 
@@ -714,6 +744,8 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     engine = parser.add_mutually_exclusive_group()
     engine.add_argument("--dflash", action="count",
                         help="add the native oQ4e assistant (default: oQ4e alone). Requires memory headroom")
+    engine.add_argument("--neutrino", action="count",
+                        help="use the pinned Neutrino-2 server (make neutrino-setup) at low effort, one lane")
     engine.add_argument("--int4", type=Path, metavar="ARCHIVE", action="append",
                         help="use official Glimmer INT4 and its assistant with the pinned Splash 1.9.1 archive")
     condition = parser.add_mutually_exclusive_group()
@@ -722,7 +754,7 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     condition.add_argument("--adaptive", action="count", default=0,
                            help="allow --int4 calls 4,096 output tokens and up to 12 more calls while edits continue")
     args = parser.parse_args(argv or ["--help"])
-    if max(args.fixture or 0, args.report or 0, args.dflash or 0, args.no_thinking, args.adaptive) > 1 or any(
+    if max(args.fixture or 0, args.report or 0, args.dflash or 0, args.neutrino or 0, args.no_thinking, args.adaptive) > 1 or any(
             len(flags or []) > 1 for flags in (args.tasks, args.aid, args.tools, args.int4, args.lanes)):
         parser.error("options can only be supplied once, see -h")
     if args.report and args.lanes:
@@ -731,8 +763,8 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
         parser.error("--no-thinking and --adaptive require --int4, see -h")
     args.no_thinking = bool(args.no_thinking)
     args.adaptive = bool(args.adaptive)
-    if not args.tasks and (args.aid or args.tools or args.int4 or args.dflash):
-        parser.error("--aid, --tools, --dflash and --int4 require --tasks, see -h")
+    if not args.tasks and (args.aid or args.tools or args.int4 or args.dflash or args.neutrino):
+        parser.error("--aid, --tools, --dflash, --neutrino and --int4 require --tasks, see -h")
     args.tasks = args.tasks[0] if args.tasks else []
     if len(set(args.tasks)) != len(args.tasks):
         parser.error("--tasks must be distinct, see -h")
@@ -740,6 +772,7 @@ tickets, 1 for a harness failure, 2 for bad arguments, 130 on Ctrl-C.
     args.tools = args.tools[0] if args.tools else ToolUse.CHECK
     args.int4 = args.int4[0] if args.int4 else None
     args.dflash = bool(args.dflash)
+    args.neutrino = bool(args.neutrino)
     args.lanes = args.lanes[0] if args.lanes else 1
     try:
         validate_lanes(args.lanes, args.tasks, args.int4)
@@ -786,7 +819,7 @@ async def run(args: argparse.Namespace) -> None:
         if args.report:
             await review(args.out)
         else:
-            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash,
+            await queue(args.out, args.tasks, args.aid, args.tools, args.int4, dflash=args.dflash, local=args.neutrino,
                         lanes=args.lanes, no_thinking=args.no_thinking, adaptive=args.adaptive)
 
 

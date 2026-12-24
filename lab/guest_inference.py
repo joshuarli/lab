@@ -14,6 +14,8 @@ import tempfile
 import time
 from typing import Literal
 
+import neutrino
+
 
 @dataclass(frozen=True)
 class Checkpoint:
@@ -41,6 +43,7 @@ class Model(Checkpoint):
     draft: Checkpoint | None = None
     thinking: bool = True
     budget: Budget = Budget()
+    request: dict | None = None
 
     @property
     def pins(self) -> dict[str, str]:
@@ -51,6 +54,8 @@ class Model(Checkpoint):
 
     @property
     def sampling(self) -> dict:
+        if self.request is not None:
+            return self.request
         if self.thinking:
             return SAMPLING
         return SAMPLING | dict(chat_template_kwargs=dict(enable_thinking=False))
@@ -63,6 +68,10 @@ INT4 = Model("Muse-Glimmer-1.5-30B-INT4", "a40eef960bfbb0afd41ced4ba1fc168f46d96
              Checkpoint("Muse-Glimmer-1.5-30B-INT4-assistant", "1966a87abdb368b106ae19d1382667ecf6d0b928"))
 INT4_NO_THINKING = replace(INT4, thinking=False)
 INT4_ADAPTIVE = replace(INT4, budget=Budget(tokens=4096, grace=12))
+NEUTRINO = Model(neutrino.MODEL, neutrino.PINS["weights"][0]["revision"], 32768, None,
+                 Checkpoint("neutrino-2-draft", neutrino.PINS["weights"][1]["revision"]),
+                 budget=Budget(tokens=4096, grace=12),
+                 request=dict(temperature=0.6, top_p=0.95, reasoning_effort="low"))
 PROGRESS_CALLS = 3
 GUEST_SECONDS = 225
 PAIR_FILE_LIMIT = 32768
@@ -78,9 +87,11 @@ SAMPLING = dict(temperature=1.0, top_p=0.95, top_k=20,
 
 
 def settings(model: Model) -> dict:
+    request = model.request or SAMPLING
+    effort = {key: request[key] for key in ("chat_template_kwargs", "reasoning_effort") if key in request}
     metadata = dict(context_window=model.context, max_output_tokens=model.budget.tokens, supports_tool_use=True,
-                    supports_vision=False, output_limit_field="max_tokens", request=SAMPLING,
-                    reasoning_efforts={"low": {"chat_template_kwargs": SAMPLING["chat_template_kwargs"]}})
+                    supports_vision=False, output_limit_field="max_tokens", request=request,
+                    reasoning_efforts={"low": effort})
     local = dict(protocol="openai-chat-completions", base_url="http://127.0.0.1:8000/v1",
                  auth={"type": "none"}, model_metadata={model.name: metadata})
     return dict(provider="omlx", models={"omlx": model.name}, effort="low", providers={"omlx": local},
@@ -257,11 +268,12 @@ async def child(*command, shutdown: float = 5, **options) -> AsyncIterator[async
                 raise
 
 
-async def completion(body: bytes, call: Call, model: Model) -> AsyncIterator[bytes]:
+async def completion(body: bytes, call: Call, model: Model, headers: tuple[str, ...] = ()) -> AsyncIterator[bytes]:
     sent = time.monotonic()
     command = ["curl", "-q", "--silent", "--show-error", "--fail", "--no-buffer", "--noproxy", "*",
                "--connect-timeout", "3", "--max-time", "120", "--max-filesize", "2097152",
-               "--header", "Content-Type: application/json", "--data-binary", "@-",
+               "--header", "Content-Type: application/json", *(part for header in headers for part in ("--header", header)),
+               "--data-binary", "@-",
                f"http://127.0.0.1:{HOST_PORT}/v1/chat/completions"]
     async with child(*command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=2097152) as proc:
         assert proc.stdin and proc.stdout
