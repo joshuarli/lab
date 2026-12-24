@@ -96,6 +96,10 @@ failures as well as successes.
 - Ember calls on Joshua's included subscription need no further permission
   (Joshua, 2026-12-24). Each design still states its own budget. This does not
   cover paid routes.
+- API credits may be spent on cheap OpenAI models such as `gpt-6-luna` (Joshua, 2026-12-24).
+  `lab/fleet_agent.py --author luna` calls the Responses API without tools and reads the
+  key from vault. Each design states its limit in dollars. The `codex-api` and
+  `pi-codex-api` launchers run tools on the host, so never use them for evals.
 - Never print or copy the files in `~/.config/muse`. The harness links the
   login. Set `MUSE_NO_AUTO_UPDATE=1`, because the `muse` launcher otherwise
   updates itself in the background.

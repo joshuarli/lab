@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 import hashlib
+from http.client import HTTPException
 import json
 from pathlib import Path
 import re
@@ -16,6 +17,8 @@ import shutil
 import subprocess
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 
 LAB = Path(__file__).parent
@@ -31,6 +34,9 @@ SYSTEM = "You repair one module of a program written in XSH. Reply with replacem
 ISOLATION = ["--preset", "empty", "--disable-web-tools", "--disable-reminders", "--disable-request-user-input", "--disable-shell",
              "--disable-write", "--no-session-log", "--no-foreign-personal-context", "--contributor-mode", "off",
              "--max-model-steps", "1", "-c", 'skills.activation.default="off"']
+LUNA = "gpt-6-luna"
+RESPONSES = "https://api.openai.com/v1/responses"
+RETRY_SECONDS = (5, 20, 60)
 CALL_LIMIT = 240
 ATTEMPTS = 3
 AUTHOR_SECONDS = 900
@@ -189,19 +195,27 @@ def reply_from(stdout: str) -> tuple[str, int, int]:
     return text, *usage
 
 
-class Author:
+def answer_from(response: dict) -> tuple[str, int, int]:
+    """The text and token counts of a Responses API answer; LostCall when it is not one whole answer of the model that was asked."""
+    if response.get("status") != "completed":
+        raise LostCall(f"the call ended {response.get('status')}: {response.get('incomplete_details')}")
+    if response["model"] != LUNA:
+        raise LostCall(f"the call reports the model {response['model']}")
+    if used := {item["type"] for item in response["output"]} - {"reasoning", "message"}:
+        raise LostCall(f"the author used a tool: {sorted(used)}")
+    parts = [part for item in response["output"] if item["type"] == "message" for part in item["content"]]
+    usage = response["usage"]
+    return "".join(part.get("text") or part.get("refusal", "") for part in parts), usage["input_tokens"], usage["output_tokens"]
+
+
+class Calls:
+    """The record of every call of a run, which also enforces the registered number of calls."""
+
     def __init__(self, out: Path, system: str = SYSTEM, limit: int = CALL_LIMIT):
         self.out, self.system, self.limit, self.lock = out, system, limit, threading.Lock()
-        self.config = out / "muse-config"
-        (self.config / "muse").mkdir(parents=True, exist_ok=True)
-        for name in ("auth.json", ".auth.json.lock"):
-            link = self.config / "muse" / name
-            if not link.is_symlink():
-                link.symlink_to(Path.home() / ".config/muse" / name)
-        (out / "calls").mkdir(exist_ok=True)
+        (out / "calls").mkdir(parents=True, exist_ok=True)
 
-    def ask(self, name: str, text: str, session: str | None = None) -> tuple[str, int, int]:
-        """One reply. With a session, the CLI keeps the exchange, so that TEXT holds only what is new and the provider reuses the rest."""
+    def begin(self, name: str, text: str) -> Path:
         call = self.out / "calls" / name
         with self.lock:
             if sum(1 for _ in self.out.glob("calls/*")) >= self.limit:
@@ -209,9 +223,27 @@ class Author:
             if call.exists():
                 call.rename(call.with_name(f"interrupted-{uuid.uuid4().hex[:8]}-{name}"))
             call.mkdir()
+        (call / "prompt.md").write_text(text)
+        return call
+
+
+class Author(Calls):
+    """Muse Ember through the Muse CLI, without tools."""
+
+    def __init__(self, out: Path, system: str = SYSTEM, limit: int = CALL_LIMIT):
+        super().__init__(out, system, limit)
+        self.config = out / "muse-config"
+        (self.config / "muse").mkdir(parents=True, exist_ok=True)
+        for name in ("auth.json", ".auth.json.lock"):
+            link = self.config / "muse" / name
+            if not link.is_symlink():
+                link.symlink_to(Path.home() / ".config/muse" / name)
+
+    def ask(self, name: str, text: str, session: str | None = None) -> tuple[str, int, int]:
+        """One reply. With a session, the CLI keeps the exchange, so that TEXT holds only what is new and the provider reuses the rest."""
+        call = self.begin(name, text)
         room = self.out / "sessions" / session if session else call / "room"
         room.mkdir(parents=True, exist_ok=bool(session))
-        (call / "prompt.md").write_text(text)
         environment = dict(HOME=str(Path.home()), PATH=f"{Path.home()}/.local/lib/harness-shims:/opt/homebrew/bin:/usr/bin:/bin",
                            XDG_CONFIG_HOME=str(self.config), MUSE_NO_AUTO_UPDATE="1")
         kept = ["--session-id", session] if session else []
@@ -229,6 +261,50 @@ class Author:
         if status:
             raise LostCall(f"muse exited {status}: {(call / 'stderr').read_text(errors='replace')[-500:]}")
         return reply_from((call / "events.jsonl").read_text())
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
+
+
+class Luna(Calls):
+    """GPT-6 Luna through the Responses API, paid with API credits. The requests offer no tools, so it can only return text."""
+
+    def __init__(self, out: Path, system: str = SYSTEM, limit: int = CALL_LIMIT):
+        super().__init__(out, system, limit)
+        self.kept: dict[str, list[dict]] = {}
+        self.key = subprocess.run(["vault", "get", "CODEX_API_KEY"], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+
+    def ask(self, name: str, text: str, session: str | None = None) -> tuple[str, int, int]:
+        """One reply. With a session, this object keeps the exchange, and the provider reads the unchanged start of it from its cache."""
+        call = self.begin(name, text)
+        items = [*self.kept.get(session, [dict(role="developer", content=self.system)]), dict(role="user", content=text)]
+        response = self.send(dict(model=LUNA, input=items, reasoning=dict(effort="medium"), store=False, service_tier="default"))
+        (call / "response.json").write_text(json.dumps(response))
+        answer = answer_from(response)
+        if session:
+            self.kept[session] = items + response["output"]
+        return answer
+
+    def send(self, body: dict) -> dict:
+        request = urllib.request.Request(RESPONSES, json.dumps(body).encode(),
+                                         {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+        for wait in (*RETRY_SECONDS, None):
+            try:
+                with urllib.request.build_opener(NoRedirect).open(request, timeout=AUTHOR_SECONDS) as response:
+                    return json.load(response)
+            except urllib.error.HTTPError as error:
+                try:
+                    code = json.load(error)["error"]["code"]
+                except (ValueError, KeyError, TypeError):
+                    code = None
+                if wait is None or code == "insufficient_quota" or (error.code != 429 and error.code < 500):
+                    raise LostCall(f"the API answered {error.code} {code}") from None
+            except (OSError, HTTPException, ValueError) as error:
+                raise LostCall(f"no answer from the API: {type(error).__name__}") from None
+            time.sleep(wait)
+        raise AssertionError("unreachable")
 
 
 JUDGE = r"""

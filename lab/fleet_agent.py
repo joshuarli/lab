@@ -1,4 +1,4 @@
-"""Let Muse Ember repair fleet repositories from inside a disposable guest and judge its patches offline.
+"""Let a hosted model repair fleet repositories from inside a disposable guest and judge its patches offline.
 
 The author on the host has no tools: each reply is text that holds one command. The command runs only in a guest without
 network, disk or host directory. A second reader, also without tools, compares each patch with its ticket before the author is done.
@@ -29,6 +29,7 @@ KIT = {
     "root/bin/busybox": "5cedfa78664f5f3dc5e0bb41d95b48aeda0f4583b46447783e5361f5b091e0cc",
 }
 UNUSED = ("root/.rustup", "root/.cargo", "opt/llvm", "dev", "proc", "sys", ".dockerenv")
+AUTHORS = {"ember": fleet.Author, "luna": fleet.Luna}
 CALL_LIMIT = 700
 REPLIES = 32
 READINGS = 2
@@ -120,6 +121,7 @@ class Trial:
     seconds: float = 0
     lost: str | None = None
     session: bool = False
+    author: str = "ember"
 
 
 def prepare(kit: Path, source: Path, toolchain: Path) -> None:
@@ -381,15 +383,16 @@ class Bench:
     trees: dict[str, Path]
     bases: dict[str, Path]
     session: bool = False
+    author: str = "ember"
 
-    def trial(self, ticket: dict, text: str, author: fleet.Author, reader: fleet.Author, turn: str) -> Trial:
+    def trial(self, ticket: dict, text: str, author: fleet.Calls, reader: fleet.Calls, turn: str) -> Trial:
         name = ticket["name"]
-        trial, stage, steps = Trial(name, session=self.session), self.out / "trials" / (name + turn), []
+        trial, stage, steps = Trial(name, session=self.session, author=self.author), self.out / "trials" / (name + turn), []
         first: list[str | None] = []
 
         session = [str(uuid.uuid4())] if self.session else []
 
-        def ask(who: fleet.Author, call: str, question: str, *kept: str) -> str:
+        def ask(who: fleet.Calls, call: str, question: str, *kept: str) -> str:
             started = time.monotonic()
             reply, used, made = who.ask(f"{name}{turn}-{call}", question, *kept)
             trial.author_seconds += time.monotonic() - started
@@ -426,7 +429,7 @@ class Bench:
         name = ticket["name"]
         return judge(self.toolchain, self.bases[name], self.trees[name], ticket, patch, work).verdict if patch else "no patch"
 
-    def run(self, ticket: dict, text: str, author: fleet.Author, reader: fleet.Author) -> Trial:
+    def run(self, ticket: dict, text: str, author: fleet.Calls, reader: fleet.Calls) -> Trial:
         """One trial. A trial lost to the provider or the runner runs once more."""
         started, lost = time.monotonic(), None
         for turn in ("", "-again"):
@@ -435,7 +438,7 @@ class Bench:
                 break
             except LostCall as error:
                 lost = f"{lost}; {error}" if lost else str(error)
-                trial = Trial(ticket["name"])
+                trial = Trial(ticket["name"], session=self.session, author=self.author)
         trial.lost, trial.seconds = lost, time.monotonic() - started
         return trial
 
@@ -472,8 +475,11 @@ def main() -> None:
     parser.add_argument("--xsh", type=Path, required=True, help="a native xsh that runs the kit's boot script")
     parser.add_argument("--set", choices=("fleet-tickets", "fleet-tickets-2"), default="fleet-tickets-2", help="the tickets in lab/tasks")
     parser.add_argument("--ticket", action="append", default=[], help="only this ticket")
-    parser.add_argument("--session", action="store_true", help="let the CLI keep each exchange, instead of sending all of it with every reply")
+    parser.add_argument("--session", action="store_true", help="keep each exchange, instead of sending all of it as new text with every reply")
+    parser.add_argument("--author", choices=AUTHORS, default="ember", help="the model that writes and reads; luna spends API credits")
     options = parser.parse_args()
+    if options.author == "luna" and not options.session:
+        parser.error("luna needs --session: without it no input is read from the cache")
     os.umask(0o022)
     out, toolchain = options.out.resolve(), options.toolchain.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -483,17 +489,18 @@ def main() -> None:
     prepare(out / "kit", options.kit.resolve(), toolchain)
     trees = {ticket["name"]: fleet.export(options.repositories, ticket, out) for ticket in tickets}
     bases = {ticket["name"]: export(options.repositories, ticket, out) for ticket in tickets}
-    bench = Bench(out, out / "kit", options.xsh.resolve(), toolchain, guide, trees, bases, options.session)
+    bench = Bench(out, out / "kit", options.xsh.resolve(), toolchain, guide, trees, bases, options.session, options.author)
     if options.mode == "validate":
         good = sum([bench.validate(ticket, options.repositories / ticket["repository"].split("/")[1]) for ticket in tickets])
         print(f"{good} of {len(tickets)} tickets work in the guest")
         raise SystemExit(good != len(tickets))
 
     results = out / "results.jsonl"
-    author, reader = fleet.Author(out, SYSTEM, CALL_LIMIT), fleet.Author(out, READER, CALL_LIMIT)
     rows = [json.loads(line) for line in results.read_text().splitlines()] if results.exists() else []
-    if any(row.get("session", False) != options.session for row in rows):
-        raise SystemExit(f"{results} holds trials of the other session setting")
+    if any((row.get("session", False), row.get("author", "ember")) != (options.session, options.author) for row in rows):
+        raise SystemExit(f"{results} holds trials of another author or session setting")
+    model = AUTHORS[options.author]
+    author, reader = model(out, SYSTEM, CALL_LIMIT), model(out, READER, CALL_LIMIT)
     done = {row["ticket"] for row in rows if row["verdict"]}
     for ticket in tickets:
         if ticket["name"] in done:

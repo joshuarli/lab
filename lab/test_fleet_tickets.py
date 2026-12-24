@@ -1,3 +1,4 @@
+import io
 import json
 from types import SimpleNamespace
 
@@ -101,6 +102,55 @@ def test_a_session_is_kept_in_the_run_and_not_with_the_users_own(tmp_path, monke
     assert kept[kept.index("--session-id") + 1] == "an-id" and "--no-session-log" not in kept
     assert all(state[name].startswith(str(tmp_path)) for name in ("XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"))
     assert "--no-session-log" in single and "--session-id" not in single and "XDG_DATA_HOME" not in plain
+
+
+def answered(*output, status="completed", model=fleet.LUNA):
+    return dict(status=status, model=model, output=list(output), usage=dict(input_tokens=7, output_tokens=5))
+
+
+def message(text):
+    return dict(type="message", role="assistant", content=[dict(type="output_text", text=text)])
+
+
+@pytest.fixture
+def luna(tmp_path, monkeypatch):
+    monkeypatch.setattr(fleet.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="sk-secret\n"))
+    monkeypatch.setattr(fleet.time, "sleep", lambda _: None)
+    return fleet.Luna(tmp_path, "the rules")
+
+
+def test_luna_gets_the_kept_exchange_and_no_tools(luna, monkeypatch, tmp_path):
+    sent, thought = [], dict(type="reasoning", encrypted_content="x")
+    monkeypatch.setattr(luna, "send", lambda body: sent.append(body) or answered(thought, message("first")))
+    assert luna.ask("one", "question", "an-id") == ("first", 7, 5)
+    luna.ask("two", "news", "an-id")
+    luna.ask("three", "alone")
+    assert all("tools" not in body and body["store"] is False for body in sent)
+    assert sent[1]["input"] == [*sent[0]["input"], thought, message("first"), dict(role="user", content="news")]
+    assert [item["role"] for item in sent[2]["input"]] == ["developer", "user"]
+    assert "sk-secret" not in "".join(path.read_text() for path in tmp_path.rglob("*") if path.is_file())
+
+
+@pytest.mark.parametrize("response", [answered(message("cut"), status="incomplete"), answered(message("x"), model="gpt-6.2-sol"),
+                                      answered(dict(type="web_search_call"), message("x"))])
+def test_an_answer_that_is_not_lunas_own_whole_text_is_lost(response):
+    with pytest.raises(fleet.LostCall):
+        fleet.answer_from(response)
+
+
+@pytest.mark.parametrize("status,code,tries", [(429, "rate_limit_exceeded", 4), (503, None, 4), (429, "insufficient_quota", 1), (401, "invalid_api_key", 1),
+                                               (302, None, 1)])
+def test_luna_waits_only_for_errors_that_pass(luna, monkeypatch, status, code, tries):
+    calls = []
+
+    def refuse(request, timeout):
+        calls.append(request)
+        raise fleet.urllib.error.HTTPError(request.full_url, status, "", {}, io.BytesIO(json.dumps(dict(error=dict(code=code, message="sk-secret"))).encode()))
+
+    monkeypatch.setattr(fleet.urllib.request, "build_opener", lambda *_: SimpleNamespace(open=refuse))
+    with pytest.raises(fleet.LostCall) as lost:
+        luna.send({})
+    assert len(calls) == tries and "sk-secret" not in str(lost.value)
 
 
 def test_the_call_limit_stops_the_author(tmp_path):
