@@ -59,7 +59,7 @@ consolidated, qualified and deployed. #1336, #1345 and #1358 are merged,
 the last through #1393 (`f0c706485`). #1360, #1379, #1367, #1272,
 #1317, #1320, #1366, #1388 and #1391 merged on 2026-12-24, as did the work in
 #1439 and #1477. #1476 was dropped for a ticket (XSH-626).
-XSH #1561 and #1563, Laputa #145, Stuff #546 and #556 and usr #318 and #325 merged the same day. XSH
+XSH #1561, #1563, #1569 and #1570, xts #35, Laputa #145, Stuff #546 and #556 and usr #318, #325 and #330 merged the same day. XSH
 #1560 was closed because #1559 fixes the same defect. Another campaign owns
 the Buildlib #168 rollout to graviola, tansu and asterinas.
 The next release that has macOS files goes into the usr, Stuff and Buildlib
@@ -67,6 +67,7 @@ pins (`xsh-pin-next` in each). The rows below wait for his review.
 
 | PR and worktree | Branch and head | State on 2026-12-24 and next check |
 | --- | --- | --- |
+| [XSH #1571](https://github.com/laputa-systems/xsh/pull/1571) | `fix/shell-guide-code-name` | Repairs `master`: a docs test that #1570 broke, and four corrections to the shell guide. |
 | [Buildlib #171](https://github.com/laputa-systems/buildlib/pull/171) | `build/xsh-pin-next` | Pins XSH `e48e6c54`, which usr and Stuff already use. |
 | [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
 | [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
@@ -244,10 +245,10 @@ compiled.
 | Item | Work and acceptance |
 | --- | --- |
 | F1 | **Repair before advice (XSH).** `xsht lint --fix --only CODE,...` applies exact checker fixes and touches nothing else. #1187 and #1188 are on `master`, and so is the rest since #1336 merged on 2026-12-23. Three copies of the list had drifted apart: nine codes in usr, nine in Code Mode and fourteen in the corpus replay. #1345 gives `xsht` the one list, as `--only exact`. It leaves out repairs that choose for the author, such as discarding a result. Once a release has it, switch usr's `xsh.md`, Code Mode's `EXACT_REPAIRS` and `lab/mistakes/replay.xsh` to it. |
-| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Released through #1229 on 2026-12-23. Its examples are already checked. Add topic cards only when repeated failures justify one. |
+| F2 | **Guide in the binary (XSH).** `xsht guide` prints the existing generated [agent context](https://github.com/laputa-systems/xsh/blob/master/docs/agent-context.md), so the text always matches the checker. Released through #1229 on 2026-12-23. Its examples are already checked. Since XSH #1570 there is also `xsht guide shell`, and `xsht guide python` is a quarter of its old length; both reach agents with the next release and pin. Add topic cards only when repeated failures justify one. |
 | F3 | **Correctness findings agents can see (XSH).** Guests run `check`, so they never see lints such as `missing-f-prefix` or discarded nested Results. Offer the few that find wrong programs, without the style rules. |
 | F4 | **Guide selection (lab).** Follow the staged comparison below. |
-| F5 | **Fleet adoption (usr).** [usr #306](https://github.com/joshuarli/usr/pull/306) replaced the handwritten `xsh.md` with a pointer to `xsht guide` and pins the checker with the runtime. Next: pin the release that has #1345 and #1358. A static check of every buildlib, stuff, fx, laputa and usr source with #1358's checker found no file that it newly rejects. The usr branch `build/xsh-pin-next` repairs the 22 usr files that failed the checker and takes the new pin when it exists. Buildlib and Stuff need only the pin. Another agent moves Laputa's. On a Mac with the old `~/.local/bin/xsht`, remove that file before `sh sync`, which otherwise stops on the conflict. |
+| F5 | **Fleet adoption (usr).** [usr #306](https://github.com/joshuarli/usr/pull/306) replaced the handwritten `xsh.md` with a pointer to `xsht guide` and pins the checker with the runtime. [usr #330](https://github.com/joshuarli/usr/pull/330) puts the command itself in the working contract, because an agent in xts read `xsh.md` and still skipped the guide. usr and Stuff pin `e48e6c54`. Next: the release with `xsht guide shell`, then count first errors in agent sessions again. A static check of every buildlib, stuff, fx, laputa and usr source with #1358's checker found no file that it newly rejects. The usr branch `build/xsh-pin-next` repairs the 22 usr files that failed the checker and takes the new pin when it exists. Buildlib and Stuff need only the pin. Another agent moves Laputa's. On a Mac with the old `~/.local/bin/xsht`, remove that file before `sh sync`, which otherwise stops on the conflict. |
 
 Compare in two stages. First screen on the exposed Code Mode tasks with the
 stateless author and isolated grading: the pinned guide, then one
