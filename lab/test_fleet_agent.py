@@ -33,6 +33,11 @@ def test_a_command_keeps_its_lines_and_may_mention_done():
     assert agent.parsed(command(script)) == script
 
 
+def test_a_command_closed_like_a_tool_call_still_runs():
+    assert agent.parsed("<command>\nls\n</x:parameter>\n</x:invoke>\n</x:function_calls>") == "ls"
+    assert agent.parsed(command("echo '</parameter>'")) == "echo '</parameter>'"
+
+
 def test_a_command_may_share_a_line_with_the_text():
     assert agent.parsed("I look. <command>ls -la\npwd</command>") == "ls -la\npwd"
     assert agent.parsed("All tests pass. <done/>\n") is None
@@ -82,6 +87,17 @@ def test_the_author_answers_findings_before_it_is_done():
     machine = Machine()
     assert agent.converse(machine, ask, "", "", steps, lambda: next(readings)) == "done"
     assert machine.commands == ["fix"] and "It deletes a file." in asked[1]
+
+
+def test_a_kept_exchange_sends_only_what_is_new():
+    replies, asked = iter([command("ls"), "<done/>"]), []
+
+    def ask(question):
+        asked.append(question)
+        return next(replies)
+
+    assert agent.converse(Machine(), ask, "the guide", "the ticket", [], session=True) == "done"
+    assert "the guide" in asked[0] and "the guide" not in asked[1] and "Write reply 2" in asked[1]
 
 
 def test_the_last_reply_is_not_read_again():

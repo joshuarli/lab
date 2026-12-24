@@ -190,7 +190,15 @@
    "tests/system/audio_route.xsh::test_capture_uses_a_format_rate_and_channel_count_the_microphone_has",
    "tests/system/audio_route.xsh::test_hdmi_plays_only_when_nothing_else_does_and_the_loopback_never",
    "tests/system/audio_route.xsh::test_sound_goes_to_the_newest_usb_card_and_returns_to_the_built_in_one"
-  ]
+  ],
+  "added_test": {
+   "path": "tests/system/audio_route_names.xsh",
+   "listed": false,
+   "must_start_passing": [],
+   "must_keep_passing": [
+    "tests/system/audio_route_names.xsh::test_a_card_named_after_a_direction_is_used_only_for_its_fields"
+   ]
+  }
  },
  {
   "name": "stuff-retention",
@@ -307,7 +315,15 @@
    "tests/pm/trust_update_cli.xsh::trust_cli_update_requires_a_source",
    "tests/pm/trust_update_cli.xsh::trust_update_changes_admissions_without_restarting_services",
    "tests/pm/trust_update_cli.xsh::trust_update_killed_mid_transaction_recovers_cleanly"
-  ]
+  ],
+  "added_test": {
+   "path": "tests/pm/trust_store_refusal.xsh",
+   "listed": false,
+   "must_start_passing": [],
+   "must_keep_passing": [
+    "tests/pm/trust_store_refusal.xsh::trust_bootstrap_refuses_and_keeps_a_damaged_accepted_generation"
+   ]
+  }
  },
  {
   "name": "laputa-sources",
@@ -409,7 +425,15 @@
    "xsh/repomod/registry_sources_test.xsh::relock_refuses_symlink",
    "xsh/repomod/registry_sources_test.xsh::unapproved_package_lock_and_path",
    "xsh/repomod/registry_sources_test.xsh::workspace_pruning_and_git_ignore"
-  ]
+  ],
+  "added_test": {
+   "path": "xsh/repomod/registry_sources_submodule_test.xsh",
+   "listed": true,
+   "must_start_passing": [
+    "xsh/repomod/registry_sources_submodule_test.xsh::ignored_directories_are_skipped_beside_a_submodule"
+   ],
+   "must_keep_passing": []
+  }
  },
  {
   "name": "stuff-lint-workflow",
@@ -522,7 +546,15 @@
    "xsh/repomod/gc_test.xsh::symlink_and_catalogued_origin_are_protected",
    "xsh/repomod/gc_test.xsh::unavailable_remote_preserves_checkout",
    "xsh/repomod/gc_test.xsh::unpublished_refs_and_hidden_untracked_are_preserved"
-  ]
+  ],
+  "added_test": {
+   "path": "xsh/repomod/gc_owner_checkout_test.xsh",
+   "listed": true,
+   "must_start_passing": [],
+   "must_keep_passing": [
+    "xsh/repomod/gc_owner_checkout_test.xsh::catalogued_checkout_inside_an_owner_checkout_is_protected"
+   ]
+  }
  },
  {
   "name": "stuff-owned-command-selection",
@@ -550,7 +582,15 @@
    "xsh/repomod/owned_command_selection_test.xsh::rejects_unprovable_or_unpinned_workflows",
    "xsh/repomod/owned_command_selection_test.xsh::selected_pinned_setup_and_command_scanning",
    "xsh/repomod/owned_command_selection_test.xsh::unrelated_workflow_and_heredoc_do_not_trigger"
-  ]
+  ],
+  "added_test": {
+   "path": "xsh/repomod/owned_command_selection_scope_test.xsh",
+   "listed": true,
+   "must_start_passing": [],
+   "must_keep_passing": [
+    "xsh/repomod/owned_command_selection_scope_test.xsh::a_tool_after_another_command_is_still_not_reported"
+   ]
+  }
  },
  {
   "name": "stuff-baseline",

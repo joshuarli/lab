@@ -37,6 +37,7 @@ GUEST_SECONDS = 10_800
 COMMAND_SECONDS = 420
 SHOWN = 10_000
 COMMAND = re.compile(r"<command>(.*?)</command>", re.S)
+MISCLOSED = re.compile(r"</[\w:]*parameter>\s*(</[\w:]+>\s*)*$")
 SYSTEM = "You are a software engineer. You work in a repository through commands that you write in your replies."
 RULES = f"""You work in the Git repository /work/repo on a Linux machine without network. xsh, xsht, git and python3 are installed.
 Reply with one command in this form, after at most a few sentences:
@@ -79,10 +80,15 @@ as_author sh -c '
 { cp -R /base /tmp/repo && cd /tmp/repo && git init -q . && git add -A -f && git -c user.name=a -c user.email=a@a commit -qm base; } || exit 1
 git apply --whitespace=nowarn /patch.diff || exit 3
 for test in $TESTS; do mkdir -p "$(dirname "$test")" && rm -rf "$test" && cp "/tree/$test" "$test" || exit 3; done
+if test -n "$ADDED"; then
+    mkdir -p "$(dirname "$ADDED")" && cp /added.xsh "$ADDED" || exit 3
+    if test -n "$LISTED"; then printf "  %s\n" "$ADDED" >> xsht-config.ini; fi
+fi
 cd "$TEST_CWD" || exit 3'
 case $? in 0) ;; 3) echo @unapplied; exit 0 ;; *) exit 1 ;; esac
+cp /usr/local/bin/xsh /usr/local/bin/xsht /runner && chmod 755 /runner/xsh && chmod 711 /runner/xsht || exit 1
 cd "/tmp/repo/$TEST_CWD"
-{ timeout -k 5 420 setpriv --reuid 502 --regid 20 --clear-groups --no-new-privs xsht test -j 2 --events-jsonl /tmp/events.jsonl "$@" 2>&1
+{ timeout -k 5 420 setpriv --reuid 502 --regid 20 --clear-groups --no-new-privs /runner/xsht test -j 2 --events-jsonl /tmp/events.jsonl "$@" 2>&1
   status=$?
   as_author sh -c 'kill -KILL -1' 2>/dev/null
   printf '\n@judged %s\n' "$status"; } | cat
@@ -234,6 +240,8 @@ def clip(output: str) -> str:
 
 def parsed(reply: str) -> str | None:
     """The one command of a reply, or None when it says that the work is done; ValueError says what is wrong with it."""
+    if "</command>" not in reply:
+        reply = MISCLOSED.sub("</command>", reply)
     commands = COMMAND.findall(reply)
     done = re.search(r"<done/>\s*$", COMMAND.sub("", reply))
     if len(commands) == 1 and not done:
@@ -250,10 +258,16 @@ def prompt(guide: str, text: str, steps: list[Step]) -> str:
     return "\n\n".join([*parts, f"# Now\n\nWrite reply {len(steps) + 1} of {REPLIES}.\n"])
 
 
-def converse(guest: Guest, ask: Callable[[str], str], guide: str, text: str, steps: list[Step], read: Callable[[], str | None] = lambda: None) -> str:
+def news(steps: list[Step]) -> str:
+    """What the author has not seen yet when the CLI keeps the exchange."""
+    return f"# Result {len(steps)}\n\n{steps[-1].shown}\n\n# Now\n\nWrite reply {len(steps) + 1} of {REPLIES}.\n"
+
+
+def converse(guest: Guest, ask: Callable[[str], str], guide: str, text: str, steps: list[Step], read: Callable[[], str | None] = lambda: None,
+             session: bool = False) -> str:
     """Take replies and run their commands until the author is done and a reader has no findings, or all replies are used."""
     while len(steps) < REPLIES:
-        reply = ask(prompt(guide, text, steps))
+        reply = ask(news(steps) if session and steps else prompt(guide, text, steps))
         try:
             command = parsed(reply)
         except ValueError as error:
@@ -297,19 +311,26 @@ def found(reply: str) -> str | None:
 
 
 def judge(toolchain: Path, base: Path, tree: Path, ticket: dict, patch: str, work: Path) -> fleet.Judged:
-    """Apply the patch to the base commit, put the fix's tests in place, and run them.
+    """Apply the patch to the base commit, put the fix's tests in place, and run them, with the test this lab added after a review if there is one.
 
     Patched code runs as the test runner's user and could rewrite the events file or stop the runner. It cannot take back what the runner has printed or
-    change the exit status, which another user reports. All three must agree.
+    change the exit status, which another user reports. All three must agree. The runner's file is not readable for its own user, so Linux lets no
+    process of that user into the runner's memory.
     """
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     (work / "patch.diff").write_text(patch)
-    tests = [Path(test).name if ticket["cwd"] != "." else test for test in ticket["tests"]]
+    added = ticket.get("added_test")
+    if added:
+        ticket = ticket | {key: ticket[key] + added[key] for key in ("must_start_passing", "must_keep_passing")}
+    tests = [Path(test).name if ticket["cwd"] != "." else test for test in [*ticket["tests"], *([added["path"]] if added else [])]]
     name = "fleet-agent-" + uuid.uuid4().hex[:12]
     command = ["docker", "run", "--rm", "--name", name, "--network", "none", "--cap-drop", "ALL", "--cpus", "3", "--memory", "3g",
-               "--pids-limit", "1024", "--read-only", "--user", "0:0", "--cap-add", "SETUID", "--cap-add", "SETGID", "--cap-add", "KILL", "--tmpfs", "/tmp:rw,exec,size=1500m,mode=1777", "-e", "HOME=/tmp",
+               "--pids-limit", "1024", "--read-only", "--user", "0:0", "--cap-add", "SETUID", "--cap-add", "SETGID", "--cap-add", "KILL", "--tmpfs", "/tmp:rw,exec,size=1500m,mode=1777",
+               "--tmpfs", "/runner:rw,exec,size=200m,mode=755", "-e", "HOME=/tmp",
                "-e", "TMPDIR=/tmp", "-e", f"TEST_CWD={ticket['cwd']}", "-e", f"TESTS={' '.join(ticket['tests'])}",
+               "-e", f"ADDED={added['path'] if added else ''}", "-e", f"LISTED={'yes' if added and added['listed'] else ''}",
+               *(["-v", f"{fleet.LAB / 'tasks/added-tests' / (ticket['name'] + '.xsh')}:/added.xsh:ro"] if added else []),
                "-v", f"{toolchain}/xsh:/usr/local/bin/xsh:ro", "-v", f"{toolchain}/xsht:/usr/local/bin/xsht:ro", "-v", f"{tree}:/tree:ro",
                "-v", f"{base}:/base:ro", "-v", f"{work / 'patch.diff'}:/patch.diff:ro", fleet.IMAGE, "sh", "-c", JUDGE, "judge", *tests]
     try:
@@ -358,15 +379,18 @@ class Bench:
     guide: str
     trees: dict[str, Path]
     bases: dict[str, Path]
+    session: bool = False
 
     def trial(self, ticket: dict, text: str, author: fleet.Author, reader: fleet.Author, turn: str) -> Trial:
         name = ticket["name"]
         trial, stage, steps = Trial(name), self.out / "trials" / (name + turn), []
         first: list[str | None] = []
 
-        def ask(who: fleet.Author, call: str, question: str) -> str:
+        session = [str(uuid.uuid4())] if self.session else []
+
+        def ask(who: fleet.Author, call: str, question: str, *kept: str) -> str:
             started = time.monotonic()
-            reply, used, made = who.ask(f"{name}{turn}-{call}", question)
+            reply, used, made = who.ask(f"{name}{turn}-{call}", question, *kept)
             trial.author_seconds += time.monotonic() - started
             trial.input_tokens += used
             trial.output_tokens += made
@@ -383,7 +407,8 @@ class Bench:
 
         try:
             with Guest(self.kit, self.xsh, stage, self.bases[name]) as guest:
-                trial.outcome = converse(guest, lambda question: ask(author, f"{len(steps) + 1:02}", question), self.guide, text, steps, read)
+                trial.outcome = converse(guest, lambda question: ask(author, f"{len(steps) + 1:02}", question, *session), self.guide, text, steps, read,
+                                         self.session)
                 patch = patch_of(guest) or ""
         finally:
             (stage / "steps.json").write_text(json.dumps([asdict(step) for step in steps], indent=1))
@@ -446,6 +471,7 @@ def main() -> None:
     parser.add_argument("--xsh", type=Path, required=True, help="a native xsh that runs the kit's boot script")
     parser.add_argument("--set", choices=("fleet-tickets", "fleet-tickets-2"), default="fleet-tickets-2", help="the tickets in lab/tasks")
     parser.add_argument("--ticket", action="append", default=[], help="only this ticket")
+    parser.add_argument("--session", action="store_true", help="let the CLI keep each exchange, instead of sending all of it with every reply")
     options = parser.parse_args()
     os.umask(0o022)
     out, toolchain = options.out.resolve(), options.toolchain.resolve()
@@ -456,7 +482,7 @@ def main() -> None:
     prepare(out / "kit", options.kit.resolve(), toolchain)
     trees = {ticket["name"]: fleet.export(options.repositories, ticket, out) for ticket in tickets}
     bases = {ticket["name"]: export(options.repositories, ticket, out) for ticket in tickets}
-    bench = Bench(out, out / "kit", options.xsh.resolve(), toolchain, guide, trees, bases)
+    bench = Bench(out, out / "kit", options.xsh.resolve(), toolchain, guide, trees, bases, options.session)
     if options.mode == "validate":
         good = sum([bench.validate(ticket, options.repositories / ticket["repository"].split("/")[1]) for ticket in tickets])
         print(f"{good} of {len(tickets)} tickets work in the guest")

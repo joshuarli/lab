@@ -147,6 +147,12 @@ All six passed every hidden test and Ember's own tests. Ember also read its diff
 before it finished, as the rules ask, and kept these changes. So the next version needs a
 second reader, not a longer instruction.
 
+**Added later on 2026-12-24.** Five of the six findings are now [tests](../../tasks/added-tests/) that the judge runs with
+these tickets. Each passes with the shipped fix and fails with the patch of this run. The sixth,
+`stuff-retention`, has none: neither the ticket nor the old behaviour clearly forbids what the patch does,
+and another helper of that repository treats the action's name in the same way. That mark was probably too strict. The
+published count stays as it was.
+
 ### Where the replies went
 
 - 33 of 430 replies ran nothing, because they held no command.

@@ -112,3 +112,31 @@ cause is found.
 - The fixes are public, so Ember may have seen some. The repository's own `TODO.md` sometimes describes the defect, as it would for a live ticket.
 - 20 tickets with one trial each show large effects only.
 - Reader and author are the same model and may share blind spots.
+
+---
+
+## Progress: 6 of 20 trials, paused
+
+Nothing above this line changed after the first call that counts.
+
+The run is paused until the weekly allowance of the Muse subscription resets on 2026-12-27 at 16:00 Pacific time. It stood
+at 90% used, and the 14 remaining tickets need about 22%. The [session option](2026-12-24-fleet-session.md) would fit better, but switching in the
+middle would mix two ways of asking in one result. So the rest runs as registered, with the runner of commit `b46fe8c`.
+
+| Ticket | Final patch | Before the reading | Replies |
+| --- | --- | --- | ---: |
+| `buildlib-job-pool` | out of replies | never finished | 32 |
+| `laputa-wifi` | accepted | accepted | 20 |
+| `buildlib-json-positions` | accepted | accepted | 26 |
+| `buildlib-quoted` | accepted | accepted | 27 |
+| `buildlib-floats` | accepted | accepted | 16 |
+| `buildlib-vm-budget` | accepted | accepted | 22 |
+
+No patch has been reviewed yet, so this says nothing about how many are fit to merge.
+
+The run was interrupted once during `buildlib-vm-budget`, for a reason outside it. That trial started again from
+the beginning, and its lost calls count towards the 700.
+
+After this run the judge was made stricter: the test runner's program can no longer be read by the user it runs as, so
+Linux keeps patched code out of its memory. With the old judge a process of that user could write there. The stricter judge
+will also be applied to all final patches of this run, as a check that changes no count.

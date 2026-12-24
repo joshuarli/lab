@@ -200,7 +200,8 @@ class Author:
                 link.symlink_to(Path.home() / ".config/muse" / name)
         (out / "calls").mkdir(exist_ok=True)
 
-    def ask(self, name: str, text: str) -> tuple[str, int, int]:
+    def ask(self, name: str, text: str, session: str | None = None) -> tuple[str, int, int]:
+        """One reply. With a session, the CLI keeps the exchange, so that TEXT holds only what is new and the provider reuses the rest."""
         call = self.out / "calls" / name
         with self.lock:
             if sum(1 for _ in self.out.glob("calls/*")) >= self.limit:
@@ -208,15 +209,20 @@ class Author:
             if call.exists():
                 call.rename(call.with_name(f"interrupted-{uuid.uuid4().hex[:8]}-{name}"))
             call.mkdir()
-        (call / "room").mkdir()
+        room = self.out / "sessions" / session if session else call / "room"
+        room.mkdir(parents=True, exist_ok=bool(session))
         (call / "prompt.md").write_text(text)
         environment = dict(HOME=str(Path.home()), PATH=f"{Path.home()}/.local/lib/harness-shims:/opt/homebrew/bin:/usr/bin:/bin",
                            XDG_CONFIG_HOME=str(self.config), MUSE_NO_AUTO_UPDATE="1")
-        command = ["muse", "exec", "--json", *ISOLATION, "--model", MODEL, "--reasoning-effort", "medium", "--workspace", str(call / "room"),
+        kept = ["--session-id", session] if session else []
+        if session:
+            environment |= {name: str(self.out / "sessions" / name) for name in ("XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME")}
+        isolation = [option for option in ISOLATION if not (session and option == "--no-session-log")]
+        command = ["muse", "exec", "--json", *isolation, *kept, "--model", MODEL, "--reasoning-effort", "medium", "--workspace", str(room),
                    "-c", f"run.system_prompt={json.dumps(self.system)}", "--prompt-file", str(call / "prompt.md")]
         with (call / "events.jsonl").open("wb") as stdout, (call / "stderr").open("wb") as stderr:
             try:
-                status = subprocess.run(command, cwd=call / "room", env=environment, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                status = subprocess.run(command, cwd=room, env=environment, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
                                         timeout=AUTHOR_SECONDS).returncode
             except subprocess.TimeoutExpired as error:
                 raise LostCall(f"no reply in {AUTHOR_SECONDS} s") from error
