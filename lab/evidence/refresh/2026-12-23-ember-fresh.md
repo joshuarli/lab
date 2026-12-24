@@ -91,3 +91,76 @@ ran one trial each of the same exposed task.
   again, its task and sample are left out of every arm and listed.
 
 After this run `pre4` counts as exposed. The held-out split stays sealed.
+
+## Results
+
+Run on December 24, 2026, 01:27 to 01:34 UTC. All 144 trials finished and none
+was rerun. The published release files carry the B and C digests above.
+
+| | A | B | C |
+| --- | --- | --- | --- |
+| First program correct, of 48 | 29 | 32 | 40 |
+| Correct within three, of 48 | 47 | 45 | 44 |
+| First program passes the checker | 30 | 36 | 40 |
+| Programs written | 68 | 63 | 60 |
+| Programs changed by the exact repair | not used | 13 | 2 |
+| Tokens per accepted task | 21,350 | 21,174 | 21,023 |
+| Median seconds to a correct program | 23.7 | 22.4 | 20.9 |
+
+| First program correct | Pairs better / worse | Difference | 95% interval | Sign test |
+| --- | --- | --- | --- | --- |
+| A to C | 14 / 3 | +22.9 points | 6.3 to 37.5 | p = 0.013 |
+| A to B | 12 / 9 | +6.3 points | −12.5 to 25.0 | p = 0.66 |
+| B to C | 12 / 4 | +16.7 points | 0 to 33.3 | p = 0.077 |
+
+- **Main question: it holds.** The gain of tools and lessons together carries
+  over to tasks nobody tuned on.
+- **Tools alone:** no clear gain here. They ship anyway, as registered.
+- **Lessons: dropped.** C solved eight more first programs than B but one fewer
+  within three, and the rule allowed none. The text is not reworded against
+  these tasks.
+- **Within three:** A did best, 47 against 45 and 44. No difference is
+  significant (p = 0.38 for A to C). First-program gains did not raise the
+  number of tasks solved in the end.
+
+### A compiler defect took part
+
+Five programs in four trials were refused with `compact.indexed-build`: they
+pass the checker's own rules, then an internal verifier step fails. The trials
+are C's two `proc-summary` samples and one `service-tree-lint` sample in each
+of B and C. Both `proc-summary` trials were lost, so the one-trial margin that
+dropped the lessons is fragile. The rule still decides. Arm A's toolchain
+refuses the same programs. It never happened to write one.
+
+### Every task
+
+Correct first / correct within three, of two samples.
+
+| Task | A | B | C |
+| --- | --- | --- | --- |
+| `apk-upgrade-plan` | 1 / 2 | 2 / 2 | 2 / 2 |
+| `blob-gc` | 0 / 1 | 2 / 2 | 1 / 2 |
+| `cert-rollout` | 2 / 2 | 1 / 2 | 2 / 2 |
+| `changelog` | 1 / 2 | 2 / 2 | 2 / 2 |
+| `deploy-gate` | 1 / 2 | 2 / 2 | 2 / 2 |
+| `dns-sync` | 2 / 2 | 1 / 2 | 2 / 2 |
+| `fstab-check` | 2 / 2 | 1 / 1 | 2 / 2 |
+| `image-promote` | 1 / 2 | 1 / 2 | 1 / 2 |
+| `incident-timeline` | 1 / 2 | 1 / 2 | 2 / 2 |
+| `install-manifest` | 1 / 2 | 2 / 2 | 2 / 2 |
+| `kconfig-merge` | 2 / 2 | 1 / 1 | 2 / 2 |
+| `key-rotate` | 2 / 2 | 2 / 2 | 1 / 2 |
+| `lock-update` | 0 / 2 | 2 / 2 | 2 / 2 |
+| `log-rotate` | 1 / 2 | 2 / 2 | 2 / 2 |
+| `mirror-verify` | 1 / 2 | 1 / 2 | 2 / 2 |
+| `mode-audit` | 1 / 2 | 1 / 2 | 1 / 1 |
+| `patch-series` | 2 / 2 | 2 / 2 | 2 / 2 |
+| `proc-summary` | 0 / 2 | 0 / 2 | 0 / 0 |
+| `queue-balance` | 1 / 2 | 1 / 2 | 2 / 2 |
+| `release-assets` | 1 / 2 | 2 / 2 | 2 / 2 |
+| `runner-drain` | 1 / 2 | 0 / 1 | 2 / 2 |
+| `service-tree-lint` | 2 / 2 | 1 / 2 | 0 / 1 |
+| `snapshot-prune` | 1 / 2 | 0 / 2 | 2 / 2 |
+| `test-merge` | 2 / 2 | 2 / 2 | 2 / 2 |
+
+`pre4` now counts as exposed. The held-out split is still sealed.
