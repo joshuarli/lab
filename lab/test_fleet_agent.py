@@ -1,3 +1,6 @@
+import io
+from types import SimpleNamespace
+
 import pytest
 
 import fleet_agent as agent
@@ -52,6 +55,14 @@ def test_the_last_reply_ends_the_work():
     steps = []
     assert agent.converse(Machine(), lambda _: command("ls"), "", "", steps) == "out of replies"
     assert len(steps) == agent.REPLIES
+
+
+@pytest.mark.parametrize("answer", [b"", b"0 eA==", b"zero eA==\n", b"0 e\n"])
+def test_an_answer_that_is_not_a_whole_result_loses_the_trial(answer, tmp_path):
+    guest = agent.Guest(tmp_path, tmp_path, tmp_path, tmp_path)
+    guest.line, guest.answers = SimpleNamespace(sendall=lambda _: None), io.BytesIO(answer)
+    with pytest.raises(LostCall):
+        guest.run("true")
 
 
 def test_a_cut_patch_is_never_judged():

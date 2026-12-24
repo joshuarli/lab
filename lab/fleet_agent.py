@@ -30,7 +30,7 @@ UNUSED = ("root/.rustup", "root/.cargo", "opt/llvm", "dev", "proc", "sys", ".doc
 CALL_LIMIT = 500
 REPLIES = 30
 MEGABYTES = 3072
-GUEST_SECONDS = 3600
+GUEST_SECONDS = 10_800
 COMMAND_SECONDS = 420
 SHOWN = 10_000
 COMMAND = re.compile(r"<command>(.*?)</command>", re.S)
@@ -58,7 +58,7 @@ You have {REPLIES} replies in total. Work that is not finished by then counts as
 JUDGE = r"""
 { cp -R /base /tmp/repo && cd /tmp/repo && git init -q . && git add -A -f && git -c user.name=a -c user.email=a@a commit -qm base; } || exit 1
 git apply --whitespace=nowarn /work/patch.diff 2> /work/apply.log || { echo unapplied > /work/stage; exit 0; }
-for test in $TESTS; do mkdir -p "$(dirname "$test")" && cp "/tree/$test" "$test" || exit 1; done
+for test in $TESTS; do mkdir -p "$(dirname "$test")" && rm -rf "$test" && cp "/tree/$test" "$test" || exit 1; done
 cd "$TEST_CWD" || exit 1
 timeout 420 xsht test -j 2 --events-jsonl /work/events.jsonl "$@" > /work/test.log 2>&1
 echo tested > /work/stage
@@ -109,10 +109,10 @@ def prepare(kit: Path, source: Path, toolchain: Path) -> None:
         file.chmod(0o755)
     name = subprocess.check_output(["docker", "create", "--network", "none", fleet.IMAGE], text=True).strip()
     try:
-        exported = subprocess.Popen(["docker", "export", name], stdout=subprocess.PIPE)
         unused = [part for path in UNUSED for part in ("--exclude", path)]
-        subprocess.run(["tar", "-cf", partial / "rootfs.tar", *unused, "@-"], stdin=exported.stdout, check=True)
-        if exported.wait():
+        with subprocess.Popen(["docker", "export", name], stdout=subprocess.PIPE) as exported:
+            subprocess.run(["tar", "-cf", partial / "rootfs.tar", *unused, "@-"], stdin=exported.stdout, check=True)
+        if exported.returncode:
             raise SystemExit("the judge image could not be exported")
     finally:
         subprocess.run(["docker", "rm", name], check=True, stdout=subprocess.DEVNULL)
@@ -146,7 +146,7 @@ class Guest:
         (self.stage / "image/home/probe").mkdir(parents=True)
         shutil.copytree(self.base, self.stage / "image/work/repo", symlinks=True)
         (self.stage / "image/clock").write_text(str(int(time.time())))
-        self.room = tempfile.TemporaryDirectory(dir=Path.home() / ".s")
+        self.room, self.line, self.answers = tempfile.TemporaryDirectory(dir=Path.home() / ".s"), None, None
         address = str(Path(self.room.name) / "hands")
         with socket.socket(socket.AF_UNIX) as server, (self.stage / "vm.log").open("wb") as log:
             server.bind(address)
@@ -156,17 +156,20 @@ class Guest:
                                        stdin=subprocess.DEVNULL, stdout=log, stderr=log)
             try:
                 self.line, _ = server.accept()
-            except TimeoutError as error:
+            except BaseException as error:
                 self.__exit__()
-                raise LostCall("the guest did not start") from error
+                if isinstance(error, TimeoutError):
+                    raise LostCall("the guest did not start") from error
+                raise
         self.line.settimeout(COMMAND_SECONDS)
         self.answers = self.line.makefile("rb")
         return self
 
     def __exit__(self, *_) -> None:
-        if hasattr(self, "answers"):
-            self.answers.close()
+        if self.line:
             self.line.close()
+        if self.answers:
+            self.answers.close()
         self.vm.terminate()
         try:
             self.vm.wait(20)
@@ -186,7 +189,10 @@ class Guest:
         status, separator, output = answer.rstrip(b"\n").partition(b" ")
         if not separator or not answer.endswith(b"\n"):
             raise LostCall(f"the guest answered {answer[:80]!r}")
-        return int(status), base64.b64decode(output, validate=True).decode(errors="replace")
+        try:
+            return int(status), base64.b64decode(output, validate=True).decode(errors="replace")
+        except ValueError as error:
+            raise LostCall(f"the guest answered {answer[:80]!r}") from error
 
 
 def clip(output: str) -> str:
@@ -349,7 +355,8 @@ def main() -> None:
         raise SystemExit(good != len(tickets))
 
     results, author = out / "results.jsonl", fleet.Author(out, SYSTEM, CALL_LIMIT)
-    done = {json.loads(line)["ticket"] for line in results.read_text().splitlines()} if results.exists() else set()
+    rows = [json.loads(line) for line in results.read_text().splitlines()] if results.exists() else []
+    done = {row["ticket"] for row in rows if row["verdict"]}
     for ticket in tickets:
         if ticket["name"] in done:
             continue
