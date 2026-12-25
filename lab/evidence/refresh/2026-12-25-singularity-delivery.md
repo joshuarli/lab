@@ -174,8 +174,13 @@ closed completed; their claims and all three XSH source claims cleared.
 The representative adoption gate is met.
 
 Next: continue existing native-program work in `experiments/native-lex`.
-General record layouts overlap that work; coordinate its owner and claims
-before editing, then prioritize polling overhead and the XTS scanner once
-its dependency is ready. Do not assign a competing implementation or treat
-the scanner as independent of native-program support. No revival of rejected
-interpreter-only patches or additional exploratory campaign.
+[XSH #1655](https://github.com/laputa-systems/xsh/issues/1655) tracks concrete
+record layouts and remains unclaimed pending the native-program owner's
+handoff. [XSH #1656](https://github.com/laputa-systems/xsh/issues/1656) is
+claimed as an independent polling-cost slice: preserve every checkpoint's
+exact cadence, ordered interruption semantics, spans and outcomes. No
+countdown or translator changes. [XTS #45](https://github.com/laputa-systems/xts/issues/45)
+is unclaimed and dependency-blocked until the stabilized whole-program native
+boundary and qualified record layouts are available. Do not assign a competing
+implementation, revive rejected interpreter-only patches, or start a new
+exploratory campaign.

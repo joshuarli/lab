@@ -202,14 +202,15 @@ use the qualified name and task link to distinguish the two historical IDs.
    the exact release; their native post-merge gates passed. The original seven
    timings remain inconclusive; a 10× amplified branch fixture independently
    showed 10.5% lower CPU, not a general performance claim.
-2. **Next delivery stage, pending ownership and claims.** Coordinate with the
-   existing native-program work in `experiments/native-lex` before touching
-   general native record layouts (overlapping scope). Prioritize the existing
-   record and polling work, and the XTS scanner once native-program support
-   permits it. Work in parallel only across disjoint scopes. No competing
-   implementation, new exploratory campaign, or revival of rejected interpreter
-   patches; retain the evidence-backed production integration decision for
-   each subsequent slice.
+2. **Next delivery stage.** [XSH #1655](https://github.com/laputa-systems/xsh/issues/1655)
+   tracks general native record layouts; leave it unclaimed pending the
+   existing native-program owner's handoff. [XSH #1656](https://github.com/laputa-systems/xsh/issues/1656)
+   is a claimed, disjoint polling lane: reduce checkpoint cost without changing
+   cadence, ordering, or observable semantics. [XTS #45](https://github.com/laputa-systems/xts/issues/45)
+   remains unclaimed and blocked on the stabilized whole-program native
+   boundary and qualified record layouts. No competing implementation, new
+   exploratory campaign, or revived rejected interpreter patch; retain
+   evidence-backed production integration decisions.
 
 
 Neon closes each successful research cycle with an evidence-backed production
