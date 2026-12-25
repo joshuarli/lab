@@ -48,7 +48,7 @@ separate from acceptance by a judge.
 
 ### Resume here
 
-State on 2026-12-24, 23:05 Pacific. Joshua resumed the roadmap that evening. No
+State on 2026-12-24, 23:55 Pacific. Joshua resumed the roadmap that evening. No
 lab process, container or claim is active. All lab work is on master. Items 1,
 2 and 4 are waiting for the condition each one names. Take these in order:
 
@@ -78,34 +78,24 @@ lab process, container or claim is active. All lab work is on master. Items 1,
      `.work/xsh`, a linked worktree of the XSH clone. The same worktree has
      1.6 GB of fetched sources and an unpushed merge of master into the PR
      branch. All of it can be made again.
-3. **Two Laputa pull requests wait for Joshua's review.** Each passes CI, and
-   the two merge together cleanly.
-   - [#160](https://github.com/laputa-systems/laputa/pull/160) closes issue #142.
-     It makes the installer's disk flush and the scrub receipt's directory sync
-     fail in tests. The scrub drill did not cover that sync: its unwritable
-     directory fails earlier, when the file is created.
-   - [#162](https://github.com/laputa-systems/laputa/pull/162) closes LAP-115. A
-     backup, scrub or init holds the repository directory's lock, and another
-     one waits up to 30 minutes. The scrub drill's guest half passed on arm64
-     with upstream rustic and restic. Its x86_64 host half and the KVM backup
-     proofs were not run.
+3. **Follow the fixes Joshua approved on 2026-12-24.** Laputa
+   [#160](https://github.com/laputa-systems/laputa/pull/160) and
+   [#162](https://github.com/laputa-systems/laputa/pull/162) are merged. The
+   x86_64 host half of the scrub drill and the KVM backup proofs were not run.
+   The rest are open for review:
+   - [Buildlib #176](https://github.com/laputa-systems/buildlib/pull/176) adds
+     `task_runner.command`, a step constructor with defaults. After a Buildlib
+     release has it, move Stuff's pins and shorten Stuff's `fleet/tasks.xsh`.
+   - [Stuff #594](https://github.com/laputa-systems/stuff/pull/594) makes the
+     Cargo checker judge the registry Cargo ends up using. Cargo prefers a legacy
+     `.cargo/config` over `config.toml`; the checker still ignores it.
+   - [Stuff #596](https://github.com/laputa-systems/stuff/pull/596) keeps the old
+     nightly in workflow comments. The toolchain pin fix itself merged in Stuff
+     #592, from another session.
+   - [XSH #1583](https://github.com/laputa-systems/xsh/issues/1583) reports the
+     `Map.set` failure.
 4. **Count agents' first XSH errors again** once enough sessions have used the
    new shell guide. Its pin merged only on 2026-12-24. Publish totals only, and never send transcripts to a model.
-
-Needs Joshua's word before anyone starts:
-
-- Constructors with defaults in Buildlib's `task_runner`. They cut a real
-  description by [26%](../lab/evidence/refresh/2026-12-24-block-libraries.md).
-- A new fix for the toolchain pins in Stuff's repomod. Luna's patch missed
-  `with: toolchain:` beside an action pinned by commit. Replace only pins that
-  equal the old channel in `rust-toolchain.toml`.
-- A fix for the two gaps in Stuff's Cargo checker that
-  [Stuff #570](https://github.com/laputa-systems/stuff/pull/570) names. A config
-  that leads to an unapproved registry can pass without a finding.
-- An XSH report for `Map.set`. With `type Object = Map[Str, Any]`, calling
-  `.set("a", {registry: "x"})` on a `Map[Object]` fails with
-  `compact.indexed-build` on `e48e6c54`. Binding the record to a typed `let`
-  first avoids it. Check the newest release and open tickets before filing.
 
 The [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md#results)
 is closed: Buildlib #175, Stuff #570 and Laputa #155, #157 and #158 are merged,
@@ -132,8 +122,8 @@ pins (`xsh-pin-next` in each). The rows below wait for his review.
 
 | PR and worktree | Branch and head | State on 2026-12-24 and next check |
 | --- | --- | --- |
-| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. Buildlib main has moved since; check that it still merges. |
-| [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
+| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. Merges cleanly with main. Its one failed check is a macOS job that GitHub never gave a runner; the same job fails on main. |
+| [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `0f7320c`, `ddb6bb4`, `57d1572` | Merge in this order. They were stacked on the closed #156; main is now merged into each, and #157 targets main. #159 changes a default: a task run stops at the first failure. |
 
 XSH #1187, #1188 and #1229 are in
 `release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4`, which usr pins for both
@@ -146,7 +136,7 @@ No CI changes and no other merges are authorized.
 ### Pick the next ticket
 
 Refresh `TODO.md`, claims and open PRs in each repository first. The campaign
-items above come first. LAP-115, the last ticket named here, is in review, so
+items above come first. LAP-115, the last ticket named here, is done, so
 choose the next one from the current lists. Another session said on 2026-12-24
 that it is taking LAP-142, 171, 178, 185 to 190 and STUF-239 and 240. Keep independently tested proposals and record
 failures as well as successes.
