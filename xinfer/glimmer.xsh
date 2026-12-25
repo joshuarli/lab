@@ -20,10 +20,35 @@ export type Config = {
   layer_rope_theta: List[Union[Int, Float]],
 }
 
-type ConfigFile = {text_config: Config}
+type RopeParameters = {rope_theta: Float?}
 
-## Quantization policy for every affine module.
-export type Quant = {bits: Map[Str, Int], group_size: Int, mode: Str}
+type RawConfig = {
+  hidden_size: Int,
+  intermediate_size: Int,
+  num_attention_heads: Int,
+  num_key_value_heads: Int,
+  head_dim: Int,
+  vocab_size: Int,
+  num_hidden_layers: Int,
+  sliding_window: Int,
+  max_position_embeddings: Int,
+  rms_norm_eps: Float,
+  post_norm_eps: Float,
+  qk_scale_factor: Float,
+  output_multiplier: Float,
+  final_logit_softcapping: Float,
+  layer_types: List[Str]?,
+  layer_rope_theta: List[Union[Int, Float]]?,
+  rope_parameters: RopeParameters?,
+}
+
+type ConfigFile = {text_config: RawConfig}
+
+## One module override from the pinned quantization object.
+export type QuantOverride = {bits: Int, group_size: Int, mode: Str}
+
+## Quantization policy for every affine module, matching the pinned metadata object.
+export type Quant = {bits: Int, group_size: Int, mode: Str, overrides: Map[Str, QuantOverride]}
 
 ## Forward result with optional traced activations.
 export type Trace = {logits: List[Float], trace: Map[Str, List[Float]]}
@@ -85,11 +110,32 @@ export proc parse_config(text: Str) -> Result[Config, Error] {
   if cfg.qk_scale_factor <= 0.0 or cfg.output_multiplier <= 0.0 or cfg.final_logit_softcapping <= 0.0 {
     return Err(error.failure("config-scale"))
   }
-  if cfg.layer_types.len() != cfg.num_hidden_layers or cfg.layer_rope_theta.len() != cfg.num_hidden_layers {
+  var default_theta = 500000.0
+  if cfg.rope_parameters != null {
+    let parameters = cfg.rope_parameters
+    let candidate = parameters.rope_theta ?? 500000.0
+    default_theta = candidate
+  }
+  if default_theta < 0.0 {
+    return Err(error.failure("config-theta"))
+  }
+  var layer_types: List[Str] = []
+  if cfg.layer_types != null {
+    layer_types = cfg.layer_types
+  } else {
+    for index in range(cfg.num_hidden_layers) {
+      if (cfg.num_hidden_layers - 1 - index) % 4 == 0 {
+        layer_types += ["full_attention"]
+      } else {
+        layer_types += ["sliding_attention"]
+      }
+    }
+  }
+  if layer_types.len() != cfg.num_hidden_layers {
     return Err(error.failure("config-layer-count"))
   }
   var full_found = false
-  for kind in cfg.layer_types {
+  for kind in layer_types {
     if kind == "full_attention" {
       full_found = true
     } else if kind != "sliding_attention" {
@@ -99,16 +145,39 @@ export proc parse_config(text: Str) -> Result[Config, Error] {
   if !full_found {
     return Err(error.failure("config-full-layer"))
   }
-  for theta in cfg.layer_rope_theta {
-    let value = match theta {
-      i is Int => i.float(),
-      f is Float => f
+  var layer_theta: List[Union[Int, Float]] = []
+  if cfg.layer_rope_theta != null {
+    let items = cfg.layer_rope_theta
+    if items.len() != cfg.num_hidden_layers {
+      return Err(error.failure("config-layer-count"))
     }
-    if value < 0.0 {
-      return Err(error.failure("config-theta"))
+    for value in items {
+      let theta = match value {
+        i is Int => i.float(),
+        f is Float => f
+      }
+      if theta < 0.0 {
+        return Err(error.failure("config-theta"))
+      }
+    }
+    layer_theta = items
+  } else {
+    for kind in layer_types {
+      if kind == "full_attention" {
+        layer_theta += [0]
+      } else {
+        layer_theta += [default_theta]
+      }
     }
   }
-  Ok(cfg)
+  Ok(Config(hidden_size: cfg.hidden_size, intermediate_size: cfg.intermediate_size,
+            num_attention_heads: cfg.num_attention_heads, num_key_value_heads: cfg.num_key_value_heads,
+            head_dim: cfg.head_dim, vocab_size: cfg.vocab_size, num_hidden_layers: cfg.num_hidden_layers,
+            sliding_window: cfg.sliding_window, max_position_embeddings: cfg.max_position_embeddings,
+            rms_norm_eps: cfg.rms_norm_eps, post_norm_eps: cfg.post_norm_eps,
+            qk_scale_factor: cfg.qk_scale_factor, output_multiplier: cfg.output_multiplier,
+            final_logit_softcapping: cfg.final_logit_softcapping,
+            layer_types: layer_types, layer_rope_theta: layer_theta))
 }
 
 ## Parse the quantization policy for every affine module.
@@ -119,25 +188,81 @@ export proc parse_quant(text: Str) -> Result[Quant, Error] {
     },
     Ok(value) => value
   }
-  let quant = match raw.require(Quant) {
+  let source = json.get(raw, ["quantization"], raw)
+  let fields = match source.require(Map[Str, Any]) {
     Err(_) => {
       return Err(error.failure("quant-schema"))
     },
     Ok(value) => value
   }
-  if quant.group_size != 64 or quant.mode != "affine" {
-    return Err(error.failure("quant-layout"))
-  }
-  if quant.bits.len() == 0 {
-    return Err(error.failure("quant-empty"))
-  }
-  for module in quant.bits.keys() {
-    let bits = quant.bits.get(module)?
-    if bits != 4 and bits != 5 and bits != 6 {
-      return Err(error.failure("quant-bits"))
+  let bits = match fields.get("bits") {
+    Err(_) => {
+      return Err(error.failure("quant-schema"))
+    },
+    Ok(value) => match value.require(Int) {
+      Err(_) => {
+        return Err(error.failure("quant-schema"))
+      },
+      Ok(number) => number
     }
   }
-  Ok(quant)
+  let group_size = match fields.get("group_size") {
+    Err(_) => {
+      return Err(error.failure("quant-schema"))
+    },
+    Ok(value) => match value.require(Int) {
+      Err(_) => {
+        return Err(error.failure("quant-schema"))
+      },
+      Ok(number) => number
+    }
+  }
+  let mode = match fields.get("mode") {
+    Err(_) => {
+      return Err(error.failure("quant-schema"))
+    },
+    Ok(value) => match value.require(Str) {
+      Err(_) => {
+        return Err(error.failure("quant-schema"))
+      },
+      Ok(text_value) => text_value
+    }
+  }
+  if group_size != 64 or mode != "affine" {
+    return Err(error.failure("quant-layout"))
+  }
+  if bits != 4 and bits != 5 and bits != 6 {
+    return Err(error.failure("quant-bits"))
+  }
+  var overrides: Map[Str, QuantOverride] = map.empty()
+  for key in fields.keys() {
+    if key == "bits" or key == "group_size" or key == "mode" {
+      continue
+    }
+    let value = fields.get(key)?
+    let override = match value.require(QuantOverride) {
+      Err(_) => {
+        return Err(error.failure("quant-schema"))
+      },
+      Ok(item) => item
+    }
+    if override.group_size != 64 or override.mode != "affine" {
+      return Err(error.failure("quant-layout"))
+    }
+    if override.bits != 4 and override.bits != 5 and override.bits != 6 {
+      return Err(error.failure("quant-bits"))
+    }
+    overrides = overrides.set(key, override)
+  }
+  Ok(Quant(bits: bits, group_size: group_size, mode: mode, overrides: overrides))
+}
+
+## Effective bit width for one module.
+export proc quant_bits(quant: Quant, module: Str) -> Result[Int, Error] {
+  match quant.overrides.get(module) {
+    Err(_) => Ok(quant.bits),
+    Ok(value) => Ok(value.bits)
+  }
 }
 
 ## Rewrite checkpoint tensor names into canonical graph names.
@@ -169,12 +294,7 @@ pure layer_key(index: Int, suffix: Str) -> Str {
 
 proc check_quant(weights: Map[Str, Tensor], quant: Quant, module: Str, rows: Int, cols: Int,
                  seen: Set[Str]) -> Result[Set[Str], Error] {
-  let bits = match quant.bits.get(module) {
-    Err(_) => {
-      return Err(error.failure(f"weight-bits:{module}"))
-    },
-    Ok(value) => value
-  }
+  let bits = quant_bits(quant, module)?
   let weight = must_get(weights, module + ".weight")?
   let scales = must_get(weights, module + ".scales")?
   let biases = must_get(weights, module + ".biases")?
@@ -207,10 +327,21 @@ proc check_norm(weights: Map[Str, Tensor], name: Str, hidden: Int, seen: Set[Str
 ## Validate canonical weights against the config and quantization policy.
 export proc validate(cfg: Config, quant: Quant, weights: Map[Str, Tensor]) -> Result[Unit, Error] {
   var seen: Set[Str] = set.empty()
+  var modules: Set[Str] = set.empty()
+  modules = modules.add("language_model.model.embed_tokens")
+  modules = modules.add("language_model.lm_head")
   seen = check_quant(weights, quant, "language_model.model.embed_tokens", cfg.vocab_size, cfg.hidden_size, seen)?
   seen = check_quant(weights, quant, "language_model.lm_head", cfg.vocab_size, cfg.hidden_size, seen)?
   for i in range(cfg.num_hidden_layers) {
     let prefix = f"language_model.model.layers.{i}"
+    modules = modules.add(prefix + ".self_attn.q_proj")
+    modules = modules.add(prefix + ".self_attn.k_proj")
+    modules = modules.add(prefix + ".self_attn.v_proj")
+    modules = modules.add(prefix + ".self_attn.o_proj")
+    modules = modules.add(prefix + ".self_attn.gate_proj")
+    modules = modules.add(prefix + ".mlp.gate_proj")
+    modules = modules.add(prefix + ".mlp.up_proj")
+    modules = modules.add(prefix + ".mlp.down_proj")
     seen = check_quant(weights, quant, prefix + ".self_attn.q_proj", cfg.num_attention_heads * cfg.head_dim, cfg.hidden_size, seen)?
     seen = check_quant(weights, quant, prefix + ".self_attn.k_proj", cfg.num_key_value_heads * cfg.head_dim, cfg.hidden_size, seen)?
     seen = check_quant(weights, quant, prefix + ".self_attn.v_proj", cfg.num_key_value_heads * cfg.head_dim, cfg.hidden_size, seen)?
@@ -224,6 +355,11 @@ export proc validate(cfg: Config, quant: Quant, weights: Map[Str, Tensor]) -> Re
     }
   }
   seen = check_norm(weights, "language_model.model.norm.weight", cfg.hidden_size, seen)?
+  for key in quant.overrides.keys() {
+    if !(key in modules) {
+      return Err(error.failure(f"quant-unknown:{key}"))
+    }
+  }
   for key in weights.keys() {
     if !(key in seen) {
       return Err(error.failure(f"weight-extra:{key}"))
@@ -237,12 +373,7 @@ pure ones_list(count: Int) -> List[Float] {
 }
 
 proc linear(x: Tensor, weights: Map[Str, Tensor], quant: Quant, module: Str) -> Result[Tensor, Error] {
-  let bits = match quant.bits.get(module) {
-    Err(_) => {
-      return Err(error.failure(f"weight-bits:{module}"))
-    },
-    Ok(value) => value
-  }
+  let bits = quant_bits(quant, module)?
   let weight = must_get(weights, module + ".weight")?
   let scales = must_get(weights, module + ".scales")?
   let biases = must_get(weights, module + ".biases")?
@@ -366,12 +497,7 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   let kv_heads = cfg.num_key_value_heads
   let dim = cfg.head_dim
   let embed_module = "language_model.model.embed_tokens"
-  let embed_bits = match quant.bits.get(embed_module) {
-    Err(_) => {
-      return Err(error.failure("weight-bits:embed"))
-    },
-    Ok(value) => value
-  }
+  let embed_bits = quant_bits(quant, embed_module)?
   let embed_weight = must_get(weights, embed_module + ".weight")?
   let embed_scales = must_get(weights, embed_module + ".scales")?
   let embed_biases = must_get(weights, embed_module + ".biases")?
@@ -487,7 +613,10 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   }
   let logits_raw = linear(final_norm, weights, quant, "language_model.lm_head")?
   let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
-  let reduced = tensor.scale(scaled, 1.0 / cfg.final_logit_softcapping)?
+  let shape = tensor.shape(scaled)?
+  let cap = tensor.from_f32([1], [cfg.final_logit_softcapping], device)?
+  let cap_b = tensor.broadcast_to(cap, shape)?
+  let reduced = tensor.div(scaled, cap_b)?
   let capped = tensor.tanh(reduced)?
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
   if trace {

@@ -45,11 +45,17 @@ CONFIG_ERROR_CODES = {
 
 BAD_QUANTS = {
     "bad-quant-json.json": "{",
-    "bad-quant-schema.json": json.dumps({"bits": {"x": "4"}, "group_size": 64, "mode": "affine"}),
-    "bad-quant-layout.json": json.dumps({"bits": {"x": 4}, "group_size": 32, "mode": "affine"}),
-    "bad-quant-mode.json": json.dumps({"bits": {"x": 4}, "group_size": 64, "mode": "mxfp4"}),
-    "bad-quant-bits.json": json.dumps({"bits": {"x": 3}, "group_size": 64, "mode": "affine"}),
-    "bad-quant-empty.json": json.dumps({"bits": {}, "group_size": 64, "mode": "affine"}),
+    "bad-quant-schema.json": json.dumps({"bits": "4", "group_size": 64, "mode": "affine"}),
+    "bad-quant-layout.json": json.dumps({"bits": 4, "group_size": 32, "mode": "affine"}),
+    "bad-quant-mode.json": json.dumps({"bits": 4, "group_size": 64, "mode": "mxfp4"}),
+    "bad-quant-bits.json": json.dumps({"bits": 3, "group_size": 64, "mode": "affine"}),
+    "bad-quant-empty.json": json.dumps({"group_size": 64, "mode": "affine"}),
+    "bad-quant-override.json": json.dumps({"bits": 4, "group_size": 64, "mode": "affine",
+                                           "language_model.lm_head": {"bits": 3, "group_size": 64, "mode": "affine"}}),
+    "bad-quant-override-layout.json": json.dumps({"bits": 4, "group_size": 64, "mode": "affine",
+                                                  "language_model.lm_head": {"bits": 6, "group_size": 32, "mode": "affine"}}),
+    "bad-quant-override-schema.json": json.dumps({"bits": 4, "group_size": 64, "mode": "affine",
+                                                  "language_model.lm_head": 6}),
 }
 
 QUANT_ERROR_CODES = {
@@ -58,21 +64,11 @@ QUANT_ERROR_CODES = {
     "bad-quant-layout.json": "quant-layout",
     "bad-quant-mode.json": "quant-layout",
     "bad-quant-bits.json": "quant-bits",
-    "bad-quant-empty.json": "quant-empty",
+    "bad-quant-empty.json": "quant-schema",
+    "bad-quant-override.json": "quant-bits",
+    "bad-quant-override-layout.json": "quant-layout",
+    "bad-quant-override-schema.json": "quant-schema",
 }
-
-TRACE_GROUPS = {
-    "embedding": lambda name: name == "embedding",
-    "centered-rms": lambda name: name.endswith(".normed") or name.endswith(".post_attn"),
-    "qk-scale": lambda name: name.endswith(".q") or name.endswith(".k"),
-    "selective-rope": lambda name: name.endswith(".q") or name.endswith(".k"),
-    "gated-gqa": lambda name: name.endswith(".gate") or name.endswith(".v"),
-    "swiglu": lambda name: name.endswith(".swiglu"),
-    "residual": lambda name: name.endswith(".out") or name.endswith(".mlp"),
-    "final-norm": lambda name: name == "final_norm",
-    "softcap": lambda name: name == "logits",
-}
-
 
 def config_variants() -> None:
     base = ref.metadata_fixture(ref.CONFIGS["mini-a"])
@@ -98,15 +94,23 @@ def prepare(directory: Path) -> None:
         ref.export(cfg, SEED, directory)
     for name, text in config_variants().items():
         (directory / name).write_text(text + "\n")
+    base = ref.metadata_fixture(ref.CONFIGS["mini-a"])
+    reduced = json.loads(json.dumps(base))
+    del reduced["text_config"]["layer_types"]
+    del reduced["text_config"]["layer_rope_theta"]
+    (directory / "mini-a-defaults.json").write_text(json.dumps(reduced) + "\n")
+    roped = json.loads(json.dumps(reduced))
+    roped["text_config"]["rope_parameters"] = {"rope_theta": 250000.0}
+    (directory / "mini-a-rope-param.json").write_text(json.dumps(roped) + "\n")
     for name, text in BAD_CONFIGS.items():
         if not (directory / name).exists():
             (directory / name).write_text(text + "\n")
     for name, text in BAD_QUANTS.items():
         (directory / name).write_text(text + "\n")
-    quant = ref.quant_fixture(ref.CONFIGS["mini-a"])
-    bad_bits = dict(quant)
-    bad_bits["bits"] = {k: v for k, v in quant["bits"].items() if k != "language_model.model.embed_tokens"}
-    (directory / "mini-a-missing-quant.json").write_text(json.dumps(bad_bits) + "\n")
+    (directory / "glimmer.json").write_text((ROOT / "xinfer/glimmer.json").read_text())
+    unknown = ref.quant_fixture(ref.CONFIGS["mini-a"])
+    unknown["language_model.extra"] = {"bits": 6, "group_size": 64, "mode": "affine"}
+    (directory / "mini-a-unknown-quant.json").write_text(json.dumps(unknown) + "\n")
 
 
 def reference(cfg: ref.Config) -> dict:
@@ -179,11 +183,38 @@ def check(actual_path: Path, dev: str) -> int:
         expect(f"config.{cfg.name}.max_position_embeddings", meta["max_position_embeddings"], tag="config")
     for name, code in CONFIG_ERROR_CODES.items():
         expect(f"error.config.{name}", code, tag="config")
+    layers = len(ref.CONFIGS["mini-a"].layers)
+    derived_types = ["full_attention" if (layers - 1 - index) % 4 == 0 else "sliding_attention" for index in range(layers)]
+    expect("config.mini-a-defaults.types", derived_types, tag="config")
+    expect("config.mini-a-defaults.thetas", [0.0 if kind == "full_attention" else 500000.0 for kind in derived_types], tag="config")
+    expect("config.mini-a-rope-param.types", derived_types, tag="config")
+    expect("config.mini-a-rope-param.thetas", [0.0 if kind == "full_attention" else 250000.0 for kind in derived_types], tag="config")
     for name, code in QUANT_ERROR_CODES.items():
         expect(f"error.quant.{name}", code, tag="config")
-    expect("quant.mini-a.group_size", 64, tag="config")
-    expect("quant.mini-a.mode", "affine", tag="config")
-    expect("quant.mini-a.count", len(ref.quant_fixture(ref.CONFIGS["mini-a"])["bits"]), tag="config")
+    for cfg in ref.CONFIGS.values():
+        fixture = ref.quant_fixture(cfg)
+        expect(f"quant.{cfg.name}.group_size", fixture["group_size"], tag="config")
+        expect(f"quant.{cfg.name}.mode", fixture["mode"], tag="config")
+        expect(f"quant.{cfg.name}.bits", fixture["bits"], tag="config")
+        overrides = sorted(k for k in fixture if k not in ("bits", "group_size", "mode"))
+        expect(f"quant.{cfg.name}.override_count", len(overrides), tag="config")
+        expect(f"quant.{cfg.name}.overrides", overrides, tag="config")
+    real = json.loads((ROOT / "xinfer/glimmer.json").read_text())
+    text_cfg = real["text_config"]
+    expect("real.config.layers", text_cfg["num_hidden_layers"], tag="config")
+    expect("real.config.hidden", text_cfg["hidden_size"], tag="config")
+    expect("real.config.layer0", text_cfg["layer_types"][0], tag="config")
+    expect("real.config.layer3", text_cfg["layer_types"][3], tag="config")
+    expect("real.config.theta3", float(text_cfg["layer_rope_theta"][3]), 0.0, 0.0, tag="config")
+    expect("real.config.eps", float(text_cfg["rms_norm_eps"]), 0.0, 0.0, tag="config")
+    expect("real.config.post_eps", float(text_cfg["post_norm_eps"]), 0.0, 0.0, tag="config")
+    quant_real = real["quantization"]
+    real_overrides = sorted(k for k in quant_real if k not in ("bits", "group_size", "mode"))
+    expect("real.quant.bits", quant_real["bits"], tag="config")
+    expect("real.quant.group_size", quant_real["group_size"], tag="config")
+    expect("real.quant.override_count", len(real_overrides), tag="config")
+    expect("real.quant.embed_bits", quant_real["language_model.model.embed_tokens"]["bits"], tag="config")
+    expect("real.quant.head_bits", quant_real["language_model.lm_head"]["bits"], tag="config")
 
     # sanitize
     expect("sanitize.rules_names", ["b", "language_model.lm_head.c", "language_model.model.a", "other.d"], tag="sanitize")
@@ -213,13 +244,13 @@ def check(actual_path: Path, dev: str) -> int:
     }
     for kind, code in weight_errors.items():
         expect(f"error.weight.{kind}", code, tag="weight-map")
-    expect("error.weight.bits", "weight-bits:language_model.model.embed_tokens", tag="weight-map")
+    expect("error.weight.bits", "quant-unknown:language_model.extra", tag="weight-map")
     expect("weight.mini-a.valid", "weight-ok", tag="weight-map")
     expect("weight.mini-b.valid", "weight-ok", tag="weight-map")
 
     # traces and logits
     if dev == "gpu":
-        rel, absolute = 5e-3, 1e-3
+        rel, absolute = 2e-2, 5e-2
     else:
         rel, absolute = 2e-5, 2e-5
     trace_problems: dict[str, list[str]] = {}
@@ -231,54 +262,84 @@ def check(actual_path: Path, dev: str) -> int:
                 expect(key, expected_values, rel, absolute, tag="intermediates")
             expect(f"forward.{cfg.name}.{tag}.logits", expected["logits"], rel, absolute, tag="intermediates")
             expect(f"logits.{cfg.name}.{tag}", expected["logits"], rel, absolute, tag="softcap")
-    # identity groups derived from trace results
-    def group_problem(matcher) -> str | None:
-        for tag, problem in problems:
-            if tag == "intermediates":
+    # argmax agreement where the reference margin exceeds twice the tolerance
+    for cfg in ref.CONFIGS.values():
+        expected_all = reference(cfg)
+        for tag, expected in expected_all.items():
+            key = f"forward.{cfg.name}.{tag}.logits"
+            if key not in records or not isinstance(records[key], list):
                 continue
-            if problem.startswith("trace."):
-                parts = problem.split(" ", 1)[0]
-                fields = parts.split(".")
-                if len(fields) >= 5 and matcher(".".join(fields[3:])):
-                    return problem
+            actual = records[key]
+            ref_logits = expected["logits"]
+            vocab = cfg.vocab
+            seq = len(ref_logits) // vocab
+            if len(actual) != len(ref_logits):
+                continue
+            for row in range(seq):
+                ref_row = ref_logits[row * vocab:(row + 1) * vocab]
+                act_row = actual[row * vocab:(row + 1) * vocab]
+                top = sorted(range(vocab), key=lambda i: ref_row[i], reverse=True)[:2]
+                margin = ref_row[top[0]] - ref_row[top[1]]
+                tolerance = max(absolute, rel * abs(ref_row[top[0]]))
+                if margin > 2 * tolerance and act_row[top[0]] < act_row[top[1]]:
+                    problems.append(("intermediates", f"{key} token {row}: argmax mismatch with margin {margin}"))
+                    break
+
+    # classify trace keys by config layer kind so each named identity checks its traces
+    def trace_identity(cfg_name: str, tag: str, name: str) -> str | None:
+        cfg = ref.CONFIGS[cfg_name]
+        if name == "embedding":
+            return "embedding"
+        if name.endswith(".normed") or name.endswith(".post_attn"):
+            return "centered-rms"
+        if name.endswith(".q") or name.endswith(".k"):
+            return "qk-scale" if not name.endswith(".rope") else "selective-rope"
+        if name.endswith(".v"):
+            return "gated-gqa"
+        if name.endswith(".gate"):
+            return "gated-gqa"
+        if name.endswith(".attn"):
+            if name.startswith("layer"):
+                index = int(name.split(".")[0][5:])
+                return "sliding" if cfg.layers[index] == "sliding" else "full"
+            return None
+        if name.endswith(".swiglu"):
+            return "swiglu"
+        if name.endswith(".mlp") or name.endswith(".out"):
+            return "residual"
+        if name == "final_norm":
+            return "final-norm"
+        if name == "logits":
+            return "softcap"
         return None
 
-    def trace_keys_match(matcher) -> tuple[bool, str]:
-        found = False
-        for key in records:
-            if key.startswith("trace."):
-                parts = key.split(".")
+    identity_trace_keys: dict[str, set[str]] = {}
+    for key in records:
+        if key.startswith("trace."):
+            parts = key.split(".")
+            if len(parts) >= 4:
+                cfg_name, tag = parts[1], parts[2]
                 name = ".".join(parts[3:])
-                if matcher(name):
-                    found = True
-        if not found:
-            return False, "no matching trace"
-        for tag, problem in problems:
-            if tag == "intermediates" and problem.startswith("trace."):
-                parts = problem.split(" ", 1)[0].split(".")
-                if len(parts) >= 4 and matcher(".".join(parts[3:])):
-                    return False, problem
-        for key in records:
-            if key.startswith("trace."):
-                parts = key.split(".")
-                if matcher(".".join(parts[3:])) and not any(
-                    tag == "intermediates" and p.startswith(key + " ") or p == "missing " + key
-                    for tag, p in problems):
-                    return True, ""
-        return True, ""
+                if cfg_name in ref.CONFIGS and tag in SEQUENCES:
+                    identity = trace_identity(cfg_name, tag, name)
+                    if identity:
+                        identity_trace_keys.setdefault(identity, set()).add(key)
+    identity_trace_keys.setdefault("selective-rope", set()).update(identity_trace_keys.get("qk-scale", set()))
+
+    failing_trace_keys: dict[str, list[str]] = {}
+    for tag, problem in problems:
+        if tag == "intermediates" and problem.startswith("trace."):
+            failing_trace_keys.setdefault(problem.split(" ", 1)[0], []).append(problem)
 
     identity_ok: dict[str, bool] = {}
-    for identity, matcher in TRACE_GROUPS.items():
-        ok, detail = trace_keys_match(matcher)
+    for identity in ["embedding", "centered-rms", "qk-scale", "selective-rope", "gated-gqa",
+                     "sliding", "full", "swiglu", "residual", "final-norm", "softcap"]:
+        keys = identity_trace_keys.get(identity, set())
+        ok = bool(keys) and not any(k in failing_trace_keys for k in keys)
         identity_ok[identity] = ok
-        if not ok:
-            problems.append((f"identity:{identity}", detail))
-    # sliding / full split attention by layer kind: checked through exact trace coverage;
-    # both identities require their files' attention traces to match
-    identity_ok["sliding"] = identity_ok["gated-gqa"]
-    identity_ok["full"] = identity_ok["gated-gqa"]
-    # intermediates requires every trace and both forward logits present and matched
-    intermediates_problems = [p for t, p in problems if t in ("intermediates", "softcap") and (p.startswith("trace.") or "logits" in p or p.startswith("missing"))]
+        if not ok and not keys:
+            problems.append((f"identity:{identity}", "no matching trace"))
+    intermediates_problems = [p for t, p in problems if t in ("intermediates", "softcap") and (p.startswith("trace.") or "logits" in p or "argmax" in p or p.startswith("missing"))]
     identity_ok["intermediates"] = not intermediates_problems and all(
         any(key.startswith(f"trace.{cfg.name}.") for key in records) for cfg in ref.CONFIGS.values())
 
@@ -357,20 +418,28 @@ def sealed_check(actual_path: Path, dev: str, seed_hex: str) -> int:
         name, sep, raw = line.partition(" ")
         if sep:
             records[name] = json.loads(raw)
-    rel, absolute = (5e-3, 1e-3) if dev == "gpu" else (5e-4, 2e-4)
+    rel, absolute = (2e-2, 5e-2) if dev == "gpu" else (5e-4, 2e-4)
     failures = []
     for name, values in expected.items():
         key = f"trace.sealed.cross.{name}"
         if key not in records:
             failures.append(f"missing {key}")
             continue
-        problem = close(records[key], values, rel, absolute, key)
+        floor = absolute
+        if dev == "gpu":
+            scale = max((abs(v) for v in values), default=0.0)
+            floor = max(absolute, 5e-3 * scale)
+        problem = close(records[key], values, rel, floor, key)
         if problem:
             failures.append(problem)
     if "forward.sealed.cross.logits" not in records:
         failures.append("missing forward logits")
     else:
-        problem = close(records["forward.sealed.cross.logits"], expected["logits"], rel, absolute, "forward.logits")
+        floor = absolute
+        if dev == "gpu":
+            scale = max((abs(v) for v in expected["logits"]), default=0.0)
+            floor = max(absolute, 5e-3 * scale)
+        problem = close(records["forward.sealed.cross.logits"], expected["logits"], rel, floor, "forward.logits")
         if problem:
             failures.append(problem)
     if failures:

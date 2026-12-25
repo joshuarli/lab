@@ -12,7 +12,11 @@ shasum -a 256 -c "$work/built"
 oracle=$PWD/xinfer/native/stage2_oracle.py
 export TMPDIR="$PWD/.work/tmp"
 run=$(mktemp -d "$TMPDIR/tensor-sealed.XXXXXXXX")
-seed=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+if [ "${2:-}" = "" ]; then
+  seed=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+else
+  seed=$2
+fi
 trap 'rm -r "$run"' EXIT
 interrupt_check() {
   trap - EXIT "$1"

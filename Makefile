@@ -27,6 +27,7 @@ xinfer-native-check:
 	@sh xinfer/native/check.sh
 	@sh xinfer/native/stage1.sh cpu
 	@sh xinfer/native/stage2.sh cpu
+	@sh xinfer/native/stage2_sealed.sh cpu LAB-2-XINF-2-SEALED
 
 xinfer-native-stage1-cpu:
 	@sh xinfer/native/stage1.sh cpu
@@ -36,6 +37,7 @@ xinfer-native-stage1-metal:
 
 xinfer-native-stage2-cpu:
 	@sh xinfer/native/stage2.sh cpu
+	@sh xinfer/native/stage2_sealed.sh cpu LAB-2-XINF-2-SEALED
 
 xinfer-native-stage2-metal:
 	@sh xinfer/native/stage2.sh gpu

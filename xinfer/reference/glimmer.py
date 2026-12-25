@@ -71,12 +71,7 @@ def make_affine(seed: bytes, rows: int, cols: int, bits: int, tag: str) -> tuple
     count = rows * g
     raw = stream(seed + tag.encode(), count * 64 + count * 8)
     mask = (1 << bits) - 1
-    codes = []
-    for i in range(count * 64):
-        code = raw[i] & mask
-        if code >= 8:
-            code -= (1 << bits) * 2 if code >= 16 else (1 << bits)
-        codes.append(code)
+    codes = [raw[i] & mask for i in range(count * 64)]
     scale_src = raw[count * 64:]
     scales, biases = [], []
     for i in range(count):
@@ -194,18 +189,25 @@ def quant_modules(cfg: Config) -> list[str]:
     return names
 
 
+def module_bits(cfg: Config, module: str) -> int:
+    if module.endswith("embed_tokens"):
+        return weight_bits(cfg, None, "embed_tokens")
+    if module.endswith("lm_head"):
+        return weight_bits(cfg, None, "lm_head")
+    rest = module.split("language_model.model.layers.", 1)[1]
+    layer_text, sub = rest.split(".", 1)
+    return weight_bits(cfg, int(layer_text), sub)
+
+
 def quant_fixture(cfg: Config) -> dict:
-    bits = {}
+    spec = BITS.get(cfg.name, DEFAULT_BITS)
+    default = spec["default"]
+    out: dict = {"group_size": 64, "bits": default, "mode": "affine"}
     for module in quant_modules(cfg):
-        if module.endswith("embed_tokens"):
-            bits[module] = weight_bits(cfg, None, "embed_tokens")
-        elif module.endswith("lm_head"):
-            bits[module] = weight_bits(cfg, None, "lm_head")
-        else:
-            rest = module.split("language_model.model.layers.", 1)[1]
-            layer_text, sub = rest.split(".", 1)
-            bits[module] = weight_bits(cfg, int(layer_text), sub)
-    return {"bits": bits, "group_size": 64, "mode": "affine"}
+        bits = module_bits(cfg, module)
+        if bits != default:
+            out[module] = {"bits": bits, "group_size": 64, "mode": "affine"}
+    return out
 
 
 def metadata_fixture(cfg: Config) -> dict:
