@@ -1,8 +1,9 @@
 # XSH Singularity Phase III — first production delivery
 
 Date: 2026-12-25 UTC. Decision: **ADVANCE** all three candidates into XSH's
-normal release; **HOLD** the next research phase until representative consumer
-adoption completes. This is the delivery receipt for the immutable
+normal release and representative consumer adoption (complete). Continue the
+existing native-program delivery work under its owners; no new exploratory
+campaign. This is the delivery receipt for the immutable
 [Phase III research record](../../../docs/research/PHASE-3-CONVERGENCE.md),
 not a replacement for it. Original Lab #4 merged at
 `93793bea3241e98c95b0e5a45865fc26ebbd5a71`.
@@ -95,7 +96,48 @@ Fixture identity and exact expected stdout (all newline-terminated):
 | pipeline-b | `36ad17f6ba9be5b973657c60936b986ff3cc2aebbb16d99ece5f446a5d71332a` | `26666533333` |
 | pipe-where-rem2.RECONSTRUCTED | `c33e436aaf507ccac4bda132ff14fe1eb0a0c74384e9f7bc382f534f8f381fb4` | `9999900000` |
 
-## Consumer qualification — still open
+## Bounded amplified shipping-product replay
+
+A separate 10× derivation replaced `range(200000)` with `range(2000000)`
+once in each of the seven earlier fixtures; the pipe-rem2 fixture remains a
+reconstruction. This is not a replication of the original inputs. Same exact
+release binaries and ratio definitions as above; 28/28 correctness cells,
+seven rounds, 49 A/B pairs and 49 A/A controls (196 timed subprocesses),
+231 s total under the 480 s cap. Linux x86-64, Xeon Platinum 8573C, CPU 6,
+non-exclusive; pre-run sampled CPU busy 0%, load average 0.653 → 1.089.
+Independently recomputed all 98 pairs from the raw record.
+
+| Fixture | CPU A/B | CPU A/A noise | Wall A/B | Wall A/A noise |
+| --- | ---: | ---: | ---: | ---: |
+| boolean-a | 1.1108 | 12.28% | 1.0914 | 11.56% |
+| boolean-b | 1.0279 | 6.49% | 1.0299 | 5.98% |
+| branch-a | 1.0074 | 20.40% | 1.0109 | 21.26% |
+| branch-b | 1.1177 | 4.24% | 1.1199 | 5.94% |
+| pipeline-a | 1.0124 | 16.62% | 1.0307 | 15.09% |
+| pipeline-b | 0.9220 | 31.58% | 0.9103 | 31.60% |
+| pipe-where-rem2.RECONSTRUCTED | 0.9939 | 23.91% | 0.9772 | 24.75% |
+
+Only amplified `branch-b` exceeds observed A/A noise in both metrics.
+Median CPU times A/B were 326.47/287.98 ms; median wall 331.04/289.60 ms.
+Every CPU pair favored the candidate (A/B 1.057–1.159). Its paired median
+ratio implies **10.5% lower CPU time**, specifically for this amplified
+branch workload. The other six amplified workloads remain inconclusive;
+all seven original workloads remain inconclusive. No general release
+speedup or regression is established.
+
+Amplified fixture SHA-256 and exact expected stdout (newline-terminated):
+
+| Fixture | SHA-256 | Output |
+| --- | --- | --- |
+| boolean-a | `5e14f02b9ddf51d7207a845cd9a890dbc4f7fba15626f793a1919afd2c57e5fc` | `1000000` |
+| boolean-b | `2a9ea1c94673b3597751a55fbe2d2e9b0870220a324f85ca53344700e550c874` | `1000000` |
+| branch-a | `d65cd837d0fae5aa2411394c6bfe05d172f45c8c64bb9311dd1e63916ef5bd3a` | `-1000000` |
+| branch-b | `052e708643d3a051de008b6d4ee19f35701fcf4290b44c017dbbf0b75ab7b9ed` | `-1000000` |
+| pipeline-a | `82863452b59df5d3df99094e956fe9bd8e589ca4708f163818d0b6688fb358e6` | `2666665333333` |
+| pipeline-b | `a01fd8a4ef7c726a803ab4f7236878a285013548f795392befb81cd1992faeeb` | `2666665333333` |
+| pipe-where-rem2.RECONSTRUCTED | `51e56b20b5c90c95b9bc42967074c1641a8fdcdb5cda49aa42067c4f36c11896` | `999999000000` |
+
+## Consumer qualification — adopted
 
 - [XTS #44](https://github.com/laputa-systems/xts/pull/44): **adopted** at
   `49834499fbd40d73368f02d5e95da061bd5be294`. The main pin is the exact
@@ -105,17 +147,35 @@ Fixture identity and exact expected stdout (all newline-terminated):
   8/8 and no lint findings. Independent candidate/incumbent runs matched
   16/16 across eight check, bundle, cache and smoke cases per product.
   [Post-merge native 51837463514](https://github.com/laputa-systems/xts/actions/runs/51837463514)
-  was queued at recording; no post-merge result yet.
-- [Buildlib #183](https://github.com/laputa-systems/buildlib/pull/183): exact
-  release pin proposed. VM and CI-filter gates green; native qualification
-  failed eight archive/installer refusal diagnostic cases. Compatibility
-  review traced the earlier native tar preflight refusal to pre-Phase-III
-  XSH-671 (`11def3fcd3ef120a84f49cd6abd8988f3f750b5b`), with no safe-prefix
-  write and the destination unchanged. Review a narrowly scoped stronger
-  refusal contract in tests/docs; do not bypass policy. Not merged or adopted.
+  passed on both architectures.
+- [Buildlib #183](https://github.com/laputa-systems/buildlib/pull/183):
+  **adopted** at `30feb1335e2b1e4d27239a8ebb9aed428e11d877`, tree
+  `b6beb3ccff88b26fb7107522218a0a119edb5132`, no tree difference from
+  qualified `50e7363c`. Initial native qualification failed eight refusal
+  diagnostic cases. Compatibility review traced the earlier native tar
+  preflight refusal to pre-Phase-III XSH-671
+  (`11def3fcd3ef120a84f49cd6abd8988f3f750b5b`). The accepted change pins the
+  exact release and adjusts only tests for the typed earlier prewrite refusal:
+  destination and original links unchanged, existing archive corpus 116/116,
+  no safeguard changes. [PR native/VM/filter Test 51837729671](https://github.com/laputa-systems/buildlib/actions/runs/51837729671)
+  passed both native architectures (578 pass, 0 fail, 1 skip each), VM and
+  CI-filter green; mutation baseline passed with zero generated mutants
+  (no mutation-kill claim). [Setup 51837729678](https://github.com/laputa-systems/buildlib/actions/runs/51837729678)
+  passed all 16 jobs, [Lint 51837729695](https://github.com/laputa-systems/buildlib/actions/runs/51837729695)
+  and [ZXSH 51837729666](https://github.com/laputa-systems/buildlib/actions/runs/51837729666)
+  passed. [Post-merge Test 51838345425](https://github.com/laputa-systems/buildlib/actions/runs/51838345425)
+  and [Lint 51838345460](https://github.com/laputa-systems/buildlib/actions/runs/51838345460)
+  passed. [Post-merge setup 51838345457](https://github.com/laputa-systems/buildlib/actions/runs/51838345457)
+  passed Linux jobs; Xcode 27 queued at recording, not a final setup-matrix result.
 
-Keep the next research phase gated. When both existing consumer paths qualify
-and adopt their pinned release, record the actual merge revisions and any
-remaining limits, then sequence general native record layouts, native runtime
-polling overhead and the XTS scanner through the existing
-`experiments/native-lex` lane. Do not revive rejected interpreter-only patches.
+Adoption tickets [XTS #43](https://github.com/laputa-systems/xts/issues/43)
+and [Buildlib #182](https://github.com/laputa-systems/buildlib/issues/182)
+closed completed; their claims and all three XSH source claims cleared.
+The representative adoption gate is met.
+
+Next: continue existing native-program work in `experiments/native-lex`.
+General record layouts overlap that work; coordinate its owner and claims
+before editing, then prioritize polling overhead and the XTS scanner once
+its dependency is ready. Do not assign a competing implementation or treat
+the scanner as independent of native-program support. No revival of rejected
+interpreter-only patches or additional exploratory campaign.
