@@ -54,6 +54,16 @@ for name in ["mini-a", "mini-b"] {
   let cfg = glimmer.parse_config(text)?
   emit_config(f"config.{name}", cfg)?
 }
+for name in ["mini-a-defaults", "mini-a-rope-param"] {
+  let text = root.read_text(fp"{name}.json".require(RelPath)?)?
+  let cfg = glimmer.parse_config(text)?
+  emit(f"config.{name}.types", cfg.layer_types)?
+  var thetas: List[Float] = []
+  for value in cfg.layer_rope_theta {
+    thetas += [theta_value(value)?]
+  }
+  emit(f"config.{name}.thetas", thetas)?
+}
 for name in ["bad-config-json.json", "bad-config-schema.json", "bad-config-layer-count.json",
               "bad-config-layer-type.json", "bad-config-full-layer.json", "bad-config-theta.json",
               "bad-config-group.json", "bad-config-heads.json", "bad-config-eps.json",
@@ -69,9 +79,15 @@ for name in ["bad-config-json.json", "bad-config-schema.json", "bad-config-layer
 ## Quant parsing and rejections.
 let quant_a_text = root.read_text(p"mini-a.quant.json")?
 let quant_a = glimmer.parse_quant(quant_a_text)?
-emit("quant.mini-a.group_size", quant_a.group_size)?
-emit("quant.mini-a.mode", quant_a.mode)?
-emit("quant.mini-a.count", quant_a.bits.len())?
+for name in ["mini-a", "mini-b"] {
+  let quant_text = root.read_text(fp"{name}.quant.json".require(RelPath)?)?
+  let quant = glimmer.parse_quant(quant_text)?
+  emit(f"quant.{name}.bits", quant.bits)?
+  emit(f"quant.{name}.group_size", quant.group_size)?
+  emit(f"quant.{name}.mode", quant.mode)?
+  emit(f"quant.{name}.override_count", quant.overrides.len())?
+  emit(f"quant.{name}.overrides", quant.overrides.keys())?
+}
 let quant_b_text = root.read_text(p"mini-b.quant.json")?
 let quant_b = glimmer.parse_quant(quant_b_text)?
 let cfg_a_text = root.read_text(p"mini-a.json")?
@@ -79,7 +95,9 @@ let cfg_a = glimmer.parse_config(cfg_a_text)?
 let cfg_b_text = root.read_text(p"mini-b.json")?
 let cfg_b = glimmer.parse_config(cfg_b_text)?
 for name in ["bad-quant-json.json", "bad-quant-schema.json", "bad-quant-layout.json",
-              "bad-quant-mode.json", "bad-quant-bits.json", "bad-quant-empty.json"] {
+              "bad-quant-mode.json", "bad-quant-bits.json", "bad-quant-empty.json",
+              "bad-quant-override.json", "bad-quant-override-layout.json",
+              "bad-quant-override-schema.json"] {
   let text = root.read_text(fp"{name}".require(RelPath)?)?
   let message = match glimmer.parse_quant(text) {
     Err(e) => e.message,
@@ -87,6 +105,23 @@ for name in ["bad-quant-json.json", "bad-quant-schema.json", "bad-quant-layout.j
   }
   emit("error.quant." + name, message)?
 }
+
+## Pinned metadata accepts the real Glimmer config and quantization object.
+let real_text = root.read_text(p"glimmer.json")?
+let real_cfg = glimmer.parse_config(real_text)?
+emit("real.config.layers", real_cfg.num_hidden_layers)?
+emit("real.config.hidden", real_cfg.hidden_size)?
+emit("real.config.layer0", real_cfg.layer_types.get(0)?)?
+emit("real.config.layer3", real_cfg.layer_types.get(3)?)?
+emit("real.config.theta3", theta_value(real_cfg.layer_rope_theta.get(3)?)?)?
+emit("real.config.eps", real_cfg.rms_norm_eps)?
+emit("real.config.post_eps", real_cfg.post_norm_eps)?
+let real_quant = glimmer.parse_quant(real_text)?
+emit("real.quant.bits", real_quant.bits)?
+emit("real.quant.group_size", real_quant.group_size)?
+emit("real.quant.override_count", real_quant.overrides.len())?
+emit("real.quant.embed_bits", glimmer.quant_bits(real_quant, "language_model.model.embed_tokens")?)?
+emit("real.quant.head_bits", glimmer.quant_bits(real_quant, "language_model.lm_head")?)?
 
 ## Sanitize rules in isolation.
 let scratch = tensor.from_f32([1], [1.0], dev)?
@@ -139,9 +174,9 @@ for kind in ["missing", "extra", "shape", "dtype", "qshape"] {
   }
   emit("error.weight." + kind, message)?
 }
-let missing_quant_text = root.read_text(p"mini-a-missing-quant.json")?
-let missing_quant = glimmer.parse_quant(missing_quant_text)?
-let bits_message = match glimmer.validate(cfg_a, missing_quant, weights_a) {
+let unknown_quant_text = root.read_text(p"mini-a-unknown-quant.json")?
+let unknown_quant = glimmer.parse_quant(unknown_quant_text)?
+let bits_message = match glimmer.validate(cfg_a, unknown_quant, weights_a) {
   Err(e) => e.message,
   Ok(_) => "UNEXPECTED"
 }

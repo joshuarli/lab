@@ -13,7 +13,8 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/stage1.xsh xinfer/native/stage1.sh xinfer/native/stage1_oracle.py \
   xinfer/native/stage2.xsh xinfer/native/stage2_sealed.xsh xinfer/native/stage2.sh \
   xinfer/native/stage2_sealed.sh xinfer/native/stage2_oracle.py \
-  xinfer/glimmer.xsh xinfer/reference/glimmer.py > "$work/built.new"
+  xinfer/glimmer.xsh xinfer/reference/glimmer.py \
+  xinfer/native/check.sh xinfer/native/witness.xsh > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi
 case "$1" in
@@ -34,6 +35,7 @@ e8d73bed53523e617eec26b6f896f1d70c31dde1ffb610b4efaba2cdfe365a28  mlx-c.tar.gz
 94b91ccb496760bf0f72e0a8f766fadd020c2772ca8fc93105b1620f015fb11d  mlx/lib/libjaccl.dylib
 0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750  mlx/lib/libmlx.dylib
 HASHES
+rm -rf xsh mlx-c
 mkdir -p xsh mlx-c
 tar xzf mlx-c.tar.gz --strip-components 1 -C mlx-c
 tar xzf xsh.tar.gz --strip-components 1 -C xsh

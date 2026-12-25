@@ -36,23 +36,32 @@ generated token or timing claim; synthetic Glimmer-in-miniature fixtures only.
 
 ## Results · passed
 
-Built offline from the pinned XSH 5490e600 and MLX-C 3a683463/MLX 0.32.5
-pair (`make xinfer-native-build`); `shasum -a 256 -c built` prints OK for
-every pinned file and binary, including `xinfer/glimmer.xsh`,
-`xinfer/native/stage2*.xsh`, `stage2*.sh`, `stage2_oracle.py` and
-`xinfer/reference/glimmer.py`:
+Built offline from the pinned XSH ba7e3f2c archive (sha256
+`85198f41b0915af4a8eb1076d6bb42bc36ec9dfa66b8d7779bd1ad410d9e1b13`) and
+MLX-C 3a683463/MLX 0.32.5 (`make xinfer-native-build`; the pin moved from
+5490e600 by 775dede and the patch moved with it). `shasum -a 256 -c built`
+prints OK for every pinned file and binary, including `xinfer/glimmer.xsh`,
+`xinfer/native/stage2*.xsh`, `stage2*.sh`, `stage2_oracle.py`,
+`xinfer/reference/glimmer.py`, `check.sh` and `witness.xsh`:
 
 ```text
-4fe26b191c6f8f5e5069cf7184d1009dd8303307b3dd1b68e963e883bcf87d61  xinfer/glimmer.xsh
-e04bf4186a34bc95d79522665fedb41b7cc6f7178352391238a779ce5c028591  xinfer/native/stage2.xsh
+3d33658b203c19f7090b481d6881432d16256fb448fc3045f321e97800060434  xinfer/native/xsh.patch
+49728d0ada99b53f7c0d4c1a18d32bcdcac91d118cff3fa68bc16df091b5c6d5  xinfer/glimmer.xsh
+0e7f6054c1a530623ce0b535cdcdf688eae81c8cc87a6d1ad551706d78e078a1  xinfer/native/stage2.xsh
 6704f473b108f96c3a8d65b473c3acd23908b74c0e92a2861ec5c989f52f5db6  xinfer/native/stage2_sealed.xsh
-6b2475d62019d5f0cabab3cd9e28346ea84e6ba57e6eec30fd143dcc8e649dc3  xinfer/native/stage2_oracle.py
-9c6d0a1847920e50b71b6b5e0ee27ecf24b5c4eb4bdcd0e7896acac5e3a3cc23  xinfer/reference/glimmer.py
-27c3b71697072bd7f6d5ff4b914d5bf40243c06b67ca665357508526d3f1e761  target/debug/xsh
-bf4b9baffe727533446c94ab3c1cf525530bb8c91d2f88733dfb32b4392b4d09  target/debug/xsht
+32f530a85f8e263e47cbf6633ef5c03d1d405d0a425d1f1c49e17cf0a0fcaae3  xinfer/native/stage2_oracle.py
+983b3fa3a0b668a65b9ee96ed9c2a818d0b8027680f2c01e95cffde5f81c63f1  xinfer/reference/glimmer.py
+27619d91d3f2a2b2f69ec0b4ccec93af90736406f2b129d3fd826863ba33dda5  xinfer/native/check.sh
+eccf58ea0ea4539d56c68d0f6d66bbff1b291dd208052e049f538137b900a3fe  xinfer/native/witness.xsh
+361f2883f25490f4741fd9834e1bfda6a77e06662f4e263456fc9ccf97b244df  xsh/target/debug/xsh
+d0f7d35c749a6d6561853ce276cac2a823c67c611cbd052ee987df7ad4aa5171  xsh/target/debug/xsht
+0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750  mlx/lib/libmlx.dylib
+94b91ccb496760bf0f72e0a8f766fadd020c2772ca8fc93105b1620f015fb11d  mlx/lib/libjaccl.dylib
 ```
 
-Full gate log (`.work/tmp/xinfer-native/gates_final.log`, `GATES_RC=0`):
+Full gate logs on the ba7e3f2c pin (`.work/tmp/xinfer-native/gates_newpin.log`
+`CHECK_RC=0`, `S1GPU_RC=0`, `S2GPU_RC=0`, `SEALGPU_RC=0`;
+`sealed_more.log` `SEALED_MORE_RC=0`):
 
 - `make xinfer-native-check` / `check.sh`: `0/boundary/mlx-c-link passed`,
   `0/boundary/xsh-tensor-lifetime passed`.
@@ -64,12 +73,19 @@ Full gate log (`.work/tmp/xinfer-native/gates_final.log`, `GATES_RC=0`):
   `full`, `swiglu`, `residual`, `final-norm`, `softcap`, `intermediates`
   (both `mini-a` and `mini-b`, token sequences `[3,1,4,1,5]` and `[0]`,
   every traced tensor and logits compared exact-within-tolerance against the
-  scalar reference; `oracle: all groups passed`).
+  scalar reference, argmax agreement checked where the reference margin
+  exceeds twice the tolerance; `oracle: all groups passed`). Config includes
+  donor `TextConfig` defaults when layer fields are omitted and accepts the
+  pinned `quantization` metadata object (integer default bits plus per-module
+  overrides).
 - `stage2.sh gpu` (manual): `2/metal/reduced-graph passed` (same graph and
   fixtures on the explicit GPU stream).
-- `stage2_sealed.sh cpu` and `stage2_sealed.sh gpu` (manual):
-  `2/synthetic/sealed-shapes passed` and `2/metal/sealed-shapes passed` with
-  fresh random valid shapes. Three additional sealed CPU seeds passed.
+- `make xinfer-native-check` includes `stage2_sealed.sh cpu` with fixed seed
+  `LAB-2-XINF-2-SEALED`; `2/synthetic/sealed-shapes passed`.
+- `stage2_sealed.sh gpu` (manual): `2/metal/sealed-shapes passed` on three
+  fresh random valid shape sets after the registered magnitude-scaled Metal
+  tolerance; `stage2_sealed.sh cpu` also passes four fresh random seeds
+  (three extra seeds in `sealed_more.log` plus the fixed gate seed).
 
 `make xinfer-check` replays all five fixture units; `make xinfer-preflight`
 passes eight tests.
@@ -78,9 +94,19 @@ passes eight tests.
 
 - Tolerance deviations are recorded append-only in the
   [closing set](2026-12-25-xinfer-xinf2.md#deviation-register-append-only):
-  Metal `max(1e-3, 5e-3*abs)` and sealed CPU `max(2e-4, 5e-4*abs)` after
-  measured fp32/transcendental/accumulation differences; fixed CPU fixtures
-  stay at `max(2e-5, 2e-5*abs)`.
+  fixed CPU fixtures `max(2e-5, 2e-5*abs)`, Metal graph
+  `max(5e-2, 2e-2*abs)`, sealed CPU `max(2e-4, 5e-4*abs)`, sealed Metal
+  `max(5e-2, 5e-3*tensor_max_abs, 2e-2*abs)`, all after measured
+  fp32/transcendental/accumulation differences. The CPU graph is the tight
+  oracle; Metal kernels are approximate at these tolerances only.
+- Independent review findings resolved before acceptance: fixture affine
+  codes are unsigned packed codes with an independent packing check; quant
+  parsing uses the pinned metadata schema; config accepts donor defaults;
+  named identities check `.attn` traces and layer-kind subsets; argmax margin
+  rule is implemented; deterministic sealed CPU is in the default gate;
+  `check.sh` and `witness.xsh` are pinned in the manifest; softcap uses donor
+  division; lower-precision activation casts are declared untested until
+  XINF-6.
 - The scalar reference is offline Python tooling only; it never runs inside
   candidate execution. The synthetic configs are tiny and validate graph
   semantics, not real checkpoint weight loading or tokenizer behavior.
