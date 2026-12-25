@@ -35,6 +35,7 @@ ISOLATION = ["--preset", "empty", "--disable-web-tools", "--disable-reminders", 
              "--disable-write", "--no-session-log", "--no-foreign-personal-context", "--contributor-mode", "off",
              "--max-model-steps", "1", "-c", 'skills.activation.default="off"']
 LUNA = "gpt-6-luna"
+SOL = "gpt-6.2-sol"
 RESPONSES = "https://api.openai.com/v1/responses"
 RETRY_SECONDS = (5, 20, 60)
 CALL_LIMIT = 240
@@ -203,7 +204,7 @@ class Answer:
     output_tokens: int
 
 
-def answer_from(response: object) -> Answer:
+def answer_from(response: object, model: str = LUNA) -> Answer:
     """What a Responses API answer says; LostCall when it is not one whole answer of the model that was asked.
 
     One answer can hold several messages, and Luna sometimes repeats its command in each of them. The answer ends with the first
@@ -211,7 +212,7 @@ def answer_from(response: object) -> Answer:
     answer. Left as commentary, it teaches Luna to send more and more commentary.
     """
     try:
-        if response["model"] != LUNA:
+        if response["model"] != model:
             raise LostCall(f"the call reports the model {response['model']}")
         text, kept = "", []
         for item in response["output"]:
@@ -293,6 +294,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class Luna(Calls):
     """GPT-6 Luna through the Responses API, paid with API credits. The requests offer no tools, so it can only return text."""
 
+    model = LUNA
+
     def __init__(self, out: Path, system: str = SYSTEM, limit: int = CALL_LIMIT):
         super().__init__(out, system, limit)
         self.kept: dict[str, list[dict]] = {}
@@ -305,9 +308,9 @@ class Luna(Calls):
         """One reply. With a session, this object keeps the exchange, and the provider reads the unchanged start of it from its cache."""
         call = self.begin(name, text)
         items = [*self.kept.get(session, [dict(role="developer", content=self.system)]), dict(role="user", content=text)]
-        response = self.send(dict(model=LUNA, input=items, reasoning=dict(effort="medium"), store=False, service_tier="default"))
+        response = self.send(dict(model=self.model, input=items, reasoning=dict(effort="medium"), store=False, service_tier="default"))
         (call / "response.json").write_text(json.dumps(response))
-        answer = answer_from(response)
+        answer = answer_from(response, self.model)
         if session:
             self.kept[session] = items + answer.kept
         return answer.text, answer.input_tokens, answer.output_tokens
@@ -331,6 +334,12 @@ class Luna(Calls):
                 raise LostCall(f"no answer from the API: {type(error).__name__}") from None
             time.sleep(wait)
         raise AssertionError("unreachable")
+
+
+class Sol(Luna):
+    """GPT-6.2 Sol by the same route."""
+
+    model = SOL
 
 
 JUDGE = r"""

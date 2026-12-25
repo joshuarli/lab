@@ -97,6 +97,7 @@ failures as well as successes.
   (Joshua, 2026-12-24). Each design still states its own budget. This does not
   cover paid routes.
 - API credits may be spent on cheap OpenAI models such as `gpt-6-luna` (Joshua, 2026-12-24).
+  `gpt-6.2-sol` is allowed for the [reader replay](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md) only, up to 5 dollars.
   `lab/fleet_agent.py --author luna` calls the Responses API without tools and reads the
   key from vault. Each design states its limit in dollars. The `codex-api` and
   `pi-codex-api` launchers run tools on the host, so never use them for evals.

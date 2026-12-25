@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import fleet_reader
 import fleet_tickets as fleet
 
 
@@ -145,6 +146,17 @@ def test_an_answer_ends_with_its_first_command(status):
     answer = fleet.answer_from(answered(message("I look."), first, dict(type="reasoning"), last, status=status))
     assert answer.text == "I look.\n<command>\nls\n</command>\n" and answer.kept == [message("I look."), first | dict(phase="final_answer")]
     assert fleet.answer_from(answered(message("I read it."), message("No defects."))).text == "I read it.\nNo defects.\n"
+
+
+def test_an_answer_of_another_model_than_the_one_asked_is_lost():
+    assert fleet.answer_from(answered(message("x"), model=fleet.SOL), fleet.SOL).text == "x\n"
+    with pytest.raises(fleet.LostCall):
+        fleet.answer_from(answered(message("x")), fleet.SOL)
+
+
+def test_the_price_of_a_reading_counts_each_kind_of_token_once():
+    usage = dict(input_tokens=1_000_000, output_tokens=100_000, input_tokens_details=dict(cached_tokens=300_000, cache_write_tokens=500_000))
+    assert fleet_reader.cost(usage) == pytest.approx(0.2 * 2 + 0.3 * 0.1 + 0.5 * 2.5 + 0.1 * 10)
 
 
 def test_an_error_whose_body_cannot_be_read_loses_the_call(luna, monkeypatch):
