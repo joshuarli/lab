@@ -116,37 +116,29 @@ dependencies, pinned PRNG seed `0x5853485F53494E47`, 10,577 environments:
 - **Positive controls (3/3 ADMITTED):** `!!b0 -> b0`, `x0 + 0 -> x0`,
   `x0 == x0 -> true`.
 
-### Discovery summary
-- Enumerated pool: `348` Int + `1,484` Bool expressions → `316` equivalence
-  classes → `606` verified strictly-improving rewrites (`403` fingerprint
-  collisions caught and rejected by the full 10,577-env oracle).
-- Irreducible basis extraction collapsed `606` rewrites to **`196` irreducible
-  verified rules** (no composite redundancies).
-- **Previously unimplemented general XSH optimization discovered:**
-  - **`(x % 2^k) == 0 ==> (x & (2^k - 1)) == 0`** (and `!= 0 ==> != 0` / `> 0`)
-    for all total `Int` `x` and `1 <= k <= 62` (`[op-5, nodes-0]`).
-  - Confirmed absent from `src/runtime/eval/indexed/full/scalar_calls.rs` and
-    `in_place.rs` (via `rg "is_power_of_two|Rem|BitOp"` on `xsh@93f6b993`), even
-    though `IntBoolOp::BitOp` already exists at `scalar_calls.rs:L355`.
-  - Directly hits hot loops in `dev/performance/abstraction/boolean-{a,b}.xsh`
-    and `branch-{a,b}.xsh` (`if i % 2 == 0`), eliminating signed 64-bit `idiv`
-    and checked overflow/div-by-zero branches.
-  - Additional irreducible rules discovered: `(x / -1) ==> (-x)` (exact
-    overflow parity), `(x * 2) ==> (x + x)` (exact overflow parity),
-    `(x % 1) ==> 0` & `(x / 1) ==> x` (total `x`), all 6 negated comparisons
-    `!(a < b) ==> (b <= a)`, and `((x & c) < 0) ==> false` for `c >= 0`.
-- **Program G focused translation validation:**
-  `lab/singularity/proofs/RemPow2BitAnd.lean` formalizes
-  `checkedRem64_pow2_total`, `rem2_eq_zero_iff_and1_eq_zero`,
-  `rem4_eq_zero_iff_and3_eq_zero`, and the negative-control counterexample
-  `rem2_eq_one_not_equiv_and1_eq_one` with zero `sorry`. **Classification:**
-  `SPEC_PROVED` (pending `lake` kernel check on a host with Lean 4 installed;
-  no `lean`/`lake` binary is present on this devbox, so this is explicitly
-  distinguished from kernel-checked proof and backed by the 10,577-env oracle).
+### Discovery summary (with strict formal evidence classification)
+- **Empirical search pool (`finite implementation conformance`, NOT universal proof):**
+  Enumerated `348` Int + `1,484` Bool expressions → `316` equivalence classes →
+  `606` sample-equivalent improving candidates (`403` fingerprint collisions
+  rejected by the 10,577-env oracle). Subexpression filtering collapsed `606`
+  candidates to `196` candidate basis rules — **these 196 rules are empirically
+  equivalent on 10,577 environments, NOT universally formally proved**. Do NOT
+  merge unproved rules.
+- **First kernel-checked discovery (`SPEC_PROVED` under pinned `leanprover/lean4:v4.35.0`):**
+  - **`(e % 2^k) == 0 <==> (e & (2^k - 1)) == 0`** and **`(e % 2^k) != 0 <==> (e & (2^k - 1)) != 0`**
+    (plus symmetric `0 == / != (e % 2^k)`) for **all** `1 <= k <= 62` (`2 <= d <= 2^62`).
+  - **Kernel-checked proof (`lab/singularity/proofs/RemPow2BitAnd.lean`):**
+    Verified with `/home/antigravity/.local/lean4/lean-4.35.0-linux/bin/lean`
+    (`Lean 4.35.0`, exit code `0`, zero warnings, zero `sorryAx`; `#print axioms`
+    reports only `[propext, Classical.choice, Quot.sound]`).
+  - **Proved theorems:**
+    1. `checkedRem64_pow2_total`: `checkedRem64 x (2^k)` never overflows or divides by zero for all `x : Int64` and `1 <= k <= 62` (including `Int64.minValue`).
+    2. `rem_pow2_eq_zero_iff_and_mask_eq_zero` & `rem_pow2_ne_zero_iff_and_mask_ne_zero`: universal exact equivalence across all $2^{64}$ signed `Int64`s and all 62 exponents `1 <= k <= 62`.
+    3. `eval_rem_pow2_cmp_zero_equiv`: **totality of operand `e` is NOT needed!** For any stateful, effectful, potentially-failing operand `e`, both sides evaluate `e` exactly once in the same position, preserving evaluation count, order, observable effects, failure error/span, and negative integers.
+    4. Negative-control counterexample theorems: `neg_control_rem2_eq_one_not_equiv` (witness `-1`), `neg_control_rem_neg1_overflows` (`Int64.minValue`), `neg_control_rem_zero_div0` (`0`).
+  - **Value at the XSH layer vs native backend:** `objdump -d` in LAB-3 showed LLVM/GCC already strength-reduce `i % 2 == 0` to `test $0x1, %cl` in native code, whereas XSH's indexed interpreter (`scalar_calls.rs` + `values.rs`) does NOT and executes full `checked_int_binary(Rem)` + 4 bytecode ops. Integrating `RemPow2IsZero` in `scalar_calls.rs` and `values.rs` directly speeds up interpreted XSH loops (measurements appended below).
 
 ### Decision
-**Adopt for RFC** (scalar strength-reduction pass in `scalar_calls.rs` /
-`in_place.rs` once stabilization completes and `lake` verifies
-`RemPow2BitAnd.lean`). Offline search infrastructure (`xsh-superopt`) stays out
-of the shipping compiler.
+**Adopt single validated optimization (`RemPow2IsZero`); keep remaining 195 empirical candidates offline.** Kernel-checked in Lean 4.35.0; integrated on `research/singularity-v2` in `scalar_calls.rs` and `values.rs` for differential and performance qualification.
+
 

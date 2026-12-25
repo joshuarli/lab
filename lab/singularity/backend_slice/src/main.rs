@@ -293,30 +293,61 @@ fn main() {
     let corpus = Path::new("/home/antigravity/w/xsh/formal/corpora/ArithCases.txt");
     let checked = verify_lean_arith_corpus(corpus);
     println!("=== LEAN ARITHMETIC CONFORMANCE ===");
-    println!("  Verified {checked}/720 vectors from formal/corpora/ArithCases.txt: 100% parity (Lean == Generated Rust == AOT Stencils).");
+    println!("  Verified {checked}/720 vectors from formal/corpora/ArithCases.txt: 100% parity (Lean == Generated Rust == Precompiled C Functions).");
 
-    let n: i64 = 200_000;
+    // Runtime-supplied input sizes (from CLI argv or default scaling ladder) to prevent constant folding.
+    let sizes: Vec<i64> = {
+        let cli: Vec<i64> = std::env::args()
+            .skip(1)
+            .filter_map(|s| s.parse::<i64>().ok())
+            .collect();
+        if cli.is_empty() {
+            vec![100_000, 200_000, 1_000_000, 5_000_000]
+        } else {
+            cli
+        }
+    };
+
     let reps = 21;
-    let (r_inl, v1) = median_ns(reps, || rust_kernel_inline(black_box(n)));
-    let (s_inl, v2) = median_ns(reps, || unsafe { stencil_kernel_inline(black_box(n)) });
-    assert_eq!(v1, v2);
+    println!("\n=== MULTI-SIZE RUNTIME-INPUT SCALING (median of {reps} runs, in-process loop time) ===");
+    println!("  Note: `stencils.c` benchmarks precompiled C functions (upper-bound native code quality), NOT runtime Copy-and-Patch codegen/patching.");
+    for &n in &sizes {
+        let (r_inl, v1) = median_ns(reps, || rust_kernel_inline(black_box(n)));
+        let (s_inl, v2) = median_ns(reps, || unsafe { stencil_kernel_inline(black_box(n)) });
+        assert_eq!(v1, v2);
+        // Independent closed-form oracle for sum_{i=0}^{n-1} (2i + 1) = n^2
+        assert_eq!(v1, XshIntRes { value: n.checked_mul(n).unwrap(), status: 0 });
 
-    let (r_br_rem, v3) = median_ns(reps, || rust_kernel_branch_rem(black_box(n)));
-    let (s_br_rem, v4) = median_ns(reps, || unsafe { stencil_kernel_branch_rem(black_box(n)) });
-    assert_eq!(v3, v4);
+        let (r_br_rem, v3) = median_ns(reps, || rust_kernel_branch_rem(black_box(n)));
+        let (s_br_rem, v4) = median_ns(reps, || unsafe { stencil_kernel_branch_rem(black_box(n)) });
+        assert_eq!(v3, v4);
+        // Independent closed-form oracle for sum_{i=0}^{n-1} ((-1)^i * i) = -n/2 (even n)
+        let expected_branch = if n % 2 == 0 { -(n / 2) } else { n / 2 };
+        assert_eq!(v3, XshIntRes { value: expected_branch, status: 0 });
 
-    let (r_br_and, v5) = median_ns(reps, || rust_kernel_branch_bitand(black_box(n)));
-    let (s_br_and, v6) = median_ns(reps, || unsafe { stencil_kernel_branch_bitand(black_box(n)) });
-    assert_eq!(v5, v6);
-    assert_eq!(v3, v5, "LAB-5 bitand rewrite must preserve exact branch-a result");
+        let (r_br_and, v5) = median_ns(reps, || rust_kernel_branch_bitand(black_box(n)));
+        let (s_br_and, v6) = median_ns(reps, || unsafe { stencil_kernel_branch_bitand(black_box(n)) });
+        assert_eq!(v5, v6);
+        assert_eq!(v3, v5);
 
-    println!("\n=== 200,000-ITERATION KERNEL THROUGHPUT (median of {reps} runs) ===");
-    println!("  inline-a (total += i*2+1, out={}):     Rust={:.3} ms  |  AOT Stencil={:.3} ms  (ratio {:.2}x)",
-        v1.value, r_inl as f64 / 1e6, s_inl as f64 / 1e6, r_inl as f64 / s_inl.max(1) as f64);
-    println!("  branch-a (i % 2 == 0, out={}):        Rust={:.3} ms  |  AOT Stencil={:.3} ms",
-        v3.value, r_br_rem as f64 / 1e6, s_br_rem as f64 / 1e6);
-    println!("  branch-a LAB-5 ((i&1)==0, out={}):    Rust={:.3} ms  |  AOT Stencil={:.3} ms",
-        v5.value, r_br_and as f64 / 1e6, s_br_and as f64 / 1e6);
+        println!(
+            "  n={n:<9} | inline: Rust={:6.3} ms ({:.2} ns/it), C={:6.3} ms ({:.2} ns/it) [out={}]",
+            r_inl as f64 / 1e6,
+            r_inl as f64 / n as f64,
+            s_inl as f64 / 1e6,
+            s_inl as f64 / n as f64,
+            v1.value
+        );
+        println!(
+            "  n={n:<9} | branch: Rust(rem)={:6.3} ms, Rust(and)={:6.3} ms, C(rem)={:6.3} ms, C(and)={:6.3} ms ({:.2} ns/it) [out={}]",
+            r_br_rem as f64 / 1e6,
+            r_br_and as f64 / 1e6,
+            s_br_rem as f64 / 1e6,
+            s_br_and as f64 / 1e6,
+            r_br_rem as f64 / n as f64,
+            v3.value
+        );
+    }
 
     measure_aot_compile_and_size();
 }

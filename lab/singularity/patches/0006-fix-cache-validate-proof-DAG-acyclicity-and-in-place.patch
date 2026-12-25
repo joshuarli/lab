@@ -1,0 +1,143 @@
+From 5d247bd281c69df740c9b8aa392b45907ca1348b Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:41:50 +0000
+Subject: [PATCH 6/8] fix(cache): validate proof DAG acyclicity and in-place
+ tag eligibility
+
+---
+ src/runtime/eval/indexed/full/structure.rs | 55 +++++++++++++++++-----
+ tests/runtime/prepared_cache.rs            | 22 +++++++--
+ 2 files changed, 61 insertions(+), 16 deletions(-)
+
+diff --git a/src/runtime/eval/indexed/full/structure.rs b/src/runtime/eval/indexed/full/structure.rs
+index 5f9e39b7..5d2da4a0 100644
+--- a/src/runtime/eval/indexed/full/structure.rs
++++ b/src/runtime/eval/indexed/full/structure.rs
+@@ -403,21 +403,44 @@ impl ProofBounds<'_> {
+         }
+     }
+ 
+-    fn check_node(&self, node: &in_place::ImmediateNode) -> Result<(), IrVerifyError> {
++    fn prior_node(&self, limit: usize, node: u32) -> Result<(), IrVerifyError> {
++        if (node as usize) < limit {
++            Ok(())
++        } else {
++            Err(refuse_proof(format_args!("names node {node} outside prior DAG prefix {limit}")))
++        }
++    }
++
++    fn prior_operand(&self, limit: usize, operand: &in_place::ImmediateOperand) -> Result<(), IrVerifyError> {
++        match operand.mode {
++            in_place::OperandMode::Lazy if (operand.instruction as usize) < limit => {}
++            in_place::OperandMode::Lazy => return Err(refuse_proof("names a lazy operand outside its prior DAG prefix")),
++            in_place::OperandMode::InPlace | in_place::OperandMode::Atom => self.instruction(operand.instruction)?,
++        }
++        if operand.node == in_place::NO_NODE { Ok(()) } else { self.node(operand.node) }
++    }
++
++    fn check_node(&self, index: usize, node: &in_place::ImmediateNode) -> Result<(), IrVerifyError> {
+         use in_place::ImmediateNode as N;
+         match node {
+             N::Int(_) | N::Bool(_) | N::Str(_) => Ok(()),
+             N::IntSlot { slot, .. } | N::IntField { slot, .. } | N::IntByteLen { slot, .. } | N::IntCountLines { slot, .. }
+             | N::StrPredicate { slot, .. } | N::StrContains { slot, .. } | N::TrimEmpty { slot, .. } | N::TrimStrPredicate { slot, .. } => self.slot(*slot),
+             N::BoolSlot(slot) | N::Param(slot) => self.slot(*slot),
+-            N::IntBinary { left, right, .. } | N::IntCompare { left, right, .. } | N::Binary { left, right, .. } => { self.node(*left)?; self.node(*right) }
+-            N::IntListIndex { slot, index, .. } => { self.slot(*slot)?; self.node(*index) }
+-            N::IntByteAt { slot, index, default, .. } => {
++            N::IntBinary { left, right, .. } | N::IntCompare { left, right, .. } | N::Binary { left, right, .. } => {
++                self.prior_node(index, *left)?;
++                self.prior_node(index, *right)
++            }
++            N::IntListIndex { slot, index: child, .. } => {
+                 self.slot(*slot)?;
+-                self.node(*index)?;
+-                if *default == in_place::NO_NODE { Ok(()) } else { self.node(*default) }
++                self.prior_node(index, *child)
+             }
+-            N::BoolNot(value) => self.node(*value),
++            N::IntByteAt { slot, index: child, default, .. } => {
++                self.slot(*slot)?;
++                self.prior_node(index, *child)?;
++                if *default == in_place::NO_NODE { Ok(()) } else { self.prior_node(index, *default) }
++            }
++            N::BoolNot(value) => self.prior_node(index, *value),
+         }
+     }
+ 
+@@ -428,6 +451,14 @@ impl ProofBounds<'_> {
+             || [table.rows.len(), table.branches.len(), table.arms.len(), table.lazies.len(), table.nodes.len()].into_iter().any(|len| len >= IR_NONE as usize) {
+             return Err(refuse_proof("tables differ in length from the program they prove"));
+         }
++        for (&marked, &tag) in in_place.iter().zip(&store.tags) {
++            if marked
++                && tag.in_place_class() != super::schema::InPlaceClass::Operands
++                && !matches!(tag, FullTag::ExprValueBlock | FullTag::StmtValue)
++            {
++                return Err(refuse_proof("marks a scheduled instruction as in-place"));
++            }
++        }
+         for &start in &table.blocks {
+             self.optional_row(start)?;
+         }
+@@ -450,14 +481,14 @@ impl ProofBounds<'_> {
+             }
+             self.row(arm.body)?;
+         }
+-        for lazy in &table.lazies {
+-            self.operand(&lazy.left)?;
+-            self.operand(&lazy.right)?;
++        for (index, lazy) in table.lazies.iter().enumerate() {
++            self.prior_operand(index, &lazy.left)?;
++            self.prior_operand(index, &lazy.right)?;
+             self.instruction(lazy.sites.0)?;
+             self.instruction(lazy.sites.1)?;
+         }
+-        for node in &table.nodes {
+-            self.check_node(node)?;
++        for (index, node) in table.nodes.iter().enumerate() {
++            self.check_node(index, node)?;
+         }
+         let mut previous = None;
+         for (body, range) in &table.ranges {
+diff --git a/tests/runtime/prepared_cache.rs b/tests/runtime/prepared_cache.rs
+index 7b4ef21e..8991f8db 100644
+--- a/tests/runtime/prepared_cache.rs
++++ b/tests/runtime/prepared_cache.rs
+@@ -2930,15 +2930,29 @@ fn prepared_cache_resealed_in_place_tampering_passes_bounds_and_is_caught_by_ora
+         proof[in_place.clone()].iter().all(|&b| b <= 1),
+         "in_place entries must be booleans"
+     );
+-    // Flip a 0 -> 1 (or first byte) inside the proof's in_place table and reseal the envelope.
++    // 1. Flip a 0 -> 1 inside the proof's in_place table (scheduled instruction) and reseal:
++    // lightweight local tag-class validation (LAB-8 Option B) refuses it at load time.
++    if let Some(pos) = proof[in_place.clone()].iter().position(|&b| b == 0) {
++        let mut forged = bytes.clone();
++        forged[proof_start + in_place.start + pos] = 1;
++        let forged = reseal(forged);
++        std::fs::write(&path, &forged).expect("write resealed scheduled-tamper entry");
++        let (_, line) = xsh_in(&tool, args, &cache, &[], None);
++        assert_eq!(entry_outcome(&line), ("hit", "none"), "scheduled tamper: {line}");
++        assert_eq!(entry_proof(&line), "refused", "scheduled 0->1 tamper must be refused locally: {line}");
++    }
++
++    // 2. Flip a 1 -> 0 inside the proof's in_place table (operand instruction) and reseal:
++    // passes lightweight local checks (XSH-483 structural-always/semantic-trusted split),
++    // but XSH_PREPARED_CACHE_ORACLE=1 detects the mismatch against re-derived marks.
+     let target_offset = proof[in_place.clone()]
+         .iter()
+-        .position(|&b| b == 0)
++        .position(|&b| b == 1)
+         .map_or(in_place.start, |pos| in_place.start + pos);
+     let mut forged = bytes.clone();
+-    forged[proof_start + target_offset] ^= 1;
++    forged[proof_start + target_offset] = 0;
+     let forged = reseal(forged);
+-    std::fs::write(&path, &forged).expect("write resealed forged entry");
++    std::fs::write(&path, &forged).expect("write resealed operand-tamper entry");
+ 
+     // Normal mode (XSH_PREPARED_CACHE_ORACLE unset): passes ProofBounds and is accepted as trusted.
+     let (_, line) = xsh_in(&tool, args, &cache, &[], None);
+-- 
+2.56.1
+

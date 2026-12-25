@@ -1,0 +1,103 @@
+From 48e748acb5fedab43e8d6310b9c23279720604de Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:27:05 +0000
+Subject: [PATCH 3/8] perf(eval): release unique shared-list weak caches before
+ CoW mutation
+
+---
+ src/runtime/eval.rs | 51 ++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 50 insertions(+), 1 deletion(-)
+
+diff --git a/src/runtime/eval.rs b/src/runtime/eval.rs
+index 91450d02..707b3293 100644
+--- a/src/runtime/eval.rs
++++ b/src/runtime/eval.rs
+@@ -3383,6 +3383,34 @@ thread_local! {
+         const { std::cell::RefCell::new([const { None }; LIST_EXTENSION_CACHE]) };
+ }
+ 
++/// Drops this thread's weak fact and extension entries for `items` when it is
++/// uniquely owned (`strong_count == 1`), so `Arc::make_mut` can mutate in place
++/// instead of cloning the entire vector on every write. If another holder (e.g.
++/// `ACCEPTED` or another thread) still retains a `Weak`, `Arc::make_mut` keeps
++/// cloning to a fresh address automatically.
++fn release_shared_list_weak_caches(items: &Arc<Vec<LoweredValue>>) {
++    let address = Arc::as_ptr(items);
++    let entry = (address as usize >> 4) % SHARED_LIST_FACT_CACHE;
++    SHARED_LIST_FACTS.with_borrow_mut(|cache| {
++        if cache[entry]
++            .as_ref()
++            .is_some_and(|known| std::ptr::eq(known.items.as_ptr(), address))
++        {
++            cache[entry] = None;
++        }
++    });
++    LIST_EXTENSIONS.with_borrow_mut(|cache| {
++        for slot in cache.iter_mut() {
++            if slot.as_ref().is_some_and(|ext| {
++                std::ptr::eq(ext.target.as_ptr(), address)
++                    || std::ptr::eq(ext.source.as_ptr(), address)
++            }) {
++                *slot = None;
++            }
++        }
++    });
++}
++
+ /// Append to a shared list. When another holder remembers the list by
+ /// identity (it has a weak reference), the new identity is recorded as an
+ /// extension of the old one, so a check that accepted the old contents need
+@@ -3390,11 +3418,21 @@ thread_local! {
+ /// a list with a weak reference is moved by every write, so a recorded pair
+ /// always names the old contents and a list that begins with them.
+ fn append_shared_list(items: &mut Arc<Vec<LoweredValue>>, suffix: &mut Vec<LoweredValue>) {
++    let facts = known_shared_list_facts(items);
++    let unique = Arc::strong_count(items) == 1;
++    if unique {
++        release_shared_list_weak_caches(items);
++    }
+     if std::sync::Arc::weak_count(items) == 0 {
++        let inert = facts.inert && suffix.iter().all(LoweredValue::is_inert);
++        let context_plain =
++            inert || facts.context_plain && suffix.iter().all(|item| item.is_plain_data(true));
+         Arc::make_mut(items).append(suffix);
++        if context_plain && items.len() >= SHARED_LIST_FACT_MIN_LEN {
++            remember_shared_list_facts(items, SharedListFacts { inert, context_plain });
++        }
+         return;
+     }
+-    let facts = known_shared_list_facts(items);
+     let inert = facts.inert && suffix.iter().all(LoweredValue::is_inert);
+     let context_plain = inert || facts.context_plain && suffix.iter().all(|item| item.is_plain_data(true));
+     let source = Arc::downgrade(items);
+@@ -3413,6 +3451,9 @@ fn replace_shared_list_item(items: &mut Arc<Vec<LoweredValue>>, index: usize, va
+     let facts = known_shared_list_facts(items);
+     let inert = facts.inert && value.is_inert();
+     let context_plain = inert || facts.context_plain && value.is_plain_data(true);
++    if Arc::strong_count(items) == 1 {
++        release_shared_list_weak_caches(items);
++    }
+     Arc::make_mut(items)[index] = value;
+     if context_plain {
+         remember_shared_list_facts(items, SharedListFacts { inert, context_plain });
+@@ -3424,9 +3465,17 @@ fn replace_shared_list_item(items: &mut Arc<Vec<LoweredValue>>, index: usize, va
+ fn a_replaced_item_keeps_only_the_facts_it_shares() {
+     let mut items = Arc::new(vec![LoweredValue::Int(1); SHARED_LIST_FACT_MIN_LEN]);
+     assert!(shared_list_is_inert(&items));
++    let original_ptr = Arc::as_ptr(&items);
+     replace_shared_list_item(&mut items, 0, LoweredValue::Int(2));
++    assert_eq!(Arc::as_ptr(&items), original_ptr, "uniquely owned list mutates in place without cloning");
++    assert!(known_shared_list_facts(&items).inert);
++    append_shared_list(&mut items, &mut vec![LoweredValue::Int(9)]);
++    assert_eq!(Arc::as_ptr(&items), original_ptr, "uniquely owned append stays in place without cloning");
+     assert!(known_shared_list_facts(&items).inert);
++    let snapshot = Arc::clone(&items);
+     replace_shared_list_item(&mut items, 0, lowered_str_view_value(Arc::from(" row "), 1, 4));
++    assert_ne!(Arc::as_ptr(&items), Arc::as_ptr(&snapshot), "aliased snapshot forces CoW clone");
++    assert!(matches!(snapshot[0], LoweredValue::Int(2)), "snapshot value preserved");
+     let facts = known_shared_list_facts(&items);
+     assert!(facts.context_plain && !facts.inert);
+     replace_shared_list_item(&mut items, 1, LoweredValue::Int(3));
+-- 
+2.56.1
+

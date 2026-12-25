@@ -145,50 +145,39 @@ sit in a path candidates cannot write; thresholds are fixed in the registration
 page before the run and amended only by appended deviations; a candidate that
 improves a number by narrowing scope is rejected by the admission rule.
 
-## Resume state (updated 2026-12-25 UTC)
-1. **Completed & evidenced (all CPU-only, zero paid spend, zero production merges):**
-   - **LAB-2 (Program A):** 15-item inventory independently reviewed
-     (`2026-12-24-lab2-inventory.md`); all 3 priority gaps closed & verified in
-     `--profile verification` (`2026-12-24-lab2-step2-harness.md`, patch at
-     `lab/singularity/patches/xsh-lab2-step2.patch`).
-   - **LAB-3 (Program B, pre-stabilization):** 720/720 Lean `ArithCases.txt`
-     parity across Generated Rust & AOT Stencils; 160x–1,429x speedups over XSH
-     interpreter on 200k-iter kernels; 14.4 KB AOT stencil binaries; IR row
-     census (`8 Int` + `12 Bool` + `11 ImmediateRow` + `19 ImmediateNode`);
-     Bun AOT analysis (`2026-12-25-lab3-backend-feasibility.md`, code in
-     `lab/singularity/backend_slice/`).
-   - **LAB-4 (Program C):** 15-workload quiet-window `xsht runtime-stats`
-     attribution (`2026-12-25-lab4-ownership-attribution.md`); cycle-freedom
-     verified for all plain XSH data; `record-return-{a,b}` shows 99.97%
-     ephemeral heap allocations (`400,126` allocs / `24 MB` vs `7.4 KB` peak);
-     `SHARED_LIST_FACTS` `Weak` CoW-pin pitfall identified.
-   - **LAB-5 + Program G (Program E + Focused Translation Validation):**
-     Offline superoptimizer (`lab/singularity/superopt/`) rejected 7/7 negative
-     controls, admitted 3/3 positive controls, collapsed 606 rewrites to a
-     196-rule irreducible basis, and autonomously discovered previously
-     unimplemented **`(x % 2^k) == 0 ==> (x & (2^k - 1)) == 0`**
-     (`2026-12-25-lab5-scalar-discovery.md`), paired with zero-`sorry` Lean 4
-     proof `lab/singularity/proofs/RemPow2BitAnd.lean` (`SPEC_PROVED`, pending
-     `lake` kernel check on a Lean-equipped host).
-   - **LAB-7 (Program D, Stream Fusion):** Canonical 50,000-record
-     `where |> map |> reduce` vs fused single loop measured via `xsht runtime-stats`:
-     `137.64 ms -> 12.02 ms` (**11.45x speedup**) and `100,196 -> 124` allocs
-     (**99.88% fewer allocations**, `10.76 MB -> 8.36 KB`).
-   - **LAB-8 (Program F, XSH-483 & PCC):** Cold `215.25 ms` -> provisional
-     `133.77 ms` -> promoted `XSHPRF01` trusted `20.89–22.11 ms` (`+8.55 ms`
-     over `12.34 ms` empty baseline, **14.2x warm speedup over provisional**),
-     vs `82.75 ms` under `XSH_PREPARED_CACHE_ORACLE=1`; item-15 resealed
-     proof-table trust boundary documented for owner disposition.
-2. **Owner checkpoints / remaining external blockers:**
-   - **Stabilization exit items 2 & 3** remain unrecorded (`xsh@93f6b993` Release
-     workflow still in progress); once recorded and the XSH-in-XSH lexer is
-     authored, LAB-3 moves into the stabilization-unlocked lexer vertical slice.
-   - **XSH PR authorization:** owner approval needed before opening XSH PRs for
-     (a) `xsh-lab2-step2.patch` (`xsh-fuzz` + item-15 test), (b) LAB-5
-     `rem-pow2-to-bitand` in `scalar_calls.rs` / `in_place.rs`, (c) LAB-4
-     unboxed record returns + CFG `hand_over`, (d) LAB-7 stream fusion, and
-     (e) LAB-8 `XSHPRF01` threat-model disposition.
-   - **Lean 4 kernel check:** run `lake` on `lab/singularity/proofs/RemPow2BitAnd.lean`
-     on a Lean-equipped host (no `lean`/`lake` on this devbox).
-   - **Model budget:** LAB-6 (paper-anchor efficacy) and LAB-5 LLM proposer
-     remain blocked until paid model spend is authorized.
+## Resume state (updated 2026-12-25 UTC — Phase II Convergence & Qualification)
+
+### Live pins refreshed (2026-12-25 UTC)
+- `laputa-systems/xsh`: `origin/master` = `375bafb2724aec366a0239b931fe727b291d627f` (with `FsFile` locks; Linux stabilization **CLOSED** on `release-93f6b993`). Local branch `research/singularity-v2` carries 8 clean atomic commits on top of `375bafb2`, exported as `lab/singularity/patches/0001..0008-*.patch`.
+- `laputa-systems/stuff`: `origin/main` = `c6fb886` (contains `2ce32337` recording Linux stabilization closed, Stuff/Buildlib/Laputa acceptance passing on `release-93f6b993`, and native lexer lane active on `dev/source_metrics.xsh::lex` with stop criteria: ≤1/5 interpreter instructions, zero `unsafe`, no duplicate strings/lists/maps).
+- `joshuarli/usr`: `origin/main` = `8826189`.
+- `joshuarli/lab`: branch `research/singularity-v2` (PR #4).
+- Pinned Lean 4 toolchain (`formal/lean-toolchain` = `leanprover/lean4:v4.35.0`) installed and used for kernel-checked proofs.
+
+### Phase II Convergence Deliverables (all CPU-only, zero paid spend, zero `unsafe`, zero unauthorized merges)
+1. **LAB-2 (Validation Harness, patch `0001`):** Rebased cleanly onto `xsh@375bafb2`; all 3 priority gaps pass (`domain_failures_run_defers_and_report_expected_error` 24/24 seeds, `lazy_stream_producer_stops_early_and_runs_defers`, `prepared_cache_resealed_in_place_tampering`). Coverage inventory accurately distinguishes partial/manual vs generated/oracle coverage (no overclaiming).
+2. **LAB-3 (Native Compilation Convergence):** Synchronized with active native lexer lane (`docs/native-baseline@bee867b3`, `dev/source_metrics.xsh::lex`, stop criteria respected — no competing backend built). Adversarially audited `backend_slice`: `objdump -d` confirms genuine 7-instruction checked inner loop with `jo`/`jno` overflow checks; runtime-argv multi-size runs (`100k`..`5M`) prove linear `O(n)` scaling (`0.62–1.21 ns/iter`); `stencils.c` accurately relabeled as precompiled C upper-bound functions (not a runtime Copy-and-Patch emitter).
+3. **LAB-4 (Ownership & Representation, patches `0003` + `0005` + `0007`):**
+   - Full value ownership graph audited: strictly acyclic DAG across 30+ variants; sole cycle-capable exception is `Stream` (`QueueStream` / `ScriptProducer`), broken on scope exit via `OwnedStream`.
+   - **LAB-4A (`0003`):** Fixed `SHARED_LIST_FACTS`/`LIST_EXTENSIONS` `Weak`-ref O(N²) CoW clone cascade when `Arc::strong_count == 1`; verified in-place pointer preservation and snapshot CoW isolation via Rust unit test + native test.
+   - **LAB-4B (`0005`):** Implemented inline 32-byte-preserving `LoweredValue::RecordInt2` (`callback_runtime_layouts`: `LoweredValue=32`) across 20 files with zero wire-format change. Eliminates **99.97%** of allocations on `record-return-a` (`400,126 -> 130`, `24 MB -> 9.5 KB`, `189.5 -> 153.5 ms`) and **99.96%** on `record-return-b` (`400,151 -> 155`, `24 MB -> 12.3 KB`, `96.9 -> 74.4 ms`).
+4. **LAB-5 + Program G (Superoptimization & Formal Proof, patch `0002` + `RemPow2BitAnd.lean`):**
+   - **Kernel-checked `SPEC_PROVED`** with pinned `lean v4.35.0` (exit 0, zero warnings, zero `sorryAx`, axioms `[propext, Classical.choice, Quot.sound]`): covers ALL `1 <= k <= 62`, both `== 0` and `!= 0`, all signed `Int64` (incl. `Int64.minValue`), and arbitrary effectful/failing operand `e` (proving totality is NOT required), plus 3 negative-control counterexamples.
+   - Integrated into `scalar_calls.rs` (`IntBoolOp::RemPow2IsZero`) and `indexed_run/values.rs` (`eval_immediate_bool`); quiet-window speedups: `boolean-a` `42.85 -> 35.80 ms` (**1.20×**), `branch-a` `177.23 -> 161.58 ms` (**1.10×**).
+   - 196-rule superopt basis accurately labeled as finite empirical equivalence (10,577 environments), NOT universally verified.
+5. **LAB-7 (Automatic Stream Fusion, patches `0004` + `0007` + `0008`):**
+   - Implemented automatic serial `Fold` fusion, `IndexedPipelineItems::{IntRange, SharedSlice}` (with `Arc::strong_count == 1` ownership guard), `IndexedIntExpr::Field`, and `IndexedScalarExpr::RecordInt2`.
+   - Unmodified idiomatic streaming 50k-record pipeline runs in **`17.25 ms` / `180` allocs** (vs `137.64 ms` / `100,196` allocs baseline: **8.0× speedup**, **99.82% fewer allocations**, **95.8%** of manual loop opportunity recovered). Scalar range pipeline hits **`11.98 ms`** (parity with manual `for`-loop witness). List-backed 50k pipeline runs in `69.86 ms` / `206` allocs (99.79% fewer allocs; pipeline portion `~8–13 ms` beats manual `for r in items` loop at `15.39 ms`).
+   - All negative controls pass in default and `XSH_INTERNAL_TEST_FORCE_FRAMES=1` modes; remaining `initial` wrapper materialization and `ListComp` producer deforestation are documented honestly.
+6. **LAB-8 (Prepared-Image Trust Disposition, patch `0006`):**
+   - Implemented Option B lightweight local checks in `ProofBounds::check`: strict DAG acyclicity (`child < index`) on `ImmediateNode`/`ImmediateLazy` + `InPlaceClass` tag-eligibility on `in_place` marks.
+   - Qualified across 4 real multi-module fleet CLIs (`jq`, `xsh/dev/main`, `stuff/upgrades/cli`, `stuff/fleet/cli`): **10.86×–26.38× end-to-end** (**18.42×–47.93× excess-over-empty**) at zero measurable overhead over Option A, vs `1.32×–3.87×` penalty for full verifier (`XSH_PREPARED_CACHE_VERIFY=full`); **66/66** `runtime::prepared_cache::*` tests pass.
+7. **Real Fleet Consumer Qualification:**
+   - **102/102** XSH native tests (Phase II controls default + `FORCE_FRAMES=1` + 13 core suites), **66/66** `prepared_cache` integration tests, **2/2** `xsh-fuzz` soundness tests, **2/2** Rust layout/CoW unit tests, **38/38** `xsh/dev/tests/test-ratchets.xsh`, and **56/56** Stuff pure-compute fleet tests (`upgrades/{planner,graph,evidence,baseline}`, `repomod/{dependency_analysis,dependency_risk,clean}`) pass with zero regressions.
+   - Real consumer prep vs exec baselines captured on `showcase/{tokei,loc,jq}.xsh` and `dev/ratchets.xsh`.
+
+### Remaining Owner Checkpoints
+- **XSH PR integration:** Owner review/approval to open focused PRs on `laputa-systems/xsh` from `lab/singularity/patches/0001..0008-*.patch` (can be split cleanly as: PR 1 LAB-2 correctness + LAB-8 Option B cache hardening [`0001`+`0006`]; PR 2 LAB-5 Lean-proved `RemPow2IsZero` [`0002`]; PR 3 LAB-4 `SHARED_LIST_FACTS` CoW + `RecordInt2` [`0003`+`0005`]; PR 4 LAB-7 automatic pipeline fusion + controls [`0004`+`0007`+`0008`]).
+- **Native lexer lane handoff:** Coordinate with the active `dev/source_metrics.xsh::lex` owner to share `RecordInt2` and scalar/fusion invariants.
+- **Parked (unchanged):** LAB-6 (paper-anchor paid experiment), local inference, XSH-in-XSH, broad proof expansion.
+

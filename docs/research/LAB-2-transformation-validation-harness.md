@@ -95,13 +95,20 @@ already provides `shrink_program`/`shrink_text`/`minimize`/`reduce`. Step 2
 design is registered in `lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`.
 
 ## Decision
-**Adopt (research complete; awaiting owner authorization for XSH PR).**
+**Adopt (Phase II correctness batch rebased onto `xsh@375bafb2`, commit `0b275213`).**
 - Step 1 inventory (`lab/evidence/refresh/2026-12-24-lab2-inventory.md`) mapped
-  all 15 scope items (independently reviewed), surfaced `crates/xsh-fuzz`'s
-  existing generator + reference evaluator + shrinker (`shrink_program`/`minimize`),
-  and identified 3 priority gaps (items 15, 2, 10).
-- Step 2 (`lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`, patch at
-  `lab/singularity/patches/xsh-lab2-step2.patch`) closed all 3 gaps with passing
-  `--profile verification` tests (0.10s, 39.28s, 0.05s).
+  all 15 scope items (independently reviewed): **5 `none`** (items 1, 3, 4, 9,
+  11) and **10 `generator-missing`** (items 2, 5, 6, 7, 8, 10, 12, 13, 14, 15).
+  It did NOT claim all 15 items have generated independent oracles; it surfaced
+  `crates/xsh-fuzz`'s existing generator, independent reference evaluator, and
+  shrinker (`shrink_program`/`minimize`).
+- Step 2 (`lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`) closed the 3
+  highest-priority gaps (item 2 `Flow::Domain` + `defer`, item 10 lazy `stream`
+  early exit + LIFO `defer`s, item 15 resealed proof-table tampering control)
+  with passing `--profile verification` tests (`0.10s`, `39.28s`, `0.05s`).
+  Seven `generator-missing` items (5, 6, 7, 8, 12, 13, 14) remain fixed-only
+  and will be extended specifically as native, fusion, and ownership work
+  requires them.
 - Receiving owner: XSH (`crates/xsh-fuzz/`, `tests/runtime/prepared_cache.rs`).
+
 

@@ -1,0 +1,230 @@
+From 46cc748f290b068e81ce04a02e1d78fd6fea36f4 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 04:38:22 +0000
+Subject: [PATCH 2/8] perf(eval): strength-reduce power-of-two rem zero checks
+
+---
+ src/runtime/eval/indexed/full/scalar_calls.rs | 74 +++++++++++++++++++
+ .../eval/lowered_run/indexed_run/values.rs    | 35 +++++++++
+ tests/xsh/int-arithmetic-routes.xsh           | 42 +++++++++++
+ 3 files changed, 151 insertions(+)
+
+diff --git a/src/runtime/eval/indexed/full/scalar_calls.rs b/src/runtime/eval/indexed/full/scalar_calls.rs
+index a5f6239c..26cfd7ec 100644
+--- a/src/runtime/eval/indexed/full/scalar_calls.rs
++++ b/src/runtime/eval/indexed/full/scalar_calls.rs
+@@ -353,6 +353,9 @@ enum IntBoolOp {
+     Binary { op: BinaryOp, span: Span },
+     Compare(BinaryOp),
+     BitOp { op: BitOp, span: Span },
++    /// Kernel-checked (LAB-5 / RemPow2BitAnd.lean): `(x % 2^k) == 0` / `!= 0`
++    /// strength-reduced to `((x & (2^k - 1)) == 0) ^ negate` for `1 <= k <= 62`.
++    RemPow2IsZero { mask: i64, negate: bool },
+     BoolNot,
+     JumpIfFalse(u16),
+     Jump(u16),
+@@ -369,6 +372,64 @@ fn is_coverage_marker(op: IntBoolOp) -> bool {
+         | IntBoolOp::SelectIf { .. } | IntBoolOp::HitStatement(_))
+ }
+ 
++fn int_const_value(execution: &FullExecution<'_>, id: u32) -> Option<i64> {
++    let (tag, payload) = execution.instruction_id(id).ok()?;
++    match tag {
++        FullTag::IntInt => match IntView::decode(execution, tag, payload).ok()? {
++            IntView::Int(value) => Some(value),
++            _ => None,
++        },
++        FullTag::ExprInt => match ExprView::decode(execution, tag, payload).ok()? {
++            ExprView::Int(value) => Some(value),
++            _ => None,
++        },
++        _ => None,
++    }
++}
++
++fn int_rem_pow2_operand(execution: &FullExecution<'_>, id: u32) -> Option<(u32, i64)> {
++    let (tag, payload) = execution.instruction_id(id).ok()?;
++    let (lhs, rhs) = match tag {
++        FullTag::IntBinary => match IntView::decode(execution, tag, payload).ok()? {
++            IntView::Binary { op: BinaryOp::Rem, left, right, .. } => (left.raw(), right.raw()),
++            _ => return None,
++        },
++        FullTag::ExprBinary => match ExprView::decode(execution, tag, payload).ok()? {
++            ExprView::Binary { op: BinaryOp::Rem, left, right, .. } => (left.raw(), right.raw()),
++            _ => return None,
++        },
++        _ => return None,
++    };
++    let divisor = int_const_value(execution, rhs)?;
++    if divisor >= 2 && (divisor as u64).is_power_of_two() {
++        Some((lhs, divisor - 1))
++    } else {
++        None
++    }
++}
++
++/// Matches `(e % 2^k) == 0`, `(e % 2^k) != 0`, `0 == (e % 2^k)`, or `0 != (e % 2^k)`
++/// for `1 <= k <= 62` (`2 <= divisor <= 2^62`). Sound for arbitrary (even failing or
++/// effectful) `e` because `e` is evaluated once and `2^k` never overflows or divides by zero.
++fn try_rem_pow2_zero(execution: &FullExecution<'_>, op: BinaryOp, left: u32, right: u32) -> Option<(u32, i64, bool)> {
++    let negate = match op {
++        BinaryOp::Eq => false,
++        BinaryOp::Ne => true,
++        _ => return None,
++    };
++    if int_const_value(execution, right) == Some(0)
++        && let Some((inner, mask)) = int_rem_pow2_operand(execution, left)
++    {
++        return Some((inner, mask, negate));
++    }
++    if int_const_value(execution, left) == Some(0)
++        && let Some((inner, mask)) = int_rem_pow2_operand(execution, right)
++    {
++        return Some((inner, mask, negate));
++    }
++    None
++}
++
+ fn without_call_markers(ops: &[IntBoolOp]) -> Box<[IntBoolOp]> {
+     without_observation_markers(ops, true)
+ }
+@@ -941,6 +1002,9 @@ fn eval_observed_ops<O: ScalarCallObserver>(
+                 let left = stack[sp - 1];
+                 stack[sp - 1] = op.apply(left, right, span)?;
+             }
++            IntBoolOp::RemPow2IsZero { mask, negate } => {
++                stack[sp - 1] = i64::from(((stack[sp - 1] & mask) == 0) ^ negate);
++            }
+             IntBoolOp::BoolNot => {
+                 stack[sp - 1] = i64::from(stack[sp - 1] == 0);
+             }
+@@ -1231,6 +1295,11 @@ impl<'a> BodyCompiler<'a> {
+                         return Some(ExprKind::Bool);
+                     }
+                     BoolView::IntCompare { op, left, right } => {
++                        if let Some((inner, mask, negate)) = try_rem_pow2_zero(execution, op, left.raw(), right.raw()) {
++                            if self.compile_expr(execution, inner, ops, remaining)? != ExprKind::Int { return None; }
++                            ops.push(IntBoolOp::RemPow2IsZero { mask, negate });
++                            return Some(ExprKind::Bool);
++                        }
+                         if self.compile_expr(execution, left.raw(), ops, remaining)? != ExprKind::Int { return None; }
+                         if self.compile_expr(execution, right.raw(), ops, remaining)? != ExprKind::Int { return None; }
+                         ops.push(IntBoolOp::Compare(op));
+@@ -1264,6 +1333,11 @@ impl<'a> BodyCompiler<'a> {
+                 Some(ExprKind::Int)
+             }
+             ExprView::Binary { op: op @ (BinaryOp::Eq | BinaryOp::Ne | BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge), left, right, .. } => {
++                if let Some((inner, mask, negate)) = try_rem_pow2_zero(execution, op, left.raw(), right.raw()) {
++                    if self.compile_expr(execution, inner, ops, remaining)? != ExprKind::Int { return None; }
++                    ops.push(IntBoolOp::RemPow2IsZero { mask, negate });
++                    return Some(ExprKind::Bool);
++                }
+                 let lk = self.compile_expr(execution, left.raw(), ops, remaining)?;
+                 let rk = self.compile_expr(execution, right.raw(), ops, remaining)?;
+                 if lk != rk || (lk == ExprKind::Bool && !matches!(op, BinaryOp::Eq | BinaryOp::Ne)) {
+diff --git a/src/runtime/eval/lowered_run/indexed_run/values.rs b/src/runtime/eval/lowered_run/indexed_run/values.rs
+index 97298f45..033a390e 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/values.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/values.rs
+@@ -834,6 +834,35 @@ fn eval_immediate_int(execution: &FullExecution<'_>, nodes: &[ImmediateNode], no
+     }
+ }
+ 
++/// Matches `(e % 2^k) == 0` / `!= 0` (and symmetric `0 == / != (e % 2^k)`)
++/// for `1 <= k <= 62` (kernel-checked in `RemPow2BitAnd.lean`).
++fn rem_pow2_zero_compare(nodes: &[ImmediateNode], left: u32, right: u32) -> Option<(u32, i64)> {
++    let rem_pow2 = |id: u32| -> Option<(u32, i64)> {
++        let &ImmediateNode::IntBinary { op: BinaryOp::Rem, left: inner, right: div, .. } = &nodes[id as usize] else {
++            return None;
++        };
++        let &ImmediateNode::Int(divisor) = &nodes[div as usize] else {
++            return None;
++        };
++        if divisor >= 2 && (divisor as u64).is_power_of_two() {
++            Some((inner, divisor - 1))
++        } else {
++            None
++        }
++    };
++    if matches!(nodes[right as usize], ImmediateNode::Int(0))
++        && let Some(matched) = rem_pow2(left)
++    {
++        return Some(matched);
++    }
++    if matches!(nodes[left as usize], ImmediateNode::Int(0))
++        && let Some(matched) = rem_pow2(right)
++    {
++        return Some(matched);
++    }
++    None
++}
++
+ fn eval_immediate_bool(execution: &FullExecution<'_>, nodes: &[ImmediateNode], node: u32, slots: &[LoweredValue], call_span: Span) -> Result<bool, RuntimeError> {
+     match &nodes[node as usize] {
+         &ImmediateNode::Bool(value) => Ok(value),
+@@ -844,6 +873,12 @@ fn eval_immediate_bool(execution: &FullExecution<'_>, nodes: &[ImmediateNode], n
+         },
+         &ImmediateNode::BoolNot(value) => Ok(!eval_immediate_bool(execution, nodes, value, slots, call_span)?),
+         &ImmediateNode::IntCompare { op, left, right } => {
++            if matches!(op, BinaryOp::Eq | BinaryOp::Ne)
++                && let Some((expr, mask)) = rem_pow2_zero_compare(nodes, left, right)
++            {
++                let value = eval_immediate_int(execution, nodes, expr, slots, call_span)?;
++                return Ok(((value & mask) == 0) ^ (op == BinaryOp::Ne));
++            }
+             let left = eval_immediate_int(execution, nodes, left, slots, call_span)?;
+             let right = eval_immediate_int(execution, nodes, right, slots, call_span)?;
+             Ok(match op {
+diff --git a/tests/xsh/int-arithmetic-routes.xsh b/tests/xsh/int-arithmetic-routes.xsh
+index 13dd34a3..f859d53a 100644
+--- a/tests/xsh/int-arithmetic-routes.xsh
++++ b/tests/xsh/int-arithmetic-routes.xsh
+@@ -170,3 +170,45 @@ test test_int_routes_report_each_failure_at_its_operator { |ctx|
+     assert constant.stdout == "", constant.stdout
+   }
+ }
++
++test test_rem_pow2_zero_strength_reduction { |ctx|
++  let script = r"""
++pure even2(x: Int) -> Bool { x % 2 == 0 }
++pure odd2(x: Int) -> Bool { x % 2 != 0 }
++pure sym_even4(x: Int) -> Bool { 0 == x % 4 }
++pure sym_odd8(x: Int) -> Bool { 0 != x % 8 }
++pure neg_eq1(x: Int) -> Bool { x % 2 == 1 }
++pure mod3(x: Int) -> Bool { x % 3 == 0 }
++pure pow2_62(x: Int) -> Bool { x % 4611686018427387904 == 0 }
++let min_i64 = -9223372036854775807 - 1
++let vals = [min_i64, min_i64 + 1, -1024, -9, -8, -7, -4, -3, -2, -1, 0, 1, 2, 3, 4, 7, 8, 9, 1024, 4611686018427387904, 9223372036854775807]
++for v in vals {
++  assert (v % 2 == 0) == even2(v)
++  assert (v % 2 != 0) == odd2(v)
++  assert (0 == v % 4) == sym_even4(v)
++  assert (0 != v % 8) == sym_odd8(v)
++  assert (v % 2 == 1) == neg_eq1(v)
++  assert (v % 3 == 0) == mod3(v)
++  assert (v % 4611686018427387904 == 0) == pow2_62(v)
++}
++assert !neg_eq1(-1)
++assert !(-1 % 2 == 1)
++assert even2(min_i64)
++assert pow2_62(min_i64)
++assert !odd2(min_i64)
++var calls = 0
++proc bump(v: Int) -> Result[Int] { calls += 1; Ok(v) }
++assert (bump(4)? % 2 == 0)
++assert calls == 1
++assert (0 != bump(-3)? % 2)
++assert calls == 2
++print "ok"
++"""
++  let default_run = test.expect(ctx, script, status: 0, stdout: ["ok"])?
++  assert default_run.stderr == "", default_run.stderr
++  let failing = test.expect(ctx, "let _ = (1 / 0) % 2 == 0\n", status: 3, stderr: ["division by zero", ":1:10"])?
++  assert failing.stdout == "", failing.stdout
++  let overflow = test.expect(ctx, "let m = -9223372036854775807 - 1\nlet _ = (m % -1) == 0\n", status: 3, stderr: ["integer overflow", ":2:10"])?
++  assert overflow.stdout == "", overflow.stdout
++}
++
+-- 
+2.56.1
+

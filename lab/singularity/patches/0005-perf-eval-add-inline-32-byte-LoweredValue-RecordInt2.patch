@@ -1,0 +1,1274 @@
+From 110bdb563b59f9aca891da6d46bad288e56c8585 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:39:21 +0000
+Subject: [PATCH 5/8] perf(eval): add inline 32-byte LoweredValue::RecordInt2
+ representation
+
+---
+ src/runtime/eval.rs                           | 141 +++++++++++++++++-
+ src/runtime/eval/indexed/full.rs              |  16 ++
+ src/runtime/eval/indexed/full/scalar_calls.rs |  13 ++
+ .../indexed/full/value_materialization.rs     |  11 ++
+ src/runtime/eval/json.rs                      |  13 ++
+ src/runtime/eval/lower.rs                     |  42 +++++-
+ src/runtime/eval/lower/values.rs              |   4 +
+ src/runtime/eval/lowered_ops.rs               | 105 ++++++++++---
+ src/runtime/eval/lowered_run.rs               |  65 +++++++-
+ src/runtime/eval/lowered_run/indexed_run.rs   |  58 ++++++-
+ .../lowered_run/indexed_run/assignments.rs    |   2 +-
+ .../eval/lowered_run/indexed_run/context.rs   |   4 +
+ .../lowered_run/indexed_run/explicit_run.rs   |  28 +++-
+ .../eval/lowered_run/indexed_run/patterns.rs  |  24 ++-
+ .../eval/lowered_run/indexed_run/pipeline.rs  |  10 ++
+ .../indexed_run/serial_pipeline.rs            |   8 +
+ .../eval/lowered_run/indexed_run/values.rs    |   5 +
+ src/runtime/eval/lowered_run/module_utils.rs  |   9 ++
+ src/runtime/eval/require.rs                   |  37 ++++-
+ src/runtime/eval/type_view.rs                 |  12 +-
+ 20 files changed, 562 insertions(+), 45 deletions(-)
+
+diff --git a/src/runtime/eval.rs b/src/runtime/eval.rs
+index 707b3293..eb2f7799 100644
+--- a/src/runtime/eval.rs
++++ b/src/runtime/eval.rs
+@@ -2669,6 +2669,10 @@ enum LoweredValue {
+     // semantics. `List`/`SharedList` already work this way.
+     Record(Arc<BTreeMap<Arc<str>, LoweredValue>>),
+     RecordVec(Arc<Vec<(Name, LoweredValue)>>),
++    RecordInt2 {
++        names: [Name; 2],
++        values: [i64; 2],
++    },
+     Stats {
+         blanks: i64,
+         code: i64,
+@@ -2821,9 +2825,81 @@ pub(in crate::runtime::eval) fn lowered_inline_stats_to_record_map(
+     ])
+ }
+ 
++pub(in crate::runtime::eval) fn lowered_record_int2(
++    first: (Name, i64),
++    second: (Name, i64),
++) -> LoweredValue {
++    debug_assert_ne!(first.0, second.0);
++    if first.0 < second.0 {
++        LoweredValue::RecordInt2 {
++            names: [first.0, second.0],
++            values: [first.1, second.1],
++        }
++    } else {
++        LoweredValue::RecordInt2 {
++            names: [second.0, first.0],
++            values: [second.1, first.1],
++        }
++    }
++}
++
++pub(in crate::runtime::eval) fn lowered_record_int2_field(
++    names: [Name; 2],
++    values: [i64; 2],
++    field: Name,
++) -> Option<i64> {
++    if names[0] == field {
++        Some(values[0])
++    } else if names[1] == field {
++        Some(values[1])
++    } else {
++        None
++    }
++}
++
++pub(in crate::runtime::eval) fn lowered_record_int2_field_str(
++    names: [Name; 2],
++    values: [i64; 2],
++    field: &str,
++) -> Option<i64> {
++    if names[0] == field {
++        Some(values[0])
++    } else if names[1] == field {
++        Some(values[1])
++    } else {
++        None
++    }
++}
++
++pub(in crate::runtime::eval) fn lowered_record_int2_to_record_vec(
++    names: [Name; 2],
++    values: [i64; 2],
++) -> Vec<(Name, LoweredValue)> {
++    vec![
++        (names[0], LoweredValue::Int(values[0])),
++        (names[1], LoweredValue::Int(values[1])),
++    ]
++}
++
++pub(in crate::runtime::eval) fn lowered_record_int2_to_record_map(
++    names: [Name; 2],
++    values: [i64; 2],
++) -> RecordMap {
++    RecordMap::from_name_values(vec![
++        (names[0], Value::Int(values[0])),
++        (names[1], Value::Int(values[1])),
++    ])
++}
++
+ pub(in crate::runtime::eval) fn lowered_record_vec_or_stats(
+     record: Vec<(Name, LoweredValue)>,
+ ) -> LoweredValue {
++    if record.len() == 2
++        && record[0].0 != record[1].0
++        && let (LoweredValue::Int(v0), LoweredValue::Int(v1)) = (&record[0].1, &record[1].1)
++    {
++        return lowered_record_int2((record[0].0, *v0), (record[1].0, *v1));
++    }
+     if let Some(stats) = lowered_stats_from_record_vec(&record) {
+         if stats.blobs.is_empty() {
+             return LoweredValue::Stats {
+@@ -2997,6 +3073,32 @@ fn lowered_stats_value_field(stats: &LoweredValue, field: &str) -> Option<Lowere
+     }
+ }
+ 
++fn lowered_record_map_eq_int2(
++    map: &BTreeMap<Arc<str>, LoweredValue>,
++    names: [Name; 2],
++    values: [i64; 2],
++) -> bool {
++    map.len() == 2
++        && names[0].with_str(|k| map.get(k) == Some(&LoweredValue::Int(values[0])))
++        && names[1].with_str(|k| map.get(k) == Some(&LoweredValue::Int(values[1])))
++}
++
++fn lowered_record_vec_eq_int2(
++    record: &[(Name, LoweredValue)],
++    names: [Name; 2],
++    values: [i64; 2],
++) -> bool {
++    record.len() == 2
++        && ((record[0].0 == names[0]
++            && record[1].0 == names[1]
++            && matches!(record[0].1, LoweredValue::Int(v) if v == values[0])
++            && matches!(record[1].1, LoweredValue::Int(v) if v == values[1]))
++            || (record[0].0 == names[1]
++                && record[1].0 == names[0]
++                && matches!(record[0].1, LoweredValue::Int(v) if v == values[1])
++                && matches!(record[1].1, LoweredValue::Int(v) if v == values[0])))
++}
++
+ impl PartialEq for LoweredValue {
+     fn eq(&self, other: &Self) -> bool {
+         match (self, other) {
+@@ -3034,6 +3136,16 @@ impl PartialEq for LoweredValue {
+             (Self::Error(left), Self::Error(right)) => left == right,
+             (Self::Record(left), Self::Record(right)) => left == right,
+             (Self::RecordVec(left), Self::RecordVec(right)) => left == right,
++            (
++                Self::RecordInt2 {
++                    names: left_names,
++                    values: left_values,
++                },
++                Self::RecordInt2 {
++                    names: right_names,
++                    values: right_values,
++                },
++            ) => left_names == right_names && left_values == right_values,
+             (
+                 Self::Stats {
+                     blanks: left_blanks,
+@@ -3053,6 +3165,18 @@ impl PartialEq for LoweredValue {
+             (Self::StatsBlob(left), Self::StatsBlob(right)) => left == right,
+             (Self::Record(left), Self::RecordVec(right)) => lowered_record_map_eq_vec(left, right),
+             (Self::RecordVec(left), Self::Record(right)) => lowered_record_map_eq_vec(right, left),
++            (Self::Record(left), Self::RecordInt2 { names, values }) => {
++                lowered_record_map_eq_int2(left, *names, *values)
++            }
++            (Self::RecordInt2 { names, values }, Self::Record(right)) => {
++                lowered_record_map_eq_int2(right, *names, *values)
++            }
++            (Self::RecordVec(left), Self::RecordInt2 { names, values }) => {
++                lowered_record_vec_eq_int2(left, *names, *values)
++            }
++            (Self::RecordInt2 { names, values }, Self::RecordVec(right)) => {
++                lowered_record_vec_eq_int2(right, *names, *values)
++            }
+             (Self::Record(left), right @ (Self::Stats { .. } | Self::StatsBlob(_))) => {
+                 lowered_record_map_eq_stats_value(left, right)
+             }
+@@ -3104,6 +3228,18 @@ pub(in crate::runtime::eval) fn lowered_values_semantically_equal(
+         (LoweredValue::RecordVec(left), LoweredValue::Record(right)) => {
+             lowered_record_map_semantically_eq_vec(right, left)
+         }
++        (LoweredValue::Record(left), LoweredValue::RecordInt2 { names, values }) => {
++            lowered_record_map_eq_int2(left, *names, *values)
++        }
++        (LoweredValue::RecordInt2 { names, values }, LoweredValue::Record(right)) => {
++            lowered_record_map_eq_int2(right, *names, *values)
++        }
++        (LoweredValue::RecordVec(left), LoweredValue::RecordInt2 { names, values }) => {
++            lowered_record_vec_eq_int2(left, *names, *values)
++        }
++        (LoweredValue::RecordInt2 { names, values }, LoweredValue::RecordVec(right)) => {
++            lowered_record_vec_eq_int2(right, *names, *values)
++        }
+         (
+             LoweredValue::Record(left),
+             right @ (LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)),
+@@ -3538,7 +3674,7 @@ impl LoweredValue {
+         matches!(
+             self,
+             Self::Null | Self::Unit | Self::Int(_) | Self::Float(_) | Self::Duration(_) | Self::Bool(_)
+-                | Self::Str(_) | Self::Bytes(_) | Self::Path(_)
++                | Self::Str(_) | Self::Bytes(_) | Self::Path(_) | Self::RecordInt2 { .. }
+         )
+     }
+ 
+@@ -3641,6 +3777,9 @@ impl LoweredValue {
+                     .map(|(key, value)| (key, value.into_value()))
+                     .collect(),
+             )),
++            Self::RecordInt2 { names, values } => {
++                Value::Record(lowered_record_int2_to_record_map(names, values))
++            }
+             Self::Stats {
+                 blanks,
+                 code,
+diff --git a/src/runtime/eval/indexed/full.rs b/src/runtime/eval/indexed/full.rs
+index d2716887..4ce0e015 100644
+--- a/src/runtime/eval/indexed/full.rs
++++ b/src/runtime/eval/indexed/full.rs
+@@ -14321,6 +14321,21 @@ impl<'a> FullDecoder<'a> {
+                         }
+                     }
+                     (V::Record(_), Type::ErasedRecord) => {}
++                    (V::RecordInt2 { names, .. }, Type::Record(_) | Type::ErasedRecord) => {
++                        if names[0] == names[1] {
++                            return Err(IrVerifyError::new("prepared producer record repeats a field"));
++                        }
++                        if let Type::Record(fields) = expected {
++                            for (name, ty) in fields.iter() {
++                                if !names.iter().any(|field| field == name) {
++                                    return Err(IrVerifyError::new("prepared producer record omits a required field"));
++                                }
++                                if !matches!(ty, Type::Int | Type::Any) {
++                                    return Err(IrVerifyError::new("prepared producer record field disagrees with its declared type"));
++                                }
++                            }
++                        }
++                    }
+                     (V::RecordVec(values), Type::Record(_) | Type::ErasedRecord) => {
+                         let mut unique = BTreeSet::new();
+                         for (field, _) in values.iter() {
+@@ -25169,6 +25184,7 @@ lowered_value_schema! {
+         Self::StrView(value) => Str { fields { Arc::<str>::from(value.as_str()) } }
+         Self::BytesView(value) => Bytes { fields { Arc::<[u8]>::from(value.as_slice()) } }
+         Self::SharedList(value) => List { fields { value.as_ref() } }
++        Self::RecordInt2 { names, values } => RecordVec { fields { super::super::lowered_record_int2_to_record_vec(*names, *values) } }
+     }
+     custom {
+         Set = 19 {
+diff --git a/src/runtime/eval/indexed/full/scalar_calls.rs b/src/runtime/eval/indexed/full/scalar_calls.rs
+index 26cfd7ec..79087bd0 100644
+--- a/src/runtime/eval/indexed/full/scalar_calls.rs
++++ b/src/runtime/eval/indexed/full/scalar_calls.rs
+@@ -900,6 +900,9 @@ fn ground_target(program: &FullProgram, index: usize, function: LoweredFunctionK
+ 
+ fn read_int_field(value: &LoweredValue, field: Name) -> Option<i64> {
+     match value {
++        LoweredValue::RecordInt2 { names, values } => {
++            super::super::super::lowered_record_int2_field(*names, *values, field)
++        }
+         LoweredValue::RecordVec(fields) => {
+             fields.iter().find(|(name, _)| *name == field).and_then(|(_, v)| match v {
+                 LoweredValue::Int(n) => Some(*n),
+@@ -1062,6 +1065,16 @@ fn eval_record_return<O: ScalarCallObserver>(
+     for (_, ops) in fields {
+         evaluated.push(eval_observed_ops(ops, locals, sites, observer)?);
+     }
++    if sorted_order.len() == 2 {
++        let i0 = sorted_order[0] as usize;
++        let i1 = sorted_order[1] as usize;
++        if fields[i0].0 != fields[i1].0 {
++            return Ok(super::super::super::lowered_record_int2(
++                (fields[i0].0, evaluated[i0]),
++                (fields[i1].0, evaluated[i1]),
++            ));
++        }
++    }
+     let mut record = Vec::with_capacity(fields.len());
+     for &idx in sorted_order {
+         let idx = idx as usize;
+diff --git a/src/runtime/eval/indexed/full/value_materialization.rs b/src/runtime/eval/indexed/full/value_materialization.rs
+index 5598564e..3e4cc2ed 100644
+--- a/src/runtime/eval/indexed/full/value_materialization.rs
++++ b/src/runtime/eval/indexed/full/value_materialization.rs
+@@ -207,6 +207,17 @@ impl super::FullProgram {
+                     self.materialize_value_node(child.node, field, caller, depth + 1, source_instruction)?;
+                 }
+             }
++            (FullMaterializationKind::Record, V::RecordInt2 { names, .. }) => {
++                for child in children {
++                    if self.store.materialization_nodes.get(child.node as usize).is_some_and(|node| node.kind == FullMaterializationKind::Keep) { continue; }
++                    let name = self.store.string(child.name)?;
++                    if !names.iter().any(|field| *field == name) {
++                        return Err(materialization_verify_error());
++                    }
++                    // RecordInt2 holds only Int fields; a non-Keep child can never expect a callable here.
++                    return Err(materialization_verify_error());
++                }
++            }
+             (FullMaterializationKind::Record, V::RecordVec(fields)) => {
+                 let mut selected = std::collections::BTreeMap::new();
+                 for child in children {
+diff --git a/src/runtime/eval/json.rs b/src/runtime/eval/json.rs
+index 48e6d18a..86bdd0ca 100644
+--- a/src/runtime/eval/json.rs
++++ b/src/runtime/eval/json.rs
+@@ -168,6 +168,7 @@ enum CodecFields<'a> {
+     RuntimeRecord(RecordIter<'a>),
+     LoweredRecord(std::collections::btree_map::Iter<'a, Arc<str>, LoweredValue>),
+     RecordVec(std::vec::IntoIter<(&'a Name, &'a LoweredValue)>),
++    RecordInt2 { names: [Name; 2], values: [i64; 2], index: u8 },
+ }
+ 
+ impl<'a> Iterator for CodecFields<'a> {
+@@ -182,6 +183,15 @@ impl<'a> Iterator for CodecFields<'a> {
+             Self::RuntimeRecord(fields) => fields.next().map(|(key, value)| (CodecFieldKey::Str(key), CodecInput::Runtime(value))),
+             Self::LoweredRecord(fields) => fields.next().map(|(key, value)| (CodecFieldKey::Str(key), CodecInput::Lowered(value))),
+             Self::RecordVec(fields) => fields.next().map(|(key, value)| (CodecFieldKey::Name(*key), CodecInput::Lowered(value))),
++            Self::RecordInt2 { names, values, index } => {
++                let i = *index as usize;
++                if i < 2 {
++                    *index += 1;
++                    Some((CodecFieldKey::Name(names[i]), CodecInput::Integer(values[i])))
++                } else {
++                    None
++                }
++            }
+         }
+     }
+ }
+@@ -242,6 +252,9 @@ fn project<'a>(value: CodecInput<'a>) -> CodecNode<'a> {
+                 ordered.sort_unstable_by_key(|(name, _)| *name);
+                 CodecNode::Object(CodecFields::RecordVec(ordered.into_iter()))
+             }
++            LoweredValue::RecordInt2 { names, values } => {
++                CodecNode::Object(CodecFields::RecordInt2 { names: *names, values: *values, index: 0 })
++            }
+             LoweredValue::Stats { blanks, code, comments } => CodecNode::Stats(CodecStats { blanks: *blanks, blobs: None, code: *code, comments: *comments }),
+             LoweredValue::StatsBlob(stats) => CodecNode::Stats(CodecStats { blanks: stats.blanks, blobs: Some(&stats.blobs), code: stats.code, comments: stats.comments }),
+             _ => CodecNode::Unsupported(CodecInput::Lowered(value)),
+diff --git a/src/runtime/eval/lower.rs b/src/runtime/eval/lower.rs
+index 8ad87bcb..44f5a675 100644
+--- a/src/runtime/eval/lower.rs
++++ b/src/runtime/eval/lower.rs
+@@ -10993,6 +10993,33 @@ pub(super) fn lowered_sum_records(mut acc: LoweredValue, val: LoweredValue, span
+                 }
+             }
+         }
++        (
++            LoweredValue::RecordInt2 {
++                names: acc_names,
++                values: acc_vals,
++            },
++            LoweredValue::RecordInt2 {
++                names: val_names,
++                values: val_vals,
++            },
++        ) if *acc_names == val_names => {
++            acc_vals[0] = checked_int_binary(BinaryOp::Add, acc_vals[0], val_vals[0], span)?;
++            acc_vals[1] = checked_int_binary(BinaryOp::Add, acc_vals[1], val_vals[1], span)?;
++        }
++        (
++            LoweredValue::RecordInt2 { names, values },
++            other @ (LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++        ) => {
++            let promoted = LoweredValue::RecordVec(Arc::new(super::lowered_record_int2_to_record_vec(*names, *values)));
++            return lowered_sum_records(promoted, other, span);
++        }
++        (
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_),
++            LoweredValue::RecordInt2 { names, values },
++        ) => {
++            let promoted = LoweredValue::RecordVec(Arc::new(super::lowered_record_int2_to_record_vec(names, values)));
++            return lowered_sum_records(acc, promoted, span);
++        }
+         _ => {}
+     }
+     Ok(acc)
+@@ -11040,9 +11067,18 @@ pub(super) fn lowered_sum_values(acc: LoweredValue, val: LoweredValue, span: Spa
+             }
+             LoweredValue::Record(Arc::new(acc_map))
+         }
+-        (acc @ LoweredValue::RecordVec(_), val @ LoweredValue::RecordVec(_))
+-        | (acc @ LoweredValue::Record(_), val @ LoweredValue::RecordVec(_))
+-        | (acc @ LoweredValue::RecordVec(_), val @ LoweredValue::Record(_)) => {
++        (
++            acc @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++            val @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++        )
++        | (
++            acc @ LoweredValue::Record(_),
++            val @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++        )
++        | (
++            acc @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++            val @ LoweredValue::Record(_),
++        ) => {
+             lowered_sum_records(acc, val, span)?
+         }
+         (acc, _) => acc,
+diff --git a/src/runtime/eval/lower/values.rs b/src/runtime/eval/lower/values.rs
+index 58eacfed..63057f6d 100644
+--- a/src/runtime/eval/lower/values.rs
++++ b/src/runtime/eval/lower/values.rs
+@@ -162,6 +162,10 @@ pub(super) fn lower_const_param_default(
+                                     );
+                                 }
+                             }
++                            LoweredValue::RecordInt2 { names, values: ints } => {
++                                values.insert(Arc::<str>::from(names[0].as_str().as_str()), LoweredValue::Int(ints[0]));
++                                values.insert(Arc::<str>::from(names[1].as_str().as_str()), LoweredValue::Int(ints[1]));
++                            }
+                             _ => return None,
+                         }
+                     }
+diff --git a/src/runtime/eval/lowered_ops.rs b/src/runtime/eval/lowered_ops.rs
+index d5ed3ae9..306986a8 100644
+--- a/src/runtime/eval/lowered_ops.rs
++++ b/src/runtime/eval/lowered_ops.rs
+@@ -382,6 +382,10 @@ pub(super) fn lowered_membership_value(
+             let field = lowered_str_arg(needle, "in", span)?;
+             Ok(Name::with_lookup(field, |name| lowered_record_vec_get(fields, name)).flatten().is_some())
+         }
++        LoweredValue::RecordInt2 { names, .. } => {
++            let field = lowered_str_arg(needle, "in", span)?;
++            Ok(names[0] == field || names[1] == field)
++        }
+         LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_) => Ok(matches!(
+             lowered_str_arg(needle, "in", span)?,
+             "blanks" | "blobs" | "code" | "comments"
+@@ -575,6 +579,13 @@ pub(super) fn lowered_assertion_value_detail(value: &LoweredValue) -> String {
+                     .collect::<Vec<_>>()
+                     .join(", ")
+             ),
++            LoweredValue::RecordInt2 { names, values } => format!(
++                "{{{}: {}, {}: {}}}",
++                names[0].as_str().as_str().chars().take(64).collect::<String>(),
++                values[0],
++                names[1].as_str().as_str().chars().take(64).collect::<String>(),
++                values[1],
++            ),
+             _ => value.type_name().to_string(),
+         }
+     }
+@@ -900,6 +911,7 @@ pub(super) fn lowered_sort_key_orderable(value: &LoweredValue) -> bool {
+         LoweredValue::RecordVec(fields) => fields
+             .iter()
+             .all(|(_, value)| lowered_sort_key_orderable(value)),
++        LoweredValue::RecordInt2 { .. } => true,
+         _ => false,
+     }
+ }
+@@ -911,7 +923,7 @@ pub(super) fn validate_lowered_extrema_item(value: &LoweredValue, span: Span) ->
+         ).with_span(span)),
+         LoweredValue::Float(_) | LoweredValue::Duration(_) | LoweredValue::Int(_)
+         | LoweredValue::Bool(_) | LoweredValue::Str(_) | LoweredValue::StrView(_)
+-        | LoweredValue::Path(_) => Ok(()),
++        | LoweredValue::Path(_) | LoweredValue::RecordInt2 { .. } => Ok(()),
+         LoweredValue::Record(fields) => fields.values().try_for_each(|field| validate_lowered_extrema_item(field, span)),
+         LoweredValue::RecordVec(fields) => fields.iter().try_for_each(|(_, field)| validate_lowered_extrema_item(field, span)),
+         other => Err(RuntimeError::new(
+@@ -926,9 +938,13 @@ fn validate_lowered_extrema_pair(left: &LoweredValue, right: &LoweredValue, span
+         | (LoweredValue::Float(_), LoweredValue::Float(_))
+         | (LoweredValue::Duration(_), LoweredValue::Duration(_))
+         | (LoweredValue::Bool(_), LoweredValue::Bool(_))
+-        | (LoweredValue::Path(_), LoweredValue::Path(_)) => Ok(()),
++        | (LoweredValue::Path(_), LoweredValue::Path(_))
++        | (LoweredValue::RecordInt2 { .. }, LoweredValue::RecordInt2 { .. }) => Ok(()),
+         (LoweredValue::Str(_) | LoweredValue::StrView(_), LoweredValue::Str(_) | LoweredValue::StrView(_)) => Ok(()),
+-        (LoweredValue::Record(_) | LoweredValue::RecordVec(_), LoweredValue::Record(_) | LoweredValue::RecordVec(_)) => {
++        (
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. },
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. },
++        ) => {
+             let mut left_fields = ordered_record_fields(left).peekable();
+             let mut right_fields = ordered_record_fields(right).peekable();
+             while let (Some(left_field), Some(right_field)) = (left_fields.peek(), right_fields.peek()) {
+@@ -936,7 +952,7 @@ fn validate_lowered_extrema_pair(left: &LoweredValue, right: &LoweredValue, span
+                     Ordering::Less => { left_fields.next(); }
+                     Ordering::Greater => { right_fields.next(); }
+                     Ordering::Equal => {
+-                        validate_lowered_extrema_pair(left_field.1, right_field.1, span)?;
++                        validate_lowered_extrema_pair(&left_field.1, &right_field.1, span)?;
+                         left_fields.next();
+                         right_fields.next();
+                     }
+@@ -962,8 +978,8 @@ fn compare_lowered_extrema(left: &LoweredValue, right: &LoweredValue) -> Orderin
+         (LoweredValue::Float(left), LoweredValue::Float(right)) => left.0.partial_cmp(&right.0).expect("validated extrema exclude NaN"),
+         (LoweredValue::Duration(left), LoweredValue::Duration(right)) => left.millis.cmp(&right.millis),
+         (
+-            LoweredValue::Record(_) | LoweredValue::RecordVec(_),
+-            LoweredValue::Record(_) | LoweredValue::RecordVec(_),
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. },
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. },
+         ) => compare_lowered_record_keys(left, right, compare_lowered_extrema),
+         _ => compare_lowered_sort_keys(left, right),
+     }
+@@ -979,8 +995,8 @@ pub(super) fn compare_lowered_sort_keys(left: &LoweredValue, right: &LoweredValu
+         (LoweredValue::Bool(left), LoweredValue::Bool(right)) => left.cmp(right),
+         (LoweredValue::Path(left), LoweredValue::Path(right)) => left.bytes.cmp(&right.bytes),
+         (
+-            LoweredValue::Record(_) | LoweredValue::RecordVec(_),
+-            LoweredValue::Record(_) | LoweredValue::RecordVec(_),
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. },
++            LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. },
+         ) => compare_lowered_record_keys(left, right, compare_lowered_sort_keys),
+         _ => left.type_name().cmp(right.type_name()),
+     }
+@@ -990,6 +1006,7 @@ enum OrderedRecordFields<'a> {
+     Map(std::collections::btree_map::Iter<'a, Arc<str>, LoweredValue>),
+     Vec(std::slice::Iter<'a, (Name, LoweredValue)>),
+     Sorted(std::vec::IntoIter<&'a (Name, LoweredValue)>),
++    Int2 { names: [Name; 2], values: [i64; 2], index: u8 },
+ }
+ 
+ enum OrderedRecordName<'a> {
+@@ -1009,13 +1026,22 @@ impl OrderedRecordName<'_> {
+ }
+ 
+ impl<'a> Iterator for OrderedRecordFields<'a> {
+-    type Item = (OrderedRecordName<'a>, &'a LoweredValue);
++    type Item = (OrderedRecordName<'a>, std::borrow::Cow<'a, LoweredValue>);
+ 
+     fn next(&mut self) -> Option<Self::Item> {
+         match self {
+-            Self::Map(fields) => fields.next().map(|(name, value)| (OrderedRecordName::Text(name), value)),
+-            Self::Vec(fields) => fields.next().map(|(name, value)| (OrderedRecordName::Name(*name), value)),
+-            Self::Sorted(fields) => fields.next().map(|(name, value)| (OrderedRecordName::Name(*name), value)),
++            Self::Map(fields) => fields.next().map(|(name, value)| (OrderedRecordName::Text(name), std::borrow::Cow::Borrowed(value))),
++            Self::Vec(fields) => fields.next().map(|(name, value)| (OrderedRecordName::Name(*name), std::borrow::Cow::Borrowed(value))),
++            Self::Sorted(fields) => fields.next().map(|(name, value)| (OrderedRecordName::Name(*name), std::borrow::Cow::Borrowed(value))),
++            Self::Int2 { names, values, index } => {
++                let i = *index as usize;
++                if i < 2 {
++                    *index += 1;
++                    Some((OrderedRecordName::Name(names[i]), std::borrow::Cow::Owned(LoweredValue::Int(values[i]))))
++                } else {
++                    None
++                }
++            }
+         }
+     }
+ }
+@@ -1031,6 +1057,11 @@ fn ordered_record_fields(value: &LoweredValue) -> OrderedRecordFields<'_> {
+             ordered.sort_by_key(|(name, _)| *name);
+             OrderedRecordFields::Sorted(ordered.into_iter())
+         }
++        LoweredValue::RecordInt2 { names, values } => OrderedRecordFields::Int2 {
++            names: *names,
++            values: *values,
++            index: 0,
++        },
+         _ => unreachable!("field ordering requires a record"),
+     }
+ }
+@@ -1047,7 +1078,7 @@ fn compare_lowered_record_keys(
+                     Ordering::Equal => {}
+                     ordering => return ordering,
+                 }
+-                match compare_fields(left_value, right_value) {
++                match compare_fields(&left_value, &right_value) {
+                     Ordering::Equal => {}
+                     ordering => return ordering,
+                 }
+@@ -1157,7 +1188,10 @@ pub(super) fn lowered_assign_value(
+ }
+ 
+ pub(super) fn is_string_keyed_record(value: &LoweredValue) -> bool {
+-    matches!(value, LoweredValue::Record(_) | LoweredValue::RecordVec(_))
++    matches!(
++        value,
++        LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }
++    )
+ }
+ 
+ pub(super) fn published_map(value: LoweredValue) -> LoweredValue {
+@@ -1166,6 +1200,10 @@ pub(super) fn published_map(value: LoweredValue) -> LoweredValue {
+             .map(|(name, value)| (MapKey::Str(Arc::clone(name)), value.clone())).collect(),
+         LoweredValue::RecordVec(fields) => fields.iter()
+             .map(|(name, value)| (MapKey::Str(name.to_string().into()), value.clone())).collect(),
++        LoweredValue::RecordInt2 { names, values } => BTreeMap::from([
++            (MapKey::Str(names[0].to_string().into()), LoweredValue::Int(values[0])),
++            (MapKey::Str(names[1].to_string().into()), LoweredValue::Int(values[1])),
++        ]),
+         value => return value,
+     };
+     LoweredValue::Map(Arc::new(entries))
+@@ -1254,6 +1292,7 @@ pub(super) fn lowered_value_matches(kind: LoweredType, value: &LoweredValue) ->
+             | (LoweredType::Error, LoweredValue::Error(_))
+             | (LoweredType::Record, LoweredValue::Record(_))
+             | (LoweredType::Record, LoweredValue::RecordVec(_))
++            | (LoweredType::Record, LoweredValue::RecordInt2 { .. })
+             | (LoweredType::Record, LoweredValue::Stats { .. })
+             | (LoweredType::Record, LoweredValue::StatsBlob(_))
+             | (LoweredType::Record, LoweredValue::FsEntry(_))
+@@ -1613,6 +1652,7 @@ pub(super) fn lowered_binding_for_kind(value: &LoweredValue, kind: LoweredType)
+             LoweredType::Record,
+             LoweredValue::Record(_)
+             | LoweredValue::RecordVec(_)
++            | LoweredValue::RecordInt2 { .. }
+             | LoweredValue::Stats { .. }
+             | LoweredValue::StatsBlob(_)
+             | LoweredValue::FsEntry(_),
+@@ -1846,6 +1886,15 @@ fn lowered_canonical_registered_method_value(
+         Domain::Record => match receiver {
+             LoweredValue::Record(record) | LoweredValue::Module(record) => lowered_record_method_value(&record, name, args, span),
+             LoweredValue::RecordVec(record) => lowered_record_vec_method_value(&record, name, args, span),
++            LoweredValue::RecordInt2 { names, values } => lowered_record_vec_method_value(
++                &[
++                    (names[0], LoweredValue::Int(values[0])),
++                    (names[1], LoweredValue::Int(values[1])),
++                ],
++                name,
++                args,
++                span,
++            ),
+             LoweredValue::Stats { blanks, code, comments } => lowered_inline_stats_method_value(blanks, code, comments, name, args, span),
+             LoweredValue::StatsBlob(stats) => lowered_stats_method_value(&stats, name, args, span),
+             _ => unreachable!("verified record method receiver"),
+@@ -1907,6 +1956,15 @@ pub(super) fn lowered_method_value(
+         LoweredValue::RecordVec(record) => {
+             lowered_record_vec_method_value(&record, name, args, span)
+         }
++        LoweredValue::RecordInt2 { names, values } => lowered_record_vec_method_value(
++            &[
++                (names[0], LoweredValue::Int(values[0])),
++                (names[1], LoweredValue::Int(values[1])),
++            ],
++            name,
++            args,
++            span,
++        ),
+         LoweredValue::Stats {
+             blanks,
+             code,
+@@ -3308,17 +3366,20 @@ pub(super) fn lowered_record_field_mut(
+ ) -> Result<&mut LoweredValue, RuntimeError> {
+     if matches!(
+         value,
+-        LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)
++        LoweredValue::RecordInt2 { .. } | LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)
+     ) {
+-        let stats = std::mem::replace(value, LoweredValue::Unit);
+-        *value = LoweredValue::RecordVec(Arc::new(match stats {
++        let compact = std::mem::replace(value, LoweredValue::Unit);
++        *value = LoweredValue::RecordVec(Arc::new(match compact {
++            LoweredValue::RecordInt2 { names, values } => {
++                super::lowered_record_int2_to_record_vec(names, values)
++            }
+             LoweredValue::Stats {
+                 blanks,
+                 code,
+                 comments,
+             } => super::lowered_inline_stats_to_record_vec(blanks, code, comments),
+             LoweredValue::StatsBlob(stats) => stats.to_record_vec(),
+-            _ => unreachable!("checked stats record"),
++            _ => unreachable!("checked compact record"),
+         }));
+     }
+     let selected = match value {
+@@ -3427,6 +3488,14 @@ pub(super) fn lowered_index_value(
+                     RuntimeError::new("missing-field", index.to_string()).with_span(span)
+                 })
+         }
++        (LoweredValue::RecordInt2 { names, values }, index) if lowered_str_value(&index).is_some() => {
++            let index = lowered_str_value(&index).expect("checked string index");
++            super::lowered_record_int2_field_str(names, values, index)
++                .map(LoweredValue::Int)
++                .ok_or_else(|| {
++                    RuntimeError::new("missing-field", index.to_string()).with_span(span)
++                })
++        }
+         (
+             LoweredValue::Stats {
+                 blanks,
+diff --git a/src/runtime/eval/lowered_run.rs b/src/runtime/eval/lowered_run.rs
+index 12e7fe4e..f9ac8997 100644
+--- a/src/runtime/eval/lowered_run.rs
++++ b/src/runtime/eval/lowered_run.rs
+@@ -483,6 +483,10 @@ impl Evaluator {
+                 .into_iter()
+                 .map(|(name, value)| (Arc::<str>::from(name.as_str().as_str()), value))
+                 .collect()),
++            LoweredValue::RecordInt2 { names, values } => Ok(BTreeMap::from([
++                (Arc::<str>::from(names[0].as_str().as_str()), LoweredValue::Int(values[0])),
++                (Arc::<str>::from(names[1].as_str().as_str()), LoweredValue::Int(values[1])),
++            ])),
+             other => Err(RuntimeError::new(
+                 error_kind,
+                 format!(
+@@ -778,6 +782,9 @@ pub(super) fn lowered_record_field_value(
+     field: Name,
+ ) -> Option<LoweredValue> {
+     match value {
++        LoweredValue::RecordInt2 { names, values } => {
++            super::lowered_record_int2_field(*names, *values, field).map(LoweredValue::Int)
++        }
+         LoweredValue::Stats {
+             blanks,
+             code,
+@@ -859,6 +866,27 @@ fn lowered_reduce_fields_owned(
+             let key = entries.swap_remove(key_index).1;
+             Ok((key, value))
+         }
++        LoweredValue::RecordInt2 { names, values } => {
++            let key = super::lowered_record_int2_field_str(names, values, key_field).ok_or_else(|| {
++                RuntimeError::new("reduce-by-key", "reduce-by record is missing field `key`")
++                    .with_span(span)
++            })?;
++            let value = super::lowered_record_int2_field_str(names, values, value_field).ok_or_else(|| {
++                RuntimeError::new(
++                    "reduce-by-value",
++                    "reduce-by record is missing field `value`",
++                )
++                .with_span(span)
++            })?;
++            if key_field == value_field {
++                return Err(RuntimeError::new(
++                    "reduce-by-value",
++                    "reduce-by record key and value fields overlap",
++                )
++                .with_span(span));
++            }
++            Ok((LoweredValue::Int(key), LoweredValue::Int(value)))
++        }
+         _ => Err(
+             RuntimeError::new("reduce-by-value", "reduce-by block must return a record")
+                 .with_span(span),
+@@ -926,9 +954,18 @@ fn lowered_reduce_sum(
+             crate::runtime::value::FloatValue::new(a.0 + b.0),
+         )),
+         (acc @ LoweredValue::Record(_), value @ LoweredValue::Record(_))
+-        | (acc @ LoweredValue::RecordVec(_), value @ LoweredValue::RecordVec(_))
+-        | (acc @ LoweredValue::Record(_), value @ LoweredValue::RecordVec(_))
+-        | (acc @ LoweredValue::RecordVec(_), value @ LoweredValue::Record(_)) => {
++        | (
++            acc @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++            value @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++        )
++        | (
++            acc @ LoweredValue::Record(_),
++            value @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++        )
++        | (
++            acc @ (LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }),
++            value @ LoweredValue::Record(_),
++        ) => {
+             lowered_sum_records(acc, value, span)
+         }
+         (acc, value) => Err(RuntimeError::new(
+@@ -2852,6 +2889,13 @@ fn lowered_record_arg(
+             "indexed-ir",
+             format!("record field symbol {} outlived the program that named it", name.symbol().raw()),
+         ).with_span(span)),
++        Some(LoweredValue::RecordInt2 { names, values }) => RecordMap::try_from_name_values(vec![
++            (names[0], Value::Int(values[0])),
++            (names[1], Value::Int(values[1])),
++        ]).map_err(|name| RuntimeError::new(
++            "indexed-ir",
++            format!("record field symbol {} outlived the program that named it", name.symbol().raw()),
++        ).with_span(span)),
+         Some(LoweredValue::Stats {
+             blanks,
+             code,
+@@ -2888,6 +2932,10 @@ fn lowered_optional_env_record(
+                 .map(|(name, value)| (Arc::<str>::from(name.as_str().as_str()), value))
+                 .collect::<BTreeMap<_, _>>(),
+         ),
++        LoweredValue::RecordInt2 { names, values } => Arc::new(BTreeMap::from([
++            (Arc::<str>::from(names[0].as_str().as_str()), LoweredValue::Int(values[0])),
++            (Arc::<str>::from(names[1].as_str().as_str()), LoweredValue::Int(values[1])),
++        ])),
+         other => {
+             return Err(RuntimeError::new(
+                 "type-error",
+@@ -3021,6 +3069,10 @@ fn lowered_command_env_arg(
+                 env.insert(name.to_string(), lowered_env_value_bytes(value, span)?);
+             }
+         }
++        LoweredValue::RecordInt2 { names, values } => {
++            env.insert(names[0].to_string(), values[0].to_string().into_bytes());
++            env.insert(names[1].to_string(), values[1].to_string().into_bytes());
++        }
+         LoweredValue::Map(fields) => {
+             for (key, value) in fields.iter() {
+                 let MapKey::Str(name) = key else {
+@@ -3788,6 +3840,10 @@ fn lowered_pipeline_record_list(
+                         })
+                         .collect::<BTreeMap<_, _>>(),
+                 )),
++                LoweredValue::RecordInt2 { names, values } => Ok(Arc::new(BTreeMap::from([
++                    (Arc::<str>::from(names[0].as_str().as_str()), LoweredValue::Int(values[0])),
++                    (Arc::<str>::from(names[1].as_str().as_str()), LoweredValue::Int(values[1])),
++                ]))),
+                 LoweredValue::Map(map) => Ok(Arc::new(
+                     map.iter()
+                         .map(|(k, v)| {
+@@ -4543,6 +4599,7 @@ fn bind_comp_target(
+                     value,
+                     LoweredValue::Record(_)
+                         | LoweredValue::RecordVec(_)
++                        | LoweredValue::RecordInt2 { .. }
+                         | LoweredValue::Stats { .. }
+                         | LoweredValue::StatsBlob(_)
+                 ) {
+@@ -4974,7 +5031,7 @@ fn lowered_value_fits(value: &LoweredValue, ty: &Type) -> bool {
+         {
+             items.iter().zip(fields.values()).all(|((_, value), ty)| lowered_value_fits(value, ty))
+         }
+-        (LoweredValue::RecordVec(_) | LoweredValue::Record(_), Type::Record(fields)) => {
++        (LoweredValue::RecordVec(_) | LoweredValue::Record(_) | LoweredValue::RecordInt2 { .. }, Type::Record(fields)) => {
+             let view = ValueView::Lowered(value);
+             fields.iter().all(|(name, ty)| match view.field(*name) {
+                 Some(ValueView::Lowered(field)) => lowered_value_fits(field, ty),
+diff --git a/src/runtime/eval/lowered_run/indexed_run.rs b/src/runtime/eval/lowered_run/indexed_run.rs
+index 05ebdb3c..a672908a 100644
+--- a/src/runtime/eval/lowered_run/indexed_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run.rs
+@@ -228,6 +228,10 @@ fn append_indexed_record_entry(
+                 lowered_record_vec_append_or_replace_unsorted(fields, *key, value.clone());
+             }
+         }
++        LoweredValue::RecordInt2 { names, values } => {
++            lowered_record_vec_append_or_replace_unsorted(fields, names[0], LoweredValue::Int(values[0]));
++            lowered_record_vec_append_or_replace_unsorted(fields, names[1], LoweredValue::Int(values[1]));
++        }
+         LoweredValue::Stats { blanks, code, comments } => {
+             for (key, value) in lowered_inline_stats_to_record_vec(blanks, code, comments) {
+                 lowered_record_vec_append_or_replace_unsorted(fields, key, value);
+@@ -435,8 +439,18 @@ pub(super) fn indexed_type_check(
+ }
+ 
+ fn integer_record_matches(fields: &[Name], value: &LoweredValue) -> bool {
+-    let LoweredValue::RecordVec(record) = value else { return false; };
+-    fields.iter().all(|name| record.iter().find(|(field, _)| field == name).is_some_and(|(_, value)| matches!(value, LoweredValue::Int(_))))
++    match value {
++        LoweredValue::RecordInt2 { names, .. } => {
++            fields.iter().all(|name| names[0] == *name || names[1] == *name)
++        }
++        LoweredValue::RecordVec(record) => fields.iter().all(|name| {
++            record
++                .iter()
++                .find(|(field, _)| field == name)
++                .is_some_and(|(_, value)| matches!(value, LoweredValue::Int(_)))
++        }),
++        _ => false,
++    }
+ }
+ 
+ pub(super) enum CheckedValueOutcome {
+@@ -1932,9 +1946,47 @@ impl Evaluator {
+             ExprViewKind::Record => {
+                 let view = ExprView::decode(execution, tag, payload)
+                     .map_err(|error| indexed_error(error, call_span))?;
+-                let ExprView::Record(entries) = view else {
++                let ExprView::Record(mut entries) = view else {
+                     unreachable!("record literal tag has a typed record view")
+                 };
++                if entries.len() == 2 {
++                    let e0 = entries.next().expect("2-entry record").map_err(|error| indexed_error(error, call_span))?;
++                    let e1 = entries.next().expect("2-entry record").map_err(|error| indexed_error(error, call_span))?;
++                    if let (RecordEntryView::Field(n0, expr0), RecordEntryView::Field(n1, expr1)) = (&e0, &e1) {
++                        let v0 = match self.eval_indexed_expr(execution, expr0.raw(), slots, call_span)? {
++                            ControlFlow::Continue(value) => value,
++                            ControlFlow::Break(value) => return Ok(ControlFlow::Break(value)),
++                        };
++                        let v1 = match self.eval_indexed_expr(execution, expr1.raw(), slots, call_span)? {
++                            ControlFlow::Continue(value) => value,
++                            ControlFlow::Break(value) => return Ok(ControlFlow::Break(value)),
++                        };
++                        if *n0 != *n1
++                            && let (LoweredValue::Int(i0), LoweredValue::Int(i1)) = (&v0, &v1)
++                        {
++                            return Ok(ControlFlow::Continue(
++                                super::super::lowered_record_int2((*n0, *i0), (*n1, *i1)),
++                            ));
++                        }
++                        let mut record = Vec::with_capacity(2);
++                        append_indexed_record_entry(e0, &mut record, v0, call_span)?;
++                        append_indexed_record_entry(e1, &mut record, v1, call_span)?;
++                        return Ok(ControlFlow::Continue(finish_record_entries(record)));
++                    }
++                    let mut record = Vec::with_capacity(2);
++                    for entry in [e0, e1] {
++                        let instruction = match &entry {
++                            RecordEntryView::Field(_, value) | RecordEntryView::Spread(value) => value.raw(),
++                        };
++                        match self.eval_indexed_expr(execution, instruction, slots, call_span)? {
++                            ControlFlow::Continue(value) => {
++                                append_indexed_record_entry(entry, &mut record, value, call_span)?
++                            }
++                            ControlFlow::Break(value) => return Ok(ControlFlow::Break(value)),
++                        }
++                    }
++                    return Ok(ControlFlow::Continue(finish_record_entries(record)));
++                }
+                 let mut record = Vec::with_capacity(entries.len());
+                 for entry in entries {
+                     let entry = entry.map_err(|error| indexed_error(error, call_span))?;
+diff --git a/src/runtime/eval/lowered_run/indexed_run/assignments.rs b/src/runtime/eval/lowered_run/indexed_run/assignments.rs
+index ef002bc7..d15f09d5 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/assignments.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/assignments.rs
+@@ -196,7 +196,7 @@ pub(super) fn apply_indexed_path_assignment(
+         if let ResolvedAssignStep::Field(name) = step
+             && matches!(
+                 selected,
+-                LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)
++                LoweredValue::RecordInt2 { .. } | LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)
+             )
+             && position + 1 == path.len()
+         {
+diff --git a/src/runtime/eval/lowered_run/indexed_run/context.rs b/src/runtime/eval/lowered_run/indexed_run/context.rs
+index e2fb2fa1..b3bc7bde 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/context.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/context.rs
+@@ -66,6 +66,10 @@ impl Evaluator {
+                         .iter()
+                         .map(|(name, value)| (name.to_string(), value.clone()))
+                         .collect(),
++                    LoweredValue::RecordInt2 { names, values } => vec![
++                        (names[0].to_string(), LoweredValue::Int(values[0])),
++                        (names[1].to_string(), LoweredValue::Int(values[1])),
++                    ],
+                     LoweredValue::Map(fields) => fields
+                         .iter()
+                         .map(|(name, value)| {
+diff --git a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+index 9c4b92e9..4e293a2a 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+@@ -4847,7 +4847,32 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                 let view = ExprView::decode(&execution, tag, payload)
+                     .map_err(|error| indexed_error(error, span))?;
+                 match view {
+-                    ExprView::Record(entries) => {
++                    ExprView::Record(mut entries) => {
++                        if entries.len() == 2 {
++                            let first = entries.next().expect("checked 2-field record").map_err(|error| indexed_error(error, span))?;
++                            let second = entries.next().expect("checked 2-field record").map_err(|error| indexed_error(error, span))?;
++                            let (RecordEntryView::Field(n0, v0), RecordEntryView::Field(n1, v1)) = (first, second) else {
++                                unreachable!("checked inline record field");
++                            };
++                            let r0 = match self.eval_inline_child(index, v0.raw(), span)? {
++                                InlineOperand::Value(value) => super::super::lowered_held_value(value),
++                                InlineOperand::Escaped => return Ok(InlineOperand::Escaped),
++                                InlineOperand::Pending => unreachable!("checked inline record field"),
++                            };
++                            let r1 = match self.eval_inline_child(index, v1.raw(), span)? {
++                                InlineOperand::Value(value) => super::super::lowered_held_value(value),
++                                InlineOperand::Escaped => return Ok(InlineOperand::Escaped),
++                                InlineOperand::Pending => unreachable!("checked inline record field"),
++                            };
++                            if n0 != n1
++                                && let (LoweredValue::Int(i0), LoweredValue::Int(i1)) = (&r0, &r1)
++                            {
++                                return Ok(InlineOperand::Value(
++                                    super::super::super::lowered_record_int2((n0, *i0), (n1, *i1)),
++                                ));
++                            }
++                            return Ok(InlineOperand::Value(finish_record_entries(vec![(n0, r0), (n1, r1)])));
++                        }
+                         let mut fields = Vec::with_capacity(entries.len());
+                         for entry in entries {
+                             let RecordEntryView::Field(name, value) = entry.map_err(|error| indexed_error(error, span))? else {
+@@ -15518,6 +15543,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                                     | LoweredValue::Map(_)
+                                     | LoweredValue::Record(_)
+                                     | LoweredValue::RecordVec(_)
++                                    | LoweredValue::RecordInt2 { .. }
+                                     | LoweredValue::Set(_)
+                             )
+                         )
+diff --git a/src/runtime/eval/lowered_run/indexed_run/patterns.rs b/src/runtime/eval/lowered_run/indexed_run/patterns.rs
+index cecdbeb9..c4a9c896 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/patterns.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/patterns.rs
+@@ -78,7 +78,12 @@ impl Evaluator {
+                 matched
+             }
+             PatternView::RecordTest { fields } => {
+-                let mut matched = matches!(value, LoweredValue::Record(_) | LoweredValue::RecordVec(_));
++                let mut matched = matches!(
++                    value,
++                    LoweredValue::Record(_)
++                        | LoweredValue::RecordVec(_)
++                        | LoweredValue::RecordInt2 { .. }
++                );
+                 if !matched && execution.is_verified() {
+                     return Ok(false);
+                 }
+@@ -90,9 +95,20 @@ impl Evaluator {
+                         }
+                         continue;
+                     }
+-                    let Some(field) = lowered_record_field(value, name) else {
+-                        matched = false;
+-                        continue;
++                    let inline_value;
++                    let field = if let LoweredValue::RecordInt2 { names, values } = value {
++                        let Some(int_val) = super::super::super::lowered_record_int2_field(*names, *values, name) else {
++                            matched = false;
++                            continue;
++                        };
++                        inline_value = LoweredValue::Int(int_val);
++                        &inline_value
++                    } else {
++                        let Some(field) = lowered_record_field(value, name) else {
++                            matched = false;
++                            continue;
++                        };
++                        field
+                     };
+                     if !Self::indexed_pattern_match_pass(
+                         execution,
+diff --git a/src/runtime/eval/lowered_run/indexed_run/pipeline.rs b/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
+index 64c17522..28155cae 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
+@@ -145,6 +145,9 @@ const SCALAR_EXPR_DEPTH_LIMIT: usize = 16;
+ 
+ fn record_int_field_borrowed(value: &LoweredValue, field: Name) -> Option<i64> {
+     match value {
++        LoweredValue::RecordInt2 { names, values } => {
++            super::super::super::lowered_record_int2_field(*names, *values, field)
++        }
+         LoweredValue::RecordVec(fields) => fields
+             .iter()
+             .find_map(|(name, v)| (*name == field).then_some(v))
+@@ -1573,6 +1576,13 @@ impl Evaluator {
+                             RuntimeError::new("missing-field", name.to_string()).with_span(field_span)
+                         })
+                     }
++                    LoweredValue::RecordInt2 { names, values } => {
++                        super::super::super::lowered_record_int2_field(*names, *values, name)
++                            .map(|_| None)
++                            .ok_or_else(|| {
++                                RuntimeError::new("missing-field", name.to_string()).with_span(field_span)
++                            })
++                    }
+                     LoweredValue::Stats {
+                         blanks,
+                         code,
+diff --git a/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs b/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
+index 8d1ad1a3..82e47897 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
+@@ -2416,6 +2416,10 @@ impl IndexedMaterializedStage {
+                                 })
+                                 .collect(),
+                         ),
++                        LoweredValue::RecordInt2 { names, values } => Arc::new(BTreeMap::from([
++                            (Arc::<str>::from(names[0].as_str().as_str()), LoweredValue::Int(values[0])),
++                            (Arc::<str>::from(names[1].as_str().as_str()), LoweredValue::Int(values[1])),
++                        ])),
+                         _ => {
+                             return Err(RuntimeError::new(
+                                 "indexed-ir",
+@@ -2793,6 +2797,10 @@ impl IndexedMaterializedStage {
+                             })
+                             .collect(),
+                     ),
++                    Some(LoweredValue::RecordInt2 { names, values }) => Arc::new(BTreeMap::from([
++                        (Arc::<str>::from(names[0].as_str().as_str()), LoweredValue::Int(*values.first().unwrap())),
++                        (Arc::<str>::from(names[1].as_str().as_str()), LoweredValue::Int(*values.last().unwrap())),
++                    ])),
+                     _ => {
+                         return Err(RuntimeError::new(
+                             "indexed-ir",
+diff --git a/src/runtime/eval/lowered_run/indexed_run/values.rs b/src/runtime/eval/lowered_run/indexed_run/values.rs
+index 033a390e..00daf392 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/values.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/values.rs
+@@ -602,6 +602,7 @@ impl Evaluator {
+             LoweredValue::Record(_)
+             | LoweredValue::Module(_)
+             | LoweredValue::RecordVec(_)
++            | LoweredValue::RecordInt2 { .. }
+             | LoweredValue::Stats { .. }
+             | LoweredValue::StatsBlob(_) => lowered_record_field_value(base, name)
+                 .map(Some)
+@@ -924,6 +925,10 @@ fn typed_int_slot(slots: &[LoweredValue], slot: usize, call_span: Span) -> Resul
+ }
+ 
+ fn typed_int_field(execution: &FullExecution<'_>, value: &LoweredValue, field: Name, span: Span) -> Result<i64, RuntimeError> {
++    if let LoweredValue::RecordInt2 { names, values } = value {
++        return super::super::super::lowered_record_int2_field(*names, *values, field)
++            .ok_or_else(|| RuntimeError::new("missing-field", field.to_string()).with_span(span));
++    }
+     let found = match value {
+         LoweredValue::RecordVec(_) => lowered_record_field(value, field),
+         LoweredValue::Record(entries) | LoweredValue::Module(entries) => indexed_text_field(execution, entries, field),
+diff --git a/src/runtime/eval/lowered_run/module_utils.rs b/src/runtime/eval/lowered_run/module_utils.rs
+index 67571288..a051dcba 100644
+--- a/src/runtime/eval/lowered_run/module_utils.rs
++++ b/src/runtime/eval/lowered_run/module_utils.rs
+@@ -65,6 +65,7 @@ pub(super) fn utils_cache_arguments(
+ fn has_program_record_keys(value: &LoweredValue) -> bool {
+     match value {
+         LoweredValue::RecordVec(fields) => fields.iter().any(|(name, value)| !name.is_preloaded() || has_program_record_keys(value)),
++        LoweredValue::RecordInt2 { names, .. } => names.iter().any(|name| !name.is_preloaded()),
+         LoweredValue::Record(fields) | LoweredValue::Module(fields) => fields.values().any(has_program_record_keys),
+         LoweredValue::List(items) => items.iter().any(has_program_record_keys),
+         LoweredValue::SharedList(items) => items.iter().any(has_program_record_keys),
+@@ -86,6 +87,14 @@ pub(super) fn own_cross_program_record_keys(value: &mut LoweredValue) {
+             (name.as_str().into_arc(), item)
+         }).collect();
+         *value = LoweredValue::Record(Arc::new(entries));
++    } else if let LoweredValue::RecordInt2 { names, values } = value
++        && names.iter().any(|name| !name.is_preloaded())
++    {
++        let entries = std::collections::BTreeMap::from([
++            (names[0].as_str().into_arc(), LoweredValue::Int(values[0])),
++            (names[1].as_str().into_arc(), LoweredValue::Int(values[1])),
++        ]);
++        *value = LoweredValue::Record(Arc::new(entries));
+     } else {
+         value.visit_children_mut(&mut own_cross_program_record_keys, &mut |_| {});
+     }
+diff --git a/src/runtime/eval/require.rs b/src/runtime/eval/require.rs
+index 881e20e9..4ce330e3 100644
+--- a/src/runtime/eval/require.rs
++++ b/src/runtime/eval/require.rs
+@@ -389,8 +389,10 @@ impl PreparedSchema {
+                         LoweredValue::RecordVec(Arc::new(stats.to_record_vec())),
+                     value => value,
+                 };
+-                let has_fields = matches!(value, LoweredValue::Record(_) | LoweredValue::RecordVec(_))
+-                    || (!fields.is_empty() && matches!(value, LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)));
++                let has_fields = matches!(
++                    value,
++                    LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }
++                ) || (!fields.is_empty() && matches!(value, LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)));
+                 if !has_fields {
+                     return Err(failure(format!("expected Record, found {}", value.type_name())));
+                 }
+@@ -402,6 +404,7 @@ impl PreparedSchema {
+                                 .unwrap_or(false)
+                         }).map(|name| name.to_string()),
+                         LoweredValue::RecordVec(values) => values.iter().map(|(name, _)| name).find(|name| !fields.iter().any(|(field, _)| field == *name)).map(|name| name.to_string()),
++                        LoweredValue::RecordInt2 { names, .. } => names.iter().find(|name| !fields.iter().any(|(field, _)| field == *name)).map(|name| name.to_string()),
+                         _ => None,
+                     };
+                     if let Some(field) = unexpected {
+@@ -413,11 +416,19 @@ impl PreparedSchema {
+                 for (field, schema) in fields {
+                     if policy == UnknownFields::Preserve && !lexical
+                         && let PreparedSchema::Validate(ty) = &**schema
+-                        && matches!(value, LoweredValue::RecordVec(_))
+-                        && let Some(stored) = super::lower::lowered_record_field(&value, *field)
+-                        && scalar_matches(stored, ty)
+                     {
+-                        continue;
++                        if matches!(value, LoweredValue::RecordVec(_))
++                            && let Some(stored) = super::lower::lowered_record_field(&value, *field)
++                            && scalar_matches(stored, ty)
++                        {
++                            continue;
++                        }
++                        if let LoweredValue::RecordInt2 { names, values } = &value
++                            && let Some(int_val) = super::lowered_record_int2_field(*names, *values, *field)
++                            && scalar_matches(&LoweredValue::Int(int_val), ty)
++                        {
++                            continue;
++                        }
+                     }
+                     let field_path = SchemaPath::Field(path, *field);
+                     let selected =
+@@ -437,6 +448,12 @@ impl PreparedSchema {
+                                     LoweredValue::RecordVec(values) => {
+                                         Arc::make_mut(values).push((*field, LoweredValue::Null));
+                                     }
++                                    LoweredValue::RecordInt2 { names, values } => {
++                                        let mut promoted =
++                                            super::lowered_record_int2_to_record_vec(*names, *values);
++                                        promoted.push((*field, LoweredValue::Null));
++                                        value = LoweredValue::RecordVec(Arc::new(promoted));
++                                    }
+                                     LoweredValue::Stats {
+                                         blanks,
+                                         code,
+@@ -462,7 +479,7 @@ impl PreparedSchema {
+                     let was_map = matches!(selected, LoweredValue::Map(_));
+                     let was_compact_record = matches!(
+                         selected,
+-                        LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)
++                        LoweredValue::RecordInt2 { .. } | LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)
+                     );
+                     let storage = match &selected {
+                         LoweredValue::Module(_) | LoweredValue::Record(_) | LoweredValue::RecordVec(_) => Some(selected.clone()),
+@@ -590,6 +607,12 @@ impl PreparedSchema {
+                             .map(|(name, value)| (name.to_string().into(), value))
+                             .collect()
+                     }
++                    LoweredValue::RecordInt2 { names, values } if *key_type == Type::Str => {
++                        std::collections::BTreeMap::from([
++                            (names[0].to_string().into(), LoweredValue::Int(values[0])),
++                            (names[1].to_string().into(), LoweredValue::Int(values[1])),
++                        ])
++                    }
+                     value => {
+                         return Err(failure(format!(
+                             "expected Map, found {}",
+diff --git a/src/runtime/eval/type_view.rs b/src/runtime/eval/type_view.rs
+index 592dff41..d2924d3a 100644
+--- a/src/runtime/eval/type_view.rs
++++ b/src/runtime/eval/type_view.rs
+@@ -158,7 +158,7 @@ impl<'a> ValueView<'a> {
+                 LoweredValue::Tag(tag) => Type::Tag(tag.type_name),
+                 LoweredValue::UnavailableBinding | LoweredValue::OmittedArgument | LoweredValue::List(_) | LoweredValue::SharedList(_)
+                 | LoweredValue::Map(_) | LoweredValue::Set(_) | LoweredValue::Stream(_)
+-                | LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::FsEntry(_)
++                | LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. } | LoweredValue::FsEntry(_)
+                 | LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_) | LoweredValue::Module(_)
+                 | LoweredValue::ResultOk(_) | LoweredValue::ResultErr(_) => return None,
+             },
+@@ -277,7 +277,7 @@ impl<'a> ValueView<'a> {
+ 
+     fn map_fields(self) -> bool {
+         matches!(self, Self::Runtime(Value::Record(_))
+-            | Self::Lowered(LoweredValue::Record(_) | LoweredValue::RecordVec(_)))
++            | Self::Lowered(LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. }))
+     }
+ 
+     fn all_map(self, mut accepts: impl FnMut(MapKeyRef<'_>, Self) -> bool) -> bool {
+@@ -297,13 +297,16 @@ impl<'a> ValueView<'a> {
+             Self::Runtime(Value::Record(fields)) => fields.values().all(|value| accepts(Self::Runtime(value))),
+             Self::Lowered(LoweredValue::Record(fields)) => fields.values().all(|value| accepts(Self::Lowered(value))),
+             Self::Lowered(LoweredValue::RecordVec(fields)) => fields.iter().all(|(_, value)| accepts(Self::Lowered(value))),
++            Self::Lowered(LoweredValue::RecordInt2 { values, .. }) => {
++                accepts(Self::Int(values[0])) && accepts(Self::Int(values[1]))
++            }
+             _ => false,
+         }
+     }
+ 
+     fn is_record(self) -> bool {
+         matches!(self, Self::Runtime(Value::Record(_) | Value::FsEntry(_))
+-            | Self::Lowered(LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::FsEntry(_)
++            | Self::Lowered(LoweredValue::Record(_) | LoweredValue::RecordVec(_) | LoweredValue::RecordInt2 { .. } | LoweredValue::FsEntry(_)
+                 | LoweredValue::Stats { .. } | LoweredValue::StatsBlob(_)))
+     }
+ 
+@@ -312,6 +315,9 @@ impl<'a> ValueView<'a> {
+             Self::Runtime(Value::Record(fields) | Value::Module(fields)) => fields.get_name(name).map(Self::Runtime),
+             Self::Lowered(LoweredValue::Record(fields) | LoweredValue::Module(fields)) => name.with_str(|name| fields.get::<str>(name).map(Self::Lowered)),
+             Self::Lowered(LoweredValue::RecordVec(fields)) => super::lowered_record_vec_get(fields, name).map(Self::Lowered),
++            Self::Lowered(LoweredValue::RecordInt2 { names, values }) => {
++                super::lowered_record_int2_field(*names, *values, name).map(Self::Int)
++            }
+             Self::Runtime(Value::FsEntry(entry)) | Self::Lowered(LoweredValue::FsEntry(entry)) => name.with_str(|name| Self::entry_field(entry, name)),
+             Self::Lowered(LoweredValue::Stats { blanks, code, comments }) => name.with_str(|name| match name {
+                 "blanks" => Some(Self::Int(*blanks)),
+-- 
+2.56.1
+

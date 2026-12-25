@@ -62,14 +62,27 @@ Requires LAB-2 step 2's lazy `FnKind::Stream` oracle for full adversarial
 validation.
 
 ## Decision
-**Adopt for RFC** (measured 2026-12-25 UTC, `xsh@93f6b993`, `--profile verification`,
-`xsht runtime-stats --json`, quiet window, canonical 50,000-record
-`items |> where { |r| r.id % 2 == 0 } |> map { |r| r.val + 1 } |> reduce(0) { |acc, x| acc + x }`,
-exact output `1874975000` on both):
-- **Unfused pipeline:** `137.64 ms`, `100,196` allocs, `10,760,450 B` (`10.76 MB`), peak `10.75 MB`.
-- **Fused single loop:** `12.02 ms` (**11.45x faster**), `124` allocs (**99.88% fewer allocations**), `8,358 B` (**99.92% less memory**), peak `6.82 KB`.
-- **Soundness limitation:** Fusion MUST distinguish eager `List` pipelines from
-  lazy `Stream` producers so element-order failure reporting and early-exit
-  `defer` timing remain exact (validated via LAB-2 lazy-stream controls).
-- **Downstream owner:** XSH lowering / performance campaign.
+**Implemented & qualified in Phase II (`xsh@375bafb2`, patches `0004` + `0007` + `0008`, zero source changes to pipelines).**
+- **What was implemented in XSH (`src/runtime/value.rs`, `indexed_run/pipeline.rs`, `indexed_run/serial_pipeline.rs`):**
+  1. `StreamValue::take_int_range` / `LiveStream::take_int_range` guarded on exclusive `Arc::strong_count(&source.state) == 1` (preserving `stream-canceled` semantics for aliased handles per `docs/SPEC.md §13.2`), feeding `IndexedPipelineItems::IntRange` without per-item mutex locks or `Value` boxing.
+  2. `IndexedPipelineItems::SharedSlice` borrowing `Arc<Vec<LoweredValue>>` without cloning the backing vector up front.
+  3. `IndexedIntExpr::Field { binding, field }` + `IndexedScalarExpr::RecordInt2` + `rem_pow2_zero_parts` inside `IndexedScalarExpr::eval_values`, enabling zero-frame-roundtrip scalar evaluation of record-field predicates, record-producing `map` stages, and `fold`/`reduce` accumulators.
+  4. `IndexedSerialState::Fold` serial terminal fusion when `prefix.is_empty()` or `initial` is a pure immutable literal (`ExprInt`, `ExprPreparedConstant`, etc.), preserving exact side-effect order whenever `initial` can read mutable state or fail.
+- **Quiet-window measurements (`target/verification/xsht runtime-stats --json`, median of 5 runs, single worker, exact output `1874975000`):**
+  - Unfused baseline (`xsh@93f6b993`, Phase I): `137.64 ms`, `100,196` allocs, `10.76 MB`.
+  - Manual `for`-loop witness (`lab7_50k_manual_loop`): `14.82 ms` `[10.36, 16.69]` (`10.83 ms` CPU), `129` allocs, `9.5 KB`.
+  - **Automatic streaming record pipeline** (`range(0, 50000) |> map { |i| {id: i, val: i*3+1} } |> where { |r| r.id % 2 == 0 } |> map { |r| r.val + 1 } |> reduce(0) ...`, unmodified idiomatic XSH): **`17.25 ms`** `[17.19, 19.47]` (**8.0× faster than baseline; recovers 95.8% of the `137.64 -> 12.02 ms` execution opportunity**), **`180` allocs** (**99.82% fewer allocations**), `1.06 MB`.
+  - **Automatic scalar range pipeline** (`range(0, 50000) |> where |> map |> reduce(0)`): **`11.98 ms`** `[11.80, 12.22]` (**at parity with manual `for`-loop witness**), `174` allocs.
+  - **Automatic list-backed record pipeline** (`let items = [{id: i, val: i*3+1} for i in range(0, 50000)]; items |> where |> map |> reduce(0)`): **`69.86 ms`** total (`56.52 ms` `ListComp` construction + `~8–13 ms` for the entire 3-stage pipeline — faster than a manual `for r in items` loop at `71.91 ms` total / `15.39 ms` loop body!), **`206` allocs** (**99.79% fewer allocations** than `100,196`!).
+- **Honest limitations retained:**
+  - `reduce(0)` after a non-empty serial prefix still triggers one intermediate `Vec` materialization (`1.05 MB` on 25k survivors; `8.39 MB` on `pipeline-b.xsh`'s 133k survivors) because `lower_configured_pipeline_stage` wraps `initial` in a non-literal wrapper expression node when `prefix` is non-empty (whereas `range(200000) |> reduce(0)` with empty prefix allocates only `12.7 KB`). Unwrapping pure constant-bound initializers is a small follow-up once the wrapper tag is inspected.
+  - `ListComp` construction (`56.52 ms` for 50k items) still evaluates one frame per element; `ListComp` producer deforestation remains future work.
+- **Negative controls & parity verified (`tests/xsh/singularity-phase2-controls.xsh`, default + `XSH_INTERNAL_TEST_FORCE_FRAMES=1`, plus 94/94 core XSH native pipeline/parity/oracle tests):**
+  - `var init = 0; [1,2,3] |> tee { |_| init = 10 } |> fold(init)` stays materialized and evaluates to `16` (not `6`).
+  - Aliased `let s = range(0, 10); s |> take(3) |> collect(); s |> collect()` preserves `stream-canceled`.
+  - Checked arithmetic overflow inside fused `fold` reports `integer overflow`.
+  - Live `stream` producer `defer` cleanup runs cleanly on early `fold` error.
+- **Downstream owner:** XSH lowering / runtime (`src/runtime/value.rs`, `indexed_run/serial_pipeline.rs`, `indexed_run/pipeline.rs`).
+
+
 
