@@ -222,9 +222,11 @@ use the qualified name and task link to distinguish the two historical IDs.
    XTS scanner. Do not revive the rejected interpreter patches. Do not treat
    GNU verification timings as musl/crabc results or compare unmatched rows.
 
-Neon makes a production integration decision after each completed research
-cycle before starting another one. No additional Singularity research phase
-starts before this batch ships.
+Neon closes each successful research cycle with an evidence-backed production
+integration decision: **advance**, **hold**, or **reject**. Make that decision
+before starting another cycle. Do not start another exploratory Singularity
+phase until this batch is published and adopted by representative fleet
+consumers.
 
 ### Fleet research tasks
 
