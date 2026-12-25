@@ -53,7 +53,7 @@ type FakeFile = {
   native: FakeNative,
 }
 type AdmOp = {op: Str, id: Str, n: Int, paused: Bool, over: Bool}
-type AdmTrace = {slots: Int, ops: List[AdmOp]}
+type AdmTrace = {name: Str, slots: Int, ops: List[AdmOp]}
 type AdmRow = {
   result: Str,
   first: List[Str],
@@ -198,7 +198,8 @@ if dev == "cpu" {
   }
   emit("admission.start_zero", zero)?
   let trace_any = json.decode(root.read_text(p"admission_trace.json")?)?
-  let trace = trace_any.require(AdmTrace)?
+  let traces = trace_any.require(List[AdmTrace])?
+  for trace in traces {
   var state = admission.start(trace.slots)?
   var rows: List[AdmRow] = []
   for op in trace.ops {
@@ -256,7 +257,8 @@ if dev == "cpu" {
     rows += [AdmRow(result: result, first: first, second: second, waiting: state.waiting,
                     prefilling: state.prefilling, running: state.running)]
   }
-  emit("admission.rows", rows)?
+  emit("admission." + trace.name + ".rows", rows)?
+  }
 
   ## Bounds identity.
   let bounds = fake.bounds
@@ -303,6 +305,14 @@ if dev == "cpu" {
   emit("bounds.cancel_running.counters", counters_of(bs))?
   let finished_w1 = bs.requests.get("w1")?
   emit("bounds.cancel_running.finish", finished_w1.finish_reason)?
+  emit("bounds.cancel_running.queues", [bs.admit.waiting.len(), bs.admit.prefilling.len(), bs.admit.running.len()])?
+  for tick in range(3) {
+    bs = server.tick(bs, false, false)?
+    let taken = server.take_events(bs)
+    bs = taken.server
+    emit(f"bounds.drain.{tick}.queues", [bs.admit.waiting.len(), bs.admit.prefilling.len(), bs.admit.running.len()])?
+    emit(f"bounds.drain.{tick}.events", taken.events)?
+  }
   var fs = server.start_server("fx", tok, "fake", "cpu", cfg, quant, empty_weights, bounds.scripts,
                                bounds.chunk, bounds.slots)?
   let f1 = submit_code(fs, "f1", bounds.bodies.get("cur")?)?
@@ -342,6 +352,16 @@ if dev == "cpu" {
     emit(f"scheduler.tick.{i}.events", taken.events)?
     emit(f"scheduler.tick.{i}.counters", counters_of(sc))?
   }
+  var sched_finishes: Map[Str, Str] = map.empty()
+  for id in sched.bodies.keys() {
+    match sc.requests.get(id) {
+      Err(_) => (),
+      Ok(slot) => {
+        sched_finishes = sched_finishes.set(id, slot.finish_reason)
+      }
+    }
+  }
+  emit("scheduler.finishes", sched_finishes)?
 
   ## Streaming identity.
   let streaming = fake.streaming
@@ -434,6 +454,12 @@ if dev == "cpu" {
     emit(f"native.{key}.events", event_split(all_events, key))?
   }
   emit("native.counters", counters_of(ns))?
+  var native_finishes: Map[Str, Str] = map.empty()
+  for key in ["n1", "n2", "n3"] {
+    let slot = ns.requests.get(key)?
+    native_finishes = native_finishes.set(key, slot.finish_reason)
+  }
+  emit("native.finishes", native_finishes)?
 } else {
   ## Metal native loop identity.
   let native = fake.native
@@ -454,6 +480,7 @@ if dev == "cpu" {
     ms = submitted.server
   }
   var all_events: List[server.OutEvent] = []
+  var step_rows: Map[Str, List[List[Float]]] = map.empty()
   var steps = 0
   while steps < native.ticks {
     let s1 = ms.requests.get("n1")?
@@ -466,6 +493,14 @@ if dev == "cpu" {
     let taken = server.take_events(ms)
     ms = taken.server
     all_events += taken.events
+    for key in ["n1", "n2", "n3"] {
+      let slot = ms.requests.get(key)?
+      let tokens_now = slot.gen.tokens.len()
+      let recorded = step_rows.get(key) ?? []
+      if slot.gen.logits.len() > 0 and slot.gen.pending_prompt.len() == 0 and recorded.len() == tokens_now {
+        step_rows = step_rows.set(key, recorded + [slot.gen.logits])
+      }
+    }
     steps += 1
   }
   for key in ["n1", "n2", "n3"] {
@@ -474,6 +509,7 @@ if dev == "cpu" {
     emit(f"metal.{key}.finish", slot.finish_reason)?
     emit(f"metal.{key}.events", event_split(all_events, key))?
     emit(f"metal.{key}.logits", slot.gen.logits)?
+    emit(f"metal.{key}.step_logits", step_rows.get(key) ?? [])?
   }
 }
 

@@ -144,3 +144,52 @@ Native code gains no model-specific operation; Python stays offline tooling.
     64, 2 attention heads, 1 KV head, head_dim 32, vocab 152, layers
     `[sliding, full]`, thetas `[500000, 0]`, window 2, default affine bits 4
     with embedding 5 and lm_head 6, seeded `LAB-2-XINF-4`.
+- Independent review corrections after XINF-4 registration (append-only):
+  - `tick` now snapshots the running lanes before the prefilling pass, so a
+    lane that finishes its last prefill chunk decodes starting the next tick
+    (prefill and first decode are not combined in one tick). This is the
+    scheduler policy the Metal step-logits recording relies on.
+  - A request closed while still in `prefilling` or `waiting` (for example a
+    `server-error` on a missing fake-logits script) is removed from every
+    admission queue in `finish_admission` instead of staying in `prefilling`;
+    the oracle mirrors this, asserts no closed request stays in any queue
+    after each tick, and the bounds identity checks the drained queues.
+  - The admission identity runs two traces: a basic trace that now aborts
+    prefilling, running and waiting ids together, aborts two ids in one tick,
+    reaches `queue-full`, and fails all with waiting, prefilling and running
+    occupied; and a `wide` trace with 9 slots that exercises the `4 * slots`
+    queue bound (36 waiting). Oracle assertions require each of these to
+    occur. `server.submit` cannot produce `empty-prompt` (the rendered prompt
+    always has at least the generation prompt), so that code is stated as an
+    `admission.submit` code only; rejected submissions return exact codes
+    from `server.submit` and the harness formats them with `error_document`,
+    not as outbox frames.
+  - Fake-logits scripts are aligned with the fake prefill: one fake prefill
+    step consumes exactly one script entry regardless of chunk size, so
+    scripts now hold one logits vector per sampled step with no chunk
+    padding. The scheduler scripts reach their intended tokens and EOS
+    (`r1`/`r2` finish `stop`, `r3`/`r4` finish `length`), and the oracle
+    asserts finishes and usage/token counts instead of only comparing to a
+    mirror.
+  - `native-loop` on CPU now asserts greedy margins above twice the CPU
+    tolerance and covers chunked prefill, decode, sampled decode and
+    `max_tokens` `length` stops on the tiny `mini-s` model; stop-token, stop
+    string, `<|eom|>` and tool-call extraction stay covered by the fake
+    logits `streaming`/`tools` identities, not by native mode. The
+    `4/metal/native-loop` check is tolerance-consistent: the harness records
+    each sampler-step logits row after each tick; the oracle compares every
+    row to `ReferenceModel` stepped along the candidate's own token sequence
+    at the registered Metal tolerance, checks each token is the deterministic
+    sampler output of those rows with the request's seed/params, checks the
+    final row decides the stop/`length` finish, and validates the emitted
+    documents/stream structurally. GPU tokens are therefore not required to
+    equal the CPU trajectory.
+  - Oracle independence wording: `admission` has an independent Python model,
+    and the emitted logits/logits-derived tokens are judged by the
+    independently tested stage3 tokenizer/template/channel/sampling/
+    `ReferenceModel` oracles and structural validators; the request parser,
+    frame builders, tool extraction and `PyServer` loop are a second Python
+    implementation of the same frozen policy. They catch cross-language
+    divergence and drift, not a misreading shared by both. The per-tick
+    native decode calls `decode_batch`, which loops lanes (no cross-lane
+    tensor batch).

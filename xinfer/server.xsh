@@ -607,10 +607,18 @@ export proc cancel(server: Server, id: Str) -> Server {
   s
 }
 
+proc drop_from_queues(state: admission.State, id: Str) -> admission.State {
+  admission.State(slots: state.slots,
+    waiting: [item for item in state.waiting if item != id],
+    prefilling: [item for item in state.prefilling if item != id],
+    running: [item for item in state.running if item != id],
+    aborting: state.aborting)
+}
+
 proc finish_admission(server: Server, id: Str, aborted: Bool) -> Server {
   var s = server
   let next_admit = match admission.finish(s.admit, id) {
-    Err(_) => s.admit,
+    Err(_) => drop_from_queues(s.admit, id),
     Ok(value) => value
   }
   s.admit = next_admit
@@ -794,6 +802,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   for id in stepped.aborted {
     s = close_slot(s, id, "aborted")?
   }
+  let running_ids = s.admit.running
   let prefilling_ids = s.admit.prefilling
   for id in prefilling_ids {
     let current = match s.requests.get(id) {
@@ -851,7 +860,6 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       s.admit = moved
     }
   }
-  let running_ids = s.admit.running
   var tokens_by_id: Map[Str, Int] = map.empty()
   var reasons_by_id: Map[Str, Str] = map.empty()
   var decode_ids: List[Str] = []
