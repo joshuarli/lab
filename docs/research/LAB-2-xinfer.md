@@ -91,7 +91,7 @@ Wrap oMLX over HTTP: useful control but fails the XSH model-computation goal. Tr
 
 ## Native boundary proposal
 
-The [probe](../../lab/evidence/refresh/2026-12-25-xinfer.md) found no public tensor module or lab-local native import at XSH 5490e600. Joshua subsequently authorized the [isolated implementation](../../xinfer/README.md#native-cpu-gate). The lab applies a patch to a disposable copy of that exact revision. The installed release and ordinary worker judge remain unchanged.
+The [probe](../../lab/evidence/refresh/2026-12-25-xinfer.md) found no public tensor module or lab-local native import at XSH 5490e600. Joshua subsequently authorized the [isolated implementation](../../xinfer/README.md#native-cpu-gate). The lab applies a patch to a disposable copy of XSH ba7e3f2c. The installed release and ordinary worker judge remain unchanged.
 
 Minimal study request for the XSH owner under [studies](../studies.md). Compare the current pure list fixture with one opt-in, statically linked experimental tensor module. No general FFI. Create two owned FP32 vectors from explicit shape and values on MLX CPU, add equal shapes lazily, explicitly evaluate and read back. The smallest witness is [1, 2] plus [3, -2] giving [4, 0]. The result must remain valid after releasing the inputs. Reject shape mismatch, wrong element count and use after close including through aliases. No implicit device selection, materialization, Python or model operations. Require the checker and runtime to agree on the opaque handle and errors. Disprove this approach if it needs model-specific builtins, unchecked pointers or host execution of generated programs.
 
