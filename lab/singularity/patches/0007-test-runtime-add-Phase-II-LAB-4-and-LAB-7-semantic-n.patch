@@ -1,0 +1,194 @@
+From a59b541369aa818407d0f146df2c3c7115fbdbaf Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:41:50 +0000
+Subject: [PATCH 7/8] test(runtime): add Phase II LAB-4 and LAB-7 semantic
+ negative controls
+
+---
+ tests/xsh/singularity-phase2-controls.xsh | 174 ++++++++++++++++++++++
+ 1 file changed, 174 insertions(+)
+ create mode 100644 tests/xsh/singularity-phase2-controls.xsh
+
+diff --git a/tests/xsh/singularity-phase2-controls.xsh b/tests/xsh/singularity-phase2-controls.xsh
+new file mode 100644
+index 00000000..22bb6026
+--- /dev/null
++++ b/tests/xsh/singularity-phase2-controls.xsh
+@@ -0,0 +1,174 @@
++# Phase II qualification tests and negative controls for LAB-4, LAB-5, LAB-7.
++
++type Pair = {a: Int, b: Int}
++
++pure make_pair(a: Int, b: Int) -> Pair {
++  {a: a, b: b}
++}
++
++test test_lab4_shared_list_cow_and_snapshot_isolation {
++  var xs = [i for i in range(0, 100)]
++  # Uniquely owned writes mutate in place without losing values.
++  var i = 0
++  while i < 100 {
++    xs[i] = xs[i] * 2
++    i += 1
++  }
++  xs += [200]
++  xs += [202]
++  assert xs.len() == 102
++  assert xs[0] == 0
++  assert xs[50] == 100
++  assert xs[99] == 198
++  assert xs[100] == 200
++  assert xs[101] == 202
++
++  # Snapshot aliasing must force CoW copy and leave snapshot intact.
++  let snap = xs
++  xs[0] = 999
++  xs += [300]
++  assert snap.len() == 102
++  assert snap[0] == 0
++  assert xs.len() == 103
++  assert xs[0] == 999
++  assert xs[102] == 300
++}
++
++test test_lab4_record_int2_full_semantics {
++  let r1 = {a: 10, b: 20}
++  let r2 = {b: 20, a: 10}
++  let r3 = make_pair(10, 20)
++  assert r1 == r2
++  assert r1 == r3
++  assert r1.a == 10
++  assert r1.b == 20
++  assert r1["a"] == 10
++  assert r1["b"] == 20
++  assert r1.get("a")? == 10
++  assert (r1.get("c") ?? -1) == -1
++  assert "a" in r1
++  assert "b" in r1
++  assert !("c" in r1)
++
++  # Destructuring and pattern match
++  let {a, b} = r1
++  assert a == 10 and b == 20
++  let matched = match r1 {
++    {a: x, b: y} => x + y,
++    else => 0,
++  }
++  assert matched == 30
++
++  # Spread, update, and field mutation
++  let spread = {...r1, c: 30}
++  assert spread.a == 10 and spread.b == 20 and spread.c == 30
++  let updated = {...r1, a: 99}
++  assert updated == {a: 99, b: 20}
++  assert r1.a == 10
++
++  var mut_rec = {a: 1, b: 2}
++  let snap_rec = mut_rec
++  mut_rec.a += 5
++  assert mut_rec == {a: 6, b: 2}
++  assert snap_rec == {a: 1, b: 2}
++
++  # Sorting and extrema
++  let rows = [{a: 2, b: 1}, {a: 1, b: 9}, {a: 1, b: 2}]
++  assert (rows |> sort) == [{a: 1, b: 2}, {a: 1, b: 9}, {a: 2, b: 1}]
++  assert (rows |> min?) == {a: 1, b: 2}
++  assert (rows |> max?) == {a: 2, b: 1}
++
++  # reduce-by sum on RecordInt2 key/value and record sums
++  let grouped = [1, 2, 3, 4] |> reduce-by(sum: true) { |x| {key: x % 2, value: x} }
++  assert grouped["0"] == 6
++  assert grouped["1"] == 4
++  let rec_sum = [{a: 1, b: 2}, {a: 3, b: 4}] |> reduce-by(sum: true) { |r| {key: "k", value: r} }
++  assert rec_sum["k"] == {a: 4, b: 6}
++
++  # JSON roundtrip
++  let encoded = json.encode(r1)?
++  assert encoded == "{\"a\":10,\"b\":20}"
++  let decoded = json.decode(encoded)?.require(Pair)?
++  assert decoded == r1
++
++  # Extreme Int64 values
++  let edge = {lo: -9223372036854775807 - 1, hi: 9223372036854775807}
++  assert edge.lo == -9223372036854775807 - 1
++  assert edge.hi == 9223372036854775807
++}
++
++test test_lab7_fused_pipeline_and_negative_controls {
++  # 1. Canonical record pipeline matches manual loop oracle
++  let items = [{id: i, val: i * 3 + 1} for i in range(0, 1000)]
++  let fused = items
++    |> where { |r| r.id % 2 == 0 }
++    |> map { |r| r.val + 1 }
++    |> reduce(0) { |acc, v| acc + v }
++  var expected = 0
++  for r in items {
++    if r.id % 2 == 0 {
++      expected += r.val + 1
++    }
++  }
++  assert fused == expected
++
++  # 2. Direct IntRange ascending & descending fusion
++  let r_asc = range(0, 200) |> where { |x| x % 4 == 0 } |> map { |x| x * 2 + 1 } |> fold(0) { |a, b| a + b }
++  var e_asc = 0
++  for x in range(0, 200) {
++    if x % 4 == 0 {
++      e_asc += x * 2 + 1
++    }
++  }
++  assert r_asc == e_asc
++
++  let r_desc = range(20, 0) |> where { |x| x % 2 == 0 } |> fold(0) { |a, b| a + b }
++  assert r_desc == 110
++
++  # 3. Negative control: fold(mutable_var) modified by upstream tee MUST NOT hoist initial
++  var init = 0
++  let mut_fold = [1, 2, 3] |> tee { |_| init = 10 } |> fold(init) { |a, x| a + x }
++  assert mut_fold == 16
++
++  # 4. Negative control: grouped fold followed by downstream stage
++  let empty: List[Int] = []
++  let chained = ([1, 2, 3] |> fold(empty) { |acc, x| acc + [x * 10] }) |> map { |y| y + 1 } |> collect()
++  assert chained == [11, 21, 31]
++}
++
++test test_lab7_overflow_and_live_stream_defer_cleanup { |ctx|
++  let overflow_script = r"""
++let _ = [9223372036854775807, 1] |> fold(0) { |a, b| a + b }
++"""
++  let _ = test.expect(ctx, overflow_script, status: 3, stderr: ["integer overflow"])?
++
++  # Aliased range stream closed by take(3) must report stream-canceled on subsequent pull
++  let canceled_script = r"""
++let s = range(0, 10)
++let first3 = s |> take(3) |> collect()
++assert first3 == [0, 1, 2]
++let _ = s |> collect()
++"""
++  let _ = test.expect(ctx, canceled_script, status: 3, stderr: ["stream-canceled"])?
++
++  let defer_script = r"""
++stream producer() [] -> Stream[Int] {
++  defer {
++    print "cleaned"
++  }
++  yield 1
++  yield 2
++  yield 3
++}
++
++let _ = producer() |> map { |x| x * 10 } |> fold(0) { |a, x|
++  if x == 20 {
++    let _ = 1 / 0
++    a
++  } else {
++    a + x
++  }
++}
++"""
++  let _ = test.expect(ctx, defer_script, status: 3, stdout: ["cleaned"], stderr: ["division by zero"])?
++}
+-- 
+2.56.1
+

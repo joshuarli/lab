@@ -1,0 +1,147 @@
+From 55842834cc7ea4c9172ea0898a7bb266878c6f1a Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:09:55 +0000
+Subject: [PATCH 8/8] perf(pipeline): admit PreparedConstant fold initializers
+ and scalar RecordInt2 map outputs
+
+---
+ .../eval/lowered_run/indexed_run/pipeline.rs  | 57 ++++++++++++++++++-
+ .../indexed_run/serial_pipeline.rs            |  1 +
+ 2 files changed, 56 insertions(+), 2 deletions(-)
+
+diff --git a/src/runtime/eval/lowered_run/indexed_run/pipeline.rs b/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
+index 28155cae..d6658fbb 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
+@@ -91,6 +91,7 @@ pub(super) enum IndexedItemPredicate {
+ pub(super) enum IndexedScalarExpr {
+     Int(IndexedIntExpr),
+     Compare { op: BinaryOp, left: IndexedIntExpr, right: IndexedIntExpr },
++    RecordInt2 { names: [Name; 2], values: [IndexedIntExpr; 2] },
+     CoveredBlock(IndexedCoveredBlock<Self>),
+ }
+ 
+@@ -130,6 +131,7 @@ thread_local! {
+ pub(super) enum IndexedScalarResult {
+     Int(i64),
+     Bool(bool),
++    RecordInt2([Name; 2], [i64; 2]),
+ }
+ 
+ impl IndexedScalarResult {
+@@ -137,6 +139,9 @@ impl IndexedScalarResult {
+         match self {
+             Self::Int(value) => LoweredValue::Int(value),
+             Self::Bool(value) => LoweredValue::Bool(value),
++            Self::RecordInt2(names, values) => {
++                super::super::super::lowered_record_int2((names[0], values[0]), (names[1], values[1]))
++            }
+         }
+     }
+ }
+@@ -282,7 +287,7 @@ fn scalar_arithmetic_error(error: crate::arith::IntArithmeticError, span: Span)
+ impl IndexedScalarExpr {
+     pub(super) fn returns_bool(&self) -> bool {
+         match self {
+-            Self::Int(_) => false,
++            Self::Int(_) | Self::RecordInt2 { .. } => false,
+             Self::Compare { .. } => true,
+             Self::CoveredBlock(block) => block.value.returns_bool(),
+         }
+@@ -292,6 +297,11 @@ impl IndexedScalarExpr {
+     pub(super) fn eval<const N: usize>(&self, bindings: &[i64; N], coverage: Option<&CoverageCounts>) -> Result<IndexedScalarResult, RuntimeError> {
+         match self {
+             Self::Int(expr) => expr.eval(bindings, coverage).map(IndexedScalarResult::Int),
++            Self::RecordInt2 { names, values } => {
++                let v0 = values[0].eval(bindings, coverage)?;
++                let v1 = values[1].eval(bindings, coverage)?;
++                Ok(IndexedScalarResult::RecordInt2(*names, [v0, v1]))
++            }
+             Self::Compare { op, left, right } => {
+                 if matches!(op, BinaryOp::Eq | BinaryOp::Ne)
+                     && let Some((inner, mask)) = rem_pow2_zero_parts(left, right)
+@@ -326,6 +336,15 @@ impl IndexedScalarExpr {
+     ) -> Result<Option<IndexedScalarResult>, RuntimeError> {
+         match self {
+             Self::Int(expr) => Ok(expr.eval_values(bindings, coverage)?.map(IndexedScalarResult::Int)),
++            Self::RecordInt2 { names, values } => {
++                let Some(v0) = values[0].eval_values(bindings, coverage)? else {
++                    return Ok(None);
++                };
++                let Some(v1) = values[1].eval_values(bindings, coverage)? else {
++                    return Ok(None);
++                };
++                Ok(Some(IndexedScalarResult::RecordInt2(*names, [v0, v1])))
++            }
+             Self::Compare { op, left, right } => {
+                 if matches!(op, BinaryOp::Eq | BinaryOp::Ne)
+                     && let Some((inner, mask)) = rem_pow2_zero_parts(left, right)
+@@ -450,11 +469,20 @@ impl Evaluator {
+                 }
+                 return Ok(Some(inner));
+             }
+-            FullTag::ExprInt | FullTag::ExprParam | FullTag::ExprBinary | FullTag::ExprField => {}
++            FullTag::ExprInt
++            | FullTag::ExprPreparedConstant
++            | FullTag::ExprParam
++            | FullTag::ExprBinary
++            | FullTag::ExprField
++            | FullTag::ExprRecord => {}
+             _ => return Ok(None),
+         }
+         match ExprView::decode(execution, tag, payload).map_err(|error| indexed_error(error, span))? {
+             ExprView::Int(value) => Ok(Some(IndexedScalarExpr::Int(IndexedIntExpr::Const(value)))),
++            ExprView::PreparedConstant(value) => match value.0 {
++                LoweredValue::Int(n) => Ok(Some(IndexedScalarExpr::Int(IndexedIntExpr::Const(n)))),
++                _ => Ok(None),
++            },
+             ExprView::Param(slot) => {
+                 Ok(IndexedIntExpr::binding(slots, slot).map(IndexedScalarExpr::Int))
+             }
+@@ -477,6 +505,31 @@ impl Evaluator {
+                         .map(|binding| IndexedScalarExpr::Int(IndexedIntExpr::Field { binding, field: name }))
+                 }))
+             }
++            ExprView::Record(mut entries) if entries.len() == 2 => {
++                let Some(Ok(super::RecordEntryView::Field(n0, e0))) = entries.next() else {
++                    return Ok(None);
++                };
++                let Some(Ok(super::RecordEntryView::Field(n1, e1))) = entries.next() else {
++                    return Ok(None);
++                };
++                if n0 == n1 {
++                    return Ok(None);
++                }
++                let Some(IndexedScalarExpr::Int(v0)) =
++                    Self::indexed_scalar_node(execution, e0.raw(), slots, span, coverage, depth + 1)?
++                else {
++                    return Ok(None);
++                };
++                let Some(IndexedScalarExpr::Int(v1)) =
++                    Self::indexed_scalar_node(execution, e1.raw(), slots, span, coverage, depth + 1)?
++                else {
++                    return Ok(None);
++                };
++                Ok(Some(IndexedScalarExpr::RecordInt2 {
++                    names: [n0, n1],
++                    values: [v0, v1],
++                }))
++            }
+             _ => Ok(None),
+         }
+     }
+diff --git a/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs b/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
+index 82e47897..0f6c4e9a 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
+@@ -4102,6 +4102,7 @@ fn decode_serial_stages(
+                             | FullTag::ExprStr
+                             | FullTag::ExprUnit
+                             | FullTag::ExprNull
++                            | FullTag::ExprPreparedConstant
+                     )
+                 );
+                 if prefix.is_empty() || initial_is_pure_literal {
+-- 
+2.56.1
+
