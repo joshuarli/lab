@@ -91,3 +91,13 @@ XINF-1..4 files; `shasum -a 256 -c built` verifies all of them and the built
   with the store.
 - No real checkpoint load, prompt token, generated token outside the tiny
   synthetic config, or performance measurement occurred.
+
+Independent review at ded3e5f approved after verifying all eight findings
+(one full-prompt cache crash, failed-request commit, chunk that misses
+block-aligned boundaries, corruption coverage, exact hash/identity
+comparisons, invalidation branches, Metal tolerance consistency, streaming
+frames). Non-blocking coverage notes left in place: the foreign-model-id
+block header clause, the recomputed-chain-hash mismatch branch, malformed
+tail-layer shapes and a valid-JSON wrong-schema identity file have no
+failing fixture; the registered "foreign model id" table row is superseded
+by the appended corruption set.
