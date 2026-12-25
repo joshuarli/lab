@@ -49,3 +49,15 @@ Either one is a pull request for XSH that Joshua decides.
 reported apart. The verdict comes from `pre5`.
 
 Nothing above this line changes after the first call.
+
+## Addition before any result was read (23:40 UTC, 68 of 384 trials finished)
+
+The run was interrupted and resumes unchanged. A review asked for the December 13 aid as an arm.
+It already states most of the refusals in the table, and today's guide does not. So a fifth arm,
+`old` (SHA-256 `e606005288cb5d94…`), runs on the same 96 tasks at the same time, with
+today's toolchain: 96 trials more, inside the same budget.
+
+**Question.** The [second author comparison](2026-12-25-second-model.md) changed toolchain, guide and
+repair together. If `old` is above `guide` here, with an interval above zero, the lost lines explain
+at least part of the drop. This arm decides nothing about adoption: some of its statements are out of
+date, such as `exit 4 if bad` not parsing.
