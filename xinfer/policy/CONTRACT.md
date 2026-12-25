@@ -1,9 +1,8 @@
 # xinfer policy modules
 
-Contracts for two pure XSH modules that decide and never act. [admission.xsh](admission.xsh)
-exists. `blocks` has no accepted module yet
-([result](../../lab/evidence/refresh/2026-12-25-xinfer-policy.md)). They hold no tensors, clocks,
-files or tasks. The donor is oMLX `5a4b22628d5b209bab020c29ee951bf2add16c44`.
+Contracts for two pure XSH modules that decide and never act:
+[admission.xsh](admission.xsh) and [blocks.xsh](blocks.xsh). They hold no tensors,
+clocks, files or tasks. [How they were made](../../lab/evidence/refresh/2026-12-25-xinfer-policy.md). The donor is oMLX `5a4b22628d5b209bab020c29ee951bf2add16c44`.
 
 They prepare XINF-4 and XINF-5. They are not part of the [case ledger](../cases.txt)
 and earn no credit there until those milestones open and review them.
@@ -83,9 +82,11 @@ export pure stats(state: State) -> Stats
   of the parent hash or the text `omlx-root`, then Python's `str` of the tuple
   of tokens, such as `(1, 2, 3, 4)`.
 - `allocate` is `get_new_blocks`. When it raises, `blocks` is null and the
-  state still keeps the growth that came first.
+  state still keeps the growth that came first. A negative `count` gives a null
+  `blocks` and an unchanged state. This rule is ours.
 - `publish` is `cache_full_blocks`. A block id that does not exist, or lists
-  too short for `full`, fail with `range`.
+  too short for `full`, fail with `range`. So does a negative `cached`, which is
+  our rule.
 - `acquire`, `free`, `release`, `evict` and `evictable` are
   `acquire_cached_block`, `free_block`, `release_for_eviction`,
   `evict_block_permanently` and `get_evictable_blocks`. A negative id never exists.
@@ -94,4 +95,4 @@ export pure stats(state: State) -> Stats
   that block until `allocate` sets the count to 1.
 - The donor's `last_access` becomes a counter in the state that grows at every
   touch.
-- `stats` returns the donor's counters as they stand, without recomputing them.
+- `stats` equals the donor's counters after every operation.

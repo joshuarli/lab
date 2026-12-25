@@ -24,6 +24,7 @@ TOOLS = {
 }
 TOOLS_HELP = "directory with the Linux arm64 xsh and xsht of XSH ba7e3f2c"
 PUBLIC = [f"LAB-2-{index}" for index in range(12)]
+REGRESSIONS = {"admission": [], "blocks": ["84b49c8cacedd4cd"]}
 OPS = 90
 
 ADMISSION = """use unit
@@ -242,6 +243,9 @@ def blocks(rng: random.Random, donor: Path) -> tuple[dict, list]:
         row["stats"] = [s.hits, s.misses, s.evictions, s.total_blocks, s.allocated_blocks, s.free_blocks]
         ops.append(op)
         rows.append(row)
+    for kind, code in (("allocate", "none"), ("publish", "range")):
+        ops.append(dict(op=kind, block=0, blocks=[], tokens=[], a=-1, b=0, hash=""))
+        rows.append(dict(result=code, blocks=[], hashes=[], n=0, stats=rows[-1]["stats"]))
     return head | dict(ops=ops), rows
 
 
@@ -318,7 +322,7 @@ def main() -> None:
     parser.add_argument("--fresh", type=int, default=0, help="also judge this many random seeds")
     options = parser.parse_args()
     module = (options.module or HERE / f"{options.unit}.xsh").read_bytes()
-    seeds = PUBLIC + [secrets.token_hex(8) for _ in range(options.fresh)]
+    seeds = PUBLIC + REGRESSIONS[options.unit] + [secrets.token_hex(8) for _ in range(options.fresh)]
     problem = judge(options.unit, module, seeds, options.tools, options.donor)
     if problem:
         raise SystemExit(problem)
