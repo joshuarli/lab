@@ -49,8 +49,12 @@ it there. The lab keeps the page and the measurements, and links to it.
 
 ## Queue
 
-Empty. A new study needs a question that a mistake count, a fleet program or a
-review raised.
+1. **Map iteration.** Why do authors get loops over a map wrong? Approved on
+   2026-12-25 and not started. The [handoff](roadmap.md#resume-here) has the
+   starting points.
+
+A new study needs a question that a mistake count, a fleet program or a review
+raised.
 
 ## Finished
 

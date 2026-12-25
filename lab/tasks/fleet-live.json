@@ -1,0 +1,96 @@
+{
+ "toolchains": {
+  "e48e6c5469983003b6079d6a036d759309a93517": {
+   "xsh": "5071dd4fe2984d71071c978e7a759f16f3b31619ce8c2fa41c3d8344701e2ac4",
+   "xsht": "e2268a541a5eedc5ab217f63153c54146937d1d0e56d9b5e77866b4d0f85b95a"
+  },
+  "be6de06694f173768f54a60d178e327a070ff3aa": {
+   "xsh": "693c4abed492ab147b358eae86eee54135d4e4dba8fa333693db71a8f28842f5",
+   "xsht": "a5e320472858efe9afd6b2f1e34ad41046a69a4495f03dab8386ceadc9d299cc"
+  }
+ },
+ "modules": {
+  "laputa-systems/laputa": {
+   "vmlib/vm.xsh": "3980d97d2f9a62d1b09ba0c9fa49ad821b28afc23270ec981168675568525962",
+   "vmlib/c_build.xsh": "8e5b88b4f4204b3ceac74d3c2040d37a30ecfb7300ed210491d8d5acd17247e2"
+  }
+ },
+ "tickets": [
+  {
+   "name": "buildlib-existing-links",
+   "repository": "laputa-systems/buildlib",
+   "source": "BLIB-17",
+   "base": "c01da19d474f6b60966f5f1712021bbd4fcd422f",
+   "xsh": "e48e6c5469983003b6079d6a036d759309a93517"
+  },
+  {
+   "name": "laputa-owed-restart",
+   "repository": "laputa-systems/laputa",
+   "source": "LAP-171",
+   "base": "bd1756a5c5fef707c2f0125362ba5eb6cba9e255",
+   "xsh": "be6de06694f173768f54a60d178e327a070ff3aa"
+  },
+  {
+   "name": "laputa-fat-put",
+   "repository": "laputa-systems/laputa",
+   "source": "LAP-133",
+   "base": "067e119f7bca2f99d78a3c1f4347152f8f8ddbe7",
+   "xsh": "be6de06694f173768f54a60d178e327a070ff3aa"
+  },
+  {
+   "name": "laputa-backup-lock",
+   "repository": "laputa-systems/laputa",
+   "source": "LAP-115",
+   "base": "067e119f7bca2f99d78a3c1f4347152f8f8ddbe7",
+   "xsh": "be6de06694f173768f54a60d178e327a070ff3aa"
+  },
+  {
+   "name": "laputa-guest-flags",
+   "repository": "laputa-systems/laputa",
+   "source": "LAP-83",
+   "base": "067e119f7bca2f99d78a3c1f4347152f8f8ddbe7",
+   "xsh": "be6de06694f173768f54a60d178e327a070ff3aa"
+  },
+  {
+   "name": "laputa-clock-guest",
+   "repository": "laputa-systems/laputa",
+   "source": "LAP-144",
+   "base": "067e119f7bca2f99d78a3c1f4347152f8f8ddbe7",
+   "xsh": "be6de06694f173768f54a60d178e327a070ff3aa"
+  },
+  {
+   "name": "laputa-phase-report",
+   "repository": "laputa-systems/laputa",
+   "source": "LAP-161",
+   "base": "067e119f7bca2f99d78a3c1f4347152f8f8ddbe7",
+   "xsh": "be6de06694f173768f54a60d178e327a070ff3aa"
+  },
+  {
+   "name": "stuff-merged-tickets",
+   "repository": "laputa-systems/stuff",
+   "source": "#548",
+   "base": "2f8d56ace660891aa741fbb2bfb5c7b9f8ee5b47",
+   "xsh": "e48e6c5469983003b6079d6a036d759309a93517"
+  },
+  {
+   "name": "stuff-toolchain-pins",
+   "repository": "laputa-systems/stuff",
+   "source": "#478, item 1",
+   "base": "2f8d56ace660891aa741fbb2bfb5c7b9f8ee5b47",
+   "xsh": "e48e6c5469983003b6079d6a036d759309a93517"
+  },
+  {
+   "name": "stuff-cargo-source",
+   "repository": "laputa-systems/stuff",
+   "source": "#478, item 5",
+   "base": "2f8d56ace660891aa741fbb2bfb5c7b9f8ee5b47",
+   "xsh": "e48e6c5469983003b6079d6a036d759309a93517"
+  }
+ ],
+ "core": [
+  "laputa-systems/laputa"
+ ],
+ "notes": {
+  "laputa-systems/laputa": "The modules of XSH itself are in .cache/xsh/core, which is not part of the repository. Run a test file with `XSH_MODULE_PATH=/work/repo:/work/repo/.cache/xsh/core xsht test FILE`. The tests of xinfra run in the directory xinfra with `xsht test FILE` alone. There is no KVM, so drills that boot a guest cannot run."
+ }
+}

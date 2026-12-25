@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Resume at the [agent handoff](#agent-handoff), updated 2026-12-23.**
+**Resume at the [agent handoff](#agent-handoff), updated 2026-12-25. Start with [resume here](#resume-here).**
 
 **Joshua changed the lab's direction on 2026-12-23.** The lab now improves how
 well agents program in XSH, not how fast this Mac serves a model. The active
@@ -15,13 +15,12 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Neutrino-2 is not a local replacement.** Joshua allowed one local
   experiment. It failed as a scout and as an XSH author, and repaired 9 of 16
   small Python defects ([results](../lab/evidence/refresh/2026-12-24-neutrino.md)).
-- **Other local inference is stopped.** Do not start any until Joshua allows it. The
-  Glimmer weights and the oMLX install were deleted to free disk space. The
+- **Local inference is allowed again** (Joshua, 2026-12-25). Routine work does
+  not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
-- **XSH Singularity v2** (compiler research, CPU only, no model spend) runs in
-  parallel as [LAB-2 to LAB-6](#fleet-research-tasks). Resume it at the
-  [coordinator brief](../lab/evidence/refresh/2026-12-24-singularity-grounding.md#coordinator-brief-for-the-agy-neon-coordinator).
-- **Parked:** oMLX work, quantization, speculative decoding, other engines,
+- **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). Ship the three Phase III candidates before starting another research phase. Resume at [Singularity delivery](#xsh-singularity-delivery).
+- **New parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) — a Glimmer-only XSH inference hillclimb; start with offline preflight and tiny fixtures. No checkpoint restore or performance work by default.
+- **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
 **What we know.** The checker rejected 41 of 61 first edits on real tickets,
@@ -49,6 +48,84 @@ Take ownership of the lab and its open fleet proposals. Work from
 by independently accepted tasks. Keep human review and merge decisions
 separate from acceptance by a judge.
 
+### Resume here
+
+State on 2026-12-25, 06:40 Pacific. No lab process, container or claim is
+active. All lab work is on master. Joshua approved everything below on
+2026-12-25 and then stopped the session, so start without asking again. Items 1
+and 3 can start now. Items 2 and 4 wait for the condition each one names.
+
+1. **Study map iteration on paper.** The question: why do authors get loops over
+   a map wrong, and should XSH, a diagnostic or the guide change? It is the
+   cause of 13 of Ember's 122 corpus programs and the largest group in E3
+   without a finished study. Nothing is decided and no design is written.
+   - Follow [studies](studies.md#order-of-work): commit the page with its
+     decision rule first, then count. Make no model calls. The
+     [map lookup study](../lab/evidence/refresh/2026-12-24-map-lookup.md) is a
+     good pattern.
+   - The published count does not name the 13 programs, so find them again in
+     `lab/mistakes/programs/ember-*.submitted.txt`. The saved release files hold
+     only error codes. For the messages, copy each program to `main.xsh` in its
+     own directory, with `lab/mistakes/modules/TASK.txt` as `svc.xsh`, and run
+     `xsht check`. Check only; never run these programs on this host. All 409
+     pairs take more than six minutes one at a time, so start with Ember's.
+   - The guide of the installed `xsht` (`5490e600`) already teaches
+     `for {key, value} in m`, in key order. So first ask whether the 13 were
+     written without that line and whether the checker now names this form.
+   - A first pass over the corpus was stopped before anyone read its output. It
+     gave no result. Its files in `.work/tmp/mapiter` can be deleted.
+   - Joshua approved merging the XSH change that this study recommends,
+     including its page in `docs/rfc/`. It still has to meet the study's rule,
+     pass review and pass XSH's CI first.
+2. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
+   the Muse allowance resets. It is paused after 6 of its 20 trials. E5 in
+   [agent-first XSH](#agent-first-xsh) has the steps. The worktree
+   `.work/wt/reader` is on its branch, one docs commit ahead of `b46fe8c`, so
+   detach it at `b46fe8c` first. Change nothing in the design. The
+   [design](../lab/evidence/refresh/2026-12-24-fleet-reader.md) holds the rule.
+   `.work/tmp/fr` holds the finished trials; `.work/tmp/fr-owntests.py` and
+   `fr-review.py` run the agents' own tests and prepare the blind review. All
+   of `.work` is disposable: write them again if they are gone.
+   - **Record the review effort.** Note when the review of each patch starts and
+     ends, and the same for any correction. Report merge-ready patches per
+     elapsed hour with that time included, and dollars separately. This is an
+     extra measure: it changes no mark and no rule. At 10 to 14 patches the
+     rule asks what a queue with a correcting reviewer would cost, and earlier
+     runs did not record it.
+3. **Prove [Laputa #156](https://github.com/laputa-systems/laputa/pull/156)
+   with an install, or leave it a draft.** It sends installer phase reports
+   through `/dev/kmsg` and needs `make installer-qemu-test` on aarch64 and
+   x86_64. Look at the aarch64 console log for a `complete` report that comes
+   after, or inside, the final success marker.
+   - The test needs a full [local bootstrap](https://github.com/laputa-systems/laputa/blob/master/docs/DEVELOPMENT.md#local-bootstrap):
+     `make host-xsh fetch seed`, `build`, `mirror`, `publish`, then the test.
+     That compiles XSH and builds the packages and the kernel. Prefer a Linux
+     machine that already has them.
+   - On sentry the first attempt reached `seed`. Its compile was not done after
+     20 minutes at a load of 30 to 70, and Joshua stopped it. On
+     2026-12-25 he approved trying again here. Check the load first.
+     Whether to merge #156 after it passes is still his decision.
+   - `XSH_ROOT` must be an XSH checkout at the commit in
+     `infra/asterinas/inputs.lock`. In Laputa's `.work/wt/phase-report` that is
+     `.work/xsh`, a linked worktree of the XSH clone. The same worktree has
+     1.6 GB of fetched sources and an unpushed merge of master into the PR
+     branch. All of it can be made again.
+4. **Count agents' first XSH errors again** once enough sessions have used the
+   new shell guide. Its pin merged only on 2026-12-24. Publish totals only, and never send transcripts to a model.
+
+Stuff #599 and Laputa #207 merged on 2026-12-25. The fleet policy and the tools
+image keep Buildlib `98694998`: approving release `a32b3f13` there opens a pull
+request in every consumer, and it makes archive extraction stricter. Still open
+from the fixes of 2026-12-24: the x86_64 host half of the scrub drill and the
+KVM backup proofs were not run, and the Cargo checker ignores a legacy
+`.cargo/config`, which Cargo prefers over `config.toml`.
+[XSH #1583](https://github.com/laputa-systems/xsh/issues/1583) reports the
+`Map.set` failure. It is open, nobody is assigned, and it has simple workarounds.
+
+The [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md#results)
+is closed: Buildlib #175, Stuff #570 and Laputa #155, #157 and #158 are merged,
+and Luna goes back to replays only.
+
 ### Take over the open changes
 
 First refresh GitHub, the fleet claim service and actual branches.
@@ -66,12 +143,7 @@ XSH #1561, #1563, #1569, #1570 and #1571, Buildlib #171, xts #35, Laputa #145, S
 #1560 was closed because #1559 fixes the same defect. Another campaign owns
 the Buildlib #168 rollout to graviola, tansu and asterinas.
 The next release that has macOS files goes into the usr, Stuff and Buildlib
-pins (`xsh-pin-next` in each). The rows below wait for his review.
-
-| PR and worktree | Branch and head | State on 2026-12-24 and next check |
-| --- | --- | --- |
-| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
-| [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
+pins (`xsh-pin-next` in each).
 
 XSH #1187, #1188 and #1229 are in
 `release-57ee69f9bdeb07a658e228eddb1e6d3410e7a7f4`, which usr pins for both
@@ -84,13 +156,15 @@ No CI changes and no other merges are authorized.
 ### Pick the next ticket
 
 Refresh `TODO.md`, claims and open PRs in each repository first. The campaign
-items above come first. Small unclaimed fleet tickets on 2026-12-23: Laputa
-LAP-115 and Buildlib BLIB-17. Keep independently tested proposals and record
+items above come first. LAP-115, the last ticket named here, is done, so
+choose the next one from the current lists. Another session said on 2026-12-24
+that it is taking LAP-142, 171, 178, 185 to 190 and STUF-239 and 240. Keep independently tested proposals and record
 failures as well as successes.
 
 ### Operating constraints
 
-- Start no local model inference. Joshua stopped it on 2026-12-23.
+- Local model inference is allowed, with the weights that setup downloads
+  (Joshua, 2026-12-25). Run one GPU job at a time and keep the host memory stops.
 - Use **ctrs** for Docker on sentry. Leave Colima stopped.
 - Ember runs on the host only as the text author described in
   [Status](#status). Any agent with tools stays inside the disposable,
@@ -100,7 +174,8 @@ failures as well as successes.
   (Joshua, 2026-12-24). Each design still states its own budget. This does not
   cover paid routes.
 - API credits may be spent on cheap OpenAI models such as `gpt-6-luna` (Joshua, 2026-12-24).
-  `gpt-6.2-sol` is allowed for the [reader replay](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md) only, up to 5 dollars.
+  `gpt-6.2-sol` was allowed for the [reader replay](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md), up to 5 dollars, and for remarks in the
+  [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md), whose limit of 5 dollars covers both models.
   `lab/fleet_agent.py --author luna` calls the Responses API without tools and reads the
   key from vault. Each design states its limit in dollars. The `codex-api` and
   `pi-codex-api` launchers run tools on the host, so never use them for evals.
@@ -124,24 +199,43 @@ qualification evidence and pins. XSH owns the language, its tools and its
 guide, and a study's prototype merges there only on Joshua's decision.
 Models, hosts and agents can change independently. Changing the author never changes how its work is judged.
 
-Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI or metered API inference. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
+Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI outside the explicitly scoped xinfer experiment; no new metered inference routes. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
+
+### XSH Singularity delivery
+
+[Phase III evidence and patch triage](research/PHASE-3-CONVERGENCE.md) is the
+research record, not shipping qualification. Retain the original patches and
+receipts. **Singularity LAB-2** is the validation harness, not **LAB-2 / xinfer**;
+use the qualified name and task link to distinguish the two historical IDs.
+
+1. Advance only [Singularity LAB-2 semantic regressions](research/LAB-2-transformation-validation-harness.md),
+   [LAB-5 proved remainder optimization](research/LAB-5-optimization-discovery.md),
+   and [LAB-8 prepared-cache hardening](research/LAB-8-preparation-cost-reattribution.md).
+   Refresh XSH master, use fleet claims, independently review each patch and
+   run the Linux shipping-product gates. Coordinate merge and release with the
+   XSH release owner. Record PRs, merge SHAs, release artifacts, representative
+   fleet adoption and measured results; a research export is not completion.
+2. After those three ship, hand general record layouts to the existing
+   `experiments/native-lex` lane, then prioritize native polling cost and the
+   XTS scanner. Do not revive the rejected interpreter patches. Do not treat
+   GNU verification timings as musl/crabc results or compare unmatched rows.
+
+Neon makes a production integration decision after each completed research
+cycle before starting another one. No additional Singularity research phase
+starts before this batch ships.
 
 ### Fleet research tasks
 
 Use the [research task format](research/README.md) for independent questions.
 Research proposals do not change the existing execution or merge authorization.
 
-Open (XSH Singularity v2, CPU only, no model spend; sequencing and resume
-state in the [grounding page](../lab/evidence/refresh/2026-12-24-singularity-grounding.md)):
-[LAB-2 validation harness](research/LAB-2-transformation-validation-harness.md),
-[LAB-3 native backend slice](research/LAB-3-native-backend-lexer-slice.md) (native work gated on
-stabilization), [LAB-4 ownership attribution](research/LAB-4-ownership-attribution.md),
-[LAB-5 optimization discovery](research/LAB-5-optimization-discovery.md),
-[LAB-6 paper anchoring](research/LAB-6-paper-anchor-efficacy.md) (blocked on budget),
-[LAB-7 stream fusion](research/LAB-7-stream-fusion.md), and
-[LAB-8 preparation re-attribution](research/LAB-8-preparation-cost-reattribution.md).
+[LAB-2: xinfer](research/LAB-2-xinfer.md) is accepted for planning and offline
+preflight. Keep existing active commitments; use disjoint CPU lanes when
+available. Start at XINF-0, freeze the case ledger and qualify the hillclimb
+before implementation. Real Glimmer runs are sparse milestone proofs, not the
+agent or edit loop. Full functional correctness precedes all performance gates.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
@@ -157,6 +251,7 @@ productive in XSH than in Python on real systems-glue tasks.
 | Critical | XSH ergonomics, diagnostics and exact repairs, the guide and agent skills, real fleet tasks, XSH Code Mode |
 | Periodic | The same comparison on a second model |
 | Maintenance only | The local Glimmer route |
+| Parallel research | xinfer: Glimmer-only, offline-first hillclimb ([LAB-2](research/LAB-2-xinfer.md)) |
 | Parked | oMLX, quantization, speculative decoding, other engines |
 
 **Loop.** Generate programs from real tasks. Verify them with independent
@@ -169,7 +264,7 @@ reasoning. Change XSH. Measure again on matched tasks, then on fresh ones.
 | E2 | **Mistake corpus.** [Built](../lab/mistakes/README.md): 409 programs that did not work, each beside one that did. 175 are by Neutrino-2 and are counted separately. Replay it on every change to the checker, a repair or the grammar, and add new mistakes from fresh tasks. It sits beside the functional conformance tests and does not replace them. |
 | E3 | **Meaning before spelling.** Rank by what Ember gets wrong in its 122 corpus programs: a `Result` read as an optional or a plain value (17), map iteration (13), one character of a text (10), a caught error that is not the service's own family (6). These are API questions, so write a proposal for each with its evidence, and never add a silent conversion. The first proposal is #1367. Across both authors, 29 of the 234 programs read a `Result` as an optional: about 16 compare `m.get(k)` with `null` later, 11 write `?? null` and 4 compare inline. The rule accepts 4 more as written, and all 4 are right. Adding `?? null` at the binding would clear the checker for 17 to 19 of them, but it is never an exact repair: dropping an error is the author's decision. The first [study](../lab/evidence/refresh/2026-12-24-map-lookup.md) asked whether a map also needs a lookup that returns an optional value. It does not: #1367 is enough, and changing `get` would hide a stored `null`. The next question comes from the [queue](studies.md#queue). Spelling comes after, under the [policy](#language-policy): a type named like a standard record, an inline record type (first error in 1 Ember and 6 Glimmer programs) and `print name` (9 Glimmer programs, no Ember one, and the checker already names the fix). New syntax needs the grammar, the checker, the formatter, conformance tests and a Code Mode comparison. |
 | E4 | **Diagnostics and guide.** Continue [XSH agent fluency](#xsh-agent-fluency). |
-| E5 | **Fresh tasks.** Every exposed Code Mode split (`pre`, `pre2`, `pre3`) has shaped the tools, so stop tuning on them, and keep the held-out split sealed. The 24 `pre4` tasks have now been [used](../lab/evidence/refresh/2026-12-23-ember-fresh.md#results) and count as exposed: tools and lessons together took first programs from 29 to 40 of 48, tools alone reached 32, and the lessons text was dropped by its rule. The [fleet ticket run](../lab/evidence/refresh/2026-12-24-fleet-tickets.md#results) replayed 20 merged fixes: 19 accepted in the deciding sample, 14 of them fit to merge, one short of the bar. The lessons are dropped for good, and the author without tools is not tuned further. An [agent inside the disposable guest](../lab/evidence/refresh/2026-12-24-fleet-agent.md#results) then took the same tickets without being told the module: 20 of 20 accepted, each with a test of its own, and again 14 fit to merge. Three of the six others changed more than the ticket asked, and all six passed every test. The one repeat, with a [second reader](../lab/evidence/refresh/2026-12-24-fleet-reader.md) and 20 unused tickets, is **paused after 6 trials until the Muse allowance resets on 2026-12-27 at 16:00 Pacific**. **Next: finish it unchanged.** In a worktree at `b46fe8c`, run `lab/fleet_agent.py run` with the output directory `~/repos/lab/.work/tmp/fr`, which holds the finished trials (if it is gone, start again), then do the blind review and apply the rule. Later runs should keep the [session](../lab/evidence/refresh/2026-12-24-fleet-session.md), which uses about a third of the allowance. **[GPT-6 Luna](../lab/evidence/refresh/2026-12-24-fleet-luna.md#results), OpenAI's cheapest model, took the same 20 tickets for $0.70: 15 accepted, 13 fit to merge.** Its rule keeps it as the cheap author. As a reader of its own patches it gave nothing. [GPT-6.2 Sol as reader](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md#results) found 2 of 3 known defects twice, but also reported on 7 of 13 good patches, so its reports go to the reviewer and not to the author. **Next with Luna: a first queue with no reader and a reviewer who can change patches, if Joshua wants one.** The runner now limits one answer to 32,000 tokens, because three answers of 128,000 took a third of Luna's run. The judge now keeps patched code out of the test runner's memory and runs [tests made from review findings](../lab/tasks/added-tests/). Two of those rules had no test in the fleet: [Stuff #567](https://github.com/laputa-systems/stuff/pull/567) and [Laputa #154](https://github.com/laputa-systems/laputa/pull/154) added them and are merged. The corpus is a regression screen, not a target. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |
+| E5 | **Fresh tasks.** Every exposed Code Mode split (`pre`, `pre2`, `pre3`) has shaped the tools, so stop tuning on them, and keep the held-out split sealed. The 24 `pre4` tasks have now been [used](../lab/evidence/refresh/2026-12-23-ember-fresh.md#results) and count as exposed: tools and lessons together took first programs from 29 to 40 of 48, tools alone reached 32, and the lessons text was dropped by its rule. The [fleet ticket run](../lab/evidence/refresh/2026-12-24-fleet-tickets.md#results) replayed 20 merged fixes: 19 accepted in the deciding sample, 14 of them fit to merge, one short of the bar. The lessons are dropped for good, and the author without tools is not tuned further. An [agent inside the disposable guest](../lab/evidence/refresh/2026-12-24-fleet-agent.md#results) then took the same tickets without being told the module: 20 of 20 accepted, each with a test of its own, and again 14 fit to merge. Three of the six others changed more than the ticket asked, and all six passed every test. The one repeat, with a [second reader](../lab/evidence/refresh/2026-12-24-fleet-reader.md) and 20 unused tickets, is **paused after 6 trials until the Muse allowance resets on 2026-12-27 at 16:00 Pacific**. **Next: finish it unchanged.** In a worktree at `b46fe8c`, run `lab/fleet_agent.py run` with the output directory `~/repos/lab/.work/tmp/fr`, which holds the finished trials (if it is gone, start again), then do the blind review and apply the rule. Later runs should keep the [session](../lab/evidence/refresh/2026-12-24-fleet-session.md), which uses about a third of the allowance. **[GPT-6 Luna](../lab/evidence/refresh/2026-12-24-fleet-luna.md#results), OpenAI's cheapest model, took the same 20 tickets for $0.70: 15 accepted, 13 fit to merge.** Its rule keeps it as the cheap author. As a reader of its own patches it gave nothing. [GPT-6.2 Sol as reader](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md#results) found 2 of 3 known defects twice, but also reported on 7 of 13 good patches, so its reports go to the reviewer and not to the author. A [first queue of ten open tickets](../lab/evidence/refresh/2026-12-24-fleet-live.md#results) then gave 5 patches that could be used, all after corrections and one still unproven by an install. The bar was 6, so **Luna goes back to replays only**. An independent review also refused three of the five corrected patches at first, so a corrected patch needs one too. Four pull requests are merged; [Laputa #156](https://github.com/laputa-systems/laputa/pull/156) stays a draft until `make installer-qemu-test` passes on both architectures. The runner now limits one answer to 32,000 tokens, because three answers of 128,000 took a third of Luna's run. The judge now keeps patched code out of the test runner's memory and runs [tests made from review findings](../lab/tasks/added-tests/). Two of those rules had no test in the fleet: [Stuff #567](https://github.com/laputa-systems/stuff/pull/567) and [Laputa #154](https://github.com/laputa-systems/laputa/pull/154) added them and are merged. The corpus is a regression screen, not a target. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |
 | E6 | **Transfer.** Repeat accepted gains on fresh tasks and one other model, then compare XSH with Python on the same tasks. |
 
 **Measures.** Independently accepted XSH tasks per elapsed hour, first-program
@@ -320,7 +415,9 @@ Shared foundation RF-01 serial; RF-03 read-only and disjoint preparation overlap
 
 ## Local inference (parked)
 
-Joshua stopped local inference and had the weights deleted on 2026-12-23.
+Joshua stopped local inference and had the weights deleted on 2026-12-23. He
+allowed it again on 2026-12-25. It stays parked only because the active work
+comes first.
 [Setup](../README.md#setup) downloads the daily pair again. The INT4 pair has
 no setup step:
 
@@ -354,8 +451,8 @@ What the local work established:
 - Keep the lab's JSON writer in Python, because some floats differ
   ([operations](../lab/evidence/refresh/2026-12-22-operations.md)).
 
-The campaigns below are the record of that work. Do not resume them unless
-Joshua reopens local inference.
+The campaigns below are the record of that work. They may be resumed, after the
+items in [resume here](#resume-here).
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 
