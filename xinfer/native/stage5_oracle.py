@@ -218,7 +218,7 @@ def blocks_rows_expected() -> list[dict]:
     rows.append({"op": "lookup3", "result": "ok", "detail": json.dumps([tok3, len(blocks3), len(hashes3)]), "stats": state.stats()})
     neg = state.allocate(-1)
     rows.append({"op": "allocate-neg", "result": "none", "detail": "", "stats": state.stats()})
-    return rows
+    return rows, hashes1, hashes2
 
 
 class PyPrefix:
@@ -304,24 +304,28 @@ class PyPrefix:
             self.cached.discard(oldest)
             self.evictions += 1
 
-    def corrupt_and_recover(self, corrupt_hashes):
-        for h in corrupt_hashes:
-            if h in self.entries:
-                del self.entries[h]
-            self.cached.discard(h)
-            self.corrupt += 1
-        survivors = sorted(self.entries.items(), key=lambda item: item[1]["seq"])
+    def recover(self, bad_hashes, extra_bad=0, capacity=None):
+        reopened = PyPrefix(self.bs, self.max_persisted)
+        corrupt = extra_bad
         kept = {}
-        for h, row in survivors:
-            parent = row["parent"]
-            if parent is not None and parent not in kept:
-                self.corrupt += 1
+        for h in sorted(self.entries, key=lambda item: self.entries[item]["seq"]):
+            row = self.entries[h]
+            if h in bad_hashes:
+                corrupt += 1
                 continue
-            kept[h] = row
-        self.entries = kept
-        self.cached = set(kept)
-        self.clock = max((row["seq"] for row in kept.values()), default=0)
-        self.enforce_bound()
+            if row["parent"] is not None and row["parent"] not in kept:
+                corrupt += 1
+                continue
+            if capacity is not None and len(kept) >= capacity:
+                corrupt += 1
+                continue
+            kept[h] = dict(row)
+            reopened.clock = max(reopened.clock, row["seq"])
+        reopened.entries = kept
+        reopened.cached = set(kept)
+        reopened.corrupt = corrupt
+        reopened.enforce_bound()
+        return reopened
 
     def reopened(self):
         copy = PyPrefix(self.bs, self.max_persisted)
@@ -353,7 +357,10 @@ def prepare(directory: Path) -> None:
         "b2": body("note", 1),
         "b3": body("score", 1),
         "c1": body("Hello.", 4),
+        "c2": body("name.", 4),
         "r1": body("Hello.", 4),
+        "rstream": body("Hello.", 4, stream=True),
+        "fail1": body("ace", 2),
         "mstream": body("Hello.", 4),
     }
     (directory / "bodies.json").write_text(json.dumps(bodies) + "\n")
@@ -372,6 +379,60 @@ def expected_gen(tok, body_text):
 
 def wire_finish(reason):
     return "length" if reason == "max-tokens" else "stop"
+
+
+def expected_stream_events(tok, req, prompt, result, request_id):
+    """Replicate the per-token streaming pipeline for exact frame comparison."""
+    events = [{"id": request_id, "stream": True, "frame": s4.frame_role(request_id, MODEL), "final": False}]
+    detok = toklib.Streaming(tok)
+    splitter = s3.Splitter()
+    think = {"open": False, "pending": ""}
+    committed = ""
+    pending = ""
+    sent = ""
+    reason = result["reason"]
+
+    def emit_think(text, flush=False):
+        nonlocal think
+        if flush:
+            state, deltas = s4.think_flush(think)
+        else:
+            state, deltas = s4.think_feed(think, text)
+        think = state
+        for kind, chunk in deltas:
+            frame = s4.frame_reasoning(request_id, MODEL, chunk) if kind == "reasoning" else s4.frame_content(request_id, MODEL, chunk)
+            events.append({"id": request_id, "stream": True, "frame": frame, "final": False})
+
+    for token in result["tokens"]:
+        delta = detok.add(token)
+        _s, visible = splitter.feed(delta)
+        pending += visible
+        stop_at = s3.earliest_stop(pending, req["stop"])
+        if stop_at >= 0:
+            committed += pending[:stop_at]
+            pending = ""
+            reason = "stop-string"
+            break
+        keep = s3.stop_suffix_len(pending, req["stop"])
+        if len(pending) > keep:
+            committed += pending[:len(pending) - keep]
+            pending = pending[len(pending) - keep:]
+        if committed.startswith(sent) and len(committed) > len(sent):
+            emit_think(committed[len(sent):])
+            sent = committed
+    if reason == "stop-string":
+        pass
+    else:
+        stream_tail, _v = splitter.finish()
+        final_text = committed + pending + stream_tail
+        extra = final_text[len(sent):] if final_text.startswith(sent) else final_text
+        emit_think(extra)
+        emit_think("", flush=True)
+    finish = wire_finish(reason)
+    events.append({"id": request_id, "stream": True,
+                   "frame": s4.frame_final(request_id, MODEL, finish, len(prompt), len(result["tokens"])), "final": True})
+    events.append({"id": request_id, "stream": True, "frame": s4.frame_done(), "final": True})
+    return events
 
 
 def expected_document(tok, req, prompt, result, request_id):
@@ -434,6 +495,20 @@ def load_records(path):
     return records
 
 
+def chain_hashes(tokens, bs, model=MODEL):
+    out = []
+    parent = None
+    for block in range(len(tokens) // bs):
+        h = chain_hash(model, parent, tokens[block * bs:(block + 1) * bs])
+        out.append(h)
+        parent = h
+    return out
+
+
+def stats_checked(rep, group, key, actual, expected):
+    rep.check(group, key, stats_without_bytes(actual), stats_without_bytes(expected))
+
+
 def check_cpu(records, directory):
     rep = Report()
     tok = s4.full_tok()
@@ -442,165 +517,274 @@ def check_cpu(records, directory):
     bodies = json.loads((directory / "bodies.json").read_text())
     model_id = sha256(("fx\n" + cfg_text + "\n" + quant_text).encode()).hexdigest()
     other_id = sha256(("fx\n" + cfg_text + "\n" + '{"bits":5,"group_size":64,"mode":"affine"}').encode()).hexdigest()
+    config_id = sha256(("fx\n" + cfg_text + "\n\n" + quant_text).encode()).hexdigest()
+    model2_id = sha256(("fx2\n" + cfg_text + "\n" + quant_text).encode()).hexdigest()
+    window = MINI_S.window
+
+    def expected(name):
+        req, prompt, result = expected_gen(tok, bodies[name])
+        return req, prompt, result
+
+    # identity
+    group = "5/synthetic/invalidation"
+    rep.check(group, "identity.model_id", records.get("identity.model_id"), model_id)
+    rep.check(group, "identity.other_id", records.get("identity.other_id"), other_id)
+    rep.check(group, "identity.config_id", records.get("identity.config_id"), config_id)
+    rep.check(group, "identity.model2_id", records.get("identity.model2_id"), model2_id)
+    rep.check(group, "identity.config_differs", records.get("identity.config_differs"), True)
+    rep.check(group, "identity.quant_differs", records.get("identity.quant_differs"), True)
+    rep.check(group, "identity.model_differs", records.get("identity.model_differs"), True)
 
     # blocks
     group = "5/synthetic/blocks"
     rep.check(group, "start_config", records.get("blocks.start_config"), "config")
-    expected_rows = blocks_rows_expected()
+    expected_rows, hashes1, hashes2 = blocks_rows_expected()
     for row in expected_rows:
         try:
             row["detail"] = json.dumps(json.loads(row["detail"]), separators=(",", ":"))
         except Exception:
             pass
     rep.check(group, "rows", records.get("blocks.rows"), expected_rows)
+    rep.check(group, "lookup1_hashes", records.get("blocks.lookup1_hashes"), hashes1)
+    rep.check(group, "lookup2_hashes", records.get("blocks.lookup2_hashes"), hashes2)
 
     # prefix-stats
     group = "5/synthetic/prefix-stats"
     store = PyPrefix(6, 32)
-    req, prompt, result = expected_gen(tok, bodies["p1"])
+    req, prompt1, result = expected("p1")
     rep.check(group, "first_submit_matched", records.get("prefix.first_submit_matched"), 0)
-    store.lookup(prompt)
+    store.lookup(prompt1)
     rep.check(group, "a1.tokens", records.get("prefix.a1.tokens"), result["tokens"])
     rep.check(group, "a1.finish", records.get("prefix.a1.finish"), wire_finish(result["reason"]))
-    store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
+    store.commit(prompt1 + result["tokens"], len(prompt1) + len(result["tokens"]))
+    stats_checked(rep, group, "after_commit", records.get("prefix.after_commit"), store.stats())
     after = records.get("prefix.after_commit")
-    rep.check(group, "after_commit.stats", stats_without_bytes(after), store.stats())
     check_consistency(rep, group, "after_commit", after, records.get("prefix.after_commit_files"))
-    partial = prompt[:8]
-    hashes_partial, matched_partial = store.lookup(partial)
+    partial = prompt1[:8]
+    _hp, matched_partial = store.lookup(partial)
     rep.check(group, "partial_matched", records.get("prefix.partial_matched"), matched_partial)
-    hashes_hit, matched_hit = store.lookup(prompt)
+    hashes_hit, matched_hit = store.lookup(prompt1)
     rep.check(group, "hit_matched", records.get("prefix.hit_matched"), matched_hit)
-    rep.check(group, "hit_hashes_len", records.get("prefix.hit_hashes_len"), len(hashes_hit))
+    rep.check(group, "hit_hashes", records.get("prefix.hit_hashes"), chain_hashes(prompt1, 6))
     store.restore(hashes_hit)
     rep.check(group, "restore_offset", records.get("prefix.restore_offset"), matched_hit)
-    window = MINI_S.window
     rep.check(group, "restore_lengths", records.get("prefix.restore_lengths"), [min(matched_hit, window), matched_hit])
-    req2, prompt2, _ = expected_gen(tok, bodies["p2"])
-    store.lookup(prompt2)
-    look_miss = records.get("prefix.miss_matched")
-    rep.check(group, "miss_matched", look_miss, 0)
-    rep.check(group, "after_lookups.stats", stats_without_bytes(records.get("prefix.after_lookups")), store.stats())
+    req2, prompt2, _ = expected("p2")
+    _hm, matched_miss = store.lookup(prompt2)
+    rep.check(group, "miss_matched", records.get("prefix.miss_matched"), matched_miss)
+    rep.check(group, "miss_hashes_len", records.get("prefix.miss_hashes_len"), 0)
+    stats_checked(rep, group, "after_lookups", records.get("prefix.after_lookups"), store.stats())
+    rep.check(group, "chunk_error", records.get("prefix.chunk_error"), "cache-chunk")
+    rep.check(group, "restore_range_offset", records.get("prefix.restore_range_offset"), "restore-range")
+    # full-match case (bs 3)
+    reqc, prompt_c, result_c = expected("c1")
+    full = PyPrefix(3, 16)
+    full.lookup(prompt_c)
+    full.commit(prompt_c + result_c["tokens"], len(prompt_c) + len(result_c["tokens"]))
+    rep.check(group, "full.first_tokens", records.get("prefix.full.first_tokens"), result_c["tokens"])
+    rep.check(group, "full.first_finish", records.get("prefix.full.first_finish"), wire_finish(result_c["reason"]))
+    stats_checked(rep, group, "full.first_stats", records.get("prefix.full.first_stats"), full.stats())
+    full_hashes, full_matched = full.lookup(prompt_c)
+    rep.check(group, "full.lookup_matched", records.get("prefix.full.lookup_matched"), full_matched)
+    rep.check(group, "full.lookup_hashes", records.get("prefix.full.lookup_hashes"), full_hashes)
+    full.restore(full_hashes)
+    rep.check(group, "full.restore_range", records.get("prefix.full.restore_range"), "restore-range")
+    second_hashes, matched_second = full.lookup(prompt_c)
+    rep.check(group, "full.second_matched", records.get("prefix.full.second_matched"), matched_second - 3)
+    full.restore(second_hashes[:-1])
+    full.commit(prompt_c + result_c["tokens"], len(prompt_c) + len(result_c["tokens"]))
+    rep.check(group, "full.second_offset", records.get("prefix.full.second_offset"), matched_second - 3)
+    rep.check(group, "full.second_pending", records.get("prefix.full.second_pending"), 3)
+    rep.check(group, "full.second_tokens", records.get("prefix.full.second_tokens"), result_c["tokens"])
+    rep.check(group, "full.second_finish", records.get("prefix.full.second_finish"), wire_finish(result_c["reason"]))
+    stats_checked(rep, group, "full.second_stats", records.get("prefix.full.second_stats"), full.stats())
+
     # persist-restart
     group = "5/synthetic/persist-restart"
     store = PyPrefix(6, 32)
-    req, prompt, result = expected_gen(tok, bodies["r1"])
-    store.lookup(prompt)
-    store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
-    rep.check(group, "before.tokens", records.get("restart.before.tokens"), result["tokens"])
-    rep.check(group, "before.finish", records.get("restart.before.finish"), wire_finish(result["reason"]))
-    rep.check(group, "before.stats", stats_without_bytes(records.get("restart.before.stats")), store.stats())
+    reqr, prompt_r, result_r = expected("r1")
+    store.lookup(prompt_r)
+    store.commit(prompt_r + result_r["tokens"], len(prompt_r) + len(result_r["tokens"]))
+    rep.check(group, "before.tokens", records.get("restart.before.tokens"), result_r["tokens"])
+    rep.check(group, "before.finish", records.get("restart.before.finish"), wire_finish(result_r["reason"]))
+    stats_checked(rep, group, "before.stats", records.get("restart.before.stats"), store.stats())
     check_consistency(rep, group, "before", records.get("restart.before.stats"), records.get("restart.before.files"))
     store = store.reopened()
-    rep.check(group, "reopen.stats", stats_without_bytes(records.get("restart.reopen.stats")), store.stats())
-    hashes, matched = store.lookup(prompt)
+    stats_checked(rep, group, "reopen.stats", records.get("restart.reopen.stats"), store.stats())
+    hashes, matched = store.lookup(prompt_r)
     rep.check(group, "submit.matched", records.get("restart.submit.matched"), matched)
     rep.check(group, "submit.offset", records.get("restart.submit.offset"), matched)
-    rep.check(group, "submit.pending", records.get("restart.submit.pending"), len(prompt) - matched)
+    rep.check(group, "submit.pending", records.get("restart.submit.pending"), len(prompt_r) - matched)
     store.restore(hashes)
-    store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
-    rep.check(group, "after.tokens", records.get("restart.after.tokens"), result["tokens"])
-    rep.check(group, "after.finish", records.get("restart.after.finish"), wire_finish(result["reason"]))
-    rep.check(group, "after.stats", stats_without_bytes(records.get("restart.after.stats")), store.stats())
-    doc_rows = read_last_logits_check(rep, group, records.get("restart.after.logits"), tok, prompt, result["tokens"])
-    events = s4.norm_events(records.get("restart.after.events"))
-    expected_doc = expected_document(tok, req, prompt, result, "r1")
-    rep.check(group, "after.events", events, [["r1", False, True, ["json", expected_doc]]])
-    if events and events[0][3][0] == "json":
-        s4.validate_completion(events[0][3][1])
+    store.commit(prompt_r + result_r["tokens"], len(prompt_r) + len(result_r["tokens"]))
+    rep.check(group, "after.tokens", records.get("restart.after.tokens"), result_r["tokens"])
+    rep.check(group, "after.finish", records.get("restart.after.finish"), wire_finish(result_r["reason"]))
+    stats_checked(rep, group, "after.stats", records.get("restart.after.stats"), store.stats())
+    read_last_logits_check(rep, group, records.get("restart.after.logits"), tok, prompt_r, result_r["tokens"])
+    events = records.get("restart.after.events") or []
+    expected_doc = expected_document(tok, reqr, prompt_r, result_r, "r1")
+    rep.check(group, "after.events", s4.norm_events(events), [["r1", False, True, ["json", expected_doc]]])
+    # stream after restart
+    reqs, prompt_s, result_s = expected("rstream")
+    stream_hashes, matched_s = store.lookup(prompt_s)
+    rep.check(group, "stream.matched", records.get("restart.stream.matched"), matched_s)
+    store.restore(stream_hashes)
+    store.commit(prompt_s + result_s["tokens"], len(prompt_s) + len(result_s["tokens"]))
+    rep.check(group, "stream.tokens", records.get("restart.stream.tokens"), result_s["tokens"])
+    rep.check(group, "stream.finish", records.get("restart.stream.finish"), wire_finish(result_s["reason"]))
+    stats_checked(rep, group, "stream.stats", records.get("restart.stream.stats"), store.stats())
+    stream_events = records.get("restart.stream.events") or []
+    rep.check(group, "stream.events", s4.norm_events(stream_events),
+              expected_norm_from(stream_events, expected_stream_events(tok, reqs, prompt_s, result_s, "rs")))
+    s4.validate_stream(s4.norm_events(stream_events))
+    # failed request is not committed
+    reqf, prompt_f, result_f = expected("fail1")
+    fstore = PyPrefix(6, 8)
+    fstore.lookup(prompt_f)
+    rep.check(group, "fail.steps_tokens", records.get("restart.fail.steps_tokens"), result_f["tokens"][:1])
+    rep.check(group, "fail.events",
+              s4.norm_events(records.get("restart.fail.events") or []),
+              [["fail1", False, True, ["json", json.loads(s4.server_error_document("server-error"))]]])
+    rep.check(group, "fail.finish", records.get("restart.fail.finish"), "error")
+    stats_checked(rep, group, "fail.stats", records.get("restart.fail.stats"), fstore.stats())
+    rep.check(group, "fail.files", records.get("restart.fail.files"), {"files": 0, "bytes": 0})
 
     # invalidation
     group = "5/synthetic/invalidation"
-    rep.check(group, "differs", records.get("identity.differs"), True)
-    rep.check(group, "invalidated.stats",
-              {k: records.get("restart.invalidate.stats", {}).get(k) for k in ("invalidated", "blocks")},
-              {"invalidated": 1, "blocks": 0})
-    rep.check(group, "files_old", records.get("restart.invalidate.files_old"), {"files": 0, "bytes": 0})
-    rep.check(group, "files_new_empty", records.get("restart.invalidate.files_new"), {"files": 0, "bytes": 0})
-    fresh = PyPrefix(6, 32)
-    fresh.lookup(prompt)
+    invalid_store = PyPrefix(6, 32)
+    invalid_store.invalidated = 1
+    stats_checked(rep, group, "invalidate.stats", records.get("restart.invalidate.stats"), invalid_store.stats())
+    rep.check(group, "invalidate.files_old", records.get("restart.invalidate.files_old"), {"files": 0, "bytes": 0})
+    invalid_store.lookup(prompt_r)
     rep.check(group, "submit_matched", records.get("invalidate.submit_matched"), 0)
-    fresh.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
-    rep.check(group, "tokens", records.get("invalidate.tokens"), result["tokens"])
-    rep.check(group, "finish", records.get("invalidate.finish"), wire_finish(result["reason"]))
-    inv_stats = records.get("invalidate.stats", {})
-    fresh.invalidated = 1
-    rep.check(group, "stats", stats_without_bytes(inv_stats), fresh.stats())
-    check_consistency(rep, group, "invalidate", inv_stats, records.get("invalidate.files_new"))
-    if inv_stats.get("invalidated") != 1 or inv_stats.get("restored") != 0:
+    invalid_store.commit(prompt_r + result_r["tokens"], len(prompt_r) + len(result_r["tokens"]))
+    rep.check(group, "tokens", records.get("invalidate.tokens"), result_r["tokens"])
+    rep.check(group, "finish", records.get("invalidate.finish"), wire_finish(result_r["reason"]))
+    stats_checked(rep, group, "stats", records.get("invalidate.stats"), invalid_store.stats())
+    check_consistency(rep, group, "invalidate", records.get("invalidate.stats"), records.get("invalidate.files_new"))
+    if records.get("invalidate.stats", {}).get("invalidated") != 1:
         raise AssertionError("invalidation fixture did not stay invalidated")
+    # malformed identity file
+    bad_store = PyPrefix(6, 32)
+    bad_store.lookup(prompt_r)
+    bad_store.commit(prompt_r + result_r["tokens"], len(prompt_r) + len(result_r["tokens"]))
+    stats_checked(rep, group, "badid.before.stats", records.get("badid.before.stats"), bad_store.stats())
+    reopened_bad = PyPrefix(6, 32)
+    reopened_bad.invalidated = 1
+    stats_checked(rep, group, "badid.reopen.stats", records.get("badid.reopen.stats"), reopened_bad.stats())
+    check_consistency(rep, group, "badid.reopen", records.get("badid.reopen.stats"), records.get("badid.reopen.files"))
+    reopened_bad.lookup(prompt_r)
+    rep.check(group, "badid.submit_matched", records.get("badid.submit_matched"), 0)
+    reopened_bad.commit(prompt_r + result_r["tokens"], len(prompt_r) + len(result_r["tokens"]))
+    rep.check(group, "badid.tokens", records.get("badid.tokens"), result_r["tokens"])
+    rep.check(group, "badid.finish", records.get("badid.finish"), wire_finish(result_r["reason"]))
+    stats_checked(rep, group, "badid.after.stats", records.get("badid.after.stats"), reopened_bad.stats())
+    check_consistency(rep, group, "badid.after", records.get("badid.after.stats"), records.get("badid.after.files"))
+    sized = PyPrefix(4, 32)
+    sized.invalidated = 1
+    stats_checked(rep, group, "badid.size_mismatch.stats", records.get("badid.size_mismatch.stats"), sized.stats())
+    rep.check(group, "badid.size_mismatch.files", records.get("badid.size_mismatch.files"), {"files": 0, "bytes": 0})
+    rep.check(group, "cache_config", records.get("invalidation.cache_config"), "cache-config")
 
     # corruption
     group = "5/synthetic/corruption"
-    store = PyPrefix(3, 32)
-    req, prompt, result = expected_gen(tok, bodies["c1"])
-    store.lookup(prompt)
-    store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
-    rep.check(group, "before.stats", stats_without_bytes(records.get("corrupt.before.stats")), store.stats())
-    tokens_all = prompt + result["tokens"]
+    c_store = PyPrefix(3, 16)
+    c_store.lookup(prompt_c)
+    c_store.commit(prompt_c + result_c["tokens"], len(prompt_c) + len(result_c["tokens"]))
+    stats_checked(rep, group, "before.stats", records.get("corrupt.before.stats"), c_store.stats())
+    tokens_all = prompt_c + result_c["tokens"]
     total_blocks = len(tokens_all) // 3
-    hashes = []
-    parent = None
-    for block in range(total_blocks):
-        h = chain_hash(MODEL, parent, tokens_all[block * 3:(block + 1) * 3])
-        hashes.append(h)
-        parent = h
+    hashes = chain_hashes(tokens_all, 3)
     rep.check(group, "block_count", records.get("corrupt.block_count"), total_blocks)
+    rep.check(group, "hashes", records.get("corrupt.hashes"), hashes[:total_blocks])
     if total_blocks < 6:
         raise AssertionError(f"corruption fixture needs 6 blocks, has {total_blocks}")
-    corrupt_set = [hashes[1], hashes[3], hashes[4], hashes[5]]
-    store.corrupt_and_recover(corrupt_set)
-    corrupt_count = store.corrupt
-    store = store.reopened()
-    store.corrupt = corrupt_count
-    after = records.get("corrupt.after.stats")
-    rep.check(group, "after.stats", stats_without_bytes(after), store.stats())
-    check_consistency(rep, group, "after", after, records.get("corrupt.after.files"))
-    hashes_after, matched_after = store.lookup(prompt)
+    bad = {hashes[1], hashes[2], hashes[4], hashes[5]}
+    recovered = c_store.recover(bad, extra_bad=2)
+    stats_checked(rep, group, "after.stats", records.get("corrupt.after.stats"), recovered.stats())
+    check_consistency(rep, group, "after", records.get("corrupt.after.stats"), records.get("corrupt.after.files"))
+    after_hashes, matched_after = recovered.lookup(tokens_all)
     rep.check(group, "after.matched", records.get("corrupt.after.matched"), matched_after)
-    if records.get("corrupt.rename.unused") != [64, 64]:
-        raise AssertionError("hash names are not 64 hex chars")
-    if stats_without_bytes(after)["corrupt"] < len(corrupt_set):
-        raise AssertionError("corruption count too low")
+    rep.check(group, "after.hashes", records.get("corrupt.after.hashes"), after_hashes)
+    if after_hashes != [hashes[0]]:
+        raise AssertionError("corruption cascade did not leave the first block")
+    # shape corruptions on the second prompt
+    req2c, prompt_c2, result_c2 = expected("c2")
+    s_store = PyPrefix(3, 16)
+    s_store.lookup(prompt_c2)
+    s_store.commit(prompt_c2 + result_c2["tokens"], len(prompt_c2) + len(result_c2["tokens"]))
+    s_tokens_all = prompt_c2 + result_c2["tokens"]
+    s_hashes = chain_hashes(s_tokens_all, 3)
+    rep.check(group, "shape.hashes", records.get("shape.hashes"), s_hashes)
+    if len(s_hashes) < 4:
+        raise AssertionError(f"shape fixture needs 4 blocks, has {len(s_hashes)}")
+    s_recovered = s_store.recover({s_hashes[1], s_hashes[2]}, extra_bad=0)
+    stats_checked(rep, group, "shape.after.stats", records.get("shape.after.stats"), s_recovered.stats())
+    check_consistency(rep, group, "shape.after", records.get("shape.after.stats"), records.get("shape.after.files"))
+    sh_after, sh_matched = s_recovered.lookup(s_tokens_all)
+    rep.check(group, "shape.after.matched", records.get("shape.after.matched"), sh_matched)
+    rep.check(group, "shape.after.hashes", records.get("shape.after.hashes"), sh_after)
+    # recovery capacity failure
+    cap_store = PyPrefix(3, 16)
+    cap_store.lookup(prompt_c)
+    cap_store.commit(prompt_c + result_c["tokens"], len(prompt_c) + len(result_c["tokens"]))
+    stats_checked(rep, group, "cap.before.stats", records.get("cap.before.stats"), cap_store.stats())
+    cap_recovered = cap_store.recover(set(), extra_bad=0, capacity=3)
+    stats_checked(rep, group, "cap.after.stats", records.get("cap.after.stats"), cap_recovered.stats())
+    check_consistency(rep, group, "cap.after", records.get("cap.after.stats"), records.get("cap.after.files"))
+    cap_hashes, cap_matched = cap_recovered.lookup(tokens_all)
+    rep.check(group, "cap.after.matched", records.get("cap.after.matched"), cap_matched)
+    rep.check(group, "cap.after.hashes", records.get("cap.after.hashes"), cap_hashes)
+    if cap_matched != 9 or cap_recovered.corrupt != total_blocks - 3:
+        raise AssertionError(f"capacity recovery shape changed: matched={cap_matched} corrupt={cap_recovered.corrupt}")
 
     # bounded
     group = "5/synthetic/bounded"
     store = PyPrefix(6, 5)
-    reqs = {}
+    breqs = {}
     for name in ("b1", "b2", "b3"):
-        reqs[name] = expected_gen(tok, bodies[name])
+        breqs[name] = expected(name)
     for name in ("b1", "b2"):
-        req, prompt, result = reqs[name]
+        req, prompt, result = breqs[name]
         store.lookup(prompt)
         store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
         if name == "b1":
-            rep.check(group, "after_a.stats", stats_without_bytes(records.get("bounded.after_a")), store.stats())
+            stats_checked(rep, group, "after_a.stats", records.get("bounded.after_a"), store.stats())
         if name == "b2":
-            rep.check(group, "after_b.stats", stats_without_bytes(records.get("bounded.after_b")), store.stats())
-    req, prompt, result = reqs["b1"]
-    store.lookup(prompt)
-    rep.check(group, "touch_a_matched", records.get("bounded.touch_a_matched"), (len(prompt) // 6) * 6)
-    req, prompt, result = reqs["b3"]
-    store.lookup(prompt)
-    store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
+            stats_checked(rep, group, "after_b.stats", records.get("bounded.after_b"), store.stats())
+    req, prompt, result = breqs["b1"]
+    _ht, touch_a = store.lookup(prompt)
+    rep.check(group, "touch_a_matched", records.get("bounded.touch_a_matched"), touch_a)
+    req, prompt3, result3 = breqs["b3"]
+    store.lookup(prompt3)
+    store.commit(prompt3 + result3["tokens"], len(prompt3) + len(result3["tokens"]))
     after_c = records.get("bounded.after_c")
-    rep.check(group, "after_c.stats", stats_without_bytes(after_c), store.stats())
+    stats_checked(rep, group, "after_c.stats", after_c, store.stats())
     check_consistency(rep, group, "after_c", after_c, records.get("bounded.after_c_files"))
     if after_c["blocks"] > 5 or after_c["evictions"] < 1:
         raise AssertionError("bounded fixture did not evict above max_persisted")
-    req, prompt, result = reqs["b2"]
-    hashes_b, matched_b = store.lookup(prompt)
+    req, prompt_b, _ = breqs["b2"]
+    _hb, matched_b = store.lookup(prompt_b)
     rep.check(group, "lookup_b", records.get("bounded.lookup_b"), matched_b)
-    rep.check(group, "lookup_b_stats", stats_without_bytes(records.get("bounded.lookup_b_stats")), store.stats())
-    req, prompt, result = reqs["b1"]
-    hashes_a, matched_a = store.lookup(prompt)
+    stats_checked(rep, group, "lookup_b_stats", records.get("bounded.lookup_b_stats"), store.stats())
+    req, prompt_a, _ = breqs["b1"]
+    _ha, matched_a = store.lookup(prompt_a)
     rep.check(group, "lookup_a", records.get("bounded.lookup_a"), matched_a)
-    rep.check(group, "lookup_a_stats", stats_without_bytes(records.get("bounded.lookup_a_stats")), store.stats())
+    stats_checked(rep, group, "lookup_a_stats", records.get("bounded.lookup_a_stats"), store.stats())
     if matched_b != 0 or matched_a <= 0:
         raise AssertionError(f"bounded expectation shape changed: a={matched_a} b={matched_b}")
 
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
                         "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded"])
+
+
+def expected_norm_from(actual_events, expected_events):
+    """Normalize expected frames exactly like s4.norm_events does for candidate events."""
+    for event in expected_events:
+        sig = s4.normalize_frame(event["frame"], bool(event["stream"]))
+        if sig[0] == "bad":
+            raise AssertionError(f"oracle produced a malformed frame: {event['frame']!r}")
+    return s4.norm_events(expected_events)
 
 
 def read_last_logits_check(rep, group, actual, tok, prompt, tokens):
@@ -618,43 +802,97 @@ def check_gpu(records, directory):
     group = "5/metal/server-restart"
     tok = s4.full_tok()
     bodies = json.loads((directory / "bodies.json").read_text())
-    req, prompt, result = expected_gen(tok, bodies["mstream"])
-    rep.check(group, "before.tokens", records.get("metal.before.tokens"), result["tokens"])
-    rep.check(group, "before.finish", records.get("metal.before.finish"), wire_finish(result["reason"]))
-    reopen = records.get("metal.reopen.stats", {})
-    if reopen.get("blocks", 0) < 1 or reopen.get("corrupt", 1) != 0:
-        raise AssertionError(f"metal reopen stats wrong: {reopen}")
+    req, prompt, cpu_result = expected_gen(tok, bodies["mstream"])
+    rel, absolute = 2e-2, 5e-2
+    eos = [tok.special["<|eot|>"], tok.special["<|end_of_text|>"]]
+
+    def check_rows(name, rows, tokens):
+        if not isinstance(rows, list) or not isinstance(tokens, list):
+            rep.check(group, f"{name}.shape", "bad", "lists")
+            return False
+        if len(rows) != len(tokens) + 1:
+            rep.check(group, f"{name}.row_count", len(rows), len(tokens) + 1)
+            return False
+        model = s3.ReferenceModel(MINI_S, seed=SEED4)
+        cache = model.cache()
+        row = None
+        for token in prompt:
+            row = model.step(token, cache)
+        ref_rows = [row]
+        for token in tokens:
+            ref_rows.append(model.step(token, cache))
+        for i in range(len(tokens) + 1):
+            rep.close(group, f"{name}.row.{i}", rows[i], ref_rows[i], rel, absolute)
+        picks = []
+        for i in range(len(tokens)):
+            top = sorted(range(len(rows[i])), key=lambda k: (-rows[i][k], k))[0]
+            picks.append(top)
+        rep.check(group, f"{name}.tokens", tokens, picks)
+        return True
+
+    def check_finish(name, rows, tokens, finish, max_tokens):
+        if len(tokens) == max_tokens:
+            rep.check(group, f"{name}.finish", finish, "length")
+        else:
+            rep.check(group, f"{name}.finish", finish, "stop")
+            if rows:
+                last = rows[len(tokens)]
+                top = sorted(range(len(last)), key=lambda k: (-last[k], k))[0]
+                rep.check(group, f"{name}.eos", top in eos, True)
+
+    def check_doc(name, events, tokens, finish, prompt_len):
+        norm = s4.norm_events(events or [])
+        if len(norm) != 1 or norm[0][3][0] != "json":
+            rep.check(group, f"{name}.events", norm, "one completion doc")
+            return
+        doc = norm[0][3][1]
+        s4.validate_completion(doc)
+        text = tok.decode(tokens)
+        reasoning, content = s4.split_text(text)
+        expected_doc = {
+            "id": "chatcmpl-m1", "object": "chat.completion", "model": MODEL,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": content,
+                                                 "reasoning_content": reasoning if reasoning else None,
+                                                 "tool_calls": None},
+                         "finish_reason": finish}],
+            "usage": {"prompt_tokens": prompt_len, "completion_tokens": len(tokens),
+                      "total_tokens": prompt_len + len(tokens)},
+        }
+        rep.check(group, f"{name}.doc", doc, expected_doc)
+
+    before_tokens = records.get("metal.before.tokens")
+    before_rows = records.get("metal.before.step_logits")
+    if check_rows("before", before_rows, before_tokens):
+        check_finish("before", before_rows, before_tokens, records.get("metal.before.finish"), req["max_tokens"])
+        check_doc("before", records.get("metal.before.events"), before_tokens,
+                  records.get("metal.before.finish"), len(prompt))
+    before_stats = records.get("metal.before.stats", {})
+    exp_before = {"hits": 0, "misses": 1, "evictions": 0, "stored": 3, "restored": 0,
+                  "corrupt": 0, "invalidated": 0, "blocks": 3}
+    rep.check(group, "before.stats", stats_without_bytes(before_stats), exp_before)
+    rep.check(group, "reopen.stats", stats_without_bytes(records.get("metal.reopen.stats", {})),
+              {"hits": 0, "misses": 0, "evictions": 0, "stored": 0, "restored": 0,
+               "corrupt": 0, "invalidated": 0, "blocks": 3})
     expected_matched = (len(prompt) // 6) * 6
     rep.check(group, "submit.matched", records.get("metal.submit.matched"), expected_matched)
     rep.check(group, "submit.offset", records.get("metal.submit.offset"), expected_matched)
     rep.check(group, "submit.pending", records.get("metal.submit.pending"), len(prompt) - expected_matched)
-    tokens = records.get("metal.after.tokens")
-    finish = records.get("metal.after.finish")
-    rows = records.get("metal.after.step_logits")
-    prompt_len = records.get("metal.after.prompt_len")
-    rep.check(group, "prompt_len", prompt_len, len(prompt))
-    if not isinstance(rows, list) or len(rows) != len(tokens) + 1:
-        rep.check(group, "row_count", len(rows) if isinstance(rows, list) else rows, len(tokens) + 1)
-        return finish_report(rep, group)
-    model = s3.ReferenceModel(MINI_S, seed=SEED4)
-    cache = model.cache()
-    row = None
-    for token in prompt:
-        row = model.step(token, cache)
-    ref_rows = [row]
-    for token in tokens:
-        ref_rows.append(model.step(token, cache))
-    for i in range(len(tokens) + 1):
-        rep.close(group, f"row.{i}", rows[i], ref_rows[i], 2e-2, 5e-2)
-    picks = []
-    for i in range(len(tokens)):
-        top = sorted(range(len(rows[i])), key=lambda k: (-rows[i][k], k))[0]
-        picks.append(top)
-    rep.check(group, "sample.tokens", tokens, picks)
-    rep.check(group, "finish", finish, "length")
-    after = records.get("metal.after.stats", {})
-    if after.get("restored", 0) < 1:
-        raise AssertionError("metal restart did not restore blocks")
+    after_tokens = records.get("metal.after.tokens")
+    after_rows = records.get("metal.after.step_logits")
+    if check_rows("after", after_rows, after_tokens):
+        check_finish("after", after_rows, after_tokens, records.get("metal.after.finish"), req["max_tokens"])
+        check_doc("after", records.get("metal.after.events"), after_tokens,
+                  records.get("metal.after.finish"), len(prompt))
+        if records.get("metal.after.finish") == "length" and len(after_tokens) != req["max_tokens"]:
+            rep.check(group, "after.length", len(after_tokens), req["max_tokens"])
+    after_stats = records.get("metal.after.stats", {})
+    before_chain = chain_hashes(prompt + before_tokens, 6) if isinstance(before_tokens, list) else []
+    after_chain = chain_hashes(prompt + after_tokens, 6) if isinstance(after_tokens, list) else []
+    stored_before = set(before_chain[:3])
+    new_blocks = [h for h in after_chain[2:] if h not in stored_before]
+    exp_after = {"hits": 2, "misses": 0, "evictions": 0, "stored": len(new_blocks), "restored": 2,
+                 "corrupt": 0, "invalidated": 0, "blocks": len(stored_before) + len(new_blocks)}
+    rep.check(group, "after.stats", stats_without_bytes(after_stats), exp_after)
     return finish_report(rep, group)
 
 

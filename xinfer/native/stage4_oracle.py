@@ -532,6 +532,8 @@ def finish_reason_of(reason: str) -> str:
         return "tool_calls"
     if reason == "aborted":
         return "aborted"
+    if reason == "server-error":
+        return "error"
     return "stop"
 
 

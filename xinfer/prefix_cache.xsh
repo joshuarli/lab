@@ -75,7 +75,8 @@ export type Session = {
   committed: Map[Str, Bool],
 }
 
-type BlockPayload = {
+## The checksummed block document payload.
+export type BlockPayload = {
   version: Int,
   hash: Str,
   parent: Str?,
@@ -86,7 +87,8 @@ type BlockPayload = {
   seq: Int,
 }
 
-type BlockEnvelope = {payload: BlockPayload, checksum: Str}
+## A payload and its SHA-256 checksum envelope.
+export type BlockEnvelope = {payload: BlockPayload, checksum: Str}
 
 type Identity = {version: Int, model_id: Str, model: Str, block_size: Int}
 
@@ -122,6 +124,11 @@ pure hex_valid(text: Str) -> Bool {
 
 pure checksum_of(payload: BlockPayload) -> Result[Str, Error] {
   Ok(bytes.from_text(json.encode(payload)?).sha256().hex())
+}
+
+## Seal a payload into its checksummed envelope.
+export proc seal(payload: BlockPayload) -> Result[BlockEnvelope, Error] {
+  Ok(BlockEnvelope(payload: payload, checksum: checksum_of(payload)?))
 }
 
 pure dir_rel(store: Store) -> Result[RelPath, Error] {
@@ -667,17 +674,24 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
   if request.model != s.server.model {
     return Err(error.failure("request-model"))
   }
+  if s.server.chunk < 1 or s.store.block_size % s.server.chunk != 0 {
+    return Err(error.failure("cache-chunk"))
+  }
   let prompt = server.request_prompt(s.server.tok, request)?
   s.committed = s.committed.set(id, false)
   let match_result = lookup(s.store, prompt)
   s.store = match_result.store
   var srv = s.server
-  var matched = 0
-  if match_result.matched > 0 {
-    let restored = restore(s.store, cfg, match_result.matched, match_result.hashes, device)?
+  var matched = match_result.matched
+  var hashes = match_result.hashes
+  if matched >= prompt.len() and matched > 0 {
+    matched -= s.store.block_size
+    hashes = hashes[0..hashes.len() - 1]
+  }
+  if matched > 0 {
+    let restored = restore(s.store, cfg, matched, hashes, device)?
     s.store = restored.store
-    srv = server.submit_restored(srv, id, body, match_result.matched, restored.cache)?
-    matched = match_result.matched
+    srv = server.submit_restored(srv, id, body, matched, restored.cache)?
   } else {
     srv = server.submit(srv, id, body)?
   }
