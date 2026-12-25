@@ -10,8 +10,10 @@ This is the single plan for this repository: all current and future work, and th
 well agents program in XSH, not how fast this Mac serves a model. The active
 campaign is [agent-first XSH](#agent-first-xsh).
 
-- **Author:** Muse Ember (`muse-ember-1.1`) through the Muse CLI. The CLI offers
-  no Glimmer model.
+- **Goal:** GPT-6 Luna writes XSH [better than TypeScript](#the-moonshot).
+- **Author:** GPT-6 Luna (`gpt-6-luna`) through the API, and only Luna (Joshua,
+  2026-12-25). Muse has no quota, so work on Ember is parked until Luna is
+  really good.
 - **Neutrino-2 is not a local replacement.** Joshua allowed one local
   experiment. It failed as a scout and as an XSH author, and repaired 9 of 16
   small Python defects ([results](../lab/evidence/refresh/2026-12-24-neutrino.md)).
@@ -36,7 +38,7 @@ programs from 17 to 24 of 48, and lessons written from Ember's own failures
 took them to 28. Only the two together are a clear gain.
 
 **Containment comes first.** Never run eval agents, generated code or
-generated tests directly on this host. Muse runs here only as a text author:
+generated tests directly on this host. An author runs here only as a text author:
 no tools, one model step, an empty room and its own configuration. Judge its
 programs in the offline container or the disposable Buildlib guest. Keep the
 held-out split sealed. Preserve private sessions and caches.
@@ -59,8 +61,8 @@ can start now. Items 2 and 4 wait for the condition each one names.
    rejects any change to the language, the message or the guide. Next, decide
    whether `check.destructure-field` on a map loop should carry a machine
    repair. No XSH change is approved for that.
-2. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
-   the Muse allowance resets. It is paused after 6 of its 20 trials. E5 in
+2. **Parked with Ember (Joshua, 2026-12-25): the second-reader run.** It is
+   paused after 6 of its 20 trials and can resume unchanged later. E5 in
    [agent-first XSH](#agent-first-xsh) has the steps. The worktree
    `.work/wt/reader` is on its branch, one docs commit ahead of `b46fe8c`, so
    detach it at `b46fe8c` first. Change nothing in the design. The
@@ -155,7 +157,8 @@ failures as well as successes.
 - Ember calls on Joshua's included subscription need no further permission
   (Joshua, 2026-12-24). Each design still states its own budget. This does not
   cover paid routes.
-- API credits may be spent on cheap OpenAI models such as `gpt-6-luna` (Joshua, 2026-12-24).
+- API credits may be spent on cheap OpenAI models such as `gpt-6-luna` (Joshua, 2026-12-24),
+  and on `gpt-6.2-sol` to write the moonshot's fresh tasks (Joshua, 2026-12-25).
   `gpt-6.2-sol` was allowed for the [reader replay](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md), up to 5 dollars, and for remarks in the
   [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md), whose limit of 5 dollars covers both models.
   `lab/fleet_agent.py --author luna` calls the Responses API without tools and reads the
@@ -258,10 +261,29 @@ closed on 2026-12-24 with **defer**: too few model calls run only Git.
 language and tools, last in prose. The long-term aim is a model that is more
 productive in XSH than in Python on real systems-glue tasks.
 
+#### The moonshot
+
+**GPT-6 Luna writes more tasks correctly with its first program in XSH than in
+TypeScript, for no more tokens.** Joshua approved this goal on 2026-12-25. The
+[win condition](../lab/evidence/refresh/2026-12-25-moonshot.md) is fixed: one exam
+on tasks nobody has seen, without automatic repair, with a 95% interval above zero.
+
+| Milestone | State |
+| --- | --- |
+| 1. At least 60% of first programs correct on a fresh batch | `pre5` is the batch. No verdict yet |
+| 2. Not below TypeScript on a fresh batch, at no more than twice its tokens | Open |
+| 3. The exam. It needs at least 40 sealed tasks beside the 8 of the held split | Open |
+
+**Next.** Take Luna's commonest first errors on the exposed splits and remove them in
+XSH: a `Result` read as an optional, a `match` on a caught error, and names that do not
+exist in a pattern. Shorten the guide, which is most of the token gap. When a release
+has the changes, register one page and run `pre5` once. Until then write nothing in XSH
+with a `pre5` task in view.
+
 | Priority | Work |
 | --- | --- |
 | Critical | XSH ergonomics, diagnostics and exact repairs, the guide and agent skills, real fleet tasks, XSH Code Mode |
-| Periodic | The same comparison on a second model |
+| Parked | Ember, until Luna is really good |
 | Maintenance only | The local Glimmer route |
 | Parallel research | xinfer: Glimmer-only, offline-first hillclimb ([LAB-2](research/LAB-2-xinfer.md)) |
 | Parked | oMLX, quantization, speculative decoding, other engines |
@@ -277,7 +299,7 @@ reasoning. Change XSH. Measure again on matched tasks, then on fresh ones.
 | E3 | **Meaning before spelling.** Rank by what Ember gets wrong in its 122 corpus programs: a `Result` read as an optional or a plain value (17), map iteration (13), one character of a text (10), a caught error that is not the service's own family (6). These are API questions, so write a proposal for each with its evidence, and never add a silent conversion. The first proposal is #1367. Across both authors, 29 of the 234 programs read a `Result` as an optional: about 16 compare `m.get(k)` with `null` later, 11 write `?? null` and 4 compare inline. The rule accepts 4 more as written, and all 4 are right. Adding `?? null` at the binding would clear the checker for 17 to 19 of them, but it is never an exact repair: dropping an error is the author's decision. The first [study](../lab/evidence/refresh/2026-12-24-map-lookup.md) asked whether a map also needs a lookup that returns an optional value. It does not: #1367 is enough, and changing `get` would hide a stored `null`. The next question comes from the [queue](studies.md#queue). Spelling comes after, under the [policy](#language-policy): a type named like a standard record, an inline record type (first error in 1 Ember and 6 Glimmer programs) and `print name` (9 Glimmer programs, no Ember one, and the checker already names the fix). New syntax needs the grammar, the checker, the formatter, conformance tests and a Code Mode comparison. |
 | E4 | **Diagnostics and guide.** Continue [XSH agent fluency](#xsh-agent-fluency). |
 | E5 | **Fresh tasks.** Every exposed Code Mode split (`pre`, `pre2`, `pre3`) has shaped the tools, so stop tuning on them, and keep the held-out split sealed. The 24 `pre4` tasks have now been [used](../lab/evidence/refresh/2026-12-23-ember-fresh.md#results) and count as exposed: tools and lessons together took first programs from 29 to 40 of 48, tools alone reached 32, and the lessons text was dropped by its rule. The [fleet ticket run](../lab/evidence/refresh/2026-12-24-fleet-tickets.md#results) replayed 20 merged fixes: 19 accepted in the deciding sample, 14 of them fit to merge, one short of the bar. The lessons are dropped for good, and the author without tools is not tuned further. An [agent inside the disposable guest](../lab/evidence/refresh/2026-12-24-fleet-agent.md#results) then took the same tickets without being told the module: 20 of 20 accepted, each with a test of its own, and again 14 fit to merge. Three of the six others changed more than the ticket asked, and all six passed every test. The one repeat, with a [second reader](../lab/evidence/refresh/2026-12-24-fleet-reader.md) and 20 unused tickets, is **paused after 6 trials until the Muse allowance resets on 2026-12-27 at 16:00 Pacific**. **Next: finish it unchanged.** In a worktree at `b46fe8c`, run `lab/fleet_agent.py run` with the output directory `~/repos/lab/.work/tmp/fr`, which holds the finished trials (if it is gone, start again), then do the blind review and apply the rule. Later runs should keep the [session](../lab/evidence/refresh/2026-12-24-fleet-session.md), which uses about a third of the allowance. **[GPT-6 Luna](../lab/evidence/refresh/2026-12-24-fleet-luna.md#results), OpenAI's cheapest model, took the same 20 tickets for $0.70: 15 accepted, 13 fit to merge.** Its rule keeps it as the cheap author. As a reader of its own patches it gave nothing. [GPT-6.2 Sol as reader](../lab/evidence/refresh/2026-12-25-fleet-sol-reader.md#results) found 2 of 3 known defects twice, but also reported on 7 of 13 good patches, so its reports go to the reviewer and not to the author. A [first queue of ten open tickets](../lab/evidence/refresh/2026-12-24-fleet-live.md#results) then gave 5 patches that could be used, all after corrections and one still unproven by an install. The bar was 6, so **Luna goes back to replays only**. An independent review also refused three of the five corrected patches at first, so a corrected patch needs one too. Four pull requests are merged; [Laputa #156](https://github.com/laputa-systems/laputa/pull/156) stays a draft until `make installer-qemu-test` passes on both architectures. The runner now limits one answer to 32,000 tokens, because three answers of 128,000 took a third of Luna's run. The judge now keeps patched code out of the test runner's memory and runs [tests made from review findings](../lab/tasks/added-tests/). Two of those rules had no test in the fleet: [Stuff #567](https://github.com/laputa-systems/stuff/pull/567) and [Laputa #154](https://github.com/laputa-systems/laputa/pull/154) added them and are merged. The corpus is a regression screen, not a target. The [milestone](#xsh-autonomy) stays 15 verified patches from 20 unattended tickets. |
-| E6 | **Transfer.** Repeat accepted gains on fresh tasks and one other model, then compare XSH with Python on the same tasks. The [second author comparison](../lab/evidence/refresh/2026-12-25-second-model.md#results) ran `pre4` with two models that had not seen it. **The gains do not transfer to GPT-6 Luna:** 37 of 72 first programs with today's XSH, guide and repair, 47 with those of December 13, and 62 in TypeScript. GPT-6.2 Sol closes the gap, 69 against 71, but only with exact repair: the guide never said how to negate. Two lines [fix that](../lab/evidence/refresh/2026-12-25-negation.md#results) and wait in [XSH #1658](https://github.com/laputa-systems/xsh/pull/1658). **Next:** the two questions in the [study queue](studies.md#queue). `pre4` is used up for these models, and there is still no Python arm. |
+| E6 | **Transfer.** Repeat accepted gains on fresh tasks and one other model, then compare XSH with Python on the same tasks. The [second author comparison](../lab/evidence/refresh/2026-12-25-second-model.md#results) ran `pre4` with two models that had not seen it. **The gains do not transfer to GPT-6 Luna:** 37 of 72 first programs with today's XSH, guide and repair, 47 with those of December 13, and 62 in TypeScript. GPT-6.2 Sol closes the gap, 69 against 71, but only with exact repair: the guide never said how to negate. Two lines [fix that](../lab/evidence/refresh/2026-12-25-negation.md#results) and wait in [XSH #1658](https://github.com/laputa-systems/xsh/pull/1658). **Next:** [the moonshot](#the-moonshot), which starts with the two questions in the [study queue](studies.md#queue). `pre4` is used up for these models, and there is still no Python arm. |
 
 **Measures.** Independently accepted XSH tasks per elapsed hour, first-program
 compile and acceptance rates, median time to the first correct program,
@@ -392,7 +414,7 @@ toolchain change. Send each repeated failure to a fix, a diagnostic, API
 discovery, the guide or the language, in that order. Exposed tasks can only
 screen. Claims need fresh ones, and the held-out split stays sealed.
 
-Ember is the author. Glimmer's saved programs remain a second sample for static
+Luna is the author. The saved programs of Ember and Glimmer remain a second sample for static
 replays. The paid Code Mode matrix stays paused until Joshua reopens it.
 Fine-tuning a model on XSH stays parked until these cheaper steps stop helping.
 

@@ -91,6 +91,8 @@ Correct them. Send only the files that change, each one whole.
 {format}"""
 SOLVE_XSH = """{guide}
 
+Negate with `!x`, never `not x`.
+
 # Library reference
 
 {api}
@@ -108,7 +110,8 @@ Find real defects of these kinds:
 - untested: the prompt states a rule that no variant would catch a program breaking
 - ambiguous: a sentence has two readings and the judge accepts only one
 
-Ignore style and rules that the prompt settles somewhere else. Reply with one JSON array of objects with "kind" and "detail" and nothing else.
+Report at most the 6 that a real solution is most likely to meet, not tricks that only a hostile program would play. Ignore style and rules that
+the prompt settles somewhere else. Reply with one JSON array of objects with "kind" and "detail" and nothing else.
 Reply [] when there is no defect.
 
 # Prompt
@@ -347,7 +350,7 @@ def gather(bench: Bench, examples: list[str]) -> dict[str, str]:
         examples="\n\n".join(shown), guide=text(bench.xsht, "guide"), names=summary,
         api="".join(text(bench.xsht, "api", "--details", "basic", query) for query in (
             "method:Str", "method:List", "method:Map", "method:Path", "method:Bytes", "method:Regex", "method:Digest", "language:stream",
-            "api:fs", "api:json", "api:process", "api:time", "api:bytes", "api:hash", "language:core")))
+            "module:fs", "module:json", "module:process", "module:time", "module:bytes", "module:hash", "module:path", "module:io", "module:env", "language:core")))
 
 
 def main() -> None:

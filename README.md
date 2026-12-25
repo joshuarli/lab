@@ -8,7 +8,7 @@ is to leave 20 Laputa fleet tickets overnight and wake up to 15 verified patches
 ready for human review.
 
 - **Research** uses Python-to-XSH ports, historical repairs and new features.
-  The author is Muse Ember through the Muse CLI, judged independently.
+  The author is GPT-6 Luna through the API, judged independently. The [goal](docs/roadmap.md#the-moonshot) is that it writes XSH better than TypeScript.
   See the [evidence](docs/roadmap.md#status) and the [manual queue](lab/README.md#manual-guest-queue).
   Use stateless authors or disposable Buildlib guests. Keep evaluation agents
   and generated code off the host.
