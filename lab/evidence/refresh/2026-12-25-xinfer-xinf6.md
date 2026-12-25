@@ -1,0 +1,161 @@
+# XINF-6 closing set · 2026-12-25 (registered)
+
+Registered on the owner's authorization of XINF-6 (2026-12-25, decision on
+the [XINF-5 closure](2026-12-25-xinfer-xinf5.md) checkpoint). Follows
+[LAB-2](../../../docs/research/LAB-2-xinfer.md). Scope and order come from the
+owner's verbatim steering:
+
+> First close the outstanding production integration gaps offline:
+> - Actual pinned Glimmer tokenizer and chat template parity.
+> - Actual checkpoint dtype, quantization layout and tensor mapping compatibility.
+> - Native HTTP/SSE transport and FX integration against deterministic replay.
+> - Reconcile cases.txt with the delivered closing sets. Preserve all original
+>   required identities, including outstanding disk failure, memory pressure
+>   and protocol obligations.
+>
+> Only then restore the pinned Glimmer checkpoint. Consolidate real Metal
+> qualification into as few serialized sessions as possible. Capture reusable
+> oracle receipts and teacher-forced logits rather than repeatedly generating
+> long responses.
+>
+> Keep the model graph and inference policy in XSH. Do not introduce hidden
+> native fallbacks or expand model support.
+>
+> The JSON KV persistence representation is acceptable for miniature
+> correctness tests, but assess whether it can safely satisfy the real-context
+> functional requirements. If not, implement the minimum typed binary
+> representation needed for correctness and bounded memory. Defer further
+> tuning until XINF-6 closes.
+>
+> Stop at independently verified full functional correctness, before XINF-7
+> optimization. Report all remaining gaps honestly.
+
+Pinned checkpoint: `mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @
+`a1db109ecb5c61a0d95db69aa093311d5c7a0165` ([pin fixture](../../../xinfer/fixtures/glimmer-pin.json)).
+Glimmer-only; assistant weights, MTP/DFlash, vision, other models and
+optimization stay out. No XINF-7 tuning in this milestone.
+
+## Scope
+
+### Offline production integration gaps (before any checkpoint restore)
+
+- **Real tokenizer parity.** `xinfer/tokenizer.xsh` gains a real-mode parse
+  of the pinned `tokenizer.json` (BPE vocab 200000, 439802 merges, 2048 added
+  tokens, `ignore_merges`, GPT-4o-style regex pre-tokenizer with the pinned
+  Unicode classes generated from the pinned tokenizers 0.23.3 behavior, not a
+  Python Unicode table) plus the pinned mlx-lm streaming detokenizer
+  semantics. Differential oracle: pinned `tokenizers==0.23.3` /
+  `transformers==5.25.1` / `mlx-lm@0d4d3d04` in the offline oracle venv;
+  committed vectors cover ASCII, code, JSON, whitespace/CRLF, contractions,
+  digit groups, punctuation runs, leading-space words, scripts across the
+  Unicode planes including newer code points, all 15 named added tokens and a
+  rendered real prompt. Synthetic tokenizer behavior is unchanged.
+- **Real chat template parity.** `xinfer/glimmer_template.xsh` renders the
+  pinned `chat_template.jinja` byte-exactly: system preamble with cutoff date,
+  current date and merged instructions, tool definitions (function and
+  namespace, deferred modes), response_format, reasoning strength map and
+  dedup, valid recipients, message roles (system/developer/user/tool/assistant
+  with reasoning and tool calls), `end_token` selection, escaping and ATEM
+  invoke rendering, `add_generation_prompt`. Oracle: pinned transformers
+  `apply_chat_template(tokenize=False)` with pinned inputs; vectors cover the
+  matrix and realistic guest/FX cases.
+- **Checkpoint dtype, quantization layout and tensor mapping.** Real config,
+  quantization object (per-module affine 4/5/6 bits, group 64) and tensor map
+  (2272 tensors: 1463 text + 809 vision) are pinned fixtures built from the
+  pinned revision and safetensors headers. `glimmer.sanitize` drops the four
+  vision prefixes, `glimmer.validate` accepts BF16 scales/biases/norms, and
+  `glimmer.to_f32` casts BF16 to FP32 before the graph (no hidden native
+  fallback: the cast goes through the generic tensor substrate). Synthetic
+  BF16 fixtures are checked against the scalar reference.
+- **Native HTTP/SSE transport and FX replay.** A pure-XSH HTTP/1.1 + SSE
+  transport over the existing `net` module (`net.listen`,
+  `net.parse_request_head`, `TcpConnection.recv/send`) wrapping `server.xsh`:
+  `/v1/chat/completions` streaming and non-streaming, `/v1/models`, `/health`,
+  JSON errors with status codes, keep-alive and close, concurrent lanes
+  driven by one hub tick, deterministic byte-fed replay for the CPU gate plus
+  a live loopback smoke. FX 0.0.20 pinned request/response contract is
+  replayed: `stream:true`, `stream_options.include_usage`, top-level
+  `temperature/top_p/top_k`, `max_tokens`, OpenAI `tools`, `chat_template_kwargs`,
+  messages with `reasoning_content`/`tool_call_id`, chunk/finish/usage/[DONE]
+  grammar accepted by the pinned FX SSE parser.
+- **Wire adapter.** The real prompt path uses the real template renderer and
+  real tokenizer with OpenAI message/tool shapes; the synthetic `mini-a` /
+  `mini-s` path and its tests are unchanged. `reasoning_effort` is read from
+  `chat_template_kwargs` (low/high) with top-level fallback.
+- **cases.txt reconciliation.** The ledger now names every delivered closing
+  set and preserves the original obligations: `5/synthetic/disk-failure` and
+  `5/synthetic/pressure` (new required identities), `6/offline/*` for the
+  offline gaps, and the two real-qualification lines.
+- **KV persistence.** The XINF-5 JSON block files are replaced by a minimum
+  typed binary block format (header, model identity, layer descriptors,
+  little-endian FP32 payload, checksum) with atomic writes, bounded
+  persistence and the same public store/session API. The oracle implements
+  the format independently.
+
+### Real checkpoint qualification (only after the offline identities pass)
+
+- Restore the pinned checkpoint, verify every file against
+  [glimmer-pin.json](../../../xinfer/fixtures/glimmer-pin.json) (sizes and
+  SHA-256) before loading, and run the pinned native engine in serialized
+  Metal sessions using the lab's existing guarded configuration (one server
+  at a time, pressure/swapout watch, isolated homes and cache namespaces).
+- `6/real-short`: real teacher-forced logits at selected positions (reusable
+  receipt), greedy decode, cold vs warm prefix reuse, streaming SSE,
+  tool-call round trip, cancellation.
+- `6/real-manual`: long-context prefill and warm reuse, mixed concurrent
+  lanes, SSD restart equivalence, memory footprint samples, FX end-to-end
+  against the XSH server, and a fresh sealed prompt set.
+
+## Identity mapping
+
+| Identity | Check | Proof |
+| --- | --- | --- |
+| `6/offline/tokenizer` | real tokenizer test driver | committed vectors match pinned `tokenizers` encode/segment/decode/detok; synthetic stage3 tokenizer identity unchanged |
+| `6/offline/template` | real template test driver | committed vectors byte-equal pinned transformers rendering |
+| `6/offline/weight-map` | stage2 CPU identity | BF16 scales/biases/norms accepted and cast, vision tensors dropped, synthetic BF16 forward matches scalar reference |
+| `6/offline/layout` | stage2 oracle metadata check | pinned config, quant overrides (103), tensor table (2272) shapes/dtypes and 809 vision tensors validated against the graph's expected modules |
+| `6/offline/http` | native CPU gate | deterministic byte-fed HTTP/1.1 + SSE replay over fake logits equals the independent framing oracle; live loopback smoke |
+| `6/offline/protocol` | native CPU gate | FX 0.0.20 pinned request shape parses and its SSE stream matches the pinned FX grammar transcript |
+| `6/offline/kv-binary` | native CPU gate (stage5) | binary block layout, checksum/corruption, restart equivalence, bounded persistence |
+| `5/synthetic/disk-failure` | native CPU gate (stage5) | injected persistence write failure leaves stored blocks and stats consistent; recovery after fault clears |
+| `5/synthetic/pressure` | native CPU gate (stage5) | bounded hot pool and persisted files under many distinct prompts; exact LRU eviction and reuse |
+| `6/real-short/logits` | manual Metal session | real pinned checkpoint teacher-forced logits at selected positions within registered tolerance of the pinned oMLX reference receipt |
+| `6/real-short/greedy` | manual Metal session | greedy token trajectory matches the pinned reference on fixed prompts |
+| `6/real-short/cold` | manual Metal session | cold prompt completion matches reference tokens/text |
+| `6/real-short/warm` | manual Metal session | warm prefix reuse produces identical continuation with restored offset |
+| `6/real-short/streaming` | manual Metal session | SSE stream for a real prompt matches the non-stream result and FX grammar |
+| `6/real-short/tools` | manual Metal session | real model tool-call round trip through the ATEM template/extraction path |
+| `6/real-short/cancellation` | manual Metal session | cancel mid-generation frees the slot and emits the defined abort frames |
+| `6/real-manual/long-context` | manual Metal session | long prompt prefill and warm reuse within the frozen ceiling |
+| `6/real-manual/mixed-lanes` | manual Metal session | concurrent short/long lanes progress without starvation |
+| `6/real-manual/ssd-restart` | manual Metal session | persisted prefix blocks restore across a server restart in binary format |
+| `6/real-manual/memory` | manual Metal session | sampled footprint stays inside the guard; no swapout growth |
+| `6/real-manual/fx` | manual Metal session | pinned FX client talks to the XSH server end to end |
+| `6/real-manual/sealed` | manual Metal session | fresh sealed prompts produce tokens/text consistent with receipts |
+
+## Pre-registered tolerances
+
+- Token ids, strings, rendered prompts, HTTP framing, SSE frames, JSON
+  documents, block bytes, checksums, counters and finish reasons: exact.
+- Real checkpoint teacher-forced logits against the pinned oMLX MLX
+  reference: `max(2e-2, 2e-2*abs)` on Metal (BF16 activations, quantized
+  matmuls; registered before the first real run). CPU oracle comparisons keep
+  the existing tolerances (`max(2e-5, 2e-5*abs)` synthetic CPU, `max(5e-2,
+  2e-2*abs)` Metal).
+- Greedy token equality is required only where the reference margin between
+  the top two logits exceeds twice the tolerance; otherwise record the margin.
+
+## Planned mechanics
+
+- Offline: `xinfer/glimmer_tokenizer.xsh` (merged into `tokenizer.xsh`),
+  `xinfer/glimmer_unicode.xsh`, `xinfer/glimmer_template.xsh`,
+  `xinfer/http_transport.xsh`, updated `xinfer/prefix_cache.xsh`,
+  `xinfer/native/stage5.*`, `stage2.*`, `glimmer.xsh`, new gate scripts and
+  vectors under `xinfer/native/`.
+- Real: pinned downloads and receipts under the lab's guarded local run
+  procedure; receipts committed under `lab/evidence/refresh/`.
+- No latency, throughput or memory tuning beyond functional qualification.
+
+## Deviation register (append-only)
+
+- (empty at registration)
