@@ -61,3 +61,72 @@ today's toolchain: 96 trials more, inside the same budget.
 repair together. If `old` is above `guide` here, with an interval above zero, the lost lines explain
 at least part of the drop. This arm decides nothing about adoption: some of its statements are out of
 date, such as `exit 4 if bad` not parsing.
+
+## Results
+
+All 480 trials finished and none was run again. Cost: 1.25 dollars.
+
+| Arm | First program correct | First program passes the checker | Solved within three | Programs written | Tokens per solved task |
+| --- | --- | --- | --- | --- | --- |
+| `guide` | 45 of 96 | 52 | 84 | 152 | 15,253 |
+| `rules` | 53 | 63 | 83 | 132 | 14,373 |
+| `short` | 22 | 24 | 86 | 184 | 15,905 |
+| `old` | 66 | 74 | 86 | 123 | 11,645 |
+| `ts` | 84 | 89 | 92 | 104 | 3,972 |
+
+Differences in correct first programs, in points, with 95% intervals:
+
+| Comparison | Difference |
+| --- | --- |
+| `rules` − `guide` | +8.3 (−3.1 to +20.8) |
+| `short` − `guide` | −24.0 (−35.4 to −11.5) |
+| `old` − `guide` | +21.9 (+9.4 to +34.4) |
+| `rules` − `old` | −13.5 (−26.0 to −1.0) |
+
+On `pre4` alone (24 tasks): `guide` 13, `rules` 13, `short` 6, `old` 17, `ts` 20.
+
+**By the rule neither `rules` nor `short` is adopted.** The interval of `rules` includes zero.
+
+- **One missing line decided `short`.** It never said that XSH writes `and` and `or`. Of its 74 first
+  programs that failed, 61 used `&&` or `||`. This says nothing about whether a shorter guide works.
+- **The December 13 aid is the best XSH text so far**, on today's toolchain. So the guide explains at
+  least part of Luna's drop from 47 to 37 of 72 in the second author comparison.
+- **Correction.** The addition above speaks of "lost lines". `xsht guide` never had them. They were only
+  in the harness, in `bench/codemode/contexts/luna-7.md`, and were not carried over.
+
+**Limits.** One sample per task, on tasks that earlier work has seen. The December aid was itself
+tuned on some of them, and it was picked here after its result was known.
+
+## Second round: design, written before its first run
+
+| Part | Content |
+| --- | --- |
+| Hypothesis | The December aid, corrected for today's language and completed with what programs still got wrong, beats today's guide. A guide with the same facts at about three quarters of the length does as well for fewer tokens |
+| Arms | `guide` and `old` as before, sampled again. [`full`](guide-rules/full.md): [the December aid](guide-rules/december-13.md) corrected. [`compact`](guide-rules/compact.md): `short` with the missing facts |
+| Tasks, author, harness | As above: 96 tasks, 384 trials, no repair, at most three programs, release `b29303014` |
+| Budget | 3 dollars at list prices |
+
+```text
+83df06ac0849628ea094e4ea77492b522e93ad1cc2537084e585d18d45f8ace8  guide.md
+e606005288cb5d9412b3081b9aaf25b111ab2de186e479d609f071a8c7ebbc85  old.md
+cbc68d4357fa822abd5c12ff57b44fbd1f40e2881312c2437d5444ef14d14659  full.md
+d1b80198715aa0c0500252255a24977b10f69de463b9c6bdf1bce4650a59765c  compact.md
+```
+
+The statements that changed were tested against that release: 19 snippets that must run, 46 that must be
+refused, and both worked examples with their printed output. That found one gap in all earlier texts. None
+says how to return a declared error: `return Err(FetchError.Busy("message"))`, because `fail` takes only text.
+
+**Decision rule.** The same measures and bootstrap, on this round's samples only.
+
+- **Propose `full`** if it is above `guide` with an interval above zero, and tasks solved within three
+  programs do not fall by more than 5 points.
+- **Propose `compact` instead** if it also meets that rule, is at most 3 points below `full`, and uses at
+  least 10% fewer tokens per solved task.
+- Otherwise propose neither.
+
+To propose is to open a pull request for XSH that Joshua decides. It lists what today's guide says and
+the new text leaves out. The first round's limits hold here too, and more strongly: both new texts were
+written from failures on all 96 tasks. Only `pre5` can show a gain on fresh tasks.
+
+Nothing above this line changes after this round's first call.
