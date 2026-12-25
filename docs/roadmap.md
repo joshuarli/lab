@@ -18,6 +18,9 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Other local inference is stopped.** Do not start any until Joshua allows it. The
   Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
+- **XSH Singularity v2** (compiler research, CPU only, no model spend) runs in
+  parallel as [LAB-2 to LAB-6](#fleet-research-tasks). Resume it at the
+  [coordinator brief](../lab/evidence/refresh/2026-12-24-singularity-grounding.md#coordinator-brief-for-the-agy-neon-coordinator).
 - **Parked:** oMLX work, quantization, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
@@ -130,7 +133,15 @@ Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) an
 Use the [research task format](research/README.md) for independent questions.
 Research proposals do not change the existing execution or merge authorization.
 
-No task is open. [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
+Open (XSH Singularity v2, CPU only, no model spend; sequencing and resume
+state in the [grounding page](../lab/evidence/refresh/2026-12-24-singularity-grounding.md)):
+[LAB-2 validation harness](research/LAB-2-transformation-validation-harness.md),
+[LAB-3 native backend slice](research/LAB-3-native-backend-lexer-slice.md) (native work gated on
+stabilization), [LAB-4 ownership attribution](research/LAB-4-ownership-attribution.md),
+[LAB-5 optimization discovery](research/LAB-5-optimization-discovery.md) (after LAB-2), and
+[LAB-6 paper anchoring](research/LAB-6-paper-anchor-efficacy.md) (blocked on budget).
+
+[LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 
 ### Agent-first XSH
