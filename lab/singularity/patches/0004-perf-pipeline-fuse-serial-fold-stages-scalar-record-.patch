@@ -1,0 +1,674 @@
+From 8f59eb876fc73f3fd98d4c6df7013ac6c6bf0931 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:27:05 +0000
+Subject: [PATCH 4/8] perf(pipeline): fuse serial fold stages, scalar record
+ fields, and int ranges
+
+---
+ .../eval/lowered_run/indexed_run/pipeline.rs  | 173 +++++++++++++-
+ .../indexed_run/serial_pipeline.rs            | 212 ++++++++++++++++--
+ src/runtime/value.rs                          |  28 +++
+ 3 files changed, 389 insertions(+), 24 deletions(-)
+
+diff --git a/src/runtime/eval/lowered_run/indexed_run/pipeline.rs b/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
+index a44435dc..64c17522 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/pipeline.rs
+@@ -98,6 +98,7 @@ pub(super) enum IndexedScalarExpr {
+ pub(super) enum IndexedIntExpr {
+     First,
+     Second,
++    Field { binding: u8, field: Name },
+     Const(i64),
+     Binary { op: BinaryOp, left: Box<Self>, right: Box<Self>, span: Span },
+     CoveredBlock(IndexedCoveredBlock<Self>),
+@@ -142,9 +143,69 @@ impl IndexedScalarResult {
+ 
+ const SCALAR_EXPR_DEPTH_LIMIT: usize = 16;
+ 
++fn record_int_field_borrowed(value: &LoweredValue, field: Name) -> Option<i64> {
++    match value {
++        LoweredValue::RecordVec(fields) => fields
++            .iter()
++            .find_map(|(name, v)| (*name == field).then_some(v))
++            .and_then(|v| match v {
++                LoweredValue::Int(n) => Some(*n),
++                _ => None,
++            }),
++        LoweredValue::Record(fields) => field
++            .with_str(|name| fields.get(name))
++            .and_then(|v| match v {
++                LoweredValue::Int(n) => Some(*n),
++                _ => None,
++            }),
++        LoweredValue::Stats { blanks, code, comments } => field.with_str(|name| match name {
++            "blanks" => Some(*blanks),
++            "code" => Some(*code),
++            "comments" => Some(*comments),
++            _ => None,
++        }),
++        _ => None,
++    }
++}
++
++fn rem_pow2_zero_parts<'a>(left: &'a IndexedIntExpr, right: &'a IndexedIntExpr) -> Option<(&'a IndexedIntExpr, i64)> {
++    let extract = |expr: &'a IndexedIntExpr| -> Option<(&'a IndexedIntExpr, i64)> {
++        let IndexedIntExpr::Binary { op: BinaryOp::Rem, left: inner, right: div, .. } = expr else {
++            return None;
++        };
++        let IndexedIntExpr::Const(divisor) = div.as_ref() else {
++            return None;
++        };
++        if *divisor >= 2 && (*divisor as u64).is_power_of_two() {
++            Some((inner.as_ref(), divisor - 1))
++        } else {
++            None
++        }
++    };
++    if matches!(right, IndexedIntExpr::Const(0))
++        && let Some(matched) = extract(left)
++    {
++        return Some(matched);
++    }
++    if matches!(left, IndexedIntExpr::Const(0))
++        && let Some(matched) = extract(right)
++    {
++        return Some(matched);
++    }
++    None
++}
++
+ impl IndexedIntExpr {
+-    fn binding(slots: &[usize], slot: usize) -> Option<Self> {
++    fn binding_index(slots: &[usize], slot: usize) -> Option<u8> {
+         match slots.iter().position(|bound| *bound == slot) {
++            Some(0) => Some(0),
++            Some(1) => Some(1),
++            _ => None,
++        }
++    }
++
++    fn binding(slots: &[usize], slot: usize) -> Option<Self> {
++        match Self::binding_index(slots, slot) {
+             Some(0) => Some(Self::First),
+             Some(1) => Some(Self::Second),
+             _ => None,
+@@ -155,6 +216,7 @@ impl IndexedIntExpr {
+         match self {
+             Self::First => Ok(bindings[0]),
+             Self::Second => Ok(bindings[1]),
++            Self::Field { .. } => unreachable!("eval_values handles field projections"),
+             Self::Const(value) => Ok(*value),
+             Self::Binary { op, left, right, span } => {
+                 let left = left.eval(bindings, coverage)?;
+@@ -169,6 +231,43 @@ impl IndexedIntExpr {
+             }
+         }
+     }
++
++    fn eval_values<const N: usize>(
++        &self,
++        bindings: &[&LoweredValue; N],
++        coverage: Option<&CoverageCounts>,
++    ) -> Result<Option<i64>, RuntimeError> {
++        match self {
++            Self::First => match bindings[0] {
++                LoweredValue::Int(v) => Ok(Some(*v)),
++                _ => Ok(None),
++            },
++            Self::Second => match bindings[1] {
++                LoweredValue::Int(v) => Ok(Some(*v)),
++                _ => Ok(None),
++            },
++            Self::Field { binding, field } => {
++                Ok(record_int_field_borrowed(bindings[*binding as usize], *field))
++            }
++            Self::Const(value) => Ok(Some(*value)),
++            Self::Binary { op, left, right, span } => {
++                let Some(left) = left.eval_values(bindings, coverage)? else {
++                    return Ok(None);
++                };
++                let Some(right) = right.eval_values(bindings, coverage)? else {
++                    return Ok(None);
++                };
++                crate::arith::checked_int_binary(*op, left, right)
++                    .expect("prepared scalar arithmetic operation")
++                    .map(Some)
++                    .map_err(|error| scalar_arithmetic_error(error, *span))
++            }
++            Self::CoveredBlock(block) => {
++                block.observe(coverage);
++                block.value.eval_values(bindings, coverage)
++            }
++        }
++    }
+ }
+ 
+ #[cold]
+@@ -191,6 +290,12 @@ impl IndexedScalarExpr {
+         match self {
+             Self::Int(expr) => expr.eval(bindings, coverage).map(IndexedScalarResult::Int),
+             Self::Compare { op, left, right } => {
++                if matches!(op, BinaryOp::Eq | BinaryOp::Ne)
++                    && let Some((inner, mask)) = rem_pow2_zero_parts(left, right)
++                {
++                    let v = inner.eval(bindings, coverage)?;
++                    return Ok(IndexedScalarResult::Bool(((v & mask) == 0) ^ (*op == BinaryOp::Ne)));
++                }
+                 let left = left.eval(bindings, coverage)?;
+                 let right = right.eval(bindings, coverage)?;
+                 Ok(IndexedScalarResult::Bool(match op {
+@@ -209,6 +314,48 @@ impl IndexedScalarExpr {
+             }
+         }
+     }
++
++    #[inline]
++    pub(super) fn eval_values<const N: usize>(
++        &self,
++        bindings: &[&LoweredValue; N],
++        coverage: Option<&CoverageCounts>,
++    ) -> Result<Option<IndexedScalarResult>, RuntimeError> {
++        match self {
++            Self::Int(expr) => Ok(expr.eval_values(bindings, coverage)?.map(IndexedScalarResult::Int)),
++            Self::Compare { op, left, right } => {
++                if matches!(op, BinaryOp::Eq | BinaryOp::Ne)
++                    && let Some((inner, mask)) = rem_pow2_zero_parts(left, right)
++                {
++                    let Some(v) = inner.eval_values(bindings, coverage)? else {
++                        return Ok(None);
++                    };
++                    return Ok(Some(IndexedScalarResult::Bool(
++                        ((v & mask) == 0) ^ (*op == BinaryOp::Ne),
++                    )));
++                }
++                let Some(left) = left.eval_values(bindings, coverage)? else {
++                    return Ok(None);
++                };
++                let Some(right) = right.eval_values(bindings, coverage)? else {
++                    return Ok(None);
++                };
++                Ok(Some(IndexedScalarResult::Bool(match op {
++                    BinaryOp::Eq => left == right,
++                    BinaryOp::Ne => left != right,
++                    BinaryOp::Lt => left < right,
++                    BinaryOp::Le => left <= right,
++                    BinaryOp::Gt => left > right,
++                    BinaryOp::Ge => left >= right,
++                    _ => unreachable!("prepared scalar comparison"),
++                })))
++            }
++            Self::CoveredBlock(block) => {
++                block.observe(coverage);
++                block.value.eval_values(bindings, coverage)
++            }
++        }
++    }
+ }
+ 
+ impl Evaluator {
+@@ -238,7 +385,7 @@ impl Evaluator {
+         }
+         let (tag, payload) = indexed_value(execution.instruction_id(instruction), span)?;
+         match tag {
+-            FullTag::IntInt | FullTag::IntSlot | FullTag::IntBinary => {
++            FullTag::IntInt | FullTag::IntSlot | FullTag::IntBinary | FullTag::IntFieldSlot => {
+                 return match IntView::decode(execution, tag, payload)
+                     .map_err(|error| indexed_error(error, span))?
+                 {
+@@ -249,6 +396,10 @@ impl Evaluator {
+                     IntView::Binary { op, left, right, span } => {
+                         Self::indexed_scalar_binary(execution, op, left.raw(), right.raw(), slots, span, coverage, depth)
+                     }
++                    IntView::FieldSlot { slot, field, .. } => Ok(
++                        IndexedIntExpr::binding_index(slots, slot)
++                            .map(|binding| IndexedScalarExpr::Int(IndexedIntExpr::Field { binding, field })),
++                    ),
+                     _ => Ok(None),
+                 };
+             }
+@@ -296,7 +447,7 @@ impl Evaluator {
+                 }
+                 return Ok(Some(inner));
+             }
+-            FullTag::ExprInt | FullTag::ExprParam | FullTag::ExprBinary => {}
++            FullTag::ExprInt | FullTag::ExprParam | FullTag::ExprBinary | FullTag::ExprField => {}
+             _ => return Ok(None),
+         }
+         match ExprView::decode(execution, tag, payload).map_err(|error| indexed_error(error, span))? {
+@@ -307,6 +458,22 @@ impl Evaluator {
+             ExprView::Binary { op, left, right, span } => {
+                 Self::indexed_scalar_binary(execution, op, left.raw(), right.raw(), slots, span, coverage, depth)
+             }
++            ExprView::Field { base, name, .. } => {
++                let (base_tag, base_payload) = indexed_value(execution.instruction_id(base.raw()), span)?;
++                let base_slot = match base_tag {
++                    FullTag::ExprParam => match ExprView::decode(execution, base_tag, base_payload)
++                        .map_err(|error| indexed_error(error, span))?
++                    {
++                        ExprView::Param(slot) => Some(slot),
++                        _ => None,
++                    },
++                    _ => None,
++                };
++                Ok(base_slot.and_then(|slot| {
++                    IndexedIntExpr::binding_index(slots, slot)
++                        .map(|binding| IndexedScalarExpr::Int(IndexedIntExpr::Field { binding, field: name }))
++                }))
++            }
+             _ => Ok(None),
+         }
+     }
+diff --git a/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs b/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
+index 2608b236..8d1ad1a3 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/serial_pipeline.rs
+@@ -988,6 +988,15 @@ mod deadline_tests {
+ // terminals close a producer when they have enough input.
+ pub(super) enum IndexedPipelineItems {
+     Materialized(std::vec::IntoIter<LoweredValue>),
++    SharedSlice {
++        items: Arc<Vec<LoweredValue>>,
++        index: usize,
++    },
++    IntRange {
++        next: i64,
++        remaining: u64,
++        descending: bool,
++    },
+     Live {
+         stream: Box<StreamValue>,
+         prefix: std::vec::IntoIter<crate::runtime::value::StreamItem>,
+@@ -1004,9 +1013,13 @@ impl IndexedPipelineItems {
+             evaluator.validate_stream_owner(stream, span)?;
+         }
+         match current {
++            LoweredValue::SharedList(items) => Ok(Self::SharedSlice { items, index: 0 }),
+             LoweredValue::Stream(mut stream)
+                 if stream.source.is_some() || stream.script().is_some() =>
+             {
++                if let Some((next, remaining, descending)) = stream.take_int_range() {
++                    return Ok(Self::IntRange { next, remaining, descending });
++                }
+                 let prefix = std::mem::take(&mut stream.items).into_iter();
+                 Ok(Self::Live { stream, prefix })
+             }
+@@ -1025,6 +1038,26 @@ impl IndexedPipelineItems {
+     ) -> Result<Option<LoweredValue>, RuntimeError> {
+         match self {
+             Self::Materialized(items) => Ok(items.next()),
++            Self::SharedSlice { items, index } => {
++                let Some(item) = items.get(*index) else {
++                    return Ok(None);
++                };
++                *index += 1;
++                Ok(Some(item.clone()))
++            }
++            Self::IntRange { next, remaining, descending } => {
++                if *remaining == 0 {
++                    return Ok(None);
++                }
++                let item = *next;
++                *remaining -= 1;
++                *next = if *descending {
++                    next.wrapping_sub(1)
++                } else {
++                    next.wrapping_add(1)
++                };
++                Ok(Some(LoweredValue::Int(item)))
++            }
+             Self::Live { stream, prefix } => {
+                 let value = match prefix.next() {
+                     Some(item) => Some(item.value),
+@@ -1070,6 +1103,12 @@ impl IndexedPipelineItems {
+             Self::Materialized(items) => {
+                 crate::runtime::eval::visit_retained_lowered_values(items.as_slice(), visitor);
+             }
++            Self::SharedSlice { items, index } => {
++                if let Some(rest) = items.get(*index..) {
++                    crate::runtime::eval::visit_retained_lowered_values(rest, visitor);
++                }
++            }
++            Self::IntRange { .. } => {}
+             Self::Live { stream, prefix } => {
+                 visitor(crate::runtime::eval::RetainedValueRef::Stream(stream));
+                 for item in prefix.as_slice() {
+@@ -1284,6 +1323,14 @@ enum IndexedSerialState {
+     First,
+     Count,
+     Collect,
++    Fold {
++        acc_slot: usize,
++        item_slot: usize,
++        initial: u32,
++        body: u32,
++        value: u32,
++        body_is_empty: bool,
++    },
+ }
+ 
+ impl IndexedLiveSerialStage {
+@@ -1295,6 +1342,7 @@ impl IndexedLiveSerialStage {
+                 | IndexedSerialState::First
+                 | IndexedSerialState::Count
+                 | IndexedSerialState::Collect
++                | IndexedSerialState::Fold { .. }
+         ) || matches!(
+             self.tag,
+             FullStageTag::Any
+@@ -1342,6 +1390,7 @@ pub(super) fn indexed_for_pipeline_input(
+                     | FullStageTag::First
+                     | FullStageTag::Count
+                     | FullStageTag::Collect
++                    | FullStageTag::Fold
+             )
+         })
+     {
+@@ -3079,6 +3128,7 @@ enum SerialExprKind {
+     Where,
+     Map { flat: bool },
+     Any { all: bool },
++    Fold { acc_slot: usize },
+ }
+ 
+ enum SerialAfterBlock {
+@@ -3087,6 +3137,7 @@ enum SerialAfterBlock {
+     Where { value: u32 },
+     Map { value: u32, flat: bool },
+     Any { value: u32, all: bool },
++    Fold { acc_slot: usize, value: u32 },
+ }
+ 
+ enum SerialAwaitPhase {
+@@ -3111,7 +3162,9 @@ impl IndexedSerialPipeline {
+         let mut preflight = SmallVec::new();
+         for (index, stage) in stages.iter().enumerate() {
+             match stage.state {
+-                IndexedSerialState::Drop { .. } | IndexedSerialState::Take { .. } => {
++                IndexedSerialState::Drop { .. }
++                | IndexedSerialState::Take { .. }
++                | IndexedSerialState::Fold { .. } => {
+                     preflight.push(index);
+                 }
+                 IndexedSerialState::Materialized => {
+@@ -3184,21 +3237,30 @@ impl IndexedSerialPipeline {
+                 ControlFlow::Break(value) => return Ok(IndexedSerialStep::Break(value)),
+             };
+             let stage_index = self.preflight[self.preflight_position];
+-            let count = lowered_nonnegative_count(value, self.span)?;
+             match &mut self.stages[stage_index].state {
+                 IndexedSerialState::Drop { count: target, .. }
+-                | IndexedSerialState::Take { count: target } => *target = count,
+-                _ => unreachable!("pipeline preflight owns a count stage"),
++                | IndexedSerialState::Take { count: target } => {
++                    *target = lowered_nonnegative_count(value, self.span)?;
++                }
++                IndexedSerialState::Fold { .. } => {
++                    self.outcome = Some(value);
++                }
++                _ => unreachable!("pipeline preflight owns a count or fold stage"),
+             }
+             self.preflight_position += 1;
+         }
+         if let Some(stage_index) = self.preflight.get(self.preflight_position).copied() {
+-            let view = execution
+-                .stage_view(self.stages[stage_index].instruction)
+-                .map_err(|error| indexed_error(error, self.span))?;
+-            let expression = match view {
+-                StageView::Drop(expression) | StageView::Take(expression) => expression.raw(),
+-                _ => unreachable!("pipeline preflight owns a count stage"),
++            let expression = match self.stages[stage_index].state {
++                IndexedSerialState::Fold { initial, .. } => initial,
++                _ => {
++                    let view = execution
++                        .stage_view(self.stages[stage_index].instruction)
++                        .map_err(|error| indexed_error(error, self.span))?;
++                    match view {
++                        StageView::Drop(expression) | StageView::Take(expression) => expression.raw(),
++                        _ => unreachable!("pipeline preflight owns a count stage"),
++                    }
++                }
+             };
+             self.awaiting_preflight = true;
+             return Ok(IndexedSerialStep::Expr(expression));
+@@ -3257,6 +3319,13 @@ impl IndexedSerialPipeline {
+                         });
+                         return Ok(IndexedSerialStep::Expr(value));
+                     }
++                    SerialAfterBlock::Fold { acc_slot, value } => {
++                        self.awaiting = Some(SerialAwait {
++                            phase: SerialAwaitPhase::Expr(SerialExprKind::Fold { acc_slot }),
++                            ..awaiting
++                        });
++                        return Ok(IndexedSerialStep::Expr(value));
++                    }
+                 },
+                 SerialAwaitPhase::Expr(kind) => {
+                     let result = self
+@@ -3310,6 +3379,11 @@ impl IndexedSerialPipeline {
+                                 self.stopped = true;
+                             }
+                         }
++                        SerialExprKind::Fold { acc_slot } => {
++                            slots[acc_slot] = LoweredValue::Unit;
++                            slots[awaiting.slot] = LoweredValue::Unit;
++                            self.outcome = Some(value);
++                        }
+                     }
+                 }
+             }
+@@ -3344,12 +3418,14 @@ impl IndexedSerialPipeline {
+                 return Ok(IndexedSerialStep::Item(Some(value)));
+             }
+             let stage = &mut self.stages[stage_index];
+-            if let Some(scalar) = stage.scalar.as_ref() {
++            if matches!(stage.tag, FullStageTag::Map | FullStageTag::Where)
++                && let Some(scalar) = stage.scalar.as_ref()
++            {
+                 if self.scalar_burst == 0 && evaluator.scalar_fast_path_ready() {
+                     self.scalar_burst = SCALAR_BURST;
+                 }
+-                if self.scalar_burst > 0 && let LoweredValue::Int(item) = &value {
+-                    let result = match scalar.eval(&[*item], evaluator.coverage.as_ref()) {
++                if self.scalar_burst > 0 {
++                    let result = match scalar.eval_values(&[&value], evaluator.coverage.as_ref()) {
+                         Ok(result) => result,
+                         Err(error) => {
+                             if stage.tag == FullStageTag::Map {
+@@ -3364,17 +3440,19 @@ impl IndexedSerialPipeline {
+                             return Err(error);
+                         }
+                     };
+-                    self.scalar_burst -= 1;
+-                    match (stage.tag, result) {
+-                        (FullStageTag::Map, result) => advanced = Some((stage_index + 1, result.into_value())),
+-                        (FullStageTag::Where, IndexedScalarResult::Bool(keep)) => {
+-                            if keep {
+-                                advanced = Some((stage_index + 1, value));
++                    if let Some(result) = result {
++                        self.scalar_burst -= 1;
++                        match (stage.tag, result) {
++                            (FullStageTag::Map, result) => advanced = Some((stage_index + 1, result.into_value())),
++                            (FullStageTag::Where, IndexedScalarResult::Bool(keep)) => {
++                                if keep {
++                                    advanced = Some((stage_index + 1, value));
++                                }
+                             }
++                            _ => unreachable!("prepared scalar stage"),
+                         }
+-                        _ => unreachable!("prepared scalar stage"),
++                        continue;
+                     }
+-                    continue;
+                 }
+             }
+             match &mut stage.state {
+@@ -3413,6 +3491,50 @@ impl IndexedSerialPipeline {
+                     self.emitted += 1;
+                     return Ok(IndexedSerialStep::Item(Some(value)));
+                 }
++                IndexedSerialState::Fold {
++                    acc_slot,
++                    item_slot,
++                    body,
++                    value: value_expr,
++                    body_is_empty,
++                    ..
++                } => {
++                    if let Some(scalar) = stage.scalar.as_ref() {
++                        if self.scalar_burst == 0 && evaluator.scalar_fast_path_ready() {
++                            self.scalar_burst = SCALAR_BURST;
++                        }
++                        if self.scalar_burst > 0
++                            && let Some(acc) = self.outcome.as_ref()
++                            && let Some(result) = scalar.eval_values(&[acc, &value], evaluator.coverage.as_ref())?
++                        {
++                            self.scalar_burst -= 1;
++                            self.outcome = Some(result.into_value());
++                            continue;
++                        }
++                    }
++                    let acc = self.outcome.take().expect("fold accumulator initialized");
++                    slots[*acc_slot] = acc;
++                    slots[*item_slot] = value.clone();
++                    if *body_is_empty {
++                        self.awaiting = Some(SerialAwait {
++                            stage_index,
++                            slot: *item_slot,
++                            item: value,
++                            phase: SerialAwaitPhase::Expr(SerialExprKind::Fold { acc_slot: *acc_slot }),
++                        });
++                        return Ok(IndexedSerialStep::Expr(*value_expr));
++                    }
++                    self.awaiting = Some(SerialAwait {
++                        stage_index,
++                        slot: *item_slot,
++                        item: value,
++                        phase: SerialAwaitPhase::Block(SerialAfterBlock::Fold {
++                            acc_slot: *acc_slot,
++                            value: *value_expr,
++                        }),
++                    });
++                    return Ok(IndexedSerialStep::Block(*body));
++                }
+                 IndexedSerialState::Stateless | IndexedSerialState::Materialized => {}
+             }
+             if let Some((slot, expression)) = stage.callback {
+@@ -3664,6 +3786,9 @@ impl IndexedSerialPipeline {
+                 )
+             }),
+             Some(FullStageTag::Count) => LoweredValue::Int(self.emitted as i64),
++            Some(FullStageTag::Fold) => self
++                .outcome
++                .expect("fold preflight initialized accumulator"),
+             _ => LoweredValue::List(output),
+         }
+     }
+@@ -3953,6 +4078,51 @@ fn decode_serial_stages(
+             StageView::First => IndexedSerialState::First,
+             StageView::Count => IndexedSerialState::Count,
+             StageView::Collect => IndexedSerialState::Collect,
++            StageView::Fold { acc_slot, item_slot, initial, body, value } if !stop_after_terminal => {
++                // Only fuse `fold`/`reduce` after a serial prefix when its `initial`
++                // expression is a pure immutable literal (cannot fail, cannot observe
++                // side effects or mutations of preceding stages).
++                let initial_is_pure_literal = matches!(
++                    execution.instruction_id(initial.raw()).ok().map(|(t, _)| t),
++                    Some(
++                        FullTag::IntInt
++                            | FullTag::ExprInt
++                            | FullTag::ExprUInt
++                            | FullTag::ExprFloat
++                            | FullTag::BoolBool
++                            | FullTag::ExprBool
++                            | FullTag::ExprStr
++                            | FullTag::ExprUnit
++                            | FullTag::ExprNull
++                    )
++                );
++                if prefix.is_empty() || initial_is_pure_literal {
++                    let body_is_empty = StatementListPosition::open(execution, body.block_id())
++                        .and_then(|mut statements| statements.next(execution))
++                        .map_err(|error| indexed_error(error, span))?
++                        .is_none();
++                    if body_is_empty {
++                        scalar = Evaluator::indexed_scalar_expr(
++                            execution,
++                            value.raw(),
++                            &[acc_slot, item_slot],
++                            span,
++                            coverage,
++                        )?
++                        .map(Arc::new);
++                    }
++                    IndexedSerialState::Fold {
++                        acc_slot,
++                        item_slot,
++                        initial: initial.raw(),
++                        body: body.block_id(),
++                        value: value.raw(),
++                        body_is_empty,
++                    }
++                } else {
++                    IndexedSerialState::Materialized
++                }
++            }
+             _ if stop_after_terminal => break,
+             _ => IndexedSerialState::Materialized,
+         };
+diff --git a/src/runtime/value.rs b/src/runtime/value.rs
+index bcc39cca..f2ad93a1 100644
+--- a/src/runtime/value.rs
++++ b/src/runtime/value.rs
+@@ -1573,6 +1573,24 @@ impl StreamValue {
+         Self::from_live("range", IntRangeStream::new(start, end))
+     }
+ 
++    /// Extracts an uncontracted, unbuffered integer range stream so serial
++    /// pipeline stages can iterate `i64` directly without per-item mutex locks
++    /// or `Value` boxing.
++    pub(crate) fn take_int_range(&mut self) -> Option<(i64, u64, bool)> {
++        if !self.items.is_empty() || self.script().is_some() || self.contract.is_some() {
++            return None;
++        }
++        let source = self.source.as_ref()?;
++        if source.name != "range" || Arc::strong_count(&source.state) != 1 {
++            return None;
++        }
++        let mut guard = source.state.lock().ok()?;
++        let stream = guard.as_mut()?;
++        let range = stream.take_int_range()?;
++        *guard = None;
++        Some(range)
++    }
++
+     pub(crate) fn from_queue(values: Vec<Value>) -> Self {
+         Self::from_live(
+             QUEUE_STREAM,
+@@ -1680,6 +1698,10 @@ pub(crate) enum LineScanStep {
+ pub(crate) trait LiveStream: Send + Any {
+     fn next(&mut self, span: Span) -> Result<Option<Value>, RuntimeError>;
+ 
++    fn take_int_range(&mut self) -> Option<(i64, u64, bool)> {
++        None
++    }
++
+     fn scan_lines_matching(
+         &mut self,
+         _span: Span,
+@@ -1745,6 +1767,12 @@ impl LiveStream for IntRangeStream {
+         };
+         Ok(Some(Value::Int(item)))
+     }
++
++    fn take_int_range(&mut self) -> Option<(i64, u64, bool)> {
++        let out = (self.next, self.remaining, self.descending);
++        self.remaining = 0;
++        Some(out)
++    }
+ }
+ 
+ #[derive(Clone)]
+-- 
+2.56.1
+

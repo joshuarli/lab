@@ -18,6 +18,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Local inference is allowed again** (Joshua, 2026-12-25). Routine work does
   not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
+- **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). Ship the three Phase III candidates before starting another research phase. Resume at [Singularity delivery](#xsh-singularity-delivery).
 - **New parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) — a Glimmer-only XSH inference hillclimb; start with offline preflight and tiny fixtures. No checkpoint restore or performance work by default.
 - **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
@@ -201,6 +202,31 @@ Models, hosts and agents can change independently. Changing the author never cha
 Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI outside the explicitly scoped xinfer experiment; no new metered inference routes. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
+
+### XSH Singularity delivery
+
+[Phase III evidence and patch triage](research/PHASE-3-CONVERGENCE.md) is the
+research record, not shipping qualification. Retain the original patches and
+receipts. **Singularity LAB-2** is the validation harness, not **LAB-2 / xinfer**;
+use the qualified name and task link to distinguish the two historical IDs.
+
+1. Advance only [Singularity LAB-2 semantic regressions](research/LAB-2-transformation-validation-harness.md),
+   [LAB-5 proved remainder optimization](research/LAB-5-optimization-discovery.md),
+   and [LAB-8 prepared-cache hardening](research/LAB-8-preparation-cost-reattribution.md).
+   Refresh XSH master, use fleet claims, independently review each patch and
+   run the Linux shipping-product gates. Coordinate merge and release with the
+   XSH release owner. Record PRs, merge SHAs, release artifacts, representative
+   fleet adoption and measured results; a research export is not completion.
+2. After those three ship, hand general record layouts to the existing
+   `experiments/native-lex` lane, then prioritize native polling cost and the
+   XTS scanner. Do not revive the rejected interpreter patches. Do not treat
+   GNU verification timings as musl/crabc results or compare unmatched rows.
+
+Neon closes each successful research cycle with an evidence-backed production
+integration decision: **advance**, **hold**, or **reject**. Make that decision
+before starting another cycle. Do not start another exploratory Singularity
+phase until this batch is published and adopted by representative fleet
+consumers.
 
 ### Fleet research tasks
 

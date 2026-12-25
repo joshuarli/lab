@@ -1,0 +1,530 @@
+From d9c4ba4cb3985ce8f4441f378de35996c66503e3 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:28:09 +0000
+Subject: [PATCH 3/3] fix(cache): bound proof DAG depth, sharing, row forest,
+ and in-place tags
+
+---
+ .../raw_full/image_round_trip.rs              | 135 +++++++++-
+ src/runtime/eval/indexed/full/structure.rs    | 248 ++++++++++++++++--
+ tests/runtime/prepared_cache.rs               |  57 ++++
+ 3 files changed, 414 insertions(+), 26 deletions(-)
+
+diff --git a/src/runtime/eval/indexed/full/formal_bridge/raw_full/image_round_trip.rs b/src/runtime/eval/indexed/full/formal_bridge/raw_full/image_round_trip.rs
+index c5ffa1da..5af680f2 100644
+--- a/src/runtime/eval/indexed/full/formal_bridge/raw_full/image_round_trip.rs
++++ b/src/runtime/eval/indexed/full/formal_bridge/raw_full/image_round_trip.rs
+@@ -340,7 +340,7 @@ fn row_slot(row: &mut in_place::ImmediateRow) -> Option<&mut u32> {
+     }
+ }
+ 
+-const PROOF_FORGERIES: [(&str, ProofForgery); 15] = [
++const PROOF_FORGERIES: [(&str, ProofForgery); 28] = [
+     ("an in-place table of another length", |marks, _, _, _| { marks.push(false); true }),
+     ("a block table of another length", |_, table, _, _| table.blocks.pop().is_some()),
+     ("a statement table of another length", |_, table, _, _| table.statements.pop().is_some()),
+@@ -376,6 +376,126 @@ const PROOF_FORGERIES: [(&str, ProofForgery); 15] = [
+         table.ranges.first_mut().map(|(body, _)| *body = blocks).is_some()
+     }),
+     ("a counted range past the instructions", |_, table, tags, _| table.ranges.first_mut().map(|(_, range)| range.iter = tags).is_some()),
++    ("a forged in-place mark on every scheduled instruction", |marks, _, _, _| {
++        marks.fill(true);
++        true
++    }),
++    ("a cyclic immediate node", |_, table, _, _| {
++        let id = table.nodes.len() as u32;
++        table.nodes.push(in_place::ImmediateNode::BoolNot(id));
++        true
++    }),
++    ("an acyclic immediate node chain exceeding HEIGHT_LIMIT", |_, table, _, _| {
++        let mut prev = table.nodes.len() as u32;
++        table.nodes.push(in_place::ImmediateNode::Bool(true));
++        for _ in 0..in_place::HEIGHT_LIMIT {
++            let next = table.nodes.len() as u32;
++            table.nodes.push(in_place::ImmediateNode::BoolNot(prev));
++            prev = next;
++        }
++        true
++    }),
++    ("a shared diamond DAG in immediate nodes", |_, table, _, _| {
++        let leaf = table.nodes.len() as u32;
++        table.nodes.push(in_place::ImmediateNode::Int(1));
++        table.nodes.push(in_place::ImmediateNode::IntBinary {
++            op: BinaryOp::Add,
++            left: leaf,
++            right: leaf,
++            span: Span::at(crate::source::SourceId::new(0), 0),
++        });
++        true
++    }),
++    ("an integer node with a boolean child", |_, table, _, _| {
++        let b = table.nodes.len() as u32;
++        table.nodes.push(in_place::ImmediateNode::Bool(true));
++        table.nodes.push(in_place::ImmediateNode::Int(1));
++        table.nodes.push(in_place::ImmediateNode::IntBinary {
++            op: BinaryOp::Add,
++            left: b,
++            right: b + 1,
++            span: Span::at(crate::source::SourceId::new(0), 0),
++        });
++        true
++    }),
++    ("an integer binary node with a comparison operator", |_, table, _, _| {
++        let a = table.nodes.len() as u32;
++        table.nodes.push(in_place::ImmediateNode::Int(1));
++        table.nodes.push(in_place::ImmediateNode::Int(2));
++        table.nodes.push(in_place::ImmediateNode::IntBinary {
++            op: BinaryOp::Eq,
++            left: a,
++            right: a + 1,
++            span: Span::at(crate::source::SourceId::new(0), 0),
++        });
++        true
++    }),
++    ("a cyclic immediate lazy", |_, table, _, _| {
++        let id = table.lazies.len() as u32;
++        let self_op = in_place::ImmediateOperand { instruction: id, mode: in_place::OperandMode::Lazy, node: in_place::NO_NODE };
++        table.lazies.push(in_place::ImmediateLazy { and: true, left: self_op, right: self_op, sites: (0, 0), span: Span::at(crate::source::SourceId::new(0), 0) });
++        true
++    }),
++    ("an acyclic immediate lazy chain exceeding HEIGHT_LIMIT", |_, table, _, _| {
++        let atom = in_place::ImmediateOperand { instruction: 0, mode: in_place::OperandMode::Atom, node: in_place::NO_NODE };
++        let mut prev = table.lazies.len() as u32;
++        table.lazies.push(in_place::ImmediateLazy { and: true, left: atom, right: atom, sites: (0, 0), span: Span::at(crate::source::SourceId::new(0), 0) });
++        for _ in 0..in_place::HEIGHT_LIMIT {
++            let next = table.lazies.len() as u32;
++            let op = in_place::ImmediateOperand { instruction: prev, mode: in_place::OperandMode::Lazy, node: in_place::NO_NODE };
++            table.lazies.push(in_place::ImmediateLazy { and: true, left: op, right: atom, sites: (0, 0), span: Span::at(crate::source::SourceId::new(0), 0) });
++            prev = next;
++        }
++        true
++    }),
++    ("a shared diamond DAG in immediate lazies", |_, table, _, _| {
++        let atom = in_place::ImmediateOperand { instruction: 0, mode: in_place::OperandMode::Atom, node: in_place::NO_NODE };
++        let base = table.lazies.len() as u32;
++        table.lazies.push(in_place::ImmediateLazy { and: true, left: atom, right: atom, sites: (0, 0), span: Span::at(crate::source::SourceId::new(0), 0) });
++        let op = in_place::ImmediateOperand { instruction: base, mode: in_place::OperandMode::Lazy, node: in_place::NO_NODE };
++        table.lazies.push(in_place::ImmediateLazy { and: true, left: op, right: op, sites: (0, 0), span: Span::at(crate::source::SourceId::new(0), 0) });
++        true
++    }),
++    ("an immediate row table missing trailing End", |_, table, _, _| {
++        table.rows.push(in_place::ImmediateRow::Frames);
++        table.statements.push(0);
++        true
++    }),
++    ("a cyclic immediate row block", |_, table, _, _| {
++        let start = table.rows.len() as u32;
++        table.rows.push(in_place::ImmediateRow::If { branches: 0, count: 0, else_body: start });
++        table.statements.push(0);
++        table.rows.push(in_place::ImmediateRow::End);
++        table.statements.push(IR_NONE);
++        true
++    }),
++    ("a shared diamond in immediate row blocks", |_, table, _, _| {
++        let shared = table.rows.len() as u32;
++        table.rows.push(in_place::ImmediateRow::End);
++        table.statements.push(IR_NONE);
++        let branch_idx = table.branches.len() as u32;
++        let cond = in_place::ImmediateOperand { instruction: 0, mode: in_place::OperandMode::Atom, node: in_place::NO_NODE };
++        table.branches.push(in_place::ImmediateBranch { condition: cond, body: shared });
++        table.rows.push(in_place::ImmediateRow::If { branches: branch_idx, count: 1, else_body: shared });
++        table.statements.push(0);
++        table.rows.push(in_place::ImmediateRow::End);
++        table.statements.push(IR_NONE);
++        true
++    }),
++    ("an acyclic immediate row block nesting exceeding HEIGHT_LIMIT", |_, table, _, _| {
++        let mut child = table.rows.len() as u32;
++        table.rows.push(in_place::ImmediateRow::End);
++        table.statements.push(IR_NONE);
++        for _ in 0..=in_place::HEIGHT_LIMIT {
++            let start = table.rows.len() as u32;
++            table.rows.push(in_place::ImmediateRow::If { branches: 0, count: 0, else_body: child });
++            table.statements.push(0);
++            table.rows.push(in_place::ImmediateRow::End);
++            table.statements.push(IR_NONE);
++            child = start;
++        }
++        true
++    }),
+ ];
+ 
+ #[test]
+@@ -404,7 +524,16 @@ fn an_in_bounds_forged_proof_is_caught_by_the_oracle_and_can_only_misroute_or_pa
+         let fixture = proof_fixture();
+         let (program, in_place, immediate) = fixture.tables();
+         let binding = ProofBinding { executable: &PROOF_EXECUTABLE, image: &fixture.image, kind: ImageKind::Entry };
+-        for marks in [vec![false; in_place.len()], vec![true; in_place.len()]] {
++        let eligible_all_true: Vec<bool> = program
++            .store
++            .tags
++            .iter()
++            .map(|tag| {
++                tag.in_place_class() == super::super::super::schema::InPlaceClass::Operands
++                    || matches!(tag, FullTag::ExprValueBlock | FullTag::StmtValue)
++            })
++            .collect();
++        for marks in [vec![false; in_place.len()], eligible_all_true] {
+             let mut table = immediate.clone();
+             let named = table.statements.iter().enumerate().filter(|(_, statement)| **statement != IR_NONE).map(|(row, _)| row).collect::<Vec<_>>();
+             assert!(named.len() > 1, "the AWK proof has statements to swap");
+@@ -413,7 +542,7 @@ fn an_in_bounds_forged_proof_is_caught_by_the_oracle_and_can_only_misroute_or_pa
+             let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fixture.load(&forged, &PROOF_EXECUTABLE, true)));
+             assert!(caught.is_err(), "the oracle compares a trusted proof with the derived one");
+             let (program, state, outcome) = fixture.load(&forged, &PROOF_EXECUTABLE, false);
+-            assert_eq!(outcome, ImageProof::Trusted, "an in-bounds proof passes its bounds checks");
++            assert_eq!(outcome, ImageProof::Trusted, "an in-bounds eligible-tag proof passes structural bounds checks");
+             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fixture.run(program, state)));
+         }
+     });
+diff --git a/src/runtime/eval/indexed/full/structure.rs b/src/runtime/eval/indexed/full/structure.rs
+index 5f9e39b7..f7aa5cd8 100644
+--- a/src/runtime/eval/indexed/full/structure.rs
++++ b/src/runtime/eval/indexed/full/structure.rs
+@@ -367,7 +367,11 @@ impl ProofBounds<'_> {
+ 
+     fn operand(&self, operand: &in_place::ImmediateOperand) -> Result<(), IrVerifyError> {
+         match operand.mode {
+-            in_place::OperandMode::Lazy if (operand.instruction as usize) < self.table.lazies.len() => {}
++            in_place::OperandMode::Lazy if (operand.instruction as usize) < self.table.lazies.len() => {
++                if operand.node != in_place::NO_NODE {
++                    return Err(refuse_proof("pairs a lazy operand with a decoded node"));
++                }
++            }
+             in_place::OperandMode::Lazy => return Err(refuse_proof("names a lazy operand outside its table")),
+             in_place::OperandMode::InPlace | in_place::OperandMode::Atom => self.instruction(operand.instruction)?,
+         }
+@@ -403,22 +407,218 @@ impl ProofBounds<'_> {
+         }
+     }
+ 
+-    fn check_node(&self, node: &in_place::ImmediateNode) -> Result<(), IrVerifyError> {
++    fn is_int_node(node: &in_place::ImmediateNode) -> bool {
++        use in_place::ImmediateNode as N;
++        matches!(
++            node,
++            N::Int(_) | N::IntSlot { .. } | N::IntBinary { .. } | N::IntField { .. }
++                | N::IntListIndex { .. } | N::IntByteAt { .. } | N::IntByteLen { .. } | N::IntCountLines { .. }
++        )
++    }
++
++    fn is_bool_node(node: &in_place::ImmediateNode) -> bool {
+         use in_place::ImmediateNode as N;
+-        match node {
+-            N::Int(_) | N::Bool(_) | N::Str(_) => Ok(()),
+-            N::IntSlot { slot, .. } | N::IntField { slot, .. } | N::IntByteLen { slot, .. } | N::IntCountLines { slot, .. }
+-            | N::StrPredicate { slot, .. } | N::StrContains { slot, .. } | N::TrimEmpty { slot, .. } | N::TrimStrPredicate { slot, .. } => self.slot(*slot),
+-            N::BoolSlot(slot) | N::Param(slot) => self.slot(*slot),
+-            N::IntBinary { left, right, .. } | N::IntCompare { left, right, .. } | N::Binary { left, right, .. } => { self.node(*left)?; self.node(*right) }
+-            N::IntListIndex { slot, index, .. } => { self.slot(*slot)?; self.node(*index) }
+-            N::IntByteAt { slot, index, default, .. } => {
+-                self.slot(*slot)?;
+-                self.node(*index)?;
+-                if *default == in_place::NO_NODE { Ok(()) } else { self.node(*default) }
++        matches!(
++            node,
++            N::Bool(_) | N::BoolSlot(_) | N::BoolNot(_) | N::IntCompare { .. }
++                | N::StrPredicate { .. } | N::StrContains { .. } | N::TrimEmpty { .. } | N::TrimStrPredicate { .. }
++        )
++    }
++
++    fn check_nodes(&self) -> Result<(), IrVerifyError> {
++        use in_place::ImmediateNode as N;
++        let nodes = &self.table.nodes;
++        let mut heights = vec![0u16; nodes.len()];
++        let mut used = vec![false; nodes.len()];
++        for (index, node) in nodes.iter().enumerate() {
++            let mut take_child = |child: u32, expect_int: Option<bool>| -> Result<u16, IrVerifyError> {
++                self.node(child)?;
++                let child = child as usize;
++                if child >= index {
++                    return Err(refuse_proof(format_args!("immediate node {index} has cyclic or forward child {child}")));
++                }
++                if std::mem::replace(&mut used[child], true) {
++                    return Err(refuse_proof(format_args!("immediate node {child} is shared by multiple parents")));
++                }
++                match expect_int {
++                    Some(true) if !Self::is_int_node(&nodes[child]) => {
++                        return Err(refuse_proof(format_args!("immediate node {index} expects an integer child")));
++                    }
++                    Some(false) if !Self::is_bool_node(&nodes[child]) => {
++                        return Err(refuse_proof(format_args!("immediate node {index} expects a boolean child")));
++                    }
++                    _ => {}
++                }
++                Ok(heights[child])
++            };
++            let max_child = match node {
++                N::Int(_) | N::Bool(_) | N::Str(_) => 0,
++                N::IntSlot { slot, .. } | N::IntField { slot, .. } | N::IntByteLen { slot, .. } | N::IntCountLines { slot, .. }
++                | N::StrPredicate { slot, .. } | N::StrContains { slot, .. } | N::TrimEmpty { slot, .. } | N::TrimStrPredicate { slot, .. } => {
++                    self.slot(*slot)?;
++                    0
++                }
++                N::BoolSlot(slot) | N::Param(slot) => {
++                    self.slot(*slot)?;
++                    0
++                }
++                N::IntBinary { op, left, right, .. } => {
++                    if !matches!(op, BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div | BinaryOp::Rem) {
++                        return Err(refuse_proof(format_args!("immediate node {index} names a non-arithmetic int op")));
++                    }
++                    take_child(*left, Some(true))?.max(take_child(*right, Some(true))?)
++                }
++                N::IntCompare { op, left, right } => {
++                    if !matches!(op, BinaryOp::Eq | BinaryOp::Ne | BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge) {
++                        return Err(refuse_proof(format_args!("immediate node {index} names a non-comparison op")));
++                    }
++                    take_child(*left, Some(true))?.max(take_child(*right, Some(true))?)
++                }
++                N::Binary { left, right, .. } => {
++                    take_child(*left, None)?.max(take_child(*right, None)?)
++                }
++                N::IntListIndex { slot, index: idx, .. } => {
++                    self.slot(*slot)?;
++                    take_child(*idx, Some(true))?
++                }
++                N::IntByteAt { slot, index: idx, default, .. } => {
++                    self.slot(*slot)?;
++                    let h = take_child(*idx, Some(true))?;
++                    if *default == in_place::NO_NODE { h } else { h.max(take_child(*default, Some(true))?) }
++                }
++                N::BoolNot(value) => take_child(*value, Some(false))?,
++            };
++            let height = max_child.saturating_add(1);
++            if height > in_place::HEIGHT_LIMIT {
++                return Err(refuse_proof(format_args!("immediate node {index} exceeds the height limit")));
++            }
++            heights[index] = height;
++        }
++        Ok(())
++    }
++
++    fn check_lazies(&self) -> Result<(), IrVerifyError> {
++        let lazies = &self.table.lazies;
++        let mut heights = vec![0u16; lazies.len()];
++        let mut used = vec![false; lazies.len()];
++        for (index, lazy) in lazies.iter().enumerate() {
++            self.operand(&lazy.left)?;
++            self.operand(&lazy.right)?;
++            self.instruction(lazy.sites.0)?;
++            self.instruction(lazy.sites.1)?;
++            let mut max_child = 0u16;
++            for operand in [&lazy.left, &lazy.right] {
++                if operand.mode == in_place::OperandMode::Lazy {
++                    let child = operand.instruction as usize;
++                    if child >= index {
++                        return Err(refuse_proof(format_args!("immediate lazy {index} has cyclic or forward child {child}")));
++                    }
++                    if std::mem::replace(&mut used[child], true) {
++                        return Err(refuse_proof(format_args!("immediate lazy {child} is shared by multiple parents")));
++                    }
++                    max_child = max_child.max(heights[child]);
++                }
++            }
++            let height = max_child.saturating_add(1);
++            if height > in_place::HEIGHT_LIMIT {
++                return Err(refuse_proof(format_args!("immediate lazy {index} exceeds the height limit")));
++            }
++            heights[index] = height;
++        }
++        Ok(())
++    }
++
++    fn check_row_forest(&self) -> Result<(), IrVerifyError> {
++        let rows = &self.table.rows;
++        if rows.is_empty() {
++            return Ok(());
++        }
++        if *rows.last().expect("non-empty rows") != in_place::ImmediateRow::End {
++            return Err(refuse_proof("immediate row table does not terminate with End"));
++        }
++        let is_segment_start = |row: u32| -> bool {
++            row == 0 || rows[row as usize - 1] == in_place::ImmediateRow::End
++        };
++        for &start in &self.table.blocks {
++            if start != in_place::NO_ELSE && !is_segment_start(start) {
++                return Err(refuse_proof("names an immediate block inside another block"));
++            }
++        }
++        let mut row_seg = vec![0u32; rows.len()];
++        let mut seg_count = 0usize;
++        for (index, row) in rows.iter().enumerate() {
++            row_seg[index] = seg_count as u32;
++            if *row == in_place::ImmediateRow::End {
++                seg_count += 1;
+             }
+-            N::BoolNot(value) => self.node(*value),
+         }
++        let mut parent = vec![IR_NONE; seg_count];
++        let mut link = |u: u32, target: u32| -> Result<(), IrVerifyError> {
++            if !is_segment_start(target) {
++                return Err(refuse_proof("immediate control row targets the middle of a block"));
++            }
++            let v = row_seg[target as usize] as usize;
++            if v == u as usize || parent[v] != IR_NONE {
++                return Err(refuse_proof("immediate row graph shares or cycles a child block"));
++            }
++            parent[v] = u;
++            Ok(())
++        };
++        for (index, row) in rows.iter().enumerate() {
++            let u = row_seg[index];
++            match *row {
++                in_place::ImmediateRow::If { branches, count, else_body } => {
++                    for branch in &self.table.branches[branches as usize..branches as usize + count as usize] {
++                        link(u, branch.body)?;
++                    }
++                    if else_body != in_place::NO_ELSE {
++                        link(u, else_body)?;
++                    }
++                }
++                in_place::ImmediateRow::Select { arms, count, fallback, .. } => {
++                    for arm in &self.table.arms[arms as usize..arms as usize + count as usize] {
++                        link(u, arm.body)?;
++                    }
++                    if fallback != in_place::NO_ELSE {
++                        link(u, fallback)?;
++                    }
++                }
++                _ => {}
++            }
++        }
++        // Iterative memoized parent walk: detect cycles and bound nesting depth.
++        let max_depth = in_place::HEIGHT_LIMIT as usize + 1;
++        let mut depth = vec![0u16; seg_count];
++        let mut trail = Vec::new();
++        for start in 0..seg_count {
++            if depth[start] != 0 {
++                continue;
++            }
++            trail.clear();
++            let mut cur = start;
++            let base = loop {
++                if depth[cur] == u16::MAX {
++                    return Err(refuse_proof("immediate row blocks form a cycle"));
++                }
++                if depth[cur] != 0 {
++                    break depth[cur] as usize;
++                }
++                depth[cur] = u16::MAX;
++                trail.push(cur);
++                let next = parent[cur];
++                if next == IR_NONE {
++                    break 0;
++                }
++                cur = next as usize;
++            };
++            if base + trail.len() > max_depth {
++                return Err(refuse_proof("immediate row block nesting exceeds the height limit"));
++            }
++            for (offset, &seg) in trail.iter().rev().enumerate() {
++                depth[seg] = (base + offset + 1) as u16;
++            }
++        }
++        Ok(())
+     }
+ 
+     fn check(&self, in_place: &[bool]) -> Result<(), IrVerifyError> {
+@@ -428,6 +628,14 @@ impl ProofBounds<'_> {
+             || [table.rows.len(), table.branches.len(), table.arms.len(), table.lazies.len(), table.nodes.len()].into_iter().any(|len| len >= IR_NONE as usize) {
+             return Err(refuse_proof("tables differ in length from the program they prove"));
+         }
++        for (&marked, &tag) in in_place.iter().zip(&store.tags) {
++            if marked
++                && tag.in_place_class() != super::schema::InPlaceClass::Operands
++                && !matches!(tag, FullTag::ExprValueBlock | FullTag::StmtValue)
++            {
++                return Err(refuse_proof("marks a scheduled instruction as in-place"));
++            }
++        }
+         for &start in &table.blocks {
+             self.optional_row(start)?;
+         }
+@@ -450,15 +658,9 @@ impl ProofBounds<'_> {
+             }
+             self.row(arm.body)?;
+         }
+-        for lazy in &table.lazies {
+-            self.operand(&lazy.left)?;
+-            self.operand(&lazy.right)?;
+-            self.instruction(lazy.sites.0)?;
+-            self.instruction(lazy.sites.1)?;
+-        }
+-        for node in &table.nodes {
+-            self.check_node(node)?;
+-        }
++        self.check_lazies()?;
++        self.check_nodes()?;
++        self.check_row_forest()?;
+         let mut previous = None;
+         for (body, range) in &table.ranges {
+             if table.blocks.get(*body as usize).is_none_or(|&start| start == IR_NONE) || previous.is_some_and(|previous| previous >= *body) {
+diff --git a/tests/runtime/prepared_cache.rs b/tests/runtime/prepared_cache.rs
+index 2d49ef71..a31018b8 100644
+--- a/tests/runtime/prepared_cache.rs
++++ b/tests/runtime/prepared_cache.rs
+@@ -3273,3 +3273,60 @@ fn prepared_cache_concurrent_first_hits_publish_one_valid_promotion() {
+     assert_same_run("after the concurrent hits", &expected, &output);
+     assert_eq!(entry_proof(&line), "trusted", "{line}");
+ }
++
++/// Locates the `in_place` boolean table inside an `XSHPRF01` sidecar proof payload.
++#[cfg(target_os = "linux")]
++fn proof_in_place_range(payload: &[u8]) -> std::ops::Range<usize> {
++    assert_eq!(&payload[..8], b"XSHPRF01");
++    let mut at = 8 + 4; // magic + version
++    let exe_len = u32::from_le_bytes(payload[at..at + 4].try_into().unwrap()) as usize;
++    at += 4 + exe_len + 32; // executable fingerprint + image blake3 digest
++    let sym_count = u32::from_le_bytes(payload[at..at + 4].try_into().unwrap()) as usize;
++    at += 4;
++    for _ in 0..sym_count {
++        let len = u32::from_le_bytes(payload[at..at + 4].try_into().unwrap()) as usize;
++        at += 4 + len;
++    }
++    let mark_count = u32::from_le_bytes(payload[at..at + 4].try_into().unwrap()) as usize;
++    at += 4;
++    at..at + mark_count
++}
++
++#[cfg(target_os = "linux")]
++#[test]
++fn prepared_cache_refuses_resealed_forged_scheduled_in_place_and_heals_sidecar_proof() {
++    let fixture = Fixture::new();
++    let script = fixture.script(
++        "forged_sidecar.xsh",
++        "pure add1(x: Int) -> Int { x + 1 }\nvar total = 0\nfor i in range(4) {\n  total += add1(i)\n}\nprint $total\n",
++    );
++    let promoted = Promoted::new(&script, &[], fixture.cache("forged-sidecar"));
++
++    // 1. Forging all `in_place` marks to `true` flips scheduled instructions too.
++    // Structural validation must refuse it before execution, re-derive, and heal.
++    let forged_all_true = with_payload(promoted.proof(), |payload| {
++        let range = proof_in_place_range(payload);
++        assert!(payload[range.clone()].iter().any(|&b| b == 0), "fixture must have scheduled instructions");
++        payload[range].fill(1);
++    });
++    promoted.write(&promoted.proof, &forged_all_true);
++    promoted.assert_proof_replaced("resealed all-true in_place sidecar");
++
++    // 2. Flipping all `in_place` marks to `false` stays structurally valid under the
++    // documented semantic-trusted model, executes safely, and is caught by ORACLE=1.
++    let forged_all_false = with_payload(promoted.proof(), |payload| {
++        let range = proof_in_place_range(payload);
++        assert!(payload[range.clone()].iter().any(|&b| b == 1), "fixture must have in-place instructions");
++        payload[range].fill(0);
++    });
++    promoted.write(&promoted.proof, &forged_all_false);
++    promoted.assert_runs("resealed all-false in_place sidecar (semantic-trusted)", TRUSTED);
++    let oracle_out = Command::new(cargo_env!("CARGO_BIN_EXE_xsh"))
++        .arg(&script)
++        .env(CACHE_ENV, &promoted.cache)
++        .env(ORACLE_ENV, "1")
++        .stdin(Stdio::null())
++        .output()
++        .expect("run oracle on resealed all-false proof");
++    assert!(!oracle_out.status.success(), "ORACLE=1 must reject resealed all-false in_place proof");
++}
+-- 
+2.56.1
+

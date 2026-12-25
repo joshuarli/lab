@@ -1,0 +1,558 @@
+From 0b2752138746921c70ee3971f8a5fe76e70223e5 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 04:21:56 +0000
+Subject: [PATCH 1/8] test(fuzz,cache): add domain-failure defer, lazy stream,
+ and proof tamper tests
+
+---
+ crates/xsh-fuzz/src/ast.rs         | 63 +++++++++++++++++-----
+ crates/xsh-fuzz/src/eval.rs        | 46 ++++++++++++----
+ crates/xsh-fuzz/src/generator.rs   | 74 +++++++++++++++++++++++++
+ crates/xsh-fuzz/src/harness.rs     | 87 ++++++++++++++++++++++++++++++
+ crates/xsh-fuzz/tests/soundness.rs | 82 ++++++++++++++++++++++++++++
+ tests/runtime/prepared_cache.rs    | 80 +++++++++++++++++++++++++++
+ 6 files changed, 409 insertions(+), 23 deletions(-)
+
+diff --git a/crates/xsh-fuzz/src/ast.rs b/crates/xsh-fuzz/src/ast.rs
+index 9e0aaf27..73877a66 100644
+--- a/crates/xsh-fuzz/src/ast.rs
++++ b/crates/xsh-fuzz/src/ast.rs
+@@ -458,6 +458,21 @@ impl Program {
+             program: self,
+             out: String::new(),
+             indent: 0,
++            direct_print: false,
++        };
++        printer.program_text();
++        printer.out
++    }
++
++    /// Prints the program with `Stmt::Out` emitting `print` directly so
++    /// pre-error and `defer` output flushes even when a runtime domain error
++    /// aborts `__entry`.
++    pub fn print_direct(&self) -> String {
++        let mut printer = Printer {
++            program: self,
++            out: String::new(),
++            indent: 0,
++            direct_print: true,
+         };
+         printer.program_text();
+         printer.out
+@@ -468,6 +483,7 @@ struct Printer<'a> {
+     program: &'a Program,
+     out: String,
+     indent: usize,
++    direct_print: bool,
+ }
+ 
+ // Binding strengths come from the XSH grammar's operator table, so a printed
+@@ -634,18 +650,33 @@ impl Printer<'_> {
+         for function in &program.functions {
+             self.function(function);
+         }
+-        self.line(&format!("proc {ENTRY}() [] -> Result[List[Str]] {{"));
+-        self.indent += 1;
+-        self.line("try {");
+-        self.indent += 1;
+-        self.line("var out: List[Str] = []");
+-        self.block_stmts(&program.body);
+-        self.line("out");
+-        self.indent -= 1;
+-        self.line("}");
+-        self.indent -= 1;
+-        self.line("}");
+-        self.line(&format!("for line in {ENTRY}()? {{ print ${{line}} }}"));
++        if self.direct_print {
++            self.line(&format!("proc {ENTRY}() [] -> Result[Null] {{"));
++            self.indent += 1;
++            self.line("try {");
++            self.indent += 1;
++            self.line("var __out: Str = \"\"");
++            self.block_stmts(&program.body);
++            self.line("null");
++            self.indent -= 1;
++            self.line("}");
++            self.indent -= 1;
++            self.line("}");
++            self.line(&format!("let _ = {ENTRY}()?"));
++        } else {
++            self.line(&format!("proc {ENTRY}() [] -> Result[List[Str]] {{"));
++            self.indent += 1;
++            self.line("try {");
++            self.indent += 1;
++            self.line("var out: List[Str] = []");
++            self.block_stmts(&program.body);
++            self.line("out");
++            self.indent -= 1;
++            self.line("}");
++            self.indent -= 1;
++            self.line("}");
++            self.line(&format!("for line in {ENTRY}()? {{ print ${{line}} }}"));
++        }
+     }
+ 
+     fn function(&mut self, function: &FnDecl) {
+@@ -802,7 +833,12 @@ impl Printer<'_> {
+             }
+             Stmt::Out(expr) => {
+                 let text = self.expr_text(expr, 0);
+-                self.line(&format!("out += [{text}]"));
++                if self.direct_print {
++                    self.line(&format!("__out = {text}"));
++                    self.line("print ${__out}");
++                } else {
++                    self.line(&format!("out += [{text}]"));
++                }
+             }
+             Stmt::ContinueWhen(cond) => {
+                 let text = self.header_text(cond);
+@@ -866,6 +902,7 @@ impl Printer<'_> {
+             program: self.program,
+             out: String::new(),
+             indent: self.indent + 1,
++            direct_print: self.direct_print,
+         };
+         printer.block_stmts(block);
+         if let Some(tail) = &block.tail {
+diff --git a/crates/xsh-fuzz/src/eval.rs b/crates/xsh-fuzz/src/eval.rs
+index e1574101..ceae526c 100644
+--- a/crates/xsh-fuzz/src/eval.rs
++++ b/crates/xsh-fuzz/src/eval.rs
+@@ -117,6 +117,14 @@ pub struct Evaluator<'a> {
+ 
+ const STEP_LIMIT: usize = 200_000;
+ 
++/// Structured outcome of evaluating a generated program.
++#[derive(Debug)]
++pub enum EvalOutcome {
++    Ok(Vec<String>),
++    Domain { kind: String, out: Vec<String> },
++    Other(String),
++}
++
+ impl<'a> Evaluator<'a> {
+     pub fn new(program: &'a Program) -> Self {
+         Self {
+@@ -129,23 +137,41 @@ impl<'a> Evaluator<'a> {
+         }
+     }
+ 
+-    /// Runs the entry body and returns the printed lines.
+-    pub fn run(&mut self) -> Result<Vec<String>, String> {
++    /// Runs the entry body and returns the full outcome, preserving pre-error
++    /// and `defer` output lines on `Flow::Domain`.
++    pub fn run_outcome(&mut self) -> EvalOutcome {
+         let globals = match self.globals() {
+             Ok(globals) => globals,
+-            Err(Flow::Domain(message)) => return Err(message),
+-            Err(other) => return Err(format!("constant failed: {other:?}")),
++            Err(Flow::Domain(kind)) => {
++                return EvalOutcome::Domain {
++                    kind,
++                    out: std::mem::take(&mut self.out),
++                };
++            }
++            Err(other) => return EvalOutcome::Other(format!("constant failed: {other:?}")),
+         };
+         self.scopes.push(globals);
+         let result = self.block(&self.program.body);
+         self.scopes.pop();
+         match result {
+-            Ok(_) => Ok(std::mem::take(&mut self.out)),
+-            // The entry's try converts a propagated Err into the shim's
+-            // top-level failure; generated programs never do that.
+-            Err(Flow::Propagate(message)) => Err(format!("entry propagated Err({message})")),
+-            Err(Flow::Domain(message)) => Err(message),
+-            Err(other) => Err(format!("unexpected control flow {other:?}")),
++            Ok(_) => EvalOutcome::Ok(std::mem::take(&mut self.out)),
++            Err(Flow::Propagate(message)) => {
++                EvalOutcome::Other(format!("entry propagated Err({message})"))
++            }
++            Err(Flow::Domain(kind)) => EvalOutcome::Domain {
++                kind,
++                out: std::mem::take(&mut self.out),
++            },
++            Err(other) => EvalOutcome::Other(format!("unexpected control flow {other:?}")),
++        }
++    }
++
++    /// Runs the entry body and returns the printed lines.
++    pub fn run(&mut self) -> Result<Vec<String>, String> {
++        match self.run_outcome() {
++            EvalOutcome::Ok(lines) => Ok(lines),
++            EvalOutcome::Domain { kind, .. } => Err(kind),
++            EvalOutcome::Other(message) => Err(message),
+         }
+     }
+ 
+diff --git a/crates/xsh-fuzz/src/generator.rs b/crates/xsh-fuzz/src/generator.rs
+index 9e87a850..3447fc09 100644
+--- a/crates/xsh-fuzz/src/generator.rs
++++ b/crates/xsh-fuzz/src/generator.rs
+@@ -94,6 +94,80 @@ pub fn finish(seed: u64, mut program: Program) -> Option<Generated> {
+     })
+ }
+ 
++/// A generated program that is expected to fail with a runtime domain error
++/// (integer overflow or division by zero) after flushing pre-error and `defer`
++/// output lines.
++pub struct ExpectedDomain {
++    pub seed: u64,
++    pub program: Program,
++    pub source: String,
++    pub expected_stdout: String,
++    pub expected_kind: String,
++}
++
++fn block_has_defer(block: &Block) -> bool {
++    block.stmts.iter().any(|s| match s {
++        Stmt::Defer(_) => true,
++        Stmt::If { then, otherwise, .. } => {
++            block_has_defer(then) || otherwise.as_ref().is_some_and(block_has_defer)
++        }
++        Stmt::For { body, .. } | Stmt::While { body, .. } => block_has_defer(body),
++        Stmt::Match { arms, .. } => arms.iter().any(|(_, b)| block_has_defer(b)),
++        _ => false,
++    })
++}
++
++/// Generates a well-typed program whose independent reference evaluation hits
++/// `Flow::Domain` (`integer overflow` / `negation overflow` / `division by zero`),
++/// preserving pre-error and `defer` stdout lines via `print_direct`.
++pub fn generate_domain_failure(seed: u64, config: &GenConfig) -> ExpectedDomain {
++    for attempt in 0..20_000u64 {
++        let rng = Rng::new(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(attempt));
++        let mut program = Gen::new(rng, config).program();
++        if !block_has_defer(&program.body) {
++            continue;
++        }
++        let (kind, lines, observed) = {
++            let mut evaluator = Evaluator::new(&program);
++            match evaluator.run_outcome() {
++                crate::eval::EvalOutcome::Domain { kind, out } => {
++                    (kind, out, std::mem::take(&mut evaluator.assert_values))
++                }
++                _ => continue,
++            }
++        };
++        let normalized = match kind.as_str() {
++            "integer overflow" | "negation overflow" | "integer-overflow" => "integer-overflow",
++            "division by zero" | "division-by-zero" => "division-by-zero",
++            _ => continue,
++        };
++        if lines.is_empty() {
++            continue;
++        }
++        fill_asserts(&mut program.body, &observed);
++        for function in &mut program.functions {
++            fill_asserts(&mut function.body, &observed);
++        }
++        let source = program.print_direct();
++        if source.len() > MAX_SOURCE_BYTES {
++            continue;
++        }
++        let mut expected_stdout = String::new();
++        for line in lines {
++            expected_stdout.push_str(&line);
++            expected_stdout.push('\n');
++        }
++        return ExpectedDomain {
++            seed,
++            program,
++            source,
++            expected_stdout,
++            expected_kind: normalized.to_string(),
++        };
++    }
++    panic!("seed {seed}: no domain-failure program with defer found in 20000 attempts")
++}
++
+ fn literal_of(value: &Val) -> Option<Expr> {
+     Some(match value {
+         Val::Int(value) => Expr::Int(*value),
+diff --git a/crates/xsh-fuzz/src/harness.rs b/crates/xsh-fuzz/src/harness.rs
+index 71a22504..d6d1fd5c 100644
+--- a/crates/xsh-fuzz/src/harness.rs
++++ b/crates/xsh-fuzz/src/harness.rs
+@@ -533,6 +533,93 @@ pub fn verify_generated(
+     Ok(())
+ }
+ 
++/// Verifies a generated program expected to fail with a runtime domain error
++/// (`integer-overflow` or `division-by-zero`) after running its `defer`s.
++pub fn verify_domain_failure(
++    source: &str,
++    expected_stdout: &str,
++    expected_kind: &str,
++    sandbox: Option<&Sandbox>,
++) -> Result<(), Failure> {
++    let report = check_text("program.xsh", source);
++    if let Some(internal) = report.internal_error() {
++        return Err(Failure::Internal(internal));
++    }
++    if !report.accepted() {
++        let mut text = String::new();
++        for line in report
++            .parse
++            .iter()
++            .chain(&report.check)
++            .chain(&report.lower)
++        {
++            text.push_str(line);
++            text.push('\n');
++        }
++        return Err(Failure::Rejected(text));
++    }
++    let Some(sandbox) = sandbox else {
++        return Ok(());
++    };
++    let run = sandbox
++        .run(source)
++        .map_err(|error| Failure::Crash(format!("spawn failed: {error}")))?;
++    if let Some(footprint) = run.memory_exceeded {
++        return Err(Failure::Memory(format!(
++            "killed at {} MiB, over the {} MiB limit",
++            footprint >> 20,
++            sandbox.memory_limit >> 20
++        )));
++    }
++    if run.timed_out {
++        return Err(Failure::Timeout);
++    }
++    if let Some(signal) = run.signal {
++        return Err(Failure::Crash(format!(
++            "killed by signal {signal}\n{}",
++            run.stderr
++        )));
++    }
++    if let Some(marker) = internal_marker(&run.stderr) {
++        return Err(Failure::Internal(format!("{marker}\n{}", run.stderr)));
++    }
++    if runtime_type_error(&run.stderr) {
++        return Err(Failure::Runtime(format!(
++            "unexpected runtime type error\n{}",
++            run.stderr
++        )));
++    }
++    if run.status == Some(0) {
++        return Err(Failure::Runtime(format!(
++            "expected {expected_kind}, but exited 0\nstdout:\n{}",
++            run.stdout
++        )));
++    }
++    let stderr_lower = run.stderr.to_ascii_lowercase();
++    let kind_ok = match expected_kind {
++        "integer-overflow" => {
++            stderr_lower.contains("integer overflow") || stderr_lower.contains("integer-overflow")
++        }
++        "division-by-zero" => {
++            stderr_lower.contains("division by zero") || stderr_lower.contains("division-by-zero")
++        }
++        other => stderr_lower.contains(other),
++    };
++    if !kind_ok {
++        return Err(Failure::Runtime(format!(
++            "expected {expected_kind} in stderr, got:\n{}",
++            run.stderr
++        )));
++    }
++    if run.stdout != expected_stdout {
++        return Err(Failure::WrongOutput {
++            expected: expected_stdout.to_string(),
++            actual: run.stdout,
++        });
++    }
++    Ok(())
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::{CheckReport, internal_marker};
+diff --git a/crates/xsh-fuzz/tests/soundness.rs b/crates/xsh-fuzz/tests/soundness.rs
+index e783c4a9..bdef56ba 100644
+--- a/crates/xsh-fuzz/tests/soundness.rs
++++ b/crates/xsh-fuzz/tests/soundness.rs
+@@ -268,6 +268,88 @@ fn pipeline_stage_blocks_observe_loop_body_mutations() {
+     }
+ }
+ 
++#[test]
++fn domain_failures_run_defers_and_report_expected_error() {
++    let sandbox = sandbox();
++    let config = GenConfig::default();
++    let mut overflow_count = 0usize;
++    let mut div0_count = 0usize;
++    for seed in 0..24u64 {
++        let dom = xsh_fuzz::generator::generate_domain_failure(seed, &config);
++        if dom.expected_kind == "integer-overflow" {
++            overflow_count += 1;
++        } else if dom.expected_kind == "division-by-zero" {
++            div0_count += 1;
++        }
++        if let Err(failure) = xsh_fuzz::harness::verify_domain_failure(
++            &dom.source,
++            &dom.expected_stdout,
++            &dom.expected_kind,
++            Some(&sandbox),
++        ) {
++            panic!(
++                "domain-failure seed {seed} ({}): {}\n{}\n--- source\n{}",
++                dom.expected_kind,
++                failure.kind(),
++                failure.detail(),
++                dom.source
++            );
++        }
++    }
++    assert!(
++        overflow_count + div0_count == 24,
++        "expected 24 verified domain-failure seeds (overflow={overflow_count}, div0={div0_count})"
++    );
++}
++
++#[test]
++fn lazy_stream_producer_stops_early_and_runs_defers() {
++    let sandbox = sandbox();
++    // Seeded lazy stream-producer differential matrix: take(k) and break stop
++    // before unreached failing/logging yields and run LIFO defers once.
++    for take_n in [1usize, 2, 3] {
++        let source = format!(
++            r#"
++stream gen_items() [] -> Stream[Int] {{
++  defer {{ print "close-outer" }}
++  print "before-1"
++  yield 10
++  defer {{ print "close-after-1" }}
++  print "before-2"
++  yield 20
++  print "before-3"
++  yield 30
++  let _ = 1 / 0
++}}
++for x in gen_items() |> take({take_n}) {{
++  print "got ${{x}}"
++}}
++"#
++        );
++        let mut expected = String::new();
++        expected.push_str("before-1\ngot 10\n");
++        if take_n >= 2 {
++            expected.push_str("before-2\ngot 20\n");
++        }
++        if take_n >= 3 {
++            expected.push_str("before-3\ngot 30\n");
++        }
++        if take_n >= 2 {
++            expected.push_str("close-after-1\n");
++        }
++        expected.push_str("close-outer\n");
++        if let Err(failure) =
++            xsh_fuzz::harness::verify_generated(&source, &expected, Some(&sandbox))
++        {
++            panic!(
++                "lazy stream take({take_n}) failed: {}\n{}",
++                failure.kind(),
++                failure.detail()
++            );
++        }
++    }
++}
++
+ #[test]
+ fn accepted_registry_probes_run_without_internal_or_type_errors() {
+     let corpus = xsh_fuzz::probes::corpus();
+diff --git a/tests/runtime/prepared_cache.rs b/tests/runtime/prepared_cache.rs
+index 247b567d..7b4ef21e 100644
+--- a/tests/runtime/prepared_cache.rs
++++ b/tests/runtime/prepared_cache.rs
+@@ -2885,6 +2885,86 @@ fn prepared_cache_refuses_damaged_promoted_entries_and_proofs_bound_elsewhere()
+     }
+ }
+ 
++#[cfg(target_os = "linux")]
++fn proof_in_place_range(proof: &[u8]) -> std::ops::Range<usize> {
++    let u32_at = |at: usize| {
++        usize::try_from(u32::from_le_bytes(proof[at..at + 4].try_into().unwrap())).unwrap()
++    };
++    let mut at = 8 + 4; // PROOF_MAGIC + PROOF_FORMAT_VERSION
++    at += 4 + u32_at(at); // executable fingerprint
++    at += 32; // blake3 image digest
++    let symbols = u32_at(at);
++    at += 4;
++    for _ in 0..symbols {
++        at += 4 + u32_at(at);
++    }
++    let count = u32_at(at);
++    at += 4;
++    at..at + count
++}
++
++#[cfg(target_os = "linux")]
++#[test]
++fn prepared_cache_resealed_in_place_tampering_passes_bounds_and_is_caught_by_oracle() {
++    let fixture = Fixture::new();
++    let tool = fixture.script("tool.xsh", TOOL);
++    let args: &[&str] = &["repo", "check", "--repo", "/x"];
++    let cache = fixture.cache("resealed-in-place-tamper");
++    xsh_in(&tool, args, &cache, &[], None);
++    let provisional = stored_entries(&cache);
++    let (_, line) = xsh_in(&tool, args, &cache, &[], None);
++    assert_eq!(entry_proof(&line), "promoted");
++    let promoted = stored_entries(&cache);
++    let (name, original) = promoted
++        .iter()
++        .find(|(name, entry)| provisional[*name] != **entry)
++        .expect("a promoted entry");
++    let path = cache.join(name);
++    let bytes = &original.bytes;
++    let (_, proof) = image_and_proof(bytes);
++    let proof = proof.expect("the entry carries a proof");
++    let proof_start = bytes.len() - CHECKSUM_BYTES - proof.len();
++    let in_place = proof_in_place_range(proof);
++    assert!(!in_place.is_empty(), "proof must contain in_place flags");
++    assert!(
++        proof[in_place.clone()].iter().all(|&b| b <= 1),
++        "in_place entries must be booleans"
++    );
++    // Flip a 0 -> 1 (or first byte) inside the proof's in_place table and reseal the envelope.
++    let target_offset = proof[in_place.clone()]
++        .iter()
++        .position(|&b| b == 0)
++        .map_or(in_place.start, |pos| in_place.start + pos);
++    let mut forged = bytes.clone();
++    forged[proof_start + target_offset] ^= 1;
++    let forged = reseal(forged);
++    std::fs::write(&path, &forged).expect("write resealed forged entry");
++
++    // Normal mode (XSH_PREPARED_CACHE_ORACLE unset): passes ProofBounds and is accepted as trusted.
++    let (_, line) = xsh_in(&tool, args, &cache, &[], None);
++    assert_eq!(entry_outcome(&line), ("hit", "none"), "normal mode: {line}");
++    assert_eq!(entry_proof(&line), "trusted", "normal mode unexpectedly refused: {line}");
++
++    // Oracle mode (XSH_PREPARED_CACHE_ORACLE=1): detects the forged proof table and aborts.
++    let oracle_out = std::process::Command::new(env!("CARGO_BIN_EXE_xsh"))
++        .arg(&tool)
++        .args(args)
++        .env("XSH_PREPARED_CACHE", &cache)
++        .env(ORACLE_ENV, "1")
++        .output()
++        .expect("run xsh with oracle enabled");
++    let stderr = String::from_utf8_lossy(&oracle_out.stderr);
++    assert!(
++        !oracle_out.status.success(),
++        "oracle mode must reject forged in_place table; stderr={stderr}"
++    );
++    assert!(
++        stderr.contains("the persisted proof differs from the proof the full verifier derives"),
++        "unexpected oracle stderr: {stderr}"
++    );
++}
++
++
+ #[cfg(target_os = "linux")]
+ #[test]
+ fn prepared_cache_reports_a_promotion_it_could_not_store() {
+-- 
+2.56.1
+
