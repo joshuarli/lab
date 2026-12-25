@@ -19,7 +19,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
   not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). Ship the three Phase III candidates before starting another research phase. Resume at [Singularity delivery](#xsh-singularity-delivery).
-- **Parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) closed XINF-0 and XINF-1. The five XINF-0 fixture units are recorded; `make xinfer-native-check` passes the boundary witnesses and the CPU stage1 identities; `make xinfer-native-stage1-cpu` passes all ten 1/cpu identities (117 cases) and the manual `make xinfer-native-stage1-metal` passes all six 1/metal identities (118 cases) against the independent scalar oracle; independent review approved after all 11 findings were resolved ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf1.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage1.md)). XINF-2 is implemented and verified pending independent review: [glimmer.xsh](../xinfer/glimmer.xsh) runs the full Glimmer graph over the generic tensor substrate, `make xinfer-native-stage2-cpu` passes all 15 synthetic identities and manual `make xinfer-native-stage2-metal` passes `0`/reduced/sealed Metal identities against the offline scalar reference ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf2.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage2.md)). After review approval, register and open XINF-3 (stateful generation: tokenization/template, prefill/decode, caches, sampling, stops, cancellation). Keep Glimmer 1.5 30B oQ4e fixed through functional qualification.
+- **Parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) closed XINF-0 and XINF-1. The five XINF-0 fixture units are recorded; `make xinfer-native-check` passes the boundary witnesses and the CPU stage1 identities; `make xinfer-native-stage1-cpu` passes all ten 1/cpu identities (117 cases) and the manual `make xinfer-native-stage1-metal` passes all six 1/metal identities (118 cases) against the independent scalar oracle; independent review approved after all 11 findings were resolved ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf1.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage1.md)). XINF-2 closed after independent review approved with all nine findings resolved: [glimmer.xsh](../xinfer/glimmer.xsh) runs the full Glimmer graph over the generic tensor substrate, `make xinfer-native-stage2-cpu` passes all 15 synthetic identities plus the fixed sealed CPU shape, and manual `make xinfer-native-stage2-metal` passes the full tiny graph and sealed Metal identities; extra sealed CPU/GPU seeds pass against the offline scalar reference ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf2.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage2.md)). XINF-3 is registered and next: stateful generation (tokenization/template, prefill/decode, caches, sampling, stops, cancellation). Keep Glimmer 1.5 30B oQ4e fixed through functional qualification.
 - **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
@@ -215,16 +215,19 @@ consumers.
 Use the [research task format](research/README.md) for independent questions.
 Research proposals do not change the existing execution or merge authorization.
 
-[LAB-2: xinfer](research/LAB-2-xinfer.md) is at XINF-2. XINF-0 closed with
+[LAB-2: xinfer](research/LAB-2-xinfer.md) is at XINF-3. XINF-0 closed with
 the five recorded fixture units, the [contained rehearsal](../lab/evidence/refresh/2026-12-25-xinfer-rehearsal.md)
 and the approved [native boundary](research/LAB-2-xinfer.md#native-boundary-proposal)
 review. XINF-1 closed with the [registered closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf1.md)
 and [stage1 results](../lab/evidence/refresh/2026-12-25-xinfer-stage1.md): both
-independent reviews approved after the findings were resolved. Register the
-XINF-2 closing set before opening XINF-2. Register each later closing set
-before opening it and get a fresh independent review at every milestone; fix
-review defects before advancing. XINF-2 implementation is verified pending its
-independent review. The 2026-12-25 principal handoff authorizes
+independent reviews approved after the findings were resolved. XINF-2 closed
+with the [closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf2.md) and
+[stage2 results](../lab/evidence/refresh/2026-12-25-xinfer-stage2.md) after its
+independent review approved with all findings resolved. The
+[XINF-3 closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf3.md) is
+registered. Register each later closing set before opening it and get a fresh
+independent review at every milestone; fix review defects before advancing.
+The 2026-12-25 principal handoff authorizes
 XINF-1 through XINF-5 without per-milestone approval and stops before XINF-6.
 Keep existing active commitments and disjoint CPU lanes. Reserve real Glimmer
 for milestone proofs. Full functional correctness precedes all performance
