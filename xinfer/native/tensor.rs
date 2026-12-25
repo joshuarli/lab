@@ -272,6 +272,7 @@ impl Tensor {
         if array.ctx.is_null() {
             return Err(Fault::Create);
         }
+        let array = copy_to_device(array, device)?;
         Ok(Self { array, owner: thread::current().id(), device, ready: false })
     }
 
@@ -295,6 +296,7 @@ impl Tensor {
         if array.ctx.is_null() {
             return Err(Fault::Create);
         }
+        let array = copy_to_device(array, device)?;
         Ok(Self { array, owner: thread::current().id(), device, ready: false })
     }
 
@@ -320,6 +322,7 @@ impl Tensor {
         if array.ctx.is_null() {
             return Err(Fault::Create);
         }
+        let array = copy_to_device(array, device)?;
         Ok(Self { array, owner: thread::current().id(), device, ready: false })
     }
 
@@ -1020,6 +1023,9 @@ fn validate_safetensors(header: &[u8], data_len: u64) -> Checked<()> {
     ranges.sort_by_key(|&(begin, end)| (begin, end));
     let mut covered: u64 = 0;
     for (begin, end) in ranges {
+        if begin == end {
+            continue;
+        }
         if begin < covered {
             return Err(Fault::Op);
         }
@@ -1052,6 +1058,29 @@ fn validate_safetensors_file(path: &str) -> Checked<()> {
     let mut header = vec![0u8; header_len as usize];
     file.read_exact(&mut header).map_err(|_| Fault::Op)?;
     validate_safetensors(&header, total - data_start)
+}
+
+fn copy_to_device(array: Array, device: Device) -> Checked<Array> {
+    if device == Device::Cpu {
+        return Ok(array);
+    }
+    let mut moved = Array { ctx: null_mut() };
+    let code = with_stream(device, |s| {
+        // SAFETY: both arrays are live and the output pointer is local.
+        unsafe { mlx_copy(&raw mut moved, array, s) }
+    });
+    // SAFETY: the source wrapper is released once; a successful lazy copy retains its input.
+    unsafe { mlx_array_free(array); }
+    match code {
+        Ok(0) if !moved.ctx.is_null() => Ok(moved),
+        _ => {
+            if !moved.ctx.is_null() {
+                // SAFETY: the failed copy returned this owned wrapper.
+                unsafe { mlx_array_free(moved); }
+            }
+            Err(Fault::Op)
+        }
+    }
 }
 
 fn load_safetensors(path: &str, device: &str) -> Checked<Vec<(String, Tensor)>> {
@@ -1096,26 +1125,11 @@ fn load_safetensors(path: &str, device: &str) -> Checked<Vec<(String, Tensor)>> 
                 let name = unsafe { CStr::from_ptr(key) };
                 match name.to_str() {
                     Ok(name) => {
-                        let array = if device == Device::Cpu {
-                            value
-                        } else {
-                            let mut moved = Array { ctx: null_mut() };
-                            let moved_code = with_stream(device, |s| {
-                                // SAFETY: both arrays are live and the output pointer is local.
-                                unsafe { mlx_copy(&raw mut moved, value, s) }
-                            });
-                            // SAFETY: the source wrapper is released once; the lazy copy retains its input.
-                            unsafe { mlx_array_free(value); }
-                            match moved_code {
-                                Ok(0) if !moved.ctx.is_null() => moved,
-                                _ => {
-                                    if !moved.ctx.is_null() {
-                                        // SAFETY: the failed copy returned this owned wrapper.
-                                        unsafe { mlx_array_free(moved); }
-                                    }
-                                    failed = true;
-                                    break;
-                                }
+                        let array = match copy_to_device(value, device) {
+                            Ok(array) => array,
+                            Err(_) => {
+                                failed = true;
+                                break;
                             }
                         };
                         loaded.push((name.to_string(), Tensor {

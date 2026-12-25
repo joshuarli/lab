@@ -18,9 +18,9 @@ native harness after CPU proof, one GPU job at a time.
 
 | Identity | Check | Proof |
 | --- | --- | --- |
-| `1/cpu/handles` | `xinfer/native/stage1.xsh` handle transcript | create, alias, close, double close error, stale alias error, scope release, wrong evaluator, non-handle value |
+| `1/cpu/handles` | `xinfer/native/stage1.xsh` handle transcript | create, alias, close, double close error, stale alias error, scope release, distinct identity; non-handle use is rejected statically by the checker |
 | `1/cpu/shape-dtype` | transcript + Python scalar oracle | ranks 1..32 and 33, positive dims, zero dim, product overflow, dtype round trip f32/f16/bf16/u32, readback dtype rule, shape metadata |
-| `1/cpu/errors` | transcript error codes | every `tensor-*` code produced by a public call, returned as Result; evaluator usable after an error |
+| `1/cpu/errors` | transcript error codes | every reachable `tensor-*` code produced by a public call, returned as Result; evaluator usable after an error |
 | `1/cpu/lazy-eval` | transcript + oracle | pending read fails; chain evaluates once; operands closed before eval; double eval stable; seeded elementwise chain equals oracle |
 | `1/cpu/streams` | transcript | CPU stream explicit; no implicit GPU choice; synchronize; repeated evals stable |
 | `1/cpu/safetensors` | `tensor.load_safetensors` + oracle | valid synthetic safetensors container loaded into lazy tensors whose names, dtypes, shapes and values equal the oracle |

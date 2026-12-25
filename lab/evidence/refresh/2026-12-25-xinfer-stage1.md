@@ -55,11 +55,13 @@ bd230bf88dcb77337fd1cafbc993249b0c60137232c13a0ec32547e35c5d5a42  target/debug/x
 
 Defects found and fixed during the proof before acceptance: transposed,
 broadcast and sliced readback needed live MLX strides; affine bits are now
-limited to 4/5/6; `load_safetensors` loads on the CPU stream and lazily copies
-to the requested GPU device; overlapping and misaligned safetensors offsets
-needed an explicit generic container validator because MLX's loader accepts
-them. No real checkpoint, prompt or generated token was loaded or produced;
-zero paid calls.
+limited to 4/5/6; `from_f32`, `from_u32`, `from_le_bytes` and
+`load_safetensors` copy to the requested GPU stream (`mlx_copy`) so a `gpu`
+tensor is not merely a label on a CPU constant; overlapping and misaligned
+safetensors offsets needed an explicit generic container validator because
+MLX's loader accepts them; empty zero-length safetensors ranges do not count
+as overlap. No real checkpoint, prompt or generated token was loaded or
+produced; zero paid calls.
 
 Limitations: CPU and Metal proofs use synthetic inputs only and grant no
 checkpoint, tokenizer, cache, server or real-logit credit. The Metal gate is
