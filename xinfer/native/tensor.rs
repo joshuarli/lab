@@ -112,6 +112,8 @@ unsafe extern "C" {
     unsafe fn mlx_exp(out: *mut Array, input: Array, stream: Stream) -> i32;
     unsafe fn mlx_log(out: *mut Array, input: Array, stream: Stream) -> i32;
     unsafe fn mlx_sqrt(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_rsqrt(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_repeat_axis(out: *mut Array, input: Array, repeats: i32, axis: i32, stream: Stream) -> i32;
     unsafe fn mlx_tanh(out: *mut Array, input: Array, stream: Stream) -> i32;
     unsafe fn mlx_sigmoid(out: *mut Array, input: Array, stream: Stream) -> i32;
     unsafe fn mlx_sum_axis(out: *mut Array, input: Array, axis: i32, keepdims: bool, stream: Stream) -> i32;
@@ -639,6 +641,19 @@ impl Tensor {
         // SAFETY: the vector is freed once after the call.
         unsafe { mlx_vector_array_free(vector); }
         first.adopt(code?, array)
+    }
+
+    fn repeat(&self, axis: i64, repeats: i64) -> Checked<Self> {
+        if repeats <= 0 || repeats > i64::from(i32::MAX) {
+            return Err(Fault::Axis);
+        }
+        let axis = self.normalized_axis(axis)? as i32;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the input is a live borrow and the output pointer is local.
+            unsafe { mlx_repeat_axis(&raw mut array, self.array, repeats as i32, axis, s) }
+        })?;
+        self.adopt(code, array)
     }
 
     fn reduce(&self, kind: RuntimeOp, axis: i64) -> Checked<Self> {
@@ -1407,6 +1422,13 @@ impl Evaluator {
             RuntimeOp::TensorExp => self.unary_tensor(arg(0), mlx_exp)?,
             RuntimeOp::TensorLog => self.unary_tensor(arg(0), mlx_log)?,
             RuntimeOp::TensorSqrt => self.unary_tensor(arg(0), mlx_sqrt)?,
+            RuntimeOp::TensorRsqrt => self.unary_tensor(arg(0), mlx_rsqrt)?,
+            RuntimeOp::TensorRepeat => {
+                let (Some(V::Int(axis)), Some(V::Int(repeats))) = (arg(1), arg(2)) else {
+                    return Err(Fault::Axis);
+                };
+                self.tensor(self.tensor_index(arg(0))?)?.repeat(*axis, *repeats)?
+            }
             RuntimeOp::TensorTanh => self.unary_tensor(arg(0), mlx_tanh)?,
             RuntimeOp::TensorSigmoid => self.unary_tensor(arg(0), mlx_sigmoid)?,
             RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax => {

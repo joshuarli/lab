@@ -1,0 +1,169 @@
+use glimmer
+
+let dev = if args.len() > 0 { args.get(0)? } else { "cpu" }
+let root = fs.open_root(p".")?
+
+proc any_rotary(weights: Map[Str, Tensor]) -> Bool {
+  var found = false
+  for key in weights.keys() {
+    if "rotary_emb.inv_freq" in key {
+      found = true
+    }
+  }
+  found
+}
+
+proc emit(name: Str, value: Any) -> Result[Unit, Error] {
+  let text = json.encode(value)?
+  print (name + " " + text)
+}
+
+proc theta_value(value: Union[Int, Float]) -> Result[Float, Error] {
+  match value {
+    i is Int => Ok(i.float()),
+    f is Float => Ok(f)
+  }
+}
+
+proc emit_config(prefix: Str, cfg: glimmer.Config) -> Result[Unit, Error] {
+  emit(prefix + ".hidden_size", cfg.hidden_size)?
+  emit(prefix + ".intermediate_size", cfg.intermediate_size)?
+  emit(prefix + ".num_attention_heads", cfg.num_attention_heads)?
+  emit(prefix + ".num_key_value_heads", cfg.num_key_value_heads)?
+  emit(prefix + ".head_dim", cfg.head_dim)?
+  emit(prefix + ".vocab_size", cfg.vocab_size)?
+  emit(prefix + ".num_hidden_layers", cfg.num_hidden_layers)?
+  emit(prefix + ".sliding_window", cfg.sliding_window)?
+  emit(prefix + ".max_position_embeddings", cfg.max_position_embeddings)?
+  emit(prefix + ".rms_norm_eps", cfg.rms_norm_eps)?
+  emit(prefix + ".post_norm_eps", cfg.post_norm_eps)?
+  emit(prefix + ".qk_scale_factor", cfg.qk_scale_factor)?
+  emit(prefix + ".output_multiplier", cfg.output_multiplier)?
+  emit(prefix + ".final_logit_softcapping", cfg.final_logit_softcapping)?
+  emit(prefix + ".layer_types", cfg.layer_types)?
+  var thetas: List[Float] = []
+  for value in cfg.layer_rope_theta {
+    thetas += [theta_value(value)?]
+  }
+  emit(prefix + ".layer_rope_theta", thetas)
+}
+
+## Config parsing and rejections.
+for name in ["mini-a", "mini-b"] {
+  let text = root.read_text(fp"{name}.json".require(RelPath)?)?
+  let cfg = glimmer.parse_config(text)?
+  emit_config(f"config.{name}", cfg)?
+}
+for name in ["bad-config-json.json", "bad-config-schema.json", "bad-config-layer-count.json",
+              "bad-config-layer-type.json", "bad-config-full-layer.json", "bad-config-theta.json",
+              "bad-config-group.json", "bad-config-heads.json", "bad-config-eps.json",
+              "bad-config-attn-width.json"] {
+  let text = root.read_text(fp"{name}".require(RelPath)?)?
+  let message = match glimmer.parse_config(text) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("error.config." + name, message)?
+}
+
+## Quant parsing and rejections.
+let quant_a_text = root.read_text(p"mini-a.quant.json")?
+let quant_a = glimmer.parse_quant(quant_a_text)?
+emit("quant.mini-a.group_size", quant_a.group_size)?
+emit("quant.mini-a.mode", quant_a.mode)?
+emit("quant.mini-a.count", quant_a.bits.len())?
+let quant_b_text = root.read_text(p"mini-b.quant.json")?
+let quant_b = glimmer.parse_quant(quant_b_text)?
+let cfg_a_text = root.read_text(p"mini-a.json")?
+let cfg_a = glimmer.parse_config(cfg_a_text)?
+let cfg_b_text = root.read_text(p"mini-b.json")?
+let cfg_b = glimmer.parse_config(cfg_b_text)?
+for name in ["bad-quant-json.json", "bad-quant-schema.json", "bad-quant-layout.json",
+              "bad-quant-mode.json", "bad-quant-bits.json", "bad-quant-empty.json"] {
+  let text = root.read_text(fp"{name}".require(RelPath)?)?
+  let message = match glimmer.parse_quant(text) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("error.quant." + name, message)?
+}
+
+## Sanitize rules in isolation.
+let scratch = tensor.from_f32([1], [1.0], dev)?
+var rules_raw: Map[Str, Tensor] = map.empty()
+for key in ["model.language_model.a", "model.b", "lm_head.c",
+            "layers.0.self_attn.rotary_emb.inv_freq", "other.d"] {
+  rules_raw = rules_raw.set(key, scratch)
+}
+let rules = glimmer.sanitize(rules_raw)?
+emit("sanitize.rules_names", rules.keys())?
+emit("sanitize.rules_dropped", !("layers.0.self_attn.rotary_emb.inv_freq" in rules) and ("layers.0.self_attn.rotary_emb.inv_freq" in rules_raw))?
+var dup_raw: Map[Str, Tensor] = map.empty()
+dup_raw = dup_raw.set("model.x", scratch)
+dup_raw = dup_raw.set("x", scratch)
+let dup_message = match glimmer.sanitize(dup_raw) {
+  Err(e) => e.message,
+  Ok(_) => "UNEXPECTED"
+}
+emit("sanitize.duplicate", dup_message)?
+
+## Load, sanitize and validate both configs.
+let raw_a = tensor.load_safetensors(root, p"mini-a.safetensors", dev)?
+let weights_a = glimmer.sanitize(raw_a)?
+emit("sanitize.mini-a.keys", weights_a.keys())?
+emit("sanitize.mini-a.raw_has_rotary", any_rotary(raw_a))?
+emit("sanitize.mini-a.canon_has_rotary", any_rotary(weights_a))?
+let check_a = match glimmer.validate(cfg_a, quant_a, weights_a) {
+  Err(e) => e.message,
+  Ok(_) => "weight-ok"
+}
+emit("weight.mini-a.valid", check_a)?
+let raw_b = tensor.load_safetensors(root, p"mini-b.safetensors", dev)?
+let weights_b = glimmer.sanitize(raw_b)?
+emit("sanitize.mini-b.keys", weights_b.keys())?
+emit("sanitize.mini-b.raw_has_rotary", any_rotary(raw_b))?
+emit("sanitize.mini-b.canon_has_rotary", any_rotary(weights_b))?
+let check_b = match glimmer.validate(cfg_b, quant_b, weights_b) {
+  Err(e) => e.message,
+  Ok(_) => "weight-ok"
+}
+emit("weight.mini-b.valid", check_b)?
+
+## Weight validation rejections.
+for kind in ["missing", "extra", "shape", "dtype", "qshape"] {
+  let raw = tensor.load_safetensors(root, fp"mini-a-{kind}.safetensors".require(RelPath)?, dev)?
+  let canonical = glimmer.sanitize(raw)?
+  let message = match glimmer.validate(cfg_a, quant_a, canonical) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("error.weight." + kind, message)?
+}
+let missing_quant_text = root.read_text(p"mini-a-missing-quant.json")?
+let missing_quant = glimmer.parse_quant(missing_quant_text)?
+let bits_message = match glimmer.validate(cfg_a, missing_quant, weights_a) {
+  Err(e) => e.message,
+  Ok(_) => "UNEXPECTED"
+}
+emit("error.weight.bits", bits_message)?
+
+## Forward graph traces on the fixed sequences.
+for tag in ["cross", "single"] {
+  let tokens = if tag == "cross" { [3, 1, 4, 1, 5] } else { [0] }
+  for name in ["mini-a", "mini-b"] {
+    let cfg = if name == "mini-a" { cfg_a } else { cfg_b }
+    let quant = if name == "mini-a" { quant_a } else { quant_b }
+    let weights = if name == "mini-a" { weights_a } else { weights_b }
+    let traced = glimmer.forward_trace(cfg, quant, weights, tokens, dev)?
+    emit(f"logits.{name}.{tag}", traced.logits)?
+    for key in traced.trace.keys() {
+      emit(f"trace.{name}.{tag}.{key}", traced.trace.get(key)?)?
+    }
+    let logits = glimmer.forward(cfg, quant, weights, tokens, dev)?
+    tensor.eval(logits)?
+    emit(f"forward.{name}.{tag}.logits", tensor.read_f32(logits)?)?
+    tensor.close(logits)?
+  }
+}
+
+root.close()?

@@ -114,8 +114,11 @@ def dequant_matrix(rows: int, cols: int, codes: list[int], scales: list[float], 
     return out
 
 
+DEFAULT_BITS = {"embed": 5, "lm_head": 6, "default": 4, "overrides": {}}
+
+
 def weight_bits(cfg: Config, layer: int | None, name: str) -> int:
-    spec = BITS[cfg.name]
+    spec = BITS.get(cfg.name, DEFAULT_BITS)
     if layer is None:
         return spec["embed"] if name == "embed_tokens" else spec["lm_head"]
     for (l, suffix), bits in spec["overrides"].items():
@@ -174,22 +177,97 @@ def write_safetensors(path: Path, tensors: dict[str, tuple[str, list[int], bytes
     path.write_bytes(struct.pack("<Q", len(raw)) + raw + bytes(payload))
 
 
-def export(cfg: Config, seed: bytes, directory: Path) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
+def raw_key(canonical: str, suffix: str) -> str:
+    if canonical == "language_model.lm_head":
+        return f"lm_head.{suffix}"
+    if canonical.startswith("language_model.model."):
+        return "model.language_model." + canonical[len("language_model.model."):] + f".{suffix}"
+    raise ValueError(canonical)
+
+
+def quant_modules(cfg: Config) -> list[str]:
+    names = ["language_model.model.embed_tokens", "language_model.lm_head"]
+    for layer in range(len(cfg.layers)):
+        for sub in ("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+                    "self_attn.gate_proj", "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"):
+            names.append(f"language_model.model.layers.{layer}.{sub}")
+    return names
+
+
+def quant_fixture(cfg: Config) -> dict:
+    bits = {}
+    for module in quant_modules(cfg):
+        if module.endswith("embed_tokens"):
+            bits[module] = weight_bits(cfg, None, "embed_tokens")
+        elif module.endswith("lm_head"):
+            bits[module] = weight_bits(cfg, None, "lm_head")
+        else:
+            rest = module.split("language_model.model.layers.", 1)[1]
+            layer_text, sub = rest.split(".", 1)
+            bits[module] = weight_bits(cfg, int(layer_text), sub)
+    return {"bits": bits, "group_size": 64, "mode": "affine"}
+
+
+def metadata_fixture(cfg: Config) -> dict:
+    return {"text_config": {
+        "hidden_size": cfg.hidden, "intermediate_size": cfg.inter,
+        "num_attention_heads": cfg.heads, "num_key_value_heads": cfg.kv_heads,
+        "head_dim": cfg.head_dim, "vocab_size": cfg.vocab,
+        "num_hidden_layers": len(cfg.layers), "sliding_window": cfg.window,
+        "max_position_embeddings": 4096, "rms_norm_eps": cfg.rms_eps,
+        "post_norm_eps": cfg.post_eps, "qk_scale_factor": cfg.qk_scale,
+        "output_multiplier": cfg.output_multiplier, "final_logit_softcapping": cfg.softcap,
+        "layer_types": ["full_attention" if t == "full" else "sliding_attention" for t in cfg.layers],
+        "layer_rope_theta": [t if t else 0 for t in cfg.thetas],
+    }}
+
+
+def tensor_dict(cfg: Config, seed: bytes) -> dict[str, tuple[str, list[int], bytes]]:
     weights = build_weights(cfg, seed)
     tensors = {}
+    shapes = {name: (rows, cols) for name, rows, cols, _ in weight_shapes(cfg)}
     for name, value in weights.items():
         if name.endswith(".weight") and isinstance(value, list) and value and isinstance(value[0], float):
-            tensors[f"language_model.model.{name}"] = ("F32", [len(value)], struct.pack(f"<{len(value)}f", *value))
+            tensors[raw_key(f"language_model.model.{name[:-7]}", "weight")] = (
+                "F32", [len(value)], struct.pack(f"<{len(value)}f", *value))
             continue
         packed, scales, biases, bits = value
-        g = len(scales)
-        rows = len(scales) // (1 if name in ("embed_tokens", "lm_head") else 1)
-        tensors[f"language_model.model.{name}.weight"] = ("U32", [len(packed)], struct.pack(f"<{len(packed)}I", *packed))
-        cols_groups = g
-        tensors[f"language_model.model.{name}.scales"] = ("F32", [cols_groups], struct.pack(f"<{len(scales)}f", *scales))
-        tensors[f"language_model.model.{name}.biases"] = ("F32", [len(biases)], struct.pack(f"<{len(biases)}f", *biases))
+        rows, cols = shapes[name]
+        groups = cols // 64
+        canonical = "language_model.lm_head" if name == "lm_head" else f"language_model.model.{name}"
+        tensors[raw_key(canonical, "weight")] = ("U32", [rows, cols * bits // 32], struct.pack(f"<{len(packed)}I", *packed))
+        tensors[raw_key(canonical, "scales")] = ("F32", [rows, groups], struct.pack(f"<{len(scales)}f", *scales))
+        tensors[raw_key(canonical, "biases")] = ("F32", [rows, groups], struct.pack(f"<{len(biases)}f", *biases))
+    tensors["model.language_model.layers.0.self_attn.rotary_emb.inv_freq"] = (
+        "F32", [cfg.head_dim // 2], struct.pack(f"<{cfg.head_dim // 2}f", *[1.0] * (cfg.head_dim // 2)))
+    return tensors
+
+
+def export(cfg: Config, seed: bytes, directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    tensors = tensor_dict(cfg, seed)
     write_safetensors(directory / f"{cfg.name}.safetensors", tensors)
+    (directory / f"{cfg.name}.json").write_text(json.dumps(metadata_fixture(cfg), indent=1) + "\n")
+    (directory / f"{cfg.name}.quant.json").write_text(json.dumps(quant_fixture(cfg), indent=1) + "\n")
+    # negative containers: same valid sf container, wrong model content
+    missing = dict(tensors)
+    del missing["model.language_model.embed_tokens.biases"]
+    write_safetensors(directory / f"{cfg.name}-missing.safetensors", missing)
+    extra = dict(tensors)
+    extra["language_model.extra.weight"] = ("F32", [1], struct.pack("<1f", 0.0))
+    write_safetensors(directory / f"{cfg.name}-extra.safetensors", extra)
+    wrong_shape = dict(tensors)
+    dtype, shape, data = wrong_shape["model.language_model.layers.0.input_layernorm.weight"]
+    wrong_shape["model.language_model.layers.0.input_layernorm.weight"] = (dtype, [shape[0], 1], data)
+    write_safetensors(directory / f"{cfg.name}-shape.safetensors", wrong_shape)
+    wrong_dtype = dict(tensors)
+    dtype, shape, data = wrong_dtype["model.language_model.norm.weight"]
+    wrong_dtype["model.language_model.norm.weight"] = ("I32", shape, data)
+    write_safetensors(directory / f"{cfg.name}-dtype.safetensors", wrong_dtype)
+    wrong_quant = dict(tensors)
+    dtype, shape, data = wrong_quant["model.language_model.embed_tokens.weight"]
+    wrong_quant["model.language_model.embed_tokens.weight"] = (dtype, [shape[0] * 2, shape[1] // 2], data)
+    write_safetensors(directory / f"{cfg.name}-qshape.safetensors", wrong_quant)
 
 
 def rms_norm(x: list[float], eps: float) -> list[float]:
@@ -276,7 +354,7 @@ def forward(cfg: Config, weights: dict, tokens: list[int]) -> dict[str, list[flo
         tracers[f"layer{li}.q"] = [v for head in q_heads for row in head for v in row]
         tracers[f"layer{li}.k"] = [v for head in k_heads for row in head for v in row]
         tracers[f"layer{li}.v"] = [v for head in v_heads for row in head for v in row]
-        tracers[f"layer{li}.gate"] = [v for head in gate_heads for row in head for v in row]
+        tracers[f"layer{li}.gate"] = [v for row in gate_full for v in row]
         attn_out = []
         for t in range(seq):
             concat = []
@@ -369,8 +447,7 @@ if __name__ == "__main__":
     seed = b"LAB-2-XINF-2"
     for name, cfg in CONFIGS.items():
         export(cfg, seed, root / "weights")
-        payload = json.dumps({name: {k: v for k, v in cfg.__dict__.items()}, "seed": seed.decode()}, indent=1)
-        (root / f"{name}.json").write_text(payload + "\n")
+        (root / f"{name}.seed.json").write_text(json.dumps({"name": name, "seed": seed.decode()}, indent=1) + "\n")
     seq = [3, 1, 4, 1, 5]
     for name, cfg in CONFIGS.items():
         weights = build_weights(cfg, seed)
