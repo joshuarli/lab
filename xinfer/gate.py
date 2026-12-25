@@ -104,7 +104,9 @@ def evaluate(name: str, module: bytes, rows: list[Vector]) -> None:
     inputs, answers = zip(*[(i, a) for n, i, a in rows if n == name])
     tmp = ROOT.parent / ".work/tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    tools = Path(os.environ.get("XINFER_TOOLS", tmp / "xinfer-tools"))
+    primary = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+    tools = primary / ".work/tmp/xinfer-tools"
+    require(tools.is_dir(), f"missing {tools}. Follow xinfer/README.md setup")
     with tempfile.TemporaryDirectory(dir=tmp) as folder:
         kit = Path(folder)
         kit.chmod(0o755)
@@ -155,7 +157,7 @@ def main() -> None:
         "Use make xinfer-status for recorded coverage, make xinfer-next for work, "
         "make xinfer-check UNIT=layout for a candidate plus regressions, or "
         "make xinfer-ratchet UNIT=layout for coordinator acceptance. "
-        "XINFER_TOOLS defaults to .work/tmp/xinfer-tools. Ctrl-C cancels the current run "
+        "Uses .work/tmp/xinfer-tools in the primary checkout. Ctrl-C cancels the current run "
         "and preserves committed state (SIGINT, shell 130). A second interrupt may force exit."
     ))
     parser.add_argument("action", type=Action, choices=list(Action), help="offline operation")

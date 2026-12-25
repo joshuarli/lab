@@ -18,7 +18,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Local inference is allowed again** (Joshua, 2026-12-25). Routine work does
   not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
-- **New parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) — a Glimmer-only XSH inference hillclimb; start with offline preflight and tiny fixtures. No checkpoint restore or performance work by default.
+- **Parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) is at XINF-0. [Start here](../xinfer/README.md) with `make xinfer-next`. Offline fixture work only. Native dispatch is blocked on in-process tensors. Keep Glimmer 1.5 30B oQ4e fixed through functional qualification.
 - **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
@@ -209,9 +209,13 @@ Research proposals do not change the existing execution or merge authorization.
 
 [LAB-2: xinfer](research/LAB-2-xinfer.md) is accepted for planning and offline
 preflight. Keep existing active commitments; use disjoint CPU lanes when
-available. Start at XINF-0, freeze the case ledger and qualify the hillclimb
-before implementation. Real Glimmer runs are sparse milestone proofs, not the
-agent or edit loop. Full functional correctness precedes all performance gates.
+available. The [preflight](../lab/evidence/refresh/2026-12-25-xinfer.md)
+exercised two isolated fixture landings. Use [the queue](../xinfer/README.md)
+for the remaining independent fixture checks. Before general dispatch require
+a fresh reader rehearsal in containment. Before XINF-1 resolve the
+[native boundary](research/LAB-2-xinfer.md#native-boundary-proposal),
+review the milestone and get Joshua's decision. Reserve real Glimmer for
+milestone proofs. Full functional correctness precedes all performance gates.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.

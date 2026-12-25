@@ -1,0 +1,115 @@
+# Continue xinfer
+
+Start at [roadmap status](../docs/roadmap.md#status). Run these from the
+checkout root. The coordinator owns the checkout and commands. Workers
+receive one generated brief each.
+
+```sh
+make xinfer-status
+make xinfer-next
+make xinfer-preflight
+make xinfer-check
+```
+
+The first two need only Git and Python 3.11+. Status lists **recorded**
+module identities and open obligations. Check replays every accepted module.
+Preflight runs the evaluator controls, including a real timeout. All execution
+is CPU-only, with no model, network, GPU, guest author or automatic downloads.
+The checker and runtime run in Docker. This is a judge for individual modules.
+It grants no permission to launch agents on the host.
+
+## Prepare once on the coordinator
+
+Use the lab's local Linux arm64 Docker context. If the pair or image is
+missing, run the following explicit setup from the primary checkout with
+`.work/` excluded via `.git/info/exclude`. It fetches only XSH release
+5490e600653dcc7ff29de5d278e29ed51073e8ac and the pinned Alpine image.
+Linked worktrees use the same pair. The judge checks both SHA-256 values
+before copying either into a run and disables image pulls.
+
+```sh
+set -eu
+mkdir -p .work/tmp/xinfer-tools
+export TMPDIR="$PWD/.work/tmp"
+docker pull alpine@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+(
+  cd .work/tmp/xinfer-tools
+  gh api -H 'Accept: application/octet-stream' repos/laputa-systems/xsh/releases/assets/939407677 > xsh.new
+  gh api -H 'Accept: application/octet-stream' repos/laputa-systems/xsh/releases/assets/939407929 > xsht.new
+  shasum -a 256 -c <<'HASHES'
+f5078fac8cb23afba9dc453ddc77bef3b463e0a7a53e11c3c7b7c4d174018863  xsh.new
+11311e08d4c02de4b46174353ad68c13e5b9257cacae9766ba5ef8eb9b652455  xsht.new
+HASHES
+  mv xsh.new xsh
+  mv xsht.new xsht
+)
+make xinfer-preflight
+```
+
+## One worker
+
+1. Use the first unclaimed brief in queue order. The coordinator assigns
+   one exclusive file, base SHA and isolated worktree per worker. Only use
+   an approved hosted route. Tools-bearing evaluation agents require the
+   qualified disposable Buildlib guest. Keep Docker, credentials, the
+   evaluator, held-out cases and other workers outside it. A tool-less
+   author returns source text to the coordinator. Never grant an author
+   Docker access to run a check.
+2. Follow the exact export in the brief. Copy the module and export doc
+   syntax from [heads.xsh](fixtures/heads.xsh). Use pure XSH only. No
+   imports, effects, special cases for known inputs or subprocesses. Inputs
+   are bounded by the [text config](glimmer.json) or the daily context
+   ceiling. Negative cases use the specified sentinel. These functions
+   describe logical fixture values and never run in a production graph.
+3. The coordinator runs the printed command, for example
+   `make xinfer-check UNIT=layout`, in a trusted worktree with only this
+   module added. Allow 30 seconds for a focused gate. Each module gets
+   5 seconds to check and 10 to execute. No fallbacks. Fix the earliest
+   failing public row of [vectors](oracle.py) for this unit, zero-based
+   in yield order. Count incorrect rows. Stop after two attempts without
+   reducing them, escalate with the input and error, park after a third.
+   Escalate a missing contract, ambiguous donor or bad oracle immediately.
+4. Return source or lane SHA, file, case ID, check command, exit status,
+   before/after row failures and unresolved questions. A passing worker
+   run is provisional. Workers never update the baseline.
+
+## Integrate one result
+
+Start from clean trusted master in an isolated integration worktree.
+Reject a different base, extra paths, links, effects, fixture recognition,
+hidden delegation and altered tests before running anything. Review the
+actual source against the pinned donor. Never run Make or Python from a
+worker branch. Import only the one reviewed regular file. For example,
+with `lane` set to the reviewed commit and `base` to the claimed SHA:
+
+```sh
+set -eu
+test "$(git rev-parse HEAD)" = "$base"
+git diff --check "$base" "$lane"
+test "$(git diff --name-status "$base" "$lane")" = "$(printf 'A\txinfer/fixtures/layout.xsh')"
+git restore --source="$lane" --staged --worktree -- xinfer/fixtures/layout.xsh
+make xinfer-ratchet UNIT=layout
+git add xinfer/baseline.json
+git diff --cached --check
+git diff --cached
+```
+
+Ratchet runs the public rows plus a fresh random draw for each unit in
+one invocation per module. It checks all previous digests and outputs,
+checks the staged blob and writes the new baseline atomically only on
+success. Keep fresh failures with the reviewer. Fresh draws supplement
+independent review and cannot rule out lookup tables. Inspect the delta,
+commit both files together with a Conventional Commit explaining LAB-2
+and the proof, then rerun `make xinfer-check`. Fast-forward only if the
+expected primary head still matches. After another lane lands, review the
+remaining patch against the new base and repeat integration. Preserve a
+failed lane and leave master unchanged. Two repeats of a defect class
+require a new negative control before moving on.
+
+[Cases](cases.txt) use stage/profile/name identity. Only the five XINF-0
+fixture units are runnable here. The two boundary cases are blocked.
+Later entries reserve required behavior, with no score until independently
+specified and executed. No qualify or optimization command exists. Stop
+at [the boundary](../docs/research/LAB-2-xinfer.md#native-boundary-proposal)
+when the queue drains. No milestone advances without independent review
+and Joshua's decision.

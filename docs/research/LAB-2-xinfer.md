@@ -59,7 +59,9 @@ Record/replay request arrivals, token/logit chunks, clock, memory pressure and d
 
 ### Hillclimb sequence
 
-Establish one case ledger with stable IDs and frozen profiles (pure policy, synthetic Glimmer, native CPU where supported, native Metal, real Glimmer). Distinguish native pass, test-double pass (only for its intended policy cases), unsupported, incorrect, blocked, delegated, untested, excluded and reference failure. Real-profile cases remain visibly untested until executed. No denominator tricks or hidden fallback. Independent evaluator rejects missing cases, wrong outputs, fixture recognition, fallback, timeout and modified oracle. Use repository-local minimal adapters conforming to usr hillclimb; proposed commands `make xinfer-next`, `xinfer-check`, `xinfer-status`, `xinfer-qualify` are contracts to implement, not existing commands. Default check must be offline and must refuse full weights/Metal unless explicitly selected; explicit separate T2/T3/T4 modes.
+Use the [case ledger](../../xinfer/cases.txt) and [worker loop](../../xinfer/README.md). Each stage closes over all its listed identities and the exits below. The ledger fixes required behavior groups. Freeze concrete vectors, failure classes and tolerances before opening each later stage. Add newly found gaps by reviewed epoch and preserve prior identities. Never shrink a closing set to pass. Separate fixture, replay and native proof. Only exact offline fixture cases have a runnable judge today. Later judges must distinguish unsupported, incorrect, blocked, delegated, untested, excluded and reference failure. Keep Metal and real qualification separate from default checks.
+
+Proposed checkpoints apply until Joshua changes them. Match a documented donor refusal exactly. On crashes, contradictory results or undocumented refusal, freeze the reproducer as reference failure and stop that unit for owner resolution. At each stage a fresh reviewer checks the integrated diff and representations against the reference, including sealed cases. Fix review defects first. Draft the next closing set and stop for owner approval. No product optimization until all required profiles pass natively with no missing proof, fallback or correctness debt.
 
 | ID | Work and functional exit |
 | --- | --- |
@@ -87,9 +89,17 @@ Critical path XINF-0 -> native boundary -> graph -> stateful generation -> integ
 
 Wrap oMLX over HTTP: useful control but fails the XSH model-computation goal. Translate all oMLX: brings irrelevant compatibility/administration baggage. Start with direct Metal runtime: confounds language feasibility with kernel correctness. Test using another small model: fails to cover Glimmer-specific semantics. Repeated real Glimmer generation: slow, expensive in host time and poor at localizing errors. Reduced Glimmer with independent oracles plus sparse real qualification separates these risks.
 
+## Native boundary proposal
+
+XINF-0 is blocked for native work. The [probe](../../lab/evidence/refresh/2026-12-25-xinfer.md) found no public tensor module or lab-local native import at XSH 5490e600. A source module doing integer math proves only fixture construction. A helper process would lose the in-process lifetime contract.
+
+Minimal study request for the XSH owner under [studies](../studies.md). Compare the current pure list fixture with one opt-in, statically linked experimental tensor module. No general FFI. Create two owned FP32 vectors from explicit shape and values on MLX CPU, add equal shapes lazily, explicitly evaluate and read back. The smallest witness is [1, 2] plus [3, -2] giving [4, 0]. The result must remain valid after releasing the inputs. Reject shape mismatch, wrong element count and use after close including through aliases. No implicit device selection, materialization, Python or model operations. Require the checker and runtime to agree on the opaque handle and errors. Disprove this approach if it needs model-specific builtins, unchecked pointers or host execution of generated programs.
+
+Separately prove MLX-C 3a6834635226a4c3d72135ade8a5cbc8fd2cfd76 builds and links with its declared MLX v0.32.5 on the target before crediting the link case. Keep both cases blocked until independent receipts exist. This is a local proposal only. No language branch or merge is authorized here.
+
 ## Open questions
 
-Exact MLX-C compatible revision, XSH native extension boundary and tensor lifetimes; effective oQ4e packed operators and CPU availability; full Glimmer metadata and tokenizer/grammar behavior; which daily API features actually require grammar; native qualification host headroom and restored weights. These are F0 deliverables/blockers, not assumed capabilities. No inference has been executed in planning.
+MLX-C linkage and tensor ownership, actual quantized CPU/Metal dispatch and rounding, tokenizer and grammar obligations of FX, qualification headroom and restored weights remain open. See the [source inventory](../../lab/evidence/refresh/2026-12-25-xinfer.md). No inference has run in preflight.
 
 ## Decision
 
