@@ -600,6 +600,33 @@ export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] 
   Ok(s)
 }
 
+## Validate one chat body, enqueue it and prepare its slot with a restored prefix cache.
+export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
+                            restored: generation.Cache) -> Result[Server, Error] {
+  let request = parse_chat_request(body)?
+  if request.model != server.model {
+    return Err(error.failure("request-model"))
+  }
+  let prompt = request_prompt(server.tok, request)?
+  if matched <= 0 or matched > prompt.len() or restored.offset != matched {
+    return Err(error.failure("restore-range"))
+  }
+  let admit = admission.submit(server.admit, id, prompt.len())?
+  let base = fresh_generation(server.cfg, prompt, request.seed)
+  let slot = Slot(request: request, prompt_len: prompt.len(),
+                  gen: generation.Generation(tokens: base.tokens, text: base.text, reason: base.reason,
+                    cache: restored, logits: base.logits, rng: base.rng, detok: base.detok,
+                    channel: base.channel, committed: base.committed, pending: base.pending,
+                    pending_prompt: prompt[matched..prompt.len()], chunks_done: base.chunks_done,
+                    teacher_pos: base.teacher_pos),
+                  role_sent: false, sent: "", think: think_new(), raw_text: "", step: 0,
+                  closed: false, finish_reason: "", completion_tokens: 0)
+  var s = server
+  s.admit = admit
+  s.requests = s.requests.set(id, slot)
+  Ok(s)
+}
+
 ## Record a client disconnect abort for the next tick.
 export proc cancel(server: Server, id: Str) -> Server {
   var s = server

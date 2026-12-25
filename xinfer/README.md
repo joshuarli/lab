@@ -232,6 +232,27 @@ server loop, SSE and completion documents) live in `stage4_oracle.py`;
 loaded. `make xinfer-native-check` runs the boundary gate and XINF-1 to
 XINF-4 CPU identities together.
 
+XINF-5 adds the persistent paged prefix cache in
+[prefix_cache.xsh](../prefix_cache.xsh), built on the adopted
+[blocks.xsh](../policy/blocks.xsh) policy and an `FsRoot` block store:
+chained block hashes, prefix lookup with touches and hit/miss counters,
+block-aligned sliding-window boundary snapshots, atomic checksummed
+`cache/block-<hash>.json` files, model identity digests and invalidation,
+restart recovery with corruption detection and removal, bounded persistence
+with least-recently-touched eviction, stats, and a session driver that
+restores a matched prefix into the server before chunked prefill.
+
+```sh
+make xinfer-native-stage5-cpu
+make xinfer-native-stage5-metal
+```
+
+Fixtures (`mini-s`, `tok-full`) and the independent Python oracle (block
+model from the policy contract, prefix store model, ReferenceModel
+continuation) live in `stage5_oracle.py`; `stage5.sh` runs the trusted
+transcript. No checkpoint is loaded. `make xinfer-native-check` includes
+XINF-5 CPU identities.
+
 The [witness](native/witness.xsh) is fixed trusted test code.
 The gate verifies build inputs and binaries, checks the MLX dependency,
 rejects invalid programs and compares exact outputs inside a macOS
