@@ -189,8 +189,8 @@ better)** for the tables in this section, unlike the A/B ratios above.
 Each accepted cell uses seven randomized serial A/B or B/A pairs and seven
 interleaved A/A pairs. A/A noise is max absolute deviation of second/first
 from one, not a confidence interval. Official Linux x86-64 static products
-(musl-target artifact names), Xeon Platinum 8573C, virtual host CPUs 6/7
-respectively. Physical exclusivity
+(musl-target artifact names), Xeon Platinum 8573C, virtual host CPU 6 for
+XTS and CPU 7 for Buildlib. Physical exclusivity
 not established. All raw paired ratios and noise were independently recomputed.
 
 ### Buildlib
@@ -279,13 +279,17 @@ this is not the #47 matched timing source or an executed native-compiled
 scanner result.
 
 Next: continue existing native-program work in `experiments/native-lex`.
-[XSH #1655](https://github.com/laputa-systems/xsh/issues/1655) tracks concrete
-record layouts and remains unclaimed pending the native-program owner's
-handoff. [XSH #1656](https://github.com/laputa-systems/xsh/issues/1656) is
-claimed as an independent polling-cost slice: preserve every checkpoint's
-exact cadence, ordered interruption semantics, spans and outcomes. No
-countdown or translator changes. [XTS #45](https://github.com/laputa-systems/xts/issues/45)
-is unclaimed and dependency-blocked until the stabilized whole-program native
-boundary and qualified record layouts are available. Do not assign a competing
+[XSH #1655](https://github.com/laputa-systems/xsh/issues/1655) is claimed
+and its bounded concrete-record integration is in progress; feature check
+passed, native regeneration and qualification pending. The original
+whole-program owner branch is unchanged. [XSH #1656](https://github.com/laputa-systems/xsh/issues/1656)
+remains the independent polling-cost slice with exact checkpoint cadence,
+ordered interruption semantics, spans and outcomes; its [PR #1657](https://github.com/laputa-systems/xsh/pull/1657)
+is on **HOLD** and returned to draft. No countdown or translator changes
+in the polling lane. [XSH #1660](https://github.com/laputa-systems/xsh/issues/1660)
+is implementing an opt-in pinned native qualification lane, not yet qualified.
+[XTS #45](https://github.com/laputa-systems/xts/issues/45) is unclaimed and
+dependency-blocked until the stabilized whole-program native boundary and
+qualified record layouts are available. Do not assign a competing
 implementation, revive rejected interpreter-only patches, or start a new
 exploratory campaign.
