@@ -20,7 +20,7 @@ DRAWS = 20_000
 
 def dollars(model: str, usage: dict) -> float:
     counts = [usage[name] or 0 for name in ("input", "cache_read", "cache_write", "output")]
-    return sum(count * price for count, price in zip(counts, PRICES[model])) / 1e6
+    return sum(count * price for count, price in zip(counts, PRICES[model], strict=True)) / 1e6
 
 
 def load(folder: Path) -> list[dict]:
@@ -35,7 +35,7 @@ def load(folder: Path) -> list[dict]:
         rows.append(dict(
             arm=file.relative_to(folder).parts[0], task=record["task"], sample=record["sample"], state=record["state"], statuses=statuses,
             first=statuses[:1] == ["correct"], final="correct" in statuses, programs=len(attempts),
-            repaired=first.exists(), negated="parse.not-prefix" in json.dumps(check),
+            repaired=first.exists(), negated="err[parse.not-prefix]" in json.dumps(check),
             checked=bool(attempts) and bool(attempts[0]["evaluation"]) and attempts[0]["evaluation"]["check"]["exit"] == 0,
             tokens=sum(attempt["reply"]["usage"]["total"] or 0 for attempt in attempts),
             dollars=sum(dollars(model, attempt["reply"]["usage"]) for attempt in attempts),
@@ -53,6 +53,8 @@ def compare(left: list[dict], right: list[dict], key: str) -> str:
             pairs[row["task"]].append(int(row[key]) - int(other[key]))
     tasks, chance = list(pairs.values()), random.Random(20261225)
     flat = [value for task in tasks for value in task]
+    if not flat:
+        return f"{key}: no matched pairs"
     draws = []
     for _ in range(DRAWS):
         drawn = [value for task in chance.choices(tasks, k=len(tasks)) for value in task]
