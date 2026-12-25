@@ -1,6 +1,8 @@
 # xinfer policy modules
 
-Two pure XSH modules that decide and never act. They hold no tensors, clocks,
+Contracts for two pure XSH modules that decide and never act. [admission.xsh](admission.xsh)
+exists. `blocks` has no accepted module yet
+([result](../../lab/evidence/refresh/2026-12-25-xinfer-policy.md)). They hold no tensors, clocks,
 files or tasks. The donor is oMLX `5a4b22628d5b209bab020c29ee951bf2add16c44`.
 
 They prepare XINF-4 and XINF-5. They are not part of the [case ledger](../cases.txt)
@@ -87,6 +89,9 @@ export pure stats(state: State) -> Stats
 - `acquire`, `free`, `release`, `evict` and `evictable` are
   `acquire_cached_block`, `free_block`, `release_for_eviction`,
   `evict_block_permanently` and `get_evictable_blocks`. A negative id never exists.
+- Freeing a block whose count `release` already brought to 0 leaves the count at
+  -1 in the free queue. `evictable` lists only counts of exactly 0, so it skips
+  that block until `allocate` sets the count to 1.
 - The donor's `last_access` becomes a counter in the state that grows at every
   touch.
 - `stats` returns the donor's counters as they stand, without recomputing them.

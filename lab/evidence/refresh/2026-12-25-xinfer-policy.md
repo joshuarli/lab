@@ -18,3 +18,42 @@ while XINF-3 is in progress elsewhere. Joshua allowed credits for this work on
 | If it fails | Keep the best attempt out of the tree, record why, and do not raise the budget. |
 
 Nothing above this line changes after the first call.
+
+## Result
+
+`admission` is accepted. `blocks` is not: it passed the public traces and
+failed on fresh ones. Three calls cost 0.22 dollars at list prices.
+
+| Module | Rounds | Tokens in / out | Dollars | Public traces | Fresh traces | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| `admission` | 1 | 11,846 / 1,162 | 0.04 | 12 of 12 | 40 of 40, twice with different seeds | Accepted as [admission.xsh](../../../xinfer/policy/admission.xsh), unchanged |
+| `blocks` | 2 | 50,913 / 10,259 | 0.18 | 12 of 12 | Failed | Kept out of the tree |
+
+The review of `admission` read the whole module. It holds the five lists of the
+contract and nothing else, has no special case for a trace, and checks errors in
+the contract's order. The agent that wrote the judge and the contract did this
+review, so it is not an independent one.
+
+The first `blocks` round did not parse: it used `not` as a prefix operator. The
+second passed all public traces. Fresh seed `84b49c8cacedd4cd` then differed at
+operation 70, an `evictable` call: the donor returned no block, the module block 1.
+
+The cause is one missing donor behavior. `release_for_eviction` can bring a
+block's count to 0 while it stays allocated. `free_block` then lowers the count
+again, to -1, and queues the block. `get_evictable_blocks` lists only counts of
+exactly 0, so it skips that block until it is allocated again. The module sets
+the count to 0 when it queues a block. A scratch copy that keeps the donor's count
+in `free` and `evict`, and lists only queued blocks with a count of 0, agreed on
+12 public and 200 fresh traces. No other difference showed.
+
+That copy is a diagnosis, not an accepted module. It was repaired by hand from a
+fresh trace, which the design does not allow as feedback. The public traces missed
+the case, so 12 traces of 90 operations are too few to accept a module by
+themselves. The [contract](../../../xinfer/policy/CONTRACT.md) now names the
+behavior. The author saw the version at commit `e32d55f`.
+
+Reproduce with the Linux arm64 tools of XSH `ba7e3f2c` in `DIR`:
+
+```sh
+python3 -B xinfer/policy/check.py admission --tools DIR --fresh 40
+```
