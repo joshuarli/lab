@@ -166,7 +166,13 @@ Amplified fixture SHA-256 and exact expected stdout (newline-terminated):
   passed. [Post-merge Test 51838345425](https://github.com/laputa-systems/buildlib/actions/runs/51838345425)
   and [Lint 51838345460](https://github.com/laputa-systems/buildlib/actions/runs/51838345460)
   passed. [Post-merge setup 51838345457](https://github.com/laputa-systems/buildlib/actions/runs/51838345457)
-  passed Linux jobs; Xcode 27 queued at recording, not a final setup-matrix result.
+  completed with workflow conclusion failure: queued Xcode 27 install was
+  canceled and the remaining dependent cached matrix job skipped. Both Linux
+  static cold/cached pairs, other Linux installs (Ubuntu x86-64/ARM64 and
+  Alpine), Forge save/exact restore, Kache store and removed-Python-executor
+  refusal passed. This is not a full post-merge setup-matrix pass. The exact
+  PR setup matrix and post-merge native Test/Lint remain green; the settled
+  macOS cancel does not block or require a rerun for Linux adoption.
 
 Adoption tickets [XTS #43](https://github.com/laputa-systems/xts/issues/43)
 and [Buildlib #182](https://github.com/laputa-systems/buildlib/issues/182)
