@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Resume at the [agent handoff](#agent-handoff), updated 2026-12-23.**
+**Resume at the [agent handoff](#agent-handoff), updated 2026-12-24. Start with [resume here](#resume-here).**
 
 **Joshua changed the lab's direction on 2026-12-23.** The lab now improves how
 well agents program in XSH, not how fast this Mac serves a model. The active
@@ -46,6 +46,62 @@ Take ownership of the lab and its open fleet proposals. Work from
 by independently accepted tasks. Keep human review and merge decisions
 separate from acceptance by a judge.
 
+### Resume here
+
+State on 2026-12-24, 21:00 Pacific. Joshua paused the lab. No lab process,
+container or claim is active. All lab work is on master. Take these in order:
+
+1. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
+   the Muse allowance resets. It is paused after 6 of its trials. E5 in
+   [agent-first XSH](#agent-first-xsh) has the steps. Use the worktree
+   `.work/wt/reader` detached at `b46fe8c` (its branch is one docs commit
+   ahead) and change nothing in the design. The
+   [design](../lab/evidence/refresh/2026-12-24-fleet-reader.md) holds the rule.
+   `.work/tmp/fr` holds the finished trials; `.work/tmp/fr-owntests.py` and
+   `fr-review.py` run the agents' own tests and prepare the blind review. All
+   of `.work` is disposable: write them again if they are gone.
+2. **Prove [Laputa #156](https://github.com/laputa-systems/laputa/pull/156)
+   with an install, or leave it a draft.** It sends installer phase reports
+   through `/dev/kmsg` and needs `make installer-qemu-test` on aarch64 and
+   x86_64. Look at the aarch64 console log for a `complete` report that comes
+   after, or inside, the final success marker.
+   - The test needs a full [local bootstrap](https://github.com/laputa-systems/laputa/blob/master/docs/DEVELOPMENT.md#local-bootstrap):
+     `make host-xsh fetch seed`, `build`, `mirror`, `publish`, then the test.
+     That compiles XSH and builds the packages and the kernel. Prefer a Linux
+     machine that already has them.
+   - On sentry the first attempt reached `seed`. Its compile was not done after
+     20 minutes at a load of 30 to 70, and Joshua stopped it. Do not start it
+     again here without his word.
+   - `XSH_ROOT` must be an XSH checkout at the commit in
+     `infra/asterinas/inputs.lock`. In Laputa's `.work/wt/phase-report` that is
+     `.work/xsh`, a linked worktree of the XSH clone. The same worktree has
+     1.6 GB of fetched sources and an unpushed merge of master into the PR
+     branch. All of it can be made again.
+3. **Laputa #142** stays open. The fix is merged, but no test makes the
+   installer's disk flush fail, and the issue asks for one. Check whether
+   `tests/integration/backup_scrub_drill.xsh` already covers the receipt sync.
+4. **Count agents' first XSH errors again** once enough sessions have used the
+   new shell guide. Publish totals only, and never send transcripts to a model.
+
+Needs Joshua's word before anyone starts:
+
+- Constructors with defaults in Buildlib's `task_runner`. They cut a real
+  description by [26%](../lab/evidence/refresh/2026-12-24-block-libraries.md).
+- A new fix for the toolchain pins in Stuff's repomod. Luna's patch missed
+  `with: toolchain:` beside an action pinned by commit. Replace only pins that
+  equal the old channel in `rust-toolchain.toml`.
+- A fix for the two gaps in Stuff's Cargo checker that
+  [Stuff #570](https://github.com/laputa-systems/stuff/pull/570) names. A config
+  that leads to an unapproved registry can pass without a finding.
+- An XSH report for `Map.set`. With `type Object = Map[Str, Any]`, calling
+  `.set("a", {registry: "x"})` on a `Map[Object]` fails with
+  `compact.indexed-build` on `e48e6c54`. Binding the record to a typed `let`
+  first avoids it. Check the newest release and open tickets before filing.
+
+The [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md#results)
+is closed: Buildlib #175, Stuff #570 and Laputa #155, #157 and #158 are merged,
+and Luna goes back to replays only.
+
 ### Take over the open changes
 
 First refresh GitHub, the fleet claim service and actual branches.
@@ -67,7 +123,7 @@ pins (`xsh-pin-next` in each). The rows below wait for his review.
 
 | PR and worktree | Branch and head | State on 2026-12-24 and next check |
 | --- | --- | --- |
-| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. |
+| [Buildlib #142](https://github.com/laputa-systems/buildlib/pull/142) | `670d76bab8c3` | Regression tests from a Glimmer proposal. One cancelled job. Buildlib main has moved since; check that it still merges. |
 | [Buildlib #157](https://github.com/laputa-systems/buildlib/pull/157), [#158](https://github.com/laputa-systems/buildlib/pull/158), [#159](https://github.com/laputa-systems/buildlib/pull/159) | `db5fdd532e68`, `4d682514923e`, `842ab80bdaa1` | #158 and #159 pass every check. #157 has one cancelled job. |
 
 XSH #1187, #1188 and #1229 are in
@@ -81,8 +137,8 @@ No CI changes and no other merges are authorized.
 ### Pick the next ticket
 
 Refresh `TODO.md`, claims and open PRs in each repository first. The campaign
-items above come first. Small unclaimed fleet tickets on 2026-12-23: Laputa
-LAP-115 and Buildlib BLIB-17. Keep independently tested proposals and record
+items above come first. A small ticket without a claim on 2026-12-24 is
+Laputa LAP-115. Keep independently tested proposals and record
 failures as well as successes.
 
 ### Operating constraints
