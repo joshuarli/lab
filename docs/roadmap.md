@@ -4,7 +4,7 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-**Resume at the [agent handoff](#agent-handoff), updated 2026-12-24. Start with [resume here](#resume-here).**
+**Resume at the [agent handoff](#agent-handoff), updated 2026-12-25. Start with [resume here](#resume-here).**
 
 **Joshua changed the lab's direction on 2026-12-23.** The lab now improves how
 well agents program in XSH, not how fast this Mac serves a model. The active
@@ -48,20 +48,49 @@ separate from acceptance by a judge.
 
 ### Resume here
 
-State on 2026-12-25, 00:50 Pacific. Joshua resumed the roadmap that evening. No
-lab process, container or claim is active. All lab work is on master. Items 1,
-2 and 5 are waiting for the condition each one names, and 3 and 4 for review. Take these in order:
+State on 2026-12-25, 06:40 Pacific. No lab process, container or claim is
+active. All lab work is on master. Joshua approved items 1 and 2 as written
+here on 2026-12-25 and then stopped the session, so start them without asking
+again. Item 1 can start now. Items 2, 3 and 4 wait for the condition each one
+names.
 
-1. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
-   the Muse allowance resets. It is paused after 6 of its trials. E5 in
-   [agent-first XSH](#agent-first-xsh) has the steps. Use the worktree
-   `.work/wt/reader` detached at `b46fe8c` (its branch is one docs commit
-   ahead) and change nothing in the design. The
+1. **Study map iteration on paper.** The question: why do authors get loops over
+   a map wrong, and should XSH, a diagnostic or the guide change? It is the
+   cause of 13 of Ember's 122 corpus programs and the largest group in E3
+   without a finished study. Nothing is decided and no design is written.
+   - Follow [studies](studies.md#order-of-work): commit the page with its
+     decision rule first, then count. Make no model calls. The
+     [map lookup study](../lab/evidence/refresh/2026-12-24-map-lookup.md) is a
+     good pattern.
+   - The published count does not name the 13 programs, so find them again in
+     `lab/mistakes/programs/ember-*.submitted.txt`. The saved release files hold
+     only error codes. For the messages, copy each program to `main.xsh` in its
+     own directory, with `lab/mistakes/modules/TASK.txt` as `svc.xsh`, and run
+     `xsht check`. Check only; never run these programs on this host. All 409
+     pairs take more than six minutes one at a time, so start with Ember's.
+   - The guide of the installed `xsht` (`5490e600`) already teaches
+     `for {key, value} in m`, in key order. So first ask whether the 13 were
+     written without that line and whether the checker now names this form.
+   - A first pass over the corpus was stopped before anyone read its output. It
+     gave no result. Its files in `.work/tmp/mapiter` can be deleted.
+   - A change to XSH, including a page in its `docs/rfc/`, still needs
+     Joshua's decision to merge.
+2. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
+   the Muse allowance resets. It is paused after 6 of its 20 trials. E5 in
+   [agent-first XSH](#agent-first-xsh) has the steps. The worktree
+   `.work/wt/reader` is on its branch, one docs commit ahead of `b46fe8c`, so
+   detach it at `b46fe8c` first. Change nothing in the design. The
    [design](../lab/evidence/refresh/2026-12-24-fleet-reader.md) holds the rule.
    `.work/tmp/fr` holds the finished trials; `.work/tmp/fr-owntests.py` and
    `fr-review.py` run the agents' own tests and prepare the blind review. All
    of `.work` is disposable: write them again if they are gone.
-2. **Prove [Laputa #156](https://github.com/laputa-systems/laputa/pull/156)
+   - **Record the review effort.** Note when the review of each patch starts and
+     ends, and the same for any correction. Report merge-ready patches per
+     elapsed hour with that time included, and dollars separately. This is an
+     extra measure: it changes no mark and no rule. At 10 to 14 patches the
+     rule asks what a queue with a correcting reviewer would cost, and earlier
+     runs did not record it.
+3. **Prove [Laputa #156](https://github.com/laputa-systems/laputa/pull/156)
    with an install, or leave it a draft.** It sends installer phase reports
    through `/dev/kmsg` and needs `make installer-qemu-test` on aarch64 and
    x86_64. Look at the aarch64 console log for a `complete` report that comes
@@ -78,24 +107,17 @@ lab process, container or claim is active. All lab work is on master. Items 1,
      `.work/xsh`, a linked worktree of the XSH clone. The same worktree has
      1.6 GB of fetched sources and an unpushed merge of master into the PR
      branch. All of it can be made again.
-3. **Land [Stuff #599](https://github.com/laputa-systems/stuff/pull/599)**, which
-   waits for review and passes CI. It pins Buildlib release `a32b3f13` for
-   Stuff's own tasks and uses `task_runner.command`. The fleet policy and the
-   tools image keep `98694998`: approving the new release there opens a pull
-   request in every consumer, and it makes archive extraction stricter.
-   - The fixes Joshua approved on 2026-12-24 are merged: Laputa #160 and #162,
-     Buildlib #142, #157, #158, #159 and #176, and Stuff #594 and #596. Stuff's
-     toolchain pin fix came from another session in #592.
-   - Left open by them: the x86_64 host half of the scrub drill and the KVM
-     backup proofs were not run, and the Cargo checker ignores a legacy
-     `.cargo/config`, which Cargo prefers over `config.toml`.
-   - [XSH #1583](https://github.com/laputa-systems/xsh/issues/1583) reports the
-     `Map.set` failure.
-4. **Land [Laputa #207](https://github.com/laputa-systems/laputa/pull/207)**, which
-   waits for review and passes CI. It closes LAP-192: two builds of one bundle
-   key no longer clear each other's staged files.
-5. **Count agents' first XSH errors again** once enough sessions have used the
+4. **Count agents' first XSH errors again** once enough sessions have used the
    new shell guide. Its pin merged only on 2026-12-24. Publish totals only, and never send transcripts to a model.
+
+Stuff #599 and Laputa #207 merged on 2026-12-25. The fleet policy and the tools
+image keep Buildlib `98694998`: approving release `a32b3f13` there opens a pull
+request in every consumer, and it makes archive extraction stricter. Still open
+from the fixes of 2026-12-24: the x86_64 host half of the scrub drill and the
+KVM backup proofs were not run, and the Cargo checker ignores a legacy
+`.cargo/config`, which Cargo prefers over `config.toml`.
+[XSH #1583](https://github.com/laputa-systems/xsh/issues/1583) reports the
+`Map.set` failure. It is open, nobody is assigned, and it has simple workarounds.
 
 The [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md#results)
 is closed: Buildlib #175, Stuff #570 and Laputa #155, #157 and #158 are merged,
