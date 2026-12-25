@@ -114,7 +114,7 @@ def message(text):
 
 @pytest.fixture
 def luna(tmp_path, monkeypatch):
-    monkeypatch.setattr(fleet.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="sk-secret\n"))
+    monkeypatch.setattr(fleet.subprocess, "run", lambda *_, **__: SimpleNamespace(returncode=0, stdout="sk-secret\n"))
     monkeypatch.setattr(fleet.time, "sleep", lambda _: None)
     return fleet.Luna(tmp_path, "the rules")
 
@@ -122,7 +122,7 @@ def luna(tmp_path, monkeypatch):
 def test_luna_gets_the_kept_exchange_and_no_tools(luna, monkeypatch, tmp_path):
     sent, thought = [], dict(type="reasoning", encrypted_content="x")
     monkeypatch.setattr(luna, "send", lambda body: sent.append(body) or answered(thought, message("first")))
-    assert luna.ask("one", "question", "an-id") == ("first", 7, 5)
+    assert luna.ask("one", "question", "an-id") == ("first\n", 7, 5)
     luna.ask("two", "news", "an-id")
     luna.ask("three", "alone")
     assert all("tools" not in body and body["store"] is False for body in sent)
@@ -132,13 +132,35 @@ def test_luna_gets_the_kept_exchange_and_no_tools(luna, monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("response", [answered(message("cut"), status="incomplete"), answered(message("x"), model="gpt-6.2-sol"),
-                                      answered(dict(type="web_search_call"), message("x"))])
+                                      answered(dict(type="web_search_call"), message("x")), None, [], dict(status="completed"),
+                                      answered(message("x")) | dict(usage=None), answered(dict(type="message", content=[dict(type="audio")]))])
 def test_an_answer_that_is_not_lunas_own_whole_text_is_lost(response):
     with pytest.raises(fleet.LostCall):
         fleet.answer_from(response)
 
 
-@pytest.mark.parametrize("status,code,tries", [(429, "rate_limit_exceeded", 4), (503, None, 4), (429, "insufficient_quota", 1), (401, "invalid_api_key", 1),
+@pytest.mark.parametrize("status", ["completed", "incomplete"])
+def test_an_answer_ends_with_its_first_command(status):
+    first, last = message("<command>\nls\n</command>") | dict(phase="commentary"), message("<done/>")
+    answer = fleet.answer_from(answered(message("I look."), first, dict(type="reasoning"), last, status=status))
+    assert answer.text == "I look.\n<command>\nls\n</command>\n" and answer.kept == [message("I look."), first | dict(phase="final_answer")]
+    assert fleet.answer_from(answered(message("I read it."), message("No defects."))).text == "I read it.\nNo defects.\n"
+
+
+def test_an_error_whose_body_cannot_be_read_loses_the_call(luna, monkeypatch):
+    class Cut(io.BytesIO):
+        def read(self, *_):
+            raise TimeoutError
+
+    def refuse(request, timeout):
+        raise fleet.urllib.error.HTTPError(request.full_url, 503, "", {}, Cut())
+
+    monkeypatch.setattr(fleet.urllib.request, "build_opener", lambda *_: SimpleNamespace(open=refuse))
+    with pytest.raises(fleet.LostCall):
+        luna.send({})
+
+
+@pytest.mark.parametrize("status,code,tries", [(429, "rate_limit_exceeded", 4), (503, None, 4), (400, "invalid_response", 4), (400, "invalid_prompt", 1), (429, "insufficient_quota", 1), (401, "invalid_api_key", 1),
                                                (302, None, 1)])
 def test_luna_waits_only_for_errors_that_pass(luna, monkeypatch, status, code, tries):
     calls = []

@@ -195,17 +195,39 @@ def reply_from(stdout: str) -> tuple[str, int, int]:
     return text, *usage
 
 
-def answer_from(response: dict) -> tuple[str, int, int]:
-    """The text and token counts of a Responses API answer; LostCall when it is not one whole answer of the model that was asked."""
-    if response.get("status") != "completed":
-        raise LostCall(f"the call ended {response.get('status')}: {response.get('incomplete_details')}")
-    if response["model"] != LUNA:
-        raise LostCall(f"the call reports the model {response['model']}")
-    if used := {item["type"] for item in response["output"]} - {"reasoning", "message"}:
-        raise LostCall(f"the author used a tool: {sorted(used)}")
-    parts = [part for item in response["output"] if item["type"] == "message" for part in item["content"]]
-    usage = response["usage"]
-    return "".join(part.get("text") or part.get("refusal", "") for part in parts), usage["input_tokens"], usage["output_tokens"]
+@dataclass(frozen=True)
+class Answer:
+    text: str
+    kept: list[dict]
+    input_tokens: int
+    output_tokens: int
+
+
+def answer_from(response: object) -> Answer:
+    """What a Responses API answer says; LostCall when it is not one whole answer of the model that was asked.
+
+    One answer can hold several messages, and Luna sometimes repeats its command in each of them. The answer ends with the first
+    message that holds a command, because the model wrote the rest without seeing the result. In the kept exchange that message is the final
+    answer. Left as commentary, it teaches Luna to send more and more commentary.
+    """
+    try:
+        if response["model"] != LUNA:
+            raise LostCall(f"the call reports the model {response['model']}")
+        text, kept = "", []
+        for item in response["output"]:
+            if item["type"] not in ("reasoning", "message"):
+                raise LostCall(f"the author used a tool: {item['type']}")
+            kept.append(item)
+            if item["type"] == "message":
+                text += "".join(part["text"] if part["type"] == "output_text" else part["refusal"] for part in item["content"]) + "\n"
+                if "</command>" in text:
+                    kept[-1] = item | dict(phase="final_answer")
+                    break
+        if response["status"] != "completed" and not (response["status"] == "incomplete" and "</command>" in text):
+            raise LostCall(f"the call ended {response['status']}: {response.get('incomplete_details')}")
+        return Answer(text, kept, int(response["usage"]["input_tokens"]), int(response["usage"]["output_tokens"]))
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise LostCall(f"the API's answer has another shape: {type(error).__name__}") from None
 
 
 class Calls:
@@ -274,7 +296,10 @@ class Luna(Calls):
     def __init__(self, out: Path, system: str = SYSTEM, limit: int = CALL_LIMIT):
         super().__init__(out, system, limit)
         self.kept: dict[str, list[dict]] = {}
-        self.key = subprocess.run(["vault", "get", "CODEX_API_KEY"], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+        vault = subprocess.run(["vault", "get", "CODEX_API_KEY"], stdout=subprocess.PIPE, text=True)
+        if vault.returncode:
+            raise SystemExit("vault does not give CODEX_API_KEY")
+        self.key = vault.stdout.strip()
 
     def ask(self, name: str, text: str, session: str | None = None) -> tuple[str, int, int]:
         """One reply. With a session, this object keeps the exchange, and the provider reads the unchanged start of it from its cache."""
@@ -284,10 +309,10 @@ class Luna(Calls):
         (call / "response.json").write_text(json.dumps(response))
         answer = answer_from(response)
         if session:
-            self.kept[session] = items + response["output"]
-        return answer
+            self.kept[session] = items + answer.kept
+        return answer.text, answer.input_tokens, answer.output_tokens
 
-    def send(self, body: dict) -> dict:
+    def send(self, body: dict) -> object:
         request = urllib.request.Request(RESPONSES, json.dumps(body).encode(),
                                          {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
         for wait in (*RETRY_SECONDS, None):
@@ -297,9 +322,10 @@ class Luna(Calls):
             except urllib.error.HTTPError as error:
                 try:
                     code = json.load(error)["error"]["code"]
-                except (ValueError, KeyError, TypeError):
+                except (OSError, HTTPException, ValueError, KeyError, TypeError):
                     code = None
-                if wait is None or code == "insufficient_quota" or (error.code != 429 and error.code < 500):
+                passing = code == "invalid_response" or error.code >= 500 or (error.code == 429 and code != "insufficient_quota")
+                if wait is None or not passing:
                     raise LostCall(f"the API answered {error.code} {code}") from None
             except (OSError, HTTPException, ValueError) as error:
                 raise LostCall(f"no answer from the API: {type(error).__name__}") from None
