@@ -104,7 +104,6 @@ export proc render_chat(messages: List[Message], options: TemplateOptions) -> Re
     return Err(error.failure("template-effort"))
   }
   var out = ""
-  var system_seen = false
   for index in range(messages.len()) {
     let message = messages.get(index)?
     if message.recipient != null {
@@ -116,10 +115,6 @@ export proc render_chat(messages: List[Message], options: TemplateOptions) -> Re
       if index != 0 {
         return Err(error.failure("template-system-order"))
       }
-      if system_seen {
-        return Err(error.failure("template-system-count"))
-      }
-      system_seen = true
       var body = message.content ?? ""
       if tools.len() > 0 {
         body += "\n\n" + tool_block(tools)
@@ -524,7 +519,7 @@ export proc sample(logits: List[Float], sampler: Sampler, rng: Rng) -> Result[Sa
       probs += [p]
       kept += [order.get(j)?]
       cumulative += p
-      if sampler.top_p >= 1.0 or cumulative >= sampler.top_p {
+      if sampler.top_p < 1.0 and cumulative >= sampler.top_p {
         nucleus_done = true
       }
     }

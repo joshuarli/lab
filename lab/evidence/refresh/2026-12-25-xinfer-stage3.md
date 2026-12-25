@@ -49,10 +49,10 @@ every pinned file and binary, including `xinfer/tokenizer.xsh`,
 ```text
 ce9fb6c1da305f294c487960398f7f01cbca314f1a9c1b6b48e5a9ed568a48f6  xinfer/glimmer.xsh
 e4aa7947f152b4fe834101838399319b0ef8e4541f636ddd3718f731befd49d9  xinfer/tokenizer.xsh
-77e5febbd5e470c183b33813ec1a19541ef7cd07ec6da80f6f21bb9dc8b661fd  xinfer/generation.xsh
-11b0eeb273237a44da9ea68c87d12f92bc3ac007551a5bbaefd7be11bfe1acc7  xinfer/native/stage3.xsh
+4be4a08b4078f73a39a6a79a12278fcbd8ed1872593638f64c76053786b38bff  xinfer/generation.xsh
+847ce2621d98cc986a19977bae44bdaface75fa07fc64c064b6772a3d69d9d21  xinfer/native/stage3.xsh
 7946ba29727c119524e480b52af30b588117a870d75450be280118c37036a21a  xinfer/native/stage3.sh
-f5a49e8bbac08666ee19d4514e67d6c8989789cdbee04e90f2b92ce8322c3f2e  xinfer/native/stage3_oracle.py
+f29d403d3140888ce23bd593ce2c66f3ba7184762ac936991cc2e3d7f409728d  xinfer/native/stage3_oracle.py
 1202c01b6509e97771cbefd4720d4789a3249aabe89ab2597468de9889a3c26b  xinfer/reference/glimmer.py
 ffa8104aebbf752ec427be7954173b51b27489ec0bfefdb5fc99bdfc4982a824  xinfer/reference/tokenizer.py
 361f2883f25490f4741fd9834e1bfda6a77e06662f4e263456fc9ccf97b244df  xsh/target/debug/xsh
@@ -61,8 +61,9 @@ d0f7d35c749a6d6561853ce276cac2a823c67c611cbd052ee987df7ad4aa5171  xsh/target/deb
 
 Gate logs on the ba7e3f2c pin:
 
-Full gate log (`.work/tmp/xinfer-native/gates_x3.log`; `CHECK_RC=0`
-`S3GPU_RC=0` `S1GPU_RC=0` `S2GPU_RC=0` `SEALGPU_RC=0`):
+Full gate logs (`.work/tmp/xinfer-native/gates_x3.log` before the review
+fixes; `gates_x3b.log` after them; `CHECK_RC=0` `S3GPU_RC=0`, plus
+`S1GPU_RC=0` `S2GPU_RC=0` `SEALGPU_RC=0`):
 
 - `make xinfer-native-check`: boundary gate (`0/boundary/mlx-c-link`,
   `0/boundary/xsh-tensor-lifetime`), XINF-1 CPU (10 identities, 117 cases),
@@ -80,17 +81,27 @@ The CPU transcript is judged by `stage3_oracle.py`: exact string/id/mask/
 reason/offset comparisons against the Python tokenizer, template, channel,
 grammar and generation pipeline oracles, and logits/cache values within the
 registered `max(2e-5, 2e-5*abs)` tolerance against the scalar cached
-`ReferenceModel` (which agrees bit-exactly with `glimmer.py forward`).
+`ReferenceModel`; the oracle asserts `ReferenceModel` matches `glimmer.py
+forward` bit-exactly, and the prefill identity cross-checks the XSH
+`glimmer.forward` logits against the same scalar reference.
 
 ## Deviations and limits
 
 - Registered tolerances apply unchanged: CPU synthetic logits and read-back
   values `max(2e-5, 2e-5*abs)` against the scalar reference, Metal
   `max(5e-2, 2e-2*abs)`. The measured cached-vs-reference and
-  chunked-vs-one-shot CPU differences are below `1e-7`; the Metal batch lane
-  vs sequential lane self-check uses `max(1e-4, 1e-4*abs)` (same device, same
-  ops) while both are compared to the scalar reference at the registered
-  Metal tolerance. No tolerance was widened for XINF-3.
+  chunked-vs-one-shot CPU differences are below `1e-7`; Metal batch lanes are
+  compared both to the scalar reference and to full one-shot GPU prefill per
+  lane at the registered Metal tolerance. No tolerance was widened for XINF-3.
+- Independent review corrections are recorded append-only in the
+  [closing set](2026-12-25-xinfer-xinf3.md): sampling `top_p == 1.0` now keeps
+  every candidate; stop fixtures reach `stop-string`, `reasoning-stop`,
+  `<|eom|>` and `<|end_of_text|>` boundaries with asserted reasons/texts;
+  chunking, prefill and wraparound check cache tensors and logits against the
+  scalar reference; the Python channel splitter retries after an empty `to=`;
+  the Metal batch identity compares against full one-shot GPU prefill; cache,
+  batch and grammar rejection codes are exercised; and the oracle asserts
+  `ReferenceModel` matches `glimmer.py forward` bit-exactly.
 - The tokenizer and template are synthetic policies shaped like the donor;
   the real pinned `chat_template.jinja`, real tokenizer, and real checkpoint
   weight loading stay XINF-6 qualification items.

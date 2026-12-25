@@ -257,6 +257,10 @@ THINKING_CASES = [
         "name": "partial-suffix",
         "chunks": ["to=user<|message|>x", "<|e", "ot|>after"],
     },
+    {
+        "name": "empty-to-prefix",
+        "chunks": [" to= to=self", "<|message|>", "think", "<|eot|>"],
+    },
 ]
 
 SAMPLE_LOGITS = [round(math.sin(i * 1.7 + 0.3) * 6.0, 3) for i in range(48)]
@@ -298,18 +302,19 @@ GEN_FIXTURES = {
 def stops_fixtures() -> list[dict]:
     tok = gen_tokenizer()
     eot, end = EOS_EOT, EOS_END
-    ace = tok.encode("ace")
-    name = tok.encode("name")
-    spaced = tok.encode("ace name")
-    reasoning_teacher = tok.encode("<|start|>to=self<|message|>let<|eom|>")
-    eom_teacher = tok.encode("<|start|>to=user<|message|>ace<|eom|>") + tok.encode("name") + [eot]
+
+    def enc(text: str) -> list[int]:
+        return tok.encode(text)
+
+    user_prefix = enc("<|start|>to=user<|message|>")
+    two_messages = enc("<|start|>to=self<|message|>let<|eom|><|start|>to=user<|message|>ace<|eom|>")
     return [
         {
             "name": "stop-token",
             "prompt": [3, 1, 4],
-            "max_tokens": 8,
+            "max_tokens": 32,
             "seed": 1,
-            "teacher": ace + [eot, tok.encode("ok")[0]],
+            "teacher": user_prefix + enc("ace") + [eot, enc("ok")[0]],
             "stop_tokens": [eot, end],
             "stop_strings": [],
             "stop_reasoning": False,
@@ -317,19 +322,29 @@ def stops_fixtures() -> list[dict]:
         {
             "name": "stop-string-split",
             "prompt": [3, 1, 4],
-            "max_tokens": 8,
+            "max_tokens": 32,
             "seed": 1,
-            "teacher": name + tok.encode("ok"),
+            "teacher": user_prefix + enc("name") + enc("ok"),
             "stop_tokens": [eot, end],
             "stop_strings": ["ame"],
             "stop_reasoning": False,
         },
         {
+            "name": "stop-string-three",
+            "prompt": [3, 1, 4],
+            "max_tokens": 32,
+            "seed": 1,
+            "teacher": user_prefix + enc("name") + enc("ok"),
+            "stop_tokens": [eot, end],
+            "stop_strings": ["nam"],
+            "stop_reasoning": False,
+        },
+        {
             "name": "stop-string-later",
             "prompt": [3, 1, 4],
-            "max_tokens": 8,
+            "max_tokens": 32,
             "seed": 1,
-            "teacher": spaced + tok.encode("ok"),
+            "teacher": user_prefix + enc("ace name") + enc("ok"),
             "stop_tokens": [eot, end],
             "stop_strings": ["me"],
             "stop_reasoning": False,
@@ -337,39 +352,39 @@ def stops_fixtures() -> list[dict]:
         {
             "name": "reasoning-stop",
             "prompt": [3, 1, 4],
-            "max_tokens": 8,
+            "max_tokens": 32,
             "seed": 1,
-            "teacher": reasoning_teacher + tok.encode("ace"),
+            "teacher": two_messages + enc("name") + [eot],
             "stop_tokens": [eot, end],
             "stop_strings": [],
             "stop_reasoning": True,
         },
         {
-            "name": "reasoning-continue",
+            "name": "reasoning-off",
             "prompt": [3, 1, 4],
-            "max_tokens": 8,
+            "max_tokens": 32,
             "seed": 1,
-            "teacher": reasoning_teacher + eom_teacher,
+            "teacher": two_messages + [eot],
             "stop_tokens": [eot, end],
             "stop_strings": [],
             "stop_reasoning": False,
         },
         {
-            "name": "reasoning-off",
-            "prompt": [3, 1, 4],
-            "max_tokens": 8,
-            "seed": 1,
-            "teacher": reasoning_teacher + eom_teacher,
-            "stop_tokens": [eot, end],
-            "stop_strings": [],
-            "stop_reasoning": True,
-        },
-        {
             "name": "eom-continues",
             "prompt": [3, 1, 4],
-            "max_tokens": 8,
+            "max_tokens": 32,
             "seed": 1,
-            "teacher": eom_teacher,
+            "teacher": enc("<|start|>to=user<|message|>ace<|eom|><|start|>to=user<|message|>name<|eom|>") + [eot],
+            "stop_tokens": [eot, end],
+            "stop_strings": [],
+            "stop_reasoning": False,
+        },
+        {
+            "name": "stop-end-of-text",
+            "prompt": [3, 1, 4],
+            "max_tokens": 32,
+            "seed": 1,
+            "teacher": user_prefix + enc("ok") + [end, enc("ace")[0]],
             "stop_tokens": [eot, end],
             "stop_strings": [],
             "stop_reasoning": False,
@@ -385,6 +400,19 @@ def stops_fixtures() -> list[dict]:
             "stop_reasoning": False,
         },
     ]
+
+
+STOP_EXPECTATIONS = {
+    "stop-token": ("stop-token", "ace"),
+    "stop-string-split": ("stop-string", "n"),
+    "stop-string-three": ("stop-string", ""),
+    "stop-string-later": ("stop-string", "ace na"),
+    "reasoning-stop": ("reasoning-stop", "<think>let</think>"),
+    "reasoning-off": ("stop-token", "<think>let</think>ace"),
+    "eom-continues": ("stop-token", "acename"),
+    "stop-end-of-text": ("stop-token", "ok"),
+    "max-token": ("max-tokens", None),
+}
 
 
 # --------------------------------------------------------------------------
@@ -518,17 +546,17 @@ class Splitter:
         if marker == "<|message|>":
             head, self.head = self.head, ""
             recipient = None
-            if "to=" in head:
-                for i in range(len(head) - 2):
-                    if head[i:i + 3] == "to=":
-                        if i > 0 and (head[i - 1].isalnum() or head[i - 1] == "_"):
-                            continue
-                        end = i + 3
-                        while end < len(head) and not head[end].isspace() and head[end] != "<":
-                            end += 1
-                        if end > i + 3:
-                            recipient = head[i + 3:end]
+            i = 0
+            while i <= len(head) - 3:
+                if head[i:i + 3] == "to=" and not (
+                        i > 0 and (head[i - 1].isalnum() or head[i - 1] == "_")):
+                    end = i + 3
+                    while end < len(head) and not head[end].isspace() and head[end] != "<":
+                        end += 1
+                    if end > i + 3:
+                        recipient = head[i + 3:end]
                         break
+                i += 1
             if recipient == "self":
                 self.channel = "thinking"
                 if not self.think_open:
@@ -984,8 +1012,10 @@ def sample(logits: list[float], temperature: float, top_k: int, top_p: float, st
         probs.append(p)
         kept.append(idx)
         cumulative += p
-        if top_p >= 1.0 or cumulative >= top_p:
+        if top_p < 1.0 and cumulative >= top_p:
             nucleus_done = True
+    if top_p >= 1.0 and len(kept) != len(order):
+        raise AssertionError("top_p=1.0 must keep every candidate")
     total2 = sum(probs)
     next_state = rng_step(state)
     unit = rng_word_shr(next_state, 11) * (1.0 / 9007199254740992.0)
@@ -1192,6 +1222,15 @@ def check_cpu(records: dict, directory: Path) -> int:
     full = full_tokenizer()
     cfg = ref.CONFIGS["mini-a"]
     model = ReferenceModel(cfg)
+    window = cfg.window
+    weights = ref.build_weights(cfg, SEED)
+    probe_seq = GEN_FIXTURES["offsets"]["seq"][:5]
+    full_rows = ref.forward(cfg, weights, probe_seq)["logits"]
+    cached_rows = ref_rows(model, probe_seq)
+    for pos in range(len(probe_seq)):
+        row = full_rows[pos * cfg.vocab:(pos + 1) * cfg.vocab]
+        if cached_rows[pos] != row:
+            raise AssertionError(f"ReferenceModel differs from glimmer.py forward at position {pos}")
 
     # ---- tokenizer
     cases = json.loads((directory / "tokenizer_cases.json").read_text())
@@ -1237,26 +1276,59 @@ def check_cpu(records: dict, directory: Path) -> int:
             rep.check(group, f"{name}.text", records.get(f"template.{name}.text"), value)
         else:
             rep.check(group, f"{name}.error", records.get(f"template.{name}.error"), value)
+    template_checks = {
+        "basic": ('<|start|>system<|message|>You are a careful assistant.\n\n# Reasoning\nEffort: high. Think carefully in the to=self channel.<|eom|>', '<|start|>assistant<|message|>Hi there.<|eom|><|start|>assistant'),
+        "no-thinking": ('<|start|>system<|message|>System prompt.<|eom|>', '<|start|>assistant<|message|>Answer.<|eom|><|start|>assistant<|message|>'),
+        "tools": ('<|start|>system<|message|>You are a careful assistant.\n\n<atem:function_definitions>\n<atem:function name="bash">Run a command.<atem:parameters>{"command":"string"}</atem:parameters></atem:function>\n</atem:function_definitions>', None),
+    }
+    for name, (head, tail) in template_checks.items():
+        text = records.get(f"template.{name}.text")
+        if not isinstance(text, str) or not text.startswith(head) or (tail is not None and not text.endswith(tail)):
+            raise AssertionError(f"template fixture {name} does not match the frozen policy: {text!r}")
 
     # ---- thinking
     group = "3/synthetic/thinking"
+    thinking_expected = {
+        "basic": ("<think>let me think</think>", True),
+        "tool-suppress": ("ok", True),
+        "unterminated-think": ("<think>reason only</think>", False),
+        "head-tail": ("to=user stray", False),
+        "start-closes-think": ("<think>r</think>a", False),
+        "partial-suffix": ("xafter", True),
+        "empty-to-prefix": ("<think>think</think>", True),
+    }
     for case in json.loads((directory / "thinking.json").read_text()):
         name = case["name"]
         splitter = Splitter()
+        s_all = ""
         for i, chunk in enumerate(case["chunks"]):
             s, v = splitter.feed(chunk)
+            s_all += s
             rep.check(group, f"{name}.feed.{i}.stream", records.get(f"thinking.{name}.feed.{i}.stream"), s)
             rep.check(group, f"{name}.feed.{i}.visible", records.get(f"thinking.{name}.feed.{i}.visible"), v)
         s, v = splitter.finish()
         rep.check(group, f"{name}.finish.stream", records.get(f"thinking.{name}.finish.stream"), s)
         rep.check(group, f"{name}.finish.visible", records.get(f"thinking.{name}.finish.visible"), v)
         rep.check(group, f"{name}.stopped", records.get(f"thinking.{name}.stopped"), splitter.stopped)
+        if name in thinking_expected:
+            want_text, want_stopped = thinking_expected[name]
+            joined = s_all + s
+            if joined != want_text or splitter.stopped != want_stopped:
+                raise AssertionError(f"thinking fixture {name}: {joined!r} stopped={splitter.stopped}")
+        if name == "header-flush" and len(s_all + s) <= 96:
+            raise AssertionError("thinking fixture header-flush did not flush a long header")
+        if name == "tool-suppress" and "atem:invoke" in (s_all + s):
+            raise AssertionError("thinking fixture tool-suppress leaked tool text")
 
     # ---- greedy
     group = "3/synthetic/greedy"
     greedy_cfg = GEN_FIXTURES["greedy"]
     result = greedy_run(model, gen, greedy_cfg["prompt"], greedy_cfg["max_tokens"], [EOS_EOT, EOS_END], [], False,
                         seed=greedy_cfg["seed"])
+    if result["reason"] not in ("max-tokens", "stop-token") or len(result["tokens"]) == 0:
+        raise AssertionError(f"greedy oracle produced no usable output: {result}")
+    if result["reason"] == "max-tokens" and len(result["tokens"]) != greedy_cfg["max_tokens"]:
+        raise AssertionError("greedy oracle did not reach max_tokens")
     rep.check(group, "tokens", records.get("greedy.tokens"), result["tokens"])
     rep.check(group, "text", records.get("greedy.text"), result["text"])
     rep.check(group, "reason", records.get("greedy.reason"), result["reason"])
@@ -1272,6 +1344,15 @@ def check_cpu(records: dict, directory: Path) -> int:
             tokens.append(token)
         rep.check(group, f"{case['name']}.tokens", records.get(f"sampling.{case['name']}.tokens"), tokens)
         rep.check(group, f"{case['name']}.rng", records.get(f"sampling.{case['name']}.rng"), state)
+    distinct = set()
+    for case in sampling["cases"]:
+        if case["temperature"] > 0.0:
+            state = case["seed"]
+            for _ in range(case["draws"]):
+                token, state = sample(sampling["logits"], case["temperature"], case["top_k"], case["top_p"], state)
+                distinct.add(token)
+    if len(distinct) < 3:
+        raise AssertionError(f"sampling fixtures only sample {len(distinct)} distinct tokens")
     sampling_errors = {
         "temperature": "sampling-temperature",
         "top-k": "sampling-top-k",
@@ -1294,6 +1375,13 @@ def check_cpu(records: dict, directory: Path) -> int:
                                   case["stop_strings"], case["stop_reasoning"], teacher=case["teacher"],
                                   seed=case["seed"])
         name = case["name"]
+        want_reason, want_text = STOP_EXPECTATIONS[name]
+        if expected["reason"] != want_reason:
+            raise AssertionError(f"stops fixture {name}: oracle reason {expected['reason']!r} != {want_reason!r}")
+        if want_text is not None and expected["text"] != want_text:
+            raise AssertionError(f"stops fixture {name}: oracle text {expected['text']!r} != {want_text!r}")
+        if name == "max-token" and len(expected["tokens"]) != 3:
+            raise AssertionError("stops fixture max-token: oracle did not reach the token budget")
         rep.check(group, f"{name}.tokens", records.get(f"stops.{name}.tokens"), expected["tokens"])
         rep.check(group, f"{name}.text", records.get(f"stops.{name}.text"), expected["text"])
         rep.check(group, f"{name}.reason", records.get(f"stops.{name}.reason"), expected["reason"])
@@ -1328,9 +1416,19 @@ def check_cpu(records: dict, directory: Path) -> int:
         logits = model.step(pick, cache)
         tokens.append(pick)
         state_text += gen.segment(pick)
+    if reason != "eos":
+        raise AssertionError(f"grammar run did not hit EOS: {reason}")
+    doc = json.loads(gen.decode(tokens))
+    if sorted(doc) != ["count", "name", "note", "ok", "score", "tags"]:
+        raise AssertionError(f"grammar run keys wrong: {sorted(doc)}")
+    if not (1 <= len(doc["name"]) <= 4) or not isinstance(doc["ok"], bool) or doc["note"] is not None:
+        raise AssertionError(f"grammar run values wrong: {doc}")
+    if not (isinstance(doc["tags"], list) and len(doc["tags"]) <= 2):
+        raise AssertionError(f"grammar run tags wrong: {doc['tags']}")
     rep.check(group, "run.tokens", records.get("grammar.run.tokens"), tokens)
     rep.check(group, "run.text", records.get("grammar.run.text"), gen.decode(tokens))
     rep.check(group, "run.reason", records.get("grammar.run.reason"), reason)
+    rep.check(group, "error.steps", records.get("grammar.error.steps"), "grammar-steps")
 
     # ---- prefill
     group = "3/synthetic/prefill"
@@ -1340,18 +1438,36 @@ def check_cpu(records: dict, directory: Path) -> int:
     rep.close(group, "chunked.logits", records.get("prefill.chunked.logits"), ref_logits_seq, 2e-5, 2e-5)
     rep.close(group, "chunked_vs_one", records.get("prefill.chunked.logits"), records.get("prefill.one.logits"), 2e-5, 2e-5)
     rep.check(group, "chunked.offset", records.get("prefill.chunked.offset"), len(seq))
+    rep.close(group, "graph.logits", records.get("prefill.graph.logits"), ref_logits_seq, 2e-5, 2e-5)
+    cache = model.cache()
+    for token in seq:
+        model.step(token, cache)
+    for li, kind in enumerate(cfg.layers):
+        keys_expected, values_expected = cache_flat(cache, li, len(seq), window if kind == "sliding" else None)
+        for which in ("one", "chunked"):
+            rep.close(group, f"{which}.cache.{li}.keys", records.get(f"prefill.{which}.cache.{li}.keys"), keys_expected, 2e-5, 2e-5)
+            rep.close(group, f"{which}.cache.{li}.values", records.get(f"prefill.{which}.cache.{li}.values"), values_expected, 2e-5, 2e-5)
 
     # ---- chunking
     group = "3/synthetic/chunking"
     window = cfg.window
-    steps = GEN_FIXTURES["chunking_steps"] if "chunking_steps" in GEN_FIXTURES else [2, 2, 1, 1, 1]
+    steps = [2, 2, 1, 1, 1]
+    seq = GEN_FIXTURES["prefill"]["seq"]
     offset = 0
-    ok = True
     for i, size in enumerate(steps):
         offset += size
         lengths = [offset if kind == "full" else min(offset, window) for kind in cfg.layers]
         rep.check(group, f"step.{i}.offset", records.get(f"chunking.step.{i}.offset"), offset)
         rep.check(group, f"step.{i}.lengths", records.get(f"chunking.step.{i}.lengths"), lengths)
+        prefix_cache = model.cache()
+        for token in seq[:offset]:
+            model.step(token, prefix_cache)
+        for li, kind in enumerate(cfg.layers):
+            keys_expected, values_expected = cache_flat(prefix_cache, li, offset, window if kind == "sliding" else None)
+            rep.close(group, f"step.{i}.cache.{li}.keys", records.get(f"chunking.step.{i}.cache.{li}.keys"),
+                      keys_expected, 2e-5, 2e-5)
+            rep.close(group, f"step.{i}.cache.{li}.values", records.get(f"chunking.step.{i}.cache.{li}.values"),
+                      values_expected, 2e-5, 2e-5)
 
     # ---- decode
     group = "3/synthetic/decode"
@@ -1364,12 +1480,22 @@ def check_cpu(records: dict, directory: Path) -> int:
     lengths = [len(seq) if kind == "full" else min(len(seq), window) for kind in cfg.layers]
     rep.check(group, "lengths", records.get("decode.lengths"), lengths)
     rep.check(group, "offset", records.get("decode.offset"), len(seq))
+    decode_errors = {
+        "token-empty": "token-empty",
+        "cache-layers": "cache-layers",
+        "cache-shape-length": "cache-shape",
+        "cache-shape-keys": "cache-shape",
+        "context-length": "context-length",
+        "token-range": "token-range",
+        "batch-length": "batch-length",
+    }
+    for key, code in decode_errors.items():
+        rep.check(group, f"error.{key}", records.get(f"decode.error.{key}"), code)
 
     # ---- offsets (pure single-token decode from empty cache)
     group = "3/synthetic/offsets"
     seq = GEN_FIXTURES["offsets"]["seq"]
     offset = 0
-    ok = True
     for i, token in enumerate(seq):
         offset += 1
         lengths = [offset if kind == "full" else min(offset, window) for kind in cfg.layers]
@@ -1382,6 +1508,7 @@ def check_cpu(records: dict, directory: Path) -> int:
     seq = GEN_FIXTURES["wraparound"]["seq"]
     lengths = [len(seq) if kind == "full" else min(len(seq), window) for kind in cfg.layers]
     rep.check(group, "lengths", records.get("wraparound.lengths"), lengths)
+    rep.close(group, "logits", records.get("wraparound.logits"), ref_rows(model, seq)[-1], 2e-5, 2e-5)
     cache = model.cache()
     for token in seq:
         model.step(token, cache)
@@ -1494,8 +1621,9 @@ def check_gpu(records: dict, directory: Path) -> int:
         rep.check(group, f"lane.{lane}.seq_tokens", records.get(f"metal.batch.seq.lane.{lane}.tokens"), tokens_expected)
         rep.close(group, f"lane.{lane}.logits", records.get(f"metal.batch.lane.{lane}.logits"), logits_expected, rel, absolute)
         rep.close(group, f"lane.{lane}.seq_logits", records.get(f"metal.batch.seq.lane.{lane}.logits"), logits_expected, rel, absolute)
-        rep.close(group, f"lane.{lane}.batch_vs_seq", records.get(f"metal.batch.lane.{lane}.logits"),
-                  records.get(f"metal.batch.seq.lane.{lane}.logits"), 1e-4, 1e-4)
+        rep.close(group, f"lane.{lane}.full_logits", records.get(f"metal.batch.full.lane.{lane}.logits"), logits_expected, rel, absolute)
+        rep.close(group, f"lane.{lane}.batch_vs_full", records.get(f"metal.batch.lane.{lane}.logits"),
+                  records.get(f"metal.batch.full.lane.{lane}.logits"), rel, absolute)
     return finish(rep, [group for group in ("3/metal/cached-equivalence", "3/metal/batched-equivalence")])
 
 

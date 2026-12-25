@@ -14,6 +14,26 @@ proc emit_logits(name: Str, values: List[Float]) -> Result[Unit, Error] {
   emit(name, values)
 }
 
+proc emit_cache(prefix: Str, cache: generation.Cache) -> Result[Unit, Error] {
+  var li = 0
+  for layer in cache.layers {
+    if let keys = layer.keys {
+      tensor.eval(keys)?
+      emit(f"{prefix}.{li}.keys", tensor.read_f32(keys)?)?
+    } else {
+      emit(f"{prefix}.{li}.keys", [])?
+    }
+    if let values = layer.values {
+      tensor.eval(values)?
+      emit(f"{prefix}.{li}.values", tensor.read_f32(values)?)?
+    } else {
+      emit(f"{prefix}.{li}.values", [])?
+    }
+    li += 1
+  }
+  Ok(())
+}
+
 proc layer_lengths(cache: generation.Cache) -> List[Int] {
   var out: List[Int] = []
   for layer in cache.layers {
@@ -305,12 +325,23 @@ if dev == "cpu" {
   emit("grammar.run.tokens", constrained.tokens)?
   emit("grammar.run.text", constrained.text)?
   emit("grammar.run.reason", constrained.reason)?
+  let steps_error = match generation.constrained_greedy(tok_gen, cfg, quant, weights, grammar.prompt, 1, grammar.eos, dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("grammar.error.steps", steps_error)?
 
   ## Prefill identity.
   let seq = fixtures.prefill.seq
   let empty = generation.cache_empty(cfg)
   let one = generation.forward_cached(cfg, quant, weights, seq, empty, dev)?
   emit("prefill.one.logits", one.logits)?
+  emit_cache("prefill.one.cache", one.cache)?
+  let graph_logits = glimmer.forward(cfg, quant, weights, seq, dev)?
+  tensor.eval(graph_logits)?
+  let graph_all = tensor.read_f32(graph_logits)?
+  emit("prefill.graph.logits", graph_all[graph_all.len() - cfg.vocab_size..graph_all.len()])?
+  tensor.close(graph_logits)?
   var cache = generation.cache_empty(cfg)
   var position = 0
   var last_logits: List[Float] = []
@@ -326,6 +357,7 @@ if dev == "cpu" {
   }
   emit("prefill.chunked.logits", last_logits)?
   emit("prefill.chunked.offset", cache.offset)?
+  emit_cache("prefill.chunked.cache", cache)?
 
   ## Chunking identity.
   let chunk_sizes = [2, 2, 1, 1, 1]
@@ -338,6 +370,7 @@ if dev == "cpu" {
     chunk_pos += size
     emit(f"chunking.step.{i}.offset", chunk_cache.offset)?
     emit(f"chunking.step.{i}.lengths", layer_lengths(chunk_cache))?
+    emit_cache(f"chunking.step.{i}.cache", chunk_cache)?
   }
 
   ## Decode identity.
@@ -354,6 +387,61 @@ if dev == "cpu" {
   }
   emit("decode.lengths", layer_lengths(decode_cache))?
   emit("decode.offset", decode_cache.offset)?
+  let error_token_empty = match generation.forward_cached(cfg, quant, weights, [], generation.cache_empty(cfg), dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.token-empty", error_token_empty)?
+  let bad_layers = generation.Cache(layers: [], offset: 0)
+  let error_cache_layers = match generation.forward_cached(cfg, quant, weights, [3], bad_layers, dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.cache-layers", error_cache_layers)?
+  let short_layers = generation.Cache(layers: [
+    generation.LayerCache(keys: null, values: null, length: 0),
+    generation.LayerCache(keys: null, values: null, length: 0),
+    generation.LayerCache(keys: null, values: null, length: 0),
+    generation.LayerCache(keys: null, values: null, length: 0)
+  ], offset: 1)
+  let error_cache_shape_length = match generation.forward_cached(cfg, quant, weights, [3], short_layers, dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.cache-shape-length", error_cache_shape_length)?
+  let one_tensor = tensor.from_f32([1], [1.0], dev)?
+  let bad_keys_layers = generation.Cache(layers: [
+    generation.LayerCache(keys: null, values: null, length: 0),
+    generation.LayerCache(keys: one_tensor, values: null, length: 0),
+    generation.LayerCache(keys: null, values: null, length: 0),
+    generation.LayerCache(keys: null, values: null, length: 0)
+  ], offset: 0)
+  let error_cache_shape_keys = match generation.forward_cached(cfg, quant, weights, [3], bad_keys_layers, dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.cache-shape-keys", error_cache_shape_keys)?
+  let long_prompt = [0 for i in range(cfg.max_position_embeddings + 1)]
+  let long_options = generation.GenOptions(max_tokens: 1,
+    sampler: generation.Sampler(temperature: 0.0, top_k: 0, top_p: 1.0), seed: 1,
+    stop_tokens: [], stop_strings: [], stop_reasoning: false, chunk: 0,
+    cancel_after: -1, cancel_chunk: -1, teacher: [])
+  let error_context = match generation.generate(tok_gen, cfg, quant, weights, long_prompt, long_options, dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.context-length", error_context)?
+  let error_token_range = match generation.forward_cached(cfg, quant, weights, [cfg.vocab_size], generation.cache_empty(cfg), dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.token-range", error_token_range)?
+  let error_batch = match generation.decode_batch(cfg, quant, weights,
+      [generation.Lane(cache: generation.cache_empty(cfg), logits: [])], [3, 4], dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.batch-length", error_batch)?
 
   ## Offsets identity (single-token decode from an empty cache).
   let offset_seq = fixtures.offsets.seq
@@ -373,6 +461,7 @@ if dev == "cpu" {
   let wrap_b = generation.forward_cached(cfg, quant, weights, wrap_seq[4..wrap_seq.len()], wrap_a.cache, dev)?
   wrap_cache = wrap_b.cache
   emit("wraparound.lengths", layer_lengths(wrap_cache))?
+  emit("wraparound.logits", wrap_b.logits)?
   for li in range(wrap_cache.layers.len()) {
     let layer = wrap_cache.layers.get(li)?
     if let keys = layer.keys {
@@ -504,6 +593,13 @@ if dev == "cpu" {
     }
     emit(f"metal.batch.seq.lane.{lane_index}.tokens", seq_tokens)?
     emit(f"metal.batch.seq.lane.{lane_index}.logits", lane_logits)?
+    let full_seq = prompt + seq_tokens
+    let full_logits = glimmer.forward(cfg, quant, weights, full_seq, dev)?
+    tensor.eval(full_logits)?
+    let full_all = tensor.read_f32(full_logits)?
+    emit(f"metal.batch.full.lane.{lane_index}.logits",
+         full_all[full_all.len() - cfg.vocab_size..full_all.len()])?
+    tensor.close(full_logits)?
   }
 }
 

@@ -172,3 +172,22 @@ in `stage3_oracle.py` implement them separately.
   EOS or `max_steps`.
 - **Batch.** `decode_batch` decodes one token per lane cache in a single call;
   each lane's result must equal an independent sequential decode.
+- Independent review corrections after XINF-3 registration (append-only):
+  sampling top-p keeps every candidate when `top_p == 1.0` (the first
+  implementation stopped after the first candidate in both the XSH library and
+  the oracle); stop fixtures use header-prefix teacher tokens and a token
+  budget larger than the stream so `stop-string` (split across two and across
+  three single-character tokens), `reasoning-stop`, `<|eom|>` continuation and
+  `<|end_of_text|>` boundaries are reached, and each case asserts its expected
+  reason and text; greedy covers the argmax sequence within `max_tokens`, with
+  EOS and `<|eom|>` boundaries checked by the stops identities; the Python
+  channel splitter retries after an empty `to=` value and a thinking fixture
+  covers `to= to=self`; chunking emits cache tensors at every boundary against
+  the scalar prefix cache, prefill compares chunked and one-shot caches and a
+  `glimmer.forward` one-shot logits cross-check, and wraparound compares final
+  logits as well as cache contents; the Metal batch identity compares batch
+  lanes against full one-shot GPU prefill per lane; frozen rejection codes for
+  cache shape/layers, context length, token range, batch length and grammar
+  steps have fixture checks; the oracle asserts `ReferenceModel` matches
+  `glimmer.py forward` bit-exactly; unused template `system_seen` state was
+  removed.
