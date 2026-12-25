@@ -42,7 +42,7 @@ no other comments.
 
 {source}
 """
-REFERENCE = ("method:List", "method:Map", "method:Bytes", "method:Digest", "api:bytes.concat", "api:bytes.from_text", "api:range")
+REFERENCE = ("method:List", "method:Map", "method:Bytes", "method:Digest", "api:bytes.concat", "api:bytes.from_text")
 RETRY = """The judge refused this module:
 
 {problem}

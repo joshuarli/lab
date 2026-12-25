@@ -280,7 +280,7 @@ def judge(unit: str, module: bytes, seeds: list[str], tools: Path, repository: P
             try:
                 output = gate.run(kit)
             except ValueError as error:
-                return str(error)
+                return str(error).replace("\\n", "\n")
             lines = output.decode().splitlines()
             wanted = [row if isinstance(row, str) else json.dumps(row, separators=(",", ":")) for row in rows]
             for index, want in enumerate(wanted):
