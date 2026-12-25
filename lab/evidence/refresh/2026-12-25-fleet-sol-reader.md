@@ -33,3 +33,31 @@ missed two. Would GPT-6.2 Sol, given the same prompts, find the defects?
 
 Three defects are few, so only a clear result means anything. The reviewers and Sol can share blind spots. The replay
 does not show whether Luna can act on what Sol reports.
+
+---
+
+## Results
+
+Nothing above this line changed after the first call. All 32 calls answered and cost $0.63 at list prices.
+
+| Measure | Luna, in its run | Sol, sample 1 | Sol, sample 2 |
+| --- | ---: | ---: | ---: |
+| Known defects found, of 3 | 1 | 2 | 2 |
+| Good patches reported on, of 13 | 2 | 7 | 7 |
+| Of those, reports that change the mark | 0 | 0 | 0 |
+
+**The hypothesis fails on the second half.** Sol found the quoted merge key in `stuff-cache-merge` and the wrong page test in `laputa-manual-index`
+both times. In `stuff-claim-protocol` it both times named another gap and not the missing `--as NAME`, so that does not count.
+
+Two independent reviewers checked each point on the good patches without knowing who made it. Both found **every point true and none worth a
+change before merging**. Most need a rare state, such as a key handshake at the same moment as a scan. For all but one the
+fix that shipped does the same. So "false" in the rule means here: true, but it should not hold up a merge. No mark of Luna's run changes.
+
+### Decision
+
+The rule's middle row applies: **Sol's reports go to the reviewer, not to the author.** Sent to Luna, they would put about half of the good patches
+through another round for nothing, and one such round already cost Luna a good patch. For a reviewer they are a cheap list of
+places to look, at 2 cents for each patch.
+
+The prompt asks for defects that can be shown, not for defects that matter. A prompt that asks for the second might do better. That would need new
+patches, because these are now known.
