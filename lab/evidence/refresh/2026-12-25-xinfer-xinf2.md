@@ -44,8 +44,8 @@ are compared per layer, per token position.
 | `2/synthetic/sanitize` | `stage2.xsh sanitize` | donor-sanitize golden keys: drops any `rotary_emb.inv_freq`; `model.language_model.` becomes `language_model.model.`; leading `model.` stripped; `lm_head.` prefixed with `language_model.`; other keys untouched |
 | `2/synthetic/embedding` | prefill intermediates | embedding lookup then no-scale `embed_norm`, exact vs scalar reference |
 | `2/synthetic/centered-rms` | intermediates | centered `(1+w)` scale in the f32 activation path; `rms_norm_eps` for input/pre-ff and `post_norm_eps` for post-attention/post-ff; exact f32 rounding of reference within tolerance. Lower-precision activation dtypes (bf16/f16) are not exercised by these f32 fixtures; their cast semantics stay a XINF-6 registered real-checkpoint proof |
-| `2/synthetic/qk-scale` | intermediates | Q and K no-scale normalized; Q only multiplied by 3.87 in FP32 before cast |
-| `2/synthetic/selective-rope` | intermediates | non-traditional half-split RoPE with layer theta schedule; sliding offset follows position; full layer theta 0 leaves queries/keys unchanged |
+| `2/synthetic/qk-scale` | intermediates | Q and K no-scale normalized; Q only multiplied by 3.87 in FP32; checked on `.q` and `.k` traces |
+| `2/synthetic/selective-rope` | intermediates | non-traditional half-split RoPE with layer theta schedule; sliding offset follows position; full layer theta 0 leaves queries/keys unchanged; checked on the same post-RoPE `.q`/`.k` traces |
 | `2/synthetic/gated-gqa` | intermediates | query heads grouped contiguously over KV heads; attention scale 1/sqrt(head_dim); output multiplied by sigmoid gate and projected by o_proj; checked on `.gate`, `.v` and `.attn` traces |
 | `2/synthetic/sliding` | intermediates | causal sliding window mask (window 3 / 2) includes self and at most window keys; checked on every sliding layer's `.attn` trace for both configs including wrapped positions |
 | `2/synthetic/full` | intermediates | causal full attention on every full layer's `.attn` trace equals scalar reference |

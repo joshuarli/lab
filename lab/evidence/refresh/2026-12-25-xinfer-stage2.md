@@ -49,8 +49,8 @@ prints OK for every pinned file and binary, including `xinfer/glimmer.xsh`,
 49728d0ada99b53f7c0d4c1a18d32bcdcac91d118cff3fa68bc16df091b5c6d5  xinfer/glimmer.xsh
 0e7f6054c1a530623ce0b535cdcdf688eae81c8cc87a6d1ad551706d78e078a1  xinfer/native/stage2.xsh
 6704f473b108f96c3a8d65b473c3acd23908b74c0e92a2861ec5c989f52f5db6  xinfer/native/stage2_sealed.xsh
-32f530a85f8e263e47cbf6633ef5c03d1d405d0a425d1f1c49e17cf0a0fcaae3  xinfer/native/stage2_oracle.py
-983b3fa3a0b668a65b9ee96ed9c2a818d0b8027680f2c01e95cffde5f81c63f1  xinfer/reference/glimmer.py
+3e525b4328aaa7c7f167df9ada319d98a5b51f9651764469dc4c7944589728d3  xinfer/native/stage2_oracle.py
+1202c01b6509e97771cbefd4720d4789a3249aabe89ab2597468de9889a3c26b  xinfer/reference/glimmer.py
 27619d91d3f2a2b2f69ec0b4ccec93af90736406f2b129d3fd826863ba33dda5  xinfer/native/check.sh
 eccf58ea0ea4539d56c68d0f6d66bbff1b291dd208052e049f538137b900a3fe  xinfer/native/witness.xsh
 361f2883f25490f4741fd9834e1bfda6a77e06662f4e263456fc9ccf97b244df  xsh/target/debug/xsh
@@ -61,7 +61,9 @@ d0f7d35c749a6d6561853ce276cac2a823c67c611cbd052ee987df7ad4aa5171  xsh/target/deb
 
 Full gate logs on the ba7e3f2c pin (`.work/tmp/xinfer-native/gates_newpin.log`
 `CHECK_RC=0`, `S1GPU_RC=0`, `S2GPU_RC=0`, `SEALGPU_RC=0`;
-`sealed_more.log` `SEALED_MORE_RC=0`):
+`sealed_more.log` `SEALED_MORE_RC=0`; after the final oracle and packing
+fixes `gates_fix2.log` `CHECK_RC=0` `S1GPU_RC=0` `S2GPU_RC=0`
+`SEALGPU_RC=0` `SEALCPU_RC=0`):
 
 - `make xinfer-native-check` / `check.sh`: `0/boundary/mlx-c-link passed`,
   `0/boundary/xsh-tensor-lifetime passed`.

@@ -293,7 +293,7 @@ def check(actual_path: Path, dev: str) -> int:
         if name.endswith(".normed") or name.endswith(".post_attn"):
             return "centered-rms"
         if name.endswith(".q") or name.endswith(".k"):
-            return "qk-scale" if not name.endswith(".rope") else "selective-rope"
+            return "qk-scale"
         if name.endswith(".v"):
             return "gated-gqa"
         if name.endswith(".gate"):
@@ -324,7 +324,10 @@ def check(actual_path: Path, dev: str) -> int:
                     identity = trace_identity(cfg_name, tag, name)
                     if identity:
                         identity_trace_keys.setdefault(identity, set()).add(key)
-    identity_trace_keys.setdefault("selective-rope", set()).update(identity_trace_keys.get("qk-scale", set()))
+                        if name.endswith(".q") or name.endswith(".k"):
+                            identity_trace_keys.setdefault("selective-rope", set()).add(key)
+                        if identity in ("sliding", "full"):
+                            identity_trace_keys.setdefault("gated-gqa", set()).add(key)
 
     failing_trace_keys: dict[str, list[str]] = {}
     for tag, problem in problems:
@@ -442,6 +445,20 @@ def sealed_check(actual_path: Path, dev: str, seed_hex: str) -> int:
         problem = close(records["forward.sealed.cross.logits"], expected["logits"], rel, floor, "forward.logits")
         if problem:
             failures.append(problem)
+        actual_logits = records["forward.sealed.cross.logits"]
+        ref_logits = expected["logits"]
+        vocab = cfg.vocab
+        seq = len(ref_logits) // vocab
+        if isinstance(actual_logits, list) and len(actual_logits) == len(ref_logits):
+            for row in range(seq):
+                ref_row = ref_logits[row * vocab:(row + 1) * vocab]
+                act_row = actual_logits[row * vocab:(row + 1) * vocab]
+                top = sorted(range(vocab), key=lambda i: ref_row[i], reverse=True)[:2]
+                margin = ref_row[top[0]] - ref_row[top[1]]
+                tolerance = max(floor, rel * abs(ref_row[top[0]]))
+                if margin > 2 * tolerance and act_row[top[0]] < act_row[top[1]]:
+                    failures.append(f"forward.logits token {row}: argmax mismatch with margin {margin}")
+                    break
     if failures:
         for f in failures[:10]:
             print("FAIL", f)
