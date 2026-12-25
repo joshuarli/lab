@@ -7,11 +7,18 @@ shasum -a 256 -c "$work/built"
 export TMPDIR="$PWD/.work/tmp"
 run=$(mktemp -d "$TMPDIR/tensor.XXXXXXXX")
 trap 'rm -r "$run"' EXIT
-trap 'exit 1' HUP INT TERM
+interrupt_check() {
+  trap - EXIT "$1"
+  rm -r "$run"
+  kill -s "$1" "$$"
+}
+trap 'interrupt_check HUP' HUP
+trap 'interrupt_check INT' INT
+trap 'interrupt_check TERM' TERM
 cp xinfer/native/witness.xsh "$run"
 otool -L "$bin/xsh" > "$run/libs"
 rg -q '^[[:space:]]+@rpath/libmlx\.dylib ' "$run/libs"
-if rg -i 'python' "$run/libs"; then exit 1; fi
+if rg -i 'python' "$run/libs"; then exit 1; else test "$?" = 1; fi
 cd "$run"
 isolated() {
   timeout 20 /usr/bin/sandbox-exec -D USER="$HOME" -D KIT="$work" -D RUN="$run" -p '
@@ -28,9 +35,9 @@ isolated() {
 }
 reject() {
   printf '%s\n' "$2" > invalid.xsh
-  status=0
-  isolated "$bin/xsht" check --format json invalid.xsh > errors || status=$?
-  test "$status" = 2
+  rc=0
+  isolated "$bin/xsht" check --format json invalid.xsh > errors || rc=$?
+  test "$rc" = 2
   code=$(jaq -ers 'if length == 1 then .[0].code else null end' errors)
   test "$code" = "$1"
 }
