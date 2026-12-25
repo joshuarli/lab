@@ -8,6 +8,7 @@ generation and document builders reuse the stage3/stage4 oracles.
 from __future__ import annotations
 
 import json
+import struct
 import sys
 from hashlib import sha256
 from pathlib import Path
@@ -30,6 +31,155 @@ def chain_hash(model: str, parent: str | None, tokens: list[int]) -> str:
     fields = [str(t) for t in tokens]
     data = model.encode() + start + ("(" + ", ".join(fields) + ")").encode()
     return sha256(data).hexdigest()
+
+
+BLOCK_MAGIC = b"XINFBLK\x00"
+BLOCK_VERSION = 1
+FIXED_HEADER_BYTES = 125
+LAYER_DESC_BYTES = 31
+CHECKSUM_BYTES = 64
+
+
+def max_block_bytes(cfg, block_size: int) -> int:
+    width = cfg.kv_heads * cfg.head_dim
+    positions = sum(block_size if t == "full" else cfg.window for t in cfg.layers)
+    header = FIXED_HEADER_BYTES + block_size * 4 + len(cfg.layers) * LAYER_DESC_BYTES
+    return header + positions * width * 8 + CHECKSUM_BYTES
+
+
+def encode_block(cfg, payload: dict) -> bytes:
+    """Independent writer for the XINF-6 binary block format."""
+    tokens = payload["tokens"]
+    full = payload["full"]
+    tail = payload["tail"]
+    if len(full) + len(tail) != len(cfg.layers):
+        raise ValueError("cache-shape")
+    body = bytearray(BLOCK_MAGIC)
+    body += struct.pack("<III", BLOCK_VERSION, len(tokens), len(full) + len(tail))
+    body += bytes.fromhex(payload["model_id"])
+    body += bytes.fromhex(payload["hash"])
+    parent = payload["parent"]
+    if parent is None:
+        body += b"\x00" + bytes(32)
+    else:
+        body += b"\x01" + bytes.fromhex(parent)
+    body += struct.pack("<Q", payload["seq"])
+    for token in tokens:
+        body += struct.pack("<I", token)
+    data_parts = []
+    for layers, kind in ((full, 0), (tail, 1)):
+        for layer in layers:
+            index = layer["index"]
+            if index < 0 or index >= len(cfg.layers):
+                raise ValueError("layer")
+            expected = 0 if cfg.layers[index] == "full" else 1
+            if expected != kind:
+                raise ValueError("layer")
+            positions = layer["positions"]
+            if kind == 0 and positions != len(tokens):
+                raise ValueError("layer")
+            if kind == 1 and (positions < 1 or positions > cfg.window):
+                raise ValueError("layer")
+            width = cfg.kv_heads * cfg.head_dim
+            if len(layer["keys"]) != positions * width * 4 or len(layer["values"]) != positions * width * 4:
+                raise ValueError("layer")
+            body += struct.pack("<I", index)
+            body += bytes([kind, 0])
+            body += struct.pack("<III", positions, cfg.kv_heads, cfg.head_dim)
+            body += bytes([0])
+            body += struct.pack("<III", positions, cfg.kv_heads, cfg.head_dim)
+            data_parts.extend([layer["keys"], layer["values"]])
+    body += b"".join(data_parts)
+    return bytes(body) + sha256(bytes(body)).hexdigest().encode()
+
+
+def decode_block(cfg, data: bytes, expected_hash: str, model_id: str, block_size: int) -> dict:
+    """Independent reader and validator for the XINF-6 binary block format."""
+    size = len(data)
+    if size > max_block_bytes(cfg, block_size):
+        raise ValueError("oversized")
+    if size < FIXED_HEADER_BYTES + CHECKSUM_BYTES:
+        raise ValueError("header")
+    checksum_text = data[-CHECKSUM_BYTES:].decode("ascii", "replace")
+    if len(checksum_text) != 64 or any(c not in "0123456789abcdef" for c in checksum_text):
+        raise ValueError("checksum")
+    if sha256(data[:-CHECKSUM_BYTES]).hexdigest() != checksum_text:
+        raise ValueError("checksum")
+    if data[:8] != BLOCK_MAGIC:
+        raise ValueError("header")
+    version, token_count, layer_count = struct.unpack_from("<III", data, 8)
+    if version != BLOCK_VERSION:
+        raise ValueError("header")
+    if token_count != block_size:
+        raise ValueError("tokens")
+    if layer_count != len(cfg.layers):
+        raise ValueError("layer")
+    if data[20:52] != bytes.fromhex(model_id):
+        raise ValueError("header")
+    if data[52:84] != bytes.fromhex(expected_hash):
+        raise ValueError("header")
+    parent_flag = data[84]
+    if parent_flag == 0:
+        if data[85:117] != bytes(32):
+            raise ValueError("header")
+        parent = None
+    elif parent_flag == 1:
+        parent = data[85:117].hex()
+    else:
+        raise ValueError("header")
+    seq = struct.unpack_from("<Q", data, 117)[0]
+    if seq >= 1 << 63:
+        raise ValueError("header")
+    tokens_offset = FIXED_HEADER_BYTES
+    tokens = [struct.unpack_from("<I", data, tokens_offset + 4 * i)[0] for i in range(token_count)]
+    desc_offset = tokens_offset + token_count * 4
+    payload_offset = desc_offset + layer_count * LAYER_DESC_BYTES
+    checksum_offset = size - CHECKSUM_BYTES
+    if payload_offset > checksum_offset:
+        raise ValueError("layer")
+    descs = []
+    seen_indices = set()
+    for i in range(layer_count):
+        offset = desc_offset + i * LAYER_DESC_BYTES
+        index = struct.unpack_from("<I", data, offset)[0]
+        kind = data[offset + 4]
+        key_dtype = data[offset + 5]
+        key_length, key_heads, key_dim = struct.unpack_from("<III", data, offset + 6)
+        value_dtype = data[offset + 18]
+        value_length, value_heads, value_dim = struct.unpack_from("<III", data, offset + 19)
+        if index >= len(cfg.layers) or index in seen_indices:
+            raise ValueError("layer")
+        seen_indices.add(index)
+        expected_kind = 0 if cfg.layers[index] == "full" else 1
+        if kind not in (0, 1) or kind != expected_kind or key_dtype != 0 or value_dtype != 0:
+            raise ValueError("layer")
+        if key_heads != cfg.kv_heads or value_heads != cfg.kv_heads:
+            raise ValueError("layer")
+        if key_dim != cfg.head_dim or value_dim != cfg.head_dim:
+            raise ValueError("layer")
+        if key_length < 1 or key_length != value_length:
+            raise ValueError("layer")
+        if kind == 0 and key_length != block_size:
+            raise ValueError("layer")
+        if kind == 1 and key_length > cfg.window:
+            raise ValueError("layer")
+        descs.append((index, kind, key_length, key_heads, key_dim))
+    cursor = payload_offset
+    full = []
+    tail = []
+    for index, kind, positions, heads, dim in descs:
+        byte_len = positions * heads * dim * 4
+        if cursor + 2 * byte_len > checksum_offset:
+            raise ValueError("layer")
+        keys = data[cursor:cursor + byte_len]
+        values = data[cursor + byte_len:cursor + 2 * byte_len]
+        cursor += 2 * byte_len
+        layer = {"index": index, "positions": positions, "keys": keys, "values": values}
+        (full if kind == 0 else tail).append(layer)
+    if cursor != checksum_offset:
+        raise ValueError("layer")
+    return {"version": BLOCK_VERSION, "hash": expected_hash, "parent": parent,
+            "model_id": model_id, "tokens": tokens, "full": full, "tail": tail, "seq": seq}
 
 
 class Blocks:
@@ -340,6 +490,18 @@ class PyPrefix:
         self.cached = set()
         self.clock = 0
 
+    def read_block_file(self, path, cfg, expected_hash, model_id):
+        data = Path(path).read_bytes()
+        return decode_block(cfg, data, expected_hash, model_id, self.bs)
+
+    def write_block_file(self, path, cfg, payload):
+        data = encode_block(cfg, payload)
+        destination = Path(path)
+        temporary = destination.with_name(destination.name + ".tmp")
+        temporary.write_bytes(data)
+        temporary.replace(destination)
+        return len(data)
+
 
 def prepare(directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
@@ -362,6 +524,11 @@ def prepare(directory: Path) -> None:
         "rstream": body("Hello.", 4, stream=True),
         "fail1": body("ace", 2),
         "mstream": body("Hello.", 4),
+        "q1": body("delta", 1),
+        "q2": body("echo", 1),
+        "q3": body("foxtrot", 1),
+        "q4": body("golf", 1),
+        "q5": body("hotel", 1),
     }
     (directory / "bodies.json").write_text(json.dumps(bodies) + "\n")
 
@@ -688,26 +855,86 @@ def check_cpu(records, directory):
 
     # corruption
     group = "5/synthetic/corruption"
-    c_store = PyPrefix(3, 16)
+    c_store = PyPrefix(2, 16)
     c_store.lookup(prompt_c)
     c_store.commit(prompt_c + result_c["tokens"], len(prompt_c) + len(result_c["tokens"]))
     stats_checked(rep, group, "before.stats", records.get("corrupt.before.stats"), c_store.stats())
     tokens_all = prompt_c + result_c["tokens"]
-    total_blocks = len(tokens_all) // 3
-    hashes = chain_hashes(tokens_all, 3)
+    total_blocks = len(tokens_all) // 2
+    hashes = chain_hashes(tokens_all, 2)
     rep.check(group, "block_count", records.get("corrupt.block_count"), total_blocks)
     rep.check(group, "hashes", records.get("corrupt.hashes"), hashes[:total_blocks])
-    if total_blocks < 6:
-        raise AssertionError(f"corruption fixture needs 6 blocks, has {total_blocks}")
-    bad = {hashes[1], hashes[2], hashes[4], hashes[5]}
-    recovered = c_store.recover(bad, extra_bad=2)
+    if total_blocks < 9:
+        raise AssertionError(f"corruption fixture needs 9 blocks, has {total_blocks}")
+    bad = set(hashes[1:8])
+    recovered = c_store.recover(bad, extra_bad=3)
     stats_checked(rep, group, "after.stats", records.get("corrupt.after.stats"), recovered.stats())
     check_consistency(rep, group, "after", records.get("corrupt.after.stats"), records.get("corrupt.after.files"))
     after_hashes, matched_after = recovered.lookup(tokens_all)
     rep.check(group, "after.matched", records.get("corrupt.after.matched"), matched_after)
     rep.check(group, "after.hashes", records.get("corrupt.after.hashes"), after_hashes)
-    if after_hashes != [hashes[0]]:
+    if after_hashes != [hashes[0]] or matched_after != 2:
         raise AssertionError("corruption cascade did not leave the first block")
+
+    # exact binary layout, independent reader/writer and rejection fixtures
+    case_dir = directory / "case-corrupt"
+    valid_path = case_dir / "cache" / f"block-{hashes[0]}.bin"
+    valid_bytes = valid_path.read_bytes()
+    reader = PyPrefix(2, 16)
+    decoded = reader.read_block_file(valid_path, MINI_S, hashes[0], model_id)
+    rep.check(group, "layout.length", records.get("layout.length"), len(valid_bytes))
+    rep.check(group, "layout.magic", records.get("layout.magic"), BLOCK_MAGIC.hex())
+    rep.check(group, "layout.version", records.get("layout.version"), 1)
+    rep.check(group, "layout.token_count", records.get("layout.token_count"), 2)
+    rep.check(group, "layout.layer_count", records.get("layout.layer_count"), len(MINI_S.layers))
+    rep.check(group, "layout.model_id", records.get("layout.model_id"), model_id)
+    rep.check(group, "layout.hash", records.get("layout.hash"), hashes[0])
+    rep.check(group, "layout.parent_flag", records.get("layout.parent_flag"), 0)
+    rep.check(group, "layout.parent", records.get("layout.parent"), bytes(32).hex())
+    rep.check(group, "layout.seq", records.get("layout.seq"), decoded["seq"])
+    rep.check(group, "layout.tokens_offset", records.get("layout.tokens_offset"), FIXED_HEADER_BYTES)
+    rep.check(group, "layout.descriptors_offset", records.get("layout.descriptors_offset"), FIXED_HEADER_BYTES + 8)
+    rep.check(group, "layout.payload_offset", records.get("layout.payload_offset"),
+              FIXED_HEADER_BYTES + 8 + 2 * LAYER_DESC_BYTES)
+    rep.check(group, "layout.checksum_offset", records.get("layout.checksum_offset"), len(valid_bytes) - CHECKSUM_BYTES)
+    expected_checksum = sha256(valid_bytes[:-CHECKSUM_BYTES]).hexdigest()
+    rep.check(group, "layout.checksum", records.get("layout.checksum"), expected_checksum)
+    rep.check(group, "layout.body_sha256", records.get("layout.body_sha256"), expected_checksum)
+    rep.check(group, "layout.size_formula", len(valid_bytes), max_block_bytes(MINI_S, 2))
+    rep.check(group, "layout.tokens", decoded["tokens"], tokens_all[:2])
+    rep.check(group, "layout.parent_none", decoded["parent"], None)
+    rep.check(group, "layout.full_layers",
+              [[layer["index"], layer["positions"], len(layer["keys"]), len(layer["values"])] for layer in decoded["full"]],
+              [[1, 2, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4]])
+    rep.check(group, "layout.tail_layers",
+              [[layer["index"], layer["positions"], len(layer["keys"]), len(layer["values"])] for layer in decoded["tail"]],
+              [[0, 2, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4]])
+    rep.check(group, "layout.encode_roundtrip", encode_block(MINI_S, decoded), valid_bytes)
+    round_path = case_dir / "oracle-roundtrip.bin"
+    written = reader.write_block_file(round_path, MINI_S, decoded)
+    rep.check(group, "layout.python_writer_bytes", round_path.read_bytes(), valid_bytes)
+    rep.check(group, "layout.python_writer_length", written, len(valid_bytes))
+    round_path.unlink()
+    fixtures_dir = case_dir / "fixtures"
+    rep.check(group, "fixture.valid", (fixtures_dir / "valid.bin").read_bytes(), valid_bytes)
+    rejections = [
+        ("truncated.bin", hashes[1], "checksum"),
+        ("payload-flip.bin", hashes[2], "checksum"),
+        ("header-flip.bin", hashes[3], "checksum"),
+        ("wrong-magic.bin", hashes[4], "header"),
+        ("wrong-version.bin", hashes[5], "header"),
+        ("wrong-model.bin", hashes[6], "header"),
+        ("empty.bin", hashes[7], "header"),
+        ("oversized.bin", hashes[7], "oversized"),
+    ]
+    for name, expected_hash, code in rejections:
+        data = (fixtures_dir / name).read_bytes()
+        try:
+            decode_block(MINI_S, data, expected_hash, model_id, 2)
+        except ValueError as exc:
+            rep.check(group, f"fixture.{name}", str(exc), code)
+        else:
+            rep.check(group, f"fixture.{name}", "accepted", code)
     # shape corruptions on the second prompt
     req2c, prompt_c2, result_c2 = expected("c2")
     s_store = PyPrefix(3, 16)
@@ -735,7 +962,8 @@ def check_cpu(records, directory):
     cap_hashes, cap_matched = cap_recovered.lookup(tokens_all)
     rep.check(group, "cap.after.matched", records.get("cap.after.matched"), cap_matched)
     rep.check(group, "cap.after.hashes", records.get("cap.after.hashes"), cap_hashes)
-    if cap_matched != 9 or cap_recovered.corrupt != total_blocks - 3:
+    cap_total = len(tokens_all) // 3
+    if cap_matched != 9 or cap_recovered.corrupt != cap_total - 3:
         raise AssertionError(f"capacity recovery shape changed: matched={cap_matched} corrupt={cap_recovered.corrupt}")
 
     # bounded
@@ -774,8 +1002,119 @@ def check_cpu(records, directory):
     if matched_b != 0 or matched_a <= 0:
         raise AssertionError(f"bounded expectation shape changed: a={matched_a} b={matched_b}")
 
+    # disk-failure
+    group = "5/synthetic/disk-failure"
+    df_store = PyPrefix(6, 32)
+    req_da, prompt_da, result_da = expected("b1")
+    df_store.lookup(prompt_da)
+    df_store.commit(prompt_da + result_da["tokens"], len(prompt_da) + len(result_da["tokens"]))
+    stats_checked(rep, group, "base.stats", records.get("diskfail.base.stats"), df_store.stats())
+    base_files = records.get("diskfail.base.files")
+    check_consistency(rep, group, "base", records.get("diskfail.base.stats"), base_files)
+    base_digest = records.get("diskfail.base.digest")
+    rep.check(group, "base.digest_shape", isinstance(base_digest, str) and len(base_digest) == 64, True)
+    req_db, prompt_db, result_db = expected("r1")
+    rep.check(group, "write.matched", records.get("diskfail.write.matched"), 0)
+    df_store.lookup(prompt_db)
+    stats_checked(rep, group, "write.after_submit", records.get("diskfail.write.after_submit"), df_store.stats())
+    rep.check(group, "write.code", records.get("diskfail.write.code"), "cache-write")
+    stats_checked(rep, group, "write.stats", records.get("diskfail.write.stats"), df_store.stats())
+    check_consistency(rep, group, "write", records.get("diskfail.write.stats"), records.get("diskfail.write.files"))
+    rep.check(group, "write.files_unchanged", records.get("diskfail.write.files"), base_files)
+    rep.check(group, "write.existing_block_unchanged", records.get("diskfail.write.digest_after"), base_digest)
+    df_store.commit(prompt_db + result_db["tokens"], len(prompt_db) + len(result_db["tokens"]))
+    rep.check(group, "write.recover.code", records.get("diskfail.write.recover.code"), "")
+    rep.check(group, "write.recover.tokens", records.get("diskfail.write.recover.tokens"), result_db["tokens"])
+    rep.check(group, "write.recover.finish", records.get("diskfail.write.recover.finish"), wire_finish(result_db["reason"]))
+    stats_checked(rep, group, "write.recover.stats", records.get("diskfail.write.recover.stats"), df_store.stats())
+    check_consistency(rep, group, "write.recover", records.get("diskfail.write.recover.stats"),
+                      records.get("diskfail.write.recover.files"))
+    # delete failure mid-eviction
+    ev_store = PyPrefix(6, 3)
+    ev_store.lookup(prompt_r)
+    ev_store.commit(prompt_r + result_r["tokens"], len(prompt_r) + len(result_r["tokens"]))
+    stats_checked(rep, group, "evict.base.stats", records.get("diskfail.evict.base.stats"), ev_store.stats())
+    ev_base_files = records.get("diskfail.evict.base.files")
+    check_consistency(rep, group, "evict.base", records.get("diskfail.evict.base.stats"), ev_base_files)
+    rep.check(group, "evict.sabotage", records.get("diskfail.evict.sabotage"), [True, True])
+    req_e3, prompt_e3, result_e3 = breqs["b3"]
+    ev_store.lookup(prompt_e3)
+    stats_checked(rep, group, "evict.after_submit", records.get("diskfail.evict.after_submit"), ev_store.stats())
+    rep.check(group, "evict.code", records.get("diskfail.evict.code"), "cache-remove")
+    stats_checked(rep, group, "evict.stats", records.get("diskfail.evict.stats"), ev_store.stats())
+    rep.check(group, "evict.files_restored", records.get("diskfail.evict.files"), ev_base_files)
+    ev_store.commit(prompt_e3 + result_e3["tokens"], len(prompt_e3) + len(result_e3["tokens"]))
+    rep.check(group, "evict.recover.code", records.get("diskfail.evict.recover.code"), "")
+    rep.check(group, "evict.recover.tokens", records.get("diskfail.evict.recover.tokens"), result_e3["tokens"])
+    rep.check(group, "evict.recover.finish", records.get("diskfail.evict.recover.finish"), wire_finish(result_e3["reason"]))
+    stats_checked(rep, group, "evict.recover.stats", records.get("diskfail.evict.recover.stats"), ev_store.stats())
+    check_consistency(rep, group, "evict.recover", records.get("diskfail.evict.recover.stats"),
+                      records.get("diskfail.evict.recover.files"))
+    if records.get("diskfail.evict.recover.stats", {}).get("evictions", 0) <= 0:
+        raise AssertionError("eviction failure fixture did not evict on recovery")
+
+    # pressure
+    group = "5/synthetic/pressure"
+    max_blocks = 12
+    max_persisted = 4
+    block_bytes = max_block_bytes(MINI_S, 6)
+    p_store = PyPrefix(6, max_persisted)
+    preqs = {}
+    for name in ("q1", "q2", "q3", "q4", "q5"):
+        preqs[name] = expected(name)
+    rows = records.get("pressure.rows") or []
+    expected_names = ["q1", "q2", "touch_q1", "q3", "q4", "q5"]
+    rep.check(group, "row_count", len(rows), len(expected_names))
+
+    def check_row(index, name, matched=None):
+        if index >= len(rows):
+            return
+        row = rows[index]
+        rep.check(group, f"row{index}.name", row.get("name"), name)
+        stats = row.get("stats", {})
+        stats_checked(rep, group, f"row{index}.stats", stats, p_store.stats())
+        files = row.get("files", {})
+        check_consistency(rep, group, f"row{index}", stats, files)
+        rep.check(group, f"row{index}.blocks_bound", stats.get("blocks", max_persisted + 1) <= max_persisted, True)
+        rep.check(group, f"row{index}.file_bytes", files.get("bytes"), stats.get("blocks", 0) * block_bytes)
+        pool = row.get("pool", [])
+        if len(pool) != 6:
+            rep.check(group, f"row{index}.pool_shape", pool, "6 values")
+            return
+        rep.check(group, f"row{index}.pool_total_bound", pool[3] <= max_blocks, True)
+        rep.check(group, f"row{index}.pool_allocated", pool[4], stats.get("blocks", 0) + 1)
+        rep.check(group, f"row{index}.pool_free", pool[5], pool[3] - pool[4])
+        if matched is not None:
+            rep.check(group, f"row{index}.matched", matched, records.get(f"pressure.{name}_matched"))
+
+    def commit_row(index, name):
+        req, prompt, result = preqs[name]
+        p_store.lookup(prompt)
+        p_store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
+        check_row(index, name)
+        return prompt
+
+    commit_row(0, "q1")
+    commit_row(1, "q2")
+    prompt_q1 = preqs["q1"][1]
+    _ht, touch_match = p_store.lookup(prompt_q1)
+    check_row(2, "touch_q1", matched=touch_match)
+    commit_row(3, "q3")
+    commit_row(4, "q4")
+    commit_row(5, "q5")
+    for name in ("q5", "q1", "q2"):
+        req, prompt, _result = preqs[name]
+        _h, matched = p_store.lookup(prompt)
+        rep.check(group, f"lookup_{name}_matched", records.get(f"pressure.lookup_{name}_matched"), matched)
+        stats_checked(rep, group, f"lookup_{name}_stats", records.get(f"pressure.lookup_{name}_stats"), p_store.stats())
+    if records.get("pressure.lookup_q5_matched", 0) <= 0:
+        raise AssertionError("pressure lookup did not hit a kept chain")
+    if records.get("pressure.lookup_q2_matched") is None:
+        raise AssertionError("pressure lookup q2 missing")
+
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
-                        "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded"])
+                        "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded",
+                        "5/synthetic/disk-failure", "5/synthetic/pressure"])
 
 
 def expected_norm_from(actual_events, expected_events):

@@ -1,4 +1,27 @@
 ##! Persistent paged prefix cache over blocks and FsRoot.
+#
+# XINF-6 binary block format (version 1), little-endian, all offsets in bytes:
+#   0..8    magic "XINFBLK\0"
+#   8..12   version u32 = 1
+#   12..16  token_count u32 (block_size)
+#   16..20  layer_count u32
+#   20..52  model_id SHA-256 raw digest (32 bytes)
+#   52..84  block chain hash raw digest (32 bytes)
+#   84..85  parent_flag u8 (0 absent, 1 present)
+#   85..117 parent raw digest (32 zero bytes when absent)
+#   117..125 seq u64 (least-recently-touched persistence sequence)
+#   125..125+4*token_count tokens u32 each
+#   descriptors: layer_count fixed 31-byte records, full layers then tail layers:
+#     index u32, kind u8 (0 full, 1 sliding tail), key_dtype u8 (0 f32),
+#     key_length u32, key_heads u32, key_dim u32,
+#     value_dtype u8 (0 f32), value_length u32, value_heads u32, value_dim u32
+#   payload: per descriptor in order, keys then values, each
+#     length*heads*dim*4 raw little-endian f32 bytes compatible with
+#     tensor.from_le_bytes(..., "f32", ...)
+#   trailer: 64 ASCII bytes of lowercase SHA-256 hex over all preceding bytes.
+# Writes use FsRoot.write_atomic (data synced before rename; crash leaves the
+# old or the new file). Reading validates the size bound, checksum, header,
+# layer shapes and names before exposing any payload.
 
 use blocks
 use generation
@@ -6,8 +29,8 @@ use glimmer
 use tokenizer
 use server
 
-## Captured key/value slice for one layer.
-export type LayerData = {index: Int, positions: Int, keys: List[Float], values: List[Float]}
+## Captured key/value slice for one layer, raw little-endian f32 payloads.
+export type LayerData = {index: Int, positions: Int, keys: Bytes, values: Bytes}
 
 ## Boundary snapshot of the sliding layers captured when a block completes.
 export type Boundary = {block: Int, layers: List[LayerData]}
@@ -75,7 +98,7 @@ export type Session = {
   committed: Map[Str, Bool],
 }
 
-## The checksummed block document payload.
+## The typed block payload carried by one binary block file.
 export type BlockPayload = {
   version: Int,
   hash: Str,
@@ -87,14 +110,31 @@ export type BlockPayload = {
   seq: Int,
 }
 
-## A payload and its SHA-256 checksum envelope.
-export type BlockEnvelope = {payload: BlockPayload, checksum: Str}
-
 type Identity = {version: Int, model_id: Str, model: Str, block_size: Int}
 
-type ParsedEnvelope = {hash: Str, payload: BlockPayload}
+type LayerDesc = {
+  index: Int,
+  kind: Int,
+  key_dtype: Int,
+  key_length: Int,
+  key_heads: Int,
+  key_dim: Int,
+  value_dtype: Int,
+  value_length: Int,
+  value_heads: Int,
+  value_dim: Int,
+}
 
-const MAX_BLOCK_BYTES = 65536
+type PreparedBlock = {entry: Entry, encoded: Bytes}
+
+type BoundPlan = {store: Store, evicted: List[Str]}
+
+const BLOCK_MAGIC = b"XINFBLK\x00"
+const BLOCK_VERSION = 1
+const FIXED_HEADER_BYTES = 125
+const LAYER_DESC_BYTES = 31
+const CHECKSUM_BYTES = 64
+const TENSOR_CHUNK_POSITIONS = 64
 
 ## Digest over the model name, config text and quantization text.
 export pure identity_of(model: Str, config_text: Str, quant_text: Str) -> Str {
@@ -122,13 +162,15 @@ pure hex_valid(text: Str) -> Bool {
   true
 }
 
-pure checksum_of(payload: BlockPayload) -> Result[Str, Error] {
-  Ok(bytes.from_text(json.encode(payload)?).sha256().hex())
+pure raw_digest(text: Str) -> Result[Bytes, Error] {
+  if !hex_valid(text) {
+    return Err(error.failure("header"))
+  }
+  bytes.from_ints([f"0x{text.byte_slice(i * 2, length: 2)}".parse_int()? for i in range(32)])
 }
 
-## Seal a payload into its checksummed envelope.
-export proc seal(payload: BlockPayload) -> Result[BlockEnvelope, Error] {
-  Ok(BlockEnvelope(payload: payload, checksum: checksum_of(payload)?))
+pure smaller(a: Int, b: Int) -> Int {
+  if a < b { a } else { b }
 }
 
 pure dir_rel(store: Store) -> Result[RelPath, Error] {
@@ -136,11 +178,15 @@ pure dir_rel(store: Store) -> Result[RelPath, Error] {
 }
 
 pure block_rel(store: Store, hash: Str) -> Result[RelPath, Error] {
-  Path("cache/block-" + hash + ".json").require(RelPath)
+  Path("cache/block-" + hash + ".bin").require(RelPath)
 }
 
 pure identity_rel(store: Store) -> Result[RelPath, Error] {
   p"cache/identity.json".require(RelPath)
+}
+
+pure block_name(name: Str) -> Bool {
+  name.starts_with("block-") and name.ends_with(".bin")
 }
 
 proc layer_data_find(items: List[LayerData], index: Int) -> Result[LayerData, Error] {
@@ -154,7 +200,8 @@ proc layer_data_find(items: List[LayerData], index: Int) -> Result[LayerData, Er
 
 proc validate_layer_data(cfg: glimmer.Config, layer: LayerData, full: Bool, block_size: Int) -> Bool {
   let width = cfg.num_key_value_heads * cfg.head_dim
-  if layer.positions < 1 or layer.keys.len() != layer.positions * width or layer.values.len() != layer.positions * width {
+  let expected = layer.positions * width * 4
+  if layer.positions < 1 or layer.keys.len() != expected or layer.values.len() != expected {
     return false
   }
   if full {
@@ -163,10 +210,122 @@ proc validate_layer_data(cfg: glimmer.Config, layer: LayerData, full: Bool, bloc
   layer.positions <= cfg.sliding_window
 }
 
-proc build_entry(store: Store, block: Int, ids: List[Int], tokens: List[Int], pool: blocks.State,
-                 boundaries: List[Boundary], cache: generation.Cache, cfg: glimmer.Config,
-                 device: Str) -> Result[Store, Error] {
-  var s = store
+proc max_block_bytes(cfg: glimmer.Config, block_size: Int) -> Result[Int, Error] {
+  let width = cfg.num_key_value_heads * cfg.head_dim
+  var positions = 0
+  for li in range(cfg.num_hidden_layers) {
+    let kind = cfg.layer_types.get(li)?
+    if kind == "full_attention" {
+      positions += block_size
+    } else {
+      positions += cfg.sliding_window
+    }
+  }
+  let header = FIXED_HEADER_BYTES + block_size * 4 + cfg.num_hidden_layers * LAYER_DESC_BYTES
+  Ok(header + positions * width * 8 + CHECKSUM_BYTES)
+}
+
+proc pack_f32_list(values: List[Float]) -> Result[Bytes, Error] {
+  var parts: List[Bytes] = []
+  for value in values {
+    parts += [bytes.pack_float(value, "binary32", "little")?]
+  }
+  Ok(bytes.concat(parts))
+}
+
+proc tensor_le_bytes(source: Tensor, start: Int, count: Int) -> Result[Bytes, Error] {
+  if start < 0 or count < 1 {
+    return Err(error.failure("cache-shape"))
+  }
+  var parts: List[Bytes] = []
+  var offset = 0
+  while offset < count {
+    let stop = smaller(offset + TENSOR_CHUNK_POSITIONS, count)
+    let piece = tensor.slice(source, 0, start + offset, start + stop)?
+    tensor.eval(piece)?
+    let values = tensor.read_f32(piece)?
+    parts += [pack_f32_list(values)?]
+    offset = stop
+  }
+  Ok(bytes.concat(parts))
+}
+
+proc descriptor_bytes(cfg: glimmer.Config, layer: LayerData, kind: Int) -> Result[Bytes, Error] {
+  let heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  Ok(bytes.concat([
+    bytes.pack_le(layer.index, 4)?,
+    bytes.pack_le(kind, 1)?,
+    bytes.pack_le(0, 1)?,
+    bytes.pack_le(layer.positions, 4)?,
+    bytes.pack_le(heads, 4)?,
+    bytes.pack_le(dim, 4)?,
+    bytes.pack_le(0, 1)?,
+    bytes.pack_le(layer.positions, 4)?,
+    bytes.pack_le(heads, 4)?,
+    bytes.pack_le(dim, 4)?,
+  ]))
+}
+
+proc encode_payload(cfg: glimmer.Config, payload: BlockPayload) -> Result[Bytes, Error] {
+  let block_size = payload.tokens.len()
+  let layer_count = payload.full.len() + payload.tail.len()
+  if layer_count != cfg.num_hidden_layers {
+    return Err(error.failure("cache-shape"))
+  }
+  var parts: List[Bytes] = [
+    BLOCK_MAGIC,
+    bytes.pack_le(BLOCK_VERSION, 4)?,
+    bytes.pack_le(block_size, 4)?,
+    bytes.pack_le(layer_count, 4)?,
+    raw_digest(payload.model_id)?,
+    raw_digest(payload.hash)?,
+  ]
+  if payload.parent == null {
+    parts += [bytes.pack_le(0, 1)?, bytes.zero(32)?]
+  } else {
+    let parent_hash = payload.parent ?? ""
+    parts += [bytes.pack_le(1, 1)?, raw_digest(parent_hash)?]
+  }
+  parts += [bytes.pack_le(payload.seq, 8)?]
+  for token in payload.tokens {
+    parts += [bytes.pack_le(token, 4)?]
+  }
+  var descriptors: List[Bytes] = []
+  var data_parts: List[Bytes] = []
+  var seen_indices: List[Int] = []
+  for layer in payload.full {
+    if layer.index in seen_indices or !validate_layer_data(cfg, layer, true, block_size) {
+      return Err(error.failure("cache-shape"))
+    }
+    seen_indices += [layer.index]
+    let kind = cfg.layer_types.get(layer.index)?
+    if kind != "full_attention" {
+      return Err(error.failure("cache-shape"))
+    }
+    descriptors += [descriptor_bytes(cfg, layer, 0)?]
+    data_parts += [layer.keys, layer.values]
+  }
+  for layer in payload.tail {
+    if layer.index in seen_indices or !validate_layer_data(cfg, layer, false, block_size) {
+      return Err(error.failure("cache-shape"))
+    }
+    seen_indices += [layer.index]
+    let kind = cfg.layer_types.get(layer.index)?
+    if kind == "full_attention" {
+      return Err(error.failure("cache-shape"))
+    }
+    descriptors += [descriptor_bytes(cfg, layer, 1)?]
+    data_parts += [layer.keys, layer.values]
+  }
+  let body = bytes.concat(parts + descriptors + data_parts)
+  let checksum = bytes.from_text(body.sha256().hex())
+  Ok(bytes.concat([body, checksum]))
+}
+
+proc prepare_block_entry(s: Store, cfg: glimmer.Config, block: Int, ids: List[Int],
+                         tokens: List[Int], pool: blocks.State, boundaries: List[Boundary],
+                         cache: generation.Cache, seq: Int) -> Result[PreparedBlock, Error] {
   let bs = s.block_size
   let id = ids.get(block)?
   let row = pool.pool.get(id)?
@@ -188,7 +347,6 @@ proc build_entry(store: Store, block: Int, ids: List[Int], tokens: List[Int], po
     let layer = cache.layers.get(li)?
     if kind == "full_attention" {
       let start = block * bs
-      let stop = start + bs
       let maybe_keys = layer.keys
       let maybe_values = layer.values
       if maybe_keys == null or maybe_values == null {
@@ -196,13 +354,9 @@ proc build_entry(store: Store, block: Int, ids: List[Int], tokens: List[Int], po
       }
       let keys = maybe_keys
       let values = maybe_values
-      let key_slice = tensor.slice(keys, 0, start, stop)?
-      tensor.eval(key_slice)?
-      let key_values = tensor.read_f32(key_slice)?
-      let value_slice = tensor.slice(values, 0, start, stop)?
-      tensor.eval(value_slice)?
-      let value_values = tensor.read_f32(value_slice)?
-      full_layers += [LayerData(index: li, positions: bs, keys: key_values, values: value_values)]
+      let key_bytes = tensor_le_bytes(keys, start, bs)?
+      let value_bytes = tensor_le_bytes(values, start, bs)?
+      full_layers += [LayerData(index: li, positions: bs, keys: key_bytes, values: value_bytes)]
     } else {
       var found: Boundary? = null
       for boundary in boundaries {
@@ -213,31 +367,180 @@ proc build_entry(store: Store, block: Int, ids: List[Int], tokens: List[Int], po
       if found == null {
         return Err(error.failure("boundary-missing"))
       }
-      let boundary = found ?? found ?? found ?? found
+      let boundary = found ?? found
       let data = layer_data_find(boundary.layers, li)?
       tail_layers += [data]
     }
   }
   let block_tokens = tokens[block * bs..(block + 1) * bs]
-  let payload = BlockPayload(version: 1, hash: hash, parent: parent, model_id: s.model_id,
-                             tokens: block_tokens, full: full_layers, tail: tail_layers, seq: s.clock + 1)
-  let checksum = checksum_of(payload)?
-  let envelope = BlockEnvelope(payload: payload, checksum: checksum)
-  let text = json.encode(envelope)?
-  let path = block_rel(s, hash)?
-  s.root.write_atomic(path, text)?
-  let entry = Entry(hash: hash, parent: parent, tokens: block_tokens, full: full_layers, tail: tail_layers,
-                    seq: s.clock + 1, bytes: text.byte_len())
-  s.entries = s.entries.set(hash, entry)
-  s.block_ids = s.block_ids.set(hash, id)
-  s.clock += 1
-  s.stored += 1
-  s.disk_bytes += text.byte_len()
-  Ok(s)
+  let payload = BlockPayload(version: BLOCK_VERSION, hash: hash, parent: parent, model_id: s.model_id,
+                             tokens: block_tokens, full: full_layers, tail: tail_layers, seq: seq)
+  let encoded = encode_payload(cfg, payload)?
+  let entry = Entry(hash: hash, parent: parent, tokens: block_tokens, full: full_layers,
+                    tail: tail_layers, seq: seq, bytes: encoded.len())
+  Ok(PreparedBlock(entry: entry, encoded: encoded))
 }
 
-proc enforce_bound(store: Store) -> Result[Store, Error] {
+proc parse_descriptor(data: Bytes, offset: Int, cfg: glimmer.Config) -> Result[LayerDesc, Error] {
+  let index = bytes.unpack_le(data, 4, offset)?
+  let kind = bytes.unpack_le(data, 1, offset + 4)?
+  let key_dtype = bytes.unpack_le(data, 1, offset + 5)?
+  let key_length = bytes.unpack_le(data, 4, offset + 6)?
+  let key_heads = bytes.unpack_le(data, 4, offset + 10)?
+  let key_dim = bytes.unpack_le(data, 4, offset + 14)?
+  let value_dtype = bytes.unpack_le(data, 1, offset + 18)?
+  let value_length = bytes.unpack_le(data, 4, offset + 19)?
+  let value_heads = bytes.unpack_le(data, 4, offset + 23)?
+  let value_dim = bytes.unpack_le(data, 4, offset + 27)?
+  if index < 0 or index >= cfg.num_hidden_layers {
+    return Err(error.failure("layer"))
+  }
+  if kind != 0 and kind != 1 {
+    return Err(error.failure("layer"))
+  }
+  if key_dtype != 0 or value_dtype != 0 {
+    return Err(error.failure("layer"))
+  }
+  if key_heads != cfg.num_key_value_heads or value_heads != cfg.num_key_value_heads {
+    return Err(error.failure("layer"))
+  }
+  if key_dim != cfg.head_dim or value_dim != cfg.head_dim {
+    return Err(error.failure("layer"))
+  }
+  let expected_kind = if cfg.layer_types.get(index)? == "full_attention" { 0 } else { 1 }
+  if kind != expected_kind {
+    return Err(error.failure("layer"))
+  }
+  Ok(LayerDesc(index: index, kind: kind, key_dtype: key_dtype, key_length: key_length,
+               key_heads: key_heads, key_dim: key_dim, value_dtype: value_dtype,
+               value_length: value_length, value_heads: value_heads, value_dim: value_dim))
+}
+
+proc read_payload(store: Store, child: RelPath, hash_part: Str,
+                  cfg: glimmer.Config) -> Result[BlockPayload, Error] {
+  let info = store.root.stat(child)?
+  let limit = max_block_bytes(cfg, store.block_size)?
+  if info.size > limit {
+    return Err(error.failure("oversized"))
+  }
+  if info.size < FIXED_HEADER_BYTES + CHECKSUM_BYTES {
+    return Err(error.failure("header"))
+  }
+  let data = store.root.read_bytes(child)?
+  let size = data.len()
+  if size > limit {
+    return Err(error.failure("oversized"))
+  }
+  if size < FIXED_HEADER_BYTES + CHECKSUM_BYTES {
+    return Err(error.failure("header"))
+  }
+  let checksum_offset = size - CHECKSUM_BYTES
+  let checksum_text = data.slice(checksum_offset, CHECKSUM_BYTES).utf8()?
+  if !hex_valid(checksum_text) {
+    return Err(error.failure("checksum"))
+  }
+  if data.slice(0, checksum_offset).sha256().hex() != checksum_text {
+    return Err(error.failure("checksum"))
+  }
+  if data.slice(0, 8) != BLOCK_MAGIC {
+    return Err(error.failure("header"))
+  }
+  if bytes.unpack_le(data, 4, 8)? != BLOCK_VERSION {
+    return Err(error.failure("header"))
+  }
+  let token_count = bytes.unpack_le(data, 4, 12)?
+  let layer_count = bytes.unpack_le(data, 4, 16)?
+  if token_count != store.block_size {
+    return Err(error.failure("tokens"))
+  }
+  if layer_count != cfg.num_hidden_layers {
+    return Err(error.failure("layer"))
+  }
+  if data.slice(20, 32) != raw_digest(store.model_id)? {
+    return Err(error.failure("header"))
+  }
+  if !hex_valid(hash_part) or data.slice(52, 32) != raw_digest(hash_part)? {
+    return Err(error.failure("header"))
+  }
+  let parent_flag = bytes.unpack_le(data, 1, 84)?
+  var parent: Str? = null
+  if parent_flag == 0 {
+    if data.slice(85, 32) != bytes.zero(32)? {
+      return Err(error.failure("header"))
+    }
+  } else if parent_flag == 1 {
+    parent = data.slice(85, 32).hex()
+  } else {
+    return Err(error.failure("header"))
+  }
+  let seq = bytes.unpack_le(data, 8, 117)?
+  if seq < 0 {
+    return Err(error.failure("header"))
+  }
+  let tokens_offset = FIXED_HEADER_BYTES
+  var tokens: List[Int] = []
+  for i in range(token_count) {
+    tokens += [bytes.unpack_le(data, 4, tokens_offset + i * 4)?]
+  }
+  let desc_offset = tokens_offset + token_count * 4
+  let payload_offset = desc_offset + layer_count * LAYER_DESC_BYTES
+  if payload_offset > checksum_offset {
+    return Err(error.failure("layer"))
+  }
+  var descriptors: List[LayerDesc] = []
+  var seen_indices: List[Int] = []
+  for i in range(layer_count) {
+    let desc = parse_descriptor(data, desc_offset + i * LAYER_DESC_BYTES, cfg)?
+    if desc.index in seen_indices {
+      return Err(error.failure("layer"))
+    }
+    seen_indices += [desc.index]
+    descriptors += [desc]
+  }
+  var cursor = payload_offset
+  var full_layers: List[LayerData] = []
+  var tail_layers: List[LayerData] = []
+  for desc in descriptors {
+    if desc.key_length < 1 or desc.key_length != desc.value_length {
+      return Err(error.failure("layer"))
+    }
+    if desc.kind == 0 {
+      if desc.key_length != store.block_size {
+        return Err(error.failure("layer"))
+      }
+    } else {
+      if desc.key_length > cfg.sliding_window {
+        return Err(error.failure("layer"))
+      }
+    }
+    let width = cfg.num_key_value_heads * cfg.head_dim
+    let byte_len = desc.key_length * width * 4
+    if cursor + byte_len * 2 > checksum_offset {
+      return Err(error.failure("layer"))
+    }
+    let keys = data.slice(cursor, byte_len)
+    let values = data.slice(cursor + byte_len, byte_len)
+    cursor += byte_len * 2
+    let layer = LayerData(index: desc.index, positions: desc.key_length, keys: keys, values: values)
+    if !validate_layer_data(cfg, layer, desc.kind == 0, store.block_size) {
+      return Err(error.failure("layer"))
+    }
+    if desc.kind == 0 {
+      full_layers += [layer]
+    } else {
+      tail_layers += [layer]
+    }
+  }
+  if cursor != checksum_offset {
+    return Err(error.failure("layer"))
+  }
+  Ok(BlockPayload(version: BLOCK_VERSION, hash: hash_part, parent: parent, model_id: store.model_id,
+                  tokens: tokens, full: full_layers, tail: tail_layers, seq: seq))
+}
+
+proc plan_bound(store: Store) -> Result[BoundPlan, Error] {
   var s = store
+  var evicted: List[Str] = []
   while s.entries.len() > s.max_persisted {
     var oldest_hash = ""
     var oldest_seq = -1
@@ -252,19 +555,15 @@ proc enforce_bound(store: Store) -> Result[Store, Error] {
       break
     }
     let entry = s.entries.get(oldest_hash)?
-    let path = block_rel(s, oldest_hash)?
-    match s.root.remove(path) {
-      Err(_) => (),
-      Ok(_) => ()
-    }
+    evicted += [oldest_hash]
     var pool = s.pool
     match s.block_ids.get(oldest_hash) {
       Err(_) => (),
       Ok(id) => {
         let released = blocks.release(pool, [id])
         pool = released.state
-        let evicted = blocks.evict(pool, id)
-        pool = evicted.state
+        let dropped = blocks.evict(pool, id)
+        pool = dropped.state
       }
     }
     s.pool = pool
@@ -273,40 +572,37 @@ proc enforce_bound(store: Store) -> Result[Store, Error] {
     s.disk_bytes -= entry.bytes
     s.evictions += 1
   }
-  Ok(s)
+  Ok(BoundPlan(store: s, evicted: evicted))
 }
 
-proc read_payload(store: Store, child: RelPath, name: Str, hash_part: Str,
-                  cfg: glimmer.Config) -> Result[ParsedEnvelope, Error] {
-  let info = store.root.stat(child)?
-  if info.size > MAX_BLOCK_BYTES {
-    return Err(error.failure("oversized"))
+proc remove_path(root: FsRoot, path: RelPath) -> Bool {
+  match root.remove(path) {
+    Err(_) => false,
+    Ok(_) => true
   }
-  let text = store.root.read_text(child)?
-  let decoded = json.decode(text)?
-  let envelope = decoded.require(BlockEnvelope)?
-  let payload = envelope.payload
-  if payload.version != 1 or payload.hash != hash_part or payload.model_id != store.model_id {
-    return Err(error.failure("header"))
-  }
-  if payload.tokens.len() != store.block_size {
-    return Err(error.failure("tokens"))
-  }
-  let checksum = checksum_of(payload)?
-  if checksum != envelope.checksum {
-    return Err(error.failure("checksum"))
-  }
-  for layer in payload.full {
-    if !validate_layer_data(cfg, layer, true, store.block_size) {
-      return Err(error.failure("layer"))
+}
+
+proc restore_entry_file(root: FsRoot, cfg: glimmer.Config, store: Store, hash: Str) -> Bool {
+  match store.entries.get(hash) {
+    Err(_) => false,
+    Ok(entry) => {
+      let payload = BlockPayload(version: BLOCK_VERSION, hash: entry.hash, parent: entry.parent,
+                                 model_id: store.model_id, tokens: entry.tokens, full: entry.full,
+                                 tail: entry.tail, seq: entry.seq)
+      match encode_payload(cfg, payload) {
+        Err(_) => false,
+        Ok(encoded) => {
+          match block_rel(store, hash) {
+            Err(_) => false,
+            Ok(path) => match root.write_atomic(path, encoded) {
+              Err(_) => false,
+              Ok(_) => true
+            }
+          }
+        }
+      }
     }
   }
-  for layer in payload.tail {
-    if !validate_layer_data(cfg, layer, false, store.block_size) {
-      return Err(error.failure("layer"))
-    }
-  }
-  Ok(ParsedEnvelope(hash: payload.hash, payload: payload))
 }
 
 proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
@@ -318,13 +614,13 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
     },
     Ok(value) => value
   }
-  var parsed: List[ParsedEnvelope] = []
+  var parsed: List[BlockPayload] = []
   for child in listing.children {
     let name = child.name()
-    if !name.starts_with("block-") or !name.ends_with(".json") {
+    if !block_name(name) {
       continue
     }
-    let hash_part = name.byte_slice(6, name.byte_len() - 11)
+    let hash_part = name.byte_slice(6, name.byte_len() - 10)
     if !hex_valid(hash_part) {
       match s.root.remove(child) {
         Err(_) => (),
@@ -333,7 +629,7 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
       s.corrupt += 1
       continue
     }
-    match read_payload(s, child, name, hash_part, cfg) {
+    match read_payload(s, child, hash_part, cfg) {
       Err(_) => {
         match s.root.remove(child) {
           Err(_) => (),
@@ -346,9 +642,8 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
       }
     }
   }
-  let ordered = parsed |> sort-by { .payload.seq }
-  for item in ordered {
-    let payload = item.payload
+  let ordered = parsed |> sort-by { .seq }
+  for payload in ordered {
     var chain_id: Int? = null
     var parent_ok = payload.parent == null
     if let parent = payload.parent {
@@ -424,7 +719,6 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
   }
   for hash in s.entries.keys() {
     let entry = s.entries.get(hash)?
-    let id = s.block_ids.get(hash)?
     match s.root.stat(block_rel(s, hash)?) {
       Err(_) => (),
       Ok(info) => {
@@ -434,7 +728,17 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
       }
     }
   }
-  Ok(enforce_bound(s)?)
+  let planned = plan_bound(s)?
+  for hash in planned.evicted {
+    let path = block_rel(planned.store, hash)?
+    match planned.store.root.remove(path) {
+      Err(_) => {
+        return Err(error.failure("cache-remove"))
+      },
+      Ok(_) => ()
+    }
+  }
+  Ok(planned.store)
 }
 
 ## Open or create a persistent prefix store for one model identity.
@@ -458,7 +762,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
     Ok(_) => ()
   }
   let id_path = identity_rel(store)?
-  let wanted = Identity(version: 1, model_id: model_id, model: model, block_size: block_size)
+  let wanted = Identity(version: 2, model_id: model_id, model: model, block_size: block_size)
   var fresh = true
   var mismatch = false
   match root.read_text(id_path) {
@@ -474,7 +778,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
               mismatch = true
             },
             Ok(existing) => {
-              if existing.version != 1 or existing.model_id != model_id or existing.model != model
+              if existing.version != 2 or existing.model_id != model_id or existing.model != model
                  or existing.block_size != block_size {
                 mismatch = true
               } else {
@@ -493,7 +797,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
       Ok(listing) => {
         for child in listing.children {
           let name = child.name()
-          if name.starts_with("block-") and name.ends_with(".json") {
+          if name.starts_with("block-") and (name.ends_with(".bin") or name.ends_with(".json")) {
             match root.remove(child) {
               Err(_) => (),
               Ok(_) => ()
@@ -547,13 +851,14 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
   if hashes.len() * bs != matched {
     return Err(error.failure("cache-match"))
   }
-  let width = cfg.num_key_value_heads * cfg.head_dim
+  let kv_heads = cfg.num_key_value_heads
+  let head_dim = cfg.head_dim
   var layers: List[generation.LayerCache] = []
   for li in range(cfg.num_hidden_layers) {
     let kind = cfg.layer_types.get(li)?
     if kind == "full_attention" {
-      var keys: List[Float] = []
-      var values: List[Float] = []
+      var key_parts: List[Bytes] = []
+      var value_parts: List[Bytes] = []
       for hash in hashes {
         let entry = match store.entries.get(hash) {
           Err(_) => {
@@ -562,15 +867,11 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
           Ok(value) => value
         }
         let data = layer_data_find(entry.full, li)?
-        for value in data.keys {
-          keys += [value]
-        }
-        for value in data.values {
-          values += [value]
-        }
+        key_parts += [data.keys]
+        value_parts += [data.values]
       }
-      let kt = tensor.from_f32([matched, cfg.num_key_value_heads, cfg.head_dim], keys, device)?
-      let vt = tensor.from_f32([matched, cfg.num_key_value_heads, cfg.head_dim], values, device)?
+      let kt = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(key_parts), device)?
+      let vt = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(value_parts), device)?
       layers += [generation.LayerCache(keys: kt, values: vt, length: matched)]
     } else {
       let last_hash = hashes.get(hashes.len() - 1)?
@@ -582,8 +883,8 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
       }
       let data = layer_data_find(entry.tail, li)?
       let positions = data.positions
-      let kt = tensor.from_f32([positions, cfg.num_key_value_heads, cfg.head_dim], data.keys, device)?
-      let vt = tensor.from_f32([positions, cfg.num_key_value_heads, cfg.head_dim], data.values, device)?
+      let kt = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.keys, device)?
+      let vt = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.values, device)?
       layers += [generation.LayerCache(keys: kt, values: vt, length: positions)]
     }
   }
@@ -617,10 +918,9 @@ export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: In
     }
     let keys = maybe_keys
     let values = maybe_values
-    tensor.eval(keys)?
-    tensor.eval(values)?
-    layers += [LayerData(index: li, positions: layer.length, keys: tensor.read_f32(keys)?,
-                         values: tensor.read_f32(values)?)]
+    let key_bytes = tensor_le_bytes(keys, 0, layer.length)?
+    let value_bytes = tensor_le_bytes(values, 0, layer.length)?
+    layers += [LayerData(index: li, positions: layer.length, keys: key_bytes, values: value_bytes)]
   }
   Ok(Boundary(block: block, layers: layers))
 }
@@ -651,12 +951,76 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
   }
   let ids = found.blocks + new_ids
   let published = blocks.publish(allocated.state, ids, tokens, cached_blocks, total_blocks)?
-  var s = store
-  s.pool = published
+  var candidate = store
+  candidate.pool = published
+  var prepared: List[PreparedBlock] = []
+  var seq = candidate.clock + 1
   for block in range(cached_blocks, total_blocks) {
-    s = build_entry(s, block, ids, tokens, published, boundaries, cache, cfg, device)?
+    let item = prepare_block_entry(candidate, cfg, block, ids, tokens, published, boundaries, cache, seq)?
+    prepared += [item]
+    seq += 1
   }
-  enforce_bound(s)
+  var entries = candidate.entries
+  var block_ids = candidate.block_ids
+  for i in range(prepared.len()) {
+    let entry = prepared.get(i)?.entry
+    let id = ids.get(cached_blocks + i)?
+    entries = entries.set(entry.hash, entry)
+    block_ids = block_ids.set(entry.hash, id)
+    candidate.disk_bytes += entry.bytes
+    candidate.stored += 1
+    candidate.clock += 1
+  }
+  candidate.entries = entries
+  candidate.block_ids = block_ids
+  let planned = plan_bound(candidate)?
+  let final = planned.store
+  var written: List[Str] = []
+  var write_failed = false
+  for i in range(prepared.len()) {
+    let item = prepared.get(i)?
+    let path = block_rel(store, item.entry.hash)?
+    match store.root.write_atomic(path, item.encoded) {
+      Err(_) => {
+        write_failed = true
+      },
+      Ok(_) => {
+        written += [item.entry.hash]
+      }
+    }
+    if write_failed {
+      break
+    }
+  }
+  if write_failed {
+    for hash in written {
+      let path = block_rel(store, hash)?
+      match store.root.remove(path) {
+        Err(_) => (),
+        Ok(_) => ()
+      }
+    }
+    return Err(error.failure("cache-write"))
+  }
+  var removed_old: List[Str] = []
+  for hash in planned.evicted {
+    let path = block_rel(store, hash)?
+    if !remove_path(store.root, path) {
+      for new_hash in written {
+        let new_path = block_rel(store, new_hash)?
+        match store.root.remove(new_path) {
+          Err(_) => (),
+          Ok(_) => ()
+        }
+      }
+      for old_hash in removed_old {
+        let _restored = restore_entry_file(store.root, cfg, store, old_hash)
+      }
+      return Err(error.failure("cache-remove"))
+    }
+    removed_old += [hash]
+  }
+  Ok(final)
 }
 
 ## Store statistics.
@@ -718,6 +1082,9 @@ proc append_boundary(items: List[Boundary], boundary: Boundary) -> List[Boundary
 }
 
 ## Advance the server one tick, capturing boundaries and committing completed requests.
+## A failed block write or eviction removal returns Err("cache-write" or
+## "cache-remove") and leaves the Session unchanged; retrying after the fault
+## clears repeats the tick and commit.
 export proc session_tick(session: Session, cfg: glimmer.Config, paused: Bool, over_limit: Bool,
                          device: Str) -> Result[Session, Error] {
   var s = session

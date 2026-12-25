@@ -51,12 +51,14 @@ proc cache_files(root_fs: FsRoot) -> Result[FileInfo, Error] {
       var total = 0
       for child in listing.children {
         let name = child.name()
-        if name.starts_with("block-") and name.ends_with(".json") {
-          count += 1
+        if name.starts_with("block-") and name.ends_with(".bin") {
           match root_fs.stat(child) {
             Err(_) => (),
             Ok(info) => {
-              total += info.size
+              if info.kind == "file" {
+                count += 1
+                total += info.size
+              }
             }
           }
         }
@@ -149,23 +151,10 @@ proc open_case(name: Str, block_size: Int, max_blocks: Int, initial: Int, max_pe
 
 type SubmitOutcome = {session: prefix_cache.Session, code: Str}
 
-proc cache_root_to_envelope(root_fs: FsRoot, hash: Str) -> Result[prefix_cache.BlockEnvelope, Error] {
-  let text = root_fs.read_text(Path("cache/block-" + hash + ".json").require(RelPath)?)?
-  json.decode(text)?.require(prefix_cache.BlockEnvelope)
-}
-
 proc submit_code(session: prefix_cache.Session, id: Str, body: Str, device: Str) -> Result[SubmitOutcome, Error] {
   match prefix_cache.session_submit(session, id, body, cfg, device) {
     Err(e) => Ok(SubmitOutcome(session: session, code: e.message)),
     Ok(value) => Ok(SubmitOutcome(session: value, code: "ok"))
-  }
-}
-
-proc flip_char(ch: Str) -> Str {
-  if ch == "0" {
-    "1"
-  } else {
-    "0"
   }
 }
 
@@ -175,6 +164,94 @@ proc digest_code(ch: Str) -> Str {
   } else {
     "f"
   }
+}
+
+proc replace_byte(data: Bytes, offset: Int, value: Int) -> Result[Bytes, Error] {
+  if offset < 0 or offset >= data.len() {
+    return Err(error.failure("range"))
+  }
+  let one = bytes.from_ints([value])?
+  let head = data.slice(0, offset)
+  let tail = data.slice(offset + 1, data.len() - offset - 1)
+  Ok(bytes.concat([head, one, tail]))
+}
+
+proc flip_byte(data: Bytes, offset: Int) -> Result[Bytes, Error] {
+  let current = data.byte_at(offset) ?? 0
+  let next = if current == 0 { 1 } else { 0 }
+  replace_byte(data, offset, next)
+}
+
+proc reseal_bytes(data: Bytes) -> Result[Bytes, Error] {
+  if data.len() <= 64 {
+    return Err(error.failure("range"))
+  }
+  let cut = data.len() - 64
+  let body = data.slice(0, cut)
+  Ok(bytes.concat([body, bytes.from_text(body.sha256().hex())]))
+}
+
+type TickResult = {session: prefix_cache.Session, code: Str}
+
+proc run_ticks(session: prefix_cache.Session, id: Str, device: Str) -> Result[TickResult, Error] {
+  var s = session
+  var code = ""
+  var steps = 0
+  while steps < 120 {
+    let slot = s.server.requests.get(id)?
+    if slot.closed {
+      break
+    }
+    match prefix_cache.session_tick(s, cfg, false, false, device) {
+      Err(e) => {
+        code = e.message
+        break
+      },
+      Ok(value) => {
+        s = value
+        steps += 1
+      }
+    }
+  }
+  Ok(TickResult(session: s, code: code))
+}
+
+proc prompt_block_hashes(block_size: Int, tokens: List[Int]) -> Result[List[Str], Error] {
+  let full = tokens.len() / block_size
+  if full < 1 {
+    return Err(error.failure("cache-hash"))
+  }
+  let base = blocks.start(block_size, 128, 2, "fx")?
+  let allocated = blocks.allocate(base, full)
+  var ids: List[Int] = []
+  var ok = false
+  if let picked = allocated.blocks {
+    ids = picked
+    ok = true
+  }
+  if !ok {
+    return Err(error.failure("cache-hash"))
+  }
+  let published = blocks.publish(allocated.state, ids, tokens, 0, full)?
+  let found = blocks.lookup(published, tokens)
+  Ok(found.hashes)
+}
+
+proc first_block_hash(block_size: Int, tokens: List[Int]) -> Result[Str, Error] {
+  let hashes = prompt_block_hashes(block_size, tokens)?
+  hashes.get(0)?
+}
+
+type PressureRow = {name: Str, stats: StatsView, pool: List[Int], files: FileInfo}
+
+type PressureOutcome = {session: prefix_cache.Session, row: PressureRow}
+
+proc pressure_step(session: prefix_cache.Session, name: Str, id: Str, body: Str, device: Str) -> Result[PressureOutcome, Error] {
+  var s = prefix_cache.session_submit(session, id, body, cfg, device)?
+  s = run_until_closed(s, id, device)?
+  let row = PressureRow(name: name, stats: stats_view(s.store), pool: stats_list(s.store.pool),
+                        files: cache_files(session.store.root)?)
+  Ok(PressureOutcome(session: s, row: row))
 }
 
 if dev == "cpu" {
@@ -432,9 +509,9 @@ if dev == "cpu" {
   }
   emit("invalidation.cache_config", config_error)?
 
-  ## Corruption identity.
-  let corrupt_open = open_case("case-corrupt", 3, 8, 8, 16, model_id)?
-  var sc = new_server(corrupt_open.store, "cpu", weights, 3, 3)?
+  ## Corruption identity (binary block format).
+  let corrupt_open = open_case("case-corrupt", 2, 16, 8, 16, model_id)?
+  var sc = new_server(corrupt_open.store, "cpu", weights, 2, 2)?
   sc = prefix_cache.session_submit(sc, "c1", bodies.get("c1")?, cfg, "cpu")?
   sc = run_until_closed(sc, "c1", "cpu")?
   emit("corrupt.before.stats", stats_view(sc.store))?
@@ -452,30 +529,74 @@ if dev == "cpu" {
   let h3 = hashes.get(3)?
   let h4 = hashes.get(4)?
   let h5 = hashes.get(5)?
-  # malformed file name
-  cache_root.write(Path("cache/block-xyz.json").require(RelPath)?, "{}")?
-  # invalid JSON
-  cache_root.write(Path("cache/block-" + h1 + ".json").require(RelPath)?, "{not json")?
-  # checksum tamper: flip one hex digit of the checksum
-  let text2 = cache_root.read_text(Path("cache/block-" + h2 + ".json").require(RelPath)?)?
-  let cpos = (text2.find("\"checksum\":\"") ?? -1) + 12
-  let tampered2 = text2.byte_slice(0, cpos) + flip_char(text2.byte_slice(cpos, 1)) + text2.byte_slice(cpos + 1)
-  cache_root.write(Path("cache/block-" + h2 + ".json").require(RelPath)?, tampered2)?
-  # wrong file name for a valid envelope (header hash mismatch)
-  let text3 = cache_root.read_text(Path("cache/block-" + h3 + ".json").require(RelPath)?)?
-  let bad_name_hash = h3.byte_slice(0, 63) + digest_code(h3.byte_slice(63, 1))
-  cache_root.write(Path("cache/block-" + bad_name_hash + ".json").require(RelPath)?, text3)?
-  # empty and oversized files
-  cache_root.write(Path("cache/block-" + h4 + ".json").require(RelPath)?, "")?
+  let h6 = hashes.get(6)?
+  let h7 = hashes.get(7)?
+  let h8 = hashes.get(8)?
+  let h0_bytes = cache_root.read_bytes(Path("cache/block-" + h0 + ".bin").require(RelPath)?)?
+  let h1_bytes = cache_root.read_bytes(Path("cache/block-" + h1 + ".bin").require(RelPath)?)?
+  let h2_bytes = cache_root.read_bytes(Path("cache/block-" + h2 + ".bin").require(RelPath)?)?
+  let h3_bytes = cache_root.read_bytes(Path("cache/block-" + h3 + ".bin").require(RelPath)?)?
+  let h4_bytes = cache_root.read_bytes(Path("cache/block-" + h4 + ".bin").require(RelPath)?)?
+  let h5_bytes = cache_root.read_bytes(Path("cache/block-" + h5 + ".bin").require(RelPath)?)?
+  let h6_bytes = cache_root.read_bytes(Path("cache/block-" + h6 + ".bin").require(RelPath)?)?
+  let h8_bytes = cache_root.read_bytes(Path("cache/block-" + h8 + ".bin").require(RelPath)?)?
+  let payload_offset = 125 + 2 * 4 + 2 * 31
+  emit("layout.length", h0_bytes.len())?
+  emit("layout.magic", h0_bytes.slice(0, 8).hex())?
+  emit("layout.version", bytes.unpack_le(h0_bytes, 4, 8)?)?
+  emit("layout.token_count", bytes.unpack_le(h0_bytes, 4, 12)?)?
+  emit("layout.layer_count", bytes.unpack_le(h0_bytes, 4, 16)?)?
+  emit("layout.model_id", h0_bytes.slice(20, 32).hex())?
+  emit("layout.hash", h0_bytes.slice(52, 32).hex())?
+  emit("layout.parent_flag", bytes.unpack_le(h0_bytes, 1, 84)?)?
+  emit("layout.parent", h0_bytes.slice(85, 32).hex())?
+  emit("layout.seq", bytes.unpack_le(h0_bytes, 8, 117)?)?
+  emit("layout.tokens_offset", 125)?
+  emit("layout.descriptors_offset", 125 + 2 * 4)?
+  emit("layout.payload_offset", payload_offset)?
+  let layout_cut = h0_bytes.len() - 64
+  emit("layout.checksum_offset", layout_cut)?
+  emit("layout.checksum", h0_bytes.slice(layout_cut, 64).utf8()?)?
+  emit("layout.body_sha256", h0_bytes.slice(0, layout_cut).sha256().hex())?
+  let h1_bad = h1_bytes.slice(0, h1_bytes.len() / 2)
+  let h2_bad = flip_byte(h2_bytes, payload_offset)?
+  let h3_bad = flip_byte(h3_bytes, 117)?
+  let h4_bad = reseal_bytes(flip_byte(h4_bytes, 0)?)?
+  let h5_bad = reseal_bytes(flip_byte(h5_bytes, 8)?)?
+  let h6_bad = reseal_bytes(flip_byte(h6_bytes, 20)?)?
   let big = "x".repeat(70000)?
-  cache_root.write(Path("cache/block-" + h5 + ".json").require(RelPath)?, big)?
-  let store_c2 = prefix_cache.open_store(corrupt_open.case_root, "fx", model_id, cfg, 3, 8, 8, 16)?
+  let empty_bytes = bytes.from_text("")
+  match cache_root.mkdir(p"fixtures") {
+    Err(_) => (),
+    Ok(_) => ()
+  }
+  cache_root.write(Path("fixtures/valid.bin").require(RelPath)?, h0_bytes)?
+  cache_root.write(Path("fixtures/truncated.bin").require(RelPath)?, h1_bad)?
+  cache_root.write(Path("fixtures/payload-flip.bin").require(RelPath)?, h2_bad)?
+  cache_root.write(Path("fixtures/header-flip.bin").require(RelPath)?, h3_bad)?
+  cache_root.write(Path("fixtures/wrong-magic.bin").require(RelPath)?, h4_bad)?
+  cache_root.write(Path("fixtures/wrong-version.bin").require(RelPath)?, h5_bad)?
+  cache_root.write(Path("fixtures/wrong-model.bin").require(RelPath)?, h6_bad)?
+  cache_root.write(Path("fixtures/empty.bin").require(RelPath)?, empty_bytes)?
+  cache_root.write(Path("fixtures/oversized.bin").require(RelPath)?, big)?
+  cache_root.write(Path("cache/block-xyz.bin").require(RelPath)?, empty_bytes)?
+  cache_root.write_atomic(Path("cache/block-" + h1 + ".bin").require(RelPath)?, h1_bad)?
+  cache_root.write_atomic(Path("cache/block-" + h2 + ".bin").require(RelPath)?, h2_bad)?
+  cache_root.write_atomic(Path("cache/block-" + h3 + ".bin").require(RelPath)?, h3_bad)?
+  cache_root.write_atomic(Path("cache/block-" + h4 + ".bin").require(RelPath)?, h4_bad)?
+  cache_root.write_atomic(Path("cache/block-" + h5 + ".bin").require(RelPath)?, h5_bad)?
+  cache_root.write_atomic(Path("cache/block-" + h6 + ".bin").require(RelPath)?, h6_bad)?
+  cache_root.write(Path("cache/block-" + h7 + ".bin").require(RelPath)?, big)?
+  let bad_name_hash = h8.byte_slice(0, 63) + digest_code(h8.byte_slice(63, 1))
+  cache_root.write(Path("cache/block-" + bad_name_hash + ".bin").require(RelPath)?, h8_bytes)?
+  cache_root.write(Path("cache/block-" + ("0".repeat(64)?) + ".bin").require(RelPath)?, empty_bytes)?
+  let store_c2 = prefix_cache.open_store(corrupt_open.case_root, "fx", model_id, cfg, 2, 16, 8, 16)?
   emit("corrupt.after.stats", stats_view(store_c2))?
   emit("corrupt.after.files", cache_files(corrupt_open.case_root)?)?
   let look_after = prefix_cache.lookup(store_c2, prompt_c1x + c_tokens)
   emit("corrupt.after.matched", look_after.matched)?
   emit("corrupt.after.hashes", look_after.hashes)?
-  ## Token count and layer shape corruptions (resealed).
+  ## Token count and layer shape corruptions (valid checksum).
   let shape_open = open_case("case-shape", 3, 8, 8, 16, model_id)?
   var ss = new_server(shape_open.store, "cpu", weights, 3, 3)?
   ss = prefix_cache.session_submit(ss, "s1", bodies.get("c2")?, cfg, "cpu")?
@@ -489,27 +610,14 @@ if dev == "cpu" {
   let sh1 = sh.get(1)?
   let sh2 = sh.get(2)?
   let sh3 = sh.get(3)?
-  let e1 = cache_root_to_envelope(shape_open.case_root, sh1)?
-  let p1 = e1.payload
-  let e1_bad = prefix_cache.BlockPayload(version: p1.version, hash: p1.hash, parent: p1.parent,
-    model_id: p1.model_id, tokens: p1.tokens[0..p1.tokens.len() - 1], full: p1.full, tail: p1.tail, seq: p1.seq)
-  shape_open.case_root.write(Path("cache/block-" + sh1 + ".json").require(RelPath)?,
-    json.encode(prefix_cache.seal(e1_bad)?)?)?
-  let e2 = cache_root_to_envelope(shape_open.case_root, sh2)?
-  let p2 = e2.payload
-  var bad_full: List[prefix_cache.LayerData] = []
-  for layer in p2.full {
-    if bad_full.len() == 0 {
-      bad_full += [prefix_cache.LayerData(index: layer.index, positions: layer.positions,
-        keys: layer.keys[0..layer.keys.len() - 1], values: layer.values)]
-    } else {
-      bad_full += [layer]
-    }
-  }
-  let e2_bad = prefix_cache.BlockPayload(version: p2.version, hash: p2.hash, parent: p2.parent,
-    model_id: p2.model_id, tokens: p2.tokens, full: bad_full, tail: p2.tail, seq: p2.seq)
-  shape_open.case_root.write(Path("cache/block-" + sh2 + ".json").require(RelPath)?,
-    json.encode(prefix_cache.seal(e2_bad)?)?)?
+  let sh1_path = Path("cache/block-" + sh1 + ".bin").require(RelPath)?
+  let sh2_path = Path("cache/block-" + sh2 + ".bin").require(RelPath)?
+  let sh1_bytes = shape_open.case_root.read_bytes(sh1_path)?
+  let sh2_bytes = shape_open.case_root.read_bytes(sh2_path)?
+  let sh1_bad = reseal_bytes(replace_byte(sh1_bytes, 12, 2)?)?
+  let sh2_bad = reseal_bytes(replace_byte(sh2_bytes, 125 + 3 * 4 + 6, 2)?)?
+  shape_open.case_root.write_atomic(sh1_path, sh1_bad)?
+  shape_open.case_root.write_atomic(sh2_path, sh2_bad)?
   let store_sh = prefix_cache.open_store(shape_open.case_root, "fx", model_id, cfg, 3, 8, 8, 16)?
   emit("shape.after.stats", stats_view(store_sh))?
   emit("shape.after.files", cache_files(shape_open.case_root)?)?
@@ -553,6 +661,125 @@ if dev == "cpu" {
   let look_a = prefix_cache.lookup(look_b.store, prompt_a)
   emit("bounded.lookup_a", look_a.matched)?
   emit("bounded.lookup_a_stats", stats_view(look_a.store))?
+
+  ## Disk-failure identity.
+  let disk_open = open_case("case-diskfail", 6, 64, 8, 32, model_id)?
+  var sd0 = new_server(disk_open.store, "cpu", weights, 6, 6)?
+  sd0 = prefix_cache.session_submit(sd0, "da", bodies.get("b1")?, cfg, "cpu")?
+  sd0 = run_until_closed(sd0, "da", "cpu")?
+  emit("diskfail.base.stats", stats_view(sd0.store))?
+  emit("diskfail.base.files", cache_files(disk_open.case_root)?)?
+  let prompt_b1_df = prompt_of(bodies.get("b1")?)?
+  let base_hash = first_block_hash(6, prompt_b1_df)?
+  let base_path = Path("cache/block-" + base_hash + ".bin").require(RelPath)?
+  let base_bytes = disk_open.case_root.read_bytes(base_path)?
+  emit("diskfail.base.digest", base_bytes.sha256().hex())?
+  let prompt_r1_df = prompt_of(bodies.get("r1")?)?
+  let fail_hash = first_block_hash(6, prompt_r1_df)?
+  let fail_path = Path("cache/block-" + fail_hash + ".bin").require(RelPath)?
+  let dir_ready = match disk_open.case_root.mkdir(fail_path) {
+    Err(_) => false,
+    Ok(_) => true
+  }
+  emit("diskfail.write.dir_ready", dir_ready)?
+  var sw = new_server(sd0.store, "cpu", weights, 6, 6)?
+  sw = prefix_cache.session_submit(sw, "df1", bodies.get("r1")?, cfg, "cpu")?
+  emit("diskfail.write.matched", sw.matched)?
+  emit("diskfail.write.after_submit", stats_view(sw.store))?
+  let wr = run_ticks(sw, "df1", "cpu")?
+  emit("diskfail.write.code", wr.code)?
+  emit("diskfail.write.stats", stats_view(wr.session.store))?
+  emit("diskfail.write.files", cache_files(disk_open.case_root)?)?
+  let base_after = disk_open.case_root.read_bytes(base_path)?
+  emit("diskfail.write.digest_after", base_after.sha256().hex())?
+  match disk_open.case_root.remove(fail_path, dir: true) {
+    Err(_) => (),
+    Ok(_) => ()
+  }
+  let wr2 = run_ticks(wr.session, "df1", "cpu")?
+  emit("diskfail.write.recover.code", wr2.code)?
+  emit("diskfail.write.recover.tokens", slot_tokens(wr2.session, "df1"?)?)?
+  emit("diskfail.write.recover.finish", slot_finish(wr2.session, "df1"?)?)?
+  emit("diskfail.write.recover.stats", stats_view(wr2.session.store))?
+  emit("diskfail.write.recover.files", cache_files(disk_open.case_root)?)?
+
+  ## Disk-failure during eviction removal.
+  let evict_open = open_case("case-diskfail-evict", 6, 16, 8, 3, model_id)?
+  var se = new_server(evict_open.store, "cpu", weights, 6, 6)?
+  se = prefix_cache.session_submit(se, "ea", bodies.get("r1")?, cfg, "cpu")?
+  se = run_until_closed(se, "ea", "cpu")?
+  emit("diskfail.evict.base.stats", stats_view(se.store))?
+  emit("diskfail.evict.base.files", cache_files(evict_open.case_root)?)?
+  let prompt_r1_e = prompt_of(bodies.get("r1")?)?
+  let prompt_r1_hashes = prompt_block_hashes(6, prompt_r1_e)?
+  let old_hash = prompt_r1_hashes.get(1)?
+  let old_path = Path("cache/block-" + old_hash + ".bin").require(RelPath)?
+  let old_bytes = evict_open.case_root.read_bytes(old_path)?
+  let removed = match evict_open.case_root.remove(old_path) {
+    Err(_) => false,
+    Ok(_) => true
+  }
+  let made_dir = match evict_open.case_root.mkdir(old_path) {
+    Err(_) => false,
+    Ok(_) => true
+  }
+  emit("diskfail.evict.sabotage", [removed, made_dir])?
+  var se2 = new_server(se.store, "cpu", weights, 6, 6)?
+  se2 = prefix_cache.session_submit(se2, "eb", bodies.get("b3")?, cfg, "cpu")?
+  emit("diskfail.evict.after_submit", stats_view(se2.store))?
+  let er = run_ticks(se2, "eb", "cpu")?
+  emit("diskfail.evict.code", er.code)?
+  emit("diskfail.evict.stats", stats_view(er.session.store))?
+  match evict_open.case_root.remove(old_path, dir: true) {
+    Err(_) => (),
+    Ok(_) => ()
+  }
+  evict_open.case_root.write(old_path, old_bytes)?
+  emit("diskfail.evict.files", cache_files(evict_open.case_root)?)?
+  let er2 = run_ticks(er.session, "eb", "cpu")?
+  emit("diskfail.evict.recover.code", er2.code)?
+  emit("diskfail.evict.recover.tokens", slot_tokens(er2.session, "eb"?)?)?
+  emit("diskfail.evict.recover.finish", slot_finish(er2.session, "eb"?)?)?
+  emit("diskfail.evict.recover.stats", stats_view(er2.session.store))?
+  emit("diskfail.evict.recover.files", cache_files(evict_open.case_root)?)?
+
+  ## Pressure identity.
+  let pressure_open = open_case("case-pressure", 6, 12, 2, 4, model_id)?
+  var sp = new_server(pressure_open.store, "cpu", weights, 6, 6)?
+  var prows: List[PressureRow] = []
+  let p1out = pressure_step(sp, "q1", "pq1", bodies.get("q1")?, "cpu")?
+  sp = p1out.session
+  prows += [p1out.row]
+  let p2out = pressure_step(sp, "q2", "pq2", bodies.get("q2")?, "cpu")?
+  sp = p2out.session
+  prows += [p2out.row]
+  let prompt_q1_p = prompt_of(bodies.get("q1")?)?
+  let touch_q1_p = prefix_cache.lookup(sp.store, prompt_q1_p)
+  sp = { ...sp, store: touch_q1_p.store }
+  prows += [PressureRow(name: "touch_q1", stats: stats_view(sp.store), pool: stats_list(sp.store.pool),
+                        files: cache_files(pressure_open.case_root)?)]
+  emit("pressure.touch_q1_matched", touch_q1_p.matched)?
+  let p3out = pressure_step(sp, "q3", "pq3", bodies.get("q3")?, "cpu")?
+  sp = p3out.session
+  prows += [p3out.row]
+  let p4out = pressure_step(sp, "q4", "pq4", bodies.get("q4")?, "cpu")?
+  sp = p4out.session
+  prows += [p4out.row]
+  let p5out = pressure_step(sp, "q5", "pq5", bodies.get("q5")?, "cpu")?
+  sp = p5out.session
+  prows += [p5out.row]
+  emit("pressure.rows", prows)?
+  let prompt_q5_p = prompt_of(bodies.get("q5")?)?
+  let look_q5_p = prefix_cache.lookup(sp.store, prompt_q5_p)
+  emit("pressure.lookup_q5_matched", look_q5_p.matched)?
+  emit("pressure.lookup_q5_stats", stats_view(look_q5_p.store))?
+  let look_q1_p = prefix_cache.lookup(look_q5_p.store, prompt_q1_p)
+  emit("pressure.lookup_q1_matched", look_q1_p.matched)?
+  emit("pressure.lookup_q1_stats", stats_view(look_q1_p.store))?
+  let prompt_q2_p = prompt_of(bodies.get("q2")?)?
+  let look_q2_p = prefix_cache.lookup(look_q1_p.store, prompt_q2_p)
+  emit("pressure.lookup_q2_matched", look_q2_p.matched)?
+  emit("pressure.lookup_q2_stats", stats_view(look_q2_p.store))?
 } else {
   ## Metal restart identity.
   let weights_m = load_weights(root, "gpu")?
