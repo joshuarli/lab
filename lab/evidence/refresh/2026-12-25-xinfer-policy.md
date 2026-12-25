@@ -73,12 +73,13 @@ Changes by hand:
 - `free` and `evict` keep the donor's count, and `evictable` skips a queued block
   whose count is not 0. This is the repair.
 - The state no longer stores the total, allocated and free counters, because the
-  pool and the queue give them. Block hashes are kept only as text.
+  pool and the queue give them. Block hashes are kept only as text, and
+  `bytes.from_ints` replaces a table of all 256 bytes.
 - `allocate` refuses a negative count and `publish` a negative `cached`. Sol's
   module imitated what Python does with them, which no caller needs. The contract
   names both rules as ours.
 
-The judge now ends every `blocks` trace with those two negative calls and always
+The judge now ends every `blocks` trace that has a valid configuration with those two negative calls and always
 runs the failing seed `84b49c8cacedd4cd`. With the repair in `free` undone, that
 seed fails and the 12 public ones pass. The module agrees on these 13 traces and
 300 fresh ones. For the judge of the experiment, use commit `42364e7`.
