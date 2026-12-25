@@ -654,7 +654,10 @@ class PyServer:
                 doc = {"id": "chatcmpl-" + id, "object": "chat.completion", "model": self.model,
                        "choices": [{"index": 0, "message": message, "finish_reason": finish}], "usage": usage}
                 self.push(id, False, json.dumps(doc, separators=(",", ":"), sort_keys=True), True)
-        self.admit.finish(id)
+        if self.admit.finish(id) != "ok":
+            self.admit.waiting = [x for x in self.admit.waiting if x != id]
+            self.admit.prefilling = [x for x in self.admit.prefilling if x != id]
+            self.admit.running = [x for x in self.admit.running if x != id]
         if internal_reason == "aborted":
             self.aborted += 1
         else:
@@ -682,6 +685,7 @@ class PyServer:
         aborted, admitted = self.admit.step(paused, over_limit)
         for id in aborted:
             self._close(id, "aborted")
+        running_ids = list(self.admit.running)
         prefilling_ids = list(self.admit.prefilling)
         for id in prefilling_ids:
             slot = self.requests.get(id)
@@ -710,7 +714,6 @@ class PyServer:
                 gen["pending_prompt"] = pending[size:]
             if len(gen["pending_prompt"]) == 0:
                 self.admit.prefilled(id)
-        running_ids = list(self.admit.running)
         tokens_by = {}
         reasons = {}
         decode_ids = []
@@ -811,9 +814,7 @@ def eot_boost(eot: int) -> list[float]:
 
 
 def build_script(tok: toklib.Tokenizer, prompt_len: int, chunk: int, tokens: list[int]) -> list[list[float]]:
-    chunks = (prompt_len + chunk - 1) // chunk
-    pad = max(0, chunks - 1)
-    return [logits_for(1)] * pad + [logits_for(t) for t in tokens]
+    return [logits_for(t) for t in tokens]
 
 
 def parse_cases() -> list[dict]:
@@ -967,36 +968,56 @@ def tool_raw_texts() -> dict[str, str]:
 FX_SCRIPT_TEXT = "<|start|>assistant to=self<|message|>r<|eom|><|start|>assistant<|message|>a<|eom|><|eot|>"
 
 
-def admission_trace() -> dict:
-    ops = [
-        {"op": "submit", "id": "w1", "n": 3, "paused": False, "over": False},
-        {"op": "abort", "id": "ghost", "n": 0, "paused": False, "over": False},
-        {"op": "submit", "id": "ghost", "n": 2, "paused": False, "over": False},
-        {"op": "submit", "id": "w2", "n": 3, "paused": False, "over": False},
-        {"op": "submit", "id": "w3", "n": 0, "paused": False, "over": False},
-        {"op": "submit", "id": "w4", "n": 4, "paused": False, "over": False},
-        {"op": "submit", "id": "w4", "n": 4, "paused": False, "over": False},
-        {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
-        {"op": "submit", "id": "w5", "n": 5, "paused": False, "over": False},
-        {"op": "step", "id": "", "n": 0, "paused": True, "over": False},
-        {"op": "abort", "id": "w5", "n": 0, "paused": False, "over": False},
-        {"op": "abort", "id": "w5", "n": 0, "paused": False, "over": False},
-        {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
-        {"op": "prefilled", "id": "w1", "n": 0, "paused": False, "over": False},
-        {"op": "prefilled", "id": "w1", "n": 0, "paused": False, "over": False},
-        {"op": "step", "id": "", "n": 0, "paused": False, "over": True},
-        {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
-        {"op": "finish", "id": "w1", "n": 0, "paused": False, "over": False},
-        {"op": "finish", "id": "w1", "n": 0, "paused": False, "over": False},
-        {"op": "prefilled", "id": "w2", "n": 0, "paused": False, "over": False},
-        {"op": "finish", "id": "w2", "n": 0, "paused": False, "over": False},
-        {"op": "fail", "id": "", "n": 0, "paused": False, "over": False},
-        {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
-        {"op": "submit", "id": "w6", "n": 1, "paused": False, "over": False},
-        {"op": "abort", "id": "w6", "n": 0, "paused": False, "over": False},
-        {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
-    ]
-    return {"slots": 2, "ops": ops}
+def admission_trace() -> list[dict]:
+    basic = {
+        "name": "basic",
+        "slots": 2,
+        "ops": [
+            {"op": "submit", "id": "w1", "n": 3, "paused": False, "over": False},
+            {"op": "abort", "id": "ghost", "n": 0, "paused": False, "over": False},
+            {"op": "submit", "id": "ghost", "n": 2, "paused": False, "over": False},
+            {"op": "submit", "id": "w2", "n": 3, "paused": False, "over": False},
+            {"op": "submit", "id": "w3", "n": 0, "paused": False, "over": False},
+            {"op": "submit", "id": "w4", "n": 4, "paused": False, "over": False},
+            {"op": "submit", "id": "w4", "n": 4, "paused": False, "over": False},
+            {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
+            {"op": "submit", "id": "w5", "n": 5, "paused": False, "over": False},
+            {"op": "abort", "id": "w1", "n": 0, "paused": False, "over": False},
+            {"op": "abort", "id": "w3", "n": 0, "paused": False, "over": False},
+            {"op": "abort", "id": "w4", "n": 0, "paused": False, "over": False},
+            {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
+            {"op": "submit", "id": "w6", "n": 6, "paused": False, "over": False},
+            {"op": "prefilled", "id": "w2", "n": 0, "paused": False, "over": False},
+            {"op": "prefilled", "id": "w2", "n": 0, "paused": False, "over": False},
+            {"op": "submit", "id": "w7", "n": 7, "paused": False, "over": False},
+            {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
+            {"op": "abort", "id": "w2", "n": 0, "paused": False, "over": False},
+            {"op": "abort", "id": "w6", "n": 0, "paused": False, "over": False},
+            {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
+            {"op": "prefilled", "id": "w7", "n": 0, "paused": False, "over": False},
+            {"op": "finish", "id": "w7", "n": 0, "paused": False, "over": False},
+            {"op": "finish", "id": "w7", "n": 0, "paused": False, "over": False},
+            {"op": "step", "id": "", "n": 0, "paused": True, "over": False},
+            {"op": "step", "id": "", "n": 0, "paused": False, "over": True},
+            {"op": "step", "id": "", "n": 0, "paused": False, "over": False},
+        ],
+    }
+    wide_ops = []
+    for i in range(36):
+        wide_ops.append({"op": "submit", "id": f"x{i}", "n": 1, "paused": False, "over": False})
+    wide_ops.append({"op": "submit", "id": "x36", "n": 1, "paused": False, "over": False})
+    wide_ops.append({"op": "submit", "id": "x36", "n": 1, "paused": False, "over": False})
+    wide_ops.append({"op": "step", "id": "", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "prefilled", "id": "x0", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "abort", "id": "x1", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "abort", "id": "x2", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "step", "id": "", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "step", "id": "", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "prefilled", "id": "x3", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "fail", "id": "", "n": 0, "paused": False, "over": False})
+    wide_ops.append({"op": "step", "id": "", "n": 0, "paused": False, "over": False})
+    wide = {"name": "wide", "slots": 9, "ops": wide_ops}
+    return [basic, wide]
 
 
 def admission_rows(trace: dict) -> list[dict]:
@@ -1022,6 +1043,47 @@ def admission_rows(trace: dict) -> list[dict]:
         rows.append({"result": result, "first": first, "second": second,
                      "waiting": ad.waiting[:], "prefilling": ad.prefilling[:], "running": ad.running[:]})
     return rows
+
+
+def admission_asserts(traces: list[dict], outputs: list[list[dict]]) -> None:
+    codes = set()
+    multi_abort = False
+    fail_three = False
+    prefilling_abort = False
+    running_abort = False
+    for trace, rows in zip(traces, outputs):
+        ad = PyAdmission(trace["slots"])
+        for op, row in zip(trace["ops"], rows):
+            codes.add(row["result"])
+            kind = op["op"]
+            if kind == "submit":
+                ad.submit(op["id"], op["n"])
+            elif kind == "abort":
+                if op["id"] in ad.prefilling:
+                    prefilling_abort = True
+                if op["id"] in ad.running:
+                    running_abort = True
+                ad.abort(op["id"])
+            elif kind == "step":
+                first, _ = ad.step(op["paused"], op["over"])
+                if len(first) >= 2:
+                    multi_abort = True
+            elif kind == "prefilled":
+                ad.prefilled(op["id"])
+            elif kind == "finish":
+                ad.finish(op["id"])
+            elif kind == "fail":
+                if all(len(q) > 0 for q in (ad.waiting, ad.prefilling, ad.running)):
+                    fail_three = True
+                ad.fail_all()
+    if "queue-full" not in codes:
+        raise AssertionError("admission traces never hit queue-full")
+    if not multi_abort:
+        raise AssertionError("admission traces never abort two requests in one tick")
+    if not (prefilling_abort and running_abort):
+        raise AssertionError("admission traces never abort a prefilling and a running request")
+    if not fail_three:
+        raise AssertionError("admission traces never fail_all with waiting, prefilling and running occupied")
 
 
 def prepare(directory: Path) -> None:
@@ -1058,9 +1120,7 @@ def prepare(directory: Path) -> None:
     eot = tok.special["<|eot|>"]
     varied_frames = 3
     for key, body_name in [("s6", "sampled"), ("s7", "sampled-doc")]:
-        n = prompt_len(bodies[body_name])
-        chunks = (n + chunk - 1) // chunk
-        streaming_scripts[key] = [varied_logits()] * (max(0, chunks - 1) + varied_frames) + [eot_boost(eot)]
+        streaming_scripts[key] = [varied_logits()] * varied_frames + [eot_boost(eot)]
         streaming_bodies[key] = bodies[body_name]
 
     tools_scripts = {}
@@ -1176,6 +1236,15 @@ def expected_norm_events(outbox: list) -> list:
     return norm_events(outbox)
 
 
+def assert_no_closed_in_queues(srv: PyServer, where: str) -> None:
+    for qname, queue in (("waiting", srv.admit.waiting), ("prefilling", srv.admit.prefilling),
+                         ("running", srv.admit.running)):
+        for id in queue:
+            slot = srv.requests.get(id)
+            if slot is None or slot["closed"]:
+                raise AssertionError(f"{where}: closed/unknown request {id} left in {qname}")
+
+
 def active_rows(srv: PyServer) -> list[dict]:
     rows = []
     for id in sorted(srv.requests):
@@ -1266,9 +1335,12 @@ def run_single(srv: PyServer, id: str, body: str) -> tuple[list, list[int], str]
 def run_admission(records: dict, rep: Report, directory: Path) -> None:
     group = "4/synthetic/admission"
     rep.check(group, "start_zero", records.get("admission.start_zero"), "slots")
-    trace = admission_trace()
-    expected = admission_rows(trace)
-    rep.check(group, "rows", records.get("admission.rows"), expected)
+    traces = admission_trace()
+    outputs = [admission_rows(trace) for trace in traces]
+    admission_asserts(traces, outputs)
+    for trace, expected in zip(traces, outputs):
+        name = trace["name"]
+        rep.check(group, f"{trace['name']}.rows", records.get(f"admission.{name}.rows"), expected)
 
 
 def run_request(records: dict, rep: Report, directory: Path) -> None:
@@ -1328,14 +1400,26 @@ def run_bounds(records: dict, rep: Report, directory: Path) -> None:
     rep.check(group, "cancel_waiting.waiting_len", records.get("bounds.cancel_waiting.waiting_len"),
               len(srv.admit.waiting))
     rep.check(group, "cancel_waiting.counters", records.get("bounds.cancel_waiting.counters"), counters(srv))
+    assert_no_closed_in_queues(srv, "bounds cancel_waiting")
     srv.cancel("w1")
     srv.tick(False, False)
     events = srv.take()
+    assert_no_closed_in_queues(srv, "bounds cancel_running")
     rep.check(group, "cancel_running.events", norm_events(records.get("bounds.cancel_running.events")),
               expected_norm_events(events))
     rep.check(group, "cancel_running.counters", records.get("bounds.cancel_running.counters"), counters(srv))
     rep.check(group, "cancel_running.finish", records.get("bounds.cancel_running.finish"),
               srv.requests["w1"]["finish_reason"])
+    rep.check(group, "cancel_running.queues", records.get("bounds.cancel_running.queues"),
+              [len(srv.admit.waiting), len(srv.admit.prefilling), len(srv.admit.running)])
+    for tick in range(3):
+        srv.tick(False, False)
+        events = srv.take()
+        assert_no_closed_in_queues(srv, f"bounds drain {tick}")
+        rep.check(group, f"drain.{tick}.queues", records.get(f"bounds.drain.{tick}.queues"),
+                  [len(srv.admit.waiting), len(srv.admit.prefilling), len(srv.admit.running)])
+        rep.check(group, f"drain.{tick}.events", norm_events(records.get(f"bounds.drain.{tick}.events")),
+                  expected_norm_events(events))
     # fail_all scenario
     srv2 = PyServer(tok, "fake", "cpu", MINI_S, bounds["chunk"], bounds["slots"],
                     fake_logits=bounds["scripts"])
@@ -1344,7 +1428,9 @@ def run_bounds(records: dict, rep: Report, directory: Path) -> None:
     assert srv2.submit("f3", bounds["bodies"]["queued"]) is None
     srv2.tick(False, False)
     srv2.take()
+    assert_no_closed_in_queues(srv2, "bounds fail setup")
     srv2.fail_all()
+    assert_no_closed_in_queues(srv2, "bounds fail")
     rep.check(group, "fail.events", norm_events(records.get("bounds.fail.events")),
               expected_norm_events(srv2.take()))
     rep.check(group, "fail.counters", records.get("bounds.fail.counters"), counters(srv2))
@@ -1367,12 +1453,24 @@ def run_scheduler(records: dict, rep: Report, directory: Path) -> None:
                 code = srv.submit(arrival["id"], arrival["body"])
                 results.append({"id": arrival["id"], "code": "ok" if code is None else code})
         srv.tick(sched["paused"][i], sched["over"][i])
+        assert_no_closed_in_queues(srv, f"scheduler tick {i}")
         events = srv.take()
         rep.check(group, f"tick.{i}.arrivals", records.get(f"scheduler.tick.{i}.arrivals"), results)
         rep.check(group, f"tick.{i}.active", records.get(f"scheduler.tick.{i}.active"), active_rows(srv))
         rep.check(group, f"tick.{i}.events", norm_events(records.get(f"scheduler.tick.{i}.events")),
                   expected_norm_events(events))
         rep.check(group, f"tick.{i}.counters", records.get(f"scheduler.tick.{i}.counters"), counters(srv))
+    finishes = {}
+    for id in sched["bodies"]:
+        if id in srv.requests:
+            finishes[id] = srv.requests[id]["finish_reason"]
+    if finishes.get("r1") != "stop" or "r2" in finishes and finishes["r2"] != "stop":
+        raise AssertionError(f"scheduler fixtures did not reach stop-token: {finishes}")
+    if not any(v == "length" for v in finishes.values()):
+        raise AssertionError(f"scheduler fixtures never reached max_tokens length: {finishes}")
+    if any(v in ("", "server-error") for v in finishes.values()):
+        raise AssertionError(f"scheduler fixture left unfinished or failed: {finishes}")
+    rep.check(group, "finishes", records.get("scheduler.finishes"), finishes)
 
 
 def run_streaming(records: dict, rep: Report, directory: Path) -> None:
@@ -1480,11 +1578,18 @@ def run_fx(records: dict, rep: Report, directory: Path) -> None:
         candidate = norm_events(records.get(f"fx.{key}.events"))
         if key == "stream":
             validate_stream(candidate)
+            finals = [e[3][1] for e in candidate if e[3][0] == "json" and e[3][1]["choices"][0]["finish_reason"]]
+            if len(finals) != 1 or finals[0]["choices"][0]["finish_reason"] != "stop":
+                raise AssertionError(f"fx stream missing stop final: {finals}")
+            if finals[0]["usage"]["completion_tokens"] != len(tokens):
+                raise AssertionError(f"fx stream usage mismatch: {finals[0]['usage']} vs {len(tokens)}")
         else:
             if len(candidate) != 1 or candidate[0][3][0] != "json":
                 raise AssertionError(f"expected one completion doc: {candidate}")
             validate_completion(candidate[0][3][1])
             rep.check(group, "doc.finish", candidate[0][3][1]["choices"][0]["finish_reason"], "stop")
+            if candidate[0][3][1]["usage"]["completion_tokens"] != len(tokens):
+                raise AssertionError("fx doc usage completion_tokens mismatch")
 
 
 def native_simulation(section: dict, dev: str):
@@ -1507,31 +1612,112 @@ def native_simulation(section: dict, dev: str):
     return srv, events_by_id
 
 
+def reference_rows_along(prompt: list[int], tokens: list[int]) -> list[list[float]]:
+    model = s3.ReferenceModel(MINI_S, seed=SEED4)
+    cache = model.cache()
+    row = None
+    for token in prompt:
+        row = model.step(token, cache)
+    rows = [row]
+    for token in tokens:
+        rows.append(model.step(token, cache))
+    return rows
+
+
+def greedy_margins(prompt: list[int], steps: int) -> list[float]:
+    model = s3.ReferenceModel(MINI_S, seed=SEED4)
+    cache = model.cache()
+    row = None
+    for token in prompt:
+        row = model.step(token, cache)
+    margins = []
+    for _ in range(steps):
+        top = sorted(row, reverse=True)
+        margins.append(top[0] - top[1])
+        pick = row.index(top[0])
+        row = model.step(pick, cache)
+    return margins
+
+
 def run_native(records: dict, rep: Report, directory: Path, group: str, dev: str) -> None:
     fake = json.loads((directory / "fake.json").read_text())
     section = fake["native"]
-    srv, events_by_id = native_simulation(section, dev)
-    prefix = "native" if dev == "cpu" else "metal"
-    for key in ["n1", "n2", "n3"]:
-        slot = srv.requests[key]
-        rep.check(group, f"{key}.events", norm_events(records.get(f"{prefix}.{key}.events")),
-                  expected_norm_events(events_by_id[key]))
-        rep.check(group, f"{key}.tokens", records.get(f"{prefix}.{key}.tokens"), slot["gen"]["tokens"])
-        rep.check(group, f"{key}.finish", records.get(f"{prefix}.{key}.finish"), slot["finish_reason"])
-        if dev == "gpu":
-            rep.close(group, f"{key}.logits", records.get(f"metal.{key}.logits"), slot["gen"]["logits"],
-                      2e-2, 5e-2)
+    tok = full_tok()
     if dev == "cpu":
+        srv, events_by_id = native_simulation(section, "cpu")
+        for key in ["n1", "n2", "n3"]:
+            slot = srv.requests[key]
+            rep.check(group, f"{key}.events", norm_events(records.get(f"native.{key}.events")),
+                      expected_norm_events(events_by_id[key]))
+            rep.check(group, f"{key}.tokens", records.get(f"native.{key}.tokens"), slot["gen"]["tokens"])
+            rep.check(group, f"{key}.finish", records.get(f"native.{key}.finish"), slot["finish_reason"])
         rep.check(group, "counters", records.get("native.counters"), counters(srv))
-    if dev == "cpu":
         for key in ["n1", "n2", "n3"]:
             events = norm_events(records.get(f"native.{key}.events"))
-            if "n2" == key:
+            if key == "n2":
                 validate_stream(events)
             else:
                 if len(events) != 1 or events[0][3][0] != "json":
                     raise AssertionError(f"expected one native completion doc for {key}: {events}")
                 validate_completion(events[0][3][1])
+        expected_finishes = {"n1": "length", "n2": "length", "n3": "length"}
+        got = {key: srv.requests[key]["finish_reason"] for key in expected_finishes}
+        if got != expected_finishes:
+            raise AssertionError(f"native fixtures changed shape: {got}")
+        for key in ("n1", "n2"):
+            status, req = parse_chat_request(section["bodies"][key])
+            assert status == "ok"
+            pstatus, prompt = request_prompt(tok, req)
+            assert pstatus == "ok"
+            margins = greedy_margins(prompt, req["max_tokens"])
+            if min(margins) <= 2 * 2e-5:
+                raise AssertionError(f"{key} greedy margin {min(margins)} is within the CPU tolerance")
+        rep.check(group, "finishes", records.get("native.finishes"), got)
+        return
+    # GPU: tolerance-consistent check: per-step candidate logits match ReferenceModel
+    # stepped along the candidate's own token sequence within the Metal tolerance,
+    # and the candidate tokens are the deterministic sampler output of those logits.
+    rel, absolute = 2e-2, 5e-2
+    for key in ["n1", "n2", "n3"]:
+        status, req = parse_chat_request(section["bodies"][key])
+        assert status == "ok"
+        pstatus, prompt = request_prompt(tok, req)
+        assert pstatus == "ok"
+        tokens = records.get(f"metal.{key}.tokens")
+        finish = records.get(f"metal.{key}.finish")
+        rows = records.get(f"metal.{key}.step_logits")
+        if not isinstance(tokens, list) or not isinstance(rows, list):
+            rep.check(group, f"{key}.shape", "bad", "tokens and step_logits lists")
+            continue
+        if len(rows) != len(tokens) + 1:
+            rep.check(group, f"{key}.row_count", len(rows), len(tokens) + 1)
+            continue
+        if finish == "length" and len(tokens) != req["max_tokens"]:
+            rep.check(group, f"{key}.length", len(tokens), req["max_tokens"])
+        ref_rows = reference_rows_along(prompt, tokens)
+        for i in range(len(tokens) + 1):
+            rep.close(group, f"{key}.row.{i}", rows[i], ref_rows[i], rel, absolute)
+        state = req["seed"]
+        for i, token in enumerate(tokens):
+            picked, state = s3.sample(rows[i], req["temperature"], req["top_k"], req["top_p"], state)
+            rep.check(group, f"{key}.sample.{i}", token, picked)
+        final_tok, _ = s3.sample(rows[len(tokens)], req["temperature"], req["top_k"], req["top_p"], state)
+        eos = [tok.special["<|eot|>"], tok.special["<|end_of_text|>"]]
+        if finish == "stop":
+            if final_tok not in eos:
+                rep.check(group, f"{key}.stop", final_tok, "eos")
+        elif finish == "length":
+            if len(tokens) != req["max_tokens"]:
+                rep.check(group, f"{key}.finish", finish, "length at max_tokens")
+        else:
+            rep.check(group, f"{key}.finish", finish, "stop or length")
+        events = norm_events(records.get(f"metal.{key}.events"))
+        if key == "n2":
+            validate_stream(events)
+        else:
+            if len(events) != 1 or events[0][3][0] != "json":
+                raise AssertionError(f"expected one native completion doc for {key}: {events}")
+            validate_completion(events[0][3][1])
 
 
 def check_cpu(records: dict, directory: Path) -> int:
