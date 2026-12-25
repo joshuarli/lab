@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import random
 import secrets
+import signal
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,8 @@ TOOLS = {
     "xsh": "9f55272c4278c83e35e980d66aa85973f3dc16eb019abd3678f0ab5806360b3e",
     "xsht": "e7b17672218d6034cd97ead7d480fcbb58334fc70faf0865e53b629c626b0f10",
 }
+TOOLS_HELP = "directory with the Linux arm64 xsh and xsht of XSH ba7e3f2c"
+PUBLIC = [f"LAB-2-{index}" for index in range(12)]
 OPS = 90
 
 ADMISSION = """use unit
@@ -295,16 +298,27 @@ def judge(unit: str, module: bytes, seeds: list[str], tools: Path, repository: P
     return None
 
 
+def interruptible(main) -> None:
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Interrupted.", file=sys.stderr)
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        signal.raise_signal(signal.SIGINT)
+
+
 def main() -> None:
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("unit", choices=UNITS)
+    parser = ArgumentParser(description=__doc__, epilog=(
+        "Example: check.py admission --tools DIR --fresh 40. "
+        "Ctrl-C cancels the run and changes nothing (SIGINT, shell 130). A second interrupt may force exit."))
+    parser.add_argument("unit", choices=UNITS, help="contract to judge the module by")
     parser.add_argument("--module", type=Path, help="default: UNIT.xsh in this directory")
-    parser.add_argument("--tools", type=Path, required=True, help="directory with the Linux arm64 xsh and xsht of XSH ba7e3f2c")
+    parser.add_argument("--tools", type=Path, required=True, help=TOOLS_HELP)
     parser.add_argument("--donor", type=Path, default=Path.home() / "repos/laputa-systems/omlx", help="oMLX clone that holds the pin")
     parser.add_argument("--fresh", type=int, default=0, help="also judge this many random seeds")
     options = parser.parse_args()
     module = (options.module or HERE / f"{options.unit}.xsh").read_bytes()
-    seeds = [f"LAB-2-{index}" for index in range(12)] + [secrets.token_hex(8) for _ in range(options.fresh)]
+    seeds = PUBLIC + [secrets.token_hex(8) for _ in range(options.fresh)]
     problem = judge(options.unit, module, seeds, options.tools, options.donor)
     if problem:
         raise SystemExit(problem)
@@ -312,4 +326,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    interruptible(main)

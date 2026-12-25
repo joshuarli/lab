@@ -57,3 +57,8 @@ Reproduce with the Linux arm64 tools of XSH `ba7e3f2c` in `DIR`:
 ```sh
 python3 -B xinfer/policy/check.py admission --tools DIR --fresh 40
 ```
+
+Each run draws new fresh traces. The seeds of passing runs were not kept.
+
+After the calls, the author script changed what it prints and how it reserves
+money for a round. The limits, prompts and judge did not change.

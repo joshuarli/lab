@@ -27,7 +27,7 @@ export pure fail_all(state: State) -> Failure
 ```
 
 - Errors are `error.failure(CODE)` with exactly the codes named here.
-- `start`: `slots` below 1 is `slots`.
+- `start`: `slots` below 1 is `slots`. The donor does not check this; the rule is ours.
 - `submit` checks in this order. An id that waits, prefills or runs is
   `exists`. A waiting queue that already holds `max(4 * slots, 32)` requests is
   `queue-full`. A prompt below 1 token is `empty-prompt`. Otherwise the id joins
@@ -77,7 +77,7 @@ export pure stats(state: State) -> Stats
 
 - `State` is an exported record type of the module's own design.
 - `start` fails with `config` when `block_size` is below 2 or `max_blocks` or
-  `initial_blocks` is below 1. Block 0 is the donor's null block.
+  `initial_blocks` is below 1. The donor does not check these; the rule is ours. Block 0 is the donor's null block.
 - `lookup` is `get_computed_blocks`. Hashes are lowercase hex SHA-256 and equal
   `compute_block_hash`: the model name if it is not empty, then the 32 raw bytes
   of the parent hash or the text `omlx-root`, then Python's `str` of the tuple
