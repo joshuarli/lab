@@ -12,19 +12,22 @@ from pathlib import Path
 import fleet_agent as agent
 import fleet_tickets as fleet
 
-DOLLARS_PER_MILLION = dict(fresh=2.0, cached=0.1, written=2.5, output=10.0)
+DOLLARS_PER_MILLION = {
+    fleet.SOL: dict(fresh=2.0, cached=0.1, written=2.5, output=10.0),
+    fleet.LUNA: dict(fresh=0.1, cached=0.01, written=0.125, output=0.5),
+}
 
 
-def cost(usage: dict) -> float:
+def cost(usage: dict, model: str = fleet.SOL) -> float:
     cached, written = (usage["input_tokens_details"][name] for name in ("cached_tokens", "cache_write_tokens"))
     amounts = dict(fresh=usage["input_tokens"] - cached - written, cached=cached, written=written, output=usage["output_tokens"])
-    return sum(amounts[name] * price for name, price in DOLLARS_PER_MILLION.items()) / 1e6
+    return sum(amounts[name] * price for name, price in DOLLARS_PER_MILLION[model].items()) / 1e6
 
 
 def reserve(prompt: str) -> float:
     """More than one call with this prompt can cost: a token has at least one byte."""
-    size = len(prompt.encode()) + len(agent.READER.encode())
-    return (size * DOLLARS_PER_MILLION["written"] + fleet.LONGEST_ANSWER * DOLLARS_PER_MILLION["output"]) / 1e6
+    size, price = len(prompt.encode()) + len(agent.READER.encode()), DOLLARS_PER_MILLION[fleet.SOL]
+    return (size * price["written"] + fleet.LONGEST_ANSWER * price["output"]) / 1e6
 
 
 def answered(call: Path) -> str | None:
