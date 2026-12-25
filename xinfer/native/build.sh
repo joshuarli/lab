@@ -9,7 +9,8 @@ export XSH_SOURCE_REVISION=5490e600653dcc7ff29de5d278e29ed51073e8ac
 export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0
 mkdir -p "$work"
 shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
-  xinfer/native/tensor.rs xinfer/native/xsh.patch > "$work/built.new"
+  xinfer/native/tensor.rs xinfer/native/xsh.patch \
+  xinfer/native/stage1.xsh xinfer/native/stage1.sh xinfer/native/stage1_oracle.py > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi
 case "$1" in
@@ -37,7 +38,12 @@ cmake -S mlx-c -B build -DMLX_C_USE_SYSTEM_MLX=ON -DMLX_C_BUILD_EXAMPLES=OFF \
   -DCMAKE_MODULE_PATH="$native" -DMLX_ROOT="$work/mlx"
 cmake --build build -j 4
 cd "$root"
-git apply --directory=.work/tmp/xinfer-native/xsh --unidiff-zero "$native/xsh.patch"
+if git apply --check --directory=.work/tmp/xinfer-native/xsh --unidiff-zero "$native/xsh.patch" 2>/dev/null; then
+  git apply --directory=.work/tmp/xinfer-native/xsh --unidiff-zero "$native/xsh.patch"
+elif ! git apply --reverse --check --directory=.work/tmp/xinfer-native/xsh --unidiff-zero "$native/xsh.patch" 2>/dev/null; then
+  echo "xsh.patch does not match the prepared XSH tree; rerun make xinfer-native-setup" >&2
+  exit 1
+fi
 cp "$native/tensor.rs" "$work/xsh/src/runtime/eval/tensor.rs"
 cd "$work/xsh"
 cargo build --locked -p xsh -p xsht

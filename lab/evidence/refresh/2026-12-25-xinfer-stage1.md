@@ -41,13 +41,13 @@ bd230bf88dcb77337fd1cafbc993249b0c60137232c13a0ec32547e35c5d5a42  target/debug/x
   `0/boundary/xsh-tensor-lifetime passed`. The four negative checker controls
   still reject invalid programs with exact codes; witness updated for the
   explicit device argument.
-- `make xinfer-native-stage1-cpu`: 104 emitted cases, all 10 XINF-1 CPU
+- `make xinfer-native-stage1-cpu`: 117 emitted cases, all 10 XINF-1 CPU
   identities passed: `1/cpu/handles`, `shape-dtype`, `errors`, `lazy-eval`,
   `streams`, `safetensors`, `malformed-shards`, `affine4`, `affine5`,
   `affine6`; `oracle: all groups passed`. Runs inside the macOS sandbox with
   network, writes and forks denied.
 - `make xinfer-native-stage1-metal` (manual only, executed once):
-  6 emitted extra case and all 6 Metal identities passed: `1/metal/handles`,
+  118 emitted cases and all 6 Metal identities passed: `1/metal/handles`,
   `streams`, `affine4`, `affine5`, `affine6`, `production-shapes`;
   `oracle: all groups passed`. Same trusted script on the explicit GPU stream,
   compared against the same independent Python scalar oracle; no timing or
@@ -63,6 +63,20 @@ MLX's loader accepts them; empty zero-length safetensors ranges do not count
 as overlap. No real checkpoint, prompt or generated token was loaded or
 produced; zero paid calls.
 
+Review findings resolved before acceptance: rank-0 reductions now read
+back through a zero-rank stride path; `from_le_bytes` copies unaligned bytes
+into aligned element storage; `quantized_matmul` validates FP32 activations;
+the safetensors validator requires contiguous payload coverage, rejects
+duplicate keys without quadratic scans and accepts empty ranges; every stream
+is verified against MLX's reported device type so device labels cannot be
+tautological; `load_safetensors` takes an `FsRoot` capability plus a validated
+`RelPath`; stage1 files are pinned in the `built` manifest and the CPU stage
+runs under the default `make xinfer-native-check`; oracle tolerance is the
+registered larger-of rule and empty ranges group with malformed inputs. Oracle
+self-test and all gates pass after the fixes.
+
 Limitations: CPU and Metal proofs use synthetic inputs only and grant no
 checkpoint, tokenizer, cache, server or real-logit credit. The Metal gate is
-manual-only pending XINF-2.
+manual-only pending XINF-2. The bridge still accepts raw host `Path` only
+through `FsRoot`; `from_f32` and `from_u32` copy host lists into tensors and
+do not accept external memory views.

@@ -25,6 +25,7 @@ xinfer-native-setup xinfer-native-build:
 
 xinfer-native-check:
 	@sh xinfer/native/check.sh
+	@sh xinfer/native/stage1.sh cpu
 
 xinfer-native-stage1-cpu:
 	@sh xinfer/native/stage1.sh cpu

@@ -237,6 +237,14 @@ emit_str("dtype_le_dtype", match tensor.from_le_bytes([8], "i64", bytes.zero(8)?
   }
 })?
 
+let rawbytes = bytes.concat([bytes.from_ints([0])?, bytes.pack_float(1.5, "binary32", "little")?, bytes.pack_float(-2.5, "binary32", "little")?])
+let tail = rawbytes.slice(1, 8)?
+let unaligned = tensor.from_le_bytes([2], "f32", tail, dev)?
+emit_str("dtype_le_unaligned", "loaded")?
+tensor.eval(unaligned)?
+emit_floats("dtype_le_unaligned_values", tensor.read_f32(unaligned)?)?
+tensor.close(unaligned)?
+
 # Lazy evaluation
 let l1 = tensor.from_f32([4], [1.0, 2.0, 3.0, 4.0], dev)?
 let l2 = tensor.from_f32([4], [0.5, -1.0, 2.0, 0.25], dev)?
@@ -399,6 +407,27 @@ emit_ints("argmax_values", tensor.read_u32(argu)?)?
 tensor.close(argu)?
 tensor.close(rarg)?
 
+let v4 = tensor.from_f32([4], [0.5, -1.5, 2.25, 0.75], dev)?
+let r0sum = tensor.sum(v4, 0)?
+tensor.eval(r0sum)?
+emit_ints("rank0_sum_shape", tensor.shape(r0sum)?)?
+emit_floats("rank0_sum", tensor.read_f32(r0sum)?)?
+tensor.close(r0sum)?
+let r0max = tensor.max(v4, 0)?
+tensor.eval(r0max)?
+emit_ints("rank0_max_shape", tensor.shape(r0max)?)?
+emit_floats("rank0_max", tensor.read_f32(r0max)?)?
+tensor.close(r0max)?
+let r0arg = tensor.argmax(v4, 0)?
+tensor.eval(r0arg)?
+emit_ints("rank0_argmax_shape", tensor.shape(r0arg)?)?
+let r0argu = tensor.astype(r0arg, "u32")?
+tensor.eval(r0argu)?
+emit_ints("rank0_argmax", tensor.read_u32(r0argu)?)?
+tensor.close(r0argu)?
+tensor.close(r0arg)?
+tensor.close(v4)?
+
 # Unary and binary elementwise
 let e1 = tensor.from_f32([4], [0.25, -0.5, 1.0, -1.5], dev)?
 let e2 = tensor.from_f32([4], [2.0, 3.0, 4.0, 5.0], dev)?
@@ -533,6 +562,15 @@ emit_str("quant_mode_bad", match tensor.dequantize(qpacked, qscales, qbiases, 4,
     "UNEXPECTED"
   }
 })?
+let u32x = tensor.from_u32([1, 128], [1 for i in range(128)], dev)?
+emit_str("quant_activation_dtype", match tensor.quantized_matmul(u32x, qpacked, qscales, qbiases, true, 4, 64, "affine") {
+  Err(e) => e.message
+  Ok(t) => {
+    tensor.close(t)?
+    "UNEXPECTED"
+  }
+})?
+tensor.close(u32x)?
 tensor.close(qbiases)?
 tensor.close(qscales)?
 tensor.close(qpacked)?
@@ -565,7 +603,8 @@ tensor.close(s19968)?
 tensor.close(w19968)?
 
 # Safetensors container
-let loaded = tensor.load_safetensors("valid.safetensors", dev)?
+let files = fs.open_root(p".")?
+let loaded = tensor.load_safetensors(files, p"valid.safetensors", dev)?
 emit_ints("st_keys_len", [loaded.len()])?
 emit_str("st_names", json.encode(loaded.keys())?)?
 let ta = loaded.get("a")?
@@ -583,12 +622,19 @@ for name in loaded.keys() {
   tensor.close(item)?
 }
 
+let empty_range = tensor.load_safetensors(files, p"valid-empty-range.safetensors", dev)?
+emit_str("st_valid_empty_range_names", json.encode(empty_range.keys())?)?
+for name in empty_range.keys() {
+  let item = empty_range.get(name)?
+  tensor.close(item)?
+}
+
 for bad in ["bad-truncated.safetensors", "bad-header-len.safetensors", "bad-json.safetensors",
              "bad-offset.safetensors", "bad-dtype.safetensors", "bad-size.safetensors",
-             "bad-overlap.safetensors", "bad-misaligned.safetensors", "empty.safetensors",
-             "bad-header-bounds.safetensors", "missing.safetensors"] {
-  let key = "st_" + bad
-  emit_str(key, match tensor.load_safetensors(bad, dev) {
+             "bad-overlap.safetensors", "bad-hole.safetensors", "bad-trailing.safetensors",
+             "bad-duplicate.safetensors", "empty.safetensors", "bad-header-bounds.safetensors",
+             "missing.safetensors"] {
+  let result = match tensor.load_safetensors(files, fp"{bad}".require(RelPath)?, dev) {
     Err(e) => e.message
     Ok(m) => {
       for name in m.keys() {
@@ -597,5 +643,7 @@ for bad in ["bad-truncated.safetensors", "bad-header-len.safetensors", "bad-json
       }
       "UNEXPECTED"
     }
-  })?
+  }
+  emit_str("st_" + bad, result)?
 }
+files.close()?

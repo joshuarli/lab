@@ -1,8 +1,9 @@
 use super::{Arc, Evaluator, FloatValue, HostCapability, LoweredValue as V, RuntimeOp, TensorValue};
 use crate::map_key::MapKey;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{CStr, CString, c_char, c_void};
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
+use std::os::fd::AsRawFd;
 use std::ptr::null_mut;
 use std::sync::Once;
 use std::thread::{self, ThreadId};
@@ -60,6 +61,10 @@ struct VectorArray { ctx: *mut c_void }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
+struct DeviceHandle { ctx: *mut c_void }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 struct OptionalInt { value: i32, has_value: bool }
 
 #[repr(C)]
@@ -94,6 +99,9 @@ unsafe extern "C" {
     unsafe fn mlx_default_cpu_stream_new() -> Stream;
     unsafe fn mlx_default_gpu_stream_new() -> Stream;
     unsafe fn mlx_stream_free(stream: Stream) -> i32;
+    unsafe fn mlx_stream_get_device(device: *mut DeviceHandle, stream: Stream) -> i32;
+    unsafe fn mlx_device_get_type(kind: *mut i32, device: DeviceHandle) -> i32;
+    unsafe fn mlx_device_free(device: DeviceHandle) -> i32;
     unsafe fn mlx_synchronize(stream: Stream) -> i32;
     unsafe fn mlx_add(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
     unsafe fn mlx_subtract(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
@@ -201,6 +209,28 @@ fn with_stream<R>(device: Device, f: impl FnOnce(Stream) -> R) -> Checked<R> {
         }
     };
     if stream.ctx.is_null() {
+        return Err(Fault::Stream);
+    }
+    // SAFETY: the stream wrapper is live; the device handle is local and freed below.
+    let mut handle = DeviceHandle { ctx: null_mut() };
+    let mut kind: i32 = -1;
+    let examined = unsafe {
+        let got = mlx_stream_get_device(&raw mut handle, stream);
+        if got != 0 || handle.ctx.is_null() {
+            false
+        } else {
+            let typed = mlx_device_get_type(&raw mut kind, handle) == 0;
+            let freed = mlx_device_free(handle) == 0;
+            typed && freed
+        }
+    };
+    let expected = match device {
+        Device::Cpu => 0,
+        Device::Gpu => 1,
+    };
+    if !examined || kind != expected {
+        // SAFETY: the stream wrapper is freed once on this failure path.
+        unsafe { mlx_stream_free(stream); }
         return Err(Fault::Stream);
     }
     let value = f(stream);
@@ -315,9 +345,25 @@ impl Tensor {
         }
         let shape = Self::to_i32(&shape)?;
         init_mlx();
-        // SAFETY: MLX-C copies the byte buffer; its length matches the validated shape and dtype.
-        let array = unsafe {
-            mlx_array_new_data(data.as_ptr().cast(), shape.as_ptr(), shape.len() as i32, dtype)
+        // MLX reads typed pointers; copy the bytes into an aligned element buffer first.
+        let array = match dtype {
+            MLX_UINT32 | MLX_FLOAT32 => {
+                let mut words = Vec::with_capacity(count);
+                for chunk in data.chunks_exact(4) {
+                    words.push(u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]));
+                }
+                // SAFETY: the aligned word buffer and shape outlive the copy MLX-C performs.
+                unsafe { mlx_array_new_data(words.as_ptr().cast(), shape.as_ptr(), shape.len() as i32, dtype) }
+            }
+            MLX_FLOAT16 | MLX_BFLOAT16 => {
+                let mut halfs = Vec::with_capacity(count);
+                for chunk in data.chunks_exact(2) {
+                    halfs.push(u16::from_le_bytes([chunk[0], chunk[1]]));
+                }
+                // SAFETY: the aligned half-word buffer and shape outlive the copy MLX-C performs.
+                unsafe { mlx_array_new_data(halfs.as_ptr().cast(), shape.as_ptr(), shape.len() as i32, dtype) }
+            }
+            _ => return Err(Fault::Dtype),
         };
         if array.ctx.is_null() {
             return Err(Fault::Create);
@@ -352,17 +398,16 @@ impl Tensor {
     }
 
     fn strides(&self, rank: usize) -> Checked<Vec<usize>> {
+        if rank == 0 {
+            return Ok(Vec::new());
+        }
         // SAFETY: the stride pointer belongs to the live array and is copied immediately.
         unsafe {
             let ptr = mlx_array_strides(self.array);
             if ptr.is_null() {
                 return Err(Fault::Read);
             }
-            let strides = std::slice::from_raw_parts(ptr, rank).to_vec();
-            if strides.len() != rank {
-                return Err(Fault::Read);
-            }
-            Ok(strides)
+            Ok(std::slice::from_raw_parts(ptr, rank).to_vec())
         }
     }
 
@@ -639,7 +684,7 @@ impl Tensor {
 
     fn quantized_matmul(&self, weight: &Self, scales: &Self, biases: &Self, transpose: bool, bits: i64, group_size: i64,
                         mode: &str) -> Checked<Self> {
-        if weight.dtype() != MLX_UINT32 || scales.dtype() != MLX_FLOAT32 || biases.dtype() != MLX_FLOAT32 {
+        if self.dtype() != MLX_FLOAT32 || weight.dtype() != MLX_UINT32 || scales.dtype() != MLX_FLOAT32 || biases.dtype() != MLX_FLOAT32 {
             return Err(Fault::Dtype);
         }
         if self.device != weight.device || self.device != scales.device || self.device != biases.device {
@@ -914,6 +959,7 @@ impl<'a> JsonParser<'a> {
         self.expect(b'{')?;
         self.depth += 1;
         let mut entries: Vec<(String, Json)> = Vec::new();
+        let mut seen: BTreeSet<String> = BTreeSet::new();
         self.skip_ws();
         if self.peek() == Some(b'}') {
             self.pos += 1;
@@ -923,7 +969,7 @@ impl<'a> JsonParser<'a> {
         loop {
             self.skip_ws();
             let key = self.parse_str()?;
-            if entries.iter().any(|(existing, _)| existing == &key) {
+            if !seen.insert(key.clone()) {
                 return Err(Fault::Op);
             }
             self.expect(b':')?;
@@ -1015,9 +1061,6 @@ fn validate_safetensors(header: &[u8], data_len: u64) -> Checked<()> {
         if end > data_len || end - begin != expected {
             return Err(Fault::Op);
         }
-        if width > 1 && begin % (width as u64) != 0 {
-            return Err(Fault::Op);
-        }
         ranges.push((begin, end));
     }
     ranges.sort_by_key(|&(begin, end)| (begin, end));
@@ -1029,21 +1072,24 @@ fn validate_safetensors(header: &[u8], data_len: u64) -> Checked<()> {
         if begin < covered {
             return Err(Fault::Op);
         }
-        if end > covered {
-            covered = end;
+        if begin != covered {
+            return Err(Fault::Op);
         }
+        covered = end;
+    }
+    if covered != data_len {
+        return Err(Fault::Op);
     }
     Ok(())
 }
 
-fn validate_safetensors_file(path: &str) -> Checked<()> {
-    let mut file = std::fs::File::open(path).map_err(|_| Fault::Op)?;
+fn validate_safetensors_file(file: &std::fs::File) -> Checked<()> {
     let total = file.metadata().map_err(|_| Fault::Op)?.len();
     if total < 8 {
         return Err(Fault::Op);
     }
     let mut prefix = [0u8; 8];
-    file.read_exact(&mut prefix).map_err(|_| Fault::Op)?;
+    (&*file).read_exact(&mut prefix).map_err(|_| Fault::Op)?;
     let header_len = u64::from_le_bytes(prefix);
     if header_len == 0 {
         return Err(Fault::Op);
@@ -1056,7 +1102,7 @@ fn validate_safetensors_file(path: &str) -> Checked<()> {
         return Err(Fault::Op);
     }
     let mut header = vec![0u8; header_len as usize];
-    file.read_exact(&mut header).map_err(|_| Fault::Op)?;
+    (&*file).read_exact(&mut header).map_err(|_| Fault::Op)?;
     validate_safetensors(&header, total - data_start)
 }
 
@@ -1083,10 +1129,11 @@ fn copy_to_device(array: Array, device: Device) -> Checked<Array> {
     }
 }
 
-fn load_safetensors(path: &str, device: &str) -> Checked<Vec<(String, Tensor)>> {
+fn load_safetensors(mut file: std::fs::File, device: &str) -> Checked<Vec<(String, Tensor)>> {
     let device = Device::parse(device)?;
-    validate_safetensors_file(path)?;
-    let path = CString::new(path).map_err(|_| Fault::Buffer)?;
+    validate_safetensors_file(&file)?;
+    file.seek(SeekFrom::Start(0)).map_err(|_| Fault::Op)?;
+    let path = CString::new(format!("/dev/fd/{}", file.as_raw_fd())).map_err(|_| Fault::Buffer)?;
     init_mlx();
     let mut map = MapStringToArray { ctx: null_mut() };
     let mut metadata = MapStringToString { ctx: null_mut() };
@@ -1286,7 +1333,21 @@ impl Evaluator {
             RuntimeOp::TensorFromU32 => Tensor::from_u32(list(arg(0))?, list(arg(1))?, text(arg(2))?)?,
             RuntimeOp::TensorFromLeBytes => Tensor::from_le_bytes(list(arg(0))?, text(arg(1))?, bytes(arg(2))?, text(arg(3))?)?,
             RuntimeOp::TensorLoadSafetensors => {
-                let loaded = load_safetensors(text(arg(0))?, text(arg(1))?)?;
+                let Some(V::FsRoot(root)) = arg(0) else { return Err(Fault::Handle) };
+                if !Arc::ptr_eq(&root.owner, &self.resource_owner) {
+                    return Err(Fault::Owner);
+                }
+                let index = usize::try_from(root.id).ok().and_then(|id| id.checked_sub(1)).ok_or(Fault::Handle)?;
+                let Some(HostCapability::Root(handle)) = self.host_capabilities.get(&index).map(|owned| &owned.value) else {
+                    return Err(Fault::Closed);
+                };
+                let Some(V::Path(path)) = arg(1) else { return Err(Fault::Buffer) };
+                let path = std::str::from_utf8(&path.bytes).map_err(|_| Fault::Buffer)?;
+                if path.starts_with('/') || path.split('/').any(|part| part == ".." || part == "." || part.is_empty()) {
+                    return Err(Fault::Buffer);
+                }
+                let file = handle.root().open_file(std::path::Path::new(path)).map_err(|_| Fault::Op)?;
+                let loaded = load_safetensors(file, text(arg(2))?)?;
                 let mut entries = BTreeMap::new();
                 for (name, tensor) in loaded {
                     let id = self.push_host_capability(HostCapability::Tensor(tensor));

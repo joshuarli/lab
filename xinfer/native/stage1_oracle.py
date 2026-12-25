@@ -120,6 +120,8 @@ def expect_device(dev: str) -> dict[str, object]:
     e["dtype_bf16_le"] = [1.5]
     e["dtype_le_count"] = "tensor-count"
     e["dtype_le_dtype"] = "tensor-dtype"
+    e["dtype_le_unaligned"] = "loaded"
+    e["dtype_le_unaligned_values"] = [1.5, -2.5]
     # lazy evaluation
     e["lazy_pending"] = "tensor-pending"
     e["lazy_chain"] = [-1.0, -8.0, 6.0, -6.0]
@@ -153,6 +155,12 @@ def expect_device(dev: str) -> dict[str, object]:
     e["argmax_shape"] = [2]
     e["argmax_dtype"] = "u32"
     e["argmax_values"] = [2, 2]
+    e["rank0_sum_shape"] = []
+    e["rank0_sum"] = [2.0]
+    e["rank0_max_shape"] = []
+    e["rank0_max"] = [2.25]
+    e["rank0_argmax_shape"] = []
+    e["rank0_argmax"] = [2]
     # elementwise
     e["div_values"] = [0.125, -0.16666667, 0.25, -0.3]
     e["div_by_zero"] = "tensor-nonfinite"
@@ -176,6 +184,7 @@ def expect_device(dev: str) -> dict[str, object]:
         e[f"affine{bits}_mm"] = qmm(2, 128, bits, xs)
     e["quant_bits_bad"] = "tensor-shape"
     e["quant_mode_bad"] = "tensor-mode"
+    e["quant_activation_dtype"] = "tensor-dtype"
     e["production_6656"] = qmm(1, 6656, 5, [(i % 5) - 2 for i in range(6656)])
     e["production_19968"] = qmm(1, 19968, 6, [(i % 5) - 2 for i in range(19968)])
     # safetensors
@@ -187,9 +196,11 @@ def expect_device(dev: str) -> dict[str, object]:
     e["st_b_dtype"] = "u32"
     e["st_b_shape"] = [3]
     e["st_b_values"] = [0, 7, 4294967295]
+    e["st_valid_empty_range_names"] = '["a","empty"]'
     for bad in ("bad-truncated.safetensors", "bad-header-len.safetensors", "bad-json.safetensors",
                 "bad-offset.safetensors", "bad-dtype.safetensors", "bad-size.safetensors",
-                "bad-overlap.safetensors", "bad-misaligned.safetensors", "empty.safetensors",
+                "bad-overlap.safetensors", "bad-hole.safetensors", "bad-trailing.safetensors",
+                "bad-duplicate.safetensors", "empty.safetensors",
                 "bad-header-bounds.safetensors", "missing.safetensors"):
         e["st_" + bad] = "tensor-op"
     return e
@@ -203,15 +214,16 @@ FLOAT_CASES = {
 
 def groups_for(dev: str) -> dict[str, list[str]]:
     expected = expect_device(dev)
+    malformed = {k for k in expected if k.startswith("st_") and ("bad-" in k or k in {"st_empty.safetensors", "st_missing.safetensors"})}
     if dev == "cpu":
         names = {
             "handles": [k for k in expected if k.startswith("handles_")],
-            "shape-dtype": [k for k in expected if k.startswith(("shape_", "dtype_", "reshape_", "transpose_", "broadcast_", "slice_shape", "concat_shape", "argmax_shape", "argmax_dtype", "matmul_shape"))],
-            "errors": [k for k in expected if k in {"shape_rank33", "shape_zero", "shape_negative", "shape_overflow", "shape_count", "shape_nonfinite", "shape_device", "dtype_u32_neg", "dtype_u32_over", "dtype_le_count", "dtype_le_dtype", "reshape_bad", "reshape_two_infer", "transpose_bad", "broadcast_bad", "slice_bad", "concat_bad", "shape_mismatch_add", "dtype_mismatch_add", "quant_bits_bad", "quant_mode_bad", "errors_recover", "div_by_zero"}],
-            "lazy-eval": [k for k in expected if k.startswith("lazy_") or k in {"errors_recover", "matmul_values", "reshape_values", "reshape_infer_shape", "reshape_infer_values", "transpose_values", "broadcast_values", "slice_values", "concat_values", "sum_values", "max_values", "argmax_values", "div_values", "unary_negative", "unary_sigmoid", "unary_exp", "unary_log", "unary_sqrt", "unary_tanh", "astype_f16_roundtrip"}],
+            "shape-dtype": [k for k in expected if k.startswith(("shape_", "dtype_", "reshape_", "transpose_", "broadcast_", "slice_shape", "concat_shape", "argmax_shape", "argmax_dtype", "rank0_", "matmul_shape"))],
+            "errors": [k for k in expected if k in {"shape_rank33", "shape_zero", "shape_negative", "shape_overflow", "shape_count", "shape_nonfinite", "shape_device", "dtype_u32_neg", "dtype_u32_over", "dtype_le_count", "dtype_le_dtype", "reshape_bad", "reshape_two_infer", "transpose_bad", "broadcast_bad", "slice_bad", "concat_bad", "shape_mismatch_add", "dtype_mismatch_add", "quant_bits_bad", "quant_mode_bad", "quant_activation_dtype", "errors_recover", "div_by_zero"}],
+            "lazy-eval": [k for k in expected if k.startswith("lazy_") or k in {"errors_recover", "matmul_values", "reshape_values", "reshape_infer_shape", "reshape_infer_values", "transpose_values", "broadcast_values", "slice_values", "concat_values", "sum_values", "max_values", "argmax_values", "rank0_sum", "rank0_max", "rank0_argmax", "dtype_le_unaligned", "dtype_le_unaligned_values", "div_values", "unary_negative", "unary_sigmoid", "unary_exp", "unary_log", "unary_sqrt", "unary_tanh", "astype_f16_roundtrip"}],
             "streams": [k for k in expected if k.startswith("streams_") or k in {"shape_rank32_device", "dtype_u32_device"}],
-            "safetensors": [k for k in expected if k.startswith("st_") and "bad-" not in k and k != "st_missing.safetensors"],
-            "malformed-shards": [k for k in expected if k.startswith("st_") and ("bad-" in k or k == "st_missing.safetensors")],
+            "safetensors": [k for k in expected if k.startswith("st_") and k not in malformed],
+            "malformed-shards": [k for k in expected if k in malformed],
             "affine4": [k for k in expected if k.startswith("affine4_")],
             "affine5": [k for k in expected if k.startswith("affine5_") or k == "production_6656"],
             "affine6": [k for k in expected if k.startswith("affine6_") or k == "production_19968"],
@@ -219,11 +231,11 @@ def groups_for(dev: str) -> dict[str, list[str]]:
     else:
         names = {
             "handles": [k for k in expected if k.startswith("handles_")],
-            "streams": [k for k in expected if k.startswith(("streams_", "lazy_", "shape_", "dtype_", "reshape_", "transpose_", "broadcast_", "slice_", "concat_", "sum_", "max_", "argmax_", "div_", "unary_", "astype_", "quant_", "st_", "errors_", "device_"))],
+            "streams": [k for k in expected if not k.startswith(("handles_", "affine4_", "affine5_", "affine6_")) and k not in {"production_6656", "production_19968", "shape_mismatch_add", "dtype_mismatch_add", "matmul_shape", "matmul_values"}],
             "affine4": [k for k in expected if k.startswith("affine4_")],
             "affine5": [k for k in expected if k.startswith("affine5_")],
             "affine6": [k for k in expected if k.startswith("affine6_")],
-            "production-shapes": [k for k in expected if k in {"production_6656", "production_19968", "shape_mismatch_add", "dtype_mismatch_add"} or k.startswith("matmul_")],
+            "production-shapes": [k for k in expected if k in {"production_6656", "production_19968", "shape_mismatch_add", "dtype_mismatch_add", "matmul_shape", "matmul_values"}],
         }
     assigned = {name for items in names.values() for name in items}
     missing = set(expected) - assigned
@@ -268,10 +280,21 @@ def prepare(directory: Path) -> None:
         "a": {"dtype": "F32", "shape": [2, 2], "data_offsets": [0, 16]},
         "b": {"dtype": "U32", "shape": [3], "data_offsets": [8, 20]},
     }, payload[:20])
-    write_safetensors(directory / "bad-misaligned.safetensors", {
+    write_safetensors(directory / "bad-hole.safetensors", {
         "a": {"dtype": "F32", "shape": [2, 2], "data_offsets": [0, 16]},
-        "b": {"dtype": "U32", "shape": [3], "data_offsets": [17, 29]},
-    }, payload[:29] + b"\0")
+        "b": {"dtype": "F32", "shape": [2, 1], "data_offsets": [20, 28]},
+    }, payload[:16] + b"\0\0\0\0" + payload[:8])
+    write_safetensors(directory / "bad-trailing.safetensors", {
+        "a": {"dtype": "F32", "shape": [2, 2], "data_offsets": [0, 16]},
+    }, payload[:20])
+    write_safetensors(directory / "valid-empty-range.safetensors", {
+        "empty": {"dtype": "F32", "shape": [0], "data_offsets": [8, 8]},
+        "a": {"dtype": "F32", "shape": [2, 2], "data_offsets": [0, 16]},
+    }, payload[:16])
+    raw_dup = b'{"a":{"dtype":"F32","shape":[2,2],"data_offsets":[0,16]},"a":{"dtype":"F32","shape":[2,2],"data_offsets":[0,16]}}'
+    while len(raw_dup) % 8:
+        raw_dup += b" "
+    (directory / "bad-duplicate.safetensors").write_bytes(struct.pack("<Q", len(raw_dup)) + raw_dup + payload[:16])
     (directory / "empty.safetensors").write_bytes(b"")
 
 
@@ -287,7 +310,7 @@ def close(actual: object, expected: object, rel: float, absolute: float, path: s
     if isinstance(expected, float):
         if not isinstance(actual, (int, float)) or isinstance(actual, bool):
             return f"{path}: {actual!r} is not a number"
-        tolerance = absolute + rel * abs(expected)
+        tolerance = max(absolute, rel * abs(expected))
         if not math.isfinite(actual) or abs(actual - expected) > tolerance:
             return f"{path}: {actual!r} != {expected!r} (tolerance {tolerance})"
         return None

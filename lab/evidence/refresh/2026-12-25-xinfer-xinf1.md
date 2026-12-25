@@ -18,13 +18,13 @@ native harness after CPU proof, one GPU job at a time.
 
 | Identity | Check | Proof |
 | --- | --- | --- |
-| `1/cpu/handles` | `xinfer/native/stage1.xsh` handle transcript | create, alias, close, double close error, stale alias error, scope release, distinct identity; non-handle use is rejected statically by the checker |
+| `1/cpu/handles` | `xinfer/native/stage1.xsh` handle transcript | create, alias, close, double close error, stale alias error, scope release, distinct identity; non-handle and pure-effect use are rejected statically by the checker |
 | `1/cpu/shape-dtype` | transcript + Python scalar oracle | ranks 1..32 and 33, positive dims, zero dim, product overflow, dtype round trip f32/f16/bf16/u32, readback dtype rule, shape metadata |
-| `1/cpu/errors` | transcript error codes | every reachable `tensor-*` code produced by a public call, returned as Result; evaluator usable after an error |
+| `1/cpu/errors` | transcript error codes | runtime-reachable `tensor-*` codes produced by public calls (rank, shape, size, count, nonfinite, device, dtype, buffer, mismatch, axis, slice, mode, pending, closed, op); evaluator usable after an error. Owner/thread/handle/list faults need a foreign evaluator or untyped handle and are statically rejected from typed XSH |
 | `1/cpu/lazy-eval` | transcript + oracle | pending read fails; chain evaluates once; operands closed before eval; double eval stable; seeded elementwise chain equals oracle |
 | `1/cpu/streams` | transcript | CPU stream explicit; no implicit GPU choice; synchronize; repeated evals stable |
 | `1/cpu/safetensors` | `tensor.load_safetensors` + oracle | valid synthetic safetensors container loaded into lazy tensors whose names, dtypes, shapes and values equal the oracle |
-| `1/cpu/malformed-shards` | `tensor.load_safetensors` negative rows | truncated, bad header length, malformed JSON, out-of-bounds offsets, unsupported dtype, size mismatch, overlapping offsets, misaligned offsets, empty and missing files rejected |
+| `1/cpu/malformed-shards` | `tensor.load_safetensors` negative rows | truncated, bad header length, malformed JSON, out-of-bounds offsets, unsupported dtype, size mismatch, overlapping offsets, hole, trailing payload, duplicate header key, empty and missing files rejected; a valid zero-length range is accepted; escapes are rejected statically by the RelPath type and rechecked by the bridge |
 | `1/cpu/affine4` | oracle + native | entry layout, `bits+scale+bias` counts, dequantize and quantized matmul for 4-bit groups of 64 |
 | `1/cpu/affine5` | same | 5-bit fields across byte boundaries, including production widths (6656, 19968) on small rows |
 | `1/cpu/affine6` | same | 6-bit fields and head-sized rows |
@@ -52,12 +52,17 @@ native harness after CPU proof, one GPU job at a time.
 
 ## Acceptance mechanics
 
-- `xinfer/native/stage1.xsh` is trusted fixed test code beside
-  `witness.xsh`; expected output is in `xinfer/native/stage1.expected`.
-- `make xinfer-native-stage1-check` runs the CPU identities in the same
-  macOS sandbox as the boundary gate and fails on any mismatch.
+- `xinfer/native/stage1.xsh` is trusted fixed test code beside `witness.xsh`;
+  `xinfer/native/stage1_oracle.py` holds the independent scalar oracle and
+  fixture generator. `build.sh` records their digests in the `built` manifest
+  and every gate verifies that manifest before running.
+- `make xinfer-native-stage1-cpu` runs the CPU identities in the same macOS
+  sandbox as the boundary gate and fails on any mismatch.
 - `make xinfer-native-stage1-metal` is manual-only until CPU identities pass;
   it records its transcript under `.work/tmp` and is never part of default
-  checks.
+  checks for other work.
+- `make xinfer-native-check` runs the boundary witnesses, negative controls
+  and the CPU stage1 identities together, so stage1 regressions fail the
+  default native gate.
 - The independent Python scalar oracle under `xinfer/` is tooling only; it
-  never runs inside candidate execution and is pinned by digest before use.
+  never runs inside candidate execution.
