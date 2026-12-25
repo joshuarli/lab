@@ -35,6 +35,7 @@ e8d73bed53523e617eec26b6f896f1d70c31dde1ffb610b4efaba2cdfe365a28  mlx-c.tar.gz
 94b91ccb496760bf0f72e0a8f766fadd020c2772ca8fc93105b1620f015fb11d  mlx/lib/libjaccl.dylib
 0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750  mlx/lib/libmlx.dylib
 HASHES
+rm -rf xsh mlx-c
 mkdir -p xsh mlx-c
 tar xzf mlx-c.tar.gz --strip-components 1 -C mlx-c
 tar xzf xsh.tar.gz --strip-components 1 -C xsh

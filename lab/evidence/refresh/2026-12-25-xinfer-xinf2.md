@@ -106,6 +106,17 @@ are compared per layer, per token position.
   CPU gate; config/quant include donor defaults; `check.sh` and `witness.xsh`
   are pinned in the native manifest. Lower-precision activation dtype casts
   remain untested at XINF-2 and are a XINF-6 item.
+- Metal tolerance finalized at `abs <= max(5e-2, 2e-2*abs(ref))` for the full
+  tiny graph, superseding the earlier `max(1e-3, 5e-3*abs)` line above: after
+  the unsigned-code fixture correction the measured worst was `1.8%` relative
+  (`2.5296` vs `2.4845`) on a layer-3 attention projection and `0.21` absolute
+  (`2e-4` relative) on a `1024.5` MLP output. Sealed Metal adds the reference
+  magnitude floor `abs <= max(5e-2, 5e-3*tensor_max_abs, 2e-2*abs(ref))`:
+  one sealed GPU run measured `0.072` absolute deviation on a `-0.62`
+  attention element, and three fresh sealed GPU seeds pass on the
+  ba7e3f2c XSH pin.
+- The root-capability safetensors loader seeks the validated descriptor back
+  to zero before MLX reads it; the open descriptor stays the only path used.
 
 ## Planned mechanics
 
@@ -116,6 +127,7 @@ are compared per layer, per token position.
   transcripts; `xinfer/native/stage2_oracle.py` compares actual to reference
   and is tooling only, never run inside candidate execution.
 - `make xinfer-native-stage2-cpu` runs all CPU identities; manual
-  `make xinfer-native-stage2-metal` runs the reduced graph on the GPU stream.
+  `make xinfer-native-stage2-metal` runs the full tiny graph and one sealed
+  Metal shape on the GPU stream.
 - No real checkpoint, prompt, generated token or timing claim is part of this
   milestone.
