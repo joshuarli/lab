@@ -168,6 +168,26 @@ code in `stage1.xsh` and an independent Python scalar oracle in
 only, compares the same cases on the explicit GPU stream, and must not run
 while another GPU job runs.
 
+XINF-2 adds the real Glimmer graph in XSH: [glimmer.xsh](../glimmer.xsh)
+parses the pinned text_config projection and quantization policy, applies the
+donor weight sanitize rules, validates every canonical weight shape and dtype,
+and runs the full 52-layer text graph (embedding plus no-scale norm, centered
+FP32 norms, Q/K normalization and Q-only scaling, selective half-split RoPE,
+gated GQA with sliding/full causal masks, SwiGLU, residuals, final norm,
+output multiplier and softcap).
+
+```sh
+make xinfer-native-stage2-cpu
+make xinfer-native-stage2-metal
+```
+
+The synthetic fixtures and scalar reference come from
+[reference/glimmer.py](../reference/glimmer.py). The trusted `stage2.xsh` emits
+a transcript and `stage2_oracle.py` compares it to the scalar reference;
+`stage2_sealed.sh` generates an unseen random valid shape set for the sealed
+Metal identity. No checkpoint is loaded. `make xinfer-native-check` runs the
+boundary gate, XINF-1 CPU identities and XINF-2 CPU identities together.
+
 The [witness](native/witness.xsh) is fixed trusted test code.
 The gate verifies build inputs and binaries, checks the MLX dependency,
 rejects invalid programs and compares exact outputs inside a macOS

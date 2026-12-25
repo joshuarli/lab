@@ -10,7 +10,10 @@ export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0
 mkdir -p "$work"
 shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/tensor.rs xinfer/native/xsh.patch \
-  xinfer/native/stage1.xsh xinfer/native/stage1.sh xinfer/native/stage1_oracle.py > "$work/built.new"
+  xinfer/native/stage1.xsh xinfer/native/stage1.sh xinfer/native/stage1_oracle.py \
+  xinfer/native/stage2.xsh xinfer/native/stage2_sealed.xsh xinfer/native/stage2.sh \
+  xinfer/native/stage2_sealed.sh xinfer/native/stage2_oracle.py \
+  xinfer/glimmer.xsh xinfer/reference/glimmer.py > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi
 case "$1" in
