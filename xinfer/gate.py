@@ -203,7 +203,12 @@ def main() -> None:
     require(git("diff", "--cached", "--name-only") == path and not git("diff", "--name-only"),
             "stage only the new module in a clean integration tree")
     require(git("ls-files", "-s", path).startswith("100644 "), "expected regular source")
-    verified = verify(names, baseline, rows + corpus(secrets.token_bytes(32)))
+    seed = secrets.token_bytes(32)
+    try:
+        verified = verify(names, baseline, rows + corpus(seed))
+    except (ValueError, OSError, subprocess.SubprocessError):
+        print(f"Reviewer only, failed draw seed {seed.hex()}", file=sys.stderr)
+        raise
     require(sha256(subprocess.check_output(["git", "show", ":" + path])).hexdigest() == verified[unit],
             "staged source differs")
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:

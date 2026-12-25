@@ -97,7 +97,10 @@ git diff --cached
 Ratchet runs the public rows plus a fresh random draw for each unit in
 one invocation per module. It checks all previous digests and outputs,
 checks the staged blob and writes the new baseline atomically only on
-success. Keep fresh failures with the reviewer. Fresh draws supplement
+success. Keep integration stderr with the reviewer. On a failed draw,
+reproduce its inputs in the protected oracle with
+`vectors(bytes.fromhex(seed))`, after the public rows. Never return the
+seed or fresh inputs to a worker. Fresh draws supplement
 independent review and cannot rule out lookup tables. Inspect the delta,
 commit both files together with a Conventional Commit explaining LAB-2
 and the proof, then rerun `make xinfer-check`. Fast-forward only if the
