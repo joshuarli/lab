@@ -185,8 +185,52 @@ The synthetic fixtures and scalar reference come from
 [reference/glimmer.py](../reference/glimmer.py). The trusted `stage2.xsh` emits
 a transcript and `stage2_oracle.py` compares it to the scalar reference;
 `stage2_sealed.sh` generates an unseen random valid shape set for the sealed
-Metal identity. No checkpoint is loaded. `make xinfer-native-check` runs the
-boundary gate, XINF-1 CPU identities and XINF-2 CPU identities together.
+Metal identity. No checkpoint is loaded.
+
+XINF-3 adds stateful generation in XSH: [tokenizer.xsh](../tokenizer.xsh)
+implements the synthetic byte-level BPE policy and streaming detokenizer;
+[generation.xsh](../generation.xsh) owns the frozen channel template policy,
+the donor channel splitter, per-layer KV caches (full and rotating sliding
+window), chunked prefill and incremental decode, temperature/top-k/top-p
+sampling with a fixed xorshift64 PRNG, stop tokens/strings/reasoning stops,
+cancellation and resume, the compact JSON grammar automaton, constrained
+greedy decoding and a two-lane batch decode API. Native additions stay
+generic: no model-specific tensor operation was added.
+
+```sh
+make xinfer-native-stage3-cpu
+make xinfer-native-stage3-metal
+```
+
+The synthetic tokenizer fixtures and BPE oracle come from
+[reference/tokenizer.py](../reference/tokenizer.py); the scalar incremental
+reference and independent string, template, channel, grammar and sampling
+oracles live in `stage3_oracle.py`. `stage3.sh` runs the trusted transcript
+and compares it. No checkpoint is loaded. `make xinfer-native-check` runs the
+boundary gate, XINF-1 CPU identities, XINF-2 CPU identities and XINF-3 CPU
+identities together.
+
+XINF-4 adds the FX-facing request state machine and streaming contract in
+[server.xsh](../server.xsh): chat request parsing with frozen defaults and
+exact rejection codes, the adopted `admission` module as bounded FIFO queue
+and admission policy, continuous batching (one prefill chunk per prefilling
+lane, then one batched decode per running lane per tick), cancellation and
+fail-all, SSE streaming with `<think>` reasoning split and tool-call
+extraction, completion documents and error documents. Deterministic fake
+logits drive the protocol identities; the `native-loop` identity runs the
+tiny `mini-s` config on CPU and the manual Metal target runs it on the GPU
+stream.
+
+```sh
+make xinfer-native-stage4-cpu
+make xinfer-native-stage4-metal
+```
+
+Fixtures and the independent Python oracle (request parser, admission model,
+server loop, SSE and completion documents) live in `stage4_oracle.py`;
+`stage4.sh` runs the trusted transcript and compares it. No checkpoint is
+loaded. `make xinfer-native-check` runs the boundary gate and XINF-1 to
+XINF-4 CPU identities together.
 
 The [witness](native/witness.xsh) is fixed trusted test code.
 The gate verifies build inputs and binaries, checks the MLX dependency,

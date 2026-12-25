@@ -1,0 +1,1362 @@
+##! Glimmer stateful generation policy: template, channels, caches, sampling, grammar.
+
+use glimmer
+use tokenizer
+
+## One tool definition rendered into a system prompt.
+export type ToolDef = {name: Str, description: Str, parameters: Str}
+
+## One assistant tool call: tool name and ordered string arguments.
+export type ToolCall = {name: Str, arguments: Map[Str, Str]}
+
+## One chat message in the frozen synthetic template policy.
+export type Message = {
+  role: Str,
+  content: Str?,
+  reasoning: Str?,
+  recipient: Str?,
+  tool_calls: List[ToolCall]?,
+}
+
+## Template options for the frozen synthetic Glimmer channel policy.
+export type TemplateOptions = {
+  tools: List[ToolDef]?,
+  enable_thinking: Bool?,
+  reasoning_effort: Str?,
+  preserve_thinking: Bool?,
+  add_generation_prompt: Bool?,
+}
+
+pure valid_token(name: Str) -> Bool {
+  if name == "" {
+    return false
+  }
+  for ch in name {
+    if ch == " " or ch == "\n" or ch == "<" or ch == ">" or ch == "|" {
+      return false
+    }
+  }
+  true
+}
+
+pure channel_header(role: Str, recipient: Str?) -> Str {
+  var out = "<|start|>" + role
+  if let target = recipient {
+    if target != "" {
+      out += " to=" + target
+    }
+  }
+  out + "<|message|>"
+}
+
+pure tool_block(tools: List[ToolDef]) -> Str {
+  var out = "<atem:function_definitions>"
+  for tool in tools {
+    out += "\n<atem:function name=\"" + tool.name + "\">" + tool.description
+    out += "<atem:parameters>" + tool.parameters + "</atem:parameters></atem:function>"
+  }
+  out + "\n</atem:function_definitions>"
+}
+
+pure reasoning_directive(effort: Str) -> Str {
+  if effort == "low" {
+    "\n\n# Reasoning\nEffort: low. Think briefly in the to=self channel."
+  } else {
+    "\n\n# Reasoning\nEffort: high. Think carefully in the to=self channel."
+  }
+}
+
+pure invoke_block(call: ToolCall) -> Result[Str, Error] {
+  var out = "<atem:invoke name=\"" + call.name + "\">"
+  for key in call.arguments.keys() {
+    if !valid_token(key) {
+      return Err(error.failure("template-tool-call"))
+    }
+    let value = call.arguments.get(key)?
+    out += "<atem:parameter name=\"" + key + "\">" + value + "</atem:parameter>"
+  }
+  Ok(out + "</atem:invoke>")
+}
+
+## Render chat messages under the frozen synthetic Glimmer channel policy.
+export proc render_chat(messages: List[Message], options: TemplateOptions) -> Result[Str, Error] {
+  var tools: List[ToolDef] = []
+  if let value = options.tools {
+    tools = value
+  }
+  var enable_thinking = true
+  if let value = options.enable_thinking {
+    enable_thinking = value
+  }
+  var effort = "high"
+  if let value = options.reasoning_effort {
+    effort = value
+  }
+  var preserve_thinking = false
+  if let value = options.preserve_thinking {
+    preserve_thinking = value
+  }
+  var add_generation_prompt = true
+  if let value = options.add_generation_prompt {
+    add_generation_prompt = value
+  }
+  if effort != "low" and effort != "high" {
+    return Err(error.failure("template-effort"))
+  }
+  var out = ""
+  for index in range(messages.len()) {
+    let message = messages.get(index)?
+    if message.recipient != null {
+      if !valid_token(message.recipient ?? "") {
+        return Err(error.failure("template-recipient"))
+      }
+    }
+    if message.role == "system" {
+      if index != 0 {
+        return Err(error.failure("template-system-order"))
+      }
+      var body = message.content ?? ""
+      if tools.len() > 0 {
+        body += "\n\n" + tool_block(tools)
+      }
+      if enable_thinking {
+        body += reasoning_directive(effort)
+      }
+      out += channel_header("system", null) + body + "<|eom|>"
+    } else if message.role == "user" {
+      if message.content == null {
+        return Err(error.failure("template-empty-user"))
+      }
+      out += channel_header("user", message.recipient) + (message.content ?? "") + "<|eom|>"
+    } else if message.role == "assistant" {
+      var calls: List[ToolCall] = []
+      if let value = message.tool_calls {
+        calls = value
+      }
+      let content = message.content ?? ""
+      let reasoning = message.reasoning ?? ""
+      if content == "" and reasoning == "" and calls.len() == 0 {
+        return Err(error.failure("template-empty-assistant"))
+      }
+      if enable_thinking and reasoning != "" and (preserve_thinking or index == messages.len() - 1) {
+        out += channel_header("assistant", "self") + reasoning + "<|eom|>"
+      }
+      if content != "" {
+        out += channel_header("assistant", message.recipient) + content + "<|eom|>"
+      }
+      for call in calls {
+        if !valid_token(call.name) {
+          return Err(error.failure("template-tool-call"))
+        }
+        out += channel_header("assistant", call.name) + invoke_block(call)? + "<|eom|>"
+      }
+    } else if message.role == "tool" {
+      if message.content == null {
+        return Err(error.failure("template-empty-tool"))
+      }
+      let recipient = message.recipient ?? "assistant"
+      out += channel_header("tool", recipient) + (message.content ?? "") + "<|eom|>"
+    } else {
+      return Err(error.failure("template-role"))
+    }
+  }
+  if add_generation_prompt {
+    if enable_thinking {
+      out += "<|start|>assistant"
+    } else {
+      out += "<|start|>assistant<|message|>"
+    }
+  }
+  Ok(out)
+}
+
+## Streaming channel splitter state.
+export type ChannelState = {
+  buffer: Str,
+  channel: Str,
+  head: Str,
+  think_open: Bool,
+  stopped: Bool,
+}
+
+## One channel splitter step: the next state and stream/visible deltas.
+export type ChannelDelta = {state: ChannelState, stream: Str, visible: Str}
+
+pure channel_markers() -> List[Str] {
+  ["<|start|>", "<|message|>", "<|eom|>", "<|eot|>", "<|end_of_text|>"]
+}
+
+## Fresh channel splitter state.
+export proc channel_new() -> ChannelState {
+  ChannelState(buffer: "", channel: "", head: "", think_open: false, stopped: false)
+}
+
+pure partial_suffix_len(text: Str) -> Int {
+  let n = text.byte_len()
+  var max_len = n
+  if max_len > 14 {
+    max_len = 14
+  }
+  let markers = channel_markers()
+  var size = max_len
+  while size > 0 {
+    let suffix = text.byte_slice(n - size, size)
+    for marker in markers {
+      if marker.starts_with(suffix) {
+        return size
+      }
+    }
+    size -= 1
+  }
+  0
+}
+
+pure is_word_byte(value: Int) -> Bool {
+  (value >= 48 and value <= 57) or (value >= 65 and value <= 90) or (value >= 97 and value <= 122) or value == 95
+}
+
+pure is_space_byte(value: Int) -> Bool {
+  value == 32 or value == 9 or value == 10 or value == 11 or value == 12 or value == 13
+}
+
+pure recipient_from_head(head: Str) -> Str? {
+  let n = head.byte_len()
+  var start = 0
+  while start + 3 <= n {
+    if head.byte_slice(start, 3) == "to=" {
+      var boundary = start == 0
+      if start > 0 {
+        let before = head.byte_at(start - 1) ?? 0
+        if !is_word_byte(before) {
+          boundary = true
+        }
+      }
+      if boundary {
+        var end = start + 3
+        while end < n {
+          let value = head.byte_at(end) ?? 0
+          if is_space_byte(value) or value == 60 {
+            break
+          }
+          end += 1
+        }
+        if end > start + 3 {
+          return head.byte_slice(start + 3, end - start - 3)
+        }
+      }
+    }
+    start += 1
+  }
+  null
+}
+
+proc close_channel(state: ChannelState) -> ChannelDelta {
+  var stream_out = ""
+  var think_open = state.think_open
+  if think_open {
+    stream_out = "</think>"
+    think_open = false
+  }
+  let next = ChannelState(buffer: state.buffer, channel: "", head: "", think_open: think_open, stopped: state.stopped)
+  ChannelDelta(state: next, stream: stream_out, visible: stream_out)
+}
+
+proc emit_body(state: ChannelState, text: Str) -> ChannelDelta {
+  if text == "" {
+    ChannelDelta(state: state, stream: "", visible: "")
+  } else if state.channel == "text" or state.channel == "thinking" {
+    ChannelDelta(state: state, stream: text, visible: text)
+  } else if state.channel == "tool" {
+    ChannelDelta(state: state, stream: "", visible: "")
+  } else {
+    let head = state.head + text
+    if head.count_chars() > 96 {
+      let next = ChannelState(buffer: state.buffer, channel: "text", head: "", think_open: state.think_open, stopped: state.stopped)
+      ChannelDelta(state: next, stream: head, visible: head)
+    } else {
+      let next = ChannelState(buffer: state.buffer, channel: state.channel, head: head, think_open: state.think_open, stopped: state.stopped)
+      ChannelDelta(state: next, stream: "", visible: "")
+    }
+  }
+}
+
+proc handle_marker(state: ChannelState, marker: Str) -> ChannelDelta {
+  if marker == "<|message|>" {
+    let recipient = recipient_from_head(state.head)
+    if recipient == "self" {
+      var stream_out = ""
+      var think_open = state.think_open
+      if !think_open {
+        stream_out = "<think>"
+        think_open = true
+      }
+      let next = ChannelState(buffer: state.buffer, channel: "thinking", head: "", think_open: think_open, stopped: state.stopped)
+      ChannelDelta(state: next, stream: stream_out, visible: stream_out)
+    } else if recipient == "user" or recipient == null {
+      var stream_out = ""
+      var think_open = state.think_open
+      if think_open {
+        stream_out = "</think>"
+        think_open = false
+      }
+      let next = ChannelState(buffer: state.buffer, channel: "text", head: "", think_open: think_open, stopped: state.stopped)
+      ChannelDelta(state: next, stream: stream_out, visible: stream_out)
+    } else {
+      var stream_out = ""
+      var think_open = state.think_open
+      if think_open {
+        stream_out = "</think>"
+        think_open = false
+      }
+      let next = ChannelState(buffer: state.buffer, channel: "tool", head: "", think_open: think_open, stopped: state.stopped)
+      ChannelDelta(state: next, stream: stream_out, visible: stream_out)
+    }
+  } else if marker == "<|eom|>" {
+    close_channel(state)
+  } else if marker == "<|eot|>" or marker == "<|end_of_text|>" {
+    let closed = close_channel(state)
+    let next = ChannelState(buffer: closed.state.buffer, channel: closed.state.channel,
+                            head: closed.state.head, think_open: closed.state.think_open, stopped: true)
+    ChannelDelta(state: next, stream: closed.stream, visible: closed.visible)
+  } else {
+    close_channel(state)
+  }
+}
+
+## Feed one text delta into the channel splitter, returning stream and visible deltas.
+export proc channel_feed(state: ChannelState, text: Str) -> Result[ChannelDelta, Error] {
+  if text == "" {
+    return Ok(ChannelDelta(state: state, stream: "", visible: ""))
+  }
+  let markers = channel_markers()
+  var buffer = state.buffer + text
+  var current = ChannelState(buffer: buffer, channel: state.channel, head: state.head,
+                             think_open: state.think_open, stopped: state.stopped)
+  var stream_out = ""
+  var visible = ""
+  while true {
+    var first_index = -1
+    var first_marker = ""
+    for marker in markers {
+      if let index = buffer.find(marker) {
+        if first_index < 0 or index < first_index {
+          first_index = index
+          first_marker = marker
+        }
+      }
+    }
+    if first_index < 0 {
+      break
+    }
+    let body = buffer.byte_slice(0, first_index)
+    let emitted = emit_body(current, body)
+    stream_out += emitted.stream
+    visible += emitted.visible
+    let handled = handle_marker(emitted.state, first_marker)
+    stream_out += handled.stream
+    visible += handled.visible
+    current = ChannelState(buffer: "", channel: handled.state.channel, head: handled.state.head,
+                           think_open: handled.state.think_open, stopped: handled.state.stopped)
+    buffer = buffer.byte_slice(first_index + first_marker.byte_len())
+  }
+  let keep = partial_suffix_len(buffer)
+  let ready = buffer.byte_slice(0, buffer.byte_len() - keep)
+  buffer = buffer.byte_slice(buffer.byte_len() - keep)
+  let emitted = emit_body(current, ready)
+  stream_out += emitted.stream
+  visible += emitted.visible
+  let next = ChannelState(buffer: buffer, channel: emitted.state.channel, head: emitted.state.head,
+                          think_open: emitted.state.think_open, stopped: emitted.state.stopped)
+  Ok(ChannelDelta(state: next, stream: stream_out, visible: visible))
+}
+
+## Flush the channel splitter at end of generation.
+export proc channel_finish(state: ChannelState) -> Result[ChannelDelta, Error] {
+  var stream_out = ""
+  var visible = ""
+  let emitted = emit_body(state, state.buffer)
+  stream_out += emitted.stream
+  visible += emitted.visible
+  var channel = emitted.state.channel
+  var head = emitted.state.head
+  var think_open = emitted.state.think_open
+  if head != "" {
+    stream_out += head
+    visible += head
+    head = ""
+    channel = "text"
+  }
+  if think_open {
+    stream_out += "</think>"
+    visible += "</think>"
+    think_open = false
+  }
+  let next = ChannelState(buffer: "", channel: channel, head: head, think_open: think_open, stopped: emitted.state.stopped)
+  Ok(ChannelDelta(state: next, stream: stream_out, visible: visible))
+}
+
+## One sampler configuration.
+export type Sampler = {temperature: Float, top_k: Int, top_p: Float}
+
+## Deterministic PRNG state (xorshift64 word).
+export type Rng = {state: Int}
+
+## One sampling result: the chosen token id and the advanced PRNG state.
+export type SampleResult = {token: Int, rng: Rng}
+
+pure rng_step(state: Int) -> Int {
+  var value = state
+  value = value.word_xor(value.word_shl(13))
+  value = value.word_xor(value.word_shr(7))
+  value = value.word_xor(value.word_shl(17))
+  value
+}
+
+## Build a PRNG state from a nonzero seed.
+export proc rng_new(seed: Int) -> Result[Rng, Error] {
+  if seed == 0 {
+    return Err(error.failure("sampling-seed"))
+  }
+  Ok(Rng(state: seed))
+}
+
+## Validate sampler parameters.
+export proc validate_sampler(sampler: Sampler) -> Result[Unit, Error] {
+  if sampler.temperature < 0.0 {
+    return Err(error.failure("sampling-temperature"))
+  }
+  if sampler.top_k < 0 {
+    return Err(error.failure("sampling-top-k"))
+  }
+  if sampler.top_p <= 0.0 or sampler.top_p > 1.0 {
+    return Err(error.failure("sampling-top-p"))
+  }
+  Ok(())
+}
+
+## Index of the largest logit; ties return the lowest index.
+export proc argmax_index(logits: List[Float]) -> Result[Int, Error] {
+  if logits.len() == 0 {
+    return Err(error.failure("sampling-logits"))
+  }
+  var best = 0
+  var best_value = logits.get(0)?
+  for i in range(1, logits.len()) {
+    let value = logits.get(i)?
+    if value > best_value {
+      best_value = value
+      best = i
+    }
+  }
+  Ok(best)
+}
+
+## Apply a grammar mask: allowed token ids keep their logit, others become -1e30.
+export proc grammar_apply(logits: List[Float], allowed: List[Int]) -> List[Float] {
+  let allow = allowed.to_set()
+  var out: List[Float] = []
+  for i in range(logits.len()) {
+    if i in allow {
+      out += [logits.get(i)?]
+    } else {
+      out += [-1.0e30]
+    }
+  }
+  out
+}
+
+## Sample one token from logits under temperature, top-k and top-p.
+export proc sample(logits: List[Float], sampler: Sampler, rng: Rng) -> Result[SampleResult, Error] {
+  validate_sampler(sampler)?
+  if logits.len() == 0 {
+    return Err(error.failure("sampling-logits"))
+  }
+  if sampler.temperature == 0.0 {
+    let picked = argmax_index(logits)?
+    return Ok(SampleResult(token: picked, rng: rng))
+  }
+  let count = logits.len()
+  var scaled: List[Float] = []
+  for value in logits {
+    scaled += [value / sampler.temperature]
+  }
+  var remaining = count
+  if sampler.top_k > 0 and sampler.top_k < count {
+    remaining = sampler.top_k
+  }
+  var order: List[Int] = []
+  var used: List[Bool] = [false for i in range(count)]
+  for k in range(remaining) {
+    var best_index = -1
+    var best_value = 0.0
+    for i in range(count) {
+      if !(used.get(i)?) {
+        let value = scaled.get(i)?
+        if best_index < 0 or value > best_value {
+          best_index = i
+          best_value = value
+        }
+      }
+    }
+    used[best_index] = true
+    order += [best_index]
+  }
+  let max_value = scaled.get(order.get(0)?)?
+  var exps: List[Float] = []
+  var total = 0.0
+  for index in order {
+    let e = (scaled.get(index)? - max_value).exp()
+    exps += [e]
+    total += e
+  }
+  var probs: List[Float] = []
+  var kept: List[Int] = []
+  var cumulative = 0.0
+  var nucleus_done = false
+  for j in range(order.len()) {
+    if !nucleus_done {
+      let p = exps.get(j)? / total
+      probs += [p]
+      kept += [order.get(j)?]
+      cumulative += p
+      if sampler.top_p < 1.0 and cumulative >= sampler.top_p {
+        nucleus_done = true
+      }
+    }
+  }
+  var total2 = 0.0
+  for p in probs {
+    total2 += p
+  }
+  let state = rng_step(rng.state)
+  let unit = (state.word_shr(11)).float() * (1.0 / 9007199254740992.0)
+  var acc = 0.0
+  var chosen = kept.get(kept.len() - 1)?
+  for j in range(probs.len()) {
+    acc += probs.get(j)? / total2
+    if unit < acc {
+      chosen = kept.get(j)?
+      break
+    }
+  }
+  Ok(SampleResult(token: chosen, rng: Rng(state: state)))
+}
+
+## One layer's KV cache: stored keys and values ([length, kv_heads, head_dim]) and length.
+export type LayerCache = {keys: Tensor?, values: Tensor?, length: Int}
+
+## The model KV cache: per-layer entries and the absolute token offset.
+export type Cache = {layers: List[LayerCache], offset: Int}
+
+## One cached forward chunk: the updated cache and last-position logits row.
+export type Chunk = {cache: Cache, logits: List[Float]}
+
+## Empty cache for a config.
+export proc cache_empty(cfg: glimmer.Config) -> Cache {
+  var layers: List[LayerCache] = []
+  for i in range(cfg.num_hidden_layers) {
+    layers += [LayerCache(keys: null, values: null, length: 0)]
+  }
+  Cache(layers: layers, offset: 0)
+}
+
+proc chunk_mask(n: Int, stored: Int, offset: Int, window: Int, full: Bool, device: Str) -> Result[Tensor, Error] {
+  var values: List[Float] = []
+  let base = offset + n - stored
+  for i in range(n) {
+    let position = offset + i
+    for j in range(stored) {
+      let key_position = base + j
+      var visible = key_position <= position
+      if visible and !full and (position - key_position >= window) {
+        visible = false
+      }
+      if visible {
+        values += [0.0]
+      } else {
+        values += [-1.0e30]
+      }
+    }
+  }
+  tensor.from_f32([n, stored], values, device)
+}
+
+## Run one token chunk through the graph using and updating the KV cache.
+export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                           tokens: List[Int], cache: Cache, device: Str) -> Result[Chunk, Error] {
+  let n = tokens.len()
+  if n == 0 {
+    return Err(error.failure("token-empty"))
+  }
+  if cache.layers.len() != cfg.num_hidden_layers {
+    return Err(error.failure("cache-layers"))
+  }
+  if cache.offset + n > cfg.max_position_embeddings {
+    return Err(error.failure("context-length"))
+  }
+  let hidden_size = cfg.hidden_size
+  let heads = cfg.num_attention_heads
+  let kv_heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  let window = cfg.sliding_window
+  let group = heads / kv_heads
+  let attn_scale = 1.0 / dim.float().sqrt()
+  for li in range(cfg.num_hidden_layers) {
+    let layer = cache.layers.get(li)?
+    let kind = cfg.layer_types.get(li)?
+    var expected = cache.offset
+    if kind != "full_attention" and cache.offset > window {
+      expected = window
+    }
+    if layer.length != expected {
+      return Err(error.failure("cache-shape"))
+    }
+    if (layer.keys == null) != (layer.length == 0) {
+      return Err(error.failure("cache-shape"))
+    }
+  }
+  let embed_module = "language_model.model.embed_tokens"
+  let embed_bits = glimmer.quant_bits(quant, embed_module)?
+  let embed_weight = glimmer.must_get(weights, embed_module + ".weight")?
+  let embed_scales = glimmer.must_get(weights, embed_module + ".scales")?
+  let embed_biases = glimmer.must_get(weights, embed_module + ".biases")?
+  var rows: List[Tensor] = []
+  for token in tokens {
+    if token < 0 or token >= cfg.vocab_size {
+      return Err(error.failure("token-range"))
+    }
+    let pw = tensor.slice(embed_weight, 0, token, token + 1)?
+    let ps = tensor.slice(embed_scales, 0, token, token + 1)?
+    let pb = tensor.slice(embed_biases, 0, token, token + 1)?
+    let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
+    rows += [tensor.reshape(deq, [1, hidden_size])?]
+  }
+  let embedded = tensor.concatenate(rows, 0)?
+  var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
+  let ones = tensor.from_f32([hidden_size], glimmer.ones_list(hidden_size), device)?
+  var new_layers: List[LayerCache] = []
+  for li in range(cfg.num_hidden_layers) {
+    let prefix = f"language_model.model.layers.{li}"
+    let input_w = glimmer.must_get(weights, prefix + ".input_layernorm.weight")?
+    let normed = glimmer.centered_norm(hidden, input_w, cfg.rms_norm_eps, ones, device)?
+    let q_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.q_proj")?
+    let k_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.k_proj")?
+    let v_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.v_proj")?
+    let gate_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.gate_proj")?
+    let q3 = glimmer.rms_core(tensor.reshape(q_proj, [n, heads, dim])?, cfg.rms_norm_eps, device)?
+    let q_scaled = tensor.scale(q3, cfg.qk_scale_factor)?
+    let k3 = glimmer.rms_core(tensor.reshape(k_proj, [n, kv_heads, dim])?, cfg.rms_norm_eps, device)?
+    let v3 = tensor.reshape(v_proj, [n, kv_heads, dim])?
+    let kind = cfg.layer_types.get(li)?
+    let theta = glimmer.theta_float(cfg.layer_rope_theta.get(li)?)?
+    var q_ready = q_scaled
+    var k_ready = k3
+    if theta > 0.0 {
+      q_ready = glimmer.rope(q_scaled, theta, cache.offset, device)?
+      k_ready = glimmer.rope(k3, theta, cache.offset, device)?
+    }
+    let old = cache.layers.get(li)?
+    var keys_all = k_ready
+    var values_all = v3
+    if let old_keys = old.keys {
+      keys_all = tensor.concatenate([old_keys, k_ready], 0)?
+    }
+    if let old_values = old.values {
+      values_all = tensor.concatenate([old_values, v3], 0)?
+    }
+    let len_all = old.length + n
+    let total = cache.offset + n
+    var stored_k = keys_all
+    var stored_v = values_all
+    var stored_len = total
+    if kind != "full_attention" and total > window {
+      let start = len_all - window
+      stored_k = tensor.slice(keys_all, 0, start, len_all)?
+      stored_v = tensor.slice(values_all, 0, start, len_all)?
+      stored_len = window
+    }
+    new_layers += [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]
+    let k_h = tensor.transpose(keys_all, [1, 0, 2])?
+    let v_h = tensor.transpose(values_all, [1, 0, 2])?
+    let k_rep = if group > 1 { tensor.repeat(k_h, 0, group)? } else { k_h }
+    let v_rep = if group > 1 { tensor.repeat(v_h, 0, group)? } else { v_h }
+    let q_h = tensor.transpose(q_ready, [1, 0, 2])?
+    let k_t = tensor.transpose(k_rep, [0, 2, 1])?
+    let scores_raw = tensor.matmul(q_h, k_t)?
+    let scores_scaled = tensor.scale(scores_raw, attn_scale)?
+    let mask = chunk_mask(n, len_all, cache.offset, window, kind == "full_attention", device)?
+    let mask_3 = tensor.broadcast_to(tensor.reshape(mask, [1, n, len_all])?, [heads, n, len_all])?
+    let scores = tensor.add(scores_scaled, mask_3)?
+    let maximum = tensor.max(scores, -1)?
+    let max_3 = tensor.broadcast_to(tensor.reshape(maximum, [heads, n, 1])?, [heads, n, len_all])?
+    let shifted = tensor.sub(scores, max_3)?
+    let exps = tensor.exp(shifted)?
+    let denom = tensor.sum(exps, -1)?
+    let denom_3 = tensor.broadcast_to(tensor.reshape(denom, [heads, n, 1])?, [heads, n, len_all])?
+    let probs = tensor.div(exps, denom_3)?
+    let context = tensor.matmul(probs, v_rep)?
+    let context_t = tensor.transpose(context, [1, 0, 2])?
+    let joined = tensor.reshape(context_t, [n, heads * dim])?
+    let sig = tensor.sigmoid(gate_proj)?
+    let gated = tensor.mul(joined, sig)?
+    let attn = glimmer.linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
+    let post_attn_w = glimmer.must_get(weights, prefix + ".post_attention_layernorm.weight")?
+    let post_attn_norm = glimmer.centered_norm(attn, post_attn_w, cfg.post_norm_eps, ones, device)?
+    let residual = tensor.add(hidden, post_attn_norm)?
+    let pre_ff_w = glimmer.must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
+    let mlp_in = glimmer.centered_norm(residual, pre_ff_w, cfg.rms_norm_eps, ones, device)?
+    let up = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.up_proj")?
+    let gate_mlp = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.gate_proj")?
+    let silu = tensor.mul(gate_mlp, tensor.sigmoid(gate_mlp)?)?
+    let swiglu = tensor.mul(silu, up)?
+    let down = glimmer.linear(swiglu, weights, quant, prefix + ".mlp.down_proj")?
+    let post_ff_w = glimmer.must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
+    let post_ff_norm = glimmer.centered_norm(down, post_ff_w, cfg.post_norm_eps, ones, device)?
+    hidden = tensor.add(residual, post_ff_norm)?
+  }
+  let final_w = glimmer.must_get(weights, "language_model.model.norm.weight")?
+  let final_norm = glimmer.weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
+  let logits_raw = glimmer.linear(final_norm, weights, quant, "language_model.lm_head")?
+  let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
+  let shape = tensor.shape(scaled)?
+  let cap = tensor.from_f32([1], [cfg.final_logit_softcapping], device)?
+  let cap_b = tensor.broadcast_to(cap, shape)?
+  let reduced = tensor.div(scaled, cap_b)?
+  let capped = tensor.tanh(reduced)?
+  let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
+  tensor.eval(logits)?
+  let values = tensor.read_f32(logits)?
+  let start = (n - 1) * cfg.vocab_size
+  Ok(Chunk(cache: Cache(layers: new_layers, offset: cache.offset + n),
+           logits: values[start..values.len()]))
+}
+
+## Generation options for the stateful loop.
+export type GenOptions = {
+  max_tokens: Int,
+  sampler: Sampler,
+  seed: Int,
+  stop_tokens: List[Int],
+  stop_strings: List[Str],
+  stop_reasoning: Bool,
+  chunk: Int,
+  cancel_after: Int,
+  cancel_chunk: Int,
+  teacher: List[Int],
+}
+
+## One lane's decode state for batch decode.
+export type Lane = {cache: Cache, logits: List[Float]}
+
+## Result of a constrained greedy generation.
+export type Constrained = {tokens: List[Int], text: Str, reason: Str}
+
+## Full generation state, including what resume needs.
+export type Generation = {
+  tokens: List[Int],
+  text: Str,
+  reason: Str,
+  cache: Cache,
+  logits: List[Float],
+  rng: Rng,
+  detok: tokenizer.Detok,
+  channel: ChannelState,
+  committed: Str,
+  pending: Str,
+  pending_prompt: List[Int],
+  chunks_done: Int,
+  teacher_pos: Int,
+}
+
+## Validate generation and sampling options.
+export proc validate_gen_options(options: GenOptions) -> Result[Unit, Error] {
+  validate_sampler(options.sampler)?
+  if options.seed == 0 {
+    return Err(error.failure("sampling-seed"))
+  }
+  if options.max_tokens < 0 {
+    return Err(error.failure("options-max-tokens"))
+  }
+  if options.chunk < 0 {
+    return Err(error.failure("options-chunk"))
+  }
+  if options.cancel_after < -1 or options.cancel_chunk < -1 {
+    return Err(error.failure("options-cancel"))
+  }
+  Ok(())
+}
+
+proc earliest_stop(text: Str, stops: List[Str]) -> Int {
+  var best = -1
+  var best_len = 0
+  for stop in stops {
+    if stop == "" {
+      continue
+    }
+    if let index = text.find(stop) {
+      let len = stop.byte_len()
+      if best < 0 or index < best or (index == best and len > best_len) {
+        best = index
+        best_len = len
+      }
+    }
+  }
+  best
+}
+
+proc stop_suffix_len(text: Str, stops: List[Str]) -> Int {
+  var longest = 0
+  for stop in stops {
+    if stop.byte_len() > longest {
+      longest = stop.byte_len()
+    }
+  }
+  let n = text.byte_len()
+  var max_len = longest - 1
+  if max_len > n {
+    max_len = n
+  }
+  var size = max_len
+  while size > 0 {
+    let suffix = text.byte_slice(n - size, size)
+    for stop in stops {
+      if stop.byte_len() >= size and stop.starts_with(suffix) {
+        return size
+      }
+    }
+    size -= 1
+  }
+  0
+}
+
+proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer.Quant,
+                    weights: Map[Str, Tensor], start: Generation, options: GenOptions,
+                    device: Str) -> Result[Generation, Error] {
+  var st = Generation(tokens: start.tokens, text: "", reason: "", cache: start.cache,
+                      logits: start.logits, rng: start.rng, detok: start.detok,
+                      channel: start.channel, committed: start.committed, pending: start.pending,
+                      pending_prompt: start.pending_prompt, chunks_done: start.chunks_done,
+                      teacher_pos: start.teacher_pos)
+  while st.pending_prompt.len() > 0 and st.reason == "" {
+    if options.cancel_chunk >= 0 and st.chunks_done >= options.cancel_chunk {
+      st.reason = "cancelled"
+      break
+    }
+    let remaining = st.pending_prompt.len()
+    var n = remaining
+    if options.chunk > 0 and options.chunk < remaining {
+      n = options.chunk
+    }
+    let piece = st.pending_prompt[0..n]
+    let chunk = forward_cached(cfg, quant, weights, piece, st.cache, device)?
+    st.cache = chunk.cache
+    st.logits = chunk.logits
+    st.pending_prompt = st.pending_prompt[n..remaining]
+    st.chunks_done += 1
+  }
+  while st.reason == "" {
+    if options.cancel_after >= 0 and st.tokens.len() >= options.cancel_after {
+      st.reason = "cancelled"
+      break
+    }
+    if st.tokens.len() >= options.max_tokens {
+      st.reason = "max-tokens"
+      break
+    }
+    if st.logits.len() == 0 {
+      st.reason = "cancelled"
+      break
+    }
+    var token = 0
+    if st.teacher_pos < options.teacher.len() {
+      token = options.teacher.get(st.teacher_pos)?
+      st.teacher_pos += 1
+    } else {
+      let picked = sample(st.logits, options.sampler, st.rng)?
+      token = picked.token
+      st.rng = picked.rng
+    }
+    if token in options.stop_tokens {
+      st.reason = "stop-token"
+      break
+    }
+    if token < 0 or token >= cfg.vocab_size {
+      return Err(error.failure("token-range"))
+    }
+    let chunk = forward_cached(cfg, quant, weights, [token], st.cache, device)?
+    st.cache = chunk.cache
+    st.logits = chunk.logits
+    st.tokens += [token]
+    let step = tokenizer.detok_add(tok, st.detok, token)?
+    st.detok = step.detok
+    let before_open = st.channel.think_open
+    let delta = channel_feed(st.channel, step.text)?
+    st.channel = delta.state
+    st.pending += delta.visible
+    let stop_at = earliest_stop(st.pending, options.stop_strings)
+    if stop_at >= 0 {
+      st.committed += st.pending.byte_slice(0, stop_at)
+      st.pending = ""
+      st.reason = "stop-string"
+      break
+    }
+    let keep = stop_suffix_len(st.pending, options.stop_strings)
+    let pending_len = st.pending.byte_len()
+    if pending_len > keep {
+      st.committed += st.pending.byte_slice(0, pending_len - keep)
+      st.pending = st.pending.byte_slice(pending_len - keep, keep)
+    }
+    if options.stop_reasoning and before_open and !st.channel.think_open {
+      st.reason = "reasoning-stop"
+      break
+    }
+  }
+  var text = st.committed
+  if st.reason == "stop-string" {
+    text = st.committed
+  } else if st.reason == "cancelled" {
+    text = st.committed + st.pending
+  } else {
+    let done = channel_finish(st.channel)?
+    st.channel = done.state
+    text = st.committed + st.pending + done.visible
+    st.pending = ""
+  }
+  st.text = text
+  Ok(st)
+}
+
+## Prefill the prompt and decode tokens until a stop reason or cancellation.
+export proc generate(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer.Quant,
+                     weights: Map[Str, Tensor], prompt: List[Int], options: GenOptions,
+                     device: Str) -> Result[Generation, Error] {
+  validate_gen_options(options)?
+  if prompt.len() == 0 {
+    return Err(error.failure("prompt-empty"))
+  }
+  if prompt.len() > cfg.max_position_embeddings {
+    return Err(error.failure("context-length"))
+  }
+  let start = Generation(tokens: [], text: "", reason: "", cache: cache_empty(cfg), logits: [],
+                         rng: Rng(state: options.seed), detok: tokenizer.Detok(first: true),
+                         channel: channel_new(), committed: "", pending: "",
+                         pending_prompt: prompt, chunks_done: 0, teacher_pos: 0)
+  run_generation(tok, cfg, quant, weights, start, options, device)
+}
+
+## Resume a cancelled generation from its retained state.
+export proc resume(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer.Quant,
+                   weights: Map[Str, Tensor], from: Generation, options: GenOptions,
+                   device: Str) -> Result[Generation, Error] {
+  validate_gen_options(options)?
+  run_generation(tok, cfg, quant, weights, from, options, device)
+}
+
+## Decode one token in every lane cache in a single call.
+export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                         lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
+  if lanes.len() != tokens.len() {
+    return Err(error.failure("batch-length"))
+  }
+  var out: List[Lane] = []
+  for i in range(lanes.len()) {
+    let lane = lanes.get(i)?
+    let token = tokens.get(i)?
+    let chunk = forward_cached(cfg, quant, weights, [token], lane.cache, device)?
+    out += [Lane(cache: chunk.cache, logits: chunk.logits)]
+  }
+  Ok(out)
+}
+
+## Grammar state for the frozen compact JSON schema automaton.
+export type GrammarState = {
+  mode: Str,
+  mask: Int,
+  key: Str,
+  count: Int,
+  lit: Str,
+  lit_pos: Int,
+  kind: Str,
+  items: Int,
+}
+
+pure gstate(mode: Str, mask: Int, key: Str, count: Int, lit: Str, lit_pos: Int, kind: Str, items: Int) -> GrammarState {
+  GrammarState(mode: mode, mask: mask, key: key, count: count, lit: lit, lit_pos: lit_pos,
+               kind: kind, items: items)
+}
+
+## Fresh grammar state before any character.
+export proc grammar_start() -> GrammarState {
+  gstate("start", 0, "", 0, "", 0, "", 0)
+}
+
+pure byte_of_char(ch: Str) -> Int {
+  ch.byte_at(0) ?? -1
+}
+
+pure is_lower_byte(value: Int) -> Bool {
+  value >= 97 and value <= 122
+}
+
+pure is_digit_byte(value: Int) -> Bool {
+  value >= 48 and value <= 57
+}
+
+pure key_prefix_ok(prefix: Str, mask: Int) -> Bool {
+  var found = false
+  for name in ["name", "score", "count", "ok", "note", "tags"] {
+    if name.starts_with(prefix) and mask.bit_and(schema_bit(name)) == 0 {
+      found = true
+    }
+  }
+  found
+}
+
+pure schema_bit(key: Str) -> Int {
+  if key == "name" {
+    1
+  } else if key == "score" {
+    2
+  } else if key == "count" {
+    4
+  } else if key == "ok" {
+    8
+  } else if key == "note" {
+    16
+  } else if key == "tags" {
+    32
+  } else {
+    0
+  }
+}
+
+pure schema_kind(key: Str) -> Str {
+  if key == "name" {
+    "name"
+  } else if key == "score" {
+    "score"
+  } else if key == "count" {
+    "count"
+  } else if key == "ok" {
+    "ok"
+  } else if key == "note" {
+    "note"
+  } else if key == "tags" {
+    "tags"
+  } else {
+    ""
+  }
+}
+
+pure grammar_dead(state: GrammarState) -> GrammarState {
+  gstate("dead", state.mask, state.key, 0, "", 0, state.kind, state.items)
+}
+
+pure grammar_after_char(state: GrammarState, ch: Str) -> GrammarState {
+  if ch == "," {
+    if state.mask == 63 {
+      return grammar_dead(state)
+    }
+    gstate("obj_next", state.mask, "", 0, "", 0, "", 0)
+  } else if ch == "}" {
+    if state.mask == 63 {
+      gstate("done", state.mask, "", 0, "", 0, "", 0)
+    } else {
+      grammar_dead(state)
+    }
+  } else {
+    grammar_dead(state)
+  }
+}
+
+pure grammar_char(state: GrammarState, ch: Str) -> GrammarState {
+  let mode = state.mode
+  let mask = state.mask
+  let key = state.key
+  let count = state.count
+  let lit = state.lit
+  let lit_pos = state.lit_pos
+  let kind = state.kind
+  let items = state.items
+  let b = byte_of_char(ch)
+  if mode == "dead" or mode == "done" {
+    return grammar_dead(state)
+  }
+  if mode == "start" {
+    if ch == "{" {
+      return gstate("obj_first", 0, "", 0, "", 0, "", 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "obj_first" or mode == "obj_next" {
+    if ch == "}" and mode == "obj_first" and mask == 63 {
+      return gstate("done", mask, "", 0, "", 0, "", 0)
+    }
+    if ch == "\"" {
+      return gstate("key_chars", mask, "", 0, "", 0, "", 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "key_chars" {
+    if is_lower_byte(b) {
+      if count >= 6 {
+        return grammar_dead(state)
+      }
+      if !key_prefix_ok(key + ch, mask) {
+        return grammar_dead(state)
+      }
+      return gstate("key_chars", mask, key + ch, count + 1, "", 0, "", 0)
+    }
+    if ch == "\"" {
+      if count == 0 {
+        return grammar_dead(state)
+      }
+      let bit = schema_bit(key)
+      if bit == 0 or mask.bit_and(bit) != 0 {
+        return grammar_dead(state)
+      }
+      return gstate("colon", mask.bit_or(bit), key, 0, "", 0, schema_kind(key), 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "colon" {
+    if ch == ":" {
+      return gstate("value_open", mask, key, 0, "", 0, kind, 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "value_open" {
+    if kind == "name" {
+      if ch == "\"" {
+        return gstate("str", mask, key, 0, "", 0, kind, 0)
+      }
+      return grammar_dead(state)
+    }
+    if kind == "score" or kind == "count" {
+      if ch == "-" {
+        return gstate("num_sign", mask, key, 0, "", 0, kind, 0)
+      }
+      if is_digit_byte(b) {
+        return gstate("num_int", mask, key, 1, "", 0, kind, 0)
+      }
+      return grammar_dead(state)
+    }
+    if kind == "ok" {
+      if ch == "t" {
+        return gstate("lit", mask, key, 0, "true", 1, kind, 0)
+      }
+      if ch == "f" {
+        return gstate("lit", mask, key, 0, "false", 1, kind, 0)
+      }
+      return grammar_dead(state)
+    }
+    if kind == "note" {
+      if ch == "n" {
+        return gstate("lit", mask, key, 0, "null", 1, kind, 0)
+      }
+      return grammar_dead(state)
+    }
+    if kind == "tags" {
+      if ch == "[" {
+        return gstate("arr_start", mask, key, 0, "", 0, kind, 0)
+      }
+      return grammar_dead(state)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "lit" {
+    if lit_pos >= lit.byte_len() {
+      return grammar_dead(state)
+    }
+    if lit.byte_slice(lit_pos, 1) == ch {
+      let next_pos = lit_pos + 1
+      if next_pos == lit.byte_len() {
+        return gstate("after_value", mask, "", 0, "", 0, "", 0)
+      }
+      return gstate("lit", mask, key, 0, lit, next_pos, kind, 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "str" {
+    if is_lower_byte(b) {
+      if count >= 4 {
+        return grammar_dead(state)
+      }
+      return gstate("str", mask, key, count + 1, "", 0, kind, 0)
+    }
+    if ch == "\"" {
+      if count == 0 {
+        return grammar_dead(state)
+      }
+      return gstate("after_value", mask, "", 0, "", 0, "", 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "num_sign" {
+    if is_digit_byte(b) {
+      return gstate("num_int", mask, key, 1, "", 0, kind, 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "num_int" {
+    if is_digit_byte(b) {
+      var max_int = 3
+      if kind == "score" {
+        max_int = 2
+      }
+      if count >= max_int {
+        return grammar_dead(state)
+      }
+      return gstate("num_int", mask, key, count + 1, "", 0, kind, 0)
+    }
+    if ch == "." and kind == "score" {
+      return gstate("num_dot", mask, key, 0, "", 0, kind, 0)
+    }
+    if ch == "," or ch == "}" {
+      return grammar_after_char(state, ch)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "num_dot" {
+    if is_digit_byte(b) {
+      return gstate("num_frac", mask, key, 1, "", 0, kind, 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "num_frac" {
+    if is_digit_byte(b) {
+      if count >= 2 {
+        return grammar_dead(state)
+      }
+      return gstate("num_frac", mask, key, count + 1, "", 0, kind, 0)
+    }
+    if ch == "," or ch == "}" {
+      return grammar_after_char(state, ch)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "arr_start" {
+    if ch == "]" {
+      return gstate("after_value", mask, "", 0, "", 0, "", 0)
+    }
+    if ch == "\"" {
+      return gstate("arr_str", mask, key, 0, "", 0, kind, 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "arr_str" {
+    if is_lower_byte(b) {
+      if count >= 4 {
+        return grammar_dead(state)
+      }
+      return gstate("arr_str", mask, key, count + 1, "", 0, kind, items)
+    }
+    if ch == "\"" {
+      if count == 0 {
+        return grammar_dead(state)
+      }
+      let next_items = items + 1
+      if next_items >= 2 {
+        return gstate("arr_close", mask, key, 0, "", 0, kind, next_items)
+      }
+      return gstate("arr_after", mask, key, 0, "", 0, kind, next_items)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "arr_after" {
+    if ch == "," {
+      return gstate("arr_next", mask, key, 0, "", 0, kind, items)
+    }
+    if ch == "]" {
+      return gstate("after_value", mask, "", 0, "", 0, "", 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "arr_next" {
+    if ch == "\"" {
+      return gstate("arr_str", mask, key, 0, "", 0, kind, items)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "arr_close" {
+    if ch == "]" {
+      return gstate("after_value", mask, "", 0, "", 0, "", 0)
+    }
+    return grammar_dead(state)
+  }
+  if mode == "after_value" {
+    return grammar_after_char(state, ch)
+  }
+  grammar_dead(state)
+}
+
+## Advance the grammar state over text.
+export proc grammar_step(state: GrammarState, text: Str) -> GrammarState {
+  var current = state
+  for ch in text {
+    current = grammar_char(current, ch)
+  }
+  current
+}
+
+## Allowed token ids at a grammar state; EOS only when the document is complete.
+export proc grammar_allowed(tok: tokenizer.Tokenizer, state: GrammarState, eos: Int) -> List[Int] {
+  var allowed: List[Int] = []
+  if state.mode == "dead" {
+    return allowed
+  }
+  if state.mode == "done" {
+    return [eos]
+  }
+  for id in tok.by_id.keys() {
+    if tokenizer.is_special(tok, id) {
+      continue
+    }
+    let text = tok.by_id.get(id)?
+    let next = grammar_step(state, text)
+    if next.mode != "dead" {
+      allowed += [id]
+    }
+  }
+  allowed
+}
+
+## Grammar-constrained greedy generation until EOS or max steps.
+export proc constrained_greedy(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer.Quant,
+                               weights: Map[Str, Tensor], prompt: List[Int], max_steps: Int,
+                               eos: Int, device: Str) -> Result[Constrained, Error] {
+  if prompt.len() == 0 {
+    return Err(error.failure("prompt-empty"))
+  }
+  if max_steps < 2 {
+    return Err(error.failure("grammar-steps"))
+  }
+  var cache = cache_empty(cfg)
+  let prefill = forward_cached(cfg, quant, weights, prompt, cache, device)?
+  cache = prefill.cache
+  var logits = prefill.logits
+  var state = grammar_start()
+  var tokens: List[Int] = []
+  var reason = "max-steps"
+  var step = 0
+  while step < max_steps {
+    let allowed = grammar_allowed(tok, state, eos)
+    if allowed.len() == 0 {
+      return Err(error.failure("grammar-no-token"))
+    }
+    let masked = grammar_apply(logits, allowed)
+    let pick = argmax_index(masked)?
+    if pick == eos {
+      reason = "eos"
+      break
+    }
+    let chunk = forward_cached(cfg, quant, weights, [pick], cache, device)?
+    cache = chunk.cache
+    logits = chunk.logits
+    tokens += [pick]
+    state = grammar_step(state, tokenizer.segment(tok, pick)?)
+    step += 1
+  }
+  let text = tokenizer.decode(tok, tokens)?
+  Ok(Constrained(tokens: tokens, text: text, reason: reason))
+}

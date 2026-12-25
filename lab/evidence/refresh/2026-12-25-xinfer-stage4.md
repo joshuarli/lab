@@ -1,0 +1,94 @@
+# XINF-4 request state machine, batching and FX contract · 2026-12-25
+
+Follows [LAB-2](../../../docs/research/LAB-2-xinfer.md) and the
+[registered XINF-4 closing set](2026-12-25-xinfer-xinf4.md), after the
+[XINF-3 closure](2026-12-25-xinfer-stage3.md). No real checkpoint, prompt or
+timing claim; fake logits and the tiny `mini-s` config only.
+
+## Delivered
+
+- `xinfer/server.xsh`: `parse_chat_request` and `request_prompt` for the
+  FX/OpenAI chat body with frozen defaults and exact rejection codes;
+  `start_server`, `submit`, `cancel`, `tick`, `fail_all`, `take_events`;
+  the adopted [admission.xsh](../policy/admission.xsh) as bounded FIFO
+  admission policy; continuous batching (one prefill chunk per prefilling
+  lane, one batched decode per running lane per tick via
+  `generation.decode_batch`); SSE frames for role/reasoning/content/tool
+  deltas, final chunk with `finish_reason` and `usage`, and `[DONE]`;
+  non-stream completion documents; error documents; ATEM tool-call
+  extraction with schema coercion; the `<think>` reasoning splitter; abort
+  and server-error paths.
+- `xinfer/native/stage4.xsh`, `stage4.sh`, `stage4_oracle.py`: trusted
+  transcript and independent Python oracle (request parser, Python admission
+  model, `PyServer` loop reusing the stage3 tokenizer/template/channel/
+  sampling/ReferenceModel oracles, SSE/completion document model, tool
+  parser). Fixtures include fake-logits scripts for streaming, tools, bounds,
+  FX and the scheduler trace, plus the tiny `mini-s` model (vocab 152 sized to
+  `tok-full`, two layers, seeded `LAB-2-XINF-4`).
+- Makefile `xinfer-native-stage4-cpu`/`-metal`, `xinfer-native-check` now
+  includes stage4 CPU; `build.sh` pins `server.xsh`, `admission.xsh` and the
+  stage4 files; README updated.
+
+## Results · passed
+
+Built offline from the pinned XSH ba7e3f2c and MLX-C 3a683463/MLX 0.32.5
+pair; `shasum -a 256 -c built` prints OK for the pinned files:
+
+```text
+84891afa8ebc8c97f987b9e031105e021cd4eccffb7adf1063e7e634b0f3cb4f  xinfer/server.xsh
+66aa0c26ff16c275f7f35f1b0730297e4c9a6fdc6311b7f16f35c2035e081fc4  xinfer/policy/admission.xsh
+c44dbcba2a6f2bdf36ef59b7530c51f1cdd7ed672ce83c7a023313e2111f87cd  xinfer/native/stage4.xsh
+d5fa2411947bf12fc681011f9a48b060c448b36da0300d83c927d6ff00b56344  xinfer/native/stage4.sh
+20f7f90634e17bbfebf60a3b67f742cc2431e406b2e85f37c296e4b49a3d7b24  xinfer/native/stage4_oracle.py
+ce9fb6c1da305f294c487960398f7f01cbca314f1a9c1b6b48e5a9ed568a48f6  xinfer/glimmer.xsh
+e4aa7947f152b4fe834101838399319b0ef8e4541f636ddd3718f731befd49d9  xinfer/tokenizer.xsh
+4be4a08b4078f73a39a6a79a12278fcbd8ed1872593638f64c76053786b38bff  xinfer/generation.xsh
+361f2883f25490f4741fd9834e1bfda6a77e06662f4e263456fc9ccf97b244df  xsh/target/debug/xsh
+d0f7d35c749a6d6561853ce276cac2a823c67c611cbd052ee987df7ad4aa5171  xsh/target/debug/xsht
+```
+
+Gate logs:
+
+Full gate log (`.work/tmp/xinfer-native/gates_x4.log`; `CHECK_RC=0`
+`S4GPU_RC=0`):
+
+- `make xinfer-native-check`: boundary gate, XINF-1 CPU (10 identities, 117
+  cases), XINF-2 CPU (15 synthetic identities plus fixed sealed CPU shape),
+  XINF-3 CPU (13 synthetic identities), XINF-4 CPU (all eight
+  `4/synthetic/*` identities: `request`, `admission`, `bounds`, `scheduler`,
+  `streaming`, `tools`, `fx-contract`, `native-loop`;
+  `oracle: all groups passed`).
+- `stage4.sh gpu` (manual): `4/metal/native-loop passed`.
+
+The CPU transcript is judged by `stage4_oracle.py`: exact structured
+comparison of parsed request views and codes, admission rows, per-tick
+active rows/events/counters, SSE frames and completion documents (normalized
+to parsed JSON with SSE framing rules), tokens, finish reasons and counters
+against the independent Python request parser, admission model, `PyServer`
+loop (reusing the stage3 tokenizer/template/channel/sampling/ReferenceModel
+oracles) and tool parser; native final logits are compared at the registered
+Metal tolerance on GPU.
+
+- `make xinfer-native-check` runs the boundary gate, XINF-1/2/3 CPU
+  identities and the eight `4/synthetic/*` identities: `request`,
+  `admission`, `bounds`, `scheduler`, `streaming`, `tools`, `fx-contract`,
+  `native-loop` (`oracle: all groups passed`).
+- `stage4.sh gpu` (manual): `4/metal/native-loop passed`.
+
+## Deviations and limits
+
+- Fake-logits identities are protocol policy fixtures labelled as such; they
+  earn no real-model proof. `native-loop`/`metal native-loop` run the tiny
+  `mini-s` native model through chunked prefill and batched decode.
+- No tolerance was widened: native CPU tokens/text/events must match the
+  scalar oracle exactly; Metal compares tokens/text/events exactly and final
+  logits at the registered `max(5e-2, 2e-2*abs)` tolerance.
+- The server is a pure XSH state machine with no sockets, threads or real
+  clock; time is tick-driven and the transport is the fixture harness. No
+  HTTP listener is implemented here; that stays an integration concern for
+  XINF-5/6/8.
+- Tool coercion, argument key ordering (sorted), abort/server-error framing
+  and stream `usage` on the final chunk are frozen policy details recorded in
+  the closing set, not donor byte-for-byte parity.
+- No real checkpoint load, prompt token, generated token outside the tiny
+  synthetic config, or performance measurement occurred.

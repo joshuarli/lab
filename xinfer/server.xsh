@@ -1,0 +1,1071 @@
+##! FX-facing inference request state machine, continuous batching and streaming contract.
+
+use admission
+use generation
+use tokenizer
+use glimmer
+
+## A parsed chat completion request with frozen defaults.
+export type ChatRequest = {
+  model: Str,
+  messages: List[generation.Message],
+  stream: Bool,
+  max_tokens: Int,
+  temperature: Float,
+  top_p: Float,
+  top_k: Int,
+  seed: Int,
+  stop: List[Str],
+  reasoning_effort: Str,
+  preserve_thinking: Bool,
+  enable_thinking: Bool,
+  tools: List[generation.ToolDef],
+}
+
+type RawRequest = {
+  model: Str?,
+  messages: List[generation.Message]?,
+  stream: Bool?,
+  max_tokens: Int?,
+  temperature: Float?,
+  top_p: Float?,
+  top_k: Int?,
+  seed: Int?,
+  stop: List[Str]?,
+  reasoning_effort: Str?,
+  preserve_thinking: Bool?,
+  enable_thinking: Bool?,
+  tools: List[generation.ToolDef]?,
+}
+
+## One outbound frame for a request: an SSE frame or a non-stream JSON document.
+export type OutEvent = {id: Str, stream: Bool, frame: Str, final: Bool}
+
+## One reasoning/content delta produced by the think splitter.
+export type ThinkDelta = {kind: Str, text: Str}
+
+## Think splitter state over the visible stream.
+export type ThinkState = {open: Bool, pending: Str}
+
+## Think splitter step result.
+export type ThinkFeed = {state: ThinkState, deltas: List[ThinkDelta]}
+
+## One tool call function name and JSON argument text.
+export type ToolFunction = {name: Str, arguments: Str}
+
+## One tool call in a completion document.
+export type ToolCallOut = {id: Str, type: Str, function: ToolFunction}
+
+## One tool call delta inside an SSE chunk.
+export type ToolCallDelta = {index: Int, id: Str, type: Str, function: ToolFunction}
+
+## Per-request live slot state.
+export type Slot = {
+  request: ChatRequest,
+  prompt_len: Int,
+  gen: generation.Generation,
+  role_sent: Bool,
+  sent: Str,
+  think: ThinkState,
+  raw_text: Str,
+  step: Int,
+  closed: Bool,
+  finish_reason: Str,
+  completion_tokens: Int,
+}
+
+## The server state: admission queues, slots, outbox and counters.
+export type Server = {
+  model: Str,
+  tok: tokenizer.Tokenizer,
+  mode: Str,
+  device: Str,
+  cfg: glimmer.Config,
+  quant: glimmer.Quant,
+  weights: Map[Str, Tensor],
+  fake_logits: Map[Str, List[List[Float]]],
+  chunk: Int,
+  eos: List[Int],
+  admit: admission.State,
+  requests: Map[Str, Slot],
+  outbox: List[OutEvent],
+  completed: Int,
+  aborted: Int,
+  failed: Int,
+  generated: Int,
+}
+
+## Parsed server events.
+export type Events = {server: Server, events: List[OutEvent]}
+
+type RoleDelta = {role: Str}
+type ContentDelta = {content: Str}
+type ReasoningDelta = {reasoning_content: Str}
+type ToolDelta = {tool_calls: List[ToolCallDelta]}
+type RoleChoice = {index: Int, delta: RoleDelta, finish_reason: Str?}
+type ContentChoice = {index: Int, delta: ContentDelta, finish_reason: Str?}
+type ReasoningChoice = {index: Int, delta: ReasoningDelta, finish_reason: Str?}
+type ToolChoice = {index: Int, delta: ToolDelta, finish_reason: Str?}
+type RoleChunk = {id: Str, object: Str, model: Str, choices: List[RoleChoice]}
+type ContentChunk = {id: Str, object: Str, model: Str, choices: List[ContentChoice]}
+type ReasoningChunk = {id: Str, object: Str, model: Str, choices: List[ReasoningChoice]}
+type ToolChunk = {id: Str, object: Str, model: Str, choices: List[ToolChoice]}
+type CompletionMessage = {role: Str, content: Str, reasoning_content: Str?, tool_calls: List[ToolCallOut]?}
+type CompletionChoice = {index: Int, message: CompletionMessage, finish_reason: Str}
+type Usage = {prompt_tokens: Int, completion_tokens: Int, total_tokens: Int}
+type Completion = {id: Str, object: Str, model: Str, choices: List[CompletionChoice], usage: Usage}
+type ErrorBody = {message: Str, type: Str}
+type ErrorDoc = {error: ErrorBody}
+type ToolSchemaProperty = {type: Str?}
+type ToolSchemaParameters = {properties: Map[Str, ToolSchemaProperty]?}
+
+## Rejected-request error document.
+export proc error_document(code: Str) -> Str {
+  json.encode(ErrorDoc(error: ErrorBody(message: code, type: "invalid_request_error")))?
+}
+
+proc valid_tool_name(name: Str) -> Bool {
+  if name == "" {
+    return false
+  }
+  for ch in name {
+    if ch == " " or ch == "\n" or ch == "<" or ch == ">" or ch == "|" {
+      return false
+    }
+  }
+  true
+}
+
+## Parse a chat completion request body with frozen defaults and exact codes.
+export proc parse_chat_request(text: Str) -> Result[ChatRequest, Error] {
+  let decoded = match json.decode(text) {
+    Err(_) => {
+      return Err(error.failure("request-json"))
+    },
+    Ok(value) => value
+  }
+  let file = match decoded.require(RawRequest) {
+    Err(_) => {
+      return Err(error.failure("request-schema"))
+    },
+    Ok(value) => value
+  }
+  if file.messages == null {
+    return Err(error.failure("request-schema"))
+  }
+  let messages = file.messages ?? []
+  if messages.len() == 0 {
+    return Err(error.failure("request-empty-messages"))
+  }
+  let max_tokens = file.max_tokens ?? 64
+  if max_tokens < 0 {
+    return Err(error.failure("request-max-tokens"))
+  }
+  let temperature = file.temperature ?? 0.0
+  let top_p = file.top_p ?? 1.0
+  let top_k = file.top_k ?? 0
+  generation.validate_sampler(generation.Sampler(temperature: temperature, top_k: top_k, top_p: top_p))?
+  let seed = file.seed ?? 1
+  if seed == 0 {
+    return Err(error.failure("sampling-seed"))
+  }
+  let effort = file.reasoning_effort ?? "high"
+  if effort != "low" and effort != "high" {
+    return Err(error.failure("request-effort"))
+  }
+  var tools: List[generation.ToolDef] = []
+  if let value = file.tools {
+    for tool in value {
+      if !valid_tool_name(tool.name) or tool.parameters == "" {
+        return Err(error.failure("request-tools"))
+      }
+    }
+    tools = value
+  }
+  Ok(ChatRequest(model: file.model ?? "", messages: messages, stream: file.stream ?? false,
+                 max_tokens: max_tokens, temperature: temperature, top_p: top_p, top_k: top_k,
+                 seed: seed, stop: file.stop ?? [], reasoning_effort: effort,
+                 preserve_thinking: file.preserve_thinking ?? false,
+                 enable_thinking: file.enable_thinking ?? true, tools: tools))
+}
+
+## Render and tokenize the request prompt through the frozen template policy.
+export proc request_prompt(tok: tokenizer.Tokenizer, request: ChatRequest) -> Result[List[Int], Error] {
+  let options = generation.TemplateOptions(tools: request.tools, enable_thinking: request.enable_thinking,
+    reasoning_effort: request.reasoning_effort, preserve_thinking: request.preserve_thinking,
+    add_generation_prompt: true)
+  let text = generation.render_chat(request.messages, options)?
+  tokenizer.encode(tok, text)
+}
+
+## Fresh think splitter state.
+export proc think_new() -> ThinkState {
+  ThinkState(open: false, pending: "")
+}
+
+proc push_delta(deltas: List[ThinkDelta], kind: Str, text: Str) -> List[ThinkDelta] {
+  if text == "" {
+    deltas
+  } else {
+    deltas + [ThinkDelta(kind: kind, text: text)]
+  }
+}
+
+## Split one visible-stream delta into reasoning and content deltas.
+export proc think_feed(state: ThinkState, text: Str) -> Result[ThinkFeed, Error] {
+  let open_marker = "<think>"
+  let close_marker = "</think>"
+  var buffer = state.pending + text
+  var open = state.open
+  var deltas: List[ThinkDelta] = []
+  while true {
+    var first = -1
+    var marker_len = 0
+    var opens = false
+    if let index = buffer.find(open_marker) {
+      first = index
+      marker_len = 7
+      opens = true
+    }
+    if let index = buffer.find(close_marker) {
+      if first < 0 or index < first {
+        first = index
+        marker_len = 8
+        opens = false
+      }
+    }
+    if first < 0 {
+      break
+    }
+    let kind = if open { "reasoning" } else { "content" }
+    deltas = push_delta(deltas, kind, buffer.byte_slice(0, first))
+    open = opens
+    buffer = buffer.byte_slice(first + marker_len)
+  }
+  var keep = 0
+  var n = buffer.byte_len()
+  var max_len = n
+  if max_len > 7 {
+    max_len = 7
+  }
+  var size = max_len
+  while size > 0 and keep == 0 {
+    let suffix = buffer.byte_slice(n - size, size)
+    if open_marker.starts_with(suffix) or close_marker.starts_with(suffix) {
+      keep = size
+    }
+    size -= 1
+  }
+  let ready = buffer.byte_slice(0, n - keep)
+  let pending = buffer.byte_slice(n - keep, keep)
+  let kind = if open { "reasoning" } else { "content" }
+  deltas = push_delta(deltas, kind, ready)
+  Ok(ThinkFeed(state: ThinkState(open: open, pending: pending), deltas: deltas))
+}
+
+proc to_recipient(head: Str) -> Str? {
+  let n = head.byte_len()
+  var start = 0
+  while start + 3 <= n {
+    if head.byte_slice(start, 3) == "to=" {
+      var boundary = start == 0
+      if start > 0 {
+        let before = head.byte_at(start - 1) ?? 0
+        let word = (before >= 48 and before <= 57) or (before >= 65 and before <= 90)
+          or (before >= 97 and before <= 122) or before == 95
+        if !word {
+          boundary = true
+        }
+      }
+      if boundary {
+        var end = start + 3
+        while end < n {
+          let value = head.byte_at(end) ?? 0
+          if value == 32 or value == 9 or value == 10 or value == 13 or value == 60 {
+            break
+          }
+          end += 1
+        }
+        if end > start + 3 {
+          return head.byte_slice(start + 3, end - start - 3)
+        }
+      }
+    }
+    start += 1
+  }
+  null
+}
+
+proc schema_type(doc: Any, tool_name: Str, param: Str) -> Str {
+  let property = json.get(doc, [tool_name, "properties", param], null)
+  if property == null {
+    return ""
+  }
+  let kind = json.get(property, ["type"], null)
+  match kind.require(Str) {
+    Err(_) => "",
+    Ok(text) => text
+  }
+}
+
+proc coerce_argument(raw: Str, kind: Str) -> Str {
+  if kind == "string" {
+    return json.encode(raw)?
+  }
+  let trimmed = raw.trim()
+  if kind == "boolean" {
+    if trimmed == "true" {
+      return "true"
+    }
+    if trimmed == "false" {
+      return "false"
+    }
+    return json.encode(raw)?
+  }
+  if kind == "integer" {
+    if let Ok(_) = trimmed.parse_int() {
+      return trimmed
+    }
+    return json.encode(raw)?
+  }
+  if kind == "number" {
+    if let Ok(_) = trimmed.parse_int() {
+      return trimmed
+    }
+    if let Ok(_) = trimmed.parse_float() {
+      return trimmed
+    }
+    return json.encode(raw)?
+  }
+  json.encode(raw)?
+}
+
+proc tool_doc(tools: List[generation.ToolDef]) -> Any {
+  var m: Map[Str, Any] = map.empty()
+  for tool in tools {
+    match json.decode(tool.parameters) {
+      Err(_) => (),
+      Ok(doc) => {
+        m = m.set(tool.name, doc)
+      }
+    }
+  }
+  m
+}
+
+proc extract_invokes(body: Str, request_id: Str, tools_doc: Any, start_index: Int,
+                     out: List[ToolCallOut]) -> Result[List[ToolCallOut], Error] {
+  var calls = out
+  var index = start_index
+  let open = "<atem:invoke name=\""
+  let close = "</atem:invoke>"
+  let param_open = "<atem:parameter name=\""
+  let param_close = "</atem:parameter>"
+  while true {
+    let found = body.find(open, start: index) ?? -1
+    if found < 0 {
+      break
+    }
+    let name_start = found + open.byte_len()
+    let quote = body.find("\"", start: name_start) ?? -1
+    if quote < 0 {
+      break
+    }
+    let name = body.byte_slice(name_start, quote - name_start)
+    let gt = body.find(">", start: quote) ?? -1
+    if gt < 0 {
+      break
+    }
+    let inner_start = gt + 1
+    let end = body.find(close, start: inner_start) ?? body.byte_len()
+    let inner = body.byte_slice(inner_start, end - inner_start)
+    var args: Map[Str, Str] = map.empty()
+    var pos = 0
+    while true {
+      let param_found = inner.find(param_open, start: pos) ?? -1
+      if param_found < 0 {
+        break
+      }
+      let pstart = param_found + param_open.byte_len()
+      let pquote = inner.find("\"", start: pstart) ?? -1
+      if pquote < 0 {
+        break
+      }
+      let pname = inner.byte_slice(pstart, pquote - pstart)
+      let pgt = inner.find(">", start: pquote) ?? -1
+      if pgt < 0 {
+        break
+      }
+      let vstart = pgt + 1
+      let vend = inner.find(param_close, start: vstart) ?? inner.byte_len()
+      let raw = inner.byte_slice(vstart, vend - vstart)
+      let kind = schema_type(tools_doc, name, pname)
+      args = args.set(pname, coerce_argument(raw, kind)?)
+      pos = vend + param_close.byte_len()
+    }
+    var args_json = "{"
+    var first = true
+    for key in args.keys() {
+      if !first {
+        args_json += ","
+      }
+      first = false
+      args_json += json.encode(key)? + ":" + args.get(key)?
+    }
+    args_json += "}"
+    let call_index = calls.len()
+    calls += [ToolCallOut(id: f"call_{request_id}_{call_index}", type: "function",
+                          function: ToolFunction(name: name, arguments: args_json))]
+    if end >= body.byte_len() {
+      break
+    }
+    index = end + close.byte_len()
+  }
+  Ok(calls)
+}
+
+## Extract ATEM tool calls from the raw generated text for the given tool definitions.
+export proc extract_tool_calls(raw_text: Str, request_id: Str,
+                               tools: List[generation.ToolDef]) -> Result[List[ToolCallOut], Error] {
+  let tools_doc = tool_doc(tools)
+  let markers = ["<|eom|>", "<|eot|>", "<|end_of_text|>", "<|start|>"]
+  var calls: List[ToolCallOut] = []
+  var pos = 0
+  while true {
+    let message_at = raw_text.find("<|message|>", start: pos) ?? -1
+    if message_at < 0 {
+      break
+    }
+    var header_start = pos
+    if let start_at = raw_text.find("<|start|>", start: pos) {
+      if start_at < message_at {
+        header_start = start_at + 9
+      }
+    }
+    let header = raw_text.byte_slice(header_start, message_at - header_start)
+    let recipient = to_recipient(header)
+    let body_start = message_at + 11
+    var body_end = raw_text.byte_len()
+    for marker in markers {
+      let at = raw_text.find(marker, start: body_start) ?? -1
+      if at >= 0 and at < body_end {
+        body_end = at
+      }
+    }
+    let skip = recipient == null or recipient == "self" or recipient == "user"
+    if !skip and body_end > body_start {
+      let body = raw_text.byte_slice(body_start, body_end - body_start)
+      calls = extract_invokes(body, request_id, tools_doc, 0, calls)?
+    }
+    if body_end >= raw_text.byte_len() {
+      break
+    }
+    pos = body_end
+  }
+  Ok(calls)
+}
+
+proc sse(frame_json: Str) -> Str {
+  "data: " + frame_json + "\n\n"
+}
+
+proc frame_role(id: Str, model: Str) -> Str {
+  let chunk = RoleChunk(id: "chatcmpl-" + id, object: "chat.completion.chunk", model: model,
+                        choices: [RoleChoice(index: 0, delta: RoleDelta(role: "assistant"), finish_reason: null)])
+  sse(json.encode(chunk)?)
+}
+
+proc frame_content(id: Str, model: Str, text: Str) -> Str {
+  let chunk = ContentChunk(id: "chatcmpl-" + id, object: "chat.completion.chunk", model: model,
+                           choices: [ContentChoice(index: 0, delta: ContentDelta(content: text), finish_reason: null)])
+  sse(json.encode(chunk)?)
+}
+
+proc frame_reasoning(id: Str, model: Str, text: Str) -> Str {
+  let chunk = ReasoningChunk(id: "chatcmpl-" + id, object: "chat.completion.chunk", model: model,
+                             choices: [ReasoningChoice(index: 0, delta: ReasoningDelta(reasoning_content: text), finish_reason: null)])
+  sse(json.encode(chunk)?)
+}
+
+proc frame_tools(id: Str, model: Str, calls: List[ToolCallOut]) -> Str {
+  var deltas: List[ToolCallDelta] = []
+  var index = 0
+  for call in calls {
+    deltas += [ToolCallDelta(index: index, id: call.id, type: "function", function: call.function)]
+    index += 1
+  }
+  let chunk = ToolChunk(id: "chatcmpl-" + id, object: "chat.completion.chunk", model: model,
+                        choices: [ToolChoice(index: 0, delta: ToolDelta(tool_calls: deltas), finish_reason: null)])
+  sse(json.encode(chunk)?)
+}
+
+proc frame_final(id: Str, model: Str, reason: Str, prompt_tokens: Int, completion_tokens: Int) -> Str {
+  let chunk = "{\"choices\":[{\"delta\":{},\"finish_reason\":" + json.encode(reason)?
+    + ",\"index\":0}],\"id\":" + json.encode("chatcmpl-" + id)? + ",\"model\":" + json.encode(model)?
+    + ",\"object\":\"chat.completion.chunk\",\"usage\":{\"completion_tokens\":" + f"{completion_tokens}"
+    + ",\"prompt_tokens\":" + f"{prompt_tokens}" + ",\"total_tokens\":" + f"{prompt_tokens + completion_tokens}" + "}}"
+  sse(chunk)
+}
+
+proc frame_done() -> Str {
+  "data: [DONE]\n\n"
+}
+
+proc frame_error(code: Str) -> Str {
+  sse(error_document(code))
+}
+
+## Append one frame to the server outbox.
+export proc push_frame(server: Server, id: Str, is_stream: Bool, frame: Str, final: Bool) -> Server {
+  var s = server
+  s.outbox = s.outbox + [OutEvent(id: id, stream: is_stream, frame: frame, final: final)]
+  s
+}
+
+type SlotUpdate = {server: Server, slot: Slot}
+
+type TextSplit = {reasoning: Str, content: Str}
+
+proc drain_think(server: Server, id: Str, slot: Slot, text: Str) -> Result[SlotUpdate, Error] {
+  let feed = think_feed(slot.think, text)?
+  var s = server
+  var updated = slot
+  updated.think = feed.state
+  if updated.request.stream {
+    for delta in feed.deltas {
+      let frame = if delta.kind == "reasoning" {
+        frame_reasoning(id, s.model, delta.text)
+      } else {
+        frame_content(id, s.model, delta.text)
+      }
+      s = push_frame(s, id, true, frame, false)
+    }
+  }
+  Ok(SlotUpdate(server: s, slot: updated))
+}
+
+## Start a server with the given model, tokenizer, mode and capacity.
+export proc start_server(model: Str, tok: tokenizer.Tokenizer, mode: Str, device: Str,
+                         cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                         fake_logits: Map[Str, List[List[Float]]], chunk: Int,
+                         slots: Int) -> Result[Server, Error] {
+  if mode != "fake" and mode != "native" {
+    return Err(error.failure("server-mode"))
+  }
+  if chunk < 1 {
+    return Err(error.failure("server-chunk"))
+  }
+  let admit = admission.start(slots)?
+  let eot = match tok.specials.get("<|eot|>") {
+    Err(_) => {
+      return Err(error.failure("server-eos"))
+    },
+    Ok(value) => value
+  }
+  let end = match tok.specials.get("<|end_of_text|>") {
+    Err(_) => {
+      return Err(error.failure("server-eos"))
+    },
+    Ok(value) => value
+  }
+  let no_requests: Map[Str, Slot] = map.empty()
+  Ok(Server(model: model, tok: tok, mode: mode, device: device, cfg: cfg, quant: quant,
+            weights: weights, fake_logits: fake_logits, chunk: chunk, eos: [eot, end],
+            admit: admit, requests: no_requests, outbox: [], completed: 0, aborted: 0, failed: 0,
+            generated: 0))
+}
+
+proc fresh_generation(cfg: glimmer.Config, prompt: List[Int], seed: Int) -> generation.Generation {
+  generation.Generation(tokens: [], text: "", reason: "", cache: generation.cache_empty(cfg), logits: [],
+                        rng: generation.Rng(state: seed), detok: tokenizer.Detok(first: true),
+                        channel: generation.channel_new(), committed: "", pending: "",
+                        pending_prompt: prompt, chunks_done: 0, teacher_pos: 0)
+}
+
+## Validate one chat body, enqueue it and prepare its slot. Codes are the rejection codes.
+export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] {
+  let request = parse_chat_request(body)?
+  if request.model != server.model {
+    return Err(error.failure("request-model"))
+  }
+  let prompt = request_prompt(server.tok, request)?
+  let admit = admission.submit(server.admit, id, prompt.len())?
+  let slot = Slot(request: request, prompt_len: prompt.len(),
+                  gen: fresh_generation(server.cfg, prompt, request.seed), role_sent: false,
+                  sent: "", think: think_new(), raw_text: "", step: 0, closed: false,
+                  finish_reason: "", completion_tokens: 0)
+  var s = server
+  s.admit = admit
+  s.requests = s.requests.set(id, slot)
+  Ok(s)
+}
+
+## Record a client disconnect abort for the next tick.
+export proc cancel(server: Server, id: Str) -> Server {
+  var s = server
+  s.admit = admission.abort(s.admit, id)
+  s
+}
+
+proc finish_admission(server: Server, id: Str, aborted: Bool) -> Server {
+  var s = server
+  let next_admit = match admission.finish(s.admit, id) {
+    Err(_) => s.admit,
+    Ok(value) => value
+  }
+  s.admit = next_admit
+  if aborted {
+    s.aborted += 1
+  } else {
+    s.completed += 1
+  }
+  s
+}
+
+proc split_text(text: Str) -> Result[TextSplit, Error] {
+  var reasoning = ""
+  var content = ""
+  let feed = think_feed(think_new(), text)?
+  for delta in feed.deltas {
+    if delta.kind == "reasoning" {
+      reasoning += delta.text
+    } else {
+      content += delta.text
+    }
+  }
+  let flushed = think_flush(feed.state)
+  for delta in flushed.deltas {
+    if delta.kind == "reasoning" {
+      reasoning += delta.text
+    } else {
+      content += delta.text
+    }
+  }
+  Ok(TextSplit(reasoning: reasoning, content: content))
+}
+
+proc think_flush(state: ThinkState) -> ThinkFeed {
+  let kind = if state.open { "reasoning" } else { "content" }
+  var deltas: List[ThinkDelta] = []
+  deltas = push_delta(deltas, kind, state.pending)
+  ThinkFeed(state: ThinkState(open: state.open, pending: ""), deltas: deltas)
+}
+
+proc flush_reasoning(server: Server, id: Str, slot: Slot) -> Result[SlotUpdate, Error] {
+  let tail = think_flush(slot.think)
+  var s = server
+  var updated = slot
+  updated.think = tail.state
+  if updated.request.stream {
+    for delta in tail.deltas {
+      let frame = if delta.kind == "reasoning" {
+        frame_reasoning(id, s.model, delta.text)
+      } else {
+        frame_content(id, s.model, delta.text)
+      }
+      s = push_frame(s, id, true, frame, false)
+    }
+  }
+  Ok(SlotUpdate(server: s, slot: updated))
+}
+
+proc finish_reason_of(reason: Str) -> Str {
+  if reason == "max-tokens" {
+    "length"
+  } else if reason == "tool_calls" {
+    "tool_calls"
+  } else if reason == "aborted" {
+    "aborted"
+  } else {
+    "stop"
+  }
+}
+
+proc finalize_slot(server: Server, id: Str, internal_reason: Str,
+                   final_text: Str) -> Result[Server, Error] {
+  var s = server
+  var slot = match s.requests.get(id) {
+    Err(_) => {
+      return Ok(s)
+    },
+    Ok(value) => value
+  }
+  if slot.closed {
+    return Ok(s)
+  }
+  let extra = if final_text.starts_with(slot.sent) {
+    final_text.byte_slice(slot.sent.byte_len())
+  } else {
+    final_text
+  }
+  let appended = drain_think(s, id, slot, extra)?
+  s = appended.server
+  slot = appended.slot
+  slot.sent = final_text
+  let flushed = flush_reasoning(s, id, slot)?
+  s = flushed.server
+  slot = flushed.slot
+  var reason = internal_reason
+  var calls: List[ToolCallOut] = []
+  if internal_reason != "aborted" and internal_reason != "server-error" {
+    calls = extract_tool_calls(slot.raw_text, id, slot.request.tools)?
+    if calls.len() > 0 and (internal_reason == "stop-token" or internal_reason == "stop-string") {
+      reason = "tool_calls"
+    }
+  }
+  let finish = finish_reason_of(reason)
+  slot.closed = true
+  slot.finish_reason = finish
+  if slot.request.stream {
+    if calls.len() > 0 {
+      s = push_frame(s, id, true, frame_tools(id, s.model, calls), false)
+    }
+    if internal_reason == "aborted" {
+      s = push_frame(s, id, true, frame_final(id, s.model, "aborted", slot.prompt_len, slot.completion_tokens), false)
+    } else if internal_reason == "server-error" {
+      s = push_frame(s, id, true, frame_error("server-error"), false)
+    } else {
+      s = push_frame(s, id, true, frame_final(id, s.model, finish, slot.prompt_len, slot.completion_tokens), true)
+    }
+    s = push_frame(s, id, true, frame_done(), true)
+  } else {
+    if internal_reason == "aborted" {
+      s = push_frame(s, id, false, error_document_server("aborted"), true)
+    } else if internal_reason == "server-error" {
+      s = push_frame(s, id, false, error_document_server("server-error"), true)
+    } else {
+      let split = split_text(final_text)?
+      let message = CompletionMessage(role: "assistant", content: split.content,
+        reasoning_content: if split.reasoning == "" { null } else { split.reasoning },
+        tool_calls: if calls.len() == 0 { null } else { calls })
+      let usage = Usage(prompt_tokens: slot.prompt_len, completion_tokens: slot.completion_tokens,
+                        total_tokens: slot.prompt_len + slot.completion_tokens)
+      let doc = Completion(id: "chatcmpl-" + id, object: "chat.completion", model: s.model,
+                           choices: [CompletionChoice(index: 0, message: message, finish_reason: finish)],
+                           usage: usage)
+      s = push_frame(s, id, false, json.encode(doc)?, true)
+    }
+  }
+  s.requests = s.requests.set(id, slot)
+  s = finish_admission(s, id, internal_reason == "aborted")
+  if internal_reason == "server-error" {
+    s.failed += 1
+  }
+  Ok(s)
+}
+
+proc error_document_server(code: Str) -> Str {
+  json.encode(ErrorDoc(error: ErrorBody(message: code, type: "server_error")))?
+}
+
+proc final_text_of(gen: generation.Generation, internal_reason: Str) -> Result[Str, Error] {
+  if internal_reason == "stop-string" {
+    return Ok(gen.committed)
+  }
+  let done = generation.channel_finish(gen.channel)?
+  Ok(gen.committed + gen.pending + done.visible)
+}
+
+proc close_slot(server: Server, id: Str, internal_reason: Str) -> Result[Server, Error] {
+  var s = server
+  let slot = match s.requests.get(id) {
+    Err(_) => {
+      return Ok(s)
+    },
+    Ok(value) => value
+  }
+  if slot.closed {
+    return Ok(s)
+  }
+  if internal_reason == "aborted" or internal_reason == "server-error" {
+    finalize_slot(s, id, internal_reason, "")
+  } else {
+    let text = final_text_of(slot.gen, internal_reason)?
+    finalize_slot(s, id, internal_reason, text)
+  }
+}
+
+## Advance the server by one tick: aborts, one prefill chunk per prefilling lane,
+## then one batched decode token per running lane.
+export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Server, Error] {
+  var s = server
+  let stepped = admission.step(s.admit, paused, over_limit)
+  s.admit = stepped.state
+  for id in stepped.aborted {
+    s = close_slot(s, id, "aborted")?
+  }
+  let prefilling_ids = s.admit.prefilling
+  for id in prefilling_ids {
+    let current = match s.requests.get(id) {
+      Err(_) => {
+        continue
+      },
+      Ok(value) => value
+    }
+    if current.closed {
+      continue
+    }
+    var slot = current
+    if !slot.role_sent {
+      if slot.request.stream {
+        s = push_frame(s, id, true, frame_role(id, s.model), false)
+      }
+      slot.role_sent = true
+      s.requests = s.requests.set(id, slot)
+    }
+    var gen = slot.gen
+    if s.mode == "fake" {
+      let script = match s.fake_logits.get(id) {
+        Err(_) => {
+          s = close_slot(s, id, "server-error")?
+          continue
+        },
+        Ok(value) => value
+      }
+      if slot.step >= script.len() {
+        s = close_slot(s, id, "server-error")?
+        continue
+      }
+      gen.logits = script.get(slot.step)?
+      slot.step += 1
+      gen.pending_prompt = []
+    } else {
+      let pending = gen.pending_prompt
+      var size = pending.len()
+      if s.chunk < size {
+        size = s.chunk
+      }
+      let piece = pending[0..size]
+      let out = generation.forward_cached(s.cfg, s.quant, s.weights, piece, gen.cache, s.device)?
+      gen.cache = out.cache
+      gen.logits = out.logits
+      gen.pending_prompt = pending[size..pending.len()]
+    }
+    slot.gen = gen
+    s.requests = s.requests.set(id, slot)
+    if slot.gen.pending_prompt.len() == 0 {
+      let moved = match admission.prefilled(s.admit, id) {
+        Err(_) => s.admit,
+        Ok(value) => value
+      }
+      s.admit = moved
+    }
+  }
+  let running_ids = s.admit.running
+  var tokens_by_id: Map[Str, Int] = map.empty()
+  var reasons_by_id: Map[Str, Str] = map.empty()
+  var decode_ids: List[Str] = []
+  var decode_tokens: List[Int] = []
+  var lanes: List[generation.Lane] = []
+  for id in running_ids {
+    let current = match s.requests.get(id) {
+      Err(_) => {
+        continue
+      },
+      Ok(value) => value
+    }
+    if current.closed {
+      continue
+    }
+    var slot = current
+    let request = slot.request
+    if slot.gen.tokens.len() >= request.max_tokens {
+      reasons_by_id = reasons_by_id.set(id, "max-tokens")
+      continue
+    }
+    if slot.gen.logits.len() == 0 {
+      reasons_by_id = reasons_by_id.set(id, "server-error")
+      continue
+    }
+    let sampler = generation.Sampler(temperature: request.temperature, top_k: request.top_k,
+                                     top_p: request.top_p)
+    let picked = generation.sample(slot.gen.logits, sampler, slot.gen.rng)?
+    var gen = slot.gen
+    gen.rng = picked.rng
+    slot.gen = gen
+    s.requests = s.requests.set(id, slot)
+    let token = picked.token
+    var eos = false
+    for eos_id in s.eos {
+      if token == eos_id {
+        eos = true
+      }
+    }
+    if eos {
+      reasons_by_id = reasons_by_id.set(id, "stop-token")
+      continue
+    }
+    if token < 0 or token >= s.cfg.vocab_size {
+      reasons_by_id = reasons_by_id.set(id, "server-error")
+      continue
+    }
+    tokens_by_id = tokens_by_id.set(id, token)
+    decode_ids += [id]
+    decode_tokens += [token]
+    lanes += [generation.Lane(cache: slot.gen.cache, logits: slot.gen.logits)]
+  }
+  var next_lanes: List[generation.Lane] = []
+  if s.mode == "native" and lanes.len() > 0 {
+    next_lanes = generation.decode_batch(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
+  } else {
+    for id in decode_ids {
+      let slot = s.requests.get(id)?
+      let script = match s.fake_logits.get(id) {
+        Err(_) => {
+          next_lanes += [generation.Lane(cache: slot.gen.cache, logits: [])]
+          continue
+        },
+        Ok(value) => value
+      }
+      var logits: List[Float] = []
+      if slot.step < script.len() {
+        logits = script.get(slot.step)?
+      }
+      var updated = slot
+      updated.step += 1
+      s.requests = s.requests.set(id, updated)
+      next_lanes += [generation.Lane(cache: slot.gen.cache, logits: logits)]
+    }
+  }
+  for id in running_ids {
+    match tokens_by_id.get(id) {
+      Ok(token) => {
+      let current = match s.requests.get(id) {
+        Err(_) => {
+          continue
+        },
+        Ok(value) => value
+      }
+      if current.closed {
+        continue
+      }
+      var slot = current
+      let request = slot.request
+      var lane_index = -1
+      for i in range(decode_ids.len()) {
+        if decode_ids.get(i)? == id {
+          lane_index = i
+        }
+      }
+      if lane_index < 0 {
+        continue
+      }
+      let next = next_lanes.get(lane_index)?
+      var gen = slot.gen
+      gen.cache = next.cache
+      gen.logits = next.logits
+      gen.tokens = gen.tokens + [token]
+      slot.completion_tokens += 1
+      s.generated += 1
+      let segment = tokenizer.segment(s.tok, token)?
+      slot.raw_text += segment
+      let step = tokenizer.detok_add(s.tok, gen.detok, token)?
+      gen.detok = step.detok
+      let delta = generation.channel_feed(gen.channel, step.text)?
+      gen.channel = delta.state
+      gen.pending += delta.visible
+      let stop_at = earliest_stop_index(gen.pending, request.stop)
+      if stop_at >= 0 {
+        gen.committed += gen.pending.byte_slice(0, stop_at)
+        gen.pending = ""
+        slot.gen = gen
+        s.requests = s.requests.set(id, slot)
+        s = close_slot(s, id, "stop-string")?
+        continue
+      }
+      let keep = stop_suffix_length(gen.pending, request.stop)
+      let pending_len = gen.pending.byte_len()
+      if pending_len > keep {
+        gen.committed += gen.pending.byte_slice(0, pending_len - keep)
+        gen.pending = gen.pending.byte_slice(pending_len - keep, keep)
+      }
+      slot.gen = gen
+      let new_committed = gen.committed
+      if new_committed.starts_with(slot.sent) and new_committed.byte_len() > slot.sent.byte_len() {
+        let extra = new_committed.byte_slice(slot.sent.byte_len())
+        slot.sent = new_committed
+        let appended = drain_think(s, id, slot, extra)?
+        s = appended.server
+        slot = appended.slot
+      }
+      s.requests = s.requests.set(id, slot)
+      if slot.gen.tokens.len() >= request.max_tokens {
+        s = close_slot(s, id, "max-tokens")?
+      }
+      },
+      Err(_) => {
+        match reasons_by_id.get(id) {
+          Ok(reason) => {
+            s = close_slot(s, id, reason)?
+          },
+          Err(_) => ()
+        }
+      }
+    }
+  }
+  Ok(s)
+}
+
+proc earliest_stop_index(text: Str, stops: List[Str]) -> Int {
+  var best = -1
+  var best_len = 0
+  for stop in stops {
+    if stop == "" {
+      continue
+    }
+    if let index = text.find(stop) {
+      let len = stop.byte_len()
+      if best < 0 or index < best or (index == best and len > best_len) {
+        best = index
+        best_len = len
+      }
+    }
+  }
+  best
+}
+
+proc stop_suffix_length(text: Str, stops: List[Str]) -> Int {
+  var longest = 0
+  for stop in stops {
+    if stop.byte_len() > longest {
+      longest = stop.byte_len()
+    }
+  }
+  let n = text.byte_len()
+  var max_len = longest - 1
+  if max_len > n {
+    max_len = n
+  }
+  var size = max_len
+  while size > 0 {
+    let suffix = text.byte_slice(n - size, size)
+    for stop in stops {
+      if stop.byte_len() >= size and stop.starts_with(suffix) {
+        return size
+      }
+    }
+    size -= 1
+  }
+  0
+}
+
+## Fail every tracked request with a server error and clear the queues.
+export proc fail_all(server: Server) -> Result[Server, Error] {
+  var s = server
+  let failure = admission.fail_all(s.admit)
+  s.admit = failure.state
+  for id in failure.failed {
+    s = close_slot(s, id, "server-error")?
+  }
+  Ok(s)
+}
+
+## Drain the outbox frames.
+export proc take_events(server: Server) -> Events {
+  Events(server: Server(model: server.model, tok: server.tok, mode: server.mode, device: server.device,
+                        cfg: server.cfg, quant: server.quant, weights: server.weights,
+                        fake_logits: server.fake_logits, chunk: server.chunk, eos: server.eos,
+                        admit: server.admit, requests: server.requests, outbox: [], completed: server.completed,
+                        aborted: server.aborted, failed: server.failed, generated: server.generated),
+         events: server.outbox)
+}

@@ -89,3 +89,105 @@ Stateful generation around the XINF-2 graph:
 - Trusted `xinfer/native/stage3.xsh` and `stage3.sh`; CPU identity gates run
   in the macOS sandbox; manual `stage3_metal` covers the two Metal identities.
 - No real checkpoint, prompt, generated token or timing claim.
+
+## Frozen policy details (registered before implementation)
+
+These concrete rules were fixed in the registered closing set before the
+implementation commit; both the XSH library and the independent Python oracle
+in `stage3_oracle.py` implement them separately.
+
+- **Tokenizer fixtures.** `tok-gen` has exactly 48 tokens (ids 0..47) sized to
+  the mini-a vocab: 35 base characters (lowercase letters `a c e f g k l m n o
+  r s t u`, digits, `{ } [ ] " : , . - =` and space), 8 corpus BPE merges and
+  the five added specials `<|start|>` (43), `<|message|>` (44), `<|eom|>` (45),
+  `<|eot|>` (46), `<|end_of_text|>` (47). `tok-full` has a wider alphabet with
+  64 merges. Encoding finds the leftmost special occurrence (longest on a
+  tie), then BPE-encodes the text before it; a character outside the vocab
+  is `tokenizer-char`. The streaming detokenizer strips one leading ASCII
+  space from the first segment only.
+- **Template.** Headers are `<|start|>ROLE[ to=RECIPIENT]<|message|>`.
+  System (index 0 only) body is content, then `\n\n<atem:function_definitions>`
+  with one `\n<atem:function name="N">DESC<atem:parameters>PARAMS</atem:parameters></atem:function>`
+  per tool and `\n</atem:function_definitions>`, then when thinking is enabled
+  `\n\n# Reasoning\nEffort: low. Think briefly in the to=self channel.` or
+  `Effort: high. Think carefully in the to=self channel.`. Assistant reasoning
+  renders as `<|start|>assistant to=self<|message|>REASONING<|eom|>` when
+  thinking is enabled and (`preserve_thinking` or it is the last message);
+  content renders with the message recipient; each tool call renders as
+  `<atem:invoke name="N">` with ordered `<atem:parameter name="K">V</atem:parameter>`
+  and `</atem:invoke>` on the `assistant to=N` channel. Tool results render as
+  `<|start|>tool[ to=RECIPIENT]<|message|>CONTENT<|eom|>`; the default
+  recipient is `assistant`. The generation prompt is `<|start|>assistant`
+  with thinking enabled and `<|start|>assistant<|message|>` with it disabled.
+  Rejections: `template-role`, `template-system-order`,
+  `template-empty-user`, `template-empty-assistant`, `template-empty-tool`,
+  `template-recipient`, `template-tool-call`, `template-effort`.
+- **Channels.** The donor splitter: earliest marker wins (`<|start|>`,
+  `<|message|>`, `<|eom|>`, `<|eot|>`, `<|end_of_text|>`), a partial marker
+  suffix of up to 14 bytes is retained, recipient is parsed as a word-boundary
+  `to=...` before `<|message|>` (`self` opens thinking with `<think>`, `user`
+  or none closes thinking and selects text, anything else selects suppressed
+  tool), an unclassified header longer than 96 characters flushes as text, and
+  finish flushes the buffer and unclassified header and closes an open
+  `<think>`.
+- **KV cache.** Per layer keys/values hold `[length, kv_heads, head_dim]`:
+  full layers keep all positions, sliding layers keep the last
+  `sliding_window` positions. Attention within a chunk uses the untruncated
+  keys of the chunk plus cache, masked causally and by window for the absolute
+  positions; the stored cache is then truncated. RoPE positions start at the
+  cache offset. Rejections: `token-empty`, `cache-layers`, `cache-shape`,
+  `context-length`, `token-range`.
+- **Sampling.** `xorshift64` on a nonzero 64-bit word state
+  (`x ^= x<<13; x ^= x>>7; x ^= x<<17`), one draw per sampled token; `u =
+  (state >> 11) as float * 2^-53`. Temperature 0 is greedy argmax (lowest
+  index on ties) without a draw. Otherwise scale by `1/temperature`, stable
+  sort by descending value then index, keep top `k` when `top_k > 0`, softmax
+  over the kept set, nucleus keep the smallest prefix with cumulative
+  probability `>= top_p` (all when `top_p >= 1`), renormalize, pick the first
+  cumulative probability `> u`. Rejections: `sampling-temperature`,
+  `sampling-top-k`, `sampling-top-p`, `sampling-seed`, `sampling-logits`.
+- **Generation loop.** Options validate `options-max-tokens`, `options-chunk`,
+  `options-cancel`, `sampling-seed`; an empty prompt is `prompt-empty`.
+  Prompt tokens are prefilled in chunks of `chunk` (0 = one shot); after each
+  chunk `chunks_done` increments and `cancel_chunk >= 0` cancels before the
+  next chunk. The decode loop checks `cancel_after` (committed token count)
+  and `max_tokens` before each token, consumes `teacher` tokens in order
+  instead of sampling while available, stops on a `stop_tokens` member with
+  reason `stop-token` without decoding it, otherwise decodes the token through
+  the cache, detokenizes it and feeds the channel splitter. Stop strings are
+  searched in the visible stream; the earliest occurrence (longest on a tie)
+  truncates the text and stops with `stop-string` (the decoding token is still
+  counted); otherwise a suffix that is a prefix of any stop string is retained
+  as pending. `stop_reasoning` stops at the first thinking-close transition
+  with `reasoning-stop`. At the end of non-cancelled generation the splitter
+  is finished and its flush is appended; cancellations return the unflushed
+  pending text and keep the splitter state for `resume`.
+- **Grammar.** Compact JSON (no whitespace) object with keys in any order,
+  each of `name` (string of 1..4 `[a-z]`), `score` (number
+  `-?[0-9]{1,2}(\.[0-9]{1,2})?`), `count` (`-?[0-9]{1,3}`), `ok`
+  (`true|false`), `note` (`null`), `tags` (array of 0..2 strings of 1..4
+  `[a-z]`), all keys required and no duplicates. Allowed tokens are those
+  whose text keeps the prefix extendable; EOS is allowed only when complete.
+  Constrained greedy masks disallowed logits to `-1e30` and runs argmax until
+  EOS or `max_steps`.
+- **Batch.** `decode_batch` decodes one token per lane cache in a single call;
+  each lane's result must equal an independent sequential decode.
+- Independent review corrections after XINF-3 registration (append-only):
+  sampling top-p keeps every candidate when `top_p == 1.0` (the first
+  implementation stopped after the first candidate in both the XSH library and
+  the oracle); stop fixtures use header-prefix teacher tokens and a token
+  budget larger than the stream so `stop-string` (split across two and across
+  three single-character tokens), `reasoning-stop`, `<|eom|>` continuation and
+  `<|end_of_text|>` boundaries are reached, and each case asserts its expected
+  reason and text; greedy covers the argmax sequence within `max_tokens`, with
+  EOS and `<|eom|>` boundaries checked by the stops identities; the Python
+  channel splitter retries after an empty `to=` value and a thinking fixture
+  covers `to= to=self`; chunking emits cache tensors at every boundary against
+  the scalar prefix cache, prefill compares chunked and one-shot caches and a
+  `glimmer.forward` one-shot logits cross-check, and wraparound compares final
+  logits as well as cache contents; the Metal batch identity compares batch
+  lanes against full one-shot GPU prefill per lane; frozen rejection codes for
+  cache shape/layers, context length, token range, batch length and grammar
+  steps have fixture checks; the oracle asserts `ReferenceModel` matches
+  `glimmer.py forward` bit-exactly; unused template `system_seen` state was
+  removed.
