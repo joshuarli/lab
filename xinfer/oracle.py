@@ -1,5 +1,6 @@
 """Independent integer witnesses for LAB-2 fixture construction only."""
 
+from collections.abc import Iterator
 from hashlib import sha256
 
 
@@ -17,7 +18,10 @@ TASKS = {
 }
 
 
-def vectors(seed):
+Vector = tuple[str, list[int | list[int]], list[int]]
+
+
+def vectors(seed: bytes) -> Iterator[Vector]:
     data = sha256(seed).digest()
     q = 1 + data[0] % 8
     k = 1 + data[1] % 4

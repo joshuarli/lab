@@ -5,11 +5,14 @@ import json
 import os
 from pathlib import Path
 import secrets
+import signal
 import subprocess
+import sys
 import tempfile
+from enum import StrEnum
 from hashlib import sha256
 
-from oracle import TASKS, vectors
+from oracle import TASKS, Vector, vectors
 
 ROOT = Path(__file__).resolve().parent
 BASELINE = ROOT / "baseline.json"
@@ -21,16 +24,16 @@ TOOLS = {
 PUBLIC = b"LAB-2"
 
 
-def require(ok, message):
+def require(ok: object, message: str) -> None:
     if not ok:
         raise ValueError(message)
 
 
-def git(*args):
+def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT.parent, text=True).strip()
 
 
-def ledger():
+def ledger() -> dict[str, str | None]:
     raw = (ROOT / "cases.txt").read_bytes()
     require(sha256(raw).hexdigest() == "fd1de2dbb432e575e5282d2720289a03ecee7c42ef27110b36958152c2f5d325",
             "case ledger changed")
@@ -45,7 +48,10 @@ def ledger():
     return cases
 
 
-def corpus(seed):
+def corpus(seed: bytes) -> list[Vector]:
+    metadata = (ROOT / "glimmer.json").read_bytes()
+    require(sha256(metadata).hexdigest() == "c4892adc96284bf4bdc0fa53d43094114bc821410e065c5585fbb9e805b2c6c4",
+            "Glimmer metadata changed")
     rows = list(vectors(seed))
     if seed == PUBLIC:
         digest = sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
@@ -55,7 +61,7 @@ def corpus(seed):
     return rows
 
 
-def source(name):
+def source(name: str) -> bytes:
     path = ROOT / "fixtures" / f"{name}.xsh"
     require(not path.parent.is_symlink() and not path.is_symlink() and path.is_file(),
             f"missing or linked {path}")
@@ -63,7 +69,7 @@ def source(name):
     return path.read_bytes()
 
 
-def harness(name, inputs):
+def harness(name: str, inputs: tuple[list[int | list[int]], ...]) -> str:
     signature = TASKS[name][0]
     args = ", ".join(field.split(":")[0] for field in signature.split(", "))
     lines = ["use unit", f"pure checked({signature}) -> List[Int] {{ unit.{name}({args}) }}"]
@@ -73,7 +79,7 @@ def harness(name, inputs):
     return "\n".join(lines) + "\n"
 
 
-def run(directory, seconds=10):
+def run(directory: Path, seconds: int = 10) -> bytes:
     name = "xinfer-" + secrets.token_hex(10)
     command = [
         "docker", "run", "--pull=never", "--rm", "--name", name,
@@ -82,19 +88,19 @@ def run(directory, seconds=10):
         "--tmpfs=/tmp:noexec,nosuid,nodev,size=1m", "--ulimit", "fsize=65536:65536",
         "-v", f"{directory}:/kit:ro", "-w", "/kit", IMAGE, "sh", "-c",
         "timeout 5 ./xsht check main.xsh >/tmp/check 2>&1 || { cat /tmp/check >&2; exit 1; }; "
-        f"timeout {seconds} ./xsh main.xsh >/tmp/out 2>/tmp/err || {{ cat /tmp/err >&2; exit 1; }}; "
+        f"timeout {seconds} ./xsh main.xsh >/tmp/out 2>/tmp/err || {{ echo runtime rejected >&2; cat /tmp/err >&2; exit 1; }}; "
         "test ! -s /tmp/err && cat /tmp/out",
     ]
     try:
         result = subprocess.run(command, capture_output=True, timeout=seconds+12)
-    except subprocess.TimeoutExpired:
+    except (KeyboardInterrupt, subprocess.TimeoutExpired):
         subprocess.run(["docker", "rm", "-f", name], timeout=10, check=False)
         raise
     require(result.returncode == 0, f"isolated check/run failed: {result.stderr[:1600]!r}")
     return result.stdout
 
 
-def evaluate(name, module, rows):
+def evaluate(name: str, module: bytes, rows: list[Vector]) -> None:
     inputs, answers = zip(*[(i, a) for n, i, a in rows if n == name])
     tmp = ROOT.parent / ".work/tmp"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -115,15 +121,16 @@ def evaluate(name, module, rows):
     compare(name, output, answers)
 
 
-def compare(name, output, answers):
+def compare(name: str, output: bytes, answers: tuple[list[int], ...]) -> None:
     lines = output.splitlines()
     require(len(lines) == len(answers) > 0, f"{name}: missing or extra rows")
-    for index, (line, answer) in enumerate(zip(lines, answers)):
-        require(line == json.dumps(answer, separators=(",", ":")).encode(),
-                f"{name} row {index}: incorrect result")
+    wrong = [i for i, (line, answer) in enumerate(zip(lines, answers, strict=True))
+             if line != json.dumps(answer, separators=(",", ":")).encode()]
+    if wrong:
+        raise ValueError(f"{name}: incorrect result on {len(wrong)}/{len(lines)} rows, first index {wrong[0]}")
 
 
-def verify(names, baseline, rows):
+def verify(names: list[str], baseline: dict[str, str], rows: list[Vector]) -> dict[str, str]:
     require(names and baseline.keys() <= set(names), "empty selection or lost accepted identity")
     verified = {}
     for name in names:
@@ -136,28 +143,46 @@ def verify(names, baseline, rows):
     return verified
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["status", "next", "check", "ratchet"])
+class Action(StrEnum):
+    STATUS = "status"
+    NEXT = "next"
+    CHECK = "check"
+    RATCHET = "ratchet"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+        "Use make xinfer-status for recorded coverage, make xinfer-next for work, "
+        "make xinfer-check UNIT=layout for a candidate plus regressions, or "
+        "make xinfer-ratchet UNIT=layout for coordinator acceptance. "
+        "XINFER_TOOLS defaults to .work/tmp/xinfer-tools. Ctrl-C cancels the current run "
+        "and preserves committed state (SIGINT, shell 130). A second interrupt may force exit."
+    ))
+    parser.add_argument("action", type=Action, choices=list(Action), help="offline operation")
+    if len(sys.argv) == 1:
+        parser.print_help()
+        return
     action = parser.parse_args().action
     unit = os.environ.get("UNIT", "")
-    require(not unit or unit in TASKS and action in ("check", "ratchet"), "invalid UNIT")
+    require(not unit or unit in TASKS and action in (Action.CHECK, Action.RATCHET), "invalid UNIT")
     cases = ledger()
     rows = corpus(PUBLIC)
     saved = git("show", "HEAD:xinfer/baseline.json")
     require(BASELINE.read_text().strip() == saved, "baseline differs from HEAD")
     baseline = json.loads(saved)
-    require(baseline.keys() <= TASKS.keys(), "unknown accepted unit")
-    if action in ("next", "status"):
+    require(isinstance(baseline, dict) and baseline.keys() <= TASKS.keys()
+            and all(isinstance(v, str) for v in baseline.values()), "invalid accepted units")
+    if action in (Action.NEXT, Action.STATUS):
         for name, digest in baseline.items():
             require(sha256(source(name)).hexdigest() == digest, f"repair {name} first")
-        if action == "status":
+        if action == Action.STATUS:
             for key, name in cases.items():
                 state = "recorded" if name in baseline else "blocked" if "/boundary/" in key else "untested"
                 print(key, state)
             print(f"fixture units {len(baseline)}/{len(TASKS)}, native passes 0, total identities {len(cases)}")
             return
         print("XINF-0", git("rev-parse", "HEAD"), "read xinfer/README.md before claiming")
+        print("XSH 5490e600, offline fixtures only. Two attempts without progress, then stop.")
         for name, (signature, task) in TASKS.items():
             if name not in baseline:
                 print(f"0/fixture/{name} only xinfer/fixtures/{name}.xsh\n"
@@ -166,7 +191,9 @@ def main():
         print("Stop at native boundary. No Metal, checkpoint or optimization.")
         return
     names = [n for n in TASKS if n in baseline or n == unit]
-    if action == "check":
+    extras = {p.name for p in (ROOT / "fixtures").iterdir()} - {f"{n}.xsh" for n in names}
+    require(not extras, f"unselected fixture files: {sorted(extras)}. Check exactly one new UNIT.")
+    if action == Action.CHECK:
         verify(names, baseline, rows)
         return
     require(unit and unit not in baseline, "ratchet needs one new UNIT")
@@ -177,11 +204,18 @@ def main():
     verified = verify(names, baseline, rows + corpus(secrets.token_bytes(32)))
     require(sha256(subprocess.check_output(["git", "show", ":" + path])).hexdigest() == verified[unit],
             "staged source differs")
-    BASELINE.write_text(json.dumps(verified, indent=2, sort_keys=True) + "\n")
+    with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+        pending = Path(folder) / BASELINE.name
+        pending.write_text(json.dumps(verified, indent=2, sort_keys=True) + "\n")
+        pending.replace(BASELINE)
 
 
 if __name__ == "__main__":
     try:
         main()
+    except KeyboardInterrupt:
+        print("Interrupted. Committed state preserved. Rerun the gate.", file=sys.stderr)
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        signal.raise_signal(signal.SIGINT)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         raise SystemExit(str(error))
