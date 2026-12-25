@@ -154,16 +154,19 @@ Native code gains no model-specific operation; Python stays offline tooling.
     admission queue in `finish_admission` instead of staying in `prefilling`;
     the oracle mirrors this, asserts no closed request stays in any queue
     after each tick, and the bounds identity checks the drained queues.
-  - The admission identity runs two traces: a basic trace that now aborts
-    prefilling, running and waiting ids together, aborts two ids in one tick,
+  - The admission identity runs two traces: `basic` (slots 2) covers
+    prefilling, running and waiting aborts (including prefilling+waiting and
+    running+waiting pairs aborted in one tick), `exists`, `empty-prompt`,
+    `not-prefilling`, `not-running`, and paused/over_limit single admission;
+    `wide` (slots 9, 36 waiting) exercises the `4 * slots` queue bound,
     reaches `queue-full`, and fails all with waiting, prefilling and running
-    occupied; and a `wide` trace with 9 slots that exercises the `4 * slots`
-    queue bound (36 waiting). Oracle assertions require each of these to
-    occur. `server.submit` cannot produce `empty-prompt` (the rendered prompt
-    always has at least the generation prompt), so that code is stated as an
-    `admission.submit` code only; rejected submissions return exact codes
-    from `server.submit` and the harness formats them with `error_document`,
-    not as outbox frames.
+    occupied. Oracle assertions require queue-full, a multi-abort tick, both
+    a prefilling and a running abort, and a three-queue fail_all to occur
+    across the pair. `server.submit` cannot produce `empty-prompt` (the
+    rendered prompt always has at least the generation prompt), so that code
+    is stated as an `admission.submit` code only; rejected submissions return
+    exact codes from `server.submit` and the harness formats them with
+    `error_document`, not as outbox frames.
   - Fake-logits scripts are aligned with the fake prefill: one fake prefill
     step consumes exactly one script entry regardless of chunk size, so
     scripts now hold one logits vector per sampled step with no chunk
