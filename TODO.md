@@ -1,6 +1,6 @@
 # Open work
 
-Start at the [agent handoff](docs/roadmap.md#agent-handoff), then follow [agent-first XSH](docs/roadmap.md#agent-first-xsh). Start no local model inference.
+Start at the [agent handoff](docs/roadmap.md#agent-handoff), then follow [agent-first XSH](docs/roadmap.md#agent-first-xsh).
 
 - **Research** — No task is open. File new ones in the [research task format](docs/research/README.md).
 - **Containment** — Any agent with tools runs only in the pinned Buildlib guest. Muse runs on the host only as a tool-less text author. Keep FX evaluations off the host. Requalify changes to the route before live use. Keep [host memory stops](lab/README.md#manual-guest-queue) active for every model.
@@ -8,7 +8,7 @@ Start at the [agent handoff](docs/roadmap.md#agent-handoff), then follow [agent-
 - **Fluency** — Follow the [XSH agent fluency](docs/roadmap.md#xsh-agent-fluency) items in order. The [guide screen](lab/evidence/refresh/2026-12-22-guides.md) puts exact repair before guide text. Next is what repair cannot fix.
 - **Language** — Explain the errors the [mistake corpus](lab/mistakes/README.md) still marks bare (E4), then decide the forms that exact repair cannot fix (E3) under the [language policy](docs/roadmap.md#language-policy).
 - **Fleet** — Follow the [open proposals](docs/roadmap.md#take-over-the-open-changes) through review. Then take the [next small P3 ticket](docs/roadmap.md#pick-the-next-ticket) that nobody has claimed, in any tier. Track independently merged work separately.
-- **Inference (parked)** — Nothing to do until Joshua allows local inference again. [Neutrino-2](lab/evidence/refresh/2026-12-24-neutrino.md) was tried and not adopted; repeat its two role runs only for a version that sends valid FX shell calls. [What is kept](docs/roadmap.md#local-inference-parked) and how to restore it.
+- **Inference (parked)** — Allowed again since 2026-12-25, but behind the active work. [Neutrino-2](lab/evidence/refresh/2026-12-24-neutrino.md) was tried and not adopted; repeat its two role runs only for a version that sends valid FX shell calls. [What is kept](docs/roadmap.md#local-inference-parked) and how to restore it.
 - **Hardware — AC power:** confirm the host adapter can hold charge under sustained GPU+CPU load before unattended multi-hour runs.
 - **Optional — decision-model spike:** DM-01..DM-05 remain deferred behind the new-host rebaseline; Clef-Flash oQ4e speed was already rejected on the previous host.
 - **Upstream oMLX watch:** [jundot/omlx#6271](https://github.com/jundot/omlx/discussions/6271) remains relevant given slow overlapping decode. Archive the Qwen4 affine8 result with its original model.

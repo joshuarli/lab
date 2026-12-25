@@ -12,7 +12,7 @@ ready for human review.
   See the [evidence](docs/roadmap.md#status) and the [manual queue](lab/README.md#manual-guest-queue).
   Use stateless authors or disposable Buildlib guests. Keep evaluation agents
   and generated code off the host.
-- **Local inference is parked.** The model weights and `~/.omlx` were deleted on
+- **Local inference is parked.** It is allowed, but no active work needs it. The model weights and `~/.omlx` were deleted on
   2026-12-23, so nothing below serves until setup restores them. The
   stack was Muse Glimmer 1.5 30B oQ4e, native FX and one oMLX process on the
   M5 Max (40-core GPU, 48 GB unified memory, macOS 27.3).
@@ -28,8 +28,8 @@ names.
 
 ## Setup
 
-This downloads about 25 GiB of weights. Do not run it while local inference
-is parked.
+This downloads about 25 GiB of weights. Run it only when a task
+needs local inference.
 
 ```sh
 ./setup.sh

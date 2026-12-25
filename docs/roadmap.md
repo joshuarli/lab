@@ -15,8 +15,8 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Neutrino-2 is not a local replacement.** Joshua allowed one local
   experiment. It failed as a scout and as an XSH author, and repaired 9 of 16
   small Python defects ([results](../lab/evidence/refresh/2026-12-24-neutrino.md)).
-- **Other local inference is stopped.** Do not start any until Joshua allows it. The
-  Glimmer weights and the oMLX install were deleted to free disk space. The
+- **Local inference is allowed again** (Joshua, 2026-12-25), but no active item
+  needs it. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **Parked:** oMLX work, quantization, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
@@ -49,10 +49,9 @@ separate from acceptance by a judge.
 ### Resume here
 
 State on 2026-12-25, 06:40 Pacific. No lab process, container or claim is
-active. All lab work is on master. Joshua approved items 1 and 2 as written
-here on 2026-12-25 and then stopped the session, so start them without asking
-again. Item 1 can start now. Items 2, 3 and 4 wait for the condition each one
-names.
+active. All lab work is on master. Joshua approved everything below on
+2026-12-25 and then stopped the session, so start without asking again. Items 1
+and 3 can start now. Items 2 and 4 wait for the condition each one names.
 
 1. **Study map iteration on paper.** The question: why do authors get loops over
    a map wrong, and should XSH, a diagnostic or the guide change? It is the
@@ -73,8 +72,9 @@ names.
      written without that line and whether the checker now names this form.
    - A first pass over the corpus was stopped before anyone read its output. It
      gave no result. Its files in `.work/tmp/mapiter` can be deleted.
-   - A change to XSH, including a page in its `docs/rfc/`, still needs
-     Joshua's decision to merge.
+   - Joshua approved merging the XSH change that this study recommends,
+     including its page in `docs/rfc/`. It still has to meet the study's rule,
+     pass review and pass XSH's CI first.
 2. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
    the Muse allowance resets. It is paused after 6 of its 20 trials. E5 in
    [agent-first XSH](#agent-first-xsh) has the steps. The worktree
@@ -100,8 +100,9 @@ names.
      That compiles XSH and builds the packages and the kernel. Prefer a Linux
      machine that already has them.
    - On sentry the first attempt reached `seed`. Its compile was not done after
-     20 minutes at a load of 30 to 70, and Joshua stopped it. Do not start it
-     again here without his word.
+     20 minutes at a load of 30 to 70, and Joshua stopped it. On
+     2026-12-25 he approved trying again here. Check the load first.
+     Whether to merge #156 after it passes is still his decision.
    - `XSH_ROOT` must be an XSH checkout at the commit in
      `infra/asterinas/inputs.lock`. In Laputa's `.work/wt/phase-report` that is
      `.work/xsh`, a linked worktree of the XSH clone. The same worktree has
@@ -160,7 +161,8 @@ failures as well as successes.
 
 ### Operating constraints
 
-- Start no local model inference. Joshua stopped it on 2026-12-23.
+- Local model inference is allowed, with the weights that setup downloads
+  (Joshua, 2026-12-25). Run one GPU job at a time and keep the host memory stops.
 - Use **ctrs** for Docker on sentry. Leave Colima stopped.
 - Ember runs on the host only as the text author described in
   [Status](#status). Any agent with tools stays inside the disposable,
@@ -381,7 +383,9 @@ Shared foundation RF-01 serial; RF-03 read-only and disjoint preparation overlap
 
 ## Local inference (parked)
 
-Joshua stopped local inference and had the weights deleted on 2026-12-23.
+Joshua stopped local inference and had the weights deleted on 2026-12-23. He
+allowed it again on 2026-12-25. It stays parked only because the active work
+comes first.
 [Setup](../README.md#setup) downloads the daily pair again. The INT4 pair has
 no setup step:
 
@@ -415,8 +419,8 @@ What the local work established:
 - Keep the lab's JSON writer in Python, because some floats differ
   ([operations](../lab/evidence/refresh/2026-12-22-operations.md)).
 
-The campaigns below are the record of that work. Do not resume them unless
-Joshua reopens local inference.
+The campaigns below are the record of that work. They may be resumed, after the
+items in [resume here](#resume-here).
 
 ## Campaign: oMLX 0.8.8 and memory-efficient concurrency
 
