@@ -270,7 +270,7 @@ on tasks nobody has seen, without automatic repair, with a 95% interval above ze
 
 | Milestone | State |
 | --- | --- |
-| 1. At least 60% of first programs correct on a fresh batch | `pre5` is the batch. No verdict yet |
+| 1. At least 60% of first programs correct on a fresh batch | `pre5` is the batch, [ready](../lab/evidence/refresh/2026-12-25-moonshot.md#results-of-making-pre5) in [XSH #1659](https://github.com/laputa-systems/xsh/pull/1659). No verdict yet |
 | 2. Not below TypeScript on a fresh batch, at no more than twice its tokens | Open |
 | 3. The exam. It needs at least 40 sealed tasks beside the 8 of the held split | Open |
 
