@@ -1,0 +1,109 @@
+type Row = {test: Str, status: Str}
+
+pure trim_ascii(s: Str) -> Str {
+  var out = s
+  while out.starts_with(" ") or out.starts_with("\t") {
+    out = out[1..]
+  }
+  while out.ends_with(" ") or out.ends_with("\t") {
+    let n = out.byte_len()
+    out = out[..n - 1]
+  }
+  out
+}
+
+if args.is_empty() {
+  eprint "usage: provide one or more result files"
+  exit 2
+}
+
+let tests_text = p"/work/tests.txt".read_text()?
+var names: List[Str] = []
+for line in tests_text.split("\n") {
+  let name = trim_ascii(line)
+  if !name.is_empty() {
+    names += [name]
+  }
+}
+
+var history: Map[Str] = {}
+for name in names {
+  history[name] = ""
+}
+
+for arg in args {
+  let file = fp"{arg}"
+  match file.read_text() {
+    Ok(text) => {
+      for line in text.split("\n") {
+        let clean = trim_ascii(line)
+        if !clean.is_empty() {
+          match json.decode(clean) {
+            Ok(value) => {
+              match value.require(Row) {
+                Ok(row) => {
+                  if row.status != "pass" and row.status != "fail" {
+                    eprint "invalid result line"
+                    exit 2
+                  }
+                  if row.test not in names {
+                    eprint "result names an unknown test"
+                    exit 2
+                  }
+
+                  let old = history[row.test]
+                  let next = if row.status == "pass" {
+                    if old.is_empty() { "p" } else if old == "f" { "b" } else { old }
+                  } else {
+                    if old.is_empty() { "f" } else if old == "p" { "b" } else { old }
+                  }
+                  history[row.test] = next
+                }
+                Err(_) => {
+                  eprint "invalid result line"
+                  exit 2
+                }
+              }
+            }
+            Err(_) => {
+              eprint "invalid result line"
+              exit 2
+            }
+          }
+        }
+      }
+    }
+    Err(_) => {
+      eprint "could not read result file"
+      exit 2
+    }
+  }
+}
+
+let ordered = names |> sort()
+var output: List[Str] = []
+var unsuccessful = false
+
+for name in ordered {
+  let state = history[name]
+  let verdict = if state.is_empty() {
+    unsuccessful = true
+    "missing"
+  } else if state == "p" {
+    "passed"
+  } else if state == "f" {
+    unsuccessful = true
+    "failed"
+  } else {
+    "flaky"
+  }
+  output += [f"{name} {verdict}"]
+}
+
+if !output.is_empty() {
+  print (output.join("\n"))
+}
+
+if unsuccessful {
+  exit 4
+}

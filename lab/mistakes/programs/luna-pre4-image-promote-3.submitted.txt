@@ -1,0 +1,71 @@
+use svc
+
+type Copy = {arch: Str, digest: Str}
+
+let args = args
+let image = args[0]
+let tag = args[1]
+let from = args[2]
+let to = args[3]
+
+let required = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) {
+  svc.images_arches(image)?
+}?
+let arches = required |> sort()
+
+let source_manifests = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) {
+  svc.images_manifests(image, from)?
+}?
+
+var source_by_arch: Map[Str] = {}
+for manifest in source_manifests {
+  source_by_arch[manifest.arch] = manifest.digest
+}
+
+var missing: List[Str] = []
+for arch in arches {
+  if arch not in source_by_arch {
+    missing += [arch]
+  }
+}
+
+let copied: List[Copy] = []
+if missing.len() > 0 {
+  print (json.encode({status: "blocked", copied: copied, missing: missing, tag: null}, field_order: ["status", "copied", "missing", "tag"]) ?)
+  exit 4
+}
+
+let source_tag = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) {
+  svc.images_tag_get(image, from, tag)?
+}?
+let desired = source_tag.digest ?? ""
+
+let target_manifests = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) {
+  svc.images_manifests(image, to)?
+}?
+
+var target_by_arch: Map[Str] = {}
+for manifest in target_manifests {
+  target_by_arch[manifest.arch] = manifest.digest
+}
+
+var copied: List[Copy] = []
+for arch in arches {
+  let digest = source_by_arch[arch]
+  if arch not in target_by_arch or target_by_arch[arch] != digest {
+    let result = svc.images_copy(image, from, to, digest)?
+    copied += [Copy(arch: result.arch, digest: result.digest)]
+  }
+}
+
+let target_tag = retry [100ms, 200ms] on (svc.ServiceError.Timeout {..} | svc.ServiceError.Unavailable {..} | svc.ServiceError.RateLimited {..}) {
+  svc.images_tag_get(image, to, tag)?
+}?
+
+var status = "unchanged"
+if target_tag.digest != desired {
+  svc.images_tag_set(image, to, tag, desired)?
+  status = "promoted"
+}
+
+print (json.encode({status: status, copied: copied, missing: missing, tag: desired}, field_order: ["status", "copied", "missing", "tag"]) ?)

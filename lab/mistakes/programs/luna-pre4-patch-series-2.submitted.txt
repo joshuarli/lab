@@ -1,0 +1,62 @@
+pure trim_ascii(text: Str) -> Str {
+  var result = text
+
+  while result.starts_with(" ") or result.starts_with("\t") {
+    result = result[1..]
+  }
+
+  while result.ends_with(" ") or result.ends_with("\t") {
+    let end = result.byte_len() - 1
+    result = result[..end]
+  }
+
+  result
+}
+
+let series_text = p"/work/series".read_text()?
+var counts: Map[Int] = {}
+
+for line in series_text.lines() {
+  let name = trim_ascii(line)
+  if name.is_empty() or name.starts_with("#") {
+    continue
+  }
+  counts[name] = (counts.get(name) ?? 0) + 1
+}
+
+let files = fs.children(p"/work/patches", stat: true)?
+  |> where .kind == "file"
+  |> sort-by { |entry| entry.name }
+
+let patch_names = [entry.name for entry in files]
+var found = false
+
+for name in counts.keys() |> sort() {
+  if counts.get(name)? > 1 {
+    print f"duplicate {name}"
+    found = true
+  }
+}
+
+for name in counts.keys() |> sort() {
+  if name not in patch_names {
+    print f"missing {name}"
+    found = true
+  }
+}
+
+for name in patch_names {
+  if name not in counts {
+    print f"unlisted {name}"
+    found = true
+  }
+}
+
+for entry in files {
+  if entry.size == 0 {
+    print f"empty {entry.name}"
+    found = true
+  }
+}
+
+exit 4 unless found

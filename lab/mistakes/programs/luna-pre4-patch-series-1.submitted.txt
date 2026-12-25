@@ -1,0 +1,60 @@
+pure strip_ascii(s: Str) -> Str {
+  var text = s
+  while text.starts_with(" ") or text.starts_with("\t") {
+    text = text[1..]
+  }
+  while text.ends_with(" ") or text.ends_with("\t") {
+    text = text[..(text.byte_len() - 1)]
+  }
+  text
+}
+
+let series = p"/work/series".read_text()?
+var counts: Map[Int] = {}
+
+for line in series.lines() {
+  let name = strip_ascii(line)
+  if name.is_empty() or name.starts_with("#") {
+    continue
+  }
+  counts[name] = (counts.get(name) ?? 0) + 1
+}
+
+var files: Map[Int] = {}
+for entry in fs.children(p"/work/patches", stat: true)? {
+  if entry.kind == "file" {
+    files[entry.name] = entry.size
+  }
+}
+
+var found = false
+
+for name in counts.keys() {
+  if counts[name] > 1 {
+    print f"duplicate {name}"
+    found = true
+  }
+}
+
+for name in counts.keys() {
+  if name not in files {
+    print f"missing {name}"
+    found = true
+  }
+}
+
+for name in files.keys() {
+  if name not in counts {
+    print f"unlisted {name}"
+    found = true
+  }
+}
+
+for name in files.keys() {
+  if files[name] == 0 {
+    print f"empty {name}"
+    found = true
+  }
+}
+
+exit 4 unless found

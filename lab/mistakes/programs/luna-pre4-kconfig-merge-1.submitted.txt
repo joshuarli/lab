@@ -1,0 +1,86 @@
+pure trim_ascii(text: Str) -> Str {
+  var result = text
+  while result.starts_with(" ") {
+    result = result[1..]
+  }
+  while result.starts_with("\t") {
+    result = result[1..]
+  }
+  while result.byte_len() > 0 and result[result.byte_len() - 1..] == " " {
+    result = result[0..result.byte_len() - 1]
+  }
+  while result.byte_len() > 0 and result[result.byte_len() - 1..] == "\t" {
+    result = result[0..result.byte_len() - 1]
+  }
+  result
+}
+
+type Override = {key: Str, before: Str, after: Str}
+
+const option_name = rx"^[A-Z][A-Z0-9_]*$"
+
+if args.is_empty() {
+  eprint "usage: xsh main.xsh -- FRAGMENT..."
+  exit 2
+}
+
+var config: Map[Str] = {}
+var overridden: List[Override] = []
+
+for arg in args {
+  match fp"{arg}".read_text() {
+    Ok(text) => {
+      for raw_line in text.split("\n") {
+        let line = trim_ascii(raw_line)
+        if not line.is_empty() {
+          var key: Str? = null
+          var value: Str? = null
+          let unset_parts = line.split(" is not set")
+          if unset_parts.len() == 2 and unset_parts[1].is_empty() and unset_parts[0].starts_with("# ") {
+            let candidate = unset_parts[0][2..]
+            if option_name.matches(candidate) {
+              key = candidate
+              value = "n"
+            }
+          } else if line.starts_with("#") {
+            ()
+          } else {
+            let assignment_parts = line.split("=", maxsplit: 1)
+            if assignment_parts.len() == 2 and option_name.matches(assignment_parts[0]) {
+              key = assignment_parts[0]
+              value = assignment_parts[1]
+            }
+          }
+
+          if key != null {
+            let assigned_key = key
+            let assigned_value = value
+            if assigned_key in config {
+              let before = config.get(assigned_key)?
+              overridden += [Override(key: assigned_key, before: before, after: assigned_value)]
+            }
+            config[assigned_key] = assigned_value
+          }
+        }
+      }
+    }
+    Err(error) => {
+      eprint f"cannot read fragment: {arg}"
+      exit 2
+    }
+  }
+}
+
+let requested_text = p"/work/requested.txt".read_text()?
+var missing: List[Str] = []
+var seen_missing: Map[Bool] = {}
+
+for raw_name in requested_text.split("\n") {
+  let name = trim_ascii(raw_name)
+  if not name.is_empty() and name not in config and name not in seen_missing {
+    missing += [name]
+    seen_missing[name] = true
+  }
+}
+
+print (json.encode({config: config, overridden: overridden, missing: missing})?)

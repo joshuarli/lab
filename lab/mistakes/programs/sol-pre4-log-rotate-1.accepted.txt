@@ -1,0 +1,151 @@
+type Log = {file: Path, number: Str}
+type Change = {file: Path, destination: Str}
+
+pure positive_decimal(text: Str) -> Str {
+  if text == "" or rx"[^0-9]".matches(text) {
+    return ""
+  }
+  let parts = rx"^0*([1-9][0-9]*)$".captures(text)
+  if parts.len() == 0 {
+    return ""
+  }
+  parts[1]
+}
+
+pure decimal_less(a: Str, b: Str) -> Bool {
+  if a.byte_len() != b.byte_len() {
+    return a.byte_len() < b.byte_len()
+  }
+  if a == b {
+    return false
+  }
+  let ordered = [a, b] |> sort()
+  ordered[0] == a
+}
+
+pure successor(number: Str) -> Str {
+  let parts = rx"^([0-9]*)([0-8])(9*)$".captures(number)
+  if parts.len() == 0 {
+    var result = "1"
+    for i in range(number.byte_len()) {
+      result += "0"
+    }
+    return result
+  }
+
+  let digit = (parts[2] as Int) + 1
+  var result = f"{parts[1]}{digit}"
+  for i in range(parts[3].byte_len()) {
+    result += "0"
+  }
+  result
+}
+
+if args.len() != 3 {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let max_bytes = positive_decimal(args[1])
+let keep = positive_decimal(args[2])
+if max_bytes == "" or keep == "" {
+  eprint "MAX_BYTES and KEEP must be positive ASCII decimal integers"
+  exit 2
+}
+
+let directory = args[0]
+if directory == "" {
+  eprint "DIR must be an existing directory"
+  exit 2
+}
+
+# Check each component before resolving any component below it.
+var prefix = ""
+var rest = directory
+for i in range(directory.byte_len()) {
+  let parts = rx"^(/*[^/]+)([\s\S]*)$".captures(rest)
+  if parts.len() == 0 {
+    break
+  }
+  prefix += parts[1]
+  let status = run.status test -L $prefix
+  if status.ok {
+    eprint "DIR must not traverse a symbolic link"
+    exit 2
+  }
+  rest = parts[2]
+}
+
+let dir = fp"{directory}"
+if !(dir.is_dir() ?? false) {
+  eprint "DIR must be an existing directory"
+  exit 2
+}
+
+var live_size = -1
+var logs: List[Log] = []
+var blocked: Map[Bool] = {}
+
+for entry in fs.children(dir, stat: true)? {
+  if entry.name == "app.log" {
+    if entry.kind != "file" {
+      eprint "app.log must be a regular file"
+      exit 2
+    }
+    live_size = entry.size
+  } else {
+    let parts = rx"^app\.log\.([1-9][0-9]*)$".captures(entry.name)
+    if parts.len() != 0 {
+      if parts[0] == entry.name {
+        if entry.kind == "file" {
+          logs += [Log(file: entry.path, number: parts[1])]
+        } else {
+          blocked[entry.name] = true
+        }
+      }
+    }
+  }
+}
+
+if live_size < 0 {
+  exit 0
+}
+if !decimal_less(max_bytes, f"{live_size}") {
+  exit 0
+}
+
+# Reject collisions with entries that must remain untouched before making changes.
+if blocked.get("app.log.1") ?? false {
+  eprint "rotation destination is occupied: app.log.1"
+  exit 3
+}
+
+let ordered = logs |> sort-by(desc: true) { |log|
+  {digits: log.number.byte_len(), number: log.number}
+}
+var changes: List[Change] = []
+for log in ordered {
+  if decimal_less(log.number, keep) {
+    let next = successor(log.number)
+    let destination = f"app.log.{next}"
+    if blocked.get(destination) ?? false {
+      eprint f"rotation destination is occupied: {destination}"
+      exit 3
+    }
+    changes += [Change(file: log.file, destination: destination)]
+  } else {
+    changes += [Change(file: log.file, destination: "")]
+  }
+}
+
+for change in changes {
+  if change.destination == "" {
+    change.file.remove()
+  } else {
+    change.file.rename(to: dir / change.destination)
+  }
+}
+
+let live = dir / "app.log"
+live.rename(to: dir / "app.log.1")
+exit 0

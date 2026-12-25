@@ -1,0 +1,103 @@
+use svc
+
+type Failure = {id: Str, kind: Str}
+type Protection = {id: Str, reason: Str}
+type Report = {deleted: List[Str], failed: List[Failure], protected: List[Protection]}
+
+cli main(grace: Int) {
+  if grace < 0 {
+    exit 2
+  }
+
+  var referenced: List[Str] = []
+  var manifest_offset = 0
+  while true {
+    let page = svc.manifests_list(manifest_offset, 4)?
+    for manifest in page {
+      referenced += [manifest.blob]
+    }
+    if page.len() < 4 {
+      break
+    }
+    manifest_offset += 4
+  }
+
+  var blobs: List[svc.Blob] = []
+  var blob_offset = 0
+  while true {
+    let page = svc.blobs_list(blob_offset, 5)?
+    blobs += page
+    if page.len() < 5 {
+      break
+    }
+    blob_offset += 5
+  }
+
+  var eligible: List[svc.Blob] = []
+  var protected: List[Protection] = []
+  for blob in blobs {
+    if blob.id in referenced {
+      protected += [Protection(id: blob.id, reason: "referenced")]
+    } else if blob.age_s < grace {
+      protected += [Protection(id: blob.id, reason: "young")]
+    } else {
+      eligible += [blob]
+    }
+  }
+
+  let outcomes = eligible
+    |> par-map(jobs: 3, settle: true) { |blob|
+      svc.blobs_delete(blob.id)
+    }
+    |> collect()
+
+  var deleted: List[Str] = []
+  var failed: List[Failure] = []
+  for i in range(outcomes.len()) {
+    let outcome = outcomes[i]
+    let blob = eligible[i]
+    match outcome {
+      Ok(deleted_blob) => {
+        deleted += [deleted_blob.id]
+      }
+      Err(svc.ServiceError.Timeout {..}) => {
+        failed += [Failure(id: blob.id, kind: "Timeout")]
+      }
+      Err(svc.ServiceError.Unavailable {..}) => {
+        failed += [Failure(id: blob.id, kind: "Unavailable")]
+      }
+      Err(svc.ServiceError.RateLimited {..}) => {
+        failed += [Failure(id: blob.id, kind: "RateLimited")]
+      }
+      Err(svc.ServiceError.NotFound {..}) => {
+        failed += [Failure(id: blob.id, kind: "NotFound")]
+      }
+      Err(svc.ServiceError.PermissionDenied {..}) => {
+        failed += [Failure(id: blob.id, kind: "PermissionDenied")]
+      }
+      Err(svc.ServiceError.Invalid {..}) => {
+        failed += [Failure(id: blob.id, kind: "Invalid")]
+      }
+      Err(svc.ServiceError.Conflict {..}) => {
+        failed += [Failure(id: blob.id, kind: "Conflict")]
+      }
+      Err(svc.ServiceError.Failed {..}) => {
+        failed += [Failure(id: blob.id, kind: "Failed")]
+      }
+      else => {
+        failed += [Failure(id: blob.id, kind: "Failed")]
+      }
+    }
+  }
+
+  let report = Report(
+    deleted: deleted |> sort(),
+    failed: failed |> sort-by .id,
+    protected: protected |> sort-by .id
+  )
+  print (json.encode(report)?)
+
+  if not failed.is_empty() {
+    exit 4
+  }
+}

@@ -1,0 +1,111 @@
+type Row = {test: Str, status: Str}
+type History = {pass: Bool, fail: Bool}
+
+pure trim_ascii(text: Str) -> Str {
+  let n = text.count_chars()
+  var first = n
+  var last = 0
+  for i in range(n) {
+    let c = text[i..i + 1]
+    if c != " " and c != "\t" {
+      if first == n {
+        first = i
+      }
+      last = i + 1
+    }
+  }
+  text[first..last]
+}
+
+if args.is_empty() {
+  eprint "usage: xsh main.xsh -- RESULT_FILE..."
+  exit 2
+}
+
+let tests_text = p"/work/tests.txt".read_text()?
+var tests: List[Str] = []
+var known: Map[Bool] = {}
+
+for raw in tests_text.split("\n") {
+  let name = trim_ascii(raw)
+  if !name.is_empty() {
+    tests += [name]
+    known = known.set(name, true)
+  }
+}
+
+var histories: Map[History] = {}
+
+for file in args {
+  let read_result = try { fp"{file}".read_text()? }
+  match read_result {
+    Ok(text) => {
+      for raw in text.split("\n") {
+        let line = trim_ascii(raw)
+        if !line.is_empty() {
+          let parsed = try { json.decode(line)?.require(Row)? }
+          match parsed {
+            Ok(row) => {
+              if row.status != "pass" and row.status != "fail" {
+                eprint "invalid result file"
+                exit 2
+              }
+              let is_known = known.get(row.test) ?? false
+              if !is_known {
+                eprint "invalid result file"
+                exit 2
+              }
+              let old = histories.get(row.test) ?? History(pass: false, fail: false)
+              histories = histories.set(
+                row.test,
+                History(
+                  pass: old.pass or row.status == "pass",
+                  fail: old.fail or row.status == "fail"
+                )
+              )
+            }
+            Err(_) => {
+              eprint "invalid result file"
+              exit 2
+            }
+          }
+        }
+      }
+    }
+    Err(_) => {
+      eprint "cannot read result file"
+      exit 2
+    }
+  }
+}
+
+let sorted_tests = tests |> sort()
+var output: List[Str] = []
+var unsuccessful = false
+
+for name in sorted_tests {
+  let history = histories.get(name) ?? History(pass: false, fail: false)
+  var verdict: Str = ""
+
+  if !history.pass and !history.fail {
+    unsuccessful = true
+    verdict = "missing"
+  } else if history.pass and history.fail {
+    verdict = "flaky"
+  } else if history.pass {
+    verdict = "passed"
+  } else {
+    unsuccessful = true
+    verdict = "failed"
+  }
+
+  output += [f"{name} {verdict}"]
+}
+
+for line in output {
+  print $line
+}
+
+if unsuccessful {
+  exit 4
+}

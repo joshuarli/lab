@@ -1,0 +1,95 @@
+pure safe_rel(path: Str) -> Bool {
+  if path == "" {
+    return false
+  }
+  for part in path.split("/") {
+    if part == "" or part == "." or part == ".." {
+      return false
+    }
+  }
+  true
+}
+
+pure parse_mode(text: Str) -> Int {
+  var mode = 0
+  for i in range(text.byte_len()) {
+    mode = mode * 8 + (text.byte_slice(i, 1) as Int)
+  }
+  mode
+}
+
+const manifest = p"/work/manifest.txt"
+const dest_root = p"/work/dest"
+const src_root = p"/work/src"
+let text = manifest.read_text()?
+var refused_any = false
+
+for line in text.split("\n") {
+  if line == "" or line.starts_with("#") {
+    continue
+  }
+
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let path_text = fields[1]
+  let dest = dest_root / path_text
+  var reason: Str? = null
+
+  if not safe_rel(path_text) {
+    reason = "bad-path"
+  } else if dest.exists(follow_symlinks: false)? {
+    reason = "exists"
+  } else {
+    let parts = path_text.split("/")
+    var parent = dest_root
+    var parent_ok = true
+    for i in range(parts.len() - 1) {
+      parent = parent / parts[i]
+      if parent_ok {
+        if parent.exists(follow_symlinks: false)? {
+          if not parent.is_dir()? {
+            parent_ok = false
+          }
+        } else {
+          parent_ok = false
+        }
+      }
+    }
+
+    if not parent_ok {
+      reason = "parent"
+    } else if kind == "file" {
+      let source_text = fields[2]
+      var source_ok = false
+      if safe_rel(source_text) {
+        let source = src_root / source_text
+        source_ok = source.is_file()?
+      }
+      if not source_ok {
+        reason = "source"
+      }
+    }
+  }
+
+  if reason != null {
+    refused_any = true
+    print f"refused {path_text} {reason}"
+  } else {
+    if kind == "dir" {
+      let mode = parse_mode(fields[2])
+      dest.mkdir(parents: false)?
+      dest.chmod(mode)?
+    } else if kind == "file" {
+      let source = src_root / fields[2]
+      let mode = parse_mode(fields[3])
+      dest.write(source.read_bytes()?, mode: mode)?
+    } else {
+      dest.symlink(to: fp"{fields[2]}")?
+    }
+    print f"installed {kind} {path_text}"
+  }
+}
+
+if refused_any {
+  exit 4
+}

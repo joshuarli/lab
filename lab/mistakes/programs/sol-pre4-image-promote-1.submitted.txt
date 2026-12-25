@@ -1,0 +1,62 @@
+use svc
+
+type CopiedManifest = {arch: Str, digest: Str}
+
+let image = args[0]
+let tag = args[1]
+let source = args[2]
+let target = args[3]
+
+let arches = svc.images_arches(image)?
+let source_manifests = svc.images_manifests(image, source)?
+let required = arches |> sort-by { |arch| arch }
+
+var source_digests: Map[Str] = {}
+for manifest in source_manifests {
+  source_digests[manifest.arch] = manifest.digest
+}
+
+let missing = [arch for arch in required if arch not in source_digests]
+var copied: List[CopiedManifest] = []
+if missing.len() > 0 {
+  let absent: Str? = null
+  print (json.encode({status: "blocked", copied: copied, missing: missing, tag: absent})?)
+  exit 4
+}
+
+let source_tag = svc.images_tag_get(image, source, tag)?
+let desired = source_tag.digest
+if desired == null {
+  fail "Source tag has no digest"
+}
+
+let target_manifests = svc.images_manifests(image, target)?
+var target_digests: Map[Str] = {}
+for manifest in target_manifests {
+  target_digests[manifest.arch] = manifest.digest
+}
+
+for arch in required {
+  let digest = source_digests.get(arch)?
+  if arch in target_digests {
+    continue when target_digests.get(arch)? == digest
+  }
+  let manifest = svc.images_copy(image, source, target, digest)?
+  copied += [CopiedManifest(arch: manifest.arch, digest: manifest.digest)]
+}
+
+let target_tag = svc.images_tag_get(image, target, tag)?
+let current = target_tag.digest
+var needs_tag = true
+if current != null {
+  needs_tag = current != desired
+}
+
+var status = "unchanged"
+if needs_tag {
+  let updated = svc.images_tag_set(image, target, tag, desired)?
+  status = "promoted"
+}
+
+print (json.encode({status: status, copied: copied, missing: missing, tag: desired})?)
+exit 0

@@ -1,0 +1,74 @@
+const digits = rx"^[0-9]+$"
+const rotated_name = rx"^app\.log\.([1-9][0-9]*)$"
+
+if args.len() != 3 {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let dir = fp"{args[0]}"
+if dir.is_dir() ?? false {
+} else {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+if not digits.matches(args[1]) or not digits.matches(args[2]) {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let max_bytes = match args[1].parse_int() {
+  Ok(value) => value
+  else => {
+    eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+    exit 2
+  }
+}
+let keep = match args[2].parse_int() {
+  Ok(value) => value
+  else => {
+    eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+    exit 2
+  }
+}
+
+if max_bytes <= 0 or keep <= 0 {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let entries = fs.children(dir, stat: true)? |> map { |entry| entry }
+let live_entries = entries |> where .name == "app.log"
+
+if live_entries.len() > 0 {
+  let live = live_entries[0]
+  if live.kind != "file" {
+    eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+    exit 2
+  }
+
+  if live.size > max_bytes {
+    type Rotated = {number: Int, path: Path}
+    var rotated: List[Rotated] = []
+
+    for entry in entries {
+      if entry.kind == "file" and rotated_name.matches(entry.name) {
+        let groups = rotated_name.captures(entry.name)
+        let number = groups[1].parse_int()?
+        rotated += [Rotated(number: number, path: entry.path)]
+      }
+    }
+
+    let newest_first = rotated |> sort-by(desc: true) .number
+    for log in newest_first {
+      if log.number + 1 > keep {
+        log.path.remove()?
+      } else {
+        log.path.rename(to: dir / f"app.log.{log.number + 1}")?
+      }
+    }
+
+    live.path.rename(to: dir / "app.log.1")?
+  }
+}

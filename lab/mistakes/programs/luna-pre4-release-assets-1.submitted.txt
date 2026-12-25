@@ -1,0 +1,66 @@
+use svc
+
+type Failure = {name: Str, kind: Str}
+
+cli main(release: Str) {
+  let existing = svc.assets_list(release)?
+  let entries = fs.children(p"/work/assets")?
+    |> where .kind == "file"
+    |> sort-by .name
+
+  var uploaded: List[Str] = []
+  var skipped: List[Str] = []
+  var failed: List[Failure] = []
+  var published = false
+
+  for entry in entries {
+    let bytes = entry.path.read_bytes()?
+    let size = bytes.len()
+    let sha256 = bytes.sha256().hex()
+    let identical = existing |> any { |asset|
+      asset.name == entry.name and asset.size == size and asset.sha256 == sha256
+    }
+
+    if identical {
+      skipped += [entry.name]
+    } else {
+      let outcome = try {
+        svc.assets_upload(release, entry.name, size, sha256)?
+      }
+
+      match outcome {
+        Ok(_) => uploaded += [entry.name]
+        Err(error) => {
+          let kind = match error {
+            svc.ServiceError.Timeout {..} => "Timeout"
+            svc.ServiceError.Unavailable {..} => "Unavailable"
+            svc.ServiceError.RateLimited {..} => "RateLimited"
+            svc.ServiceError.NotFound {..} => "NotFound"
+            svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+            svc.ServiceError.Invalid {..} => "Invalid"
+            svc.ServiceError.Conflict {..} => "Conflict"
+            svc.ServiceError.Failed {..} => "Failed"
+            else => "Failed"
+          }
+          failed += [Failure(name: entry.name, kind: kind)]
+        }
+      }
+
+      if failed.len() > 0 {
+        break
+      }
+    }
+  }
+
+  if failed.len() == 0 {
+    svc.releases_publish(release)?
+    published = true
+  }
+
+  let report = {uploaded, skipped, failed, published}
+  print (json.encode(report)?)
+
+  if failed.len() > 0 {
+    exit 4
+  }
+}

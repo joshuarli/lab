@@ -1,0 +1,125 @@
+type Rotated = {number: Str, path: Path}
+
+const digits = rx"^[0-9]+$"
+const leading_zeroes = rx"^0+"
+const rotated_name = rx"^app\.log\.([1-9][0-9]*)$"
+
+pure less_decimal(a: Str, b: Str) -> Bool {
+  if a.byte_len() < b.byte_len() {
+    true
+  } else if a.byte_len() > b.byte_len() {
+    false
+  } else {
+    a < b
+  }
+}
+
+pure increment_decimal(s: Str) -> Str {
+  var carry = true
+  var out = ""
+
+  for i in range(s.byte_len()) {
+    let pos = s.byte_len() - 1 - i
+    let digit = s[pos..pos + 1]
+
+    if carry {
+      if digit == "9" {
+        out = "0" + out
+      } else {
+        let next = if digit == "0" {
+          "1"
+        } else if digit == "1" {
+          "2"
+        } else if digit == "2" {
+          "3"
+        } else if digit == "3" {
+          "4"
+        } else if digit == "4" {
+          "5"
+        } else if digit == "5" {
+          "6"
+        } else if digit == "6" {
+          "7"
+        } else if digit == "7" {
+          "8"
+        } else {
+          "9"
+        }
+        out = next + out
+        carry = false
+      }
+    } else {
+      out = digit + out
+    }
+  }
+
+  if carry {
+    "1" + out
+  } else {
+    out
+  }
+}
+
+if args.len() != 3 {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let dir = fp"{args[0]}"
+if dir.is_dir() ?? false {
+} else {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+if !digits.matches(args[1]) or !digits.matches(args[2]) {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let max_bytes = leading_zeroes.replace(args[1], with: "")
+let keep = leading_zeroes.replace(args[2], with: "")
+
+if max_bytes == "" or keep == "" {
+  eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let entries = fs.children(dir, stat: true)? |> map { |entry| entry }
+let live_entries = entries |> where .name == "app.log"
+
+if live_entries.len() > 0 {
+  let live = live_entries[0]
+
+  if live.kind != "file" {
+    eprint "usage: main.xsh DIR MAX_BYTES KEEP"
+    exit 2
+  }
+
+  let size = f"{live.size}"
+  if less_decimal(max_bytes, size) {
+    var rotated: List[Rotated] = []
+
+    for entry in entries {
+      if entry.kind == "file" and rotated_name.matches(entry.name) {
+        let number = rotated_name.captures(entry.name)[1]
+        rotated += [Rotated(number: number, path: entry.path)]
+      }
+    }
+
+    let newest_first = rotated
+      |> sort-by(desc: true) { |log| log.number }
+      |> sort-by(desc: true) { |log| log.number.byte_len() }
+
+    for log in newest_first {
+      if less_decimal(log.number, keep) {
+        let next_number = increment_decimal(log.number)
+        log.path.rename(to: dir / f"app.log.{next_number}")?
+      } else {
+        log.path.remove()?
+      }
+    }
+
+    live.path.rename(to: dir / "app.log.1")?
+  }
+}

@@ -1,0 +1,143 @@
+type Dir = {name: Str, path: Path}
+type Service = {name: Str, path: Path, deps: List[Str], issue: Str?}
+
+pure ascii_trim(text: Str) -> Str {
+  var value = text
+  while value.starts_with(" ") or value.starts_with("\t") {
+    value = value[1..]
+  }
+  while value.ends_with(" ") or value.ends_with("\t") {
+    value = value[0..value.byte_len() - 1]
+  }
+  value
+}
+
+pure reaches(current: Str, target: Str, services: List[Service], visited: List[Str]) -> Bool {
+  if current == target {
+    true
+  } else if current in visited {
+    false
+  } else {
+    let next_visited = visited + [current]
+    var deps: List[Str] = []
+    for service in services {
+      if service.name == current {
+        deps = service.deps
+      }
+    }
+
+    var found = false
+    for dep in deps {
+      if dep == target {
+        found = true
+      } else if dep not in next_visited and reaches(dep, target, services, next_visited) {
+        found = true
+      }
+    }
+    found
+  }
+}
+
+proc analyze(root: Path) -> List[Str] {
+  if !(root.is_dir() ?? false) {
+    fail "ROOT is not a directory"
+  }
+
+  var dirs: List[Dir] = []
+  for entry in fs.children(root, stat: true)? {
+    if entry.kind == "dir" {
+      dirs += [Dir(name: entry.name, path: entry.path)]
+    }
+  }
+
+  var names: List[Str] = []
+  for dir in dirs {
+    names += [dir.name]
+  }
+
+  var services: List[Service] = []
+  for dir in dirs {
+    var run_kind: Str? = null
+    var run_executable = false
+    var depends_kind: Str? = null
+    var depends_path: Path? = null
+
+    for entry in fs.children(dir.path, stat: true)? {
+      if entry.name == "run" {
+        run_kind = entry.kind
+        run_executable = entry.owner_executable or entry.group_executable or entry.other_executable
+      }
+      if entry.name == "depends" {
+        depends_kind = entry.kind
+        depends_path = entry.path
+      }
+    }
+
+    var issue: Str? = null
+    if run_kind != "file" {
+      issue = f"missing-run {dir.name}"
+    } else if !run_executable {
+      issue = f"not-executable {dir.name}"
+    }
+
+    var deps: List[Str] = []
+    if depends_path != null {
+      if depends_kind != "file" {
+        fail "depends is not a regular file"
+      }
+      let text = depends_path.read_text()?
+      for line in text.split("\n") {
+        let dep = ascii_trim(line)
+        if dep != "" and dep not in deps {
+          deps += [dep]
+        }
+      }
+    }
+
+    services += [Service(name: dir.name, path: dir.path, deps: deps, issue: issue)]
+  }
+
+  var findings: List[Str] = []
+  let sorted_services = services |> sort-by .name
+  for service in sorted_services {
+    if service.issue != null {
+      findings += [service.issue]
+    }
+    for dep in service.deps {
+      if dep not in names {
+        findings += [f"dangling {service.name} {dep}"]
+      }
+    }
+    var in_cycle = false
+    for dep in service.deps {
+      if reaches(dep, service.name, services, []) {
+        in_cycle = true
+      }
+    }
+    if in_cycle {
+      findings += [f"cycle {service.name}"]
+    }
+  }
+  findings
+}
+
+if args.len() != 1 {
+  eprint "usage: xsh main.xsh ROOT"
+  exit 2
+}
+
+let outcome = try { analyze(args[0] as Path)? }
+match outcome {
+  Ok(findings) => {
+    for finding in findings {
+      print $finding
+    }
+    if findings.len() > 0 {
+      exit 4
+    }
+  }
+  Err(_) => {
+    eprint "usage: xsh main.xsh ROOT"
+    exit 2
+  }
+}

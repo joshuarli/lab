@@ -1,0 +1,123 @@
+use svc
+
+type UpPackage = {name: Str, version: Str, sha256: Str}
+type Stopped = {batch: Int, kind: Str}
+
+if args.len() != 2 {
+  eprint "usage: xsh main.xsh MIRROR BATCH"
+  exit 2
+}
+
+const digits = rx"^[0-9]+$"
+if !digits.matches(args[1]) {
+  eprint "BATCH must be a positive decimal integer"
+  exit 2
+}
+
+let batch_size = match args[1].parse_int() {
+  Ok(value) => if value > 0 {
+    value
+  } else {
+    eprint "BATCH must be a positive decimal integer"
+    exit 2
+  }
+  else => {
+    eprint "BATCH must be a positive decimal integer"
+    exit 2
+  }
+}
+
+let upstream_text = match try { p"/work/upstream.json".read_text()? } {
+  Ok(text) => text
+  else => {
+    eprint "could not read /work/upstream.json"
+    exit 2
+  }
+}
+
+let upstream = match try {
+  json.decode(upstream_text)?.require(List[UpPackage])?
+} {
+  Ok(packages) => packages
+  else => {
+    eprint "invalid /work/upstream.json"
+    exit 2
+  }
+}
+
+var mirror_packages: List[svc.Package] = []
+var offset = 0
+while true {
+  let page = match svc.mirror_packages(args[0], offset, 3) {
+    Ok(packages) => packages
+    else => {
+      eprint "mirror package listing failed"
+      exit 5
+    }
+  }
+  mirror_packages += page
+  if page.len() < 3 {
+    break
+  }
+  offset += 3
+}
+
+var mirror_by_name: Map[svc.Package] = {}
+for package in mirror_packages {
+  mirror_by_name[package.name] = package
+}
+
+var differences: List[svc.Package] = []
+for package in upstream {
+  let differs = match mirror_by_name.get(package.name) {
+    Ok(found) => found.version != package.version or found.sha256 != package.sha256
+    else => true
+  }
+  if differs {
+    differences += [svc.Package(name: package.name, version: package.version, sha256: package.sha256)]
+  }
+}
+
+let ordered = differences |> sort-by .name
+var requested: List[Str] = []
+var stopped: Stopped? = null
+var start = 0
+var batch_number = 1
+
+while start < ordered.len() {
+  let end = if start + batch_size < ordered.len() {
+    start + batch_size
+  } else {
+    ordered.len()
+  }
+  let batch = ordered[start..end]
+
+  match svc.mirror_resync(args[0], batch) {
+    Ok(_) => {
+      requested += [package.name for package in batch]
+      start = end
+      batch_number += 1
+    }
+    Err(error) => {
+      let kind = match error {
+        svc.ServiceError.Timeout {..} => "Timeout"
+        svc.ServiceError.Unavailable {..} => "Unavailable"
+        svc.ServiceError.RateLimited {..} => "RateLimited"
+        svc.ServiceError.NotFound {..} => "NotFound"
+        svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+        svc.ServiceError.Invalid {..} => "Invalid"
+        svc.ServiceError.Conflict {..} => "Conflict"
+        svc.ServiceError.Failed {..} => "Failed"
+        else => "Failed"
+      }
+      stopped = Stopped(batch: batch_number, kind: kind)
+      break
+    }
+  }
+}
+
+let output = json.encode({requested: requested, stopped: stopped})?
+print (output)
+if stopped != null {
+  exit 5
+}

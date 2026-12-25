@@ -1,0 +1,80 @@
+use svc
+
+type Failure = {from: Str, to: Str, kind: Str}
+
+cli main(pool: Str) {
+  var queues = svc.queues_list(pool)?
+  var moved: List[svc.Move] = []
+  var failed: Failure? = null
+
+  while true {
+    var source = -1
+    var greatest_excess = 0
+
+    for i in range(queues.len()) {
+      let excess = queues[i].pending - queues[i].limit
+      if excess > 0 {
+        if source == -1 or excess > greatest_excess or (excess == greatest_excess and queues[i].id < queues[source].id) {
+          source = i
+          greatest_excess = excess
+        }
+      }
+    }
+
+    if source == -1 {
+      break
+    }
+
+    var destination = -1
+    var greatest_free = 0
+
+    for i in range(queues.len()) {
+      let free = queues[i].limit - queues[i].pending
+      if free > 0 {
+        if destination == -1 or free > greatest_free or (free == greatest_free and queues[i].id < queues[destination].id) {
+          destination = i
+          greatest_free = free
+        }
+      }
+    }
+
+    if destination == -1 {
+      break
+    }
+
+    let from_id = queues[source].id
+    let to_id = queues[destination].id
+    let result = try { svc.queues_move(from: from_id, to: to_id)? }
+
+    match result {
+      Ok(move) => {
+        moved += [move]
+        queues[source].pending -= 1
+        queues[destination].pending += 1
+      }
+      Err(error) => {
+        let kind = match error {
+          svc.ServiceError.Timeout {..} => "Timeout"
+          svc.ServiceError.Unavailable {..} => "Unavailable"
+          svc.ServiceError.RateLimited {..} => "RateLimited"
+          svc.ServiceError.NotFound {..} => "NotFound"
+          svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+          svc.ServiceError.Invalid {..} => "Invalid"
+          svc.ServiceError.Conflict {..} => "Conflict"
+          svc.ServiceError.Failed {..} => "Failed"
+          else => "Unknown"
+        }
+        failed = Failure(from: from_id, to: to_id, kind: kind)
+      }
+    }
+
+    if failed != null {
+      break
+    }
+  }
+
+  print (json.encode({moved: moved, failed: failed}, field_order: ["moved", "failed"]) ?)
+  if failed != null {
+    exit 4
+  }
+}

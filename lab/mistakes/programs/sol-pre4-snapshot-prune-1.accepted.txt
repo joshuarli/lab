@@ -1,0 +1,120 @@
+use svc
+
+type Stop = {id: Str, kind: Str}
+
+pure leap_year(year: Int) -> Bool {
+  year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+}
+
+pure days_in_month(year: Int, month: Int) -> Int {
+  if month == 2 and leap_year(year) {
+    return 29
+  }
+  let lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  lengths[month - 1]
+}
+
+if args.len() != 2 {
+  eprint "Usage: main.xsh VOLUME TODAY"
+  exit 2
+}
+
+guard let snapshots = svc.snapshots_list(volume: args[0]) else {
+  eprint "Could not list volume snapshots"
+  exit 5
+}
+
+let today = args[1]
+var year = today[..4].parse_int()?
+var month = today[5..7].parse_int()?
+var day = today[8..10].parse_int()?
+
+# Weekdays repeat every 400 Gregorian years. With Sunday numbered 0,
+# January 1 of year 0000 is Saturday (6).
+var weekday = 6 + day - 1
+for y in range(year % 400) {
+  weekday += 365
+  if leap_year(y) {
+    weekday += 1
+  }
+}
+for m in range(month - 1) {
+  weekday += days_in_month(year, m + 1)
+}
+weekday = weekday % 7
+
+var retained_dates: Map[Bool] = {}
+for age in range(35) {
+  if age < 7 or weekday == 0 {
+    let yyyy = f"000{year}"
+    let mm = f"0{month}"
+    let dd = f"0{day}"
+    let date = f"{yyyy[-4..]}-{mm[-2..]}-{dd[-2..]}"
+    retained_dates[date] = true
+  }
+
+  day -= 1
+  weekday = (weekday + 6) % 7
+  if day == 0 {
+    month -= 1
+    if month == 0 {
+      year -= 1
+      if year < 0 {
+        break
+      }
+      month = 12
+    }
+    day = days_in_month(year, month)
+  }
+}
+
+let ordered = snapshots |> sort-by .taken
+var newest_by_date: Map[Str] = {}
+for snapshot in ordered {
+  let date = snapshot.taken[..10]
+  newest_by_date[date] = snapshot.id
+}
+
+var deleted: List[Str] = []
+var deleted_ids: Map[Bool] = {}
+var stopped: Stop? = null
+
+for i in range(ordered.len()) {
+  let snapshot = ordered[i]
+  if snapshot.held or i == ordered.len() - 1 {
+    continue
+  }
+
+  let date = snapshot.taken[..10]
+  if date in retained_dates {
+    let newest_id = newest_by_date.get(date)?
+    if newest_id == snapshot.id {
+      continue
+    }
+  }
+
+  let kind = match svc.snapshots_delete(id: snapshot.id) {
+    Ok(_) => ""
+    Err(svc.ServiceError.Timeout {..}) => "Timeout"
+    Err(svc.ServiceError.Unavailable {..}) => "Unavailable"
+    Err(svc.ServiceError.RateLimited {..}) => "RateLimited"
+    Err(svc.ServiceError.NotFound {..}) => "NotFound"
+    Err(svc.ServiceError.PermissionDenied {..}) => "PermissionDenied"
+    Err(svc.ServiceError.Invalid {..}) => "Invalid"
+    Err(svc.ServiceError.Conflict {..}) => "Conflict"
+    else => "Failed"
+  }
+  if kind != "" {
+    stopped = Stop(id: snapshot.id, kind: kind)
+    break
+  }
+  deleted += [snapshot.id]
+  deleted_ids[snapshot.id] = true
+}
+
+let kept = [snapshot.id for snapshot in ordered if snapshot.id not in deleted_ids]
+print (json.encode({deleted, kept, stopped})?)
+if stopped != null {
+  exit 5
+}
+exit 0

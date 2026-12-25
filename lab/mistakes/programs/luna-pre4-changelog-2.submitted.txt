@@ -1,0 +1,117 @@
+type Parsed = {type: Str, scope: Str, description: Str, breaking: Bool}
+
+const trim_line = rx"^[ \t]*(.*?)[ \t]*$"
+const plain = rx"^([a-z]+): (.+)$"
+const plain_breaking = rx"^([a-z]+)!: (.+)$"
+const scoped = rx"^([a-z]+)\(([A-Za-z0-9._/-]+)\): (.+)$"
+const scoped_breaking = rx"^([a-z]+)\(([A-Za-z0-9._/-]+)\)!: (.+)$"
+
+pure parse(subject: Str) -> Parsed? {
+  let breaking_match = scoped_breaking.captures(subject)
+  if not breaking_match.is_empty() {
+    let commit_type = breaking_match[1]
+    if commit_type in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+      return Parsed(type: commit_type, scope: breaking_match[2], description: breaking_match[3], breaking: true)
+    }
+    return null
+  }
+
+  let scoped_match = scoped.captures(subject)
+  if not scoped_match.is_empty() {
+    let commit_type = scoped_match[1]
+    if commit_type in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+      return Parsed(type: commit_type, scope: scoped_match[2], description: scoped_match[3], breaking: false)
+    }
+    return null
+  }
+
+  let plain_breaking_match = plain_breaking.captures(subject)
+  if not plain_breaking_match.is_empty() {
+    let commit_type = plain_breaking_match[1]
+    if commit_type in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+      return Parsed(type: commit_type, scope: "", description: plain_breaking_match[2], breaking: true)
+    }
+    return null
+  }
+
+  let plain_match = plain.captures(subject)
+  if not plain_match.is_empty() {
+    let commit_type = plain_match[1]
+    if commit_type in ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"] {
+      return Parsed(type: commit_type, scope: "", description: plain_match[2], breaking: false)
+    }
+  }
+  null
+}
+
+if args.len() > 0 {
+  eprint "usage: xsh main.xsh"
+  exit 2
+}
+
+var breaking_entries: List[Str] = []
+var feature_entries: List[Str] = []
+var fix_entries: List[Str] = []
+var performance_entries: List[Str] = []
+var documentation_entries: List[Str] = []
+var other_entries: List[Str] = []
+var had_unparsed = false
+
+let text = p"/work/commits.txt".read_text()?
+for raw_line in text.split("\n") {
+  let trimmed_captures = trim_line.captures(raw_line)
+  let subject = trimmed_captures[1]
+  if not subject.is_empty() {
+    let parsed = parse(subject)
+    if parsed != null {
+      let commit = parsed?
+      let entry = if commit.scope.is_empty() {
+        f"- {commit.description}"
+      } else {
+        f"- [{commit.scope}] {commit.description}"
+      }
+
+      if commit.breaking {
+        breaking_entries += [entry]
+      } else if commit.type == "feat" {
+        feature_entries += [entry]
+      } else if commit.type == "fix" {
+        fix_entries += [entry]
+      } else if commit.type == "perf" {
+        performance_entries += [entry]
+      } else if commit.type == "docs" {
+        documentation_entries += [entry]
+      } else {
+        other_entries += [entry]
+      }
+    } else {
+      eprint f"unparsed: {subject}"
+      had_unparsed = true
+    }
+  }
+}
+
+var sections: List[Str] = []
+if not breaking_entries.is_empty() {
+  sections += [f"### Breaking Changes\n{breaking_entries.join("\n")}"]
+}
+if not feature_entries.is_empty() {
+  sections += [f"### Features\n{feature_entries.join("\n")}"]
+}
+if not fix_entries.is_empty() {
+  sections += [f"### Fixes\n{fix_entries.join("\n")}"]
+}
+if not performance_entries.is_empty() {
+  sections += [f"### Performance\n{performance_entries.join("\n")}"]
+}
+if not documentation_entries.is_empty() {
+  sections += [f"### Documentation\n{documentation_entries.join("\n")}"]
+}
+if not other_entries.is_empty() {
+  sections += [f"### Other\n{other_entries.join("\n")}"]
+}
+
+if not sections.is_empty() {
+  print (sections.join("\n\n") + "\n")
+}
+exit 4 if had_unparsed

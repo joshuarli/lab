@@ -1,0 +1,135 @@
+pure safe_relative(text: Str) -> Bool {
+  if text.byte_len() == 0 {
+    return false
+  }
+
+  for component in text.split("/") {
+    if component == "" or component == "." or component == ".." {
+      return false
+    }
+  }
+
+  true
+}
+
+pure joined(root: Path, text: Str) -> Path {
+  var result = root
+  for component in text.split("/") {
+    result = result / component
+  }
+  result
+}
+
+pure octal_mode(text: Str) -> Int {
+  var value = 0
+  for i in range(text.byte_len()) {
+    let digit = text.byte_slice(i, 1)
+    let number = match digit {
+      "0" => 0
+      "1" => 1
+      "2" => 2
+      "3" => 3
+      "4" => 4
+      "5" => 5
+      "6" => 6
+      "7" => 7
+      else => 0
+    }
+    value = value * 8 + number
+  }
+  value
+}
+
+const dest_root = p"/work/dest"
+const src_root = p"/work/src"
+let manifest = p"/work/manifest.txt".read_text()?
+var had_refusal = false
+
+for line in manifest.split("\n") {
+  if line == "" or line.starts_with("#") {
+    continue
+  }
+
+  let fields = line.split(" ")
+  let kind = fields[0]
+  let entry_path = fields[1]
+  let destination = joined(dest_root, entry_path)
+  var reason: Str? = null
+
+  if !safe_relative(entry_path) {
+    reason = "bad-path"
+  } else {
+    let exists_result = try {
+      destination.exists(follow_symlinks: false)?
+    }
+    let destination_exists = match exists_result {
+      Ok(value) => value
+      else => false
+    }
+
+    if destination_exists {
+      reason = "exists"
+    } else {
+      let components = entry_path.split("/")
+      var parent = dest_root
+      var parents_ok = true
+
+      for i in range(components.len() - 1) {
+        parent = parent / components[i]
+        let parent_result = try {
+          parent.is_dir()?
+        }
+        let is_directory = match parent_result {
+          Ok(value) => value
+          else => false
+        }
+        if !is_directory {
+          parents_ok = false
+          break
+        }
+      }
+
+      if !parents_ok {
+        reason = "parent"
+      } else if kind == "file" {
+        let source_name = fields[2]
+        if !safe_relative(source_name) {
+          reason = "source"
+        } else {
+          let source = joined(src_root, source_name)
+          let source_result = try {
+            source.is_file()?
+          }
+          let is_regular_file = match source_result {
+            Ok(value) => value
+            else => false
+          }
+          if !is_regular_file {
+            reason = "source"
+          }
+        }
+      }
+    }
+  }
+
+  if reason == null {
+    if kind == "dir" {
+      let mode = octal_mode(fields[2])
+      destination.mkdir(parents: false)?
+      destination.chmod(mode)?
+    } else if kind == "file" {
+      let source = joined(src_root, fields[2])
+      let mode = octal_mode(fields[3])
+      destination.write(source.read_bytes()?, mode)?
+    } else {
+      destination.symlink(to: fp"{fields[2]}")?
+    }
+    print f"installed {kind} {entry_path}"
+  } else {
+    had_refusal = true
+    let why = reason ?? ""
+    print f"refused {entry_path} {why}"
+  }
+}
+
+exit 4 if had_refusal

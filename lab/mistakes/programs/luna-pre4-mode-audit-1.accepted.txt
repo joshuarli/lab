@@ -1,0 +1,150 @@
+type Rule = {path: Str, mode: Int}
+type Entry = {label: Str, file: Path, actual: Int}
+type Report = {label: Str, file: Path, actual: Int, expected: Int}
+
+const mode_pattern = rx"^[0-7]{3}$"
+
+pure mode_text(mode: Int) -> Str {
+  var rest = mode
+  var high = 0
+  var middle = 0
+  for i in range(8) {
+    if rest >= 64 {
+      rest -= 64
+      high += 1
+    }
+  }
+  for i in range(8) {
+    if rest >= 8 {
+      rest -= 8
+      middle += 1
+    }
+  }
+  f"{high}{middle}{rest}"
+}
+
+proc walk(dir: Path, label: Str) -> List[Entry] {
+  var entries: List[Entry] = []
+  for child in fs.children(dir, stat: true)? {
+    if child.kind == "dir" or child.kind == "file" {
+      entries += [Entry(label: f"{label}/{child.name}", file: child.path, actual: child.mode % 512)]
+      if child.kind == "dir" {
+        entries += walk(child.path, f"{label}/{child.name}")?
+      }
+    }
+  }
+  entries
+}
+
+if args.len() != 1 and args.len() != 2 {
+  eprint "usage: main.xsh [--fix] ROOT"
+  exit 2
+}
+
+var fix = false
+var root_text = ""
+if args.len() == 1 {
+  root_text = args[0]
+} else {
+  if args[0] != "--fix" {
+    eprint "usage: main.xsh [--fix] ROOT"
+    exit 2
+  }
+  fix = true
+  root_text = args[1]
+}
+
+let root = fp"{root_text}"
+let root_check = try { root.is_dir()? }
+var root_is_dir = false
+match root_check {
+  Ok(value) => root_is_dir = value
+  Err(_) => {
+    eprint "invalid ROOT"
+    exit 2
+  }
+}
+if !root_is_dir {
+  eprint "invalid ROOT"
+  exit 2
+}
+
+let policy_result = try { p"/work/policy.txt".read_text()? }
+var policy = ""
+match policy_result {
+  Ok(text) => policy = text
+  Err(_) => {
+    eprint "invalid policy"
+    exit 2
+  }
+}
+
+var rules: List[Rule] = []
+var malformed = false
+for line in policy.split("\n") {
+  let clean = line.trim()
+  if clean != "" and !clean.starts_with("#") {
+    let fields = clean.fields()
+    if fields.len() != 2 {
+      malformed = true
+    } else {
+      let mode = fields[0]
+      let path = fields[1]
+      if !mode_pattern.matches(mode) or !path.starts_with("/") or (path.ends_with("/") and path != "/") {
+        malformed = true
+      } else {
+        let high = mode.byte_slice(0, 1).parse_int()?
+        let middle = mode.byte_slice(1, 1).parse_int()?
+        let low = mode.byte_slice(2, 1).parse_int()?
+        rules += [Rule(path: path, mode: high * 64 + middle * 8 + low)]
+      }
+    }
+  }
+}
+if malformed {
+  eprint "invalid policy"
+  exit 2
+}
+
+var root_kind = ""
+var root_mode = 0
+for item in fs.children(root.parent(), stat: true)? {
+  if item.name == root.name() {
+    root_kind = item.kind
+    root_mode = item.mode % 512
+  }
+}
+
+var entries: List[Entry] = []
+if root_kind == "dir" {
+  entries += [Entry(label: root_text, file: root, actual: root_mode)]
+  entries += walk(root, root_text)?
+}
+
+var reports: List[Report] = []
+for entry in entries {
+  var best_length = -1
+  var expected: Int? = null
+  for rule in rules {
+    let matches = rule.path == "/" or entry.label == rule.path or entry.label.starts_with(rule.path + "/")
+    if matches and rule.path.byte_len() >= best_length {
+      best_length = rule.path.byte_len()
+      expected = rule.mode
+    }
+  }
+  if expected != null and entry.actual != expected {
+    reports += [Report(label: entry.label, file: entry.file, actual: entry.actual, expected: expected)]
+  }
+}
+
+let ordered_reports = reports |> sort-by .label
+for report in ordered_reports {
+  if fix {
+    report.file.chmod(report.expected)?
+  }
+  print f"{report.label} {mode_text(report.actual)} {mode_text(report.expected)}"
+}
+
+if !fix and reports.len() > 0 {
+  exit 4
+}

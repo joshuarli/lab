@@ -1,0 +1,65 @@
+pure trim_ascii(text: Str) -> Str {
+  var result = text
+  while result.starts_with(" ") or result.starts_with("\t") {
+    result = result[1..]
+  }
+
+  var trimming = true
+  while trimming and !result.is_empty() {
+    let n = result.count_chars()
+    let last = result[n - 1..]
+    if last == " " or last == "\t" {
+      result = result[0..n - 1]
+    } else {
+      trimming = false
+    }
+  }
+  result
+}
+
+var counts: Map[Int] = {}
+for raw in p"/work/series".read_text()?.lines() {
+  let name = trim_ascii(raw)
+  if !name.is_empty() and !name.starts_with("#") {
+    counts = counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+}
+
+var files: Map[Int] = {}
+for entry in fs.children(p"/work/patches", stat: true)? {
+  if entry.kind == "file" {
+    files = files.set(entry.name, entry.size)
+  }
+}
+
+var found = false
+
+for name in counts.keys() {
+  if (counts.get(name) ?? 0) >= 2 {
+    print f"duplicate {name}"
+    found = true
+  }
+}
+
+for name in counts.keys() {
+  if name not in files {
+    print f"missing {name}"
+    found = true
+  }
+}
+
+for name in files.keys() {
+  if name not in counts {
+    print f"unlisted {name}"
+    found = true
+  }
+}
+
+for name in files.keys() {
+  if (files.get(name) ?? 0) == 0 {
+    print f"empty {name}"
+    found = true
+  }
+}
+
+exit 4 if found

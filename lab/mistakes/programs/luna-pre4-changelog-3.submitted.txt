@@ -1,0 +1,100 @@
+const trim_line = rx"^[ \t]*(.*?)[ \t]*$"
+const breaking_scoped = rx"^(feat|fix|perf|docs|refactor|chore|test|build|ci|style|revert)\(([A-Za-z0-9_./-]+)\)!: (.+)$"
+const breaking_plain = rx"^(feat|fix|perf|docs|refactor|chore|test|build|ci|style|revert)!: (.+)$"
+const regular_scoped = rx"^(feat|fix|perf|docs|refactor|chore|test|build|ci|style|revert)\(([A-Za-z0-9_./-]+)\): (.+)$"
+const regular_plain = rx"^(feat|fix|perf|docs|refactor|chore|test|build|ci|style|revert): (.+)$"
+
+if args.len() > 0 {
+  eprint "usage: main.xsh takes no arguments"
+  exit 2
+}
+
+var breaking: List[Str] = []
+var features: List[Str] = []
+var fixes: List[Str] = []
+var performance: List[Str] = []
+var documentation: List[Str] = []
+var other: List[Str] = []
+var had_unparsed = false
+
+let text = p"/work/commits.txt".read_text()?
+for raw_line in text.split(separator: "\n") {
+  let trimmed = trim_line.captures(raw_line)[1]
+  if not trimmed.is_empty() {
+    let bs = breaking_scoped.captures(trimmed)
+    let bp = breaking_plain.captures(trimmed)
+    let rs = regular_scoped.captures(trimmed)
+    let rp = regular_plain.captures(trimmed)
+
+    var parsed = false
+    var is_breaking = false
+    var kind = ""
+    var entry = ""
+
+    if bs.len() > 0 {
+      parsed = true
+      is_breaking = true
+      kind = bs[1]
+      entry = f"[{bs[2]}] {bs[3]}"
+    } else if bp.len() > 0 {
+      parsed = true
+      is_breaking = true
+      kind = bp[1]
+      entry = bp[2]
+    } else if rs.len() > 0 {
+      parsed = true
+      kind = rs[1]
+      entry = f"[{rs[2]}] {rs[3]}"
+    } else if rp.len() > 0 {
+      parsed = true
+      kind = rp[1]
+      entry = rp[2]
+    }
+
+    if parsed {
+      if is_breaking {
+        breaking += [entry]
+      } else if kind == "feat" {
+        features += [entry]
+      } else if kind == "fix" {
+        fixes += [entry]
+      } else if kind == "perf" {
+        performance += [entry]
+      } else if kind == "docs" {
+        documentation += [entry]
+      } else {
+        other += [entry]
+      }
+    } else {
+      eprint f"unparsed: {trimmed}"
+      had_unparsed = true
+    }
+  }
+}
+
+var sections: List[Str] = []
+if breaking.len() > 0 {
+  sections += ["### Breaking Changes\n" + breaking.join("\n")]
+}
+if features.len() > 0 {
+  sections += ["### Features\n" + features.join("\n")]
+}
+if fixes.len() > 0 {
+  sections += ["### Fixes\n" + fixes.join("\n")]
+}
+if performance.len() > 0 {
+  sections += ["### Performance\n" + performance.join("\n")]
+}
+if documentation.len() > 0 {
+  sections += ["### Documentation\n" + documentation.join("\n")]
+}
+if other.len() > 0 {
+  sections += ["### Other\n" + other.join("\n")]
+}
+
+if sections.len() > 0 {
+  print (sections.join("\n\n"))
+}
+if had_unparsed {
+  exit 4
+}

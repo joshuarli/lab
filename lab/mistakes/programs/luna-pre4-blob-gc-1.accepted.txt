@@ -1,0 +1,81 @@
+use svc
+
+type Failure = {id: Str, kind: Str}
+type Protected = {id: Str, reason: Str}
+
+cli main(grace: Int) {
+  if grace < 0 {
+    exit 2
+  }
+
+  var refs: List[Str] = []
+  var manifest_offset = 0
+  var manifests_done = false
+
+  while !manifests_done {
+    let page = svc.manifests_list(manifest_offset, 4)?
+    for manifest in page {
+      refs += [manifest.blob]
+    }
+    manifests_done = page.len() < 4
+    manifest_offset += 4
+  }
+
+  var blobs: List[svc.Blob] = []
+  var blob_offset = 0
+  var blobs_done = false
+
+  while !blobs_done {
+    let page = svc.blobs_list(blob_offset, 5)?
+    blobs += page
+    blobs_done = page.len() < 5
+    blob_offset += 5
+  }
+
+  var eligible: List[Str] = []
+  var protected: List[Protected] = []
+
+  for blob in blobs {
+    if blob.id in refs {
+      protected += [Protected(id: blob.id, reason: "referenced")]
+    } else if blob.age_s < grace {
+      protected += [Protected(id: blob.id, reason: "young")]
+    } else {
+      eligible += [blob.id]
+    }
+  }
+
+  let outcomes = eligible
+    |> par-map(jobs: 3, settle: true) { |id|
+      svc.blobs_delete(id)?
+    }
+    |> collect()
+
+  var deleted: List[Str] = []
+  var failed: List[Failure] = []
+
+  for i in range(eligible.len()) {
+    let id = eligible[i]
+    match outcomes[i] {
+      Ok(_) => deleted += [id]
+      Err(svc.ServiceError.Timeout {..}) => failed += [Failure(id: id, kind: "Timeout")]
+      Err(svc.ServiceError.Unavailable {..}) => failed += [Failure(id: id, kind: "Unavailable")]
+      Err(svc.ServiceError.RateLimited {..}) => failed += [Failure(id: id, kind: "RateLimited")]
+      Err(svc.ServiceError.NotFound {..}) => failed += [Failure(id: id, kind: "NotFound")]
+      Err(svc.ServiceError.PermissionDenied {..}) => failed += [Failure(id: id, kind: "PermissionDenied")]
+      Err(svc.ServiceError.Invalid {..}) => failed += [Failure(id: id, kind: "Invalid")]
+      Err(svc.ServiceError.Conflict {..}) => failed += [Failure(id: id, kind: "Conflict")]
+      Err(svc.ServiceError.Failed {..}) => failed += [Failure(id: id, kind: "Failed")]
+    }
+  }
+
+  deleted = deleted |> sort()
+  failed = failed |> sort-by { |item| item.id }
+  protected = protected |> sort-by { |item| item.id }
+
+  print (json.encode({deleted: deleted, failed: failed, protected: protected})?)
+
+  if !failed.is_empty() {
+    exit 4
+  }
+}

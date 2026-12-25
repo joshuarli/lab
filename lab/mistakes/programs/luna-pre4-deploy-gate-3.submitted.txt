@@ -1,0 +1,218 @@
+use svc
+
+proc emit(allowed: Bool, reasons: List[Str], deployment: Str?, error: Str?) {
+  print (json.encode({allowed: allowed, reasons: reasons, deployment: deployment, error: error})?)
+}
+
+if args.len() != 1 {
+  eprint "Usage: xsh main.xsh -- COMMIT"
+  exit 2
+}
+
+let commit = args[0]
+
+let checks_result = svc.checks_list(commit)
+let checks = match checks_result {
+  Ok(value) => value
+  Err(svc.ServiceError.Timeout {..}) => {
+    emit(false, [], null, "Timeout")
+    exit 5
+  }
+  Err(svc.ServiceError.Unavailable {..}) => {
+    emit(false, [], null, "Unavailable")
+    exit 5
+  }
+  Err(svc.ServiceError.RateLimited {..}) => {
+    emit(false, [], null, "RateLimited")
+    exit 5
+  }
+  Err(svc.ServiceError.NotFound {..}) => {
+    emit(false, [], null, "NotFound")
+    exit 5
+  }
+  Err(svc.ServiceError.PermissionDenied {..}) => {
+    emit(false, [], null, "PermissionDenied")
+    exit 5
+  }
+  Err(svc.ServiceError.Invalid {..}) => {
+    emit(false, [], null, "Invalid")
+    exit 5
+  }
+  Err(svc.ServiceError.Conflict {..}) => {
+    emit(false, [], null, "Conflict")
+    exit 5
+  }
+  Err(svc.ServiceError.Failed {..}) => {
+    emit(false, [], null, "Failed")
+    exit 5
+  }
+}
+
+let approvals_result = svc.approvals_list(commit)
+let approvals = match approvals_result {
+  Ok(value) => value
+  Err(svc.ServiceError.Timeout {..}) => {
+    emit(false, [], null, "Timeout")
+    exit 5
+  }
+  Err(svc.ServiceError.Unavailable {..}) => {
+    emit(false, [], null, "Unavailable")
+    exit 5
+  }
+  Err(svc.ServiceError.RateLimited {..}) => {
+    emit(false, [], null, "RateLimited")
+    exit 5
+  }
+  Err(svc.ServiceError.NotFound {..}) => {
+    emit(false, [], null, "NotFound")
+    exit 5
+  }
+  Err(svc.ServiceError.PermissionDenied {..}) => {
+    emit(false, [], null, "PermissionDenied")
+    exit 5
+  }
+  Err(svc.ServiceError.Invalid {..}) => {
+    emit(false, [], null, "Invalid")
+    exit 5
+  }
+  Err(svc.ServiceError.Conflict {..}) => {
+    emit(false, [], null, "Conflict")
+    exit 5
+  }
+  Err(svc.ServiceError.Failed {..}) => {
+    emit(false, [], null, "Failed")
+    exit 5
+  }
+}
+
+var reasons: List[Str] = []
+
+if checks.is_empty() {
+  reasons += ["no-checks"]
+} else {
+  var checks_pending = false
+  var checks_failed = false
+
+  for check in checks {
+    if check.status != "completed" {
+      checks_pending = true
+    } else if check.conclusion != "success" and check.conclusion != "skipped" {
+      checks_failed = true
+    }
+  }
+
+  if checks_pending {
+    reasons += ["checks-pending"]
+  }
+  if checks_failed {
+    reasons += ["checks-failed"]
+  }
+}
+
+var blocked_review = false
+var approved_count = 0
+
+for approval in approvals {
+  if approval.state == "changes_requested" {
+    blocked_review = true
+  }
+  if approval.state == "approved" {
+    approved_count += 1
+  }
+}
+
+if blocked_review {
+  reasons += ["blocked-review"]
+}
+if approved_count < 2 {
+  reasons += ["not-enough-approvals"]
+}
+
+if not reasons.is_empty() {
+  emit(false, reasons, null, null)
+  exit 4
+}
+
+let deployments_result = svc.deployments_list(commit)
+let deployments = match deployments_result {
+  Ok(value) => value
+  Err(svc.ServiceError.Timeout {..}) => {
+    emit(false, [], null, "Timeout")
+    exit 5
+  }
+  Err(svc.ServiceError.Unavailable {..}) => {
+    emit(false, [], null, "Unavailable")
+    exit 5
+  }
+  Err(svc.ServiceError.RateLimited {..}) => {
+    emit(false, [], null, "RateLimited")
+    exit 5
+  }
+  Err(svc.ServiceError.NotFound {..}) => {
+    emit(false, [], null, "NotFound")
+    exit 5
+  }
+  Err(svc.ServiceError.PermissionDenied {..}) => {
+    emit(false, [], null, "PermissionDenied")
+    exit 5
+  }
+  Err(svc.ServiceError.Invalid {..}) => {
+    emit(false, [], null, "Invalid")
+    exit 5
+  }
+  Err(svc.ServiceError.Conflict {..}) => {
+    emit(false, [], null, "Conflict")
+    exit 5
+  }
+  Err(svc.ServiceError.Failed {..}) => {
+    emit(false, [], null, "Failed")
+    exit 5
+  }
+}
+
+var deployment: Str? = null
+
+if deployments.is_empty() {
+  let create_result = svc.deployments_create(commit)
+  let created = match create_result {
+    Ok(value) => value
+    Err(svc.ServiceError.Timeout {..}) => {
+      emit(false, [], null, "Timeout")
+      exit 5
+    }
+    Err(svc.ServiceError.Unavailable {..}) => {
+      emit(false, [], null, "Unavailable")
+      exit 5
+    }
+    Err(svc.ServiceError.RateLimited {..}) => {
+      emit(false, [], null, "RateLimited")
+      exit 5
+    }
+    Err(svc.ServiceError.NotFound {..}) => {
+      emit(false, [], null, "NotFound")
+      exit 5
+    }
+    Err(svc.ServiceError.PermissionDenied {..}) => {
+      emit(false, [], null, "PermissionDenied")
+      exit 5
+    }
+    Err(svc.ServiceError.Invalid {..}) => {
+      emit(false, [], null, "Invalid")
+      exit 5
+    }
+    Err(svc.ServiceError.Conflict {..}) => {
+      emit(false, [], null, "Conflict")
+      exit 5
+    }
+    Err(svc.ServiceError.Failed {..}) => {
+      emit(false, [], null, "Failed")
+      exit 5
+    }
+  }
+  deployment = created.id
+} else {
+  deployment = deployments[0].id
+}
+
+emit(true, [], deployment, null)
+exit 0

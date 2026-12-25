@@ -1,0 +1,112 @@
+if args.len() != 1 {
+  eprint "usage: lint-services ROOT"
+  exit 2
+}
+
+let root = fp"{args[0]}"
+if root.is_dir() ?? false {
+} else {
+  eprint "usage: lint-services ROOT"
+  exit 2
+}
+
+var names: List[Str] = []
+for entry in fs.children(root, stat: true, ordered: true)? {
+  if entry.kind == "dir" {
+    names += [entry.name]
+  }
+}
+let ordered_names = names |> sort()
+
+var dependencies: Map[List[Str]] = {}
+var run_issues: Map[Str] = {}
+
+for name in ordered_names {
+  let service_dir = root / name
+  var deps: List[Str] = []
+  var run_issue = "missing-run"
+
+  for entry in fs.children(service_dir, stat: true, ordered: true)? {
+    if entry.name == "run" and entry.kind == "file" {
+      if entry.owner_executable or entry.group_executable or entry.other_executable {
+        run_issue = ""
+      } else {
+        run_issue = "not-executable"
+      }
+    }
+
+    if entry.name == "depends" {
+      if entry.kind != "file" {
+        eprint "usage: lint-services ROOT"
+        exit 2
+      }
+      let read_result = try { entry.path.read_text()? }
+      match read_result {
+        Ok(text) => {
+          for line in text.split("\n") {
+            let dep = line.trim()
+            if dep != "" and dep not in deps {
+              deps += [dep]
+            }
+          }
+        }
+        else => {
+          eprint "usage: lint-services ROOT"
+          exit 2
+        }
+      }
+    }
+  }
+
+  dependencies[name] = deps
+  run_issues[name] = run_issue
+}
+
+var found = false
+
+for name in ordered_names {
+  let run_issue = run_issues.get(name)?
+  if run_issue != "" {
+    print f"{run_issue} {name}"
+    found = true
+  }
+
+  let deps = dependencies.get(name)?
+  for dep in deps {
+    if dep not in names {
+      print f"dangling {name} {dep}"
+      found = true
+    }
+  }
+
+  var frontier: List[Str] = deps
+  var seen: List[Str] = []
+  var in_cycle = false
+
+  while frontier.len() > 0 {
+    let current = frontier[0]
+    frontier = frontier[1..]
+
+    if current == name {
+      in_cycle = true
+      break
+    }
+
+    if current in names and current not in seen {
+      seen += [current]
+      let next_deps = dependencies.get(current)?
+      for next in next_deps {
+        if next in names and next not in seen {
+          frontier += [next]
+        }
+      }
+    }
+  }
+
+  if in_cycle {
+    print f"cycle {name}"
+    found = true
+  }
+}
+
+exit 4 if found

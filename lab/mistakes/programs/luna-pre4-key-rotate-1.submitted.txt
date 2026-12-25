@@ -1,0 +1,66 @@
+```xsh
+use svc
+
+type Outcome = {
+  account: Str,
+  outcome: Str,
+  stage: Str?,
+  kind: Str?
+}
+
+pure service_kind(e: Error) -> Str {
+  match e {
+    svc.ServiceError.Timeout {..} => "Timeout"
+    svc.ServiceError.Unavailable {..} => "Unavailable"
+    svc.ServiceError.RateLimited {..} => "RateLimited"
+    svc.ServiceError.NotFound {..} => "NotFound"
+    svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+    svc.ServiceError.Invalid {..} => "Invalid"
+    svc.ServiceError.Conflict {..} => "Conflict"
+    svc.ServiceError.Failed {..} => "Failed"
+    else => "Failed"
+  }
+}
+
+pure failed(account: Str, stage: Str, kind: Str) -> Outcome {
+  Outcome(account: account, outcome: "failed", stage: stage, kind: kind)
+}
+
+pure rotated(account: Str) -> Outcome {
+  Outcome(account: account, outcome: "rotated", stage: null, kind: null)
+}
+
+proc rotate(account: svc.Account) {
+  let created = match svc.keys_create(account: account.name) {
+    Ok(key) => key
+    Err(e) => return failed(account.name, "create", service_kind(e))
+  }
+
+  match svc.keys_store(account: account.name, key: created.id, secret: created.secret) {
+    Ok(_) => ()
+    Err(e) => return failed(account.name, "store", service_kind(e))
+  }
+
+  match svc.keys_verify(account: account.name, key: created.id) {
+    Ok(_) => ()
+    Err(e) => return failed(account.name, "verify", service_kind(e))
+  }
+
+  match svc.keys_revoke(account: account.name, key: account.current) {
+    Ok(_) => rotated(account.name)
+    Err(e) => failed(account.name, "revoke", service_kind(e))
+  }
+}
+
+cli main(group: Str) {
+  let accounts = svc.accounts_list(group)?
+  var results: List[Outcome] = []
+
+  for account in accounts |> sort-by .name {
+    results += [rotate(account)?]
+  }
+
+  let has_failures = results |> any { .outcome == "failed" }
+  print (json.encode({results: results})?)
+  exit 5 if has_failures
+}```

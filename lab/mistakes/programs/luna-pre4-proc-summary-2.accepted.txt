@@ -1,0 +1,121 @@
+type Process = {pid: Str, name: Str, user: Str, size_kb: Int}
+type UserStat = {count: Int, size_kb: Int}
+
+const decimal = rx"^[0-9]+$"
+const rss_format = rx"^[0-9]+ kB$"
+
+pure parse_status(pid: Str, text: Str) -> Process? {
+  var name: Str? = null
+  var user: Str? = null
+  var rss: Str? = null
+
+  for line in text.split("\n") {
+    let fields = line.split(":", maxsplit: 1)
+    if fields.len() == 2 {
+      let key = fields[0]
+      let value = fields[1].trim()
+      if key == "Name" {
+        if name != null {
+          return null
+        }
+        name = value
+      } else if key == "User" {
+        if user != null {
+          return null
+        }
+        user = value
+      } else if key == "VmRSS" {
+        if rss != null {
+          return null
+        }
+        rss = value
+      }
+    }
+  }
+
+  if name == null or user == null or rss == null {
+    return null
+  }
+
+  let process_name = name ?? ""
+  let process_user = user ?? ""
+  let rss_value = rss ?? ""
+
+  if process_name == "" or process_user == "" or !rss_format.matches(rss_value) {
+    return null
+  }
+
+  let rss_fields = rss_value.split(" ")
+  var parsed_size: Int? = null
+  match rss_fields[0].parse_int() {
+    Ok(value) => parsed_size = value
+    else => ()
+  }
+  if parsed_size == null {
+    return null
+  }
+
+  Process(pid: pid, name: process_name, user: process_user, size_kb: parsed_size ?? 0)
+}
+
+if args.len() != 1 {
+  eprint "usage: main.xsh DIR"
+  exit 2
+}
+
+let dir = args[0] as Path
+let children_result = try {
+  fs.children(dir, stat: true)?
+}
+
+let children = match children_result {
+  Ok(entries) => entries
+  else => {
+    eprint "DIR must be a readable directory"
+    exit 2
+  }
+}
+
+var processes: List[Process] = []
+var skipped: List[Str] = []
+var stats: Map[UserStat] = {}
+
+for entry in children {
+  if decimal.matches(entry.name) {
+    var process: Process? = null
+
+    if entry.kind == "file" {
+      let text_result = try {
+        entry.path.read_text()?
+      }
+      match text_result {
+        Ok(text) => process = parse_status(entry.name, text)
+        else => ()
+      }
+    }
+
+    if process == null {
+      skipped += [entry.name]
+    } else {
+      let item = process ?? Process(pid: "", name: "", user: "", size_kb: 0)
+      processes += [item]
+
+      let old = stats.get(item.user) ?? UserStat(count: 0, size_kb: 0)
+      stats[item.user] = UserStat(count: old.count + 1, size_kb: old.size_kb + item.size_kb)
+    }
+  }
+}
+
+let sorted_skipped = skipped |> sort()
+let users = collect {
+  for {key: user, value: stat} in stats {
+    yield {user: user, count: stat.count, size_kb: stat.size_kb}
+  }
+}
+let largest = processes
+  |> sort-by { |process| process.pid }
+  |> sort-by(desc: true) { |process| process.size_kb }
+  |> take(3)
+  |> map { |process| {pid: process.pid, name: process.name, size_kb: process.size_kb} }
+
+print (json.encode({skipped: sorted_skipped, users: users, largest: largest})?)

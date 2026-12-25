@@ -4,7 +4,7 @@
 ##!
 ##! Only the checker reads the programs. Nothing here runs one.
 
-enum Author: Str { Ember = "ember", Glimmer = "glimmer", Neutrino = "neutrino" }
+enum Author: Str { Ember = "ember", Glimmer = "glimmer", Neutrino = "neutrino", Luna = "luna", Sol = "sol" }
 
 enum Outcome: Str { Accepted = "accepted", Repaired = "repaired", Rejected = "rejected" }
 
@@ -107,7 +107,7 @@ cli main(xsht: Path, out: Path, against: List[Path] = [], jobs = 8) {
   let cases = json.read(fp"{corpus}/cases.json")?.require(List[Case])?
   let answers = cases |> par-map(jobs:) { |case| answer(corpus, checker, repairs, case)? }
   out.write([json.encode(found)? + "\n" for found in answers].join(""))
-  for author in [Ember, Glimmer, Neutrino] {
+  for author in [Ember, Glimmer, Neutrino, Luna, Sol] {
     let wrote = [case.name for case in cases if case.author == author]
     let mine = [found for found in answers if found.name in wrote]
     let accepted = mine |> where .result == Accepted |> count()

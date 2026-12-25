@@ -1,0 +1,83 @@
+type ResultRow = {test: Str, status: Str}
+
+let tests_text = p"/work/tests.txt".read_text()?
+var tests: List[Str] = []
+for line in tests_text.split("\n") {
+  let name = line.trim()
+  if not name.is_empty() {
+    tests += [name]
+  }
+}
+
+var histories: Map[Int] = {}
+
+if args.is_empty() {
+  eprint "usage: provide one or more result files"
+  exit 2
+}
+
+for file_name in args {
+  let text = match (fp"{file_name}").read_text() {
+    Ok(value) => value
+    Err(_) => {
+      eprint f"cannot read result file: {file_name}"
+      exit 2
+    }
+  }
+
+  for line in text.split("\n") {
+    let clean = line.trim()
+    if clean.is_empty() {
+      continue
+    }
+
+    let row = match json.decode(clean) {
+      Ok(value) => match value.require(ResultRow) {
+        Ok(result) => result
+        Err(_) => {
+          eprint "invalid result line"
+          exit 2
+        }
+      }
+      Err(_) => {
+        eprint "invalid result line"
+        exit 2
+      }
+    }
+
+    if row.status != "pass" and row.status != "fail" {
+      eprint "invalid result status"
+      exit 2
+    }
+    if row.test not in tests {
+      eprint "result names an unknown test"
+      exit 2
+    }
+
+    let bit = if row.status == "pass" { 1 } else { 2 }
+    histories[row.test] = (histories.get(row.test) ?? 0) + bit
+  }
+}
+
+let sorted_tests = tests |> sort()
+var unsuccessful = false
+
+for name in sorted_tests {
+  let history = histories.get(name) ?? 0
+  let verdict = if history == 0 {
+    unsuccessful = true
+    "missing"
+  } else if history == 1 {
+    "passed"
+  } else if history == 2 {
+    unsuccessful = true
+    "failed"
+  } else {
+    "flaky"
+  }
+  print f"{name} {verdict}"
+}
+
+if unsuccessful {
+  exit 4
+}

@@ -1,0 +1,77 @@
+use svc
+
+type Move = {from: Str, to: Str}
+type Failure = {from: Str, to: Str, kind: Str}
+
+cli main(pool: Str) {
+  var queues = svc.queues_list(pool)?
+  var moved: List[Move] = []
+  var failed: Failure? = null
+  var stopped = false
+
+  while !stopped {
+    var source_index = -1
+    var source_excess = -1
+    var destination_index = -1
+    var destination_capacity = -1
+
+    for i in range(queues.len()) {
+      let excess = queues[i].pending - queues[i].limit
+      let capacity = queues[i].limit - queues[i].pending
+
+      if excess > 0 {
+        if source_index < 0 {
+          source_index = i
+          source_excess = excess
+        } else if excess > source_excess or (excess == source_excess and queues[i].id < queues[source_index].id) {
+          source_index = i
+          source_excess = excess
+        }
+      }
+
+      if capacity > 0 {
+        if destination_index < 0 {
+          destination_index = i
+          destination_capacity = capacity
+        } else if capacity > destination_capacity or (capacity == destination_capacity and queues[i].id < queues[destination_index].id) {
+          destination_index = i
+          destination_capacity = capacity
+        }
+      }
+    }
+
+    if source_index < 0 {
+      stopped = true
+    } else {
+      let from_id = queues[source_index].id
+      let to_id = queues[destination_index].id
+      let attempt = try { svc.queues_move(from_id, to_id)? }
+
+      match attempt {
+        Ok(_) => {
+          moved += [Move(from: from_id, to: to_id)]
+          queues[source_index].pending -= 1
+          queues[destination_index].pending += 1
+        }
+        Err(error) => {
+          let kind = match error {
+            svc.ServiceError.Timeout {..} => "Timeout"
+            svc.ServiceError.Unavailable {..} => "Unavailable"
+            svc.ServiceError.RateLimited {..} => "RateLimited"
+            svc.ServiceError.NotFound {..} => "NotFound"
+            svc.ServiceError.PermissionDenied {..} => "PermissionDenied"
+            svc.ServiceError.Invalid {..} => "Invalid"
+            svc.ServiceError.Conflict {..} => "Conflict"
+            svc.ServiceError.Failed {..} => "Failed"
+            else => "Unknown"
+          }
+          failed = Failure(from: from_id, to: to_id, kind: kind)
+          stopped = true
+        }
+      }
+    }
+  }
+
+  print (json.encode({moved: moved, failed: failed})?)
+  exit 4 if failed != null
+}

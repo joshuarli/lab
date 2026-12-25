@@ -1,0 +1,92 @@
+type Rotated = {path: Path, digits: Str}
+
+const decimal_digits = rx"^[0-9]+$"
+const rotated_name = rx"^app\.log\.([1-9][0-9]*)$"
+
+if args.len() != 3 {
+  eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+if not decimal_digits.matches(args[1]) or not decimal_digits.matches(args[2]) {
+  eprint "usage: MAX_BYTES and KEEP must be positive decimal integers"
+  exit 2
+}
+
+let max_result = args[1].parse_int()
+let keep_result = args[2].parse_int()
+
+if max_result is Err(_) or keep_result is Err(_) {
+  eprint "usage: MAX_BYTES and KEEP must be positive decimal integers"
+  exit 2
+}
+
+let max_bytes = max_result?
+let keep = keep_result?
+
+if max_bytes <= 0 or keep <= 0 {
+  eprint "usage: MAX_BYTES and KEEP must be greater than zero"
+  exit 2
+}
+
+let dir = fp"{args[0]}"
+
+if not (dir.is_dir() ?? false) {
+  eprint "usage: DIR must be an existing directory"
+  exit 2
+}
+
+var live: Path? = null
+var live_size: Int = 0
+
+for entry in fs.children(dir, stat: true)? {
+  if entry.name == "app.log" {
+    if entry.kind != "file" {
+      eprint "usage: app.log must be a regular file"
+      exit 2
+    }
+    live = entry.path
+    live_size = entry.size
+  }
+}
+
+if live == null {
+  exit 0
+}
+
+if live_size <= max_bytes {
+  exit 0
+}
+
+let rotated: List[Rotated] = collect {
+  for entry in fs.children(dir, stat: true)? {
+    if entry.kind == "file" {
+      let groups = rotated_name.captures(entry.name)
+      if groups.len() == 2 {
+        yield Rotated(path: entry.path, digits: groups[1])
+      }
+    }
+  }
+}
+
+let ordered = rotated
+  |> sort-by(desc: true) { |item|
+    {length: item.digits.byte_len(), digits: item.digits}
+  }
+
+for item in ordered {
+  let number_result = item.digits.parse_int()
+  if number_result is Err(_) {
+    item.path.remove()?
+  } else {
+    let number = number_result?
+    if number >= keep {
+      item.path.remove()?
+    } else {
+      let next = number + 1
+      item.path.rename(to: dir / f"app.log.{next}")?
+    }
+  }
+}
+
+live?.rename(to: dir / "app.log.1")?

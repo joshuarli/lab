@@ -1,0 +1,133 @@
+type Rule = {mode: Int, path: Str}
+type Entry = {path: Path, shown: Str, mode: Int, kind: Str}
+type Mismatch = {path: Path, shown: Str, actual: Int, expected: Int}
+
+proc gather(dir: Path, root_text: Str, relative: Str) -> List[Entry] {
+  var found: List[Entry] = []
+  for item in fs.children(dir, stat: true)? {
+    if item.kind == "file" or item.kind == "dir" {
+      let below = if relative == "" { item.name } else { relative + "/" + item.name }
+      let shown = root_text + "/" + below
+      found += [Entry(path: item.path, shown: shown, mode: item.mode % 512, kind: item.kind)]
+      if item.kind == "dir" {
+        found += gather(item.path, root_text, below)?
+      }
+    }
+  }
+  found
+}
+
+if args.len() != 1 and args.len() != 2 {
+  eprint "usage: xsh main.xsh [--fix] ROOT"
+  exit 2
+}
+
+let fixing = args.len() == 2 and args[0] == "--fix"
+if args.len() == 2 and not fixing {
+  eprint "usage: xsh main.xsh [--fix] ROOT"
+  exit 2
+}
+
+let root_text = if fixing { args[1] } else { args[0] }
+let root = root_text as Path
+let root_check = try { root.is_dir()? }
+match root_check {
+  Ok(true) => ()
+  else => {
+    eprint "ROOT must be an existing directory"
+    exit 2
+  }
+}
+
+let policy_result = try { p"/work/policy.txt".read_text()? }
+let policy_text = match policy_result {
+  Ok(text) => text
+  else => {
+    eprint "cannot read policy"
+    exit 2
+  }
+}
+
+const rule_line = rx"^[ \t]*([0-7]{3})[ \t]+([^ \t]+)[ \t]*$"
+const comment_line = rx"^[ \t]*#"
+const blank_line = rx"^[ \t]*$"
+var rules: List[Rule] = []
+
+for line in policy_text.split("\n") {
+  if blank_line.matches(line) or comment_line.matches(line) {
+    continue
+  }
+  if not rule_line.matches(line) {
+    eprint "malformed policy"
+    exit 2
+  }
+  let fields = rule_line.captures(line)
+  let mode_text = fields[1]
+  let rule_path = fields[2]
+  if not rule_path.starts_with("/") or (rule_path != "/" and rule_path.ends_with("/")) {
+    eprint "malformed policy"
+    exit 2
+  }
+  let a = mode_text.byte_slice(0, 1) as Int
+  let b = mode_text.byte_slice(1, 1) as Int
+  let c = mode_text.byte_slice(2, 1) as Int
+  let mode = (a - 48) * 64 + (b - 48) * 8 + c - 48
+  rules += [Rule(mode: mode, path: rule_path)]
+}
+
+let root_entries = fs.children(root.parent(), stat: true)?
+let root_name = root.name()
+var root_mode: Int? = null
+for item in root_entries {
+  if item.name == root_name and item.kind == "dir" {
+    root_mode = item.mode % 512
+  }
+}
+guard let current_root_mode = root_mode else {
+  eprint "cannot inspect ROOT"
+  exit 2
+}
+
+var entries: List[Entry] = [
+  Entry(path: root, shown: root_text, mode: current_root_mode, kind: "dir")
+]
+entries += gather(root, root_text, "")?
+
+var mismatches: List[Mismatch> = []
+for entry in entries {
+  var winner: Rule? = null
+  var winner_length = -1
+  for rule in rules {
+    let matches = rule.path == "/" or entry.shown == rule.path or entry.shown.starts_with(rule.path + "/")
+    let length = rule.path.byte_len()
+    if matches and length >= winner_length {
+      winner = rule
+      winner_length = length
+    }
+  }
+  guard let expected_rule = winner else {
+    continue
+  }
+  if entry.mode != expected_rule.mode {
+    mismatches += [Mismatch(
+      path: entry.path,
+      shown: entry.shown,
+      actual: entry.mode,
+      expected: expected_rule.mode
+    )]
+  }
+}
+
+let sorted = mismatches |> sort-by { |item| item.shown }
+for item in sorted {
+  let actual = f"{item.actual / 64}{(item.actual / 8) % 8}{item.actual % 8}"
+  let expected = f"{item.expected / 64}{(item.expected / 8) % 8}{item.expected % 8}"
+  print f"{item.shown} {actual} {expected}"
+  if fixing {
+    item.path.chmod(item.expected)?
+  }
+}
+
+if not fixing and mismatches.len() > 0 {
+  exit 4
+}

@@ -1,0 +1,105 @@
+type Rotated = {number: Int, path: Path}
+
+const digits = rx"^[0-9]+$"
+const rotated_name = rx"^app\.log\.([1-9][0-9]*)$"
+
+if args.len() != 3 {
+  eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+if not digits.matches(args[1]) or not digits.matches(args[2]) {
+  eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+var max_bytes: Int = 0
+match try { args[1].parse_int()? } {
+  Ok(value) => {
+    if value <= 0 {
+      eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+      exit 2
+    }
+    max_bytes = value
+  }
+  Err(_) => {
+    eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+    exit 2
+  }
+}
+
+var keep: Int = 0
+match try { args[2].parse_int()? } {
+  Ok(value) => {
+    if value <= 0 {
+      eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+      exit 2
+    }
+    keep = value
+  }
+  Err(_) => {
+    eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+    exit 2
+  }
+}
+
+let dir = fp"{args[0]}"
+if not (dir.is_dir() ?? false) {
+  eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+let entries = collect {
+  for entry in fs.children(dir, stat: true)? {
+    yield entry
+  }
+}
+
+var found_live = false
+var live_kind = ""
+var live_path: Path? = null
+var live_size = 0
+
+for entry in entries {
+  if entry.name == "app.log" {
+    found_live = true
+    live_kind = entry.kind
+    live_path = entry.path
+    live_size = entry.size
+  }
+}
+
+if not found_live {
+  exit 0
+}
+
+if live_kind != "file" {
+  eprint "usage: xsh main.xsh DIR MAX_BYTES KEEP"
+  exit 2
+}
+
+if live_size <= max_bytes {
+  exit 0
+}
+
+let rotated: List[Rotated] = collect {
+  for entry in entries {
+    if entry.kind == "file" and rotated_name.matches(entry.name) {
+      let number = rotated_name.captures(entry.name)[1].parse_int()?
+      yield Rotated(number: number, path: entry.path)
+    }
+  }
+}
+
+let ordered = rotated |> sort-by(desc: true) { |entry| entry.number }
+
+for entry in ordered {
+  if entry.number + 1 > keep {
+    entry.path.remove()?
+  } else {
+    let destination = dir / f"app.log.{entry.number + 1}"
+    entry.path.rename(to: destination)?
+  }
+}
+
+live_path?.rename(to: dir / "app.log.1")?

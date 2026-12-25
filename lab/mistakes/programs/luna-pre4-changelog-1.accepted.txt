@@ -1,0 +1,115 @@
+if args.len() > 0 {
+  eprint "usage: xsh main.xsh"
+  exit 2
+}
+
+const trim_line = rx"^[ \t]*(.*?)[ \t]*$"
+const breaking_plain = rx"^([a-z]+)!: (.+)$"
+const plain = rx"^([a-z]+): (.+)$"
+const breaking_scoped = rx"^([a-z]+)\(([A-Za-z0-9_./-]+)\)!: (.+)$"
+const scoped = rx"^([a-z]+)\(([A-Za-z0-9_./-]+)\): (.+)$"
+
+let allowed = ["feat", "fix", "perf", "docs", "refactor", "chore", "test", "build", "ci", "style", "revert"]
+let text = p"/work/commits.txt".read_text()?
+var breaking_entries: List[Str] = []
+var features: List[Str] = []
+var fixes: List[Str] = []
+var performance: List[Str] = []
+var documentation: List[Str] = []
+var other: List[Str] = []
+var had_unparsed = false
+
+for raw in text.split(separator: "\n") {
+  let subject = trim_line.captures(raw)[1]
+  if subject.is_empty() {
+    continue
+  }
+
+  var captures: List[Str] = []
+  var is_breaking = false
+  var has_scope = false
+
+  if breaking_scoped.matches(subject) {
+    captures = breaking_scoped.captures(subject)
+    is_breaking = true
+    has_scope = true
+  } else if scoped.matches(subject) {
+    captures = scoped.captures(subject)
+    has_scope = true
+  } else if breaking_plain.matches(subject) {
+    captures = breaking_plain.captures(subject)
+    is_breaking = true
+  } else if plain.matches(subject) {
+    captures = plain.captures(subject)
+  }
+
+  if captures.is_empty() {
+    eprint f"unparsed: {subject}"
+    had_unparsed = true
+    continue
+  }
+
+  let type_value = captures[1]
+  if type_value not in allowed {
+    eprint f"unparsed: {subject}"
+    had_unparsed = true
+    continue
+  }
+
+  var scope: Str? = null
+  var description = ""
+  if has_scope {
+    scope = captures[2]
+    description = captures[3]
+  } else {
+    description = captures[2]
+  }
+
+  let entry = if scope != null {
+    f"- [{scope}] {description}"
+  } else {
+    f"- {description}"
+  }
+
+  if is_breaking {
+    breaking_entries += [entry]
+  } else if type_value == "feat" {
+    features += [entry]
+  } else if type_value == "fix" {
+    fixes += [entry]
+  } else if type_value == "perf" {
+    performance += [entry]
+  } else if type_value == "docs" {
+    documentation += [entry]
+  } else {
+    other += [entry]
+  }
+}
+
+var sections: List[Str] = []
+if !breaking_entries.is_empty() {
+  sections += ["### Breaking Changes\n" + breaking_entries.join("\n")]
+}
+if !features.is_empty() {
+  sections += ["### Features\n" + features.join("\n")]
+}
+if !fixes.is_empty() {
+  sections += ["### Fixes\n" + fixes.join("\n")]
+}
+if !performance.is_empty() {
+  sections += ["### Performance\n" + performance.join("\n")]
+}
+if !documentation.is_empty() {
+  sections += ["### Documentation\n" + documentation.join("\n")]
+}
+if !other.is_empty() {
+  sections += ["### Other\n" + other.join("\n")]
+}
+
+if !sections.is_empty() {
+  print (sections.join("\n\n"))
+}
+
+if had_unparsed {
+  exit 4
+}
