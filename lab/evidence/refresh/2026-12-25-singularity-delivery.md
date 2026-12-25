@@ -179,14 +179,117 @@ and [Buildlib #182](https://github.com/laputa-systems/buildlib/issues/182)
 closed completed; their claims and all three XSH source claims cleared.
 The representative adoption gate is met.
 
+## Representative consumer matched-product measurements
+
+Both comparisons use the actual prior consumer pin (A) and adopted XSH
+`b2930301` release (B), on identical source within each consumer. They compare
+whole release intervals, **not isolated effects of the Lab patches**. Child
+CPU (user+system) and monotonic wall time are paired median **B/A (lower is
+better)** for the tables in this section, unlike the A/B ratios above.
+Each accepted cell uses seven randomized serial A/B or B/A pairs and seven
+interleaved A/A pairs. A/A noise is max absolute deviation of second/first
+from one, not a confidence interval. Official Linux x86-64 static products
+(musl-target artifact names), Xeon Platinum 8573C, virtual host CPU 6 for
+XTS and CPU 7 for Buildlib. Physical exclusivity
+not established. All raw paired ratios and noise were independently recomputed.
+
+### Buildlib
+
+Both arms ran unchanged pre-adoption source
+`0a9abdc98cc8f019f9021e7c0fa418aa03f62c1b`, tree `94f82d3d3ca70eba8f1c122f3f8483f39ed76a66`;
+the timed entry blobs are unchanged in adopted #183. Actual incumbent
+`93f6b993363e156332401516cb284a055220232c`; both official xsh/xsht assets
+checksum-verified. Candidate xsh SHA-256 as above; candidate xsht
+`8083ce60ddf32bf51e7036a4b2a30a996f99e1eebede9d4e1d82bdfced582fa7`.
+Incumbent xsh/xsht SHA-256:
+`bd5d667a3caeac9436e88d15d434c6d96246ff31f9a1168ba9d157ca93b8d43f`,
+`2c272fcce0cf19f41a8fa4b978237fd88b85bfbfc21893d3f47b41be2344be2c`.
+
+Actual commands: ci-filter paths, task plan lint JSON, package XSH modules
+and `xsht check --format json .` (72 files). All accepted runs matched status
+and output; only durations on the native-check stderr timing line normalized.
+The package archive was byte-identical (SHA-256
+`a33943d14397ad8fa8264a9181f3480fa891e170479dedc528b75acef5a86fe9`).
+Off means prepared cache disabled, not cold filesystem. Warm used distinct
+owner-private per-product/workload caches with preflight hit/trusted receipts;
+earlier non-private warm measurements with store failure were excluded.
+Amplified warm samples sum ten invocations, not ten independent observations.
+No network/build timed. Ten accepted cells (70 A/B + 70 A/A pairs).
+
+| Mode | Workload | CPU B/A | CPU A/A noise | Wall B/A | Wall A/A noise |
+| --- | --- | ---: | ---: | ---: | ---: |
+| off | ci_filter_paths | 1.0179 | 12.45% | 1.0239 | 15.29% |
+| off | task_plan_lint | 1.0162 | 12.49% | 1.0363 | 10.07% |
+| off | package_modules | 1.0519 | 23.37% | 1.0478 | 26.35% |
+| off | native_lint | 0.9956 | 28.72% | 0.9961 | 28.74% |
+| warm | ci_filter_paths | 1.1293 | 40.04% | 1.0794 | 35.50% |
+| warm | task_plan_lint | 1.0257 | 35.63% | 1.1796 | 33.67% |
+| warm | package_modules | 0.9806 | 44.99% | 0.9769 | 50.26% |
+| warm ×10 | ci_filter_paths | 1.0887 | 36.61% | 1.0759 | 34.14% |
+| warm ×10 | task_plan_lint | 1.0433 | 45.41% | 1.0287 | 45.65% |
+| warm ×10 | package_modules | 1.0917 | 34.30% | 1.0882 | 33.47% |
+
+Native 72-file checking is near paired median parity. Amplified warm
+commands trend 4–9% slower in CPU, but all effects are within A/A noise;
+neither a robust improvement nor regression was established. Not proof of
+non-inferiority. Raw timing JSON SHA-256 (off / private warm / amplified warm):
+`dfe485a611363523de37afc26a8f06b696d3bf3cbc55d44ffa688761f75bf66f`,
+`7c03318c6793c6ea00b8e5c4e914a5981faaf6050754cc9225921aca7ae4b92a`,
+`a5dbda3e271f04cefa32f1f3f16f2fa6acadf8e67fb0fad505a5c55ae276b0c6`.
+
+### XTS
+
+Both arms used exact qualified #47 source
+`85b4043684c064d1d2076dcbde07471913ae750c`, tree
+`7d2dd50895ed0f222d0118c58f54f2a5bb5b70c0`, unchanged source for all timing.
+Incumbent official XTS pin `be6de06694f173768f54a60d178e327a070ff3aa`
+xsh/xsht SHA-256:
+`0bedcd24457e53cb6f6ca82644128256839baa413cc4820b1eb7e63d145b0714`,
+`c0d74b4535638437220895a83e4ed87c9aecd5161be4a993c4eef088bbcb4fde`.
+Same candidate pair as Buildlib. Prepared cache off; ordinary route,
+naturally warming filesystem cache. Actual `dev/scanner-oracle.xsh`,
+`src/xts.xsh -- bundle --check tests/multiple`, `tests/parser.xsh`,
+`tests/emit.xsh`. Fifty-six pairs, 112/112 timed subprocesses exact: successful
+status, empty stderr and preflight stdout digest. Bundle SHA-256
+`8d4cd92705408e0d416797b454ca5000a19e0f84de86eaae24b2f3099bce78f1`;
+scanner oracle `df3153e36880951932e579e7f1a3bd64370f259f1b308a39a7fac32b19946774`.
+Tinyspy was refused identically by both releases on #47 and prior adopted
+source `49834499fbd40d73368f02d5e95da061bd5be294` (emitted internal.ts
+code/source map mismatch, status 1); explicitly excluded from timing,
+not a candidate-specific regression, no expectation edited.
+
+| Workload | CPU B/A | CPU A/A noise | Wall B/A | Wall A/A noise |
+| --- | ---: | ---: | ---: | ---: |
+| oracle | 1.0794 | 50.58% | 1.0777 | 50.00% |
+| bundle | 1.0073 | 29.77% | 1.0061 | 29.90% |
+| parser | 1.0775 | 71.90% | 1.0769 | 72.54% |
+| emit | 0.9568 | 36.81% | 0.9621 | 43.87% |
+
+All differences inside corresponding control noise. No measured robust
+release improvement or regression established. Raw paired JSONL SHA-256
+`9e426db1d9205aac2965635675d2d5ea3fd1cdee96b9f5b5842e107cd9cafb92`;
+summary `0ce55b47b7cb82a82f19d8d9b21403d1f9e1d4b212e8567685c901a7ea0327f1`;
+preflight `96e3261d1c8f234f3b0996a2997a1b3b5f17ccf9a2d5d402880907efee907a26`.
+
+Separate later consumer state: [XTS #51](https://github.com/laputa-systems/xts/pull/51)
+merged `11921012ab31418ac643b7ed3be14bf327a208a7`, refreshing the scanner
+oracle to all 44 Cursor fields after frontend growth. Both Linux native
+architectures passed 42/42 conformance and 8/8 performance correctness;
+this is not the #47 matched timing source or an executed native-compiled
+scanner result.
+
 Next: continue existing native-program work in `experiments/native-lex`.
-[XSH #1655](https://github.com/laputa-systems/xsh/issues/1655) tracks concrete
-record layouts and remains unclaimed pending the native-program owner's
-handoff. [XSH #1656](https://github.com/laputa-systems/xsh/issues/1656) is
-claimed as an independent polling-cost slice: preserve every checkpoint's
-exact cadence, ordered interruption semantics, spans and outcomes. No
-countdown or translator changes. [XTS #45](https://github.com/laputa-systems/xts/issues/45)
-is unclaimed and dependency-blocked until the stabilized whole-program native
-boundary and qualified record layouts are available. Do not assign a competing
+[XSH #1655](https://github.com/laputa-systems/xsh/issues/1655) is claimed
+and its bounded concrete-record integration is in progress; feature check
+passed, native regeneration and qualification pending. The original
+whole-program owner branch is unchanged. [XSH #1656](https://github.com/laputa-systems/xsh/issues/1656)
+remains the independent polling-cost slice with exact checkpoint cadence,
+ordered interruption semantics, spans and outcomes; its [PR #1657](https://github.com/laputa-systems/xsh/pull/1657)
+is on **HOLD** and returned to draft. No countdown or translator changes
+in the polling lane. [XSH #1660](https://github.com/laputa-systems/xsh/issues/1660)
+is implementing an opt-in pinned native qualification lane, not yet qualified.
+[XTS #45](https://github.com/laputa-systems/xts/issues/45) is unclaimed and
+dependency-blocked until the stabilized whole-program native boundary and
+qualified record layouts are available. Do not assign a competing
 implementation, revive rejected interpreter-only patches, or start a new
 exploratory campaign.
