@@ -62,11 +62,12 @@ Seven fixtures; six exact source blobs and an explicitly reconstructed
 (two products × two evaluator routes × seven fixtures) matched exact output
 and succeeded. With randomized order (seed 60225), nine interleaved A/B
 pairs and nine A/A control pairs per fixture (126 pairs overall).
-Hardware was not exclusive. Ratios below are median B/A; lower is better.
-Noise is the largest absolute fractional departure from 1 in the matching A/A
-controls, not a confidence interval.
+Hardware was not exclusive. Ratios below are paired median A/B (baseline time divided by candidate time);
+higher is better. A/A noise is the largest absolute fractional departure of
+A1/A2 from 1 in the matching controls, not a confidence interval. The ratios
+and noise were independently recomputed from all 126 raw pairs.
 
-| Fixture | CPU B/A | CPU A/A noise | Wall B/A | Wall A/A noise |
+| Fixture | CPU A/B | CPU A/A noise | Wall A/B | Wall A/A noise |
 | --- | ---: | ---: | ---: | ---: |
 | boolean-a | 0.9756 | 18.41% | 1.0171 | 18.16% |
 | boolean-b | 0.9897 | 20.90% | 0.9768 | 24.75% |
