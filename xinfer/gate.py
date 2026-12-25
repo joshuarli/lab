@@ -179,9 +179,9 @@ def main() -> None:
             require(sha256(source(name)).hexdigest() == digest, f"repair {name} first")
         if action == Action.STATUS:
             for key, name in cases.items():
-                state = "recorded" if name in baseline else "blocked" if "/boundary/" in key else "untested"
+                state = "recorded" if name in baseline else "manual: make xinfer-native-check" if "/boundary/" in key else "untested"
                 print(key, state)
-            print(f"fixture units {len(baseline)}/{len(TASKS)}, native passes 0, total identities {len(cases)}")
+            print(f"fixture units {len(baseline)}/{len(TASKS)}, native proof separate, total identities {len(cases)}")
             return
         print("XINF-0", git("rev-parse", "HEAD"), "read xinfer/README.md before claiming")
         print("XSH 5490e600, offline fixtures only. Two attempts without progress, then stop.")
@@ -190,7 +190,7 @@ def main() -> None:
                 print(f"0/fixture/{name} only xinfer/fixtures/{name}.xsh\n"
                       f"export pure {name}({signature}) -> List[Int]\n{task}\n"
                       f"make xinfer-check UNIT={name}")
-        print("Stop at native boundary. No Metal, checkpoint or optimization.")
+        print("Coordinator verifies the CPU boundary with make xinfer-native-check. Stop before XINF-1.")
         return
     names = [n for n in TASKS if n in baseline or n == unit]
     extras = {p.name for p in (ROOT / "fixtures").iterdir()} - {f"{n}.xsh" for n in names}

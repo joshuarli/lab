@@ -59,7 +59,7 @@ Record/replay request arrivals, token/logit chunks, clock, memory pressure and d
 
 ### Hillclimb sequence
 
-Use the [case ledger](../../xinfer/cases.txt) and [worker loop](../../xinfer/README.md). Each stage closes over all its listed identities and the exits below. The ledger fixes required behavior groups. Freeze concrete vectors, failure classes and tolerances before opening each later stage. Add newly found gaps by reviewed epoch and preserve prior identities. Never shrink a closing set to pass. Separate fixture, replay and native proof. Only exact offline fixture cases have a runnable judge today. Later judges must distinguish unsupported, incorrect, blocked, delegated, untested, excluded and reference failure. Keep Metal and real qualification separate from default checks.
+Use the [case ledger](../../xinfer/cases.txt) and [worker loop](../../xinfer/README.md). Each stage closes over all its listed identities and the exits below. The ledger fixes required behavior groups. Freeze concrete vectors, failure classes and tolerances before opening each later stage. Add newly found gaps by reviewed epoch and preserve prior identities. Never shrink a closing set to pass. Separate fixture, replay and native proof. The XINF-0 fixture and native CPU gates run separately. Later judges must distinguish unsupported, incorrect, blocked, delegated, untested, excluded and reference failure. Keep Metal and real qualification separate from default checks.
 
 Proposed checkpoints apply until Joshua changes them. Match a documented donor refusal exactly. On crashes, contradictory results or undocumented refusal, freeze the reproducer as reference failure and stop that unit for owner resolution. At each stage a fresh reviewer checks the integrated diff and representations against the reference, including sealed cases. Fix review defects first. Draft the next closing set and stop for owner approval. No product optimization until all required profiles pass natively with no missing proof, fallback or correctness debt.
 
@@ -91,15 +91,15 @@ Wrap oMLX over HTTP: useful control but fails the XSH model-computation goal. Tr
 
 ## Native boundary proposal
 
-XINF-0 is blocked for native work. The [probe](../../lab/evidence/refresh/2026-12-25-xinfer.md) found no public tensor module or lab-local native import at XSH 5490e600. A source module doing integer math proves only fixture construction. A helper process would lose the in-process lifetime contract.
+The [probe](../../lab/evidence/refresh/2026-12-25-xinfer.md) found no public tensor module or lab-local native import at XSH 5490e600. Joshua subsequently authorized the [isolated implementation](../../xinfer/README.md#native-cpu-gate). The lab applies a patch to a disposable copy of that exact revision. The installed release and ordinary worker judge remain unchanged.
 
 Minimal study request for the XSH owner under [studies](../studies.md). Compare the current pure list fixture with one opt-in, statically linked experimental tensor module. No general FFI. Create two owned FP32 vectors from explicit shape and values on MLX CPU, add equal shapes lazily, explicitly evaluate and read back. The smallest witness is [1, 2] plus [3, -2] giving [4, 0]. The result must remain valid after releasing the inputs. Reject shape mismatch, wrong element count and use after close including through aliases. No implicit device selection, materialization, Python or model operations. Require the checker and runtime to agree on the opaque handle and errors. Disprove this approach if it needs model-specific builtins, unchecked pointers or host execution of generated programs.
 
-Separately prove MLX-C 3a6834635226a4c3d72135ade8a5cbc8fd2cfd76 builds and links with its declared MLX v0.32.5 on the target before crediting the link case. Keep both cases blocked until independent receipts exist. This is a local proposal only. No language branch or merge is authorized here.
+Run `make xinfer-native-check` for the link and lifetime witnesses. The build pins MLX-C 3a6834635226a4c3d72135ade8a5cbc8fd2cfd76 and MLX 0.32.5. Keep general dispatch and XINF-1 behind independent review and the owner checkpoint. No upstream language change is authorized here.
 
 ## Open questions
 
-MLX-C linkage and tensor ownership, actual quantized CPU/Metal dispatch and rounding, tokenizer and grammar obligations of FX, qualification headroom and restored weights remain open. See the [source inventory](../../lab/evidence/refresh/2026-12-25-xinfer.md). No inference has run in preflight.
+Review of tensor ownership beyond the single-thread CPU witness, actual quantized CPU/Metal dispatch and rounding, tokenizer and grammar obligations of FX, qualification headroom and restored weights remain open. See the [source inventory](../../lab/evidence/refresh/2026-12-25-xinfer.md). No inference has run in preflight.
 
 ## Decision
 

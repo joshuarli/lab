@@ -110,9 +110,47 @@ failed lane and leave master unchanged. Two repeats of a defect class
 require a new negative control before moving on.
 
 [Cases](cases.txt) use stage/profile/name identity. Only the five XINF-0
-fixture units are runnable here. The two boundary cases are blocked.
+fixture units participate in the offline worker ratchet. The two boundary
+cases have a separate [native CPU gate](#native-cpu-gate).
 Later entries reserve required behavior, with no score until independently
 specified and executed. No qualify or optimization command exists. Stop
 at [the boundary](../docs/research/LAB-2-xinfer.md#native-boundary-proposal)
 when the queue drains. No milestone advances without independent review
 and Joshua's decision.
+
+## Native CPU gate
+
+For a coordinator on arm64 macOS with Xcode, CMake, Cargo, XSH's
+`nightly-2026-11-09`, gh, uv, timeout, rg and jaq. Run from the lab root,
+one build at a time. These targets are independent of the fixture gate.
+
+```sh
+make xinfer-native-setup
+make xinfer-native-check
+```
+
+Setup fetches pinned XSH and MLX-C archives and the MLX 0.32.5 library
+wheel, verifies hashes and builds a private debug pair under
+`.work/tmp/xinfer-native`. Cargo uses XSH's locked registry sources.
+The wheel supplies headers and native libraries only. MLX-C links
+statically into the patched pair and loads libmlx dynamically. Rebuild
+offline with `make xinfer-native-build` after changing the bridge.
+No install, release update, model, GPU test or listener is needed. To
+roll back, stop using this pair. The normal Linux fixture pair is unchanged.
+
+The [XSH patch](native/xsh.patch) registers an opaque evaluator-owned
+`Tensor` and five effectful calls. [The bridge](native/tensor.rs)
+accepts positive dimensions of rank 1 through 32 and finite FP32 values
+in row-major order. The exact element count must fit the host. Addition
+requires identical shapes. Close invalidates aliases while MLX retains
+graph inputs. Scope exit releases outstanding handles. Handles stay on
+the creating thread. Explicit evaluation precedes readback even for
+inputs. Errors are XSH `Result` values with `tensor-*` codes.
+
+The [witness](native/witness.xsh) is fixed trusted test code.
+The gate verifies build inputs and binaries, checks the MLX dependency,
+rejects invalid programs and compares exact outputs inside a macOS
+sandbox with network, writes and forks denied. The checker and runtime
+execute separately. Every tensor operation executes inside XSH. Use this
+only for reviewed boundary tests. Keep generated submissions in the lab's
+isolated judge. No upstream release or general XSH compatibility is implied.

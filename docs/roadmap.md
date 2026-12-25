@@ -19,7 +19,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
   not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). Ship the three Phase III candidates before starting another research phase. Resume at [Singularity delivery](#xsh-singularity-delivery).
-- **Parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) is at XINF-0. [Start here](../xinfer/README.md) with `make xinfer-next`. Offline fixture work only. Native dispatch is blocked on in-process tensors. Keep Glimmer 1.5 30B oQ4e fixed through functional qualification.
+- **Parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) is at XINF-0. [Start here](../xinfer/README.md) with `make xinfer-next`. Workers own offline fixtures. The coordinator can verify the isolated XSH tensor prototype with `make xinfer-native-check`. Keep Glimmer 1.5 30B oQ4e fixed through functional qualification.
 - **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
@@ -238,7 +238,7 @@ preflight. Keep existing active commitments; use disjoint CPU lanes when
 available. The [preflight](../lab/evidence/refresh/2026-12-25-xinfer.md)
 exercised two isolated fixture landings. Use [the queue](../xinfer/README.md)
 for the remaining independent fixture checks. Before general dispatch require
-a fresh reader rehearsal in containment. Before XINF-1 resolve the
+a fresh reader rehearsal in containment. Before XINF-1 independently review the
 [native boundary](research/LAB-2-xinfer.md#native-boundary-proposal),
 review the milestone and get Joshua's decision. Reserve real Glimmer for
 milestone proofs. Full functional correctness precedes all performance gates.

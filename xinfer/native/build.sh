@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+root=$PWD
+native=$root/xinfer/native
+export TMPDIR="$root/.work/tmp"
+work=$TMPDIR/xinfer-native
+export XSH_SOURCE_REVISION=5490e600653dcc7ff29de5d278e29ed51073e8ac
+export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0
+mkdir -p "$work"
+shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
+  xinfer/native/tensor.rs xinfer/native/xsh.patch > "$work/built.new"
+cd "$work"
+if test -e built; then rm built; fi
+case "$1" in
+  setup)
+    timeout 120 gh api "repos/laputa-systems/xsh/tarball/$XSH_SOURCE_REVISION" > xsh.tar.gz.new
+    timeout 120 gh api repos/ml-explore/mlx-c/tarball/3a6834635226a4c3d72135ade8a5cbc8fd2cfd76 > mlx-c.tar.gz.new
+    mv xsh.tar.gz.new xsh.tar.gz
+    mv mlx-c.tar.gz.new mlx-c.tar.gz
+    uv pip install --target . --no-deps 'mlx-metal==0.32.5'
+    ;;
+  build) export CARGO_NET_OFFLINE=true ;;
+  *) exit 2 ;;
+esac
+
+shasum -a 256 -c <<'HASHES'
+efa149eb372bbb33b733af544a73836bf8d49e4d4fb0608f3f790f9718261c1b  xsh.tar.gz
+e8d73bed53523e617eec26b6f896f1d70c31dde1ffb610b4efaba2cdfe365a28  mlx-c.tar.gz
+94b91ccb496760bf0f72e0a8f766fadd020c2772ca8fc93105b1620f015fb11d  mlx/lib/libjaccl.dylib
+0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750  mlx/lib/libmlx.dylib
+HASHES
+mkdir -p xsh mlx-c
+tar xzf mlx-c.tar.gz --strip-components 1 -C mlx-c
+tar xzf xsh.tar.gz --strip-components 1 -C xsh
+cmake -S mlx-c -B build -DMLX_C_USE_SYSTEM_MLX=ON -DMLX_C_BUILD_EXAMPLES=OFF \
+  -DCMAKE_MODULE_PATH="$native" -DMLX_ROOT="$work/mlx"
+cmake --build build -j 4
+cd "$root"
+git apply --directory=.work/tmp/xinfer-native/xsh --unidiff-zero "$native/xsh.patch"
+cp "$native/tensor.rs" "$work/xsh/src/runtime/eval/tensor.rs"
+cd "$work/xsh"
+cargo build --locked -p xsh -p xsht
+cargo test --locked -p xsh-registry --lib managed_resource
+cd "$root"
+shasum -a 256 "$work/xsh/target/debug/xsh" "$work/xsh/target/debug/xsht" \
+  "$work/mlx/lib/libmlx.dylib" "$work/mlx/lib/libjaccl.dylib" >> "$work/built.new"
+shasum -a 256 -c "$work/built.new"
+mv "$work/built.new" "$work/built"
