@@ -1,0 +1,14 @@
+0 fixture heads layout unpack visible layers
+0 boundary mlx-c-link xsh-tensor-lifetime
+1 cpu handles shape-dtype errors lazy-eval streams safetensors malformed-shards affine4 affine5 affine6
+1 metal handles streams affine4 affine5 affine6 production-shapes
+2 synthetic config weight-map sanitize embedding centered-rms qk-scale selective-rope gated-gqa sliding full swiglu residual final-norm softcap intermediates
+2 metal reduced-graph sealed-shapes
+3 synthetic tokenizer template thinking greedy sampling stops grammar prefill chunking decode offsets wraparound cancel-restart
+3 metal cached-equivalence batched-equivalence
+4 replay discovery chat errors usage reasoning tool-splits malformed-json sse disconnect capacity admission fairness batching isolation cancel
+4 metal tiny-server tools multi-turn
+5 replay prefix eviction pressure corruption disk-failure restart invalidation stats
+5 metal hot-equivalence ssd-equivalence restart-equivalence
+6 real-short logits greedy cold warm streaming tools cancellation
+6 real-manual long-context mixed-lanes ssd-restart memory fx sealed
