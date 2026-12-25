@@ -139,13 +139,34 @@ No install, release update, model, GPU test or listener is needed. To
 roll back, stop using this pair. The normal Linux fixture pair is unchanged.
 
 The [XSH patch](native/xsh.patch) registers an opaque evaluator-owned
-`Tensor` and five effectful calls. [The bridge](native/tensor.rs)
-accepts positive dimensions of rank 1 through 32 and finite FP32 values
-in row-major order. The exact element count must fit the host. Addition
-requires identical shapes. Close invalidates aliases while MLX retains
-graph inputs. Scope exit releases outstanding handles. Handles stay on
-the creating thread. Explicit evaluation precedes readback even for
-inputs. Errors are XSH `Result` values with `tensor-*` codes.
+`Tensor` and the effectful `tensor` module. [The bridge](native/tensor.rs)
+accepts positive dimensions of rank 1 through 32, an explicit `cpu` or `gpu`
+device and finite FP32 values in row-major order. The exact element count must
+fit the host. Binary operations require identical shapes, dtype and device.
+Close invalidates aliases while MLX retains graph inputs. Scope exit releases
+outstanding handles. Handles stay on the creating thread. Explicit evaluation
+precedes readback even for inputs. Errors are XSH `Result` values with
+`tensor-*` codes.
+
+XINF-1 adds the generic tensor substrate: `from_u32`, `from_le_bytes`, lazy
+`add`, `sub`, `mul`, `div`, `matmul`, `scale`, `astype`, `reshape`,
+`transpose`, `broadcast_to`, `slice`, `concatenate`, `negative`, `exp`, `log`,
+`sqrt`, `tanh`, `sigmoid`, `sum`, `max`, `argmax`, affine `dequantize` and
+`quantized_matmul`, shape/dtype/device queries, `read_u32` and the generic
+`load_safetensors(path, device)` container loader returning a map of lazy
+handles. That loader validates safetensors header bounds, dtypes, shapes,
+offsets, alignment and overlap before MLX reads the file.
+
+```sh
+make xinfer-native-stage1-cpu
+make xinfer-native-stage1-metal
+```
+
+The CPU stage verifies every `1/cpu` ledger identity using fixed trusted test
+code in `stage1.xsh` and an independent Python scalar oracle in
+`stage1_oracle.py`, outside candidate execution. The Metal stage is manual
+only, compares the same cases on the explicit GPU stream, and must not run
+while another GPU job runs.
 
 The [witness](native/witness.xsh) is fixed trusted test code.
 The gate verifies build inputs and binaries, checks the MLX dependency,

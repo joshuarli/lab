@@ -23,8 +23,8 @@ native harness after CPU proof, one GPU job at a time.
 | `1/cpu/errors` | transcript error codes | every `tensor-*` code produced by a public call, returned as Result; evaluator usable after an error |
 | `1/cpu/lazy-eval` | transcript + oracle | pending read fails; chain evaluates once; operands closed before eval; double eval stable; seeded elementwise chain equals oracle |
 | `1/cpu/streams` | transcript | CPU stream explicit; no implicit GPU choice; synchronize; repeated evals stable |
-| `1/cpu/safetensors` | XSH validator + native load | valid synthetic safetensors header/offsets loaded into tensors equal to oracle |
-| `1/cpu/malformed-shards` | XSH validator negative rows | truncated, misaligned, overlapping, duplicate, wrong dtype, shape mismatch, missing shard, wrong shard count |
+| `1/cpu/safetensors` | `tensor.load_safetensors` + oracle | valid synthetic safetensors container loaded into lazy tensors whose names, dtypes, shapes and values equal the oracle |
+| `1/cpu/malformed-shards` | `tensor.load_safetensors` negative rows | truncated, bad header length, malformed JSON, out-of-bounds offsets, unsupported dtype, size mismatch, overlapping offsets, misaligned offsets, empty and missing files rejected |
 | `1/cpu/affine4` | oracle + native | entry layout, `bits+scale+bias` counts, dequantize and quantized matmul for 4-bit groups of 64 |
 | `1/cpu/affine5` | same | 5-bit fields across byte boundaries, including production widths (6656, 19968) on small rows |
 | `1/cpu/affine6` | same | 6-bit fields and head-sized rows |
@@ -41,10 +41,11 @@ native harness after CPU proof, one GPU job at a time.
 - FP32 elementwise ops: exact where inputs are exactly representable and the
   operation is a single IEEE op; otherwise absolute 1e-6 or relative 1e-5,
   whichever is larger. Any non-finite result is rejected.
-- Quantized dequantize / matmul: affine reconstruction is exact to FP32
-  rounding; compare with tolerance `abs <= 1e-4 + 1e-4 * abs(ref)` against an
-  independent Python scalar reference for each row, and require exact bit
-  patterns for 4-bit/6-bit unpacking and group counts.
+- Quantized dequantize / matmul: synthetic scales and biases are powers of two
+  and integer codes/inputs, so every product and partial sum is exact in FP32
+  below the 24-bit integer range; compare exactly against the Python scalar
+  reference. Packed word lists and group counts are exact. Any non-exact or
+  non-finite result fails.
 - Metal microproofs: compare to the CPU proof with the same tolerances, and
   require argmax agreement only when the reference margin exceeds the
   tolerance.

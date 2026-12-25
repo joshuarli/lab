@@ -45,7 +45,7 @@ isolated "$bin/xsht" check witness.xsh
 reject check.type-mismatch 'tensor.eval(7)?'
 reject check.type-mismatch 'let t: Tensor = {id: 1}'
 reject check.pure-effect 'pure bad(t: Tensor) -> Result[Unit] { tensor.eval(t) }'
-reject check.use-after-release 'let a = tensor.from_f32([1], [1.0])?
+reject check.use-after-release 'let a = tensor.from_f32([1], [1.0], "cpu")?
 tensor.close(a)?
 tensor.eval(a)?'
 isolated "$bin/xsh" witness.xsh > actual

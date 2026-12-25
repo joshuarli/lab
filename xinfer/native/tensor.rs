@@ -1,13 +1,19 @@
 use super::{Arc, Evaluator, FloatValue, HostCapability, LoweredValue as V, RuntimeOp, TensorValue};
-use std::ffi::{c_char, c_void};
+use crate::map_key::MapKey;
+use std::collections::BTreeMap;
+use std::ffi::{CStr, CString, c_char, c_void};
+use std::io::Read;
 use std::ptr::null_mut;
 use std::sync::Once;
 use std::thread::{self, ThreadId};
 
 type Checked<T> = Result<T, Fault>;
+type BinaryOp = unsafe extern "C" fn(*mut Array, Array, Array, Stream) -> i32;
+type UnaryOp = unsafe extern "C" fn(*mut Array, Array, Stream) -> i32;
 
 pub(super) enum Fault {
-    Rank, Shape, Size, Count, Nonfinite, Create, Mismatch, Stream, Add, Eval, Pending, Read, List, Handle, Owner, Thread, Closed, Operation,
+    Rank, Shape, Size, Count, Nonfinite, Create, Mismatch, Stream, Eval, Pending, Read, List, Handle, Owner, Thread, Closed,
+    Device, Dtype, Buffer, Op, Axis, Slice, Mode,
 }
 
 impl Fault {
@@ -21,7 +27,6 @@ impl Fault {
             Self::Create => "tensor-create",
             Self::Mismatch => "tensor-mismatch",
             Self::Stream => "tensor-stream",
-            Self::Add => "tensor-add",
             Self::Eval => "tensor-eval",
             Self::Pending => "tensor-pending",
             Self::Read => "tensor-read",
@@ -30,7 +35,13 @@ impl Fault {
             Self::Owner => "tensor-owner",
             Self::Thread => "tensor-thread",
             Self::Closed => "tensor-closed",
-            Self::Operation => "tensor-operation",
+            Self::Device => "tensor-device",
+            Self::Dtype => "tensor-dtype",
+            Self::Buffer => "tensor-buffer",
+            Self::Op => "tensor-op",
+            Self::Axis => "tensor-axis",
+            Self::Slice => "tensor-slice",
+            Self::Mode => "tensor-mode",
         }
     }
 }
@@ -43,32 +54,173 @@ struct Array { ctx: *mut c_void }
 #[derive(Clone, Copy)]
 struct Stream { ctx: *mut c_void }
 
-// mlx-c 3a683463, mlx/c/array.h, stream.h, ops.h and error.h.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct VectorArray { ctx: *mut c_void }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct OptionalInt { value: i32, has_value: bool }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct OptionalDtype { value: i32, has_value: bool }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct MapStringToArray { ctx: *mut c_void }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct MapStringToString { ctx: *mut c_void }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct MapIterator { ctx: *mut c_void, map_ctx: *mut c_void }
+
+// mlx-c 3a683463, mlx/c/array.h, stream.h, ops.h, vector.h and error.h.
 unsafe extern "C" {
     unsafe fn mlx_set_error_handler(handler: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void,
                              dtor: Option<extern "C" fn(*mut c_void)>);
     unsafe fn mlx_array_new_data(data: *const c_void, shape: *const i32, dim: i32, dtype: i32) -> Array;
     unsafe fn mlx_array_free(array: Array) -> i32;
-    unsafe fn mlx_default_cpu_stream_new() -> Stream;
-    unsafe fn mlx_stream_free(stream: Stream) -> i32;
-    unsafe fn mlx_add(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
-    unsafe fn mlx_array_eval(array: Array) -> i32;
     unsafe fn mlx_array_size(array: Array) -> usize;
+    unsafe fn mlx_array_ndim(array: Array) -> usize;
+    unsafe fn mlx_array_shape(array: Array) -> *const i32;
+    unsafe fn mlx_array_strides(array: Array) -> *const usize;
+    unsafe fn mlx_array_dtype(array: Array) -> i32;
     unsafe fn mlx_array_data_float32(array: Array) -> *const f32;
+    unsafe fn mlx_array_data_uint32(array: Array) -> *const u32;
+    unsafe fn mlx_default_cpu_stream_new() -> Stream;
+    unsafe fn mlx_default_gpu_stream_new() -> Stream;
+    unsafe fn mlx_stream_free(stream: Stream) -> i32;
+    unsafe fn mlx_synchronize(stream: Stream) -> i32;
+    unsafe fn mlx_add(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
+    unsafe fn mlx_subtract(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
+    unsafe fn mlx_multiply(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
+    unsafe fn mlx_divide(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
+    unsafe fn mlx_matmul(out: *mut Array, left: Array, right: Array, stream: Stream) -> i32;
+    unsafe fn mlx_negative(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_exp(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_log(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_sqrt(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_tanh(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_sigmoid(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_sum_axis(out: *mut Array, input: Array, axis: i32, keepdims: bool, stream: Stream) -> i32;
+    unsafe fn mlx_max_axis(out: *mut Array, input: Array, axis: i32, keepdims: bool, stream: Stream) -> i32;
+    unsafe fn mlx_argmax_axis(out: *mut Array, input: Array, axis: i32, keepdims: bool, stream: Stream) -> i32;
+    unsafe fn mlx_astype(out: *mut Array, input: Array, dtype: i32, stream: Stream) -> i32;
+    unsafe fn mlx_reshape(out: *mut Array, input: Array, shape: *const i32, count: usize, stream: Stream) -> i32;
+    unsafe fn mlx_transpose_axes(out: *mut Array, input: Array, axes: *const i32, count: usize, stream: Stream) -> i32;
+    unsafe fn mlx_broadcast_to(out: *mut Array, input: Array, shape: *const i32, count: usize, stream: Stream) -> i32;
+    unsafe fn mlx_slice(out: *mut Array, input: Array, start: *const i32, start_count: usize, stop: *const i32, stop_count: usize,
+                        strides: *const i32, stride_count: usize, stream: Stream) -> i32;
+    unsafe fn mlx_vector_array_new_data(data: *const Array, size: usize) -> VectorArray;
+    unsafe fn mlx_vector_array_free(vector: VectorArray) -> i32;
+    unsafe fn mlx_concatenate_axis(out: *mut Array, arrays: VectorArray, axis: i32, stream: Stream) -> i32;
+    unsafe fn mlx_dequantize(out: *mut Array, weight: Array, scales: Array, biases: Array,
+                             group_size: OptionalInt, bits: OptionalInt, mode: *const c_char, global_scale: Array,
+                             dtype: OptionalDtype, stream: Stream) -> i32;
+    unsafe fn mlx_quantized_matmul(out: *mut Array, x: Array, weight: Array, scales: Array, biases: Array,
+                                   transpose: bool, group_size: OptionalInt, bits: OptionalInt, mode: *const c_char,
+                                   stream: Stream) -> i32;
+    unsafe fn mlx_array_eval(array: Array) -> i32;
+    unsafe fn mlx_copy(out: *mut Array, input: Array, stream: Stream) -> i32;
+    unsafe fn mlx_load_safetensors(arrays: *mut MapStringToArray, metadata: *mut MapStringToString,
+                                   file: *const c_char, stream: Stream) -> i32;
+    unsafe fn mlx_map_string_to_array_free(map: MapStringToArray) -> i32;
+    unsafe fn mlx_map_string_to_string_free(map: MapStringToString) -> i32;
+    unsafe fn mlx_map_string_to_array_iterator_new(map: MapStringToArray) -> MapIterator;
+    unsafe fn mlx_map_string_to_array_iterator_free(iterator: MapIterator) -> i32;
+    unsafe fn mlx_map_string_to_array_iterator_next(key: *mut *const c_char, value: *mut Array,
+                                                    iterator: MapIterator) -> i32;
 }
 
+const MLX_UINT32: i32 = 3;
+const MLX_INT32: i32 = 7;
+const MLX_FLOAT16: i32 = 9;
+const MLX_FLOAT32: i32 = 10;
+const MLX_BFLOAT16: i32 = 12;
 // MLX-C's default callback exits the process. The API returns status or null on failure.
 extern "C" fn return_error(_: *const c_char, _: *mut c_void) {}
+
+fn dtype_from(name: &str) -> Checked<i32> {
+    match name {
+        "u32" => Ok(MLX_UINT32),
+        "f16" => Ok(MLX_FLOAT16),
+        "f32" => Ok(MLX_FLOAT32),
+        "bf16" => Ok(MLX_BFLOAT16),
+        _ => Err(Fault::Dtype),
+    }
+}
+
+fn dtype_name(dtype: i32) -> &'static str {
+    match dtype {
+        MLX_UINT32 => "u32",
+        MLX_INT32 => "i32",
+        MLX_FLOAT16 => "f16",
+        MLX_FLOAT32 => "f32",
+        MLX_BFLOAT16 => "bf16",
+        _ => "other",
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Device { Cpu, Gpu }
+
+impl Device {
+    fn parse(name: &str) -> Checked<Self> {
+        match name {
+            "cpu" => Ok(Self::Cpu),
+            "gpu" => Ok(Self::Gpu),
+            _ => Err(Fault::Device),
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Cpu => "cpu",
+            Self::Gpu => "gpu",
+        }
+    }
+}
+
+fn init_mlx() {
+    static INIT: Once = Once::new();
+    // SAFETY: the callback is process-static, never unwinds and owns no foreign data.
+    INIT.call_once(|| unsafe { mlx_set_error_handler(return_error, null_mut(), None) });
+}
+
+fn with_stream<R>(device: Device, f: impl FnOnce(Stream) -> R) -> Checked<R> {
+    init_mlx();
+    // SAFETY: the stream wrapper is owned until freed below and every call receives it live.
+    let stream = unsafe {
+        match device {
+            Device::Cpu => mlx_default_cpu_stream_new(),
+            Device::Gpu => mlx_default_gpu_stream_new(),
+        }
+    };
+    if stream.ctx.is_null() {
+        return Err(Fault::Stream);
+    }
+    let value = f(stream);
+    // SAFETY: the wrapper is live and freed once; graph primitives keep their own stream values.
+    let freed = unsafe { mlx_stream_free(stream) };
+    if freed != 0 {
+        return Err(Fault::Stream);
+    }
+    Ok(value)
+}
 
 pub(super) struct Tensor {
     array: Array,
     owner: ThreadId,
-    shape: Vec<i32>,
+    device: Device,
     ready: bool,
 }
 
-// SAFETY: the evaluator moves exclusively. Only the creating thread may access
-// the CPU graph. Dropping an MLX-C array only releases its owning C++ reference.
+// SAFETY: the evaluator moves exclusively. Only the creating thread may run operations on the CPU or GPU
+// graph; dropping an MLX-C array only releases its owning C++ reference.
 unsafe impl Send for Tensor {}
 
 impl Drop for Tensor {
@@ -79,18 +231,31 @@ impl Drop for Tensor {
 }
 
 impl Tensor {
-    fn from_f32(dims: &[V], input: &[V]) -> Checked<Self> {
+    fn parse_shape(dims: &[V]) -> Checked<Vec<usize>> {
         if dims.is_empty() || dims.len() > 32 {
             return Err(Fault::Rank);
         }
         let mut shape = Vec::with_capacity(dims.len());
-        let mut count = 1usize;
         for dim in dims {
             let V::Int(n) = dim else { return Err(Fault::Shape) };
-            let size = i32::try_from(*n).ok().filter(|n| *n > 0).ok_or(Fault::Shape)?;
-            count = count.checked_mul(size as usize).ok_or(Fault::Size)?;
+            let size = usize::try_from(*n).ok().filter(|n| *n > 0).ok_or(Fault::Shape)?;
             shape.push(size);
         }
+        Ok(shape)
+    }
+
+    fn to_i32(shape: &[usize]) -> Checked<Vec<i32>> {
+        shape.iter().map(|&n| i32::try_from(n).map_err(|_| Fault::Shape)).collect()
+    }
+
+    fn product(shape: &[usize]) -> Checked<usize> {
+        shape.iter().try_fold(1usize, |acc, &n| acc.checked_mul(n)).ok_or(Fault::Size)
+    }
+
+    fn from_f32(dims: &[V], input: &[V], device: &str) -> Checked<Self> {
+        let device = Device::parse(device)?;
+        let shape = Self::parse_shape(dims)?;
+        let count = Self::product(&shape)?;
         if count != input.len() {
             return Err(Fault::Count);
         }
@@ -98,10 +263,8 @@ impl Tensor {
             V::Float(x) if (x.0 as f32).is_finite() => Ok(x.0 as f32),
             _ => Err(Fault::Nonfinite),
         }).collect::<Checked<Vec<_>>>()?;
-        static INIT: Once = Once::new();
-        // SAFETY: the callback is process-static, never unwinds and owns no foreign data.
-        INIT.call_once(|| unsafe { mlx_set_error_handler(return_error, null_mut(), None) });
-        const MLX_FLOAT32: i32 = 10;
+        let shape = Self::to_i32(&shape)?;
+        init_mlx();
         // SAFETY: MLX-C copies both slices. Their lengths match the validated shape and rank.
         let array = unsafe {
             mlx_array_new_data(data.as_ptr().cast(), shape.as_ptr(), shape.len() as i32, MLX_FLOAT32)
@@ -109,61 +272,909 @@ impl Tensor {
         if array.ctx.is_null() {
             return Err(Fault::Create);
         }
-        Ok(Self { array, owner: thread::current().id(), shape, ready: false })
+        Ok(Self { array, owner: thread::current().id(), device, ready: false })
     }
 
-    fn add(&self, rhs: &Self) -> Checked<Self> {
-        if self.shape != rhs.shape {
+    fn from_u32(dims: &[V], input: &[V], device: &str) -> Checked<Self> {
+        let device = Device::parse(device)?;
+        let shape = Self::parse_shape(dims)?;
+        let count = Self::product(&shape)?;
+        if count != input.len() {
+            return Err(Fault::Count);
+        }
+        let data = input.iter().map(|v| match v {
+            V::Int(n) if (0..=i64::from(u32::MAX)).contains(n) => Ok(*n as u32),
+            _ => Err(Fault::Buffer),
+        }).collect::<Checked<Vec<_>>>()?;
+        let shape = Self::to_i32(&shape)?;
+        init_mlx();
+        // SAFETY: MLX-C copies both slices. Their lengths match the validated shape and rank.
+        let array = unsafe {
+            mlx_array_new_data(data.as_ptr().cast(), shape.as_ptr(), shape.len() as i32, MLX_UINT32)
+        };
+        if array.ctx.is_null() {
+            return Err(Fault::Create);
+        }
+        Ok(Self { array, owner: thread::current().id(), device, ready: false })
+    }
+
+    fn from_le_bytes(dims: &[V], dtype: &str, data: &[u8], device: &str) -> Checked<Self> {
+        let device = Device::parse(device)?;
+        let dtype = dtype_from(dtype)?;
+        let width = match dtype {
+            MLX_UINT32 | MLX_FLOAT32 => 4,
+            MLX_FLOAT16 | MLX_BFLOAT16 => 2,
+            _ => return Err(Fault::Dtype),
+        };
+        let shape = Self::parse_shape(dims)?;
+        let count = Self::product(&shape)?;
+        if count.checked_mul(width) != Some(data.len()) {
+            return Err(Fault::Count);
+        }
+        let shape = Self::to_i32(&shape)?;
+        init_mlx();
+        // SAFETY: MLX-C copies the byte buffer; its length matches the validated shape and dtype.
+        let array = unsafe {
+            mlx_array_new_data(data.as_ptr().cast(), shape.as_ptr(), shape.len() as i32, dtype)
+        };
+        if array.ctx.is_null() {
+            return Err(Fault::Create);
+        }
+        Ok(Self { array, owner: thread::current().id(), device, ready: false })
+    }
+
+    fn check_pair(&self, rhs: &Self) -> Checked<()> {
+        if self.device != rhs.device {
+            return Err(Fault::Device);
+        }
+        if self.dtype() != rhs.dtype() {
+            return Err(Fault::Dtype);
+        }
+        Ok(())
+    }
+
+    fn shape(&self) -> Vec<usize> {
+        // SAFETY: the metadata pointer belongs to the live array and is copied immediately.
+        unsafe {
+            let rank = mlx_array_ndim(self.array);
+            let ptr = mlx_array_shape(self.array);
+            if ptr.is_null() { return Vec::new(); }
+            std::slice::from_raw_parts(ptr, rank).iter().map(|&n| n.max(0) as usize).collect()
+        }
+    }
+
+    fn dtype(&self) -> i32 {
+        // SAFETY: the live array reports its dtype.
+        unsafe { mlx_array_dtype(self.array) }
+    }
+
+    fn strides(&self, rank: usize) -> Checked<Vec<usize>> {
+        // SAFETY: the stride pointer belongs to the live array and is copied immediately.
+        unsafe {
+            let ptr = mlx_array_strides(self.array);
+            if ptr.is_null() {
+                return Err(Fault::Read);
+            }
+            let strides = std::slice::from_raw_parts(ptr, rank).to_vec();
+            if strides.len() != rank {
+                return Err(Fault::Read);
+            }
+            Ok(strides)
+        }
+    }
+
+    fn adopt(&self, code: i32, array: Array) -> Checked<Self> {
+        if code != 0 {
+            if !array.ctx.is_null() {
+                // SAFETY: the failed call returned this owned wrapper and nothing else references it.
+                unsafe { mlx_array_free(array); }
+            }
+            return Err(Fault::Op);
+        }
+        if array.ctx.is_null() {
+            return Err(Fault::Op);
+        }
+        Ok(Self { array, owner: self.owner, device: self.device, ready: false })
+    }
+
+    fn binary(&self, rhs: &Self, f: BinaryOp) -> Checked<Self> {
+        self.check_pair(rhs)?;
+        if self.shape() != rhs.shape() {
             return Err(Fault::Mismatch);
         }
-        // SAFETY: the stream is owned until the call returns. Both arrays are live borrows.
-        unsafe {
-            let stream = mlx_default_cpu_stream_new();
-            if stream.ctx.is_null() {
-                return Err(Fault::Stream);
-            }
-            let mut array = Array { ctx: null_mut() };
-            let code = mlx_add(&raw mut array, self.array, rhs.array, stream);
-            let released = mlx_stream_free(stream);
-            if array.ctx.is_null() {
-                return Err(Fault::Add);
-            }
-            let result = Self { array, owner: self.owner, shape: self.shape.clone(), ready: false };
-            if code != 0 || released != 0 {
-                return Err(Fault::Add);
-            }
-            Ok(result)
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: both arrays are live borrows and the output pointer is local.
+            unsafe { f(&raw mut array, self.array, rhs.array, s) }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn unary(&self, f: UnaryOp) -> Checked<Self> {
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the input is a live borrow and the output pointer is local.
+            unsafe { f(&raw mut array, self.array, s) }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn scale(&self, factor: f32) -> Checked<Self> {
+        if !factor.is_finite() {
+            return Err(Fault::Nonfinite);
         }
+        if self.dtype() != MLX_FLOAT32 {
+            return Err(Fault::Dtype);
+        }
+        init_mlx();
+        let shape = [1i32];
+        // SAFETY: the scalar buffer and shape outlive the copy MLX-C performs.
+        let scalar = unsafe { mlx_array_new_data((&raw const factor).cast(), shape.as_ptr(), 1, MLX_FLOAT32) };
+        if scalar.ctx.is_null() {
+            return Err(Fault::Create);
+        }
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: both operands are live; the scalar is freed after the graph retains its input.
+            unsafe { mlx_multiply(&raw mut array, self.array, scalar, s) }
+        });
+        // SAFETY: the scalar is owned here and released once.
+        unsafe { mlx_array_free(scalar); }
+        self.adopt(code?, array)
+    }
+
+    fn astype(&self, dtype: i32) -> Checked<Self> {
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the input is live and the output pointer is local.
+            unsafe { mlx_astype(&raw mut array, self.array, dtype, s) }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn reshape(&self, dims: &[V]) -> Checked<Self> {
+        let target = Self::parse_target(dims, &self.shape())?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the shape slice is live for the call and the output pointer is local.
+            unsafe { mlx_reshape(&raw mut array, self.array, target.as_ptr(), target.len(), s) }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn parse_target(dims: &[V], current: &[usize]) -> Checked<Vec<i32>> {
+        if dims.is_empty() || dims.len() > 32 {
+            return Err(Fault::Rank);
+        }
+        let size = Self::product(current)?;
+        let mut target = Vec::with_capacity(dims.len());
+        let mut inferred = None;
+        let mut known = 1usize;
+        for (i, dim) in dims.iter().enumerate() {
+            let V::Int(n) = dim else { return Err(Fault::Shape) };
+            if *n == -1 {
+                if inferred.is_some() {
+                    return Err(Fault::Shape);
+                }
+                inferred = Some(i);
+                target.push(-1);
+                continue;
+            }
+            let value = usize::try_from(*n).ok().filter(|n| *n > 0).ok_or(Fault::Shape)?;
+            known = known.checked_mul(value).ok_or(Fault::Size)?;
+            target.push(i32::try_from(value).map_err(|_| Fault::Shape)?);
+        }
+        match inferred {
+            Some(i) => {
+                if known == 0 || size % known != 0 {
+                    return Err(Fault::Shape);
+                }
+                target[i] = i32::try_from(size / known).map_err(|_| Fault::Shape)?;
+            }
+            None => {
+                if known != size {
+                    return Err(Fault::Shape);
+                }
+            }
+        }
+        Ok(target)
+    }
+
+    fn transpose(&self, axes: &[V]) -> Checked<Self> {
+        let shape = self.shape();
+        if axes.len() != shape.len() {
+            return Err(Fault::Axis);
+        }
+        let mut seen = vec![false; shape.len()];
+        let mut list = Vec::with_capacity(axes.len());
+        for axis in axes {
+            let V::Int(n) = axis else { return Err(Fault::Axis) };
+            let value = usize::try_from(*n).ok().filter(|&n| n < shape.len()).ok_or(Fault::Axis)?;
+            if seen[value] {
+                return Err(Fault::Axis);
+            }
+            seen[value] = true;
+            list.push(value as i32);
+        }
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the axis slice is live for the call and the output pointer is local.
+            unsafe { mlx_transpose_axes(&raw mut array, self.array, list.as_ptr(), list.len(), s) }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn broadcast_to(&self, dims: &[V]) -> Checked<Self> {
+        let current = self.shape();
+        let target = Self::parse_shape(dims)?;
+        if target.len() < current.len() {
+            return Err(Fault::Shape);
+        }
+        let offset = target.len() - current.len();
+        for (i, &dim) in current.iter().enumerate() {
+            if dim != 1 && dim != target[offset + i] {
+                return Err(Fault::Shape);
+            }
+        }
+        let target = Self::to_i32(&target)?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the shape slice is live for the call and the output pointer is local.
+            unsafe { mlx_broadcast_to(&raw mut array, self.array, target.as_ptr(), target.len(), s) }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn normalized_axis(&self, axis: i64) -> Checked<usize> {
+        let rank = self.shape().len() as i64;
+        let normalized = if axis < 0 { axis + rank } else { axis };
+        if normalized < 0 || normalized >= rank {
+            return Err(Fault::Axis);
+        }
+        Ok(normalized as usize)
+    }
+
+    fn slice_axis(&self, axis: i64, start: i64, stop: i64) -> Checked<Self> {
+        let shape = self.shape();
+        let axis = self.normalized_axis(axis)?;
+        let dim = shape[axis] as i64;
+        if start < 0 || stop > dim || start > stop {
+            return Err(Fault::Slice);
+        }
+        let mut starts = vec![0i32; shape.len()];
+        let mut stops = Vec::with_capacity(shape.len());
+        for &n in &shape {
+            stops.push(i32::try_from(n).map_err(|_| Fault::Shape)?);
+        }
+        starts[axis] = start as i32;
+        stops[axis] = stop as i32;
+        let strides = vec![1i32; shape.len()];
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the three slices are live for the call and the output pointer is local.
+            unsafe {
+                mlx_slice(&raw mut array, self.array, starts.as_ptr(), starts.len(), stops.as_ptr(), stops.len(),
+                          strides.as_ptr(), strides.len(), s)
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn concatenate(parts: &[&Self], axis: i64) -> Checked<Self> {
+        let first = *parts.first().ok_or(Fault::List)?;
+        let shape = first.shape();
+        let axis = first.normalized_axis(axis)?;
+        let mut arrays = Vec::with_capacity(parts.len());
+        for part in parts {
+            part.check_pair(first)?;
+            let other = part.shape();
+            if other.len() != shape.len() {
+                return Err(Fault::Mismatch);
+            }
+            for (i, (&a, &b)) in shape.iter().zip(other.iter()).enumerate() {
+                if i != axis && a != b {
+                    return Err(Fault::Mismatch);
+                }
+            }
+            arrays.push(part.array);
+        }
+        // SAFETY: the array values are live and copied by the vector constructor.
+        let vector = unsafe { mlx_vector_array_new_data(arrays.as_ptr(), arrays.len()) };
+        if vector.ctx.is_null() {
+            return Err(Fault::Op);
+        }
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(first.device, |s| {
+            // SAFETY: the vector is live for the call and the output pointer is local.
+            unsafe { mlx_concatenate_axis(&raw mut array, vector, axis as i32, s) }
+        });
+        // SAFETY: the vector is freed once after the call.
+        unsafe { mlx_vector_array_free(vector); }
+        first.adopt(code?, array)
+    }
+
+    fn reduce(&self, kind: RuntimeOp, axis: i64) -> Checked<Self> {
+        let axis = self.normalized_axis(axis)? as i32;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the input is a live borrow and the output pointer is local.
+            unsafe {
+                match kind {
+                    RuntimeOp::TensorSum => mlx_sum_axis(&raw mut array, self.array, axis, false, s),
+                    RuntimeOp::TensorMax => mlx_max_axis(&raw mut array, self.array, axis, false, s),
+                    RuntimeOp::TensorArgmax => mlx_argmax_axis(&raw mut array, self.array, axis, false, s),
+                    _ => return 1,
+                }
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn dequantize(&self, scales: &Self, biases: &Self, bits: i64, group_size: i64, mode: &str) -> Checked<Self> {
+        if self.dtype() != MLX_UINT32 || scales.dtype() != MLX_FLOAT32 || biases.dtype() != MLX_FLOAT32 {
+            return Err(Fault::Dtype);
+        }
+        if self.device != scales.device || self.device != biases.device {
+            return Err(Fault::Device);
+        }
+        let (bits, group_size) = quant_options(bits, group_size)?;
+        if mode != "affine" {
+            return Err(Fault::Mode);
+        }
+        let mode = CString::new(mode).map_err(|_| Fault::Mode)?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: arrays are live borrows, optional values are local and mode is a live C string.
+            unsafe {
+                mlx_dequantize(&raw mut array, self.array, scales.array, biases.array, group_size, bits,
+                               mode.as_ptr(), Array { ctx: null_mut() },
+                               OptionalDtype { value: MLX_FLOAT32, has_value: true }, s)
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn quantized_matmul(&self, weight: &Self, scales: &Self, biases: &Self, transpose: bool, bits: i64, group_size: i64,
+                        mode: &str) -> Checked<Self> {
+        if weight.dtype() != MLX_UINT32 || scales.dtype() != MLX_FLOAT32 || biases.dtype() != MLX_FLOAT32 {
+            return Err(Fault::Dtype);
+        }
+        if self.device != weight.device || self.device != scales.device || self.device != biases.device {
+            return Err(Fault::Device);
+        }
+        let (bits, group_size) = quant_options(bits, group_size)?;
+        if mode != "affine" {
+            return Err(Fault::Mode);
+        }
+        let mode = CString::new(mode).map_err(|_| Fault::Mode)?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: arrays are live borrows, optional values are local and mode is a live C string.
+            unsafe {
+                mlx_quantized_matmul(&raw mut array, self.array, weight.array, scales.array, biases.array,
+                                     transpose, group_size, bits, mode.as_ptr(), s)
+            }
+        })?;
+        self.adopt(code, array)
     }
 
     fn eval(&mut self) -> Checked<()> {
         // SAFETY: the evaluator holds the only mutable borrow and the array is live.
-        if unsafe { mlx_array_eval(self.array) } != 0 {
+        let code = with_stream(self.device, |s| unsafe {
+            let evaluated = mlx_array_eval(self.array);
+            if evaluated != 0 {
+                return evaluated;
+            }
+            mlx_synchronize(s)
+        })?;
+        if code != 0 {
             return Err(Fault::Eval);
         }
         self.ready = true;
         Ok(())
     }
 
-    fn read(&self) -> Checked<V> {
+    fn read_f32(&self) -> Checked<V> {
         if !self.ready {
             return Err(Fault::Pending);
         }
-        let count = self.shape.iter().map(|&n| n as usize).product::<usize>();
-        // SAFETY: construction and equal-shape addition produce contiguous FP32 storage.
-        // Evaluation finished, the owner outlives this copy and no borrowed pointer escapes.
+        if self.dtype() != MLX_FLOAT32 {
+            return Err(Fault::Dtype);
+        }
+        let shape = self.shape();
+        let count = Self::product(&shape)?;
+        let strides = self.strides(shape.len())?;
+        // SAFETY: the array is evaluated FP32 storage on its device; offsets use the live strides.
         let values = unsafe {
-            let ptr = mlx_array_data_float32(self.array);
-            if ptr.is_null() || !ptr.is_aligned() || mlx_array_size(self.array) != count {
+            if mlx_array_size(self.array) != count {
                 return Err(Fault::Read);
             }
-            std::slice::from_raw_parts(ptr, count)
+            let ptr = mlx_array_data_float32(self.array);
+            if ptr.is_null() || !ptr.is_aligned() {
+                return Err(Fault::Read);
+            }
+            gather(ptr, &shape, &strides)?
         };
         if !values.iter().all(|v| v.is_finite()) {
             return Err(Fault::Nonfinite);
         }
         Ok(V::List(values.iter().map(|&x| V::Float(FloatValue::new(f64::from(x)))).collect()))
     }
+
+    fn read_u32(&self) -> Checked<V> {
+        if !self.ready {
+            return Err(Fault::Pending);
+        }
+        if self.dtype() != MLX_UINT32 {
+            return Err(Fault::Dtype);
+        }
+        let shape = self.shape();
+        let count = Self::product(&shape)?;
+        let strides = self.strides(shape.len())?;
+        // SAFETY: the array is evaluated uint32 storage on its device; offsets use the live strides.
+        let values = unsafe {
+            if mlx_array_size(self.array) != count {
+                return Err(Fault::Read);
+            }
+            let ptr = mlx_array_data_uint32(self.array);
+            if ptr.is_null() || !ptr.is_aligned() {
+                return Err(Fault::Read);
+            }
+            gather(ptr, &shape, &strides)?
+        };
+        Ok(V::List(values.iter().map(|&x| V::Int(i64::from(x))).collect()))
+    }
+}
+
+enum Json {
+    Null, Int(i64), Float, Str(String), Arr(Vec<Json>), Obj(Vec<(String, Json)>),
+}
+
+struct JsonParser<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+    depth: usize,
+}
+
+impl<'a> JsonParser<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, pos: 0, depth: 0 }
+    }
+
+    fn skip_ws(&mut self) {
+        while self.pos < self.bytes.len() && matches!(self.bytes[self.pos], b' ' | b'\n' | b'\r' | b'\t') {
+            self.pos += 1;
+        }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.bytes.get(self.pos).copied()
+    }
+
+    fn expect(&mut self, byte: u8) -> Checked<()> {
+        self.skip_ws();
+        if self.peek() == Some(byte) {
+            self.pos += 1;
+            Ok(())
+        } else {
+            Err(Fault::Op)
+        }
+    }
+
+    fn parse_value(&mut self) -> Checked<Json> {
+        self.skip_ws();
+        if self.depth > 32 {
+            return Err(Fault::Op);
+        }
+        match self.peek().ok_or(Fault::Op)? {
+            b'{' => self.parse_obj(),
+            b'[' => self.parse_arr(),
+            b'"' => Ok(Json::Str(self.parse_str()?)),
+            b't' => { self.literal(b"true")?; Ok(Json::Null) }
+            b'f' => { self.literal(b"false")?; Ok(Json::Null) }
+            b'n' => { self.literal(b"null")?; Ok(Json::Null) }
+            b'-' | b'0'..=b'9' => self.parse_number(),
+            _ => Err(Fault::Op),
+        }
+    }
+
+    fn literal(&mut self, word: &[u8]) -> Checked<()> {
+        if self.bytes.get(self.pos..self.pos + word.len()) == Some(word) {
+            self.pos += word.len();
+            Ok(())
+        } else {
+            Err(Fault::Op)
+        }
+    }
+
+    fn parse_number(&mut self) -> Checked<Json> {
+        let start = self.pos;
+        let mut negative = false;
+        if self.peek() == Some(b'-') {
+            negative = true;
+            self.pos += 1;
+        }
+        let digits = self.pos;
+        while matches!(self.peek(), Some(b'0'..=b'9')) {
+            self.pos += 1;
+        }
+        if self.pos == digits {
+            return Err(Fault::Op);
+        }
+        let mut float = false;
+        if matches!(self.peek(), Some(b'.' | b'e' | b'E')) {
+            float = true;
+            while matches!(self.peek(), Some(b'0'..=b'9' | b'.' | b'e' | b'E' | b'+' | b'-')) {
+                self.pos += 1;
+            }
+        }
+        if float {
+            return Ok(Json::Float);
+        }
+        let text = std::str::from_utf8(&self.bytes[start..self.pos]).map_err(|_| Fault::Op)?;
+        let value: i64 = text.parse().map_err(|_| Fault::Op)?;
+        if negative && value == 0 {
+            return Err(Fault::Op);
+        }
+        Ok(Json::Int(value))
+    }
+
+    fn parse_str(&mut self) -> Checked<String> {
+        self.expect(b'"')?;
+        let mut out: Vec<u8> = Vec::new();
+        loop {
+            let byte = *self.bytes.get(self.pos).ok_or(Fault::Op)?;
+            self.pos += 1;
+            match byte {
+                b'"' => break,
+                b'\\' => {
+                    let escape = *self.bytes.get(self.pos).ok_or(Fault::Op)?;
+                    self.pos += 1;
+                    match escape {
+                        b'"' => out.push(b'"'),
+                        b'\\' => out.push(b'\\'),
+                        b'/' => out.push(b'/'),
+                        b'b' => out.push(8),
+                        b'f' => out.push(12),
+                        b'n' => out.push(b'\n'),
+                        b'r' => out.push(b'\r'),
+                        b't' => out.push(b'\t'),
+                        b'u' => {
+                            let mut code = self.hex4()?;
+                            if (0xD800..=0xDBFF).contains(&code) {
+                                if self.bytes.get(self.pos) != Some(&b'\\') || self.bytes.get(self.pos + 1) != Some(&b'u') {
+                                    return Err(Fault::Op);
+                                }
+                                self.pos += 2;
+                                let low = self.hex4()?;
+                                if !(0xDC00..=0xDFFF).contains(&low) {
+                                    return Err(Fault::Op);
+                                }
+                                code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
+                            } else if (0xDC00..=0xDFFF).contains(&code) {
+                                return Err(Fault::Op);
+                            }
+                            let ch = char::from_u32(code).ok_or(Fault::Op)?;
+                            let mut buffer = [0u8; 4];
+                            out.extend_from_slice(ch.encode_utf8(&mut buffer).as_bytes());
+                        }
+                        _ => return Err(Fault::Op),
+                    }
+                }
+                0x00..=0x1F => return Err(Fault::Op),
+                other => out.push(other),
+            }
+        }
+        String::from_utf8(out).map_err(|_| Fault::Op)
+    }
+
+    fn hex4(&mut self) -> Checked<u32> {
+        let mut value = 0u32;
+        for _ in 0..4 {
+            let byte = *self.bytes.get(self.pos).ok_or(Fault::Op)?;
+            self.pos += 1;
+            let digit = match byte {
+                b'0'..=b'9' => u32::from(byte - b'0'),
+                b'a'..=b'f' => u32::from(byte - b'a') + 10,
+                b'A'..=b'F' => u32::from(byte - b'A') + 10,
+                _ => return Err(Fault::Op),
+            };
+            value = (value << 4) | digit;
+        }
+        Ok(value)
+    }
+
+    fn parse_arr(&mut self) -> Checked<Json> {
+        self.expect(b'[')?;
+        self.depth += 1;
+        let mut items = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some(b']') {
+            self.pos += 1;
+            self.depth -= 1;
+            return Ok(Json::Arr(items));
+        }
+        loop {
+            items.push(self.parse_value()?);
+            self.skip_ws();
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b']') => { self.pos += 1; break; }
+                _ => return Err(Fault::Op),
+            }
+        }
+        self.depth -= 1;
+        Ok(Json::Arr(items))
+    }
+
+    fn parse_obj(&mut self) -> Checked<Json> {
+        self.expect(b'{')?;
+        self.depth += 1;
+        let mut entries: Vec<(String, Json)> = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some(b'}') {
+            self.pos += 1;
+            self.depth -= 1;
+            return Ok(Json::Obj(entries));
+        }
+        loop {
+            self.skip_ws();
+            let key = self.parse_str()?;
+            if entries.iter().any(|(existing, _)| existing == &key) {
+                return Err(Fault::Op);
+            }
+            self.expect(b':')?;
+            let value = self.parse_value()?;
+            entries.push((key, value));
+            self.skip_ws();
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b'}') => { self.pos += 1; break; }
+                _ => return Err(Fault::Op),
+            }
+        }
+        self.depth -= 1;
+        Ok(Json::Obj(entries))
+    }
+}
+
+fn json_ints(value: &Json) -> Checked<Vec<i64>> {
+    let Json::Arr(items) = value else { return Err(Fault::Op) };
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let Json::Int(value) = item else { return Err(Fault::Op) };
+        out.push(*value);
+    }
+    Ok(out)
+}
+
+fn safetensors_dtype_width(dtype: &str) -> Checked<usize> {
+    match dtype {
+        "BOOL" | "U8" | "I8" | "F8_E5M2" | "F8_E4M3" => Ok(1),
+        "U16" | "I16" | "F16" | "BF16" => Ok(2),
+        "U32" | "I32" | "F32" => Ok(4),
+        "U64" | "I64" | "F64" => Ok(8),
+        _ => Err(Fault::Op),
+    }
+}
+
+fn validate_safetensors(header: &[u8], data_len: u64) -> Checked<()> {
+    let mut parser = JsonParser::new(header);
+    let root = parser.parse_value()?;
+    parser.skip_ws();
+    if parser.pos != header.len() {
+        return Err(Fault::Op);
+    }
+    let Json::Obj(entries) = root else { return Err(Fault::Op) };
+    let mut ranges: Vec<(u64, u64)> = Vec::new();
+    for (name, value) in entries {
+        if name == "__metadata__" {
+            let Json::Obj(fields) = value else { return Err(Fault::Op) };
+            if fields.iter().any(|(_, item)| !matches!(item, Json::Str(_))) {
+                return Err(Fault::Op);
+            }
+            continue;
+        }
+        let Json::Obj(fields) = value else { return Err(Fault::Op) };
+        let mut dtype = None;
+        let mut shape = None;
+        let mut offsets = None;
+        for (key, item) in fields {
+            match key.as_str() {
+                "dtype" => {
+                    let Json::Str(text) = item else { return Err(Fault::Op) };
+                    dtype = Some(text);
+                }
+                "shape" => shape = Some(json_ints(&item)?),
+                "data_offsets" => offsets = Some(json_ints(&item)?),
+                _ => {}
+            }
+        }
+        let width = safetensors_dtype_width(dtype.as_deref().ok_or(Fault::Op)?)?;
+        let shape = shape.ok_or(Fault::Op)?;
+        let mut count: u64 = 1;
+        for dim in shape {
+            if dim < 0 {
+                return Err(Fault::Op);
+            }
+            count = count.checked_mul(dim as u64).ok_or(Fault::Op)?;
+        }
+        let expected = count.checked_mul(width as u64).ok_or(Fault::Op)?;
+        let offsets = offsets.ok_or(Fault::Op)?;
+        if offsets.len() != 2 {
+            return Err(Fault::Op);
+        }
+        if offsets[0] < 0 || offsets[1] < offsets[0] {
+            return Err(Fault::Op);
+        }
+        let begin = offsets[0] as u64;
+        let end = offsets[1] as u64;
+        if end > data_len || end - begin != expected {
+            return Err(Fault::Op);
+        }
+        if width > 1 && begin % (width as u64) != 0 {
+            return Err(Fault::Op);
+        }
+        ranges.push((begin, end));
+    }
+    ranges.sort_by_key(|&(begin, end)| (begin, end));
+    let mut covered: u64 = 0;
+    for (begin, end) in ranges {
+        if begin < covered {
+            return Err(Fault::Op);
+        }
+        if end > covered {
+            covered = end;
+        }
+    }
+    Ok(())
+}
+
+fn validate_safetensors_file(path: &str) -> Checked<()> {
+    let mut file = std::fs::File::open(path).map_err(|_| Fault::Op)?;
+    let total = file.metadata().map_err(|_| Fault::Op)?.len();
+    if total < 8 {
+        return Err(Fault::Op);
+    }
+    let mut prefix = [0u8; 8];
+    file.read_exact(&mut prefix).map_err(|_| Fault::Op)?;
+    let header_len = u64::from_le_bytes(prefix);
+    if header_len == 0 {
+        return Err(Fault::Op);
+    }
+    let data_start = 8u64.checked_add(header_len).ok_or(Fault::Op)?;
+    if data_start > total {
+        return Err(Fault::Op);
+    }
+    if header_len > 64 * 1024 * 1024 {
+        return Err(Fault::Op);
+    }
+    let mut header = vec![0u8; header_len as usize];
+    file.read_exact(&mut header).map_err(|_| Fault::Op)?;
+    validate_safetensors(&header, total - data_start)
+}
+
+fn load_safetensors(path: &str, device: &str) -> Checked<Vec<(String, Tensor)>> {
+    let device = Device::parse(device)?;
+    validate_safetensors_file(path)?;
+    let path = CString::new(path).map_err(|_| Fault::Buffer)?;
+    init_mlx();
+    let mut map = MapStringToArray { ctx: null_mut() };
+    let mut metadata = MapStringToString { ctx: null_mut() };
+    let code = with_stream(Device::Cpu, |s| {
+        // SAFETY: both output pointers are local and the path string outlives the call.
+        unsafe { mlx_load_safetensors(&raw mut map, &raw mut metadata, path.as_ptr(), s) }
+    });
+    let mut loaded: Vec<(String, Tensor)> = Vec::new();
+    let mut failed = match code {
+        Ok(0) if !map.ctx.is_null() => false,
+        _ => true,
+    };
+    if !failed {
+        // SAFETY: the map is live until freed below and the iterator walks it once.
+        let iterator = unsafe { mlx_map_string_to_array_iterator_new(map) };
+        if iterator.ctx.is_null() {
+            failed = true;
+        } else {
+            loop {
+                let mut key: *const c_char = std::ptr::null();
+                let mut value = Array { ctx: null_mut() };
+                // SAFETY: the iterator is live and the outputs are local.
+                let status = unsafe { mlx_map_string_to_array_iterator_next(&raw mut key, &raw mut value, iterator) };
+                if status == 2 {
+                    break;
+                }
+                if status != 0 || key.is_null() || value.ctx.is_null() {
+                    if !value.ctx.is_null() {
+                        // SAFETY: the iterator produced this owned wrapper.
+                        unsafe { mlx_array_free(value); }
+                    }
+                    failed = true;
+                    break;
+                }
+                // SAFETY: MLX returns a NUL-terminated key valid while the map is alive.
+                let name = unsafe { CStr::from_ptr(key) };
+                match name.to_str() {
+                    Ok(name) => {
+                        let array = if device == Device::Cpu {
+                            value
+                        } else {
+                            let mut moved = Array { ctx: null_mut() };
+                            let moved_code = with_stream(device, |s| {
+                                // SAFETY: both arrays are live and the output pointer is local.
+                                unsafe { mlx_copy(&raw mut moved, value, s) }
+                            });
+                            // SAFETY: the source wrapper is released once; the lazy copy retains its input.
+                            unsafe { mlx_array_free(value); }
+                            match moved_code {
+                                Ok(0) if !moved.ctx.is_null() => moved,
+                                _ => {
+                                    if !moved.ctx.is_null() {
+                                        // SAFETY: the failed copy returned this owned wrapper.
+                                        unsafe { mlx_array_free(moved); }
+                                    }
+                                    failed = true;
+                                    break;
+                                }
+                            }
+                        };
+                        loaded.push((name.to_string(), Tensor {
+                            array, owner: thread::current().id(), device, ready: false,
+                        }));
+                    }
+                    Err(_) => {
+                        // SAFETY: this wrapper was produced by the iterator and is not stored.
+                        unsafe { mlx_array_free(value); }
+                        failed = true;
+                        break;
+                    }
+                }
+            }
+            // SAFETY: the iterator is freed once after walking.
+            unsafe { mlx_map_string_to_array_iterator_free(iterator); }
+        }
+    }
+    if !map.ctx.is_null() {
+        // SAFETY: the map is freed once after all values were copied out.
+        unsafe { mlx_map_string_to_array_free(map); }
+    }
+    if !metadata.ctx.is_null() {
+        // SAFETY: the metadata map is freed once.
+        unsafe { mlx_map_string_to_string_free(metadata); }
+    }
+    if failed {
+        return Err(Fault::Op);
+    }
+    Ok(loaded)
+}
+
+unsafe fn gather<T: Copy>(ptr: *const T, shape: &[usize], strides: &[usize]) -> Checked<Vec<T>> {
+    let count = shape.iter().try_fold(1usize, |acc, &n| acc.checked_mul(n)).ok_or(Fault::Size)?;
+    let mut out = Vec::with_capacity(count);
+    for index in 0..count {
+        let mut rem = index;
+        let mut offset = 0usize;
+        for i in (0..shape.len()).rev() {
+            let dim = shape[i];
+            if dim == 0 {
+                return Err(Fault::Read);
+            }
+            let idx = rem % dim;
+            rem /= dim;
+            offset = offset.checked_add(idx.checked_mul(strides[i]).ok_or(Fault::Read)?).ok_or(Fault::Read)?;
+        }
+        // SAFETY: the caller validated the live evaluated buffer and the offsets use its strides.
+        out.push(unsafe { *ptr.add(offset) });
+    }
+    Ok(out)
+}
+
+fn quant_options(bits: i64, group_size: i64) -> Checked<(OptionalInt, OptionalInt)> {
+    if !matches!(bits, 4 | 5 | 6) || group_size <= 0 || group_size > i64::from(i32::MAX) {
+        return Err(Fault::Shape);
+    }
+    Ok((OptionalInt { value: bits as i32, has_value: true },
+        OptionalInt { value: group_size as i32, has_value: true }))
 }
 
 fn list(arg: Option<&V>) -> Checked<&[V]> {
@@ -171,6 +1182,22 @@ fn list(arg: Option<&V>) -> Checked<&[V]> {
         Some(V::List(items)) => Ok(items),
         Some(V::SharedList(items)) => Ok(items),
         _ => Err(Fault::List),
+    }
+}
+
+fn text<'a>(arg: Option<&'a V>) -> Checked<&'a str> {
+    match arg {
+        Some(V::Str(value)) => Ok(value),
+        Some(V::StrView(view)) => Ok(view.as_str()),
+        _ => Err(Fault::Buffer),
+    }
+}
+
+fn bytes<'a>(arg: Option<&'a V>) -> Checked<&'a [u8]> {
+    match arg {
+        Some(V::Bytes(value)) => Ok(value),
+        Some(V::BytesView(view)) => Ok(view.as_slice()),
+        _ => Err(Fault::Buffer),
     }
 }
 
@@ -195,32 +1222,142 @@ impl Evaluator {
         }
     }
 
+    fn binary_tensor(&self, left: Option<&V>, right: Option<&V>, f: BinaryOp) -> Checked<Tensor> {
+        let left = self.tensor(self.tensor_index(left)?)?;
+        let right = self.tensor(self.tensor_index(right)?)?;
+        left.binary(right, f)
+    }
+
+    fn unary_tensor(&self, input: Option<&V>, f: UnaryOp) -> Checked<Tensor> {
+        self.tensor(self.tensor_index(input)?)?.unary(f)
+    }
+
     pub(super) fn tensor_call(&mut self, op: RuntimeOp, args: &[Option<V>]) -> Checked<V> {
         let arg = |i: usize| args.get(i).and_then(Option::as_ref);
+        if op == RuntimeOp::TensorEval {
+            let index = self.tensor_index(arg(0))?;
+            let owned = self.host_capabilities.get_mut(&index).ok_or(Fault::Closed)?;
+            let HostCapability::Tensor(tensor) = &mut owned.value else { return Err(Fault::Handle) };
+            tensor.eval()?;
+            return Ok(V::Unit);
+        }
+        if op == RuntimeOp::TensorClose || op == RuntimeOp::TensorCloseIfOpen {
+            let index = match self.tensor_index(arg(0)) {
+                Err(Fault::Closed) if op == RuntimeOp::TensorCloseIfOpen => return Ok(V::Unit),
+                result => result?,
+            };
+            self.take_host_capability(index).ok_or(Fault::Closed)?;
+            return Ok(V::Unit);
+        }
+        if op == RuntimeOp::TensorRead {
+            return self.tensor(self.tensor_index(arg(0))?)?.read_f32();
+        }
+        if op == RuntimeOp::TensorReadU32 {
+            return self.tensor(self.tensor_index(arg(0))?)?.read_u32();
+        }
+        if op == RuntimeOp::TensorShape {
+            let shape = self.tensor(self.tensor_index(arg(0))?)?.shape();
+            return Ok(V::List(shape.into_iter().map(|n| V::Int(n as i64)).collect()));
+        }
+        if op == RuntimeOp::TensorDtype {
+            let dtype = self.tensor(self.tensor_index(arg(0))?)?.dtype();
+            return Ok(V::Str(Arc::from(dtype_name(dtype))));
+        }
+        if op == RuntimeOp::TensorDevice {
+            let device = self.tensor(self.tensor_index(arg(0))?)?.device;
+            return Ok(V::Str(Arc::from(device.name())));
+        }
         let tensor = match op {
-            RuntimeOp::TensorFromF32 => Tensor::from_f32(list(arg(0))?, list(arg(1))?)?,
-            RuntimeOp::TensorAdd => {
+            RuntimeOp::TensorFromF32 => Tensor::from_f32(list(arg(0))?, list(arg(1))?, text(arg(2))?)?,
+            RuntimeOp::TensorFromU32 => Tensor::from_u32(list(arg(0))?, list(arg(1))?, text(arg(2))?)?,
+            RuntimeOp::TensorFromLeBytes => Tensor::from_le_bytes(list(arg(0))?, text(arg(1))?, bytes(arg(2))?, text(arg(3))?)?,
+            RuntimeOp::TensorLoadSafetensors => {
+                let loaded = load_safetensors(text(arg(0))?, text(arg(1))?)?;
+                let mut entries = BTreeMap::new();
+                for (name, tensor) in loaded {
+                    let id = self.push_host_capability(HostCapability::Tensor(tensor));
+                    entries.insert(MapKey::Str(Arc::from(name)), V::Tensor(TensorValue { id, owner: Arc::clone(&self.resource_owner) }));
+                }
+                return Ok(V::Map(Arc::new(entries)));
+            }
+            RuntimeOp::TensorAdd => self.binary_tensor(arg(0), arg(1), mlx_add)?,
+            RuntimeOp::TensorSub => self.binary_tensor(arg(0), arg(1), mlx_subtract)?,
+            RuntimeOp::TensorMul => self.binary_tensor(arg(0), arg(1), mlx_multiply)?,
+            RuntimeOp::TensorDiv => self.binary_tensor(arg(0), arg(1), mlx_divide)?,
+            RuntimeOp::TensorMatmul => {
                 let left = self.tensor(self.tensor_index(arg(0))?)?;
                 let right = self.tensor(self.tensor_index(arg(1))?)?;
-                left.add(right)?
+                left.check_pair(right)?;
+                let mut array = Array { ctx: null_mut() };
+                let code = with_stream(left.device, |s| {
+                    // SAFETY: both arrays are live borrows and the output pointer is local.
+                    unsafe { mlx_matmul(&raw mut array, left.array, right.array, s) }
+                })?;
+                left.adopt(code, array)?
             }
-            RuntimeOp::TensorEval => {
-                let index = self.tensor_index(arg(0))?;
-                let owned = self.host_capabilities.get_mut(&index).ok_or(Fault::Closed)?;
-                let HostCapability::Tensor(tensor) = &mut owned.value else { return Err(Fault::Handle) };
-                tensor.eval()?;
-                return Ok(V::Unit);
-            }
-            RuntimeOp::TensorRead => return self.tensor(self.tensor_index(arg(0))?)?.read(),
-            RuntimeOp::TensorClose | RuntimeOp::TensorCloseIfOpen => {
-                let index = match self.tensor_index(arg(0)) {
-                    Err(Fault::Closed) if op == RuntimeOp::TensorCloseIfOpen => return Ok(V::Unit),
-                    result => result?,
+            RuntimeOp::TensorScale => {
+                let factor = match arg(1) {
+                    Some(V::Float(value)) => value.0 as f32,
+                    _ => return Err(Fault::Nonfinite),
                 };
-                self.take_host_capability(index).ok_or(Fault::Closed)?;
-                return Ok(V::Unit);
+                self.tensor(self.tensor_index(arg(0))?)?.scale(factor)?
             }
-            _ => return Err(Fault::Operation),
+            RuntimeOp::TensorAstype => {
+                let dtype = dtype_from(text(arg(1))?)?;
+                self.tensor(self.tensor_index(arg(0))?)?.astype(dtype)?
+            }
+            RuntimeOp::TensorReshape => self.tensor(self.tensor_index(arg(0))?)?.reshape(list(arg(1))?)?,
+            RuntimeOp::TensorTranspose => self.tensor(self.tensor_index(arg(0))?)?.transpose(list(arg(1))?)?,
+            RuntimeOp::TensorBroadcastTo => self.tensor(self.tensor_index(arg(0))?)?.broadcast_to(list(arg(1))?)?,
+            RuntimeOp::TensorSlice => {
+                let (Some(V::Int(axis)), Some(V::Int(start)), Some(V::Int(stop))) = (arg(1), arg(2), arg(3)) else {
+                    return Err(Fault::Axis);
+                };
+                self.tensor(self.tensor_index(arg(0))?)?.slice_axis(*axis, *start, *stop)?
+            }
+            RuntimeOp::TensorConcatenate => {
+                let items = list(arg(0))?;
+                let axis = match arg(1) { Some(V::Int(value)) => *value, _ => return Err(Fault::Axis) };
+                let mut indices = Vec::with_capacity(items.len());
+                for item in items {
+                    indices.push(self.tensor_index(Some(item))?);
+                }
+                let mut parts = Vec::with_capacity(indices.len());
+                for index in indices {
+                    parts.push(self.tensor(index)?);
+                }
+                Tensor::concatenate(&parts, axis)?
+            }
+            RuntimeOp::TensorNegative => self.unary_tensor(arg(0), mlx_negative)?,
+            RuntimeOp::TensorExp => self.unary_tensor(arg(0), mlx_exp)?,
+            RuntimeOp::TensorLog => self.unary_tensor(arg(0), mlx_log)?,
+            RuntimeOp::TensorSqrt => self.unary_tensor(arg(0), mlx_sqrt)?,
+            RuntimeOp::TensorTanh => self.unary_tensor(arg(0), mlx_tanh)?,
+            RuntimeOp::TensorSigmoid => self.unary_tensor(arg(0), mlx_sigmoid)?,
+            RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax => {
+                let axis = match arg(1) { Some(V::Int(value)) => *value, _ => return Err(Fault::Axis) };
+                self.tensor(self.tensor_index(arg(0))?)?.reduce(op, axis)?
+            }
+            RuntimeOp::TensorDequantize => {
+                let (Some(V::Int(bits)), Some(V::Int(group_size))) = (arg(3), arg(4)) else { return Err(Fault::Shape) };
+                let mode = text(arg(5))?;
+                let weight = self.tensor(self.tensor_index(arg(0))?)?;
+                let scales = self.tensor(self.tensor_index(arg(1))?)?;
+                let biases = self.tensor(self.tensor_index(arg(2))?)?;
+                weight.dequantize(scales, biases, *bits, *group_size, mode)?
+            }
+            RuntimeOp::TensorQuantizedMatmul => {
+                let (Some(V::Bool(transpose)), Some(V::Int(bits)), Some(V::Int(group_size))) = (arg(4), arg(5), arg(6)) else {
+                    return Err(Fault::Shape);
+                };
+                let mode = text(arg(7))?;
+                let x = self.tensor(self.tensor_index(arg(0))?)?;
+                let weight = self.tensor(self.tensor_index(arg(1))?)?;
+                let scales = self.tensor(self.tensor_index(arg(2))?)?;
+                let biases = self.tensor(self.tensor_index(arg(3))?)?;
+                x.quantized_matmul(weight, scales, biases, *transpose, *bits, *group_size, mode)?
+            }
+            _ => return Err(Fault::Closed),
         };
         let id = self.push_host_capability(HostCapability::Tensor(tensor));
         Ok(V::Tensor(TensorValue { id, owner: Arc::clone(&self.resource_owner) }))
