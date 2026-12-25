@@ -48,8 +48,9 @@ separate from acceptance by a judge.
 
 ### Resume here
 
-State on 2026-12-24, 21:00 Pacific. Joshua paused the lab. No lab process,
-container or claim is active. All lab work is on master. Take these in order:
+State on 2026-12-24, 23:05 Pacific. Joshua resumed the roadmap that evening. No
+lab process, container or claim is active. All lab work is on master. Items 1,
+2 and 4 are waiting for the condition each one names. Take these in order:
 
 1. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
    the Muse allowance resets. It is paused after 6 of its trials. E5 in
@@ -77,11 +78,19 @@ container or claim is active. All lab work is on master. Take these in order:
      `.work/xsh`, a linked worktree of the XSH clone. The same worktree has
      1.6 GB of fetched sources and an unpushed merge of master into the PR
      branch. All of it can be made again.
-3. **Laputa #142** stays open. The fix is merged, but no test makes the
-   installer's disk flush fail, and the issue asks for one. Check whether
-   `tests/integration/backup_scrub_drill.xsh` already covers the receipt sync.
+3. **Two Laputa pull requests wait for Joshua's review.** Each passes CI, and
+   the two merge together cleanly.
+   - [#160](https://github.com/laputa-systems/laputa/pull/160) closes issue #142.
+     It makes the installer's disk flush and the scrub receipt's directory sync
+     fail in tests. The scrub drill did not cover that sync: its unwritable
+     directory fails earlier, when the file is created.
+   - [#162](https://github.com/laputa-systems/laputa/pull/162) closes LAP-115. A
+     backup, scrub or init holds the repository directory's lock, and another
+     one waits up to 30 minutes. The scrub drill's guest half passed on arm64
+     with upstream rustic and restic. Its x86_64 host half and the KVM backup
+     proofs were not run.
 4. **Count agents' first XSH errors again** once enough sessions have used the
-   new shell guide. Publish totals only, and never send transcripts to a model.
+   new shell guide. Its pin merged only on 2026-12-24. Publish totals only, and never send transcripts to a model.
 
 Needs Joshua's word before anyone starts:
 
@@ -137,8 +146,9 @@ No CI changes and no other merges are authorized.
 ### Pick the next ticket
 
 Refresh `TODO.md`, claims and open PRs in each repository first. The campaign
-items above come first. A small ticket without a claim on 2026-12-24 is
-Laputa LAP-115. Keep independently tested proposals and record
+items above come first. LAP-115, the last ticket named here, is in review, so
+choose the next one from the current lists. Another session said on 2026-12-24
+that it is taking LAP-142, 171, 178, 185 to 190 and STUF-239 and 240. Keep independently tested proposals and record
 failures as well as successes.
 
 ### Operating constraints
