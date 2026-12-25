@@ -138,8 +138,10 @@ state in the [grounding page](../lab/evidence/refresh/2026-12-24-singularity-gro
 [LAB-2 validation harness](research/LAB-2-transformation-validation-harness.md),
 [LAB-3 native backend slice](research/LAB-3-native-backend-lexer-slice.md) (native work gated on
 stabilization), [LAB-4 ownership attribution](research/LAB-4-ownership-attribution.md),
-[LAB-5 optimization discovery](research/LAB-5-optimization-discovery.md) (after LAB-2), and
-[LAB-6 paper anchoring](research/LAB-6-paper-anchor-efficacy.md) (blocked on budget).
+[LAB-5 optimization discovery](research/LAB-5-optimization-discovery.md),
+[LAB-6 paper anchoring](research/LAB-6-paper-anchor-efficacy.md) (blocked on budget),
+[LAB-7 stream fusion](research/LAB-7-stream-fusion.md), and
+[LAB-8 preparation re-attribution](research/LAB-8-preparation-cost-reattribution.md).
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.

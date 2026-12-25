@@ -145,15 +145,50 @@ sit in a path candidates cannot write; thresholds are fixed in the registration
 page before the run and amended only by appended deviations; a candidate that
 improves a number by narrowing scope is rejected by the admission rule.
 
-## Resume state
-1. Done: grounding; LAB-2 to LAB-6 filed; LAB-2 step 1 inventory completed and
-   independently reviewed (`2026-12-24-lab2-inventory.md`); LAB-2 step 2
-   registered (`2026-12-24-lab2-step2-harness.md`).
-2. Next: execute LAB-2 step 2 (extend `crates/xsh-fuzz` for `Flow::Domain` +
-   lazy `FnKind::Stream`, add item 15 resealed-proof-table negative control,
-   and wire the 15-mutation closing set in an isolated research worktree); in
-   parallel, register LAB-4 step 1 attribution design.
-3. Blockers: items 2 and 3 of the stabilization exit unrecorded (re-checked
-   2026-12-25 UTC: `xsh@93f6b993` Release workflow still in progress); no paid
-   authorization (LAB-5 model proposer, LAB-6); XSH-lexer workload does not exist
-   yet; primary sources not yet re-read for exact paper claims (LAB-3, LAB-4).
+## Resume state (updated 2026-12-25 UTC)
+1. **Completed & evidenced (all CPU-only, zero paid spend, zero production merges):**
+   - **LAB-2 (Program A):** 15-item inventory independently reviewed
+     (`2026-12-24-lab2-inventory.md`); all 3 priority gaps closed & verified in
+     `--profile verification` (`2026-12-24-lab2-step2-harness.md`, patch at
+     `lab/singularity/patches/xsh-lab2-step2.patch`).
+   - **LAB-3 (Program B, pre-stabilization):** 720/720 Lean `ArithCases.txt`
+     parity across Generated Rust & AOT Stencils; 160x–1,429x speedups over XSH
+     interpreter on 200k-iter kernels; 14.4 KB AOT stencil binaries; IR row
+     census (`8 Int` + `12 Bool` + `11 ImmediateRow` + `19 ImmediateNode`);
+     Bun AOT analysis (`2026-12-25-lab3-backend-feasibility.md`, code in
+     `lab/singularity/backend_slice/`).
+   - **LAB-4 (Program C):** 15-workload quiet-window `xsht runtime-stats`
+     attribution (`2026-12-25-lab4-ownership-attribution.md`); cycle-freedom
+     verified for all plain XSH data; `record-return-{a,b}` shows 99.97%
+     ephemeral heap allocations (`400,126` allocs / `24 MB` vs `7.4 KB` peak);
+     `SHARED_LIST_FACTS` `Weak` CoW-pin pitfall identified.
+   - **LAB-5 + Program G (Program E + Focused Translation Validation):**
+     Offline superoptimizer (`lab/singularity/superopt/`) rejected 7/7 negative
+     controls, admitted 3/3 positive controls, collapsed 606 rewrites to a
+     196-rule irreducible basis, and autonomously discovered previously
+     unimplemented **`(x % 2^k) == 0 ==> (x & (2^k - 1)) == 0`**
+     (`2026-12-25-lab5-scalar-discovery.md`), paired with zero-`sorry` Lean 4
+     proof `lab/singularity/proofs/RemPow2BitAnd.lean` (`SPEC_PROVED`, pending
+     `lake` kernel check on a Lean-equipped host).
+   - **LAB-7 (Program D, Stream Fusion):** Canonical 50,000-record
+     `where |> map |> reduce` vs fused single loop measured via `xsht runtime-stats`:
+     `137.64 ms -> 12.02 ms` (**11.45x speedup**) and `100,196 -> 124` allocs
+     (**99.88% fewer allocations**, `10.76 MB -> 8.36 KB`).
+   - **LAB-8 (Program F, XSH-483 & PCC):** Cold `215.25 ms` -> provisional
+     `133.77 ms` -> promoted `XSHPRF01` trusted `20.89–22.11 ms` (`+8.55 ms`
+     over `12.34 ms` empty baseline, **14.2x warm speedup over provisional**),
+     vs `82.75 ms` under `XSH_PREPARED_CACHE_ORACLE=1`; item-15 resealed
+     proof-table trust boundary documented for owner disposition.
+2. **Owner checkpoints / remaining external blockers:**
+   - **Stabilization exit items 2 & 3** remain unrecorded (`xsh@93f6b993` Release
+     workflow still in progress); once recorded and the XSH-in-XSH lexer is
+     authored, LAB-3 moves into the stabilization-unlocked lexer vertical slice.
+   - **XSH PR authorization:** owner approval needed before opening XSH PRs for
+     (a) `xsh-lab2-step2.patch` (`xsh-fuzz` + item-15 test), (b) LAB-5
+     `rem-pow2-to-bitand` in `scalar_calls.rs` / `in_place.rs`, (c) LAB-4
+     unboxed record returns + CFG `hand_over`, (d) LAB-7 stream fusion, and
+     (e) LAB-8 `XSHPRF01` threat-model disposition.
+   - **Lean 4 kernel check:** run `lake` on `lab/singularity/proofs/RemPow2BitAnd.lean`
+     on a Lean-equipped host (no `lean`/`lake` on this devbox).
+   - **Model budget:** LAB-6 (paper-anchor efficacy) and LAB-5 LLM proposer
+     remain blocked until paid model spend is authorized.

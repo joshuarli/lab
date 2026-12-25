@@ -106,4 +106,32 @@ rather than extending `crates/xsh-fuzz`.
 
 ## Results
 
-Pending.
+Completed 2026-12-25 UTC on isolated `xsh` branch `research/singularity-v2`
+(based on `xsh@93f6b993363e156332401516cb284a055220232c`, `--profile verification`,
+zero production merges, patch archived at `lab/singularity/patches/xsh-lab2-step2.patch`):
+
+1. **Item 15 (forged evidence — resealed `in_place` proof-table tampering):**
+   - Test `runtime::prepared_cache::prepared_cache_resealed_in_place_tampering_passes_bounds_and_is_caught_by_oracle`:
+     **`ok` in `0.10s`**.
+   - Confirmed live: flipping an `in_place` boolean inside `XSHPRF01` and
+     resealing the envelope passes `ProofBounds` and loads as `trusted` when
+     `XSH_PREPARED_CACHE_ORACLE` is unset, and is caught with panic message
+     `"the persisted proof differs from the proof the full verifier derives"`
+     when `XSH_PREPARED_CACHE_ORACLE=1`.
+2. **Item 2 (generated end-to-end `Flow::Domain` overflow/div-by-zero + `defer`):**
+   - Extended `crates/xsh-fuzz` (`ast.rs::print_direct`, `eval.rs::run_outcome`,
+     `generator.rs::generate_domain_failure`, `harness.rs::verify_domain_failure`).
+   - Test `domain_failures_run_defers_and_report_expected_error` (24 random
+     generated programs with `defer`s hitting `integer-overflow` /
+     `division-by-zero`): **`ok` in `39.28s`** (24/24 exact stdout + error kind
+     parity against independent reference evaluator `eval.rs`).
+3. **Item 10 (lazy `stream` producer early-exit + LIFO `defer`s):**
+   - Test `lazy_stream_producer_stops_early_and_runs_defers` (`take(1..=3)`
+     stopping before unreached `1 / 0` with nested LIFO `defer`s):
+     **`ok` in `0.05s`**.
+
+### Decision
+**Adopt for RFC** (extend `crates/xsh-fuzz` + `tests/runtime/prepared_cache.rs`
+using `lab/singularity/patches/xsh-lab2-step2.patch` once stabilization closes;
+LAB-2 step 2 unblocks LAB-5's independent evaluator).
+

@@ -95,4 +95,13 @@ already provides `shrink_program`/`shrink_text`/`minimize`/`reduce`. Step 2
 design is registered in `lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`.
 
 ## Decision
-Pending.
+**Adopt (research complete; awaiting owner authorization for XSH PR).**
+- Step 1 inventory (`lab/evidence/refresh/2026-12-24-lab2-inventory.md`) mapped
+  all 15 scope items (independently reviewed), surfaced `crates/xsh-fuzz`'s
+  existing generator + reference evaluator + shrinker (`shrink_program`/`minimize`),
+  and identified 3 priority gaps (items 15, 2, 10).
+- Step 2 (`lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`, patch at
+  `lab/singularity/patches/xsh-lab2-step2.patch`) closed all 3 gaps with passing
+  `--profile verification` tests (0.10s, 39.28s, 0.05s).
+- Receiving owner: XSH (`crates/xsh-fuzz/`, `tests/runtime/prepared_cache.rs`).
+
