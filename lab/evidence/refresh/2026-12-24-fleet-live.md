@@ -1,7 +1,7 @@
 # GPT-6 Luna on ten open fleet tickets
 
 **Status: finished. 5 of 10 patches were used, one short of the bar, so Luna goes back to replays only.** See the [results](#results).
-Joshua approved this queue on 2026-12-24. The design below was fixed before the first call.
+Joshua approved this queue on 2026-12-24 and the merge of the four finished pull requests a day later; Laputa #156 waits for its install test. The design below was fixed before the first call.
 
 ## Question
 
