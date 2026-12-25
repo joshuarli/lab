@@ -68,7 +68,8 @@ pure canonical_key(key: Str) -> Str {
   key
 }
 
-proc must_get(weights: Map[Str, Tensor], key: Str) -> Result[Tensor, Error] {
+## Fetch one canonical weight or fail with `weight-missing:<key>`.
+export proc must_get(weights: Map[Str, Tensor], key: Str) -> Result[Tensor, Error] {
   match weights.get(key) {
     Err(_) => Err(error.failure(f"weight-missing:{key}")),
     Ok(value) => Ok(value)
@@ -281,7 +282,8 @@ export proc sanitize(weights: Map[Str, Tensor]) -> Result[Map[Str, Tensor], Erro
   Ok(out)
 }
 
-proc theta_float(value: Union[Int, Float]) -> Result[Float, Error] {
+## Convert a layer theta entry to float.
+export proc theta_float(value: Union[Int, Float]) -> Result[Float, Error] {
   match value {
     i is Int => Ok(i.float()),
     f is Float => Ok(f)
@@ -368,11 +370,13 @@ export proc validate(cfg: Config, quant: Quant, weights: Map[Str, Tensor]) -> Re
   Ok(())
 }
 
-pure ones_list(count: Int) -> List[Float] {
+## List of `count` ones.
+export pure ones_list(count: Int) -> List[Float] {
   [1.0 for i in range(count)]
 }
 
-proc linear(x: Tensor, weights: Map[Str, Tensor], quant: Quant, module: Str) -> Result[Tensor, Error] {
+## Affine dequantized projection through one canonical module.
+export proc linear(x: Tensor, weights: Map[Str, Tensor], quant: Quant, module: Str) -> Result[Tensor, Error] {
   let bits = quant_bits(quant, module)?
   let weight = must_get(weights, module + ".weight")?
   let scales = must_get(weights, module + ".scales")?
@@ -380,7 +384,8 @@ proc linear(x: Tensor, weights: Map[Str, Tensor], quant: Quant, module: Str) -> 
   tensor.quantized_matmul(x, weight, scales, biases, true, bits, quant.group_size, quant.mode)
 }
 
-proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
+## RMS-normalize the last axis with the given epsilon.
+export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
   let shape = tensor.shape(x)?
   let rank = shape.len()
   let last = shape.get(rank - 1)?
@@ -405,7 +410,8 @@ proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
   tensor.mul(x, inv_b)
 }
 
-proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, device: Str) -> Result[Tensor, Error] {
+## Centered norm: scale by `1 + weight` after RMS normalization.
+export proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, device: Str) -> Result[Tensor, Error] {
   let base = rms_core(x, eps, device)?
   let scale = tensor.add(weight, ones)?
   let shape = tensor.shape(x)?
@@ -421,7 +427,8 @@ proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, device: 
   tensor.mul(base, w_b)
 }
 
-proc weighted_norm(x: Tensor, weight: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
+## Weighted norm: scale by `weight` after RMS normalization.
+export proc weighted_norm(x: Tensor, weight: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
   let base = rms_core(x, eps, device)?
   let shape = tensor.shape(x)?
   let rank = shape.len()
@@ -436,7 +443,8 @@ proc weighted_norm(x: Tensor, weight: Tensor, eps: Float, device: Str) -> Result
   tensor.mul(base, w_b)
 }
 
-proc rope(x: Tensor, theta: Float, device: Str) -> Result[Tensor, Error] {
+## Half-split RoPE starting at absolute position `start`.
+export proc rope(x: Tensor, theta: Float, start: Int, device: Str) -> Result[Tensor, Error] {
   let shape = tensor.shape(x)?
   let seq = shape.get(0)?
   let heads_dim = shape.get(1)?
@@ -446,9 +454,10 @@ proc rope(x: Tensor, theta: Float, device: Str) -> Result[Tensor, Error] {
   var cos_values: List[Float] = []
   var sin_values: List[Float] = []
   for pos in range(seq) {
+    let absolute = start + pos
     for i in range(half) {
       let freq = (log_theta * (-2.0 * i.float() / dim.float())).exp()
-      let angle = pos.float() * freq
+      let angle = absolute.float() * freq
       cos_values += [angle.cos()]
       sin_values += [angle.sin()]
     }
@@ -545,8 +554,8 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
     var q_ready = q_scaled
     var k_ready = k3
     if theta > 0.0 {
-      q_ready = rope(q_scaled, theta, device)?
-      k_ready = rope(k3, theta, device)?
+      q_ready = rope(q_scaled, theta, 0, device)?
+      k_ready = rope(k3, theta, 0, device)?
     }
     let q_h = tensor.transpose(q_ready, [1, 0, 2])?
     let k_h = tensor.transpose(k_ready, [1, 0, 2])?

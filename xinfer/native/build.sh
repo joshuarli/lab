@@ -13,7 +13,9 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/stage1.xsh xinfer/native/stage1.sh xinfer/native/stage1_oracle.py \
   xinfer/native/stage2.xsh xinfer/native/stage2_sealed.xsh xinfer/native/stage2.sh \
   xinfer/native/stage2_sealed.sh xinfer/native/stage2_oracle.py \
-  xinfer/glimmer.xsh xinfer/reference/glimmer.py \
+  xinfer/native/stage3.xsh xinfer/native/stage3.sh xinfer/native/stage3_oracle.py \
+  xinfer/glimmer.xsh xinfer/tokenizer.xsh xinfer/generation.xsh \
+  xinfer/reference/glimmer.py xinfer/reference/tokenizer.py \
   xinfer/native/check.sh xinfer/native/witness.xsh > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi
