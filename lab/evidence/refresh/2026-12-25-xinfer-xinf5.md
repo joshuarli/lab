@@ -104,3 +104,47 @@ and memory use, and stats.
 ## Deviation register (append-only)
 
 - (empty at registration)
+- Independent review corrections after XINF-5 registration (append-only):
+  - A prompt whose whole length is cached drops one restored block in
+    `session_submit` before submitting, so `pending_prompt` is never empty
+    and `submit_restored` rejects `matched >= prompt.len()` with
+    `restore-range`; the `prefix-stats` identity submits a block-aligned
+    cached prompt (`case-full`, block_size 3) and checks the dropped-block
+    offset/pending/tokens/stats.
+  - Failed requests map to finish_reason `error` (not `stop`), so
+    `session_tick` never commits an aborted or failed request; the
+    `persist-restart` identity runs a request to one decoded token, calls
+    `fail_all`, and checks `finish=error`, zero committed blocks/files and the
+    server-error document. The stage4 oracle mirrors `error`.
+  - Prefix-aware sessions require the server prefill chunk to divide
+    `block_size` (`cache-chunk`), so every block-aligned offset is visited
+    and a sliding boundary snapshot exists for every persisted block; the
+    identity checks the rejection with chunk 4 and block_size 6.
+  - Corruption identity now performs malformed filename, invalid JSON,
+    checksum tamper, wrong filename hash (header mismatch), empty and
+    oversized files (corrupt=7, one block kept, 3 tokens matched), plus a
+    second prompt with resealed token-count and layer-shape payloads
+    (corrupt=5, one block kept), plus a recovery pool capacity case
+    (max_blocks 4: 3 blocks kept, 3 corrupt, matched 9). The oracle model
+    validates every removed file and cascade.
+  - Transcripts now emit and the oracle compares exact block hashes
+    (`blocks.lookup1_hashes`, `blocks.lookup2_hashes`, `prefix.hit_hashes`,
+    `corrupt.hashes`, `corrupt.after.hashes`, `shape.hashes`,
+    `cap.after.hashes`) and the exact identity digests (`identity.model_id`,
+    `other_id`, `config_id`, `model2_id` and their inequality flags).
+  - Invalidation identity also covers malformed `identity.json`
+    (`invalidated=1`, old files removed, fresh commit), a same-identity
+    block-size mismatch open, and `cache-config` (max_persisted 0).
+  - `persist-restart` now exercises a streaming request after restart with
+    exact SSE frame comparison against the Python streaming pipeline
+    (`restart.stream.*`), including the final chunk usage and `[DONE]`.
+  - The Metal identity is tolerance-consistent: before/after tokens are the
+    argmax of the candidate's recorded step-logit rows, each row is compared
+    to `ReferenceModel` stepped along the candidate's own tokens at
+    `max(5e-2, 2e-2*abs)`, finish is `length` at `max_tokens` or `stop` when
+    the final row picks EOS, completion documents are validated against the
+    candidate tokens, and after-commit stats (stored/blocks) are derived from
+    the candidate's own before/after token blocks.
+  - `cache_files` drops its unused model-id argument; file counts and byte
+    sizes are consistency checks (`files == blocks`, `bytes == disk_bytes`)
+    while block counts come from the oracle model.

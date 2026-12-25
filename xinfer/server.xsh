@@ -608,7 +608,7 @@ export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
     return Err(error.failure("request-model"))
   }
   let prompt = request_prompt(server.tok, request)?
-  if matched <= 0 or matched > prompt.len() or restored.offset != matched {
+  if matched <= 0 or matched >= prompt.len() or restored.offset != matched {
     return Err(error.failure("restore-range"))
   }
   let admit = admission.submit(server.admit, id, prompt.len())?
@@ -711,6 +711,8 @@ proc finish_reason_of(reason: Str) -> Str {
     "tool_calls"
   } else if reason == "aborted" {
     "aborted"
+  } else if reason == "server-error" {
+    "error"
   } else {
     "stop"
   }
