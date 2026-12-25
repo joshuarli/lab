@@ -90,8 +90,9 @@ per-transformation bespoke tests (no reuse, no mutation scoring).
 
 ## Open questions
 Whether stabilization's qualified revision exists yet (see grounding page); step
-1 may start on the pinned revision regardless. Reducer reuse unknown until
-inventory.
+1 completed on `xsh@93f6b993`. Reducer reuse is resolved: `crates/xsh-fuzz`
+already provides `shrink_program`/`shrink_text`/`minimize`/`reduce`. Step 2
+design is registered in `lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`.
 
 ## Decision
 Pending.

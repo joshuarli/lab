@@ -55,11 +55,17 @@ Inventory result (2026-12-24, xsh `93f6b993`):
 - **No Bun AOT architecture analysis document found** in xsh. The roadmap
   only mentions Bun in unrelated allocator, size and text-processing items.
   LAB-3 step 1 must produce it from Bun's public sources.
-- **No dedicated reducer** found in xsh `dev/`, `src/` or `tests/`; LAB-2
-  builds the minimal one on top of the generator, not a framework.
-- Malformed-IR rejection tests were not located by name; candidates are
-  `tests/runtime/prepared_cache.rs` and `tests/sema_bundle_view.rs`. LAB-2 step
-  1 confirms.
+- **Existing generator + independent reference evaluator + reducer found in
+  `crates/xsh-fuzz/`** (`src/generator.rs`, `src/eval.rs`, `src/shrink.rs:L116`
+  `shrink_program` / `L172` `shrink_text`, `src/driver.rs:L65` `minimize`,
+  `src/main.rs:L116-L131` `reduce`). LAB-2 extends this rather than building a
+  new generator or reducer.
+- **Malformed-IR and forged-evidence tests located** (see
+  `2026-12-24-lab2-inventory.md` items 14–15): `payload_store_conformance.rs`,
+  `full.rs`, `program_image.rs`, `formal_bridge/raw_full.rs`, and
+  `tests/runtime/prepared_cache.rs`. Inventory confirmed one unexercised
+  forgery vector: resealed tampered `in_place`/`ImmediateRow` proof tables
+  accepted as `ImageProof::Trusted` when `XSH_PREPARED_CACHE_ORACLE` is unset.
 - usr's [`tools/experiment`](https://github.com/joshuarli/usr/blob/57e522fe34ba9982add82dd1b18655526f8f0d36/tools/experiment/README.md)
   is the fleet's executable experiment contract (committed definition,
   snapshot, remeasure accepted baseline, no model calls). LAB-2, LAB-3 and
@@ -140,9 +146,14 @@ page before the run and amended only by appended deviations; a candidate that
 improves a number by narrowing scope is rejected by the admission rule.
 
 ## Resume state
-1. Done: grounding; LAB-2 to LAB-6 filed; LAB-2 step 1 registered
-   (`2026-12-24-lab2-inventory.md`); inventory findings above.
-2. Next: execute LAB-2 step 1 (CPU only, read-only), then step 2 on the gaps.
-3. Blockers: items 2 and 3 of the stabilization exit unrecorded; no paid
+1. Done: grounding; LAB-2 to LAB-6 filed; LAB-2 step 1 inventory completed and
+   independently reviewed (`2026-12-24-lab2-inventory.md`); LAB-2 step 2
+   registered (`2026-12-24-lab2-step2-harness.md`).
+2. Next: execute LAB-2 step 2 (extend `crates/xsh-fuzz` for `Flow::Domain` +
+   lazy `FnKind::Stream`, add item 15 resealed-proof-table negative control,
+   and wire the 15-mutation closing set in an isolated research worktree); in
+   parallel, register LAB-4 step 1 attribution design.
+3. Blockers: items 2 and 3 of the stabilization exit unrecorded (re-checked
+   2026-12-25 UTC: `xsh@93f6b993` Release workflow still in progress); no paid
    authorization (LAB-5 model proposer, LAB-6); XSH-lexer workload does not exist
    yet; primary sources not yet re-read for exact paper claims (LAB-3, LAB-4).
