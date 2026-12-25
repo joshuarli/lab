@@ -210,6 +210,28 @@ and compares it. No checkpoint is loaded. `make xinfer-native-check` runs the
 boundary gate, XINF-1 CPU identities, XINF-2 CPU identities and XINF-3 CPU
 identities together.
 
+XINF-4 adds the FX-facing request state machine and streaming contract in
+[server.xsh](../server.xsh): chat request parsing with frozen defaults and
+exact rejection codes, the adopted `admission` module as bounded FIFO queue
+and admission policy, continuous batching (one prefill chunk per prefilling
+lane, then one batched decode per running lane per tick), cancellation and
+fail-all, SSE streaming with `<think>` reasoning split and tool-call
+extraction, completion documents and error documents. Deterministic fake
+logits drive the protocol identities; the `native-loop` identity runs the
+tiny `mini-s` config on CPU and the manual Metal target runs it on the GPU
+stream.
+
+```sh
+make xinfer-native-stage4-cpu
+make xinfer-native-stage4-metal
+```
+
+Fixtures and the independent Python oracle (request parser, admission model,
+server loop, SSE and completion documents) live in `stage4_oracle.py`;
+`stage4.sh` runs the trusted transcript and compares it. No checkpoint is
+loaded. `make xinfer-native-check` runs the boundary gate and XINF-1 to
+XINF-4 CPU identities together.
+
 The [witness](native/witness.xsh) is fixed trusted test code.
 The gate verifies build inputs and binaries, checks the MLX dependency,
 rejects invalid programs and compares exact outputs inside a macOS
