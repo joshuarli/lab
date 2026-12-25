@@ -170,6 +170,8 @@ def prepare(directory: Path) -> None:
     unknown = ref.quant_fixture(ref.CONFIGS["mini-a"])
     unknown["language_model.extra"] = {"bits": 6, "group_size": 64, "mode": "affine"}
     (directory / "mini-a-unknown-quant.json").write_text(json.dumps(unknown) + "\n")
+    for fixture in ("glimmer-pin.json", "glimmer-tensors.json"):
+        (directory / fixture).write_text((ROOT / "xinfer/fixtures" / fixture).read_text())
 
 
 def reference(cfg: ref.Config, bf16: bool = False) -> dict:
@@ -310,6 +312,13 @@ def check(actual_path: Path, dev: str) -> int:
     expect("error.weight.bits", "quant-unknown:language_model.extra", tag="weight-map")
     expect("weight.mini-a.valid", "weight-ok", tag="weight-map")
     expect("weight.mini-b.valid", "weight-ok", tag="weight-map")
+    expect("layout.tensors", 2272, tag="layout")
+    expect("layout.vision", 809, tag="layout")
+    expect("layout.quant", 418, tag="layout")
+    expect("layout.norms", 209, tag="layout")
+    expect("layout.revision", "a1db109ecb5c61a0d95db69aa093311d5c7a0165", tag="layout")
+    expect("pin.files", 13, tag="layout")
+    expect("pin.shard_bytes", 20558746941, tag="layout")
 
     # traces and logits
     if dev == "gpu":

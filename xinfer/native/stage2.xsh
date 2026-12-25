@@ -204,6 +204,39 @@ let bits_message = match glimmer.validate(cfg_a, unknown_quant, weights_a) {
 }
 emit("error.weight.bits", bits_message)?
 
+## Pinned checkpoint layout fixtures: index-derived tensor table and pin digests.
+let layout_text = root.read_text(p"glimmer-tensors.json")?
+let layout_raw = json.decode(layout_text)?
+let table = json.get(layout_raw, ["tensors"])?.require(Map[Str, Any])?
+emit("layout.tensors", table.len())?
+var vision_count = 0
+var quant_count = 0
+var norm_count = 0
+for key in table.keys() {
+  if key.starts_with("vision_") {
+    vision_count += 1
+  } else if key.ends_with(".scales") {
+    quant_count += 1
+  } else if key.ends_with("norm.weight") {
+    norm_count += 1
+  }
+}
+emit("layout.vision", vision_count)?
+emit("layout.quant", quant_count)?
+emit("layout.norms", norm_count)?
+emit("layout.revision", json.get(layout_raw, ["revision"])?.require(Str)?)?
+let pin_raw = json.decode(root.read_text(p"glimmer-pin.json")?)?
+let pin_files = json.get(pin_raw, ["files"])?.require(List[Any])?
+emit("pin.files", pin_files.len())?
+var shard_bytes = 0
+for entry in pin_files {
+  let path = json.get(entry, ["path"])?.require(Str)?
+  if path.ends_with(".safetensors") {
+    shard_bytes += json.get(entry, ["size"])?.require(Int)?
+  }
+}
+emit("pin.shard_bytes", shard_bytes)?
+
 ## Forward graph traces on the fixed sequences.
 for tag in ["cross", "single"] {
   let tokens = if tag == "cross" { [3, 1, 4, 1, 5] } else { [0] }
