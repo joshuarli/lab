@@ -1,5 +1,5 @@
 # LAB-2: Can one harness independently validate any candidate XSH transformation?
-Status: accepted
+Status: completed
 Priority: P1 (assumed; every later task depends on its evaluator)
 Effort: L
 
@@ -110,5 +110,11 @@ design is registered in `lab/evidence/refresh/2026-12-24-lab2-step2-harness.md`.
   and will be extended specifically as native, fusion, and ownership work
   requires them.
 - Receiving owner: XSH (`crates/xsh-fuzz/`, `tests/runtime/prepared_cache.rs`).
+
+### Phase III Convergence Update (2026-12-25)
+- **Disposition:** **ADVANCE** (`lab/singularity/patches-phase3/0001-test-fuzz-add-domain-failure-defer-and-lazy-stream-r.patch`, rebased onto `xsh@d99a097c` as commit `2b769bfe`).
+- **Verification:** `cargo test --profile verification -p xsh-fuzz --test soundness` passed `2/2` (`30.45s`) on Linux `x86_64-unknown-linux-gnu`; item 15 resealed proof-table tampering moved into `patches-phase3/0003` (LAB-8) alongside the new sidecar `KEY.proof-TAG.xshprep` healing test.
+- **Evidence accuracy:** Coverage inventory remains honestly **5 `none` / 10 `generator-missing`** (3 highest-priority gaps closed; 7 remain fixed-only). See [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md).
+
 
 

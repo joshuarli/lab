@@ -74,3 +74,7 @@ downstream owner and reopening conditions.
 
 Keep this format for non-language fleet research too; language and API
 studies still follow the existing studies protocol and XSH RFC policy.
+
+## Active syntheses
+- [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md) — XSH Singularity Phase III architectural convergence, patch triage (`patches-phase3/`), Linux `amd64` `native-lex` qualification, shared optimization matrix, and next-workload recommendations.
+

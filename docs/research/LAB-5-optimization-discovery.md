@@ -1,5 +1,5 @@
 # LAB-5: Can a bounded offline search discover a maintainable, correct XSH optimization that a manual engineer had not implemented?
-Status: accepted (depends on LAB-2 evaluator)
+Status: completed
 Priority: P1 (assumed)
 Effort: L
 
@@ -68,4 +68,13 @@ Proposer budget (blocked: no authorization). Whether any admitted workload
 profile exists until LAB-4 and LAB-2 step 1 complete.
 
 ## Decision
-Pending.
+**Adopt `patches-phase3/0002` (rem-pow2-zero, deduplicated in `src/arith.rs`); keep offline superoptimizer bounded and record Domain 2 (`RangeCheckUnsigned.lean`).**
+
+### Phase III Convergence Update (2026-12-25)
+- **Domain 1 (`(x % 2^k) == 0` <-> `(x & (2^k - 1)) == 0`, `k ∈ 1..=62`) — ADVANCE:**
+  - Rebased onto `xsh@d99a097c` (`lab/singularity/patches-phase3/0002-perf-eval-strength-reduce-power-of-two-rem-zero-chec.patch`, commit `6c240d88`) with deduplicated shared helpers (`pow2_rem_zero_mask`, `rem_pow2_zero_negate`, `eval_rem_pow2_zero`) in `src/arith.rs`, wired into `scalar_calls.rs`, `values.rs`, and `pipeline.rs`.
+  - **Formal evidence (accurate `xsh/formal/coverage.json` vocabulary):** `lab/singularity/proofs/RemPow2BitAnd.lean` is **`SPEC_PROVED`** on pinned Lean `v4.35.0` (zero `sorry`, axioms `[propext, Classical.choice, Quot.sound]` only, compliant with `xsh/formal/scripts/AuditAxioms.lean`). Interpreter wiring, operand single-evaluation, overflow/error parity, and 7 negative controls are **`RUST_CONFORMANCE`** (`arith::tests` covering all `k ∈ 1..=62`, plus `46/46` native XSH suites under default and `FORCE_FRAMES=1`), NOT universal implementation correspondence.
+  - **Quiet 7-round interleaved speedups vs `d99a097c`:** `boolean-a.xsh` `50.14 -> 44.00 ms` (**`1.14×`**), `branch-a.xsh` `189.43 -> 176.94 ms` (**`1.07×`**), `pipe-where-rem2` `31.15 -> 28.43 ms` (**`1.10×`**). `rustc -O --emit=asm` confirms LLVM `-O2` already lowers `x.checked_rem(2^k) == Some(0)` to `testb $(2^k-1), %dil; sete %al`, so the XSH pass is interpreter-only and justified solely by its small shared footprint.
+- **196-rule basis audit:** Updated `lab/singularity/superopt/src/main.rs` to label the 196 rules strictly as **empirically equivalent across 10,577 test environments** (NOT universally verified): `68` single-use `MayFail`-safe, `128` total-slot-only (`95` multi-use LHS), `13` commuted pairs, `180` skeletons.
+- **Domain 2 (signed-to-unsigned range check):** `lab/singularity/proofs/RangeCheckUnsigned.lean` is **`SPEC_PROVED`** on Lean `v4.35.0` using pure `omega` (axioms `[propext, Classical.choice, Quot.sound]` only, zero `bv_decide`/`Lean.ofReduceBool`), motivated by 35+ ASCII/byte range checks in `xts/src/scanner/scanner.xsh` and `dev/source_metrics.xsh`. See [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md).
+

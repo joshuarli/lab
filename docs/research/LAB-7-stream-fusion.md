@@ -1,5 +1,5 @@
 # LAB-7: Can effect-sensitive stream fusion eliminate intermediate allocations on XSH record pipelines without breaking pull counts, errors, or cleanup?
-Status: accepted (follows LAB-2 evaluator)
+Status: completed
 Priority: P2 (assumed)
 Effort: M
 
@@ -83,6 +83,15 @@ validation.
   - Checked arithmetic overflow inside fused `fold` reports `integer overflow`.
   - Live `stream` producer `defer` cleanup runs cleanly on early `fold` error.
 - **Downstream owner:** XSH lowering / runtime (`src/runtime/value.rs`, `indexed_run/serial_pipeline.rs`, `indexed_run/pipeline.rs`).
+
+### Phase III Convergence Update (2026-12-25)
+- **Disposition:** **PARK `0004` + `0008` in the interpreter; KEEP `0007` negative controls; carry the validated legality contract into native lowering.**
+- **Matched-source 5-round interleaved ablation (`XSH_PREPARED_CACHE=0`, identical source & runtime inputs):**
+  - Phase II's `8.0×` (`137.64 -> 17.25 ms`) figure confounded `RecordInt2` (`0005`) and `sum` vs `fold(0)` (which lacked `FullTag::IntInt`) across mismatched sources.
+  - On matched sources: `stream-rec2-sum` `128.37 -> 67.92 ms` (`1.89×`), `stream-rec3-sum` `144.93 -> 88.01 ms` (`1.65×`), `list-rec2-sum` `138.89 -> 76.13 ms` (`1.82×`), `list-rec3-sum` `161.34 -> 106.04 ms` (`1.52×`), **`stream-scalar-sum` `52.11 -> 59.80 ms` (`0.87×` REGRESSION)**, **`list-scalar-fold` `177.18 -> 184.88 ms` (`0.96×` REGRESSION)**.
+- **72-case differential audit:** 12 adversarial cases covering all 14 legality invariants + 60 seeded multi-stage pipelines comparing `master` vs `phase2` vs `phase2 FORCE_FRAMES=1` achieved **72/72 exact semantic agreement**.
+- **Rationale:** Adding 389+ LOC to a specialized interpreter pipeline evaluator for `1.52–1.89×` on record streams while regressing scalar pipelines (`0.87×`) does not justify permanent interpreter maintenance when native compilation (`experiments/native-lex`) + general structs achieve `45–71×`. See [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md).
+
 
 
 

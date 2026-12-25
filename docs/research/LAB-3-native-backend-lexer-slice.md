@@ -1,5 +1,5 @@
 # LAB-3: Which native backend gives the XSH lexer an end-to-end slice with the smallest trusted machinery?
-Status: accepted (source study allowed now; native implementation gated on stabilization)
+Status: completed
 Priority: P1 (assumed)
 Effort: L
 
@@ -80,4 +80,14 @@ the lexer; this task consumes it. Until then only the census and the Bun
 analysis proceed. Measurement runs use usr's `tools/experiment`.
 
 ## Decision
-Pending.
+**Adopt Generated Rust + Forge (`experiments/native-lex`, merged on `xsh@d99a097c`) as the leading native backend; park Copy-and-Patch.**
+
+### Phase III Convergence Update (2026-12-25)
+- **Stabilization & upstream sync:** Linux stabilization is closed (`release-93f6b993` qualified), and `experiments/native-lex` (`#1610`) + native tracebacks (`014d0b13`) are merged on `xsh@d99a097c`. No competing backend was started.
+- **Linux `x86_64-unknown-linux-gnu` (`--profile verification`) qualification of `experiments/native-lex`:**
+  - Full Rust corpus (`src/` + `crates/`, 1,058 `.rs` files + built-ins): **`1,680` inputs, `223` failing, `0` differ**; deadline (`50 ms`) and `SIGTERM` (`50 ms`) matched identically.
+  - `compare-cases`: **`560` inputs, `176` failing, `0` differ**.
+  - Serialized 5-round interleaved timing (`crates/xsh-fs/src/*.rs`, 9 files × 5 reps, minus `count=0`): Interpreter `4,164.73 ms` vs Native `160.06 ms` (**`26.02×` speedup, `3.84%` of interpreter time**), zero `unsafe`.
+- **Adversarial audit & accurate labeling:** Phase I/II's `stencils.c` scalar prototype executes precompiled C functions via `dlopen`/FFI, NOT runtime Copy-and-Patch code emission, relocation, and patching; it is relabeled accordingly and kept parked unless the ~5 s native compilation latency becomes a demonstrated bottleneck.
+- **Next workload recommendation:** `xts/src/scanner/scanner.xsh::scan` (hottest leaf of unmodified `xts/tests/parser.xsh`: `487.39 ms` exclusive = 26% of execution, `475K` allocs). Remaining shipping-product gates: static-PIE musl/crabc Linux `amd64`/`arm64` qualification. See [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md).
+

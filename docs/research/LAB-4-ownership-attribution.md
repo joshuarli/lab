@@ -1,5 +1,5 @@
 # LAB-4: Where do real XSH workloads spend allocation, copying and reference-count traffic, and which Perceus/Lean-style inference removes it?
-Status: accepted
+Status: completed
 Priority: P1 (assumed)
 Effort: M
 
@@ -62,4 +62,13 @@ Cycle possibility in XSH heap values and threading semantics need pinned
 definitions from `formal/Xsh` or code before any uniqueness claim.
 
 ## Decision
-Pending.
+**Reject `0003` (LAB-4A) and Reject/Park `0005` (`RecordInt2`); Handoff general native record structs (`research-01-native-record-structs.patch`) to `experiments/native-lex`.**
+
+### Phase III Convergence Update (2026-12-25)
+- **LAB-4A (`0003`) — REJECTED (corrected `Arc::make_mut` attribution):** Instrumented `replace_shared_list_item` and `append_shared_list` across `N ∈ {32, 64, 256, 1024, 4096}, M = 1000`. On `origin/master` without `0003`, `Arc::make_mut` disassociates weak refs by moving the `Vec` header in $O(1)$ (`arc_moves = 1000`, **`vec_moves = 0`, `elem_clones = 0`**, flat `~914–1068 µs` across all `N` — NOT $O(N^2)$ cloning). Patch `0003` regressed the common `weak == 0` path by ~2× (`128–280 µs -> 368–590 µs`) scanning 16 `LIST_EXTENSIONS` slots and **broke chained `ACCEPTED` prefix extensions (`ext_hit2/3 = None`)**, degrading $O(1)$ validation into $O(N)$ full rescans.
+- **LAB-4B (`0005` `RecordInt2` vs General Native Record Structs) — `RecordInt2` REJECTED/PARKED; Native Structs HANDOFF:**
+  - `RecordInt2` (562 LOC across 20 files) covers only 2-int records (`1.20–1.24×` on 2-int; `0.96×` on 3-int `Triple`).
+  - General Native Record Structs (`lab/singularity/patches-phase3/research-01-native-record-structs.patch`, ~190 LOC in `experiments/native-lex/translate.rs`, zero `libxsh`/`LoweredValue` changes, zero `unsafe`) emit typed Rust structs for arbitrary statically-known record shapes: **`71.2×` (`case_rec2_inline`), `45.6×` (`case_rec2_call`), `46.7×` (`case_rec3_call`), `53.2×` (`case_rec4_mixed`)** vs interpreter (`3.5×–8.2×` vs boxed `native-lex`), passing `622/622` `compare` + `560/560` `compare-cases` (`0` differ) with zero regression on `xsh-fs` (`159.44 -> 156.10 ms`).
+  - `objdump -d` on `xsh_case_rec3_call` verified genuine checked loops and identified **`rt.poll` (`~17 ns/iter`, 2 out-of-line `libxsh` calls/iter)** as the dominant remaining gap to checked Rust (`0.23 ms`).
+- See [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md) for full tables and `Arc` scaling measurements.
+

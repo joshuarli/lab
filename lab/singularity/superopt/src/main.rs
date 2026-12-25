@@ -649,11 +649,15 @@ fn main() {
                 }
             }
         }
-        println!("  [{label}] {} equivalence classes -> {} verified strictly-better rewrites", classes.len(), class_wins);
+        println!(
+            "  [{label}] {} equivalence classes -> {} empirically equivalent strictly-cheaper rewrites (10,577 finite envs)",
+            classes.len(),
+            class_wins
+        );
     }
     println!("  Fingerprint collisions caught by full 10,577-env oracle: {rejected_fp_collisions}");
 
-    // Extract minimal irreducible rewrite basis (drop composite rules whose proper subexpr is already reducible)
+    // Extract candidate rewrite basis (drop composite rules whose proper subexpr is already reducible)
     let mut basis: Vec<(Expr, Expr, usize, usize)> = discovered_rules
         .iter()
         .filter(|(lhs, _, _, _)| !lhs.uses_may_fail() && !has_reducible_proper_subexpr(lhs, &reducible_lhs))
@@ -672,11 +676,116 @@ fn main() {
             .then_with(|| a.0.to_string().cmp(&b.0.to_string()))
     });
 
+    // Audit the 196-rule basis:
+    // 1. How many survive replacing TotalSlot x0/b0 with arbitrary MayFailInt(0)/MayFailBool(0)?
+    // 2. How many are commuted/symmetric variants of another rule in the basis?
+    // 3. How many are instances of the same operator-skeleton family (constants abstracted)?
+    fn to_may_fail(e: &Expr) -> Expr {
+        match e {
+            Expr::IntSlot(i) => Expr::MayFailInt(*i),
+            Expr::BoolSlot(i) => Expr::MayFailBool(*i),
+            Expr::Neg(a) => Expr::Neg(Box::new(to_may_fail(a))),
+            Expr::Not(a) => Expr::Not(Box::new(to_may_fail(a))),
+            Expr::IntBin(op, a, b) => Expr::IntBin(*op, Box::new(to_may_fail(a)), Box::new(to_may_fail(b))),
+            Expr::Cmp(op, a, b) => Expr::Cmp(*op, Box::new(to_may_fail(a)), Box::new(to_may_fail(b))),
+            Expr::And(a, b) => Expr::And(Box::new(to_may_fail(a)), Box::new(to_may_fail(b))),
+            Expr::Or(a, b) => Expr::Or(Box::new(to_may_fail(a)), Box::new(to_may_fail(b))),
+            other => other.clone(),
+        }
+    }
+    fn skeleton(e: &Expr) -> String {
+        match e {
+            Expr::IntConst(0) => "0".to_string(),
+            Expr::IntConst(1) => "1".to_string(),
+            Expr::IntConst(-1) => "-1".to_string(),
+            Expr::IntConst(_) => "K".to_string(),
+            Expr::BoolConst(b) => format!("{b}"),
+            Expr::IntSlot(i) => format!("x{i}"),
+            Expr::BoolSlot(i) => format!("b{i}"),
+            Expr::MayFailInt(i) => format!("e{i}"),
+            Expr::MayFailBool(i) => format!("p{i}"),
+            Expr::Neg(a) => format!("(-{})", skeleton(a)),
+            Expr::Not(a) => format!("(!{})", skeleton(a)),
+            Expr::IntBin(op, a, b) => format!("({} {op} {})", skeleton(a), skeleton(b)),
+            Expr::Cmp(op, a, b) => format!("({} {op} {})", skeleton(a), skeleton(b)),
+            Expr::And(a, b) => format!("({} and {})", skeleton(a), skeleton(b)),
+            Expr::Or(a, b) => format!("({} or {})", skeleton(a), skeleton(b)),
+        }
+    }
+    fn commute_top(e: &Expr) -> Option<Expr> {
+        match e {
+            Expr::IntBin(op @ (IntOp::Add | IntOp::Mul | IntOp::BitAnd), a, b) => {
+                Some(Expr::IntBin(*op, b.clone(), a.clone()))
+            }
+            Expr::Cmp(op, a, b) => {
+                let flipped = match op {
+                    CmpOp::Eq => CmpOp::Eq,
+                    CmpOp::Ne => CmpOp::Ne,
+                    CmpOp::Lt => CmpOp::Gt,
+                    CmpOp::Le => CmpOp::Ge,
+                    CmpOp::Gt => CmpOp::Lt,
+                    CmpOp::Ge => CmpOp::Le,
+                };
+                Some(Expr::Cmp(flipped, b.clone(), a.clone()))
+            }
+            _ => None,
+        }
+    }
+
+    let basis_lhs_set: BTreeSet<Expr> = basis.iter().map(|(l, _, _, _)| l.clone()).collect();
+    let mut may_fail_empirical = 0usize;
+    let mut total_slot_only = 0usize;
+    let mut commuted_pairs = 0usize;
+    let mut families: BTreeSet<String> = BTreeSet::new();
+    let mut multi_use_lhs = 0usize;
+
+    fn slot_uses(e: &Expr) -> usize {
+        match e {
+            Expr::IntSlot(_) | Expr::BoolSlot(_) => 1,
+            Expr::Neg(a) | Expr::Not(a) => slot_uses(a),
+            Expr::IntBin(_, a, b) | Expr::Cmp(_, a, b) | Expr::And(a, b) | Expr::Or(a, b) => {
+                slot_uses(a) + slot_uses(b)
+            }
+            _ => 0,
+        }
+    }
+
+    for (lhs, rhs, _, _) in &basis {
+        let mf_l = to_may_fail(lhs);
+        let mf_r = to_may_fail(rhs);
+        // Also require single-use on both sides for effect/failure count preservation
+        let single_use = slot_uses(lhs) <= 1 && slot_uses(rhs) <= 1;
+        if single_use && ev.check_equiv(&mf_l, &mf_r).is_ok() {
+            may_fail_empirical += 1;
+        } else {
+            total_slot_only += 1;
+            if slot_uses(lhs) > 1 {
+                multi_use_lhs += 1;
+            }
+        }
+        if let Some(swapped) = commute_top(lhs)
+            && swapped != *lhs
+            && basis_lhs_set.contains(&swapped)
+            && lhs < &swapped
+        {
+            commuted_pairs += 1;
+        }
+        families.insert(format!("{} ==> {}", skeleton(lhs), skeleton(rhs)));
+    }
+
     println!(
-        "\n=== IRREDUCIBLE VERIFIED REWRITE BASIS ({} rules, collapsed from {} total) ===",
+        "\n=== EMPIRICALLY EQUIVALENT CANDIDATE BASIS ({} rules, collapsed from {} total; NOT universally proved) ===",
         basis.len(),
         discovered_rules.len()
     );
+    println!("=== PHASE III BASIS IRREDUCIBILITY & SOUNDNESS AUDIT ===");
+    println!("  Total basis rules (no reducible proper subexpr): {}", basis.len());
+    println!("  Single-use & MayFail-safe (empirical, 10,577 envs): {may_fail_empirical}");
+    println!("  Requires total/effect-free slot (or repeats slot): {total_slot_only} (of which multi-use LHS: {multi_use_lhs})");
+    println!("  Top-level commuted duplicate pairs within basis: {commuted_pairs}");
+    println!("  Distinct constant-abstracted rule skeletons: {}", families.len());
+    println!("  Note: Empirical equivalence over 10,577 finite environments is NOT universal proof.");
+    println!("        Only `RemPow2BitAnd.lean` (kernel-checked in Lean v4.35.0) is SPEC_PROVED.");
     println!("-- Int & strength-reduction rules --");
     for (lhs, rhs, op_saved, node_saved) in &basis {
         let s = format!("{lhs} ==> {rhs}");

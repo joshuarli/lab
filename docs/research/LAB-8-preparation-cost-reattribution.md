@@ -1,5 +1,5 @@
 # LAB-8: On live `xsh@93f6b993`, how much warm startup cost is still decode/verify (XSH-483), and how do we close the resealed proof-table trust gap?
-Status: accepted
+Status: completed
 Priority: P2 (assumed)
 Effort: M
 
@@ -91,6 +91,13 @@ Whether XSH-483's intended threat model relies on OS cache-directory isolation
 
 - **Disposition & accurate terminology:** Adopt **Option B** (`0006-fix-cache-validate-proof-DAG-acyclicity-and-in-place.patch`): zero measurable warm-hit latency overhead vs Option A, closes cyclic-node stack-overflow crash vectors and scheduled-instruction `in_place` forgery at load time, while keeping XSH-483's accepted **structural-verified + locally-checked trusted caching** boundary (NOT full proof-carrying code; semantic child-propagation marks remain trusted under local private-cache ownership and are auditable via `XSH_PREPARED_CACHE_ORACLE=1`).
 - **Downstream owner:** XSH prepared-cache / XSH-483 campaign (`src/runtime/eval/indexed/full/structure.rs`, `tests/runtime/prepared_cache.rs`).
+
+### Phase III Convergence Update (2026-12-25)
+- **Disposition:** **ADVANCE hardened Option B** (`lab/singularity/patches-phase3/0003-fix-cache-bound-proof-DAG-depth-sharing-row-forest-a.patch`, rebased onto `xsh@d99a097c` with sidecar `KEY.proof-TAG.xshprep` support as commit `d9c4ba4c`).
+- **Hardening beyond Phase II acyclicity:** `ProofBounds::check` now enforces strictly $O(N)$ structural bounds: `in_place` tag-class eligibility (`Operands | ExprValueBlock | StmtValue`), trailing `ImmediateRow::End`, `ImmediateNode` & `ImmediateLazy` strict post-order + forest (`in_degree <= 1`, eliminating $2^{60}$ diamond DoS) + `height <= HEIGHT_LIMIT` (`128`, eliminating stack overflow) + child kind/op checks + `Lazy => node == NO_NODE`, and `ImmediateRow` block-segment forest + iterative cycle & nesting-depth (`<= HEIGHT_LIMIT + 1`) validation.
+- **Verification:** `30/30` `image_round_trip::` unit tests (including **28** adversarial `PROOF_FORGERIES` and honest eligible-tag oracle test); `74/74` `runtime::prepared_cache::*` integration tests (including new sidecar healing test `prepared_cache_refuses_resealed_forged_scheduled_in_place_and_heals_sidecar_proof`).
+- **Quiet 7-round warm delta vs `xsh@d99a097c` (`stuff-repomod-help`):** `57.05 -> 56.86 ms` (**`-0.34%`**, zero regression), preserving **`116×` E2E / `130×` excess-over-empty** warm speedup over `6,476 ms` uncached. Trust classification remains **structural-verified + locally-checked trusted caching** (NOT untrusted PCC). See [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md).
+
 
 
 
