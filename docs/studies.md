@@ -49,17 +49,14 @@ it there. The lab keeps the page and the measurements, and links to it.
 
 ## Queue
 
-1. **Map iteration.** Why do authors get loops over a map wrong? Approved on
-   2026-12-25 and not started. The [handoff](roadmap.md#resume-here) has the
-   starting points.
-
-A new study needs a question that a mistake count, a fleet program or a review
-raised.
+The queue is empty. A new study needs a question that a mistake count, a fleet
+program or a review raised.
 
 ## Finished
 
 | Study | Outcome |
 | --- | --- |
+| [Map iteration](../lab/evidence/refresh/2026-12-25-map-iteration.md) | Reject. All 13 programs put their own names in `for {key, value} in m`, and the message already gives the right form. A machine repair for it is an open question. |
 | [Map lookup](../lab/evidence/refresh/2026-12-24-map-lookup.md) | Adopt `m.get(k) ?? null` ([XSH #1367](https://github.com/laputa-systems/xsh/pull/1367)). Reject a second lookup method and a changed `get`. |
 | [Structured diagnostics](../lab/evidence/refresh/2026-12-24-structured-diagnostics.md) | Reject. Text already led to a correct program in 34 of 45 repairs, and a new format could fix at most one more. |
 | [Durable workflows](../lab/evidence/refresh/2026-12-24-durable-workflows.md) | Reject a journal library. Keys made from inputs, fresh observation and saved trials already resume, and say more than step names. Found a lost restart in xsh-infra (Laputa LAP-171). |

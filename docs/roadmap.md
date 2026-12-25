@@ -52,31 +52,13 @@ separate from acceptance by a judge.
 
 State on 2026-12-25, 06:40 Pacific. No lab process, container or claim is
 active. All lab work is on master. Joshua approved everything below on
-2026-12-25 and then stopped the session, so start without asking again. Items 1
-and 3 can start now. Items 2 and 4 wait for the condition each one names.
+2026-12-25 and then stopped the session, so start without asking again. Item 3
+can start now. Items 2 and 4 wait for the condition each one names.
 
-1. **Study map iteration on paper.** The question: why do authors get loops over
-   a map wrong, and should XSH, a diagnostic or the guide change? It is the
-   cause of 13 of Ember's 122 corpus programs and the largest group in E3
-   without a finished study. Nothing is decided and no design is written.
-   - Follow [studies](studies.md#order-of-work): commit the page with its
-     decision rule first, then count. Make no model calls. The
-     [map lookup study](../lab/evidence/refresh/2026-12-24-map-lookup.md) is a
-     good pattern.
-   - The published count does not name the 13 programs, so find them again in
-     `lab/mistakes/programs/ember-*.submitted.txt`. The saved release files hold
-     only error codes. For the messages, copy each program to `main.xsh` in its
-     own directory, with `lab/mistakes/modules/TASK.txt` as `svc.xsh`, and run
-     `xsht check`. Check only; never run these programs on this host. All 409
-     pairs take more than six minutes one at a time, so start with Ember's.
-   - The guide of the installed `xsht` (`5490e600`) already teaches
-     `for {key, value} in m`, in key order. So first ask whether the 13 were
-     written without that line and whether the checker now names this form.
-   - A first pass over the corpus was stopped before anyone read its output. It
-     gave no result. Its files in `.work/tmp/mapiter` can be deleted.
-   - Joshua approved merging the XSH change that this study recommends,
-     including its page in `docs/rfc/`. It still has to meet the study's rule,
-     pass review and pass XSH's CI first.
+1. **Map iteration: done.** The [study](../lab/evidence/refresh/2026-12-25-map-iteration.md)
+   rejects any change to the language, the message or the guide. Next, decide
+   whether `check.destructure-field` on a map loop should carry a machine
+   repair. No XSH change is approved for that.
 2. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
    the Muse allowance resets. It is paused after 6 of its 20 trials. E5 in
    [agent-first XSH](#agent-first-xsh) has the steps. The worktree
