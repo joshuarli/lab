@@ -78,3 +78,26 @@ python3 -B lab/xinfer_rehearsal.py worker .work/tmp/xinfer-rehearsal/worker \
 5. `make xinfer-status` reports boundary cases as manual because the native
    gate is separate; the recorded output is in `xinfer/native/check.sh` and
    this evidence file.
+
+## Native boundary independent review
+
+A fresh read-only reviewer (`xinfer boundary review 2`, detached worktree at
+master `5d33353`) checked the bridge against MLX-C 3a683463, the patched XSH
+5490e600 tree and the native gate:
+
+- Capability ids are monotonic; `tensor_index` maps `id - 1` with owner,
+  thread and closed checks; stale aliases cannot alias a later tensor.
+- `unsafe impl Send for Tensor` and `Drop` are sound: evaluators run and drop
+  on one scoped worker thread; capabilities drop there through
+  `release_owned_capabilities`.
+- MLX-C wrappers are exception-safe; `mlx_array_new_data` copies the buffer,
+  the stream is passed by value and its wrapper freed after the call, and
+  readback requires `ready` plus finite aligned FP32 storage.
+- The patch integrates `Tensor` through the registry, sema, resource rule,
+  effects, program image (tag 54) and lowered ops; no omitted exhaustive site
+  was demonstrated.
+- The sandbox and negative controls in `check.sh` are effective; no Python
+  linkage was found.
+
+Verdict: APPROVE, no demonstrated defects. Verdict recorded as the required
+independent review of the native tensor boundary before opening XINF-1.
