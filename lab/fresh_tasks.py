@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -247,6 +248,8 @@ def malformed(seed: Seed, folder: Path, selected: list[str]) -> str | None:
         task = json.loads((folder / "task.json").read_text())
     except ValueError as error:
         return f"task.json is not JSON: {error}"
+    if not isinstance(task, dict):
+        return "task.json is not a JSON object"
     wanted = dict(id=seed.id, split=SPLIT, track=seed.track.value, xsh_api=selected)
     wrong = [f"{name} is {task.get(name)!r}, not {value!r}" for name, value in wanted.items() if task.get(name) != value]
     if not 5 <= len(task.get("variants", [])) <= 9 or task["variants"][0] != "public":
@@ -352,7 +355,24 @@ def make(bench: Bench, budget: Budget, seed: Seed, materials: dict[str, str]) ->
 
 
 def revise(bench: Bench, budget: Budget, seed: Seed, correction: str) -> None:
-    """Correct a finished task in a new session, then require both blind solutions to pass as they are."""
+    """Correct a finished task in a new session, then require both blind solutions to pass as they are. A failure restores the task, and so
+    does the next revision after an interrupted one."""
+    folder, before = bench.task(seed), bench.out / "before-revision" / seed.id
+    if before.exists():
+        shutil.rmtree(folder)
+        shutil.copytree(before, folder)
+    else:
+        shutil.copytree(folder, before)
+    try:
+        correct(bench, budget, seed, correction)
+    except BaseException:
+        shutil.rmtree(folder)
+        before.replace(folder)
+        raise
+    shutil.rmtree(before)
+
+
+def correct(bench: Bench, budget: Budget, seed: Seed, correction: str) -> None:
     folder = bench.task(seed)
     shown = [f"=== FILE {path.relative_to(folder)} ===\n{path.read_text()}=== END ===" for path in
              (folder / "task.json", folder / "fixture.py", folder / "reference.mts", *sorted((folder / "wrong").glob("*.mts")))]
@@ -409,6 +429,9 @@ def main() -> None:
         parser.error("--revise needs --only")
     bench = Bench(options.bench.resolve(), options.xsh.resolve(), options.xsht.resolve(), options.toolchain.resolve(), options.out.resolve())
     seeds = [Seed(row["id"], Track(row["track"]), row["idea"]) for row in json.loads(options.seeds.read_text())]
+    unknown = set(options.only) - {seed.id for seed in seeds}
+    if unknown:
+        parser.error(f"--only names no seed: {', '.join(sorted(unknown))}")
     budget = Budget(bench.out, options.dollars)
     shared = {track: gather(bench, examples) for track, examples in (
         (Track.NATIVE, ["pre4-lock-update", "pre4-proc-summary"]), (Track.SHARED, ["pre4-key-rotate", "pre4-incident-timeline"]))}
@@ -423,15 +446,23 @@ def main() -> None:
             if options.revise:
                 revise(bench, budget, seed, options.revise.read_text())
                 return True
-            path.write_text(json.dumps(make(bench, budget, seed, shared[seed.track]), indent=1))
+            partial = path.with_suffix(".partial")
+            partial.write_text(json.dumps(make(bench, budget, seed, shared[seed.track]), indent=1))
+            partial.replace(path)
             return True
-        except (RuntimeError, ValueError, KeyError, subprocess.SubprocessError, fleet.LostCall) as error:
+        except (RuntimeError, ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, fleet.LostCall) as error:
             print(f"{seed.id} stopped: {type(error).__name__}: {str(error)[:400]}", file=sys.stderr, flush=True)
             return False
 
     wanted = [seed for seed in seeds if not options.only or seed.id in options.only]
     with ThreadPoolExecutor(options.jobs) as pool:
-        done = list(pool.map(one, wanted))
+        try:
+            done = list(pool.map(one, wanted))
+        except KeyboardInterrupt:
+            pool.shutdown(wait=False, cancel_futures=True)
+            print("interrupted: finished tasks are kept, and the same command goes on with the others", file=sys.stderr)
+            signal.signal(signal.SIGINT, signal.SIG_DFL)
+            signal.raise_signal(signal.SIGINT)
     print(f"{sum(done)} of {len(wanted)} tasks finished, {fleet_reader.spent(bench.out / 'calls'):.2f} dollars used")
     raise SystemExit(0 if all(done) else 1)
 
