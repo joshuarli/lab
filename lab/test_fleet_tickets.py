@@ -126,7 +126,7 @@ def test_luna_gets_the_kept_exchange_and_no_tools(luna, monkeypatch, tmp_path):
     assert luna.ask("one", "question", "an-id") == ("first\n", 7, 5)
     luna.ask("two", "news", "an-id")
     luna.ask("three", "alone")
-    assert all("tools" not in body and body["store"] is False for body in sent)
+    assert all("tools" not in body and body["store"] is False and body["max_output_tokens"] == fleet.LONGEST_ANSWER for body in sent)
     assert sent[1]["input"] == [*sent[0]["input"], thought, message("first"), dict(role="user", content="news")]
     assert [item["role"] for item in sent[2]["input"]] == ["developer", "user"]
     assert "sk-secret" not in "".join(path.read_text() for path in tmp_path.rglob("*") if path.is_file())
@@ -157,6 +157,49 @@ def test_an_answer_of_another_model_than_the_one_asked_is_lost():
 def test_the_price_of_a_reading_counts_each_kind_of_token_once():
     usage = dict(input_tokens=1_000_000, output_tokens=100_000, input_tokens_details=dict(cached_tokens=300_000, cache_write_tokens=500_000))
     assert fleet_reader.cost(usage) == pytest.approx(0.2 * 2 + 0.3 * 0.1 + 0.5 * 2.5 + 0.1 * 10)
+
+
+class Reader:
+    def __init__(self, out, reply=None):
+        (out / "calls").mkdir(exist_ok=True)
+        self.out, self.reply, self.asked = out, reply, []
+
+    def ask(self, name, prompt):
+        self.asked.append(name)
+        call = self.out / "calls" / name
+        call.mkdir(exist_ok=True)
+        (call / "prompt.md").write_text(prompt)
+        if self.reply is None:
+            raise fleet.LostCall("cut")
+        usage = dict(input_tokens=10, output_tokens=10, input_tokens_details=dict(cached_tokens=0, cache_write_tokens=0))
+        (call / "response.json").write_text(json.dumps(answered(message(self.reply), model=fleet.SOL) | dict(usage=usage)))
+        return self.reply, 10, 10
+
+
+def test_a_replay_goes_on_with_the_prompts_that_have_no_valid_answer(tmp_path):
+    prompts = dict(one="1", two="2")
+    with pytest.raises(SystemExit):
+        fleet_reader.replay(prompts, Reader(tmp_path), 5)
+    (tmp_path / "calls/one/response.json").write_text(json.dumps(answered(message("x"), model=fleet.LUNA)))
+    first, second = Reader(tmp_path, "No defects."), Reader(tmp_path, "No defects.")
+    fleet_reader.replay(prompts, first, 5)
+    fleet_reader.replay(prompts, second, 5)
+    assert (first.asked, second.asked) == (["one", "two"], [])
+
+
+@pytest.mark.parametrize("response", [None, "{", '{"usage": null}'])
+def test_a_lost_reading_counts_as_the_most_it_can_have_cost(tmp_path, response):
+    lost = tmp_path / "calls/interrupted-1-one"
+    lost.mkdir(parents=True)
+    (lost / "prompt.md").write_text("prompt")
+    if response:
+        (lost / "response.json").write_text(response)
+    each, reader = fleet_reader.reserve("prompt"), Reader(tmp_path, "No defects.")
+    with pytest.raises(SystemExit):
+        fleet_reader.replay(dict(one="prompt"), reader, each * 1.9)
+    assert not reader.asked
+    fleet_reader.replay(dict(one="prompt"), reader, each * 2.1)
+    assert reader.asked == ["one"]
 
 
 def test_an_error_whose_body_cannot_be_read_loses_the_call(luna, monkeypatch):

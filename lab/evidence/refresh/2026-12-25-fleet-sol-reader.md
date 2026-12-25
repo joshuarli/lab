@@ -61,3 +61,9 @@ places to look, at 2 cents for each patch.
 
 The prompt asks for defects that can be shown, not for defects that matter. A prompt that asks for the second might do better. That would need new
 patches, because these are now known.
+
+### Correction to the budget
+
+The design says that the script starts no call that could pass the limit. The script as it ran did not guarantee that: it had no limit on one
+answer and did not count a lost call. The run was never near it, with $0.63 of $5, no lost call and no answer above 2,200 tokens. The script now
+limits each answer to 32,000 tokens, sets aside the most that a call can cost, and counts a lost call as that much.

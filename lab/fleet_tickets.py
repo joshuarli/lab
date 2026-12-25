@@ -38,6 +38,7 @@ LUNA = "gpt-6-luna"
 SOL = "gpt-6.2-sol"
 RESPONSES = "https://api.openai.com/v1/responses"
 RETRY_SECONDS = (5, 20, 60)
+LONGEST_ANSWER = 32_000
 CALL_LIMIT = 240
 ATTEMPTS = 3
 AUTHOR_SECONDS = 900
@@ -308,7 +309,8 @@ class Luna(Calls):
         """One reply. With a session, this object keeps the exchange, and the provider reads the unchanged start of it from its cache."""
         call = self.begin(name, text)
         items = [*self.kept.get(session, [dict(role="developer", content=self.system)]), dict(role="user", content=text)]
-        response = self.send(dict(model=self.model, input=items, reasoning=dict(effort="medium"), store=False, service_tier="default"))
+        response = self.send(dict(model=self.model, input=items, reasoning=dict(effort="medium"), store=False, service_tier="default",
+                                  max_output_tokens=LONGEST_ANSWER))
         (call / "response.json").write_text(json.dumps(response))
         answer = answer_from(response, self.model)
         if session:

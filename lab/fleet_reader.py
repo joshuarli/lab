@@ -4,14 +4,15 @@ The reader gets text and returns text. Nothing runs. The design is in lab/eviden
 """
 
 from argparse import ArgumentParser
+import fcntl
 import json
+import math
 from pathlib import Path
 
 import fleet_agent as agent
 import fleet_tickets as fleet
 
 DOLLARS_PER_MILLION = dict(fresh=2.0, cached=0.1, written=2.5, output=10.0)
-LARGEST_ANSWER = 0.5
 
 
 def cost(usage: dict) -> float:
@@ -20,30 +21,77 @@ def cost(usage: dict) -> float:
     return sum(amounts[name] * price for name, price in DOLLARS_PER_MILLION.items()) / 1e6
 
 
+def reserve(prompt: str) -> float:
+    """More than one call with this prompt can cost: a token has at least one byte."""
+    size = len(prompt.encode()) + len(agent.READER.encode())
+    return (size * DOLLARS_PER_MILLION["written"] + fleet.LONGEST_ANSWER * DOLLARS_PER_MILLION["output"]) / 1e6
+
+
+def answered(call: Path) -> str | None:
+    try:
+        return fleet.answer_from(json.loads((call / "response.json").read_text()), fleet.SOL).text
+    except (OSError, ValueError, fleet.LostCall):
+        return None
+
+
+def spent(calls: Path) -> float:
+    """What all calls cost. One without a readable answer counts as the most it can have cost."""
+    total = 0.0
+    for call in calls.iterdir():
+        try:
+            total += cost(json.loads((call / "response.json").read_text())["usage"])
+        except (OSError, ValueError, KeyError, TypeError):
+            prompt = call / "prompt.md"
+            total += reserve(prompt.read_text() if prompt.exists() else "")
+    return total
+
+
+def replay(prompts: dict[str, str], reader: fleet.Calls, dollars: float) -> None:
+    for name, prompt in prompts.items():
+        call = reader.out / "calls" / name
+        if answered(call) is not None:
+            if (call / "prompt.md").read_text() != prompt:
+                raise SystemExit(f"{call} answers another prompt: use a new output directory")
+            continue
+        before = spent(reader.out / "calls")
+        if before + reserve(prompt) > dollars:
+            raise SystemExit(f"at most ${before:.2f} is spent: the next call could pass the limit")
+        try:
+            reply, _, _ = reader.ask(name, prompt)
+        except fleet.LostCall as error:
+            raise SystemExit(f"{name}: {error}. Run the same command again to go on") from None
+        print(name, "reports" if agent.found(reply) else "no defects", f"${before:.2f} before", flush=True)
+
+
+def amount(text: str) -> float:
+    value = float(text)
+    if not (math.isfinite(value) and value > 0):
+        raise ValueError
+    return value
+
+
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="output directory of a finished run of fleet_agent.py")
-    parser.add_argument("out", type=Path, help="private output directory; an interrupted replay resumes in it")
+    parser.add_argument("out", type=Path, help="private output directory; the same command goes on after an interruption")
     parser.add_argument("--samples", type=int, default=2)
-    parser.add_argument("--dollars", type=float, required=True, help="start no call that could pass this limit")
+    parser.add_argument("--dollars", type=amount, required=True,
+                        help="start no call that could pass this limit at list prices; it covers this output directory")
     options = parser.parse_args()
-    reader = fleet.Sol(options.out.resolve(), agent.READER, agent.CALL_LIMIT)
-    prompts = {}
-    for row in map(json.loads, (options.run / "results.jsonl").read_text().splitlines()):
-        if row["readings"]:
-            again = options.run / "calls" / f"{row['ticket']}-again-reader-1" / "prompt.md"
-            prompts[row["ticket"]] = (again if again.exists() else options.run / "calls" / f"{row['ticket']}-reader-1" / "prompt.md").read_text()
-    for sample in range(1, options.samples + 1):
-        for ticket, prompt in prompts.items():
-            name = f"{ticket}-{sample}"
-            answers = options.out.glob("calls/*/response.json")
-            spent = sum(cost(json.loads(path.read_text())["usage"]) for path in answers)
-            if (options.out / "calls" / name / "response.json").exists():
-                continue
-            if spent + LARGEST_ANSWER > options.dollars:
-                raise SystemExit(f"${spent:.2f} is spent: the next call could pass the limit")
-            reply, _, _ = reader.ask(name, prompt)
-            print(name, "reports" if agent.found(reply) else "no defects", f"${spent:.2f} before", flush=True)
+    out = options.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(f"another replay uses {out}") from None
+        saved = {}
+        for row in map(json.loads, (options.run / "results.jsonl").read_text().splitlines()):
+            if row["readings"]:
+                again = options.run / "calls" / f"{row['ticket']}-again-reader-1" / "prompt.md"
+                saved[row["ticket"]] = (again if again.exists() else options.run / "calls" / f"{row['ticket']}-reader-1" / "prompt.md").read_text()
+        prompts = {f"{ticket}-{sample}": prompt for sample in range(1, options.samples + 1) for ticket, prompt in saved.items()}
+        replay(prompts, fleet.Sol(out, agent.READER, agent.CALL_LIMIT), options.dollars)
 
 
 if __name__ == "__main__":
