@@ -198,9 +198,9 @@ use the qualified name and task link to distinguish the two historical IDs.
    and [LAB-8 prepared-cache hardening](research/LAB-8-preparation-cost-reattribution.md).
    XSH #1635 merged and its exact release gates passed; all three tracked source
    issues closed. The measured shipping-product speed effect is inconclusive.
-   Finish [XTS #44](https://github.com/laputa-systems/xts/pull/44) and
-   [Buildlib #183](https://github.com/laputa-systems/buildlib/pull/183) qualification
-   and adoption. Neither downstream pin is merged; keep the research gate closed.
+   [XTS #44](https://github.com/laputa-systems/xts/pull/44) is merged after
+   passing native and independent parity gates. Finish [Buildlib #183](https://github.com/laputa-systems/buildlib/pull/183)
+   qualification and adoption; keep the research gate closed.
 2. After those three ship, hand general record layouts to the existing
    `experiments/native-lex` lane, then prioritize native polling cost and the
    XTS scanner. Do not revive the rejected interpreter patches. Do not treat

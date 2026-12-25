@@ -96,15 +96,22 @@ Fixture identity and exact expected stdout (all newline-terminated):
 
 ## Consumer qualification — still open
 
-- [XTS #44](https://github.com/laputa-systems/xts/pull/44): exact release pin
-  proposed; hosted native CI passed on Linux x86-64 and ARM64, with conformance
-  42/42 and performance-profile cases 8/8. Local smoke/parity still in progress;
-  not merged or adopted.
+- [XTS #44](https://github.com/laputa-systems/xts/pull/44): **adopted** at
+  `49834499fbd40d73368f02d5e95da061bd5be294`. The main pin is the exact
+  `b2930301` release, with no tree difference from tested `b68a0737`.
+  [Native CI 51836928603](https://github.com/laputa-systems/xts/actions/runs/51836928603)
+  passed on Linux x86-64 and ARM64, conformance 42/42, performance correctness
+  8/8 and no lint findings. Independent candidate/incumbent runs matched
+  16/16 across eight check, bundle, cache and smoke cases per product.
+  [Post-merge native 51837463514](https://github.com/laputa-systems/xts/actions/runs/51837463514)
+  was queued at recording; no post-merge result yet.
 - [Buildlib #183](https://github.com/laputa-systems/buildlib/pull/183): exact
   release pin proposed. VM and CI-filter gates green; native qualification
-  failed eight archive/installer refusal diagnostic cases with an earlier
-  archive error. Compatibility review active; no causal attribution to the
-  Phase III changes yet. Not merged or adopted.
+  failed eight archive/installer refusal diagnostic cases. Compatibility
+  review traced the earlier native tar preflight refusal to pre-Phase-III
+  XSH-671 (`11def3fcd3ef120a84f49cd6abd8988f3f750b5b`), with no safe-prefix
+  write and the destination unchanged. Review a narrowly scoped stronger
+  refusal contract in tests/docs; do not bypass policy. Not merged or adopted.
 
 Keep the next research phase gated. When both existing consumer paths qualify
 and adopt their pinned release, record the actual merge revisions and any
