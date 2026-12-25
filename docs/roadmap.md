@@ -50,7 +50,7 @@ separate from acceptance by a judge.
 
 State on 2026-12-25, 00:50 Pacific. Joshua resumed the roadmap that evening. No
 lab process, container or claim is active. All lab work is on master. Items 1,
-2 and 4 are waiting for the condition each one names. Take these in order:
+2 and 5 are waiting for the condition each one names, and 3 and 4 for review. Take these in order:
 
 1. **Finish Ember's second-reader run**, from 2026-12-27 16:00 Pacific, when
    the Muse allowance resets. It is paused after 6 of its trials. E5 in
@@ -91,7 +91,10 @@ lab process, container or claim is active. All lab work is on master. Items 1,
      `.cargo/config`, which Cargo prefers over `config.toml`.
    - [XSH #1583](https://github.com/laputa-systems/xsh/issues/1583) reports the
      `Map.set` failure.
-4. **Count agents' first XSH errors again** once enough sessions have used the
+4. **Land [Laputa #207](https://github.com/laputa-systems/laputa/pull/207)**, which
+   waits for review and passes CI. It closes LAP-192: two builds of one bundle
+   key no longer clear each other's staged files.
+5. **Count agents' first XSH errors again** once enough sessions have used the
    new shell guide. Its pin merged only on 2026-12-24. Publish totals only, and never send transcripts to a model.
 
 The [first live queue](../lab/evidence/refresh/2026-12-24-fleet-live.md#results)
