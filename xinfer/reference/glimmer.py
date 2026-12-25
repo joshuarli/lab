@@ -96,6 +96,46 @@ def pack_codes(codes: list[int], bits: int) -> list[int]:
     return words
 
 
+def unpack_codes(packed: list[int], bits: int, count: int) -> list[int]:
+    out, have, acc, wi = [], 0, 0, 0
+    for _ in range(count):
+        while have < bits:
+            acc |= packed[wi] << have
+            wi += 1
+            have += 32
+        out.append(acc & ((1 << bits) - 1))
+        acc >>= bits
+        have -= bits
+    return out
+
+
+def verify_packing() -> None:
+    for bits in (4, 5, 6):
+        codes, scales, biases = make_affine(b"LAB-2-XINF-2-packing", 2, 128, bits, f"check{bits}")
+        packed = pack_codes(codes, bits)
+        if len(packed) != (len(codes) * bits + 31) // 32:
+            raise AssertionError(f"packed length for {bits} bits")
+        decoded = []
+        for i in range(len(codes)):
+            value = 0
+            for b in range(bits):
+                index = i * bits + b
+                value |= ((packed[index // 32] >> (index % 32)) & 1) << b
+            decoded.append(value)
+        if decoded != codes:
+            raise AssertionError(f"bit extraction mismatch for {bits} bits")
+        if unpack_codes(packed, bits, len(codes)) != codes:
+            raise AssertionError(f"unpack mismatch for {bits} bits")
+        if len(set(codes)) < (1 << bits) // 2 or min(codes) != 0 or max(codes) != (1 << bits) - 1:
+            raise AssertionError(f"unsigned range not exercised for {bits} bits")
+        rows = dequant_matrix(2, 128, codes, scales, biases, bits)
+        for c in range(128):
+            gidx = c // 64
+            expected = F32(codes[gidx * 64 + (c % 64)] * scales[gidx] + biases[gidx])
+            if rows[0][c] != expected:
+                raise AssertionError(f"dequant mismatch for {bits} bits at {c}")
+
+
 def dequant_matrix(rows: int, cols: int, codes: list[int], scales: list[float], biases: list[float], bits: int) -> list[list[float]]:
     g = groups(cols)
     out = []
@@ -246,6 +286,7 @@ def tensor_dict(cfg: Config, seed: bytes) -> dict[str, tuple[str, list[int], byt
 
 
 def export(cfg: Config, seed: bytes, directory: Path) -> None:
+    verify_packing()
     directory.mkdir(parents=True, exist_ok=True)
     tensors = tensor_dict(cfg, seed)
     write_safetensors(directory / f"{cfg.name}.safetensors", tensors)
@@ -305,24 +346,12 @@ def forward(cfg: Config, weights: dict, tokens: list[int]) -> dict[str, list[flo
     def lin(x_seq: list[list[float]], name: str, rows: int, cols: int) -> list[list[float]]:
         packed, scales, biases, bits = weights[name]
         g = groups(cols)
-        codes = unpack(packed, bits, rows * cols)
+        codes = unpack_codes(packed, bits, rows * cols)
         return [matmul_vec_affine(x, rows, cols, codes, scales, biases, bits) for x in x_seq]
-
-    def unpack(packed: list[int], bits: int, count: int) -> list[int]:
-        out, have, acc, wi = [], 0, 0, 0
-        for _ in range(count):
-            while have < bits:
-                acc |= packed[wi] << have
-                wi += 1
-                have += 32
-            out.append(acc & ((1 << bits) - 1))
-            acc >>= bits
-            have -= bits
-        return out
 
     tracers: dict[str, list[float]] = {}
     embed_packed, embed_scales, embed_biases, embed_bits = weights["embed_tokens"]
-    embed_codes = unpack(embed_packed, embed_bits, cfg.vocab * cfg.hidden)
+    embed_codes = unpack_codes(embed_packed, embed_bits, cfg.vocab * cfg.hidden)
     g = groups(cfg.hidden)
     hidden = []
     for token in tokens:
