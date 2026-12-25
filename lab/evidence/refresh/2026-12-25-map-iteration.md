@@ -44,3 +44,62 @@ for this study when this design was committed.
 - **Study new syntax** only if one form has a single meaning, at least 6
   programs wrote it, and it cannot be confused with a loop over keys.
 - If the count is far from 13, publish the difference and use the new count.
+
+## Result, 2026-12-25
+
+**Outcome: reject a change to the language, the message and the guide.** The
+hypothesis was wrong about the form. Nobody wrote `for k, v in m` or
+`m.items()`. The authors wrote XSH's braces and put their own names in them.
+
+### The programs
+
+Both checkers gave the same errors on all 122 programs: 26 accepted, 96
+refused. 13 programs have an error on a map loop, which confirms E3's count.
+Every one is `check.destructure-field`.
+
+| Written | Programs |
+| --- | --- |
+| Two names of their own, `for {name, account} in m` | `pre-dir-mirror-1`, `pre-feature-flags-1`, `pre-feature-flags-2`, `pre-user-sync-1`, `pre-user-sync-2`, `pre2-hosts-merge-1`, `pre2-tag-sync-1`, `pre3-email-bounce-1`, `pre3-ticket-dedupe-3`, `pre3-tsv-pivot-1`, `pre3-tsv-pivot-2` |
+| `key` and one name of their own, `for {key, items} in m` | `pre-template-render-7`, `pre3-ticket-dedupe-1`, and one loop of `pre3-tsv-pivot-1` |
+
+Two more, `pre-feature-flags-3` and `pre-template-render-6`, wrote the same
+loops, but a parse error hides them. The cause is one fact: an item is a record
+whose fields are always `key` and `value`, and braces select fields by name.
+Other loops in the corpus use `{key, value}` or `{key: k, value: v}` correctly.
+
+### The message
+
+All 13 messages name the form to write, for example
+`key: name, value: account`, and note that the fields are `key` and `value`.
+XSH `511404199` added that on 2026-12-22. Writing exactly that form removed
+every loop error. Six programs then pass the checker, and the other seven
+still have errors elsewhere. None was run, so passing is not a claim that they
+are right.
+
+### The rule
+
+| Option | Decision |
+| --- | --- |
+| Diagnostic | No change. 0 of 13 messages lack a working form, and the limit was 4. |
+| Guide | No change. The guide already had `for {key, value} in m` in `57ee69f9` and has it now. It does not say that the names are fixed. |
+| Syntax | No study. At least 6 programs wrote one form, but it does not have a single meaning. In `{a, b}` braces select fields by name, so reading them by position for maps alone would give braces two meanings. |
+
+### Found, and not decided here
+
+The message carries no machine repair, so `xsht lint --fix --only exact` leaves
+all 13 as they are. A repair would let the author loop fix them without a
+second call. The design did not register that option, so this study does not
+recommend it. It needs its own check first: the repair assumes that the first
+name is the key, and the exact list leaves out repairs that choose for the
+author. A swapped pair of the same type would pass the checker.
+
+### Limits
+
+- One author, and its first programs only.
+- The corpus shows what the author wrote, not whether today's message leads it
+  to a correct second program.
+
+### Reopen when
+
+Authors who saw today's message still get the loop wrong, or the repair is
+proposed for the exact list.
