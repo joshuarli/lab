@@ -55,6 +55,8 @@ Choose the details so that they need care: ordering, a failure in the middle, ma
   does, and that nothing else is printed or changed.
 - 5 to 8 variants. The first is "public" and shows the ordinary case. The others cover one rule each.
 - Compare JSON output after parsing it, and other output exactly. Strings sort by UTF-8 bytes. Check standard error only for being empty or not.
+- Set no trap that only one of the two languages meets. In particular, every string that is sorted is ASCII in every variant, so that sorting by
+  UTF-16 units gives the same order, and no wrong program differs only in that. Integers stay below 2^53. Keep to the inputs a real tool would meet.
 - A usage error needs a stated exit status and leaves everything unchanged.
 - Nothing may depend on the clock, on a random number, on timing finer than 200 ms or on the order a directory is listed in.
 - All files are under /work. The program runs as an ordinary user. Fixture commands may only use /bin/sh.
@@ -82,6 +84,19 @@ TRACK_RULES = {
     "shared": ("The task is shared: it has 2 to 5 capabilities with types, and setup returns the responses for every call a correct program can "
                "make. A failed result is {\"error\": {\"kind\": KIND, \"message\": TEXT, \"performed\": BOOL}}. The description names each call as in the examples."),
 }
+REVISE = """This benchmark task is finished except for one correction:
+
+{correction}
+
+Change nothing else about what the task asks. Send only the files that change, each one whole. If nothing needs to change, send task.json as it is.
+To delete a wrong program, send it with nothing between its two lines.
+
+{format}
+
+# The files now
+
+{files}
+"""
 FAILED = """The harness found these problems:
 
 {problem}
@@ -223,7 +238,7 @@ def code(answer: str) -> str:
     return found.group(1) if found else answer
 
 
-def malformed(seed: Seed, folder: Path) -> str | None:
+def malformed(seed: Seed, folder: Path, selected: list[str]) -> str | None:
     """What is wrong with the shape of the task's files, or None."""
     for name in ("task.json", "fixture.py", "reference.mts"):
         if not (folder / name).exists():
@@ -232,7 +247,7 @@ def malformed(seed: Seed, folder: Path) -> str | None:
         task = json.loads((folder / "task.json").read_text())
     except ValueError as error:
         return f"task.json is not JSON: {error}"
-    wanted = dict(id=seed.id, split=SPLIT, track=seed.track.value, xsh_api=[])
+    wanted = dict(id=seed.id, split=SPLIT, track=seed.track.value, xsh_api=selected)
     wrong = [f"{name} is {task.get(name)!r}, not {value!r}" for name, value in wanted.items() if task.get(name) != value]
     if not 5 <= len(task.get("variants", [])) <= 9 or task["variants"][0] != "public":
         wrong.append("variants must be 5 to 8 names, public first")
@@ -256,15 +271,18 @@ def save(folder: Path, found: dict[str, str]) -> None:
     for name, body in found.items():
         path = folder / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(body)
+        if name.startswith("wrong/") and not body.strip():
+            path.unlink(missing_ok=True)
+        else:
+            path.write_text(body)
 
 
-def settle(bench: Bench, budget: Budget, seed: Seed, prompt: str, stage: str) -> None:
-    """Ask in the drafting session until the reference passes and every wrong program is caught."""
+def settle(bench: Bench, budget: Budget, seed: Seed, prompt: str, stage: str, selected: list[str] | None = None) -> None:
+    """Ask in the task's session until the reference passes and every wrong program is caught."""
     folder = bench.task(seed)
     for number in range(1, ROUNDS + 1):
         save(folder, files(budget.ask(f"{seed.id}-{stage}-{number}", prompt, session=seed.id)))
-        problem = malformed(seed, folder) or bench.reference(seed, Arm.TS) or bench.wrong(seed)
+        problem = malformed(seed, folder, selected or []) or bench.reference(seed, Arm.TS) or bench.wrong(seed)
         print(f"{seed.id} {stage} {number}: {'settled' if problem is None else problem[:160]!r}", file=sys.stderr, flush=True)
         if problem is None:
             return
@@ -316,6 +334,7 @@ def selectors(bench: Bench, budget: Budget, seed: Seed, names: str) -> list[str]
 
 def make(bench: Bench, budget: Budget, seed: Seed, materials: dict[str, str]) -> dict:
     folder = bench.task(seed)
+    shutil.rmtree(folder, ignore_errors=True)
     draft = DRAFT.format(id=seed.id, track=seed.track, idea=seed.idea, track_rule=TRACK_RULES[seed.track], used=materials["used"],
                          fixtures=materials["fixtures"], service=materials["service"], examples=materials["examples"], format=FORMAT)
     settle(bench, budget, seed, draft, "draft")
@@ -330,6 +349,24 @@ def make(bench: Bench, budget: Budget, seed: Seed, materials: dict[str, str]) ->
     task["xsh_api"] = selectors(bench, budget, seed, materials["names"])
     (folder / "task.json").write_text(json.dumps(task, indent=2, ensure_ascii=False) + "\n")
     return dict(id=seed.id, findings=findings, misses=misses)
+
+
+def revise(bench: Bench, budget: Budget, seed: Seed, correction: str) -> None:
+    """Correct a finished task in a new session, then require both blind solutions to pass as they are."""
+    folder = bench.task(seed)
+    shown = [f"=== FILE {path.relative_to(folder)} ===\n{path.read_text()}=== END ===" for path in
+             (folder / "task.json", folder / "fixture.py", folder / "reference.mts", *sorted((folder / "wrong").glob("*.mts")))]
+    selected = json.loads((folder / "task.json").read_text())["xsh_api"]
+    settle(bench, budget, seed, REVISE.format(correction=correction, format=FORMAT, files="\n\n".join(shown)), "revised", selected)
+    kept = (folder / "reference.mts").read_text()
+    (folder / "reference.mts").write_text((folder / "blind/reference.mts").read_text())
+    try:
+        problem = bench.reference(seed, Arm.TS)
+    finally:
+        (folder / "reference.mts").write_text(kept)
+    problem = problem or bench.reference(seed, Arm.XSH)
+    if problem:
+        raise RuntimeError(f"a blind solution no longer passes: {problem[:400]}")
 
 
 def text(*command: object) -> str:
@@ -366,7 +403,10 @@ def main() -> None:
     parser.add_argument("--dollars", type=float, required=True, help="no call starts once this much is spent at list prices")
     parser.add_argument("--jobs", type=int, default=4, help="tasks at once (default: 4)")
     parser.add_argument("--only", action="append", default=[], help="task id; may be repeated")
+    parser.add_argument("--revise", type=Path, help="file with one correction to make in finished tasks; needs --only")
     options = parser.parse_args()
+    if options.revise and not options.only:
+        parser.error("--revise needs --only")
     bench = Bench(options.bench.resolve(), options.xsh.resolve(), options.xsht.resolve(), options.toolchain.resolve(), options.out.resolve())
     seeds = [Seed(row["id"], Track(row["track"]), row["idea"]) for row in json.loads(options.seeds.read_text())]
     budget = Budget(bench.out, options.dollars)
@@ -377,9 +417,12 @@ def main() -> None:
 
     def one(seed: Seed) -> bool:
         path = results / f"{seed.id}.json"
-        if path.exists():
+        if path.exists() and not options.revise:
             return True
         try:
+            if options.revise:
+                revise(bench, budget, seed, options.revise.read_text())
+                return True
             path.write_text(json.dumps(make(bench, budget, seed, shared[seed.track]), indent=1))
             return True
         except (RuntimeError, ValueError, KeyError, subprocess.SubprocessError, fleet.LostCall) as error:
