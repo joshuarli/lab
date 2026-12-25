@@ -88,7 +88,66 @@ def config_variants() -> None:
     return variants
 
 
+def check_real_metadata() -> None:
+    real = json.loads((ROOT / "xinfer/glimmer.json").read_text())
+    cfg = real["text_config"]
+    quant = real["quantization"]
+    tensors = json.loads((ROOT / "xinfer/fixtures/glimmer-tensors.json").read_text())
+    assert tensors["revision"] == "a1db109ecb5c61a0d95db69aa093311d5c7a0165"
+    table = tensors["tensors"]
+    layers = cfg["num_hidden_layers"]
+    quant_modules = ["language_model.model.embed_tokens", "language_model.lm_head"]
+    for i in range(layers):
+        for sub in ("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+                    "self_attn.gate_proj", "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"):
+            quant_modules.append(f"language_model.model.layers.{i}.{sub}")
+    norm_modules = ["language_model.model.norm"]
+    for i in range(layers):
+        for sub in ("input_layernorm", "post_attention_layernorm", "pre_feedforward_layernorm", "post_feedforward_layernorm"):
+            norm_modules.append(f"language_model.model.layers.{i}.{sub}")
+    expected = set()
+    overrides = {k: v for k, v in quant.items() if isinstance(v, dict)}
+    assert set(overrides) <= set(quant_modules)
+    bits_for = {k: v["bits"] for k, v in overrides.items()}
+    shapes = {}
+    for i in range(layers):
+        prefix = f"language_model.model.layers.{i}"
+        shapes[prefix + ".self_attn.q_proj"] = (cfg["num_attention_heads"] * cfg["head_dim"], cfg["hidden_size"])
+        shapes[prefix + ".self_attn.k_proj"] = (cfg["num_key_value_heads"] * cfg["head_dim"], cfg["hidden_size"])
+        shapes[prefix + ".self_attn.v_proj"] = (cfg["num_key_value_heads"] * cfg["head_dim"], cfg["hidden_size"])
+        shapes[prefix + ".self_attn.o_proj"] = (cfg["hidden_size"], cfg["num_attention_heads"] * cfg["head_dim"])
+        shapes[prefix + ".self_attn.gate_proj"] = (cfg["num_attention_heads"] * cfg["head_dim"], cfg["hidden_size"])
+        shapes[prefix + ".mlp.gate_proj"] = (cfg["intermediate_size"], cfg["hidden_size"])
+        shapes[prefix + ".mlp.up_proj"] = (cfg["intermediate_size"], cfg["hidden_size"])
+        shapes[prefix + ".mlp.down_proj"] = (cfg["hidden_size"], cfg["intermediate_size"])
+    shapes["language_model.model.embed_tokens"] = (cfg["vocab_size"], cfg["hidden_size"])
+    shapes["language_model.lm_head"] = (cfg["vocab_size"], cfg["hidden_size"])
+    for module in quant_modules:
+        rows, cols = shapes[module]
+        bits = bits_for.get(module, quant["bits"])
+        expected.update([module + ".weight", module + ".scales", module + ".biases"])
+        assert table[module + ".weight"] == ["U32", [rows, cols * bits // 32]], module
+        assert table[module + ".scales"] == ["BF16", [rows, cols // 64]], module
+        assert table[module + ".biases"] == ["BF16", [rows, cols // 64]], module
+    for module in norm_modules:
+        expected.add(module + ".weight")
+        assert table[module + ".weight"] == ["BF16", [cfg["hidden_size"]]], module
+    vision = [n for n in table if n not in expected]
+    assert len(vision) == 809
+    for name in vision:
+        assert name.startswith(("vision_tower.", "vision_adapter.", "vision_projection.")), name
+    pin = json.loads((ROOT / "xinfer/fixtures/glimmer-pin.json").read_text())
+    assert pin["revision"] == tensors["revision"]
+    paths = {e["path"]: e for e in pin["files"]}
+    assert paths["config.json"]["size"] == 31499 and paths["tokenizer.json"]["size"] == 28129897
+    assert paths["chat_template.jinja"]["size"] == 17034 and len(paths["chat_template.jinja"]["sha256"]) == 64
+    shards = sorted(p for p in paths if p.endswith(".safetensors"))
+    assert shards == [f"model-0000{i}-of-00005.safetensors" for i in range(1, 6)]
+    assert sum(paths[p]["size"] for p in shards) == 20558746941
+
+
 def prepare(directory: Path) -> None:
+    check_real_metadata()
     directory.mkdir(parents=True, exist_ok=True)
     for cfg in ref.CONFIGS.values():
         ref.export(cfg, SEED, directory)
@@ -113,8 +172,8 @@ def prepare(directory: Path) -> None:
     (directory / "mini-a-unknown-quant.json").write_text(json.dumps(unknown) + "\n")
 
 
-def reference(cfg: ref.Config) -> dict:
-    weights = ref.build_weights(cfg, SEED)
+def reference(cfg: ref.Config, bf16: bool = False) -> dict:
+    weights = ref.build_weights_bf16(cfg, SEED) if bf16 else ref.build_weights(cfg, SEED)
     out = {}
     for tag, tokens in SEQUENCES.items():
         out[tag] = ref.forward(cfg, weights, tokens)
@@ -233,6 +292,10 @@ def check(actual_path: Path, dev: str) -> int:
         expect(f"sanitize.{cfg.name}.keys", canonical_keys, tag="sanitize")
         expect(f"sanitize.{cfg.name}.raw_has_rotary", True, tag="sanitize")
         expect(f"sanitize.{cfg.name}.canon_has_rotary", False, tag="sanitize")
+    expect("vision.mini-a.dropped", True, tag="sanitize")
+    expect("vision.mini-a.valid", "weight-ok", tag="weight-map")
+    expect("bf16.mini-a.valid", "weight-ok", tag="weight-map")
+    expect("bf16.mini-a.cast_dtype", "f32", tag="weight-map")
 
     # weight map validation
     weight_errors = {
@@ -254,6 +317,8 @@ def check(actual_path: Path, dev: str) -> int:
     else:
         rel, absolute = 2e-5, 2e-5
     trace_problems: dict[str, list[str]] = {}
+    bf16_expected = reference(ref.CONFIGS["mini-a"], bf16=True)["cross"]
+    expect("bf16.mini-a.cross.logits", bf16_expected["logits"], rel, absolute, tag="intermediates")
     for cfg in ref.CONFIGS.values():
         expected_all = reference(cfg)
         for tag, expected in expected_all.items():

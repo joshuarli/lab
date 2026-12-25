@@ -266,7 +266,16 @@ export proc quant_bits(quant: Quant, module: Str) -> Result[Int, Error] {
   }
 }
 
-## Rewrite checkpoint tensor names into canonical graph names.
+pure vision_key(key: Str) -> Bool {
+  for component in ["vision_tower.", "vision_adapter.", "vision_projection.", "perception_emb_norm."] {
+    if key.starts_with(component) {
+      return true
+    }
+  }
+  false
+}
+
+## Rewrite checkpoint tensor names into canonical graph names and drop vision tensors.
 export proc sanitize(weights: Map[Str, Tensor]) -> Result[Map[Str, Tensor], Error] {
   var out: Map[Str, Tensor] = map.empty()
   for key in weights.keys() {
@@ -274,10 +283,30 @@ export proc sanitize(weights: Map[Str, Tensor]) -> Result[Map[Str, Tensor], Erro
       continue
     }
     let target = canonical_key(key)
+    if vision_key(target) {
+      continue
+    }
     if let Ok(_) = out.get(target) {
       return Err(error.failure(f"weight-duplicate:{target}"))
     }
     out = out.set(target, must_get(weights, key)?)
+  }
+  Ok(out)
+}
+
+## Cast every weight tensor to f32 for the graph's arithmetic.
+export proc to_f32(weights: Map[Str, Tensor]) -> Result[Map[Str, Tensor], Error] {
+  var out: Map[Str, Tensor] = map.empty()
+  for key in weights.keys() {
+    let value = must_get(weights, key)?
+    let dt = tensor.dtype(value)?
+    if dt == "f32" or dt == "u32" {
+      out = out.set(key, value)
+    } else if dt == "bf16" or dt == "f16" {
+      out = out.set(key, tensor.astype(value, "f32")?)
+    } else {
+      return Err(error.failure(f"cast-dtype:{key}"))
+    }
   }
   Ok(out)
 }
@@ -300,7 +329,9 @@ proc check_quant(weights: Map[Str, Tensor], quant: Quant, module: Str, rows: Int
   let weight = must_get(weights, module + ".weight")?
   let scales = must_get(weights, module + ".scales")?
   let biases = must_get(weights, module + ".biases")?
-  if tensor.dtype(weight)? != "u32" or tensor.dtype(scales)? != "f32" or tensor.dtype(biases)? != "f32" {
+  let scale_dtype = tensor.dtype(scales)?
+  let bias_dtype = tensor.dtype(biases)?
+  if tensor.dtype(weight)? != "u32" or (scale_dtype != "f32" and scale_dtype != "bf16") or (bias_dtype != "f32" and bias_dtype != "bf16") {
     return Err(error.failure(f"weight-dtype:{module}"))
   }
   if tensor.shape(weight)? != [rows, cols * bits / 32] {
@@ -317,7 +348,8 @@ proc check_quant(weights: Map[Str, Tensor], quant: Quant, module: Str, rows: Int
 
 proc check_norm(weights: Map[Str, Tensor], name: Str, hidden: Int, seen: Set[Str]) -> Result[Set[Str], Error] {
   let weight = must_get(weights, name)?
-  if tensor.dtype(weight)? != "f32" {
+  let dt = tensor.dtype(weight)?
+  if dt != "f32" and dt != "bf16" {
     return Err(error.failure(f"norm-dtype:{name}"))
   }
   if tensor.shape(weight)? != [hidden] {

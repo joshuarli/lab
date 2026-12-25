@@ -127,7 +127,8 @@ emit("real.quant.head_bits", glimmer.quant_bits(real_quant, "language_model.lm_h
 let scratch = tensor.from_f32([1], [1.0], dev)?
 var rules_raw: Map[Str, Tensor] = map.empty()
 for key in ["model.language_model.a", "model.b", "lm_head.c",
-            "layers.0.self_attn.rotary_emb.inv_freq", "other.d"] {
+            "layers.0.self_attn.rotary_emb.inv_freq", "other.d",
+            "vision_tower.layers.0.weight", "model.vision_projection.weight"] {
   rules_raw = rules_raw.set(key, scratch)
 }
 let rules = glimmer.sanitize(rules_raw)?
@@ -163,6 +164,27 @@ let check_b = match glimmer.validate(cfg_b, quant_b, weights_b) {
   Ok(_) => "weight-ok"
 }
 emit("weight.mini-b.valid", check_b)?
+
+## Real-checkpoint dtype layout: bf16 scales/biases/norms cast to f32 before the graph.
+let raw_bf = tensor.load_safetensors(root, p"mini-a-bf16.safetensors", dev)?
+let weights_bf_sanitized = glimmer.sanitize(raw_bf)?
+let check_bf = match glimmer.validate(cfg_a, quant_a, weights_bf_sanitized) {
+  Err(e) => e.message,
+  Ok(_) => "weight-ok"
+}
+emit("bf16.mini-a.valid", check_bf)?
+let weights_bf = glimmer.to_f32(weights_bf_sanitized)?
+emit("bf16.mini-a.cast_dtype", tensor.dtype(glimmer.must_get(weights_bf, "language_model.model.norm.weight")?)?)?
+let traced_bf = glimmer.forward_trace(cfg_a, quant_a, weights_bf, [3, 1, 4, 1, 5], dev)?
+emit("bf16.mini-a.cross.logits", traced_bf.logits)?
+let raw_vision = tensor.load_safetensors(root, p"mini-a-vision.safetensors", dev)?
+let weights_vision = glimmer.sanitize(raw_vision)?
+emit("vision.mini-a.dropped", !("vision_tower.layers.0.weight" in weights_vision) and !("vision_projection.weight" in weights_vision))?
+let check_vision = match glimmer.validate(cfg_a, quant_a, weights_vision) {
+  Err(e) => e.message,
+  Ok(_) => "weight-ok"
+}
+emit("vision.mini-a.valid", check_vision)?
 
 ## Weight validation rejections.
 for kind in ["missing", "extra", "shape", "dtype", "qshape"] {
