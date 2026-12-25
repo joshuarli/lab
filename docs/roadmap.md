@@ -15,10 +15,11 @@ campaign is [agent-first XSH](#agent-first-xsh).
 - **Neutrino-2 is not a local replacement.** Joshua allowed one local
   experiment. It failed as a scout and as an XSH author, and repaired 9 of 16
   small Python defects ([results](../lab/evidence/refresh/2026-12-24-neutrino.md)).
-- **Local inference is allowed again** (Joshua, 2026-12-25), but no active item
-  needs it. The Glimmer weights and the oMLX install were deleted to free disk space. The
+- **Local inference is allowed again** (Joshua, 2026-12-25). Routine work does
+  not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
-- **Parked:** oMLX work, quantization, speculative decoding, other engines,
+- **New parallel research:** [LAB-2 / xinfer](research/LAB-2-xinfer.md) — a Glimmer-only XSH inference hillclimb; start with offline preflight and tiny fixtures. No checkpoint restore or performance work by default.
+- **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
   fine-tuning and the paid Code Mode matrix.
 
 **What we know.** The checker rejected 41 of 61 first edits on real tickets,
@@ -197,7 +198,7 @@ qualification evidence and pins. XSH owns the language, its tools and its
 guide, and a study's prototype merges there only on Joshua's decision.
 Models, hosts and agents can change independently. Changing the author never changes how its work is judged.
 
-Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI or metered API inference. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
+Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI outside the explicitly scoped xinfer experiment; no new metered inference routes. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
 
 ## Sequence
 
@@ -206,7 +207,13 @@ Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) an
 Use the [research task format](research/README.md) for independent questions.
 Research proposals do not change the existing execution or merge authorization.
 
-No task is open. [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
+[LAB-2: xinfer](research/LAB-2-xinfer.md) is accepted for planning and offline
+preflight. Keep existing active commitments; use disjoint CPU lanes when
+available. Start at XINF-0, freeze the case ledger and qualify the hillclimb
+before implementation. Real Glimmer runs are sparse milestone proofs, not the
+agent or edit loop. Full functional correctness precedes all performance gates.
+
+[LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 
 ### Agent-first XSH
@@ -220,6 +227,7 @@ productive in XSH than in Python on real systems-glue tasks.
 | Critical | XSH ergonomics, diagnostics and exact repairs, the guide and agent skills, real fleet tasks, XSH Code Mode |
 | Periodic | The same comparison on a second model |
 | Maintenance only | The local Glimmer route |
+| Parallel research | xinfer: Glimmer-only, offline-first hillclimb ([LAB-2](research/LAB-2-xinfer.md)) |
 | Parked | oMLX, quantization, speculative decoding, other engines |
 
 **Loop.** Generate programs from real tasks. Verify them with independent
