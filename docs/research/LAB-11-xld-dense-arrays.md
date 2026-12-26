@@ -1,6 +1,6 @@
 # LAB-11: Dense scalar lists and non-copying iteration for the XLD runtime fixture
-Status: planned
-Priority: P2
+Status: prototype measured
+Priority: P1
 Effort: M
 
 ## Summary
@@ -65,3 +65,29 @@ index while `ForItems`/`CompIterator::Items` iterate instead of cloning through
   timing lever — P0 already removed the row-copy cost — while the reduced
   loop probe shows the 2x peak for loops over a shared list. It is still the
   right base for P1 (dense iteration must stay borrow-only).
+
+### Addendum (2026-12-26): P1 dense-scalar-list prototype measured
+
+Prototype branch `laputa-systems/xsh` `exp/lab-p1-dense-list` `2cf296b2b` on
+master `65cb98da1` (includes #1669 and P0b #1688), patch
+`xld-perf/p1/dense-prototype/dense-list.patch`. Internal `DenseList` behind
+`List[Int]` / `List[Int?]` (i64 vector; `Int?` adds a 1-bit presence
+bitmap), copy-on-write, chosen by comprehensions/literals at 16+ scalar
+elements; all reads borrow-only (iteration through P0b's
+`LoweredListItems::Dense`), `push`/`extend`/`+=` and element assignment stay
+dense until a type change degrades to `List`. Evidence:
+[2026-12-26-xld-p1-dense-prototype](lab/evidence/refresh/2026-12-26-xld-p1-dense-prototype.md).
+
+Reduced kernels (macOS aarch64 verification build, `xsht runtime-stats`,
+`XSH_PREPARED_CACHE=off`, raw JSON in
+`xld-perf/p1/dense-prototype/results/raw-aarch64/`): 1M `Int` comprehension
+peak 33.57 -> 8.40 MB (4.00x) and alloc 33.57 -> 8.41 MB (3.99x); 1M `Int?`
+3.93x / 3.93x; 10k x 40 `Int?` rows peak 24.55 -> 8.93 MB (2.75x), alloc
+1.50x; `sum_ints` 7.81x peak and 7.80x alloc (P0b removed the iteration
+clone); `iter_rows` 2.73x / 1.87x; `slice_row` 2.71x / 1.56x; `mutate_rows`
+2.71x / 1.45x; `read_index` 2.75x / 1.48x; `row_big` 3.90x / 3.71x.
+Targeted native tests on the rebased build: 14 files, 516 passed, 0 failed.
+
+Not ready to land: full `LoweredValue` wildcard audit + `cargo test --lib`,
+prepared-image dense tag (currently aliases to `List`), `UInt`/`Float`/`Bool`
+variants, and paired xld fixture measurement after it lands.
