@@ -204,3 +204,31 @@ construction as copy-on-write shared lists) is recorded in
 [LAB-10](LAB-10-xld-substrate-prototype.md) with the paired xld fixture
 measurements before/after. The patch is an isolated experimental XSH branch
 and draft PR; xld and XSH master were not changed.
+
+### Addendum (2026-12-26): x86_64 fixture parameterization landed and verified
+
+The XLD captain landed the parameterization on xld main at `9695f6c`
+(`TARGET=aarch64|x86_64 sh dev/runtime-fixture/run.sh`, committed
+`inputs.x86_64.tsv` SHA-256
+`8d6a5071c5fe09ef91e41bc625f2b012d03bda9d550cdd8b5b3ac69ed55d7ca0`, 1,218
+objects, 35,143,112 B; header aligned to `# rustc ..., target
+x86_64-unknown-linux-musl`). Running the landed script end to end on
+threadripper (AMD Ryzen 9 9950X 16-core, 32 threads, Alpine 7.3.9, pinned
+`xld-lab:89a7affcdcd18ad6` image; host load 55 -> 13 while a score refresh
+finished) gives 3 paired rounds, all passing verify, compare and behavior:
+
+| Round | mold wall ms / RSS MB | xld wall ms / user ms / RSS MB | output B (xld vs mold) |
+| --- | --- | --- | --- |
+| 1 (pre load 54.7) | 205 / 44.6 | 64,962 / 62,565 / 426.8 | 6,395,336 vs 6,419,640 |
+| 2 (pre load 20.0) | 258 / 41.9 | 57,835 / 56,287 / 428.0 | same |
+| 3 (pre load 12.8) | 172 / 43.8 | 58,105 / 56,823 / 431.1 | same |
+
+xld output SHA-256 `21156545…`, mold `a714b5ae…`; `compare.xsh` reports
+`equivalent semantics: segments 7 sections 39 symbols 2984 entry 2171456`;
+both outputs print the expected runtime line. The x86_64 closure is 3.4%
+smaller in output and xld's output is now 24,304 B (-0.38%) below mold's
+(LAB-9 measured +384 B at xld `c6a59fe`). Peak RSS ratio xld/mold is
+9.6-10.2x, consistent with LAB-9's 415-419 MB on the same host at lower load.
+The fixture's x86_64 path is reproducible from the landed xld script
+(`xld-perf/results/raw-x86-landed/`); this run used the pinned release pair
+(no P0 prototype), so it is the pre-prototype x86_64 baseline.

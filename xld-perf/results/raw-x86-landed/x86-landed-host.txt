@@ -1,0 +1,3 @@
+Linux threadripper 7.3.9-0-stable #1-Alpine SMP PREEMPT_DYNAMIC 2026-12-17 08:40:30 x86_64 Linux
+model name	: AMD Ryzen 9 9950X 16-Core Processor
+32
