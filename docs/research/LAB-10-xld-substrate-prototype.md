@@ -125,3 +125,38 @@ allocations/phase attribution carry the result); no xld-level prototype for
 P1; remaining 16.4 GB of execution allocation is in parse/emit small values
 and byte slices. Reopen when the XSH owner reviews the PR or when P1 is
 prototyped.
+
+### Addendum (2026-12-26): final PR #1669 runtime measured on rebased head
+
+The XSH captain folded the two follow-up fixes from the independent review
+(inline list-literal freezing and record-update replacement freezing) and its
+hardening into the PR branch, rebased on XSH master `d3eddeef4`
+(`exp/lab9-noncopy-reads` `97e443534`, test-only amend `9c4d8daeb`; runtime
+sources identical). Paired xld fixture link on the landed xld main `ab69a58`
+(aarch64 closure, base = XSH master `d3eddeef4` built verification-profile in
+the pinned `xsh-test:latest` image, p0 = `97e443534` built identically;
+alternating rounds, `XSH_PREPARED_CACHE=off`, container-local objects; evidence
+`lab/evidence/refresh/2026-12-25-xld-p0-prototype.md` §9, raw files
+`xld-perf/p0/results/raw-aarch64-final-97e443534/`, harness
+`xld-perf/p0/measure-final.sh`):
+
+- Outputs byte-identical for all 12 runs (SHA-256 `f6adabb3016114fe...`),
+  `compare.xsh` equivalent vs mold both builds, native run stdout matches.
+- Plain (3 runs): wall median 55,588 -> 51,442 ms (-7.5%; mean -6.3%), user
+  median 53,302 -> 46,370 ms (-13.0%; mean -12.4%); peak RSS median
+  533.4 -> 541.3 MB (unchanged/noise).
+- Instrumented phase CPU (2 runs): total 60.46 -> 49.34 s (-18.4%); emit
+  26.76 -> 18.94 s (-29.2%, -7.82 s), merge 12.54 -> 10.82 s (-1.71 s),
+  dynamic 2.63 -> 1.91 s; others within noise.
+- Allocation totals: execution bytes 47,690,407,577 -> 15,877,607,255
+  (-66.7%, ~31.8 GB); count 92,735,324 -> 92,558,477 (-0.2%); tracked peak
+  450.15 -> 450.25 MB (unchanged); preparation identical.
+- Main `ab69a58` has a ~20 GB lower baseline than `c6a59fe` after the landed
+  xld packs, so the same ~32 GB removed reads -66.7% rather than -75.9%;
+  emit stays the largest phase (18.9 s), merge second (10.8 s).
+- Local changed-path gate on the pre-rebase head passed every case
+  (test-runtime 180/180, runtime-unit 2230, runner-unit 30, trace-unit 4,
+  net-unit 72, net-explicit-dns 1, graviola-cpu 2, lowering-coverage 31);
+  the only repeated red was the load-sensitive 3 s ready timeout in
+  `runtime::process::active_networking_does_not_block_process_spawn_boundaries`,
+  which passes standalone in 2.35 s and is unrelated to the patch.
