@@ -314,7 +314,8 @@ sh xinfer/native/glimmer_tokenizer_test.sh fuzz 777 500   # random encode differ
   and the two new required identities `5/synthetic/disk-failure` and
   `5/synthetic/pressure` are in the CPU gate.
 - Real sessions (manual, one GPU job at a time, verified checkpoint at
-  `.work/tmp/x6/model`, pinned metadata at `.work/tmp/x6/hf`):
+  `.work/tmp/x6/model`, pinned metadata at `.work/tmp/x6/hf` prepared by
+  `python3 xinfer/native/glimmer_metadata_fetch.py .work/tmp/x6/hf`):
   `sh xinfer/native/real_short.sh gpu` and
   `sh xinfer/native/real_short_extra.sh gpu [tools]` run the short identities
   (teacher-forced logits, greedy decode, cold/warm continuation, streaming,

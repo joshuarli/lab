@@ -6,10 +6,12 @@
 2 metal reduced-graph sealed-shapes
 3 synthetic tokenizer template thinking greedy sampling stops grammar prefill chunking decode offsets wraparound cancel-restart
 3 metal cached-equivalence batched-equivalence
+4 replay discovery chat errors usage reasoning tool-splits malformed-json sse disconnect capacity admission fairness batching isolation cancel
 4 synthetic request admission bounds scheduler streaming tools fx-contract native-loop
-4 metal native-loop
+4 metal native-loop tiny-server tools multi-turn
+5 replay prefix eviction pressure corruption disk-failure restart invalidation stats
 5 synthetic blocks prefix-stats persist-restart invalidation corruption bounded disk-failure pressure
-5 metal server-restart
+5 metal server-restart hot-equivalence ssd-equivalence restart-equivalence
 6 offline tokenizer template weight-map layout http protocol kv-binary
 6 real-short logits greedy cold warm streaming tools cancellation
 6 real-manual long-context mixed-lanes ssd-restart memory fx sealed

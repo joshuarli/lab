@@ -35,10 +35,18 @@ in the CPU gates). Pinned metadata was fetched from
 - **Binary KV persistence** (`xinfer/prefix_cache.xsh`,
   `xinfer/native/stage5.*`): typed binary block files replacing JSON, with the
   format implemented independently in `stage5_oracle.py`.
-- **Ledger** (`xinfer/cases.txt`): reconciled with the delivered closing sets,
-  adding the required `5/synthetic/disk-failure` and `5/synthetic/pressure`
-  identities plus the `6/offline/*` and real-session lines; no earlier
-  identity was removed.
+- **Ledger** (`xinfer/cases.txt`): reconciled with the delivered closing sets.
+  Every original required identity is preserved alongside the delivered
+  names: the old `4/replay/*` identities are executed as the delivered
+  `4/synthetic/*` identities (plus `4/synthetic/native-loop`), the
+  `5/replay/*` identities as the delivered `5/synthetic/*` identities, and
+  `5/metal/restart-equivalence` as `5/metal/server-restart`. The original
+  `4/metal/tiny-server` and `4/metal/tools` obligations correspond to the
+  synthetic server identities and `4/metal/native-loop`; `4/metal/multi-turn`,
+  `5/metal/hot-equivalence` and `5/metal/ssd-equivalence` remain outstanding
+  obligations, and the delivered identities `5/synthetic/disk-failure` and
+  `5/synthetic/pressure` plus the `6/offline/*` and real-session lines are
+  added.
 
 ## Offline gate results
 
@@ -51,7 +59,7 @@ directory):
 | tokenizer vectors | `sh xinfer/native/glimmer_tokenizer_test.sh` | `check ok encode=42 segment=385 decode=62 detok=61` |
 | tokenizer fuzz | `sh xinfer/native/glimmer_tokenizer_test.sh fuzz 777 500` | 500 random texts matched pinned tokenizers |
 | template vectors | `sh xinfer/native/glimmer_template_test.sh` | `42 passed, 0 failed` |
-| protocol vectors | `sh xinfer/native/glimmer_protocol_test.sh` | `12 passed, 0 failed` (compact FX-style bodies) |
+| protocol vectors | `sh xinfer/native/glimmer_protocol_test.sh` | `13 passed, 0 failed` (compact FX-style bodies, integer temperature, server state after tick) |
 | HTTP replay | `sh xinfer/native/http_transport_test.sh` | `6/http/transport passed (23 scenarios, 23 exact checks, 1 semantic suite)` |
 | HTTP live smoke | `python3 xinfer/native/http_live_smoke.py` | loopback server served health/models + concurrent SSE |
 | stage 2 CPU | `sh xinfer/native/stage2.sh cpu` | all `2/synthetic/*` groups passed (includes BF16 and vision fixtures) |
@@ -59,10 +67,12 @@ directory):
 | stage 4 CPU | `sh xinfer/native/stage4.sh cpu` | all `4/synthetic/*` groups passed with the wire path |
 | stage 5 CPU | `sh xinfer/native/stage5.sh cpu` | all eight `5/synthetic/*` groups passed (binary block files, disk-failure, pressure) |
 
-The stage gates require the pinned `tokenizer.json` for
-`glimmer_tokenizer_test.sh` and `glimmer_protocol_test.sh` at
-`.work/tmp/x6/hf` (override with `XINFER_GLIMMER_TOKENIZER` /
-`XINFER_GLIMMER_METADATA`).
+The stage gates require the pinned metadata files (`config.json`,
+`tokenizer.json`, ...) at `.work/tmp/x6/hf` (override with
+`XINFER_GLIMMER_TOKENIZER` / `XINFER_GLIMMER_METADATA`).
+`python3 xinfer/native/glimmer_metadata_fetch.py .work/tmp/x6/hf` fetches and
+verifies only those metadata files against `glimmer-pin.json` (no weights) so
+the offline gates are reproducible from a clean checkout.
 
 ## Real checkpoint verification
 

@@ -23,6 +23,8 @@ def main() -> int:
         if not line.strip():
             continue
         name, _, raw = line.partition(" ")
+        if name in records:
+            raise SystemExit(f"duplicate record {name}")
         records[name] = json.loads(raw)
     problems: list[str] = []
     stats = {"points": 0, "max_abs": 0.0, "max_ratio": 0.0, "over": 0, "worst": None}

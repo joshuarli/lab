@@ -4,7 +4,7 @@ work=$PWD/.work/tmp/xinfer-native
 bin=$work/xsh/target/debug
 test -x "$bin/xsh" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
 test -x "$bin/xsht" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
-tok=${XINFER_GLIMMER_TOKENIZER:-"$HOME/repos/lab/.work/tmp/x6/hf/tokenizer.json"}
+tok=${XINFER_GLIMMER_TOKENIZER:-"$PWD/.work/tmp/x6/hf/tokenizer.json"}
 vectors=$PWD/xinfer/native/glimmer_tokenizer_vectors.json
 oracle=$PWD/xinfer/native/glimmer_tokenizer_oracle.py
 test -f "$tok" || { echo "missing tokenizer: $tok" >&2; exit 1; }
@@ -31,7 +31,7 @@ cp "$tok" "$run/tokenizer.json"
 if [ "$mode" = fuzz ]; then
   seed=${2:-12345}
   count=${3:-400}
-  py=${XINFER_GLIMMER_PYTHON:-"$HOME/repos/lab/.work/tmp/x6/venv-oracle/bin/python"}
+  py=${XINFER_GLIMMER_PYTHON:-"$PWD/.work/tmp/x6/venv-oracle/bin/python"}
   test -x "$py" || { echo "missing oracle python: $py" >&2; exit 1; }
   "$py" -B "$oracle" fuzz "$tok" "$seed" "$count" "$run/glimmer_tokenizer_vectors.json"
 else

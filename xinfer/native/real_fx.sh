@@ -2,8 +2,8 @@
 set -eu
 # Manual XINF-6 FX identity: pinned FX 0.0.20 client against the XSH native server.
 device=${1:-gpu}
-model=${XINFER_GLIMMER_MODEL:-"$HOME/repos/lab/.work/tmp/x6/model"}
-meta=${XINFER_GLIMMER_METADATA:-"$HOME/repos/lab/.work/tmp/x6/hf"}
+model=${XINFER_GLIMMER_MODEL:-"$PWD/.work/tmp/x6/model"}
+meta=${XINFER_GLIMMER_METADATA:-"$PWD/.work/tmp/x6/hf"}
 fx_bin=${FX_BIN:-"$HOME/.local/share/qwen4/fx/current/bin/fx"}
 root=$PWD
 work=$root/.work/tmp/xinfer-native
@@ -32,7 +32,7 @@ interrupt_check() {
 trap 'interrupt_check HUP' HUP
 trap 'interrupt_check INT' INT
 trap 'interrupt_check TERM' TERM
-for f in server.xsh tokenizer.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh http_transport.xsh; do
+for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh http_transport.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh "$run/admission.xsh"
@@ -45,6 +45,10 @@ path = sys.argv[1]
 data = json.load(open(path))
 model = data["providers"]["omlx"]["model_metadata"][data["models"]["omlx"]]
 model["max_output_tokens"] = 24
+model["context_window"] = 131072
+timeouts = data["providers"]["omlx"]["timeouts"]
+timeouts["first_response_ms"] = 5400000
+timeouts["stall_ms"] = 5400000
 json.dump(data, open(path, "w"), indent=2)
 PY
 cd "$run"

@@ -2,8 +2,8 @@
 set -eu
 # Manual XINF-6 real-checkpoint short session (Metal). Serialized: one GPU job.
 device=${1:-gpu}
-model=${XINFER_GLIMMER_MODEL:-"$HOME/repos/lab/.work/tmp/x6/model"}
-meta=${XINFER_GLIMMER_METADATA:-"$HOME/repos/lab/.work/tmp/x6/hf"}
+model=${XINFER_GLIMMER_MODEL:-"$PWD/.work/tmp/x6/model"}
+meta=${XINFER_GLIMMER_METADATA:-"$PWD/.work/tmp/x6/hf"}
 root=$PWD
 work=$root/.work/tmp/xinfer-native
 bin=$work/xsh/target/debug
@@ -14,7 +14,7 @@ python3 -B xinfer/native/glimmer_pin_verify.py "$model"
 export TMPDIR="$root/.work/tmp"
 run=$(mktemp -d "$TMPDIR/real-short.XXXXXXXX")
 trap 'rm -r "$run"' EXIT
-for f in server.xsh tokenizer.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh prefix_cache.xsh; do
+for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh prefix_cache.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh xinfer/policy/blocks.xsh "$run/"

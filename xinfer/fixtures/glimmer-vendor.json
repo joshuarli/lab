@@ -1,0 +1,18 @@
+{
+ "omlx_revision": "5a4b22628d5b209bab020c29ee951bf2add16c44",
+ "omlx_path": "omlx/patches/mlx_vlm_muse_glimmer_compat/vendor",
+ "mlx_vlm_revision": "36494b42c7676081aa3c14878b3175b90c2fedf4",
+ "mlx_lm_revision": "0d4d3d04f8ab7ce4a51e7209e8615755a48ba94d",
+ "mlx_version": "0.32.5",
+ "transformers_version": "5.25.1",
+ "tokenizers_version": "0.23.3",
+ "files": {
+  "mlx_vlm/models/activations.py": "2ce04422f5670d8c3507f723d33253632e14121f45f2aa8070b08544ea92dfc9",
+  "mlx_vlm/models/muse_glimmer/__init__.py": "9542549cdfaf54dad68de8512e43105fbc254d081f668541be16ba1908aa8328",
+  "mlx_vlm/models/muse_glimmer/config.py": "a1fc9d45d217de652ac9256b9a80968a71b69848cf66b6746a6ca0a36f7e8676",
+  "mlx_vlm/models/muse_glimmer/language.py": "8e3b70796536289a6abcaf9430eff366c6035bc4c55eb3373e3a2425a6f166e5",
+  "mlx_vlm/models/muse_glimmer/muse_glimmer.py": "04b19d43a1ff03c11696dcf3cb7186d079a82e1f28701809595af6dceca79885",
+  "mlx_vlm/models/muse_glimmer/processing_muse_glimmer.py": "db7d04a77f5941f2e7c7b0892c7baa4abd222666990dc80a5c640ddde9de84b0",
+  "mlx_vlm/models/muse_glimmer/vision.py": "c1cee51b11c15bbf23f0d859ef934ea90c72091aeae0a75fe57513c46b11b151"
+ }
+}

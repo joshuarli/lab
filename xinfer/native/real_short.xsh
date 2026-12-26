@@ -174,7 +174,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     emit("logits." + entry.name, rows)?
     emit("prompt." + entry.name, {tokens: prompt.len(), sha256: prompt_hash, full: full.len()})?
     if entry.name == "tools" {
-      let tools_body = "{\"stream\":true,\"max_tokens\":64,\"temperature\":0.0," + entry.body.byte_slice(1)
+      let tools_body = "{\"stream\":true,\"max_tokens\":80,\"temperature\":0.0," + entry.body.byte_slice(1)
       var srv = server.start_server(model_id, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
       srv = server.set_today(srv, today)
       srv = server.submit(srv, "t1", tools_body)?

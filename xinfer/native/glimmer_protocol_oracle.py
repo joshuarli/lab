@@ -107,6 +107,8 @@ def check(actual_path: Path, vectors_path: Path) -> int:
         if not line.strip():
             continue
         name, _, raw = line.partition(" ")
+        if name in records:
+            raise SystemExit(f"duplicate record {name}")
         records[name] = raw
     problems = []
     for case in vectors["cases"]:

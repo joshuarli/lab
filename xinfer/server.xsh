@@ -365,7 +365,7 @@ proc wire_parameters(tool: WireTool, item_span: wire_json.Span?, text: Str) -> R
   Ok(null)
 }
 
-proc wire_member(tool: WireToolMember, span: wire_json.Span?, text: Str, prefix: Str) -> Result[glimmer_template.ToolMember, Error] {
+proc wire_member(tool: WireToolMember, span: wire_json.Span?, text: Str) -> Result[glimmer_template.ToolMember, Error] {
   var name = tool.name ?? ""
   var description = tool.description
   var deferring = tool.defer_loading
@@ -386,7 +386,7 @@ proc wire_member(tool: WireToolMember, span: wire_json.Span?, text: Str, prefix:
       have_parameters = true
     }
   }
-  if !have_parameters and !have_parameters {
+  if !have_parameters {
     if let value = tool.parameters {
       parameters = json.encode(value)?
     }
@@ -412,12 +412,8 @@ proc wire_templates(text: Str, tools: List[WireTool]?) -> Result[List[glimmer_te
   }
   let root = wire_json.root_span(text)?
   var tool_spans: List[wire_json.Span] = []
-  if let tools_span = wire_json.raw_member(text, root, "tools")? {
-    var found = false
-    if let member = wire_json.find_member(text, root, "tools")? {
-      tool_spans = wire_json.raw_items(text, member)?
-      found = true
-    }
+  if let member = wire_json.find_member(text, root, "tools")? {
+    tool_spans = wire_json.raw_items(text, member)?
   }
   var i = 0
   for tool in list {
@@ -435,7 +431,7 @@ proc wire_templates(text: Str, tools: List[WireTool]?) -> Result[List[glimmer_te
       var j = 0
       for member in member_list {
         let mspan = if j < member_spans.len() { member_spans.get(j)? } else { null }
-        members += [wire_member(member, mspan, text, "")?]
+        members += [wire_member(member, mspan, text)?]
         j += 1
       }
       out += [glimmer_template.Tool(type: "namespace", name: tool.name ?? "", description: tool.description,

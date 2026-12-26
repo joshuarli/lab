@@ -21,7 +21,7 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/glimmer_template.xsh xinfer/glimmer_unicode.xsh xinfer/wire_json.xsh \
   xinfer/http_transport.xsh \
   xinfer/reference/glimmer.py xinfer/reference/tokenizer.py \
-  xinfer/fixtures/glimmer-pin.json xinfer/fixtures/glimmer-tensors.json \
+  xinfer/fixtures/glimmer-pin.json xinfer/fixtures/glimmer-tensors.json xinfer/fixtures/glimmer-vendor.json \
   xinfer/native/glimmer_tokenizer_test.sh xinfer/native/glimmer_tokenizer_test.xsh \
   xinfer/native/glimmer_tokenizer_oracle.py xinfer/native/glimmer_tokenizer_vectors.json \
   xinfer/native/glimmer_template_test.sh xinfer/native/glimmer_template_test.xsh \
@@ -36,6 +36,7 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/glimmer_real_cases.py xinfer/native/glimmer_real_reference.py \
   xinfer/native/glimmer_real_short_oracle.py xinfer/native/glimmer_real_manual_oracle.py \
   xinfer/native/glimmer_real_sealed.py xinfer/native/glimmer_pin_verify.py \
+  xinfer/native/glimmer_metadata_fetch.py \
   xinfer/native/real_short.xsh xinfer/native/real_short.sh \
   xinfer/native/real_manual.xsh xinfer/native/real_manual.sh \
   xinfer/native/real_short_extra.xsh xinfer/native/real_short_extra.sh \

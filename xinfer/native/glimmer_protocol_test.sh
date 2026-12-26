@@ -3,7 +3,7 @@ set -eu
 work=$PWD/.work/tmp/xinfer-native
 bin=$work/xsh/target/debug
 test -x "$bin/xsh" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
-meta=${XINFER_GLIMMER_METADATA:-"$HOME/repos/lab/.work/tmp/x6/hf"}
+meta=${XINFER_GLIMMER_METADATA:-"$PWD/.work/tmp/x6/hf"}
 vectors=$PWD/xinfer/native/glimmer_protocol_vectors.json
 oracle=$PWD/xinfer/native/glimmer_protocol_oracle.py
 test -f "$meta/config.json" || { echo "missing pinned metadata: $meta" >&2; exit 1; }
@@ -20,7 +20,7 @@ interrupt_check() {
 trap 'interrupt_check HUP' HUP
 trap 'interrupt_check INT' INT
 trap 'interrupt_check TERM' TERM
-for f in server.xsh tokenizer.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh; do
+for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh "$run/admission.xsh"

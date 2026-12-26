@@ -130,6 +130,17 @@ def densify_f32(model: nn.Module) -> nn.Module:
     return model
 
 
+def verify_vendor() -> None:
+    manifest = json.loads((ROOT / "xinfer/fixtures/glimmer-vendor.json").read_text())
+    for rel, digest in manifest["files"].items():
+        path = VENDOR / rel
+        if not path.is_file():
+            raise SystemExit(f"missing vendored file {rel}; extract omlx @ {manifest['omlx_revision']} {manifest['omlx_path']}")
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != digest:
+            raise SystemExit(f"vendored file hash mismatch: {rel}")
+
+
 def probe_ids(vocab: int) -> list[int]:
     ids = []
     state = 0x9E3779B97F4A7C15
@@ -169,6 +180,7 @@ def main() -> int:
     from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(str(meta), local_files_only=True)
+    verify_vendor()
     fixture = json.loads(cases_path.read_text())
     current_date = fixture["current_date"]
     vocab = 202048
@@ -179,6 +191,7 @@ def main() -> int:
     payload = {
         "checkpoint_revision": "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
         "reference": "omlx-5a4b2262-vendored-mlx_vlm-muse_glimmer",
+        "vendor_manifest": "xinfer/fixtures/glimmer-vendor.json",
         "precision": "f32" if f32_mode else "bf16",
         "device": str(mx.default_device()),
         "load_seconds": round(load_seconds, 2),

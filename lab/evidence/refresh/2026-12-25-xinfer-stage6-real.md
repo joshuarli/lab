@@ -28,7 +28,7 @@ dtype=mx.float32)`) for precision diagnostics.
 
 - `xinfer/native/glimmer_real_receipts.json` (BF16 pinned reference):
   `qa`, `qa_forced`, `hi`, `window` (2261 tokens), `code_forced`, `tools`
-  (72 greedy tokens). Load 6.1 s, 1463 text tensors.
+  (72 greedy tokens). Receipt load times: 3.51 s BF16, 5.96 s FP32-dense, 3.71 s sealed; 1463 text tensors.
 - `xinfer/native/glimmer_real_receipts_f32.json` (FP32-dense diagnostic):
   same cases.
 - `xinfer/native/glimmer_real_sealed_receipts.json` (BF16 pinned reference):
@@ -36,15 +36,19 @@ dtype=mx.float32)`) for precision diagnostics.
 
 ## Session 1: `6/real-short` (two invocations, one GPU job each)
 
-`sh xinfer/native/real_short.sh gpu` (main transcript) and
-`sh xinfer/native/real_short_extra.sh gpu [tools]` (follow-up for the
-8-token stream and 72-token tool call). Transcript:
-[2026-12-25-xinfer-real-short.jsonl](2026-12-25-xinfer-real-short.jsonl).
-Tokenizer load 16.6 s, model load 18.9 s, 1463 tensors.
+`sh xinfer/native/real_short.sh gpu` (main session) and
+`sh xinfer/native/real_short_extra.sh gpu [tools]` (follow-up runs that
+replaced the 4-token greedy, 3-token stream and 64-token tool rows after the
+script budgets were corrected to 8-token greedy/stream and 80-token tool
+calls). The committed transcript
+[2026-12-25-xinfer-real-short.jsonl](2026-12-25-xinfer-real-short.jsonl) is
+the merged, de-duplicated result (one record per name; the oracles reject
+duplicate records), matching what `real_short.sh` now produces. Tokenizer
+load 16.6 s, model load 18.9 s, 1463 tensors.
 
 | Identity | Evidence |
 | --- | --- |
-| `6/real-short/logits` | 12 sampled positions across `qa`, `qa_forced`, `hi`, `code_forced` and `window[2260]`: argmax equals the pinned BF16 receipt at every position; 1035 sampled probes/top values all within the revised tolerance (max abs 1.2085, max ratio 0.806 of `max(1.5, 0.15*abs)`); prompt token count and SHA-256 equal the receipt for every case (164, 164, 153, 2261, 168, 692 tokens). |
+| `6/real-short/logits` | 13 sampled positions across `qa`, `qa_forced`, `hi`, `code_forced`, `window[2260]` and `tools[691]`: argmax equals the pinned BF16 receipt at every position; all 1048 oracle points (argmax/values, at least 12 common top-16 ids, and 64 probes per position) are within the revised tolerance (max abs 1.2085, max ratio 0.806 of `max(1.5, 0.15*abs)`); prompt token count and SHA-256 equal the receipt for every case (164, 164, 153, 2261, 168, 692 tokens). |
 | `6/real-short/greedy` | `qa` 8 tokens `[328,19669,200023,3668,373,220,30,23]` and `hi` 8 tokens `[328,19669,200023,25181,1941,26,74269,24649]` equal the pinned receipts exactly; text `<think>What is 2+</think>` and `<think>Hi user. Respond friendly</think>`. |
 | `6/real-short/cold` | Cold chunked prefill of the 2261-token window prompt (32-token chunks) produced argmax 200023 and greedy `[328, 19669]` equal to the receipt; cold prefill of `hi` produced the receipt tokens. |
 | `6/real-short/warm` | Cold full continuation versus warm cache (153-token prefix prefill + 1-token decode) have the same argmax 328; max logit drift 0.0206 (limit 0.05). |
@@ -54,9 +58,12 @@ Tokenizer load 16.6 s, model load 18.9 s, 1463 tensors.
 
 Tolerance evidence (BF16 pinned reference vs FP32-dense diagnostic vs
 candidate), all argmax-equal: short prompts differ from the BF16 receipt by at
-most 0.61 in sampled logits (RMS 0.03-0.08) and from the FP32-dense receipt by
-0.047 (RMS 0.003-0.010); the 2261-token prompt differs from the BF16 receipt
-by up to 1.21 (RMS 0.30) and from the FP32-dense receipt by 0.264 (RMS 0.057).
+most 0.6132 in sampled logits (per-case RMS `qa 0.0899`, `qa_forced 0.0634`,
+`hi 0.0582`, `code_forced 0.0509`) and from the FP32-dense receipt by 0.0468
+(per-case RMS `0.0052/0.0046/0.0115/0.0037`); the 2261-token prompt differs
+from the BF16 receipt by up to 1.2085 (RMS 0.3298) and from the FP32-dense
+receipt by 0.2644 (RMS 0.0711). The FP32-dense receipt is a diagnostic for
+the six main cases (not sealed) and is not oracle-enforced.
 The gap between the two references is MLX's `quantized_matmul` versus dense
 FP32 matmul (seeded 1024x6656 projection: `7.4e-4` relative), amplified over
 52 layers. This is the basis of the append-only tolerance deviation recorded
@@ -77,17 +84,31 @@ Fixture: `xinfer/fixtures/glimmer-real-cases.json` and
 | `6/real-manual/ssd-restart` | First request (692-token tools prompt, 1 generated token) persisted 1 binary block (`cache/block-<hash>.bin`, 54,529,801 bytes, exactly the computed 13x512x2x128x4x2 full-layer payload plus 39x512 sliding payload and header/trailer). A fresh `open_store` recovered 1 block; the second request matched 512 tokens, restored that block (`restored=1`, `hits=1`), prefilled only the remaining 180 tokens and produced `[328,19669]` equal to the receipt (247 s debug run). |
 | `6/real-manual/memory` | Peak sampled RSS 6711 MB for the whole session; `vm.swapusage` used 6365 MB -> 6592 MB (+227 MB; total swap grew 7168 -> 17408 MB), `memory_pressure` 82% free at end. No threshold or pressure stop occurred. This is the debug-build footprint, not a tuned or concurrent-4-slot profile. |
 | `6/real-manual/sealed` | Three fresh prompts (`sealed_math` 165, `sealed_list` 166, `sealed_code` 164 tokens) matched the sealed receipt prompt tokens/SHA-256, argmax and sampled logits (242 points, max abs 0.155) and greedy tokens for `sealed_math` (`[328,19669]`). |
-| `6/real-manual/fx` | Pinned FX 0.0.20 client (`~/.local/share/qwen4/fx/current/bin/fx`) against the XSH native server on 127.0.0.1:8000 (see below). |
+| `6/real-manual/fx` | **Gap: not completed.** Pinned FX 0.0.20 client against the XSH native server with the real model (see below). |
 
-## Session 3: FX client against the XSH server (`6/real-manual/fx`)
+## Session 3: FX client against the XSH server (`6/real-manual/fx`) — GAP
 
 `sh xinfer/native/real_fx.sh gpu` starts `xinfer/native/serve_glimmer.xsh`
 (real tokenizer/config/weights, `server.start_server` native mode,
 `http_transport.serve_listener` on port 8000), then runs the pinned FX binary
-with `FX_PROVIDER=omlx` and a temporary copy of `fx/settings.json` whose only
-change bounds `max_output_tokens` to 24 and `context_window` to 4096, so a
-functional client check does not spend minutes generating. Result recorded in
-the run log below.
+with `FX_PROVIDER=omlx` and a temporary copy of `fx/settings.json` bounding
+`max_output_tokens` to 24 and raising the client timeouts to 90 minutes for
+the debug build. The pinned FX client sends a 7368-token prompt (built-in
+system prompt, skill/runtime context and 10 tool definitions; verified by
+running the captured request through `server.parse_wire_chat_request` and the
+real tokenizer, and with the integer `temperature: 1` value pinned as the
+`fx_integer_temperature` protocol vector). This run uncovered and fixed two
+server bugs: integer JSON sampling fields were rejected by the wire schema,
+and `take_events` reconstructed the server record without `real`/`today`, so
+the live HTTP path fell back to the synthetic parser after the first tick
+(regression checked in `glimmer_protocol_test`). After the fixes the live
+request was accepted and the server streamed for 387 s, then the FX client
+reported `incomplete stream` while the server stderr was empty; the cause was
+not established (a memory/lifetime limit of the debug build at the 7368-token
+prompt is suspected but unconfirmed). The identity is therefore recorded as a
+**remaining gap**: the FX wire contract is covered by deterministic replay and
+the captured live request parses through the real wire/template/tokenizer
+path, but no successful real-model FX turn completed.
 
 ## Remaining gaps (honest)
 
@@ -100,11 +121,17 @@ the run log below.
 - The tool-call identity demonstrates extraction and SSE framing of a
   complete real ATEM call from the model. A second turn feeding a tool result
   back through the real model was not run in this session.
-- The FX identity is a bounded single `fx ask` turn; it does not run a full
-  multi-turn agent loop.
+- The FX identity did not complete against the real model in the debug build
+  (see Session 3); FX compatibility is proven only at the deterministic replay
+  and wire-parsing level, not by a finished real `fx ask` turn or agent loop.
 - Real logits differ from the pinned oMLX BF16 reference above the original
   pre-registered `max(2e-2, 2e-2*abs)` tolerance; the append-only deviation
   records measured differences against both the BF16 reference and an
   FP32-dense diagnostic reference.
+- The `ssd-restart` transcript checks `matched=512`, `restored=1`, blocks and
+  the continuation tokens, but does not directly assert that only the
+  remaining 180 prompt tokens were prefilled (the script emits no pending
+  length field); a server that ignored the restored cache and re-prefilled
+  would not be caught by this transcript alone.
 - All real-session timings come from the debug XSH build; no throughput,
   TTFT or optimization claim is made (XINF-7 is not started).

@@ -122,15 +122,15 @@ optimization stay out. No XINF-7 tuning in this milestone.
 | `6/real-short/logits` | manual Metal session | real pinned checkpoint teacher-forced logits at selected positions within registered tolerance of the pinned oMLX reference receipt |
 | `6/real-short/greedy` | manual Metal session | greedy token trajectory matches the pinned reference on fixed prompts |
 | `6/real-short/cold` | manual Metal session | cold prompt completion matches reference tokens/text |
-| `6/real-short/warm` | manual Metal session | warm prefix reuse produces identical continuation with restored offset |
+| `6/real-short/warm` | manual Metal session | warm KV-cache continuation (prefix prefill + decode) has the same argmax and bounded drift as the cold continuation; SSD restore is covered by `ssd-restart` |
 | `6/real-short/streaming` | manual Metal session | SSE stream for a real prompt matches the non-stream result and FX grammar |
-| `6/real-short/tools` | manual Metal session | real model tool-call round trip through the ATEM template/extraction path |
+| `6/real-short/tools` | manual Metal session | complete one-turn real ATEM tool call extracted and streamed (no tool-result follow-up turn; see deviation register) |
 | `6/real-short/cancellation` | manual Metal session | cancel mid-generation frees the slot and emits the defined abort frames |
-| `6/real-manual/long-context` | manual Metal session | long prompt prefill and warm reuse within the frozen ceiling |
+| `6/real-manual/long-context` | manual Metal session | cold chunked prefill of a 2261-token prompt matches the receipt; the 131072-token ceiling was not run |
 | `6/real-manual/mixed-lanes` | manual Metal session | concurrent short/long lanes progress without starvation |
 | `6/real-manual/ssd-restart` | manual Metal session | persisted prefix blocks restore across a server restart in binary format |
-| `6/real-manual/memory` | manual Metal session | sampled footprint stays inside the guard; no swapout growth |
-| `6/real-manual/fx` | manual Metal session | pinned FX client talks to the XSH server end to end |
+| `6/real-manual/memory` | manual Metal session | host-sampled peak RSS and swap/pressure recorded for one session; no server memory guard exists and swap used grew 227 MB |
+| `6/real-manual/fx` | manual Metal session | **unproven gap**: deterministic replay and captured-request wire parsing pass, but no real-model FX turn completed (see stage record) |
 | `6/real-manual/sealed` | manual Metal session | fresh sealed prompts produce tokens/text consistent with receipts |
 
 ## Pre-registered tolerances
@@ -188,3 +188,37 @@ optimization stay out. No XINF-7 tuning in this milestone.
   model's greedy trajectory to reach an ATEM tool call within the session's
   token budget and the server to parse it. Independent review must confirm
   this deviation.
+
+- Review corrections (append-only, 2026-12-25 after independent review):
+  - Tolerance evidence numbers were corrected to the committed
+    transcripts: candidate vs BF16 reference per-case RMS `qa 0.0899`,
+    `qa_forced 0.0634`, `hi 0.0582`, `code_forced 0.0509`, `window 0.3298`
+    (maxima 0.6132 short, 1.2085 window); candidate vs FP32-dense diagnostic
+    RMS `0.0052/0.0046/0.0115/0.0037` short and `0.0711` window (maxima
+    0.0468 short, 0.2644 window). The FP32-dense clause is a diagnostic
+    reported for the six main cases (not sealed) and is not oracle-enforced;
+    the oracle enforces argmax equality and checks common top-16 ids (at
+    least 12 common) and the 64 probes within `max(1.5, 0.15*abs)`.
+  - `6/real-short/tools` proves one-turn complete ATEM call extraction and
+    SSE framing; feeding a tool result back and completing a second turn was
+    not run. `6/real-short/warm` compares cold and warm `forward_cached`
+    continuations; prefix-store restore is proven only by `ssd-restart`.
+    `6/real-manual/long-context` is cold chunked prefill at 2261 tokens; no
+    131072-token run or warm reuse at that length was performed. `memory` has
+    no server guard; swap used grew 227 MB with total swap growing 7168 to
+    17408 MB. `6/real-manual/fx` is an unproven gap. The case ledger keeps
+    every original required identity alongside the delivered names; the old
+    `4/replay/*` and `5/replay/*` lines are executed as the delivered
+    `4/synthetic/*` and `5/synthetic/*` identities, `4/metal/tiny-server` and
+    `tools` map to the synthetic server identities plus `4/metal/native-loop`,
+    `5/metal/restart-equivalence` maps to `5/metal/server-restart`, and
+    `4/metal/multi-turn`, `5/metal/hot-equivalence` and
+    `5/metal/ssd-equivalence` remain outstanding obligations.
+  - Reference provenance: `xinfer/fixtures/glimmer-vendor.json` pins the
+    SHA-256 of every vendored oMLX `mlx_vlm` file and the oMLX/mlx-vlm/mlx-lm
+    revisions; `glimmer_real_reference.py` verifies it before emitting
+    receipts. `xinfer/fixtures/glimmer-pin.json` records the file sizes and
+    SHA-256 values from the Hugging Face revision tree at the pin;
+    `glimmer_metadata_fetch.py` refetches and verifies the metadata-only files.
+  - `tokenizer.xsh` now imports `glimmer_unicode.xsh` instead of embedding a
+    duplicate copy; every sandbox/run directory copies both modules.
