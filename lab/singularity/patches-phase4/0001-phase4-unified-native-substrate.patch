@@ -1,0 +1,2207 @@
+diff --git a/experiments/native-lex/generated.rs b/experiments/native-lex/generated.rs
+index b715402b..17586437 100644
+--- a/experiments/native-lex/generated.rs
++++ b/experiments/native-lex/generated.rs
+@@ -1,26 +1,25 @@
+ use xsh::native_lex::{
+-    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, count_chars, failure, find,
++    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, bytes_at, count_chars, failure, find,
+     ord, parse_int, present, raise, same, text_in, unwrap,
+ };
+ 
+ pub struct Image {
+     shape0: Shape<6>,
+     shape1: Shape<5>,
+-    constant0: V,
+-    constant1: V,
+-    constant2: V,
+-    constant3: V,
++    constants: Vec<V>,
+ }
+ 
+ impl Image {
+     pub fn new(rt: &Runtime<'_>) -> Result<Self, String> {
++        let mut constants = Vec::with_capacity(4);
++        constants.push(V::str(""));
++        constants.push(V::str("("));
++        constants.push(V::str("["));
++        constants.push(V::str("{"));
+         Ok(Self {
+             shape0: rt.shape(["end", "last_line", "line", "literal", "start", "text"]),
+             shape1: rt.shape(["lines", "marks", "mates", "size", "tokens"]),
+-            constant0: V::str(""),
+-            constant1: V::str("("),
+-            constant2: V::str("["),
+-            constant3: V::str("{"),
++            constants,
+         })
+     }
+ }
+@@ -50,8 +49,8 @@ s5 };
+ let mut s8 = (0_i64);
+ let mut s9 = (1_i64);
+ let mut s44 = { let mut s10 = V::empty_list();
+-{ while (s8 < s3.borrow().count()) { rt.poll(At(0, 9295, 15814))?; let mut s11 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constant0.clone() };
+-let mut s12 = match s3.borrow().get(rt.add(s8, (1_i64), At(0, 9395, 9405))?) { Some(value) => value.to_owned(), None => image.constant0.clone() };
++{ while (s8 < s3.borrow().count()) { rt.poll(At(0, 9295, 15814))?; let mut s11 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
++let mut s12 = match s3.borrow().get(rt.add(s8, (1_i64), At(0, 9395, 9405))?) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
+ if matches!(s11.text(), " " | "\t" | "\r" | "\n") { if (s11.text() == "\n") { s9 = { let value = (1_i64); rt.add(s9, value, At(0, 9488, 9497))? };
+  }
+ s8 = { let value = (1_i64); rt.add(s8, value, At(0, 9508, 9520))? };
+@@ -96,7 +95,7 @@ if (match s3.borrow().get(s20) { Some(value) => value.text(), None => "" } == "\
+  } else { s20 = s8;
+  }
+  }
+-let mut s22 = match s3.borrow().get(s20) { Some(value) => value.to_owned(), None => image.constant0.clone() };
++let mut s22 = match s3.borrow().get(s20) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
+ if (((s11.text() == "c") && (s20 > s8)) && (s22.text() == "'")) { match { let a0 = s0; let a1 = s9; let a2 = "C character literal is unsupported"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 11226, 11290))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 11226, 11290))) };
+  }
+ if (s21 && (rt.sub(rt.sub(s20, s15, At(0, 11310, 11323))?, (if (s11.text() == "r") { { (1_i64) } } else { { (2_i64) } }), At(0, 11310, 11362))? > (255_i64))) { match { let a0 = s0; let a1 = s9; let a2 = "too many raw literal delimiters"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 11371, 11432))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 11371, 11432))) };
+@@ -117,7 +116,7 @@ s23 = true;
+ if s23 { s8 = rt.add(s20, (1_i64), At(0, 12239, 12248))?;
+ let mut s28 = false;
+ let mut s29 = (0_i64);
+-while (s8 < s3.borrow().count()) { rt.poll(At(0, 12308, 15280))?; let mut s30 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constant0.clone() };
++while (s8 < s3.borrow().count()) { rt.poll(At(0, 12308, 15280))?; let mut s30 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
+ if (s30.text() == s22.text()) { let mut s31 = rt.add(s8, (1_i64), At(0, 12439, 12449))?;
+ if s21 { let mut s32 = rt.sub(rt.sub(s20, s15, At(0, 12498, 12511))?, (if (s11.text() == "r") { { (1_i64) } } else { { (2_i64) } }), At(0, 12498, 12550))?;
+ let mut s33 = (0_i64);
+@@ -135,7 +134,7 @@ break;
+ if ((s30.text() == "\\") && !(s21)) { s8 = { let value = (1_i64); rt.add(s8, value, At(0, 12878, 12890))? };
+ if (s8 >= s3.borrow().count()) { break;
+  }
+-let mut s34 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constant0.clone() };
++let mut s34 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
+ if !(matches!(s34.text(), "\\" | "\"" | "'" | "n" | "r" | "t" | "0" | "x" | "u" | "\n" | "\r")) { match { let a0 = s0; let a1 = s9; let a2 = "unsupported Rust escape"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 13075, 13128))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 13075, 13128))) };
+  }
+ if (s34.text() == "\n") { s9 = { let value = (1_i64); rt.add(s9, value, At(0, 13163, 13172))? };
+@@ -149,7 +148,7 @@ if (match s3.borrow().get(rt.add(s8, (1_i64), At(0, 13458, 13468))?) { Some(valu
+ s8 = { let value = (2_i64); rt.add(s8, value, At(0, 13557, 13569))? };
+ let mut s35 = (0_i64);
+ let mut s36 = (0_i64);
+-while ((s8 < s3.borrow().count()) && (match s3.borrow().get(s8) { Some(value) => value.text(), None => "" } != "}")) { rt.poll(At(0, 13641, 14089))?; let mut s37 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constant0.clone() };
++while ((s8 < s3.borrow().count()) && (match s3.borrow().get(s8) { Some(value) => value.text(), None => "" } != "}")) { rt.poll(At(0, 13641, 14089))?; let mut s37 = match s3.borrow().get(s8) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
+ if (s37.text() != "_") { if !(text_in(s37.text(), "0123456789abcdefABCDEF")) { match { let a0 = s0; let a1 = s9; let a2 = "malformed Unicode escape"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 13854, 13908))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 13854, 13908))) };
+  }
+ s35 = { let value = (1_i64); rt.add(s35, value, At(0, 13929, 13941))? };
+@@ -161,7 +160,7 @@ if (((match s3.borrow().get(s8) { Some(value) => value.text(), None => "" } != "
+  }
+ if ((s36 > (1114111_i64)) || ((s36 >= (55296_i64)) && (s36 <= (57343_i64)))) { match { let a0 = s0; let a1 = s9; let a2 = "invalid Unicode scalar escape"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 14311, 14370))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 14311, 14370))) };
+  }
+- } else if (s34.text() == "x") { for mut s39 in [(1_i64), (2_i64)] { rt.poll(At(0, 14425, 14659))?; let mut s40 = match s3.borrow().get(rt.add(s8, s39, At(0, 14486, 14501))?) { Some(value) => value.to_owned(), None => image.constant0.clone() };
++ } else if (s34.text() == "x") { for mut s39 in [(1_i64), (2_i64)] { rt.poll(At(0, 14425, 14659))?; let mut s40 = match s3.borrow().get(rt.add(s8, s39, At(0, 14486, 14501))?) { Some(value) => value.to_owned(), None => image.constants[0].clone() };
+ if ((s40.text() == "") || !(text_in(s40.text(), "0123456789abcdefABCDEF"))) { match { let a0 = s0; let a1 = s9; let a2 = "malformed hexadecimal escape"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 14583, 14641))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 14583, 14641))) };
+  }
+  }
+@@ -207,7 +206,7 @@ s46 = { let value = (1_i64); rt.add(s46, value, At(0, 16066, 16077))? };
+ if (!(image.shape0.field(s49, 3, At(0, 16092, 16104))?.bool()) && matches!(image.shape0.field(s49, 5, At(0, 16109, 16118))?.text(), ")" | "]" | "}")) { if (s46 == (0_i64)) { match { let a0 = s0; let a1 = image.shape0.field(s49, 2, At(0, 16183, 16192))?.int(); let a2 = "unmatched closing delimiter"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 16162, 16224))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 16162, 16224))) };
+  }
+ let mut s50 = rt.list_at(s45.borrow(), rt.sub(s46, (1_i64), At(0, 16253, 16262))?, At(0, 16247, 16263))?.int();
+-let mut s51 = (if (image.shape0.field(s49, 5, At(0, 16288, 16297))?.text() == ")") { { image.constant1.clone() } } else if (image.shape0.field(s49, 5, At(0, 16321, 16330))?.text() == "]") { { image.constant2.clone() } } else { { image.constant3.clone() } });
++let mut s51 = (if (image.shape0.field(s49, 5, At(0, 16288, 16297))?.text() == ")") { { image.constants[1].clone() } } else if (image.shape0.field(s49, 5, At(0, 16321, 16330))?.text() == "]") { { image.constants[2].clone() } } else { { image.constants[3].clone() } });
+ if (image.shape0.field(rt.list_at(s44.borrow(), s50, At(0, 16368, 16383))?, 5, At(0, 16368, 16388))?.text() != s51.text()) { match { let a0 = s0; let a1 = image.shape0.field(s49, 2, At(0, 16424, 16433))?.int(); let a2 = "mismatched Rust delimiters"; xsh_3_invalid(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 3, At(0, 16403, 16464))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 16403, 16464))) };
+  }
+ { let key = s50; let value = V::int(s48); rt.int_map_store(&mut s47, key, value); }
+diff --git a/experiments/native-lex/generated_cases.rs b/experiments/native-lex/generated_cases.rs
+index 392b65a7..b18b2c98 100644
+--- a/experiments/native-lex/generated_cases.rs
++++ b/experiments/native-lex/generated_cases.rs
+@@ -1,5 +1,5 @@
+ use xsh::native_lex::{
+-    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, count_chars, failure, find,
++    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, bytes_at, count_chars, failure, find,
+     ord, parse_int, present, raise, same, text_in, unwrap,
+ };
+ 
+@@ -8,75 +8,51 @@ pub struct Image {
+     shape1: Shape<2>,
+     shape2: Shape<5>,
+     shape3: Shape<3>,
+-    constant0: V,
+-    constant1: V,
+-    constant2: V,
+-    constant3: V,
+-    constant4: V,
+-    constant5: V,
+-    constant6: V,
+-    constant7: V,
+-    constant8: V,
+-    constant9: V,
+-    constant10: V,
+-    constant11: V,
+-    constant12: V,
+-    constant13: V,
+-    constant14: V,
+-    constant15: V,
+-    constant16: V,
+-    constant17: V,
+-    constant18: V,
+-    constant19: V,
+-    constant20: V,
+-    constant21: V,
+-    constant22: V,
+-    constant23: V,
+-    constant24: V,
+-    constant25: V,
+-    constant26: V,
+-    constant27: V,
+-    check0: Requirement,
+-    check1: Requirement,
++    constants: Vec<V>,
++    checks: Vec<Requirement>,
+ }
+ 
+ impl Image {
+     pub fn new(rt: &Runtime<'_>) -> Result<Self, String> {
++        let mut constants = Vec::with_capacity(28);
++        constants.push(V::str("low"));
++        constants.push(V::str("none"));
++        constants.push(rt.prepared(25, 408)?);
++        constants.push(rt.prepared(25, 415)?);
++        constants.push(V::int(3_i64));
++        constants.push(rt.prepared(25, 405)?);
++        constants.push(V::str("moved"));
++        constants.push(V::str("empty"));
++        constants.push(V::str("short"));
++        constants.push(V::str("long"));
++        constants.push(rt.prepared(28, 449)?);
++        constants.push(V::str("same"));
++        constants.push(V::str("other"));
++        constants.push(rt.prepared(28, 466)?);
++        constants.push(rt.prepared(28, 469)?);
++        constants.push(rt.prepared(29, 500)?);
++        constants.push(rt.prepared(31, 565)?);
++        constants.push(rt.prepared(35, 719)?);
++        constants.push(rt.prepared(35, 727)?);
++        constants.push(rt.prepared(37, 765)?);
++        constants.push(V::str("zero"));
++        constants.push(V::str("not JSON"));
++        constants.push(V::str("not a text"));
++        constants.push(V::str("+"));
++        constants.push(V::str(""));
++        constants.push(rt.prepared(46, 1036)?);
++        constants.push(rt.prepared(46, 1043)?);
++        constants.push(rt.prepared(46, 1050)?);
++        let mut checks = Vec::with_capacity(2);
++        checks.push(rt.requirement(40, 831)?);
++        checks.push(rt.requirement(41, 852)?);
+         Ok(Self {
+             shape0: rt.shape(["after", "before", "counts", "kept", "total"]),
+             shape1: rt.shape(["first", "second"]),
+             shape2: rt.shape(["name", "note", "seen", "size", "start"]),
+             shape3: rt.shape(["at", "next", "text"]),
+-            constant0: V::str("low"),
+-            constant1: V::str("none"),
+-            constant2: rt.prepared(25, 408)?,
+-            constant3: rt.prepared(25, 415)?,
+-            constant4: V::int(3_i64),
+-            constant5: rt.prepared(25, 405)?,
+-            constant6: V::str("moved"),
+-            constant7: V::str("empty"),
+-            constant8: V::str("short"),
+-            constant9: V::str("long"),
+-            constant10: rt.prepared(28, 449)?,
+-            constant11: V::str("same"),
+-            constant12: V::str("other"),
+-            constant13: rt.prepared(28, 466)?,
+-            constant14: rt.prepared(28, 469)?,
+-            constant15: rt.prepared(29, 500)?,
+-            constant16: rt.prepared(31, 565)?,
+-            constant17: rt.prepared(35, 719)?,
+-            constant18: rt.prepared(35, 727)?,
+-            constant19: rt.prepared(37, 765)?,
+-            constant20: V::str("zero"),
+-            constant21: V::str("not JSON"),
+-            constant22: V::str("not a text"),
+-            constant23: V::str("+"),
+-            constant24: V::str(""),
+-            constant25: rt.prepared(46, 1036)?,
+-            constant26: rt.prepared(46, 1043)?,
+-            constant27: rt.prepared(46, 1050)?,
+-            check0: rt.requirement(40, 831)?,
+-            check1: rt.requirement(41, 852)?,
++            constants,
++            checks,
+         })
+     }
+ }
+@@ -110,7 +86,7 @@ return Ok({ let f0 = s6; let f1 = s4; let f2 = s8; let f3 = s7; let f4 = V::int(
+ }
+ 
+ fn xsh_1_checked(rt: &mut Runtime<'_>, image: &Image, s0: i64) -> Result<i64, Exit> {
+-if (s0 < (2_i64)) { return Err::<i64, Exit>({ let s2 = image.constant0.clone(); { let s3 = s0; raise("Case", "Case", "Failed", vec![("message", s2), ("code", V::int(s3))]) } });
++if (s0 < (2_i64)) { return Err::<i64, Exit>({ let s2 = image.constants[0].clone(); { let s3 = s0; raise("Case", "Case", "Failed", vec![("message", s2), ("code", V::int(s3))]) } });
+  }
+ return Ok::<i64, Exit>(s0);
+ }
+@@ -174,7 +150,7 @@ return Ok({ let mut items = Vec::new(); { let list = s3.borrow(); let mut positi
+ 
+ fn xsh_12_case_guard(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+ let mut s3 = rt.split(s1, ",");
+-let mut s4 = match s3.borrow().get(s0) { Some(value) => value.to_owned(), None => { return Ok(image.constant1.clone());
++let mut s4 = match s3.borrow().get(s0) { Some(value) => value.to_owned(), None => { return Ok(image.constants[1].clone());
+  unreachable!("a guard body that ends") } };
+ return Ok(s4);
+ }
+@@ -241,9 +217,9 @@ return Ok(s3);
+ 
+ fn xsh_25_size_of(rt: &mut Runtime<'_>, image: &Image, s0: &str, s1: i64, s2: R<'_>) -> Result<V, Exit> {
+ 
+-if (s0 == "") { return Ok(image.constant2.clone());
++if (s0 == "") { return Ok(image.constants[2].clone());
+  }
+-if ((s0.len() as i64) < s1) { return Ok(image.constant3.clone());
++if ((s0.len() as i64) < s1) { return Ok(image.constants[3].clone());
+  } else { return Ok(s2.to_owned());
+  }
+ unreachable!("a body without a value")
+@@ -260,23 +236,23 @@ return Ok(s4);
+ }
+ 
+ fn xsh_27_size_name(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+-return Ok({ let subject = s0.to_owned(); if subject.borrow().is("Empty") { { image.constant7.clone() } } else if subject.borrow().is("Short") { { image.constant8.clone() } } else if subject.borrow().is("Long") { { image.constant9.clone() } } else { unreachable!("a match that names every variant") } });
++return Ok({ let subject = s0.to_owned(); if subject.borrow().is_tag("Empty", 0) { { image.constants[7].clone() } } else if subject.borrow().is_tag("Short", 0) { { image.constants[8].clone() } } else if subject.borrow().is_tag("Long", 0) { { image.constants[9].clone() } } else { unreachable!("a match that names every variant") } });
+ }
+ 
+ fn xsh_28_case_variants(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+-let mut s3 = { let a0 = s1; let a1 = (3_i64); let a2 = image.constant5.borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?;
+-let mut s6 = { let a0 = s1; let a1 = (3_i64); let a2 = image.constant10.borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?;
+-let mut s7 = (if same(s3.borrow(), s6.borrow()) { { image.constant11.clone() } } else { { image.constant12.clone() } });
+-let mut s8 = (if (s0 > (1_i64)) { { image.constant13.clone() } } else { { image.constant14.clone() } });
++let mut s3 = { let a0 = s1; let a1 = (3_i64); let a2 = image.constants[5].borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?;
++let mut s6 = { let a0 = s1; let a1 = (3_i64); let a2 = image.constants[10].borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?;
++let mut s7 = (if same(s3.borrow(), s6.borrow()) { { image.constants[11].clone() } } else { { image.constants[12].clone() } });
++let mut s8 = (if (s0 > (1_i64)) { { image.constants[13].clone() } } else { { image.constants[14].clone() } });
+ if (!same(s3.borrow(), s8.borrow()) && !s3.borrow().is("Short")) { return Ok(V::concat(&[({ let a0 = s3.borrow(); xsh_27_size_name(rt, image, a0) }?).borrow().text(), "!", s7.text()]));
+  }
+-return Ok(V::concat(&[({ let a0 = s3.borrow(); xsh_27_size_name(rt, image, a0) }?).borrow().text(), s7.text(), ({ let a0 = { let a0 = s1; let a1 = s0; let a2 = image.constant5.borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?; xsh_27_size_name(rt, image, a0.borrow()) }?).borrow().text()]));
++return Ok(V::concat(&[({ let a0 = s3.borrow(); xsh_27_size_name(rt, image, a0) }?).borrow().text(), s7.text(), ({ let a0 = { let a0 = s1; let a1 = s0; let a2 = image.constants[5].borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?; xsh_27_size_name(rt, image, a0.borrow()) }?).borrow().text()]));
+ }
+ 
+ fn xsh_29_case_record_stores(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+-let mut s3 = { let f0 = image.constant15.clone(); let f1 = V::int((1_i64)); let f2 = V::str(s1); let f3 = V::empty_list(); let f4 = V::null(); image.shape2.record([f2, f4, f3, f0, f1]) };
++let mut s3 = { let f0 = image.constants[15].clone(); let f1 = V::int((1_i64)); let f2 = V::str(s1); let f3 = V::empty_list(); let f4 = V::null(); image.shape2.record([f2, f4, f3, f0, f1]) };
+ let mut s4 = s3.clone();
+-{ let value = { let a0 = s1; let a1 = (3_i64); let a2 = image.constant5.borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?; image.shape2.store(&mut s4, 3, value, At(0, 5701, 5729))?; }
++{ let value = { let a0 = s1; let a1 = (3_i64); let a2 = image.constants[5].borrow(); xsh_25_size_of(rt, image, a0, a1, a2) }?; image.shape2.store(&mut s4, 3, value, At(0, 5701, 5729))?; }
+ { let value = { let value = s0; let old = image.shape2.field(s4.borrow(), 4, At(0, 5731, 5749))?.int(); V::int(rt.add(old, value, At(0, 5731, 5749))?) }; image.shape2.store(&mut s4, 4, value, At(0, 5731, 5749))?; }
+ { let value = { let value = (1_i64); let old = image.shape2.field(s4.borrow(), 4, At(0, 5751, 5769))?.int(); V::int(rt.sub(old, value, At(0, 5751, 5769))?) }; image.shape2.store(&mut s4, 4, value, At(0, 5751, 5769))?; }
+ let mut s5 = { let a0 = s4.clone(); let a1 = s0; let a2 = "moved"; xsh_26_moved(rt, image, a0, a1, a2) }?;
+@@ -300,7 +276,7 @@ return Ok(s3);
+ }
+ 
+ fn xsh_31_case_record_handed(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+-let mut s3 = { let f0 = image.constant16.clone(); let f1 = V::int(s0); let f2 = V::str(s1); let f3 = V::list(vec![V::int(s0)]); let f4 = V::null(); image.shape2.record([f2, f4, f3, f0, f1]) };
++let mut s3 = { let f0 = image.constants[16].clone(); let f1 = V::int(s0); let f2 = V::str(s1); let f3 = V::list(vec![V::int(s0)]); let f4 = V::null(); image.shape2.record([f2, f4, f3, f0, f1]) };
+ let mut s4 = s3.clone();
+ s3 = { let a0 = s3; let a1 = (2_i64); xsh_30_wound(rt, image, a0, a1) }?;
+ s3 = { let a0 = s3.clone(); let a1 = image.shape2.field(s3.borrow(), 4, At(0, 6419, 6430))?.int(); xsh_30_wound(rt, image, a0, a1) }?;
+@@ -337,8 +313,8 @@ return Ok(rt.sub(rt.div(rt.add(rt.mul(s0, (7_i64), At(0, 7180, 7185))?, (3_i64),
+ }
+ 
+ fn xsh_35_case_regex(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<bool, Exit> {
+-let mut s3 = { let text = V::str(s1); rt.matches(image.constant17.borrow(), text.text(), At(0, 7283, 7310))? };
+-return Ok((s3 || ((s0 > (1_i64)) && { let text = V::concat(&[s1, (rt.byte_slice("é", (0_i64), (0_i64), At(0, 7354, 7375))?).borrow().text()]); rt.matches(image.constant18.borrow(), text.text(), At(0, 7331, 7376))? })));
++let mut s3 = { let text = V::str(s1); rt.matches(image.constants[17].borrow(), text.text(), At(0, 7283, 7310))? };
++return Ok((s3 || ((s0 > (1_i64)) && { let text = V::concat(&[s1, (rt.byte_slice("é", (0_i64), (0_i64), At(0, 7354, 7375))?).borrow().text()]); rt.matches(image.constants[18].borrow(), text.text(), At(0, 7331, 7376))? })));
+ }
+ 
+ fn xsh_36_case_numbers(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<i64, Exit> {
+@@ -354,13 +330,13 @@ if (s0 == (0_i64)) { return Ok(V::null());
+  }
+ if ((s0 == (1_i64)) && (s1 == "")) { return Ok(V::null());
+  }
+-return Ok(match image.constant19.borrow().text_entry(s1) { Some(value) => value.to_owned(), None => V::str(s1) });
++return Ok(match image.constants[19].borrow().text_entry(s1) { Some(value) => value.to_owned(), None => V::str(s1) });
+ }
+ 
+ fn xsh_38_case_optional_binding(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+-let mut s3 = image.constant1.clone();
++let mut s3 = image.constants[1].clone();
+ match present({ let a0 = s0; let a1 = s1; xsh_37_lookup(rt, image, a0, a1) }?) { Some(value) => { let mut s4 = value; s3 = V::concat(&[s4.text(), "."]);
+- }, None => { if (s0 == (0_i64)) { s3 = { let value = image.constant20.clone(); V::concat(&[s3.text(), value.text()]) };
++ }, None => { if (s0 == (0_i64)) { s3 = { let value = image.constants[20].clone(); V::concat(&[s3.text(), value.text()]) };
+  } else { s3 = { let value = V::str(s1); V::concat(&[s3.text(), value.text()]) };
+  }
+  } }
+@@ -376,16 +352,16 @@ return Ok(V::concat(&[s4.text(), rt.from_end(s3.borrow(), 3, At(0, 8059, 8068))?
+ }
+ 
+ fn xsh_40_case_decode(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+-let mut s3 = match { let text = V::concat(&["\"", s1, (if (s0 == (2_i64)) { "" } else { "\"" })]); rt.decode(text.text(), At(0, 8137, 8196)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Ok(image.constant21.clone());
++let mut s3 = match { let text = V::concat(&["\"", s1, (if (s0 == (2_i64)) { "" } else { "\"" })]); rt.decode(text.text(), At(0, 8137, 8196)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Ok(image.constants[21].clone());
+  unreachable!("a guard body that ends") } } };
+-let mut s4 = match { let value = s3.clone(); rt.require(value, &image.check0, At(0, 8246, 8264)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Ok(image.constant22.clone());
++let mut s4 = match { let value = s3.clone(); rt.require(value, &image.checks[0], At(0, 8246, 8264)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Ok(image.constants[22].clone());
+  unreachable!("a guard body that ends") } } };
+ return Ok(s4);
+ }
+ 
+ fn xsh_41_case_decode_error(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+ let mut s3 = match { let text = (if (s0 > (2_i64)) { { V::str(s1) } } else { { { let mut text = String::new(); text.push_str("["); let part = V::int(s0); rt.show(&mut text, &part, At(0, 8421, 8422))?; text.push_str("]"); V::string(text) } } }); rt.decode(text.text(), At(0, 8380, 8428)) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 8380, 8429))) };
+-return Ok::<V, Exit>(match { let value = s3; rt.require(value, &image.check1, At(0, 8435, 8450)) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 8435, 8451))) });
++return Ok::<V, Exit>(match { let value = s3; rt.require(value, &image.checks[1], At(0, 8435, 8450)) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 8435, 8451))) });
+ }
+ 
+ fn xsh_42_case_ranges(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+@@ -429,16 +405,16 @@ return Ok(rt.add(rt.add(rt.add(rt.int_at(s3.borrow(), (1_i64), At(0, 9430, 9439)
+ fn xsh_45_case_join(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+ let mut s3 = rt.split(s1, ",");
+ let mut s5 = { let mut items = Vec::new(); { let list = s3.borrow(); let mut position = 0; while let Some(value) = list.get(position) { rt.poll(At(0, 9614, 9631))?; position += 1; let mut s4 = value; if ((s4.text().len() as i64) > (40_i64)) { let item = s4.to_owned(); items.push(item); } } } V::list(items) };
+-return Ok(V::concat(&[(rt.join(s3.borrow(), image.constant23.borrow(), At(0, 9659, 9674))?).borrow().text(), (rt.join(s3.borrow(), image.constant24.borrow(), At(0, 9677, 9691))?).borrow().text(), (rt.join(s5.borrow(), (V::str(s1)).borrow(), At(0, 9694, 9709))?).borrow().text(), (rt.join((V::list(vec![{ let mut text = String::new(); let part = V::int(s0); rt.show(&mut text, &part, At(0, 9716, 9717))?; V::string(text) }, V::str(s1)])).borrow(), (V::str(s1)).borrow(), At(0, 9712, 9737))?).borrow().text()]));
++return Ok(V::concat(&[(rt.join(s3.borrow(), image.constants[23].borrow(), At(0, 9659, 9674))?).borrow().text(), (rt.join(s3.borrow(), image.constants[24].borrow(), At(0, 9677, 9691))?).borrow().text(), (rt.join(s5.borrow(), (V::str(s1)).borrow(), At(0, 9694, 9709))?).borrow().text(), (rt.join((V::list(vec![{ let mut text = String::new(); let part = V::int(s0); rt.show(&mut text, &part, At(0, 9716, 9717))?; V::string(text) }, V::str(s1)])).borrow(), (V::str(s1)).borrow(), At(0, 9712, 9737))?).borrow().text()]));
+ }
+ 
+ fn xsh_46_case_constant_records(rt: &mut Runtime<'_>, image: &Image, s0: i64, s1: &str) -> Result<V, Exit> {
+-let mut s3 = { let f0 = image.constant24.clone(); let f1 = V::empty_list(); let f2 = V::null(); image.shape3.record([f1, f2, f0]) };
+-let mut s4 = image.constant25.clone();
++let mut s3 = { let f0 = image.constants[24].clone(); let f1 = V::empty_list(); let f2 = V::null(); image.shape3.record([f1, f2, f0]) };
++let mut s4 = image.constants[25].clone();
+ { let value = V::int(s0); image.shape3.store(&mut s4, 1, value, At(0, 9858, 9871))?; }
+ { let item = V::int(s0); image.shape3.push(&mut s4, 0, item, At(0, 9873, 9887))?; }
+-let mut s5 = V::list(vec![image.constant26.clone(), s4.clone(), s3.clone()]);
+-if text_in("a", s1) { { let item = image.constant27.clone(); rt.list_push(&mut s5, item); }
++let mut s5 = V::list(vec![image.constants[26].clone(), s4.clone(), s3.clone()]);
++if text_in("a", s1) { { let item = image.constants[27].clone(); rt.list_push(&mut s5, item); }
+  }
+ return Ok(s5);
+ }
+@@ -469,8 +445,8 @@ pub const NATIVE: &[Native<Image>] = &[
+     Native { index: 22, name: "case_path_handled", depth: 4, fallible: true, run: |rt, image, args| xsh_22_case_path_handled(rt, image, args.at(0).int(), args.at(1).text()).map(V::int) },
+     Native { index: 23, name: "case_path_unpropagated", depth: 4, fallible: true, run: |rt, image, args| xsh_23_case_path_unpropagated(rt, image, args.at(0).int(), args.at(1).text()).map(V::int) },
+     Native { index: 24, name: "case_spin", depth: 1, fallible: false, run: |rt, image, args| xsh_24_case_spin(rt, image, args.at(0).int(), args.at(1).text()).map(V::int) },
+-    Native { index: 25, name: "size_of", depth: 1, fallible: false, run: |rt, image, args| xsh_25_size_of(rt, image, args.at(0).text(), args.or(1, &image.constant4).int(), args.or(2, &image.constant5)) },
+-    Native { index: 26, name: "moved", depth: 1, fallible: false, run: |rt, image, args| xsh_26_moved(rt, image, args.at(0).to_owned(), args.at(1).int(), args.or(2, &image.constant6).text()) },
++    Native { index: 25, name: "size_of", depth: 1, fallible: false, run: |rt, image, args| xsh_25_size_of(rt, image, args.at(0).text(), args.or(1, &image.constants[4]).int(), args.or(2, &image.constants[5])) },
++    Native { index: 26, name: "moved", depth: 1, fallible: false, run: |rt, image, args| xsh_26_moved(rt, image, args.at(0).to_owned(), args.at(1).int(), args.or(2, &image.constants[6]).text()) },
+     Native { index: 27, name: "size_name", depth: 1, fallible: false, run: |rt, image, args| xsh_27_size_name(rt, image, args.at(0)) },
+     Native { index: 28, name: "case_variants", depth: 2, fallible: false, run: |rt, image, args| xsh_28_case_variants(rt, image, args.at(0).int(), args.at(1).text()) },
+     Native { index: 29, name: "case_record_stores", depth: 2, fallible: false, run: |rt, image, args| xsh_29_case_record_stores(rt, image, args.at(0).int(), args.at(1).text()) },
+diff --git a/experiments/native-lex/generated_inventory.rs b/experiments/native-lex/generated_inventory.rs
+index 0c862783..28b8ca0e 100644
+--- a/experiments/native-lex/generated_inventory.rs
++++ b/experiments/native-lex/generated_inventory.rs
+@@ -1,5 +1,5 @@
+ use xsh::native_lex::{
+-    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, count_chars, failure, find,
++    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, bytes_at, count_chars, failure, find,
+     ord, parse_int, present, raise, same, text_in, unwrap,
+ };
+ 
+@@ -12,24 +12,28 @@ pub struct Image {
+     shape5: Shape<11>,
+     shape6: Shape<4>,
+     shape7: Shape<10>,
+-    constant0: V,
+-    constant1: V,
+-    constant2: V,
+-    constant3: V,
+-    constant4: V,
+-    constant5: V,
+-    check0: Requirement,
+-    check1: Requirement,
+-    check2: Requirement,
+-    check3: Requirement,
+-    check4: Requirement,
+-    check5: Requirement,
+-    check6: Requirement,
+-    check7: Requirement,
++    constants: Vec<V>,
++    checks: Vec<Requirement>,
+ }
+ 
+ impl Image {
+     pub fn new(rt: &Runtime<'_>) -> Result<Self, String> {
++        let mut constants = Vec::with_capacity(6);
++        constants.push(V::list(vec![V::str("cargo"), V::str("pypi"), V::str("npm"), V::str("golang"), V::str("swift"), V::str("github"), V::str("docker"), V::str("apk"), V::str("generic"), V::str("local"), V::str("toolchain"), V::str("system"), V::str("service"), V::str("artifact"), V::str("git"), V::str("command")]));
++        constants.push(V::list(vec![V::str("registry"), V::str("git"), V::str("path"), V::str("workspace"), V::str("url"), V::str("vendored"), V::str("image")]));
++        constants.push(V::list(vec![V::str("direct"), V::str("transitive")]));
++        constants.push(V::list(vec![V::str("runtime"), V::str("dev"), V::str("build"), V::str("test"), V::str("optional"), V::str("peer"), V::str("ci"), V::str("toolchain"), V::str("image"), V::str("system"), V::str("service")]));
++        constants.push(V::list(vec![V::str("resolved"), V::str("conditional"), V::str("declared_only"), V::str("unknown"), V::str("unsupported")]));
++        constants.push(V::list(vec![V::str("checkout_missing"), V::str("origin_mismatch"), V::str("default_ref_missing"), V::str("git_failure"), V::str("parse_error"), V::str("lock_mismatch"), V::str("missing_lock"), V::str("unsupported_format"), V::str("dynamic_value"), V::str("symlink_skipped"), V::str("submodule"), V::str("vendored_unknown"), V::str("non_utf8")]));
++        let mut checks = Vec::with_capacity(8);
++        checks.push(rt.requirement(1, 7)?);
++        checks.push(rt.requirement(2, 19)?);
++        checks.push(rt.requirement(3, 39)?);
++        checks.push(rt.requirement(4, 52)?);
++        checks.push(rt.requirement(5, 68)?);
++        checks.push(rt.requirement(14, 324)?);
++        checks.push(rt.requirement(14, 333)?);
++        checks.push(rt.requirement(14, 342)?);
+         Ok(Self {
+             shape0: rt.shape(["blob", "path"]),
+             shape1: rt.shape(["directory", "ecosystem", "id"]),
+@@ -39,20 +43,8 @@ impl Image {
+             shape5: rt.shape(["condition", "constraint", "evidence", "from_id", "optional", "relation", "resolution", "resolved_version", "scope", "source_kind", "to_id"]),
+             shape6: rt.shape(["kind", "locator", "message", "path"]),
+             shape7: rt.shape(["components", "edges", "inputs", "inputs_fingerprint", "instances", "issues", "projects", "repository", "schema", "tags"]),
+-            constant0: V::list(vec![V::str("cargo"), V::str("pypi"), V::str("npm"), V::str("golang"), V::str("swift"), V::str("github"), V::str("docker"), V::str("apk"), V::str("generic"), V::str("local"), V::str("toolchain"), V::str("system"), V::str("service"), V::str("artifact"), V::str("git"), V::str("command")]),
+-            constant1: V::list(vec![V::str("registry"), V::str("git"), V::str("path"), V::str("workspace"), V::str("url"), V::str("vendored"), V::str("image")]),
+-            constant2: V::list(vec![V::str("direct"), V::str("transitive")]),
+-            constant3: V::list(vec![V::str("runtime"), V::str("dev"), V::str("build"), V::str("test"), V::str("optional"), V::str("peer"), V::str("ci"), V::str("toolchain"), V::str("image"), V::str("system"), V::str("service")]),
+-            constant4: V::list(vec![V::str("resolved"), V::str("conditional"), V::str("declared_only"), V::str("unknown"), V::str("unsupported")]),
+-            constant5: V::list(vec![V::str("checkout_missing"), V::str("origin_mismatch"), V::str("default_ref_missing"), V::str("git_failure"), V::str("parse_error"), V::str("lock_mismatch"), V::str("missing_lock"), V::str("unsupported_format"), V::str("dynamic_value"), V::str("symlink_skipped"), V::str("submodule"), V::str("vendored_unknown"), V::str("non_utf8")]),
+-            check0: rt.requirement(1, 7)?,
+-            check1: rt.requirement(2, 19)?,
+-            check2: rt.requirement(3, 39)?,
+-            check3: rt.requirement(4, 52)?,
+-            check4: rt.requirement(5, 68)?,
+-            check5: rt.requirement(14, 324)?,
+-            check6: rt.requirement(14, 333)?,
+-            check7: rt.requirement(14, 342)?,
++            constants,
++            checks,
+         })
+     }
+ }
+@@ -62,13 +54,13 @@ return Ok(match s0.text_entry(s1) { Some(value) => value.to_owned(), None => V::
+ }
+ 
+ fn xsh_1_object(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+-let mut s2 = match { let value = s0.to_owned(); rt.require(value, &image.check0, At(0, 1731, 1752)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory record is not an object"));
++let mut s2 = match { let value = s0.to_owned(); rt.require(value, &image.checks[0], At(0, 1731, 1752)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory record is not an object"));
+  unreachable!("a guard body that ends") } } };
+ return Ok::<V, Exit>(s2);
+ }
+ 
+ fn xsh_2_text(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>, s1: &str) -> Result<V, Exit> {
+-let mut s3 = match { let value = { let a0 = s0; let a1 = s1; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.check1, At(0, 1910, 1940)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure(({ let mut text = String::new(); text.push_str("dependency inventory field "); text.push_str(s1); text.push_str(" is malformed"); V::string(text) }).borrow().text()));
++let mut s3 = match { let value = { let a0 = s0; let a1 = s1; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.checks[1], At(0, 1910, 1940)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure(({ let mut text = String::new(); text.push_str("dependency inventory field "); text.push_str(s1); text.push_str(" is malformed"); V::string(text) }).borrow().text()));
+  unreachable!("a guard body that ends") } } };
+ return Ok::<V, Exit>(s3);
+ }
+@@ -77,13 +69,13 @@ fn xsh_3_optional_text(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>, s1: &str)
+ let mut s3 = { let a0 = s0; let a1 = s1; xsh_0_field(rt, image, a0, a1) }?;
+ if s3.borrow().is_null() { return Ok::<V, Exit>(V::null());
+  }
+-let mut s4 = match { let value = s3.clone(); rt.require(value, &image.check2, At(0, 2177, 2194)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure(({ let mut text = String::new(); text.push_str("dependency inventory field "); text.push_str(s1); text.push_str(" is malformed"); V::string(text) }).borrow().text()));
++let mut s4 = match { let value = s3.clone(); rt.require(value, &image.checks[2], At(0, 2177, 2194)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure(({ let mut text = String::new(); text.push_str("dependency inventory field "); text.push_str(s1); text.push_str(" is malformed"); V::string(text) }).borrow().text()));
+  unreachable!("a guard body that ends") } } };
+ return Ok::<V, Exit>(s4);
+ }
+ 
+ fn xsh_4_boolean(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>, s1: &str) -> Result<bool, Exit> {
+-let mut s3 = match { let value = { let a0 = s0; let a1 = s1; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.check3, At(0, 2358, 2389)) }.map(|value| value.borrow().bool()) { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<bool, Exit>(failure(({ let mut text = String::new(); text.push_str("dependency inventory field "); text.push_str(s1); text.push_str(" is malformed"); V::string(text) }).borrow().text()));
++let mut s3 = match { let value = { let a0 = s0; let a1 = s1; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.checks[3], At(0, 2358, 2389)) }.map(|value| value.borrow().bool()) { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<bool, Exit>(failure(({ let mut text = String::new(); text.push_str("dependency inventory field "); text.push_str(s1); text.push_str(" is malformed"); V::string(text) }).borrow().text()));
+  unreachable!("a guard body that ends") } } };
+ return Ok::<bool, Exit>(s3);
+ }
+@@ -91,7 +83,7 @@ return Ok::<bool, Exit>(s3);
+ fn xsh_5_items(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+ if s0.is_null() { return Ok::<V, Exit>(V::empty_list());
+  }
+-let mut s2 = match { let value = s0.to_owned(); rt.require(value, &image.check4, At(0, 2578, 2602)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory record is not a list"));
++let mut s2 = match { let value = s0.to_owned(); rt.require(value, &image.checks[4], At(0, 2578, 2602)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory record is not a list"));
+  unreachable!("a guard body that ends") } } };
+ return Ok::<V, Exit>(s2);
+ }
+@@ -110,17 +102,17 @@ return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "path"; x
+ 
+ fn xsh_8_project(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+ let mut s2 = match { let a0 = s0; xsh_1_object(rt, image, a0).map_err(|exit| rt.left(exit, 1, At(0, 3071, 3084))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3071, 3085))) };
+-return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "id"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3096, 3112))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3096, 3113))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "ecosystem"; let a2 = image.constant0.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 3126, 3163))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3126, 3164))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "directory"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3177, 3200))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3177, 3201))) }; image.shape1.record([f2, f1, f0]) });
++return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "id"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3096, 3112))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3096, 3113))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "ecosystem"; let a2 = image.constants[0].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 3126, 3163))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3126, 3164))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "directory"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3177, 3200))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3177, 3201))) }; image.shape1.record([f2, f1, f0]) });
+ }
+ 
+ fn xsh_9_component(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+ let mut s2 = match { let a0 = s0; xsh_1_object(rt, image, a0).map_err(|exit| rt.left(exit, 1, At(0, 3277, 3290))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3277, 3291))) };
+-return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "purl"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3309, 3327))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3309, 3328))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "ecosystem"; let a2 = image.constant0.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 3345, 3382))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3345, 3383))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "name"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3395, 3413))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3395, 3414))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "display_name"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3434, 3460))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3434, 3461))) }; image.shape2.record([f3, f1, f2, f0]) });
++return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "purl"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3309, 3327))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3309, 3328))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "ecosystem"; let a2 = image.constants[0].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 3345, 3382))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3345, 3383))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "name"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3395, 3413))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3395, 3414))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "display_name"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3434, 3460))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3434, 3461))) }; image.shape2.record([f3, f1, f2, f0]) });
+ }
+ 
+ fn xsh_10_instance(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+ let mut s2 = match { let a0 = s0; xsh_1_object(rt, image, a0).map_err(|exit| rt.left(exit, 1, At(0, 3539, 3552))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3539, 3553))) };
+-return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "id"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3569, 3585))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3569, 3586))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "purl"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3598, 3616))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3598, 3617))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "component"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3634, 3657))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3634, 3658))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "version"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3673, 3703))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3673, 3704))) }; let f4 = match { let a0 = s2.borrow(); let a1 = "source_kind"; let a2 = image.constant1.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 3723, 3759))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3723, 3760))) }; let f5 = match { let a0 = s2.borrow(); let a1 = "context"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3775, 3796))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3775, 3797))) }; let f6 = match { let a0 = s2.borrow(); let a1 = "registry_url"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3817, 3852))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3817, 3853))) }; let f7 = match { let a0 = s2.borrow(); let a1 = "repository_url"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3875, 3912))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3875, 3913))) }; let f8 = match { let a0 = s2.borrow(); let a1 = "vcs_url"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3928, 3958))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3928, 3959))) }; let f9 = match { let a0 = s2.borrow(); let a1 = "commit"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3973, 4002))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3973, 4003))) }; let f10 = match { let a0 = s2.borrow(); let a1 = "first_party"; xsh_4_boolean(rt, image, a0, a1).map_err(|exit| rt.left(exit, 4, At(0, 4022, 4050))) }.map(V::bool) { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4022, 4051))) }; image.shape3.record([f9, f2, f5, f10, f0, f1, f6, f7, f4, f8, f3]) });
++return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "id"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3569, 3585))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3569, 3586))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "purl"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3598, 3616))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3598, 3617))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "component"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3634, 3657))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3634, 3658))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "version"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3673, 3703))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3673, 3704))) }; let f4 = match { let a0 = s2.borrow(); let a1 = "source_kind"; let a2 = image.constants[1].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 3723, 3759))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3723, 3760))) }; let f5 = match { let a0 = s2.borrow(); let a1 = "context"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 3775, 3796))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3775, 3797))) }; let f6 = match { let a0 = s2.borrow(); let a1 = "registry_url"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3817, 3852))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3817, 3853))) }; let f7 = match { let a0 = s2.borrow(); let a1 = "repository_url"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3875, 3912))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3875, 3913))) }; let f8 = match { let a0 = s2.borrow(); let a1 = "vcs_url"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3928, 3958))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3928, 3959))) }; let f9 = match { let a0 = s2.borrow(); let a1 = "commit"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 3973, 4002))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 3973, 4003))) }; let f10 = match { let a0 = s2.borrow(); let a1 = "first_party"; xsh_4_boolean(rt, image, a0, a1).map_err(|exit| rt.left(exit, 4, At(0, 4022, 4050))) }.map(V::bool) { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4022, 4051))) }; image.shape3.record([f9, f2, f5, f10, f0, f1, f6, f7, f4, f8, f3]) });
+ }
+ 
+ fn xsh_11_evidence(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+@@ -130,20 +122,20 @@ return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "path"; x
+ 
+ fn xsh_12_edge(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+ let mut s2 = match { let a0 = s0; xsh_1_object(rt, image, a0).map_err(|exit| rt.left(exit, 1, At(0, 4274, 4287))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4274, 4288))) };
+-return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "from"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 4309, 4327))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4309, 4328))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "to"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 4341, 4357))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4341, 4358))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "relation"; let a2 = image.constant2.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4374, 4424))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4374, 4425))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "scope"; let a2 = image.constant3.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4438, 4590))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4438, 4591))) }; let f4 = match { let a0 = s2.borrow(); let a1 = "optional"; xsh_4_boolean(rt, image, a0, a1).map_err(|exit| rt.left(exit, 4, At(0, 4607, 4632))) }.map(V::bool) { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4607, 4633))) }; let f5 = match { let a0 = s2.borrow(); let a1 = "constraint"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 4651, 4684))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4651, 4685))) }; let f6 = match { let a0 = s2.borrow(); let a1 = "resolved_version"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 4709, 4748))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4709, 4749))) }; let f7 = match { let a0 = s2.borrow(); let a1 = "condition"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 4766, 4798))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4766, 4799))) }; let f8 = match { let a0 = s2.borrow(); let a1 = "source_kind"; let a2 = image.constant1.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4818, 4854))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4818, 4855))) }; let f9 = match { let a0 = s2.borrow(); let a1 = "resolution"; let a2 = image.constant4.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4873, 4971))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4873, 4972))) }; let f10 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "evidence"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 5017, 5047))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5017, 5048))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 5005, 5048))?; position += 1; let mut s3 = value; let item = match { let a0 = s3; xsh_11_evidence(rt, image, a0).map_err(|exit| rt.left(exit, 11, At(0, 4989, 5003))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4989, 5004))) }; items.push(item); } } V::list(items) }; image.shape5.record([f7, f5, f10, f0, f4, f2, f9, f6, f3, f8, f1]) });
++return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "from"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 4309, 4327))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4309, 4328))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "to"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 4341, 4357))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4341, 4358))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "relation"; let a2 = image.constants[2].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4374, 4424))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4374, 4425))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "scope"; let a2 = image.constants[3].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4438, 4590))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4438, 4591))) }; let f4 = match { let a0 = s2.borrow(); let a1 = "optional"; xsh_4_boolean(rt, image, a0, a1).map_err(|exit| rt.left(exit, 4, At(0, 4607, 4632))) }.map(V::bool) { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4607, 4633))) }; let f5 = match { let a0 = s2.borrow(); let a1 = "constraint"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 4651, 4684))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4651, 4685))) }; let f6 = match { let a0 = s2.borrow(); let a1 = "resolved_version"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 4709, 4748))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4709, 4749))) }; let f7 = match { let a0 = s2.borrow(); let a1 = "condition"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 4766, 4798))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4766, 4799))) }; let f8 = match { let a0 = s2.borrow(); let a1 = "source_kind"; let a2 = image.constants[1].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4818, 4854))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4818, 4855))) }; let f9 = match { let a0 = s2.borrow(); let a1 = "resolution"; let a2 = image.constants[4].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 4873, 4971))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4873, 4972))) }; let f10 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "evidence"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 5017, 5047))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5017, 5048))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 5005, 5048))?; position += 1; let mut s3 = value; let item = match { let a0 = s3; xsh_11_evidence(rt, image, a0).map_err(|exit| rt.left(exit, 11, At(0, 4989, 5003))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 4989, 5004))) }; items.push(item); } } V::list(items) }; image.shape5.record([f7, f5, f10, f0, f4, f2, f9, f6, f3, f8, f1]) });
+ }
+ 
+ fn xsh_13_issue(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+ let mut s2 = match { let a0 = s0; xsh_1_object(rt, image, a0).map_err(|exit| rt.left(exit, 1, At(0, 5121, 5134))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5121, 5135))) };
+-return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "kind"; let a2 = image.constant5.borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 5153, 5180))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5153, 5181))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "message"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 5196, 5217))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5196, 5218))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "path"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 5230, 5257))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5230, 5258))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "locator"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 5273, 5303))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5273, 5304))) }; image.shape6.record([f0, f3, f1, f2]) });
++return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "kind"; let a2 = image.constants[5].borrow(); xsh_6_choice(rt, image, a0, a1, a2).map_err(|exit| rt.left(exit, 6, At(0, 5153, 5180))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5153, 5181))) }; let f1 = match { let a0 = s2.borrow(); let a1 = "message"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 5196, 5217))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5196, 5218))) }; let f2 = match { let a0 = s2.borrow(); let a1 = "path"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 5230, 5257))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5230, 5258))) }; let f3 = match { let a0 = s2.borrow(); let a1 = "locator"; xsh_3_optional_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 3, At(0, 5273, 5303))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5273, 5304))) }; image.shape6.record([f0, f3, f1, f2]) });
+ }
+ 
+ fn xsh_14_parse_repository(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>) -> Result<V, Exit> {
+-let mut s2 = match { let value = s0.to_owned(); rt.require(value, &image.check5, At(0, 5405, 5429)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory file is malformed"));
++let mut s2 = match { let value = s0.to_owned(); rt.require(value, &image.checks[5], At(0, 5405, 5429)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory file is malformed"));
+  unreachable!("a guard body that ends") } } };
+-let mut s3 = match { let value = { let a0 = s2.borrow(); let a1 = "tags"; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.check6, At(0, 5504, 5542)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory repository file is malformed"));
++let mut s3 = match { let value = { let a0 = s2.borrow(); let a1 = "tags"; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.checks[6], At(0, 5504, 5542)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory repository file is malformed"));
+  unreachable!("a guard body that ends") } } };
+-let mut s4 = match { let value = { let a0 = s2.borrow(); let a1 = "inputs"; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.check7, At(0, 5636, 5676)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory repository file is malformed"));
++let mut s4 = match { let value = { let a0 = s2.borrow(); let a1 = "inputs"; xsh_0_field(rt, image, a0, a1) }?; rt.require(value, &image.checks[7], At(0, 5636, 5676)) } { Ok(value) => value, Err(exit) => { rt.caught(exit)?; { return Err::<V, Exit>(failure("dependency inventory repository file is malformed"));
+  unreachable!("a guard body that ends") } } };
+ let mut s5 = match { let a0 = s2.borrow(); let a1 = "inputs_fingerprint"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 5769, 5801))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5769, 5802))) };
+ return Ok::<V, Exit>({ let f0 = match { let a0 = s2.borrow(); let a1 = "repository"; xsh_2_text(rt, image, a0, a1).map_err(|exit| rt.left(exit, 2, At(0, 5826, 5850))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5826, 5851))) }; let f1 = s3; let f2 = { let mut items = Vec::new(); { let list = s4.borrow(); let mut position = 0; while let Some(value) = list.get(position) { rt.poll(At(0, 5889, 5907))?; position += 1; let mut s6 = value; let item = match { let a0 = s6; xsh_7_input(rt, image, a0).map_err(|exit| rt.left(exit, 7, At(0, 5876, 5887))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5876, 5888))) }; items.push(item); } } V::list(items) }; let f3 = s5; let f4 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "projects"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 5989, 6019))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5989, 6020))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 5977, 6020))?; position += 1; let mut s7 = value; let item = match { let a0 = s7; xsh_8_project(rt, image, a0).map_err(|exit| rt.left(exit, 8, At(0, 5962, 5975))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 5962, 5976))) }; items.push(item); } } V::list(items) }; let f5 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "components"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 6069, 6101))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6069, 6102))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 6057, 6102))?; position += 1; let mut s8 = value; let item = match { let a0 = s8; xsh_9_component(rt, image, a0).map_err(|exit| rt.left(exit, 9, At(0, 6040, 6055))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6040, 6056))) }; items.push(item); } } V::list(items) }; let f6 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "instances"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 6149, 6180))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6149, 6181))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 6137, 6181))?; position += 1; let mut s9 = value; let item = match { let a0 = s9; xsh_10_instance(rt, image, a0).map_err(|exit| rt.left(exit, 10, At(0, 6121, 6135))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6121, 6136))) }; items.push(item); } } V::list(items) }; let f7 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "edges"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 6220, 6247))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6220, 6248))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 6208, 6248))?; position += 1; let mut s10 = value; let item = match { let a0 = s10; xsh_12_edge(rt, image, a0).map_err(|exit| rt.left(exit, 12, At(0, 6196, 6206))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6196, 6207))) }; items.push(item); } } V::list(items) }; let f8 = { let mut items = Vec::new(); { let list = match { let a0 = { let a0 = s2.borrow(); let a1 = "issues"; xsh_0_field(rt, image, a0, a1) }?; xsh_5_items(rt, image, a0.borrow()).map_err(|exit| rt.left(exit, 5, At(0, 6289, 6317))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6289, 6318))) }; let mut position = 0; while let Some(value) = list.borrow().get(position) { rt.poll(At(0, 6277, 6318))?; position += 1; let mut s11 = value; let item = match { let a0 = s11; xsh_13_issue(rt, image, a0).map_err(|exit| rt.left(exit, 13, At(0, 6264, 6275))) } { Ok(value) => value, Err(exit) => return Err(rt.propagated(exit, At(0, 6264, 6276))) }; items.push(item); } } V::list(items) }; let f9 = V::int((1_i64)); image.shape7.record([f5, f7, f2, f3, f6, f8, f4, f0, f9, f1]) });
+diff --git a/experiments/native-lex/main.rs b/experiments/native-lex/main.rs
+index ea8613ea..b811a1f0 100644
+--- a/experiments/native-lex/main.rs
++++ b/experiments/native-lex/main.rs
+@@ -57,7 +57,7 @@ const REFUSED: [(&str, &str); 8] = [
+     ("pure f(n: Int) -> UInt { n }", "a UInt result"),
+     ("type P = {x: UInt}\npure f(n: Int) -> Int { let p: P = {x: n}; p.x }", "UInt inside another value"),
+     ("pure f(n: Int) -> Int { let all: List[UInt] = [n]; all[0] }", "UInt inside another value"),
+-    ("pure f(n: Int) -> Int { if n < 1 { 0 } else { f(n - 1) } }", "ExprSelfCall"),
++    ("proc g() [] -> Int { print \"hi\"; 1 }\nproc f() [] -> Int { g() }", "is not covered"),
+     ("pure f(...rest: List[Int]) -> Int { rest.len() }", "rest parameter"),
+ ];
+ 
+@@ -195,7 +195,12 @@ fn package(script: &str, directory: &str) -> Result<(), String> {
+     }
+     if translation.covered == 0 { return Err(format!("{script}: no function can be compiled")); }
+     println!("compiled: {} of {} functions", translation.covered, package.functions.len());
+-    for (name, bytes) in [("image", &package.image[..]), ("sources", &package.sources), ("compiled.rs", translation.code.as_bytes())] {
++    for (name, bytes) in [
++        ("image", &package.image[..]),
++        ("proof", &package.proof[..]),
++        ("sources", &package.sources),
++        ("compiled.rs", translation.code.as_bytes()),
++    ] {
+         let path = std::path::Path::new(directory).join(name);
+         std::fs::write(&path, bytes).map_err(|error| format!("{}: {error}", path.display()))?;
+     }
+diff --git a/experiments/native-lex/program.rs b/experiments/native-lex/program.rs
+index 4f4f5de9..199e79c5 100644
+--- a/experiments/native-lex/program.rs
++++ b/experiments/native-lex/program.rs
+@@ -23,6 +23,7 @@ static ALLOCATOR: xsh::product_allocator::Allocator = xsh::product_allocator::Al
+ 
+ const PROGRAM: Embedded<compiled::Image> = Embedded {
+     image: include_bytes!(concat!(env!("XSH_NATIVE_PROGRAM"), "/image")),
++    proof: include_bytes!(concat!(env!("XSH_NATIVE_PROGRAM"), "/proof")),
+     sources: include_bytes!(concat!(env!("XSH_NATIVE_PROGRAM"), "/sources")),
+     constants: compiled::Image::new,
+     natives: compiled::NATIVE,
+diff --git a/experiments/native-lex/read.rs b/experiments/native-lex/read.rs
+index 64025033..34455138 100644
+--- a/experiments/native-lex/read.rs
++++ b/experiments/native-lex/read.rs
+@@ -10,7 +10,8 @@ use super::super::indexed::full::decode::{
+ };
+ use super::super::indexed::full::schema::{BoolView, ExprView, IntView, PatternView, StmtView};
+ use super::super::{
+-    FullProgram, IndexOperand, LoweredReturnKind, LoweredStrPredicate, LoweredTagValue, LoweredTypeCheck, LoweredValue, RuntimeOp,
++    DenseList, FullProgram, IndexOperand, LoweredCompTarget, LoweredReturnKind, LoweredStrPredicate, LoweredTagValue,
++    LoweredTypeCheck, LoweredValue, RuntimeOp,
+ };
+ use super::At;
+ use crate::map_key::MapKey;
+@@ -31,6 +32,7 @@ pub enum Ty {
+     UInt,
+     Bool,
+     Str,
++    Bytes,
+     List(Box<Ty>),
+     Map(Box<Ty>, Box<Ty>),
+     Record(Vec<(String, Ty)>),
+@@ -70,6 +72,8 @@ pub enum Expr {
+     Failure(Box<Expr>),
+     /// The variant of an enum, without fields, that instruction `id` of a function names.
+     Tag { family: String, variant: String, function: usize, id: u32 },
++    /// A payload-bearing variant of an enum whose template instruction `id` names.
++    TagPayload { family: String, variant: String, function: usize, id: u32, fields: Vec<Expr> },
+     /// The constant that instruction `id` of a function holds.
+     Prepared { ty: Ty, function: usize, id: u32 },
+     /// The argument that a call leaves to the default of a parameter.
+@@ -103,7 +107,22 @@ pub enum Clause { For { slot: usize, iter: Expr, at: At }, If(Expr) }
+ pub struct Check { pub ty: Ty, pub name: String }
+ 
+ #[derive(Clone, Debug)]
+-pub enum Pattern { Any, Bind(usize), Is(Expr), Tag(String), Refused(String) }
++pub enum Pattern {
++    Any,
++    Bind(usize),
++    Is(Expr),
++    Tag(String),
++    TagFields { variant: String, slots: Vec<Option<usize>> },
++    Refused(String),
++}
++
++/// Destructuring target for `let { a, b } = rec` and `for { a, b } in list`.
++#[derive(Clone, Debug)]
++pub enum Target {
++    Discard,
++    Slot(usize),
++    Record(Vec<(String, Target, At)>),
++}
+ 
+ /// What a call hands back.
+ #[derive(Clone, Debug, Eq, PartialEq)]
+@@ -119,6 +138,7 @@ pub enum Step { Index(Expr), Field(String) }
+ #[derive(Clone, Debug)]
+ pub enum Stmt {
+     Let { slot: usize, value: Expr, ty: Ty },
++    LetRecord { target: Target, value: Expr, at: At },
+     /// `guard let slot = value else { otherwise }`
+     Guard { slot: usize, value: Expr, otherwise: Vec<Stmt> },
+     /// `if let slot = value { body } else { otherwise }` for a value that may be null.
+@@ -132,6 +152,7 @@ pub enum Stmt {
+     If { branches: Vec<(Expr, Vec<Stmt>)>, otherwise: Vec<Stmt> },
+     While { condition: Expr, body: Vec<Stmt>, at: At },
+     For { slot: usize, iter: Expr, body: Vec<Stmt>, at: At },
++    ForRecord { target: Target, iter: Expr, body: Vec<Stmt>, at: At },
+     Return(Expr),
+     Break,
+     Continue,
+@@ -143,6 +164,8 @@ pub struct Function {
+     /// The place of the function in its program.
+     pub index: usize,
+     pub name: String,
++    /// Whether this function is declared `fn` (`CallableKind::Pure`, zero host effects).
++    pub is_pure: bool,
+     /// The functions that the body calls, in the order in which it names them.
+     pub calls: Vec<usize>,
+     /// The slots that hold values from outside the function, with their names.
+@@ -162,6 +185,19 @@ const NOWHERE: At = At(0, 0, 0);
+ 
+ fn at(span: Span) -> At { At(span.source_id.raw() as u32, span.start() as u32, span.end() as u32) }
+ 
++fn convert_target(target: LoweredCompTarget) -> Target {
++    match target {
++        LoweredCompTarget::Discard => Target::Discard,
++        LoweredCompTarget::Slot(slot) => Target::Slot(slot),
++        LoweredCompTarget::Record { fields } => Target::Record(
++            fields
++                .into_iter()
++                .map(|(name, inner, span)| (name.to_string(), convert_target(*inner), at(span)))
++                .collect(),
++        ),
++    }
++}
++
+ fn ty(ty: &Type) -> Ty {
+     match ty {
+         Type::Unknown => Ty::Unknown,
+@@ -172,6 +208,7 @@ fn ty(ty: &Type) -> Ty {
+         Type::UInt => Ty::UInt,
+         Type::Bool => Ty::Bool,
+         Type::Str => Ty::Str,
++        Type::Bytes => Ty::Bytes,
+         Type::List(item) => Ty::List(Box::new(self::ty(item))),
+         Type::Map(key, value) => Ty::Map(Box::new(self::ty(key)), Box::new(self::ty(value))),
+         Type::Optional(value) => Ty::Optional(Box::new(self::ty(value))),
+@@ -197,6 +234,9 @@ fn constant(value: &LoweredValue) -> Expr {
+         LoweredValue::Str(value) => Expr::Str(value.to_string()),
+         LoweredValue::List(items) => Expr::List(items.iter().map(constant).collect()),
+         LoweredValue::SharedList(items) => Expr::List(items.iter().map(constant).collect()),
++        LoweredValue::DenseList(dense) => {
++            Expr::List((0..dense.len()).map(|i| constant(&dense.get(i).expect("dense index"))).collect())
++        }
+         LoweredValue::Map(entries) if entries.is_empty() => Expr::EmptyMap,
+         other => Expr::Refused(format!("constant {}", other.type_name())),
+     }
+@@ -222,8 +262,12 @@ fn constant_ty(value: &LoweredValue) -> Option<Ty> {
+         LoweredValue::Int(_) => Ty::Int,
+         LoweredValue::Bool(_) => Ty::Bool,
+         LoweredValue::Str(_) => Ty::Str,
++        LoweredValue::Bytes(_) | LoweredValue::BytesView(_) => Ty::Bytes,
++        LoweredValue::Tag(tag) => Ty::Tag(tag.type_name.to_string()),
+         LoweredValue::List(items) => Ty::List(Box::new(shared(items.iter())?)),
+         LoweredValue::SharedList(items) => Ty::List(Box::new(shared(items.iter())?)),
++        LoweredValue::DenseList(DenseList::Ints(_)) => Ty::List(Box::new(Ty::Int)),
++        LoweredValue::DenseList(DenseList::OptInts(_)) => Ty::List(Box::new(Ty::Optional(Box::new(Ty::Int)))),
+         LoweredValue::Map(entries) if entries.is_empty() => Ty::Map(Box::new(Ty::Unknown), Box::new(Ty::Unknown)),
+         LoweredValue::Map(entries) if entries.keys().all(|key| matches!(key, MapKey::Str(_))) => {
+             Ty::Map(Box::new(Ty::Str), Box::new(shared(entries.values())?))
+@@ -248,6 +292,15 @@ fn optional_binding(arms: &[(Pattern, Expr)]) -> Option<usize> {
+     }
+ }
+ 
++/// Whether a match condition binds no slots (e.g. `if tok.kind is TokenKind.Ident`).
++fn binding_free(arms: &[(Pattern, Expr)]) -> bool {
++    arms.iter().all(|(pattern, _)| match pattern {
++        Pattern::Any | Pattern::Is(_) | Pattern::Tag(_) => true,
++        Pattern::TagFields { slots, .. } => slots.iter().all(Option::is_none),
++        Pattern::Bind(_) | Pattern::Refused(_) => false,
++    })
++}
++
+ struct Reader<'e, 'p> {
+     /// The index of the function that is read.
+     function: usize,
+@@ -296,6 +349,17 @@ impl Reader<'_, '_> {
+             ExprView::Tag { type_name, name, fields, .. } if fields.len() == 0 => {
+                 Expr::Tag { family: type_name.to_string(), variant: name.to_string(), function: self.function, id: raw }
+             }
++            ExprView::Tag { type_name, name, fields, .. } => {
++                let mut read_fields = Vec::new();
++                for field in fields { read_fields.push(self.expr(field?.raw())?); }
++                Expr::TagPayload {
++                    family: type_name.to_string(),
++                    variant: name.to_string(),
++                    function: self.function,
++                    id: raw,
++                    fields: read_fields,
++                }
++            }
+             ExprView::IndexFromEnd { base, distance, span } => {
+                 Expr::FromEnd { base: Box::new(self.expr(base.raw())?), distance: distance.get(), at: at(span) }
+             }
+@@ -367,6 +431,10 @@ impl Reader<'_, '_> {
+                 self.calls.push(callee.index());
+                 Expr::Call { function: callee.index(), args: self.arguments(args)?, at: at(span) }
+             }
++            ExprView::SelfCall { args, span } => {
++                self.calls.push(self.function);
++                Expr::Call { function: self.function, args: self.arguments(args)?, at: at(span) }
++            }
+             ExprView::Ok(value) => Expr::Ok(Box::new(self.expr(value.raw())?)),
+             ExprView::Err { value, cause: None } => Expr::Err(Box::new(self.expr(value.raw())?)),
+             ExprView::Try { value, span } => Expr::Try { value: Box::new(self.expr(value.raw())?), at: at(span) },
+@@ -449,10 +517,29 @@ impl Reader<'_, '_> {
+             PatternView::Wildcard => Pattern::Any,
+             PatternView::Bind { slot } => Pattern::Bind(slot),
+             PatternView::Literal(value) => Pattern::Is(constant(&value.materialize()?)),
+-            PatternView::Tag { name, slots, .. } => match slots.count() {
+-                0 => Pattern::Tag(name.to_string()),
+-                _ => Pattern::Refused("a pattern of a variant with fields".into()),
+-            },
++            PatternView::Tag { name, slots, .. } => {
++                let collected = slots.collect::<Read<Vec<_>>>()?;
++                if collected.is_empty() {
++                    Pattern::Tag(name.to_string())
++                } else {
++                    Pattern::TagFields { variant: name.to_string(), slots: collected }
++                }
++            }
++            PatternView::TagTest { name, fields, .. } => {
++                let mut slots = Vec::new();
++                for child in fields {
++                    match self.pattern(child?.raw())? {
++                        Pattern::Any => slots.push(None),
++                        Pattern::Bind(slot) => slots.push(Some(slot)),
++                        _ => return Ok(Pattern::Refused("a nested tag pattern".into())),
++                    }
++                }
++                if slots.is_empty() {
++                    Pattern::Tag(name.to_string())
++                } else {
++                    Pattern::TagFields { variant: name.to_string(), slots }
++                }
++            }
+             _ => Pattern::Refused(format!("pattern {tag:?}")),
+         })
+     }
+@@ -524,6 +611,11 @@ impl Reader<'_, '_> {
+             },
+             StmtView::LetInt { slot, value } => Stmt::Let { slot, value: self.expr(value.raw())?, ty: Ty::Int },
+             StmtView::LetBool { slot, value } => Stmt::Let { slot, value: self.expr(value.raw())?, ty: Ty::Bool },
++            StmtView::LetRecord { source, target, span } => Stmt::LetRecord {
++                target: convert_target(target.materialize()?),
++                value: self.expr(source.raw())?,
++                at: at(span),
++            },
+             StmtView::Guard { target: CompTargetView::Slot(slot), value, else_param_slot: None, else_body, .. } => {
+                 Stmt::Guard { slot, value: self.expr(value.raw())?, otherwise: self.block(else_body)? }
+             }
+@@ -557,6 +649,9 @@ impl Reader<'_, '_> {
+                 let mut chain = read.into_iter().rev().fold(otherwise, |otherwise, (condition, body)| vec![match condition {
+                     Expr::Match { value, arms } => match optional_binding(&arms) {
+                         Some(slot) => Stmt::IfLet { slot, value: *value, body, otherwise },
++                        None if binding_free(&arms) => {
++                            Stmt::If { branches: vec![(Expr::Match { value, arms }, body)], otherwise }
++                        }
+                         None => Stmt::Refused("a condition with a pattern".into()),
+                     },
+                     condition => Stmt::If { branches: vec![(condition, body)], otherwise },
+@@ -608,6 +703,12 @@ impl Reader<'_, '_> {
+             StmtView::For { slot, iter, body, span } => {
+                 Stmt::For { slot, iter: self.expr(iter.raw())?, body: self.block(body)?, at: at(span) }
+             }
++            StmtView::ForRecord { target, iter, body, span } => Stmt::ForRecord {
++                target: convert_target(target.materialize()?),
++                iter: self.expr(iter.raw())?,
++                body: self.block(body)?,
++                at: at(span),
++            },
+             StmtView::Return { value } => Stmt::Return(self.expr(value.raw())?),
+             StmtView::Break => Stmt::Break,
+             StmtView::Continue => Stmt::Continue,
+@@ -644,7 +745,7 @@ pub(super) fn prepared(program: &FullProgram, index: usize, id: u32) -> Result<L
+         Ok(match ExprView::decode(&execution, tag, payload)? {
+             ExprView::PreparedConstant(value) => Some(value.0.clone()),
+             ExprView::PreparedRegex(value) => Some(LoweredValue::Regex(Box::new(value.clone()))),
+-            ExprView::Tag { type_name, name, wire, fields } if fields.len() == 0 => Some(LoweredValue::Tag(Box::new(LoweredTagValue {
++            ExprView::Tag { type_name, name, wire, .. } => Some(LoweredValue::Tag(Box::new(LoweredTagValue {
+                 type_name, wire: wire.cloned(), name: name.into(), fields: Vec::new(),
+             }))),
+             _ => None,
+@@ -672,6 +773,7 @@ fn function(program: &FullProgram, index: usize) -> Read<Function> {
+     let mut read = Function {
+         index,
+         name: key.display_name(),
++        is_pure: kind == CallableKind::Pure,
+         calls: Vec::new(),
+         captured: header.captures.iter().map(|capture| (capture.slot, capture.name.to_string())).collect(),
+         params: Vec::new(),
+diff --git a/experiments/native-lex/runtime.rs b/experiments/native-lex/runtime.rs
+index 0ed93b44..5a8cd17f 100644
+--- a/experiments/native-lex/runtime.rs
++++ b/experiments/native-lex/runtime.rs
+@@ -12,7 +12,10 @@ use super::lowered_run;
+ use super::require;
+ use super::type_view::ValueView;
+ use super::prepared_image::PreparedImageSelection;
+-use super::{CompactIndexedRunPlan, Evaluator, FullProgram, LoweredFunctionKey, LoweredTypeCheck, LoweredValue};
++use super::{
++    CompactIndexedRunPlan, DenseList, Evaluator, FullProgram, LoweredFunctionKey, LoweredTagValue, LoweredTypeCheck,
++    LoweredValue,
++};
+ use crate::map_key::{MapKey, MapKeyRef};
+ use crate::modules::text::split_text;
+ pub use crate::runtime::value::RuntimeError;
+@@ -28,13 +31,39 @@ use std::collections::BTreeMap;
+ use std::sync::Arc;
+ use std::time::Duration;
+ 
++const MAX_NATIVE_STACK_DEPTH: usize = 128;
++const NATIVE_CALL_DEPTH_HEADROOM: usize = 99_700;
++
+ /// An owned XSH value, in the evaluator's own representation.
+ #[derive(Clone, Debug)]
+ pub struct V(LoweredValue);
+ 
+-/// A borrowed XSH value.
+ #[derive(Clone, Copy, Debug)]
+-pub struct R<'a>(&'a LoweredValue);
++enum Ref<'a> {
++    Value(&'a LoweredValue),
++    Int(i64),
++    Null,
++}
++
++/// A borrowed XSH value (supports zero-allocation views into `DenseList`).
++#[derive(Clone, Copy, Debug)]
++pub struct R<'a>(Ref<'a>);
++
++impl<'a> R<'a> {
++    #[inline]
++    fn from_value(value: &'a LoweredValue) -> Self { Self(Ref::Value(value)) }
++
++    #[inline]
++    fn from_dense(list: &DenseList, index: usize) -> Option<Self> {
++        match list {
++            DenseList::Ints(values) => values.get(index).copied().map(|n| Self(Ref::Int(n))),
++            DenseList::OptInts(values) => {
++                if index >= values.len() { return None; }
++                Some(if values.is_present(index) { Self(Ref::Int(values.values[index])) } else { Self(Ref::Null) })
++            }
++        }
++    }
++}
+ 
+ /// A byte range of a source of the program, named only when an operation fails.
+ #[derive(Clone, Copy, Debug)]
+@@ -90,7 +119,7 @@ pub struct Args<'a>(&'a [LoweredValue]);
+ 
+ impl<'a> Args<'a> {
+     #[inline]
+-    pub fn at(self, index: usize) -> R<'a> { R(&self.0[index]) }
++    pub fn at(self, index: usize) -> R<'a> { R::from_value(&self.0[index]) }
+ 
+     /// An argument, or the default of its parameter when the call omits it.
+     #[inline]
+@@ -152,7 +181,10 @@ impl Table {
+ 
+ impl Entry {
+     /// Whether the call may open as many calls as the function and those below it do, and `limit` may be open.
+-    pub(super) fn fits(&self, open: usize, limit: usize) -> bool { open + self.depth <= limit }
++    /// `depth == 0` marks a function whose call depth is checked dynamically via `can_recurse` / interpreter fallback.
++    pub(super) fn fits(&self, open: usize, limit: usize) -> bool {
++        if self.depth == 0 { open + 1 <= limit } else { open + self.depth <= limit }
++    }
+ 
+     /// Runs the call whose frame is the innermost of the evaluator's call stack.
+     pub(super) fn run(&self, evaluator: &mut Evaluator, program: &FullProgram, slots: &[LoweredValue]) -> Ran {
+@@ -203,13 +235,16 @@ impl<const N: usize> Shape<N> {
+ 
+     #[inline]
+     pub fn field<'a>(&self, record: R<'a>, field: usize, at: At) -> Result<R<'a>, Exit> {
+-        if let LoweredValue::RecordVec(fields) = record.0
++        let Ref::Value(raw) = record.0 else {
++            return Err(Exit::Fault(RuntimeError::new("missing-field", self.names[field].to_string()).with_span(at.span())));
++        };
++        if let LoweredValue::RecordVec(fields) = raw
+             && let Some((name, value)) = fields.get(self.stored[field])
+             && *name == self.names[field]
+         {
+-            return Ok(R(value));
++            return Ok(R::from_value(value));
+         }
+-        lower::lowered_record_field(record.0, self.names[field]).map(R).ok_or_else(|| {
++        lower::lowered_record_field(raw, self.names[field]).map(R::from_value).ok_or_else(|| {
+             Exit::Fault(RuntimeError::new("missing-field", self.names[field].to_string()).with_span(at.span()))
+         })
+     }
+@@ -247,7 +282,20 @@ impl<const N: usize> Shape<N> {
+ }
+ 
+ fn extend(list: &mut LoweredValue, other: &V) {
+-    for item in other.borrow().items() { push(list, V(item.clone())); }
++    match &other.0 {
++        LoweredValue::SharedList(items) => {
++            for item in items.iter() { push(list, V(item.clone())); }
++        }
++        LoweredValue::List(items) => {
++            for item in items.iter() { push(list, V(item.clone())); }
++        }
++        LoweredValue::DenseList(dense) => {
++            for index in 0..dense.len() {
++                push(list, V(dense.get(index).expect("dense list index in range")));
++            }
++        }
++        other => unreachable!("a checked list, not {}", other.type_name()),
++    }
+ }
+ 
+ /// Appends to a list, which is copied only when another value shares it.
+@@ -256,6 +304,13 @@ fn push(list: &mut LoweredValue, item: V) {
+     let item = lowered_run::lowered_held_value(item.0);
+     match list {
+         LoweredValue::SharedList(items) => Arc::make_mut(items).push(item),
++        LoweredValue::DenseList(dense) => {
++            if let Err(item) = dense.push_scalar(item) {
++                let mut items = dense.to_values();
++                items.push(item);
++                *list = LoweredValue::SharedList(Arc::new(items));
++            }
++        }
+         LoweredValue::List(items) => {
+             items.push(item);
+             let items = std::mem::replace(list, LoweredValue::Unit);
+@@ -286,10 +341,76 @@ pub struct Runtime<'e> {
+     program: &'e FullProgram,
+     /// Whether the code handled an error that a `?` had propagated.
+     caught: Cell<bool>,
++    /// True when no deadline, child process, cancellation token, or shutdown is active.
++    fast_idle: bool,
++    /// Current native recursive call depth (capped at `MAX_NATIVE_STACK_DEPTH`).
++    native_depth: usize,
+ }
+ 
+ impl<'e> Runtime<'e> {
+-    fn new(evaluator: &'e mut Evaluator, program: &'e FullProgram) -> Self { Self { evaluator, program, caught: Cell::new(false) } }
++    fn new(evaluator: &'e mut Evaluator, program: &'e FullProgram) -> Self {
++        let fast_idle = evaluator.is_native_poll_idle();
++        Self { evaluator, program, caught: Cell::new(false), fast_idle, native_depth: 0 }
++    }
++
++    #[inline(always)]
++    pub fn can_recurse(&self) -> bool {
++        self.native_depth < MAX_NATIVE_STACK_DEPTH
++            && self.evaluator.call_stack.len() + self.native_depth + 1 < NATIVE_CALL_DEPTH_HEADROOM
++    }
++
++    #[inline(always)]
++    pub fn enter_recursive(&mut self) { self.native_depth += 1; }
++
++    #[inline(always)]
++    pub fn leave_recursive(&mut self) { self.native_depth -= 1; }
++
++    /// Transparent fallback to the verified interpreter for uncovered pure callees or deep recursion.
++    #[cold]
++    pub fn call_interpreted(&mut self, function: usize, args: Vec<V>, fallible: bool, at: At) -> Result<V, Exit> {
++        let Some(program) = self.evaluator.indexed_program.as_ref().cloned() else {
++            return Err(self.fault("native-fallback", "no indexed program available", at));
++        };
++        let (key, kind) = program
++            .symbol_owner()
++            .with_current(|| program.function_identity(function))
++            .map_err(|error| self.fault("indexed-ir", &error.message, at))?;
++        let values: Vec<LoweredValue> = args.into_iter().map(|value| value.0).collect();
++        let outcome = self.evaluator.eval_indexed_with_invocation(
++            &program,
++            key,
++            kind,
++            values,
++            PreparedInvocationBindings::default(),
++            at.span(),
++        );
++        self.fast_idle = self.evaluator.is_native_poll_idle();
++        let returned = outcome.map_err(Exit::Fault)?;
++        if fallible {
++            match returned {
++                LoweredValue::ResultOk(value) => Ok(V(*value)),
++                LoweredValue::ResultErr(error) => Err(Exit::raised(*error)),
++                other => Ok(V(other)),
++            }
++        } else {
++            Ok(V(returned))
++        }
++    }
++
++    /// Constructs a payload-bearing enum variant from a pre-verified empty template.
++    #[inline]
++    pub fn tag_payload(&self, template: &V, fields: Vec<V>) -> V {
++        let LoweredValue::Tag(base) = &template.0 else {
++            unreachable!("a checked tag template, not {}", template.0.type_name());
++        };
++        let fields = fields.into_iter().map(|v| lowered_run::lowered_held_value(v.0)).collect();
++        V(LoweredValue::Tag(Box::new(LoweredTagValue {
++            type_name: base.type_name,
++            name: base.name.clone(),
++            fields,
++            wire: base.wire.clone(),
++        })))
++    }
+ 
+     /// Drops an error that the program handles. A fault still leaves the function.
+     pub fn caught(&self, exit: Exit) -> Result<(), Exit> {
+@@ -337,12 +458,23 @@ impl<'e> Runtime<'e> {
+         exit
+     }
+ 
+-    /// Answers signals, deadlines and cancellation at a loop's back edge.
+-    #[inline]
++    /// Answers signals, deadlines and cancellation at a loop's back edge or recursive entry.
++    #[inline(always)]
+     pub fn poll(&mut self, at: At) -> Result<(), Exit> {
++        if self.fast_idle && !crate::runtime::process::has_pending_signal_relaxed() {
++            return Ok(());
++        }
++        self.poll_slow(at)
++    }
++
++    #[cold]
++    #[inline(never)]
++    fn poll_slow(&mut self, at: At) -> Result<(), Exit> {
+         let span = at.span();
+         self.evaluator.service_pending_signal(span).map_err(Exit::Fault)?;
+-        self.evaluator.shutdown_abort(span).map_err(Exit::Fault)
++        self.evaluator.shutdown_abort(span).map_err(Exit::Fault)?;
++        self.fast_idle = self.evaluator.is_native_poll_idle();
++        Ok(())
+     }
+ 
+     pub fn shape<const N: usize>(&self, fields: [&str; N]) -> Shape<N> { Shape::new(fields) }
+@@ -361,7 +493,9 @@ impl<'e> Runtime<'e> {
+ 
+     /// `regex.matches(text)`
+     pub fn matches(&mut self, regex: R<'_>, text: &str, at: At) -> Result<bool, Exit> {
+-        let LoweredValue::Regex(regex) = regex.0 else { unreachable!("a checked Regex, not {}", regex.0.type_name()) };
++        let Ref::Value(LoweredValue::Regex(regex)) = regex.0 else {
++            unreachable!("a checked Regex, not {:?}", regex.0);
++        };
+         self.evaluator.interruptible_search(at.span(), |interrupt| regex.regex.try_is_match(text, interrupt)).map_err(Exit::Fault)
+     }
+ 
+@@ -381,7 +515,12 @@ impl<'e> Runtime<'e> {
+     /// `needle in list`
+     pub fn member(&self, needle: R<'_>, list: R<'_>, at: At) -> Result<bool, Exit> {
+         let span = at.span();
+-        lowered_ops::lowered_membership_value(needle.0, list.0, span).map_err(Exit::Fault)
++        let Ref::Value(list_raw) = list.0 else { unreachable!("a checked list") };
++        match needle.0 {
++            Ref::Value(v) => lowered_ops::lowered_membership_value(v, list_raw, span).map_err(Exit::Fault),
++            Ref::Int(n) => lowered_ops::lowered_membership_value(&LoweredValue::Int(n), list_raw, span).map_err(Exit::Fault),
++            Ref::Null => lowered_ops::lowered_membership_value(&LoweredValue::Null, list_raw, span).map_err(Exit::Fault),
++        }
+     }
+ 
+     /// Appends what an interpolation of the value shows.
+@@ -422,6 +561,15 @@ impl<'e> Runtime<'e> {
+         left.checked_rem(right).ok_or_else(|| self.arithmetic(BinaryOp::Rem, left, right, at))
+     }
+ 
++    /// Checked `Int` bitwise methods (`word_and`, `word_or`, `word_xor`, `word_shl`, `word_shr`, `word_sar`, `bit_and`, `bit_or`, `clear_bits`).
++    #[inline]
++    pub fn bit_op(&self, name: &str, left: i64, right: i64, at: At) -> Result<i64, Exit> {
++        let Some((op, _)) = lowered_ops::BitOp::method(name) else {
++            unreachable!("checked bit op {name}");
++        };
++        op.apply(left, right, at.span()).map_err(Exit::Fault)
++    }
++
+     pub fn split(&self, text: &str, separator: &str) -> V {
+         let parts = split_text(text, separator, None, |part| LoweredValue::Str(part.into()));
+         V(lowered_run::lowered_held_value(LoweredValue::List(parts)))
+@@ -436,7 +584,7 @@ impl<'e> Runtime<'e> {
+     }
+ 
+     pub fn lower(&self, text: &str, at: At) -> Result<V, Exit> {
+-        lowered_ops::lowered_method_value(LoweredValue::Str(text.into()), "lower", Vec::new(), at.span())
++        lowered_ops::lowered_method_value(LoweredValue::Str(text.into()), "lower", Default::default(), at.span())
+             .map(V)
+             .map_err(Exit::Fault)
+     }
+@@ -444,7 +592,7 @@ impl<'e> Runtime<'e> {
+     /// `list[index]`
+     #[inline]
+     pub fn list_at<'a>(&self, list: R<'a>, index: i64, at: At) -> Result<R<'a>, Exit> {
+-        list.items().get(index as usize).map(R).ok_or_else(|| self.fault("index-out-of-range", "list index", at))
++        list.get(index).ok_or_else(|| self.fault("index-out-of-range", "list index", at))
+     }
+ 
+     /// `map[key]` for an `Int` key.
+@@ -455,7 +603,8 @@ impl<'e> Runtime<'e> {
+ 
+     #[cold]
+     fn missing(&self, map: R<'_>, key: i64, at: At) -> Exit {
+-        match lowered_ops::lowered_index_ref(map.0, &LoweredValue::Int(key), at.span()) {
++        let Ref::Value(raw) = map.0 else { unreachable!("a checked map") };
++        match lowered_ops::lowered_index_ref(raw, &LoweredValue::Int(key), at.span()) {
+             Err(error) => Exit::Fault(error),
+             Ok(_) => unreachable!("a missing key"),
+         }
+@@ -463,7 +612,20 @@ impl<'e> Runtime<'e> {
+ 
+     /// `list.join(separator)`
+     pub fn join(&self, list: R<'_>, separator: R<'_>, at: At) -> Result<V, Exit> {
+-        lowered_ops::lowered_join_list(list.items(), std::slice::from_ref(separator.0), at.span()).map(V).map_err(Exit::Fault)
++        let Ref::Value(sep) = separator.0 else { unreachable!("a checked Str separator") };
++        match list.0 {
++            Ref::Value(LoweredValue::SharedList(items)) => {
++                lowered_ops::lowered_join_list(items, std::slice::from_ref(sep), at.span()).map(V).map_err(Exit::Fault)
++            }
++            Ref::Value(LoweredValue::List(items)) => {
++                lowered_ops::lowered_join_list(items, std::slice::from_ref(sep), at.span()).map(V).map_err(Exit::Fault)
++            }
++            Ref::Value(LoweredValue::DenseList(dense)) => {
++                let items = dense.to_values();
++                lowered_ops::lowered_join_list(&items, std::slice::from_ref(sep), at.span()).map(V).map_err(Exit::Fault)
++            }
++            other => unreachable!("a checked list, not {other:?}"),
++        }
+     }
+ 
+     /// `range(start, end)`
+@@ -477,20 +639,32 @@ impl<'e> Runtime<'e> {
+     /// `list[-distance]`
+     #[inline]
+     pub fn from_end<'a>(&self, list: R<'a>, distance: usize, at: At) -> Result<R<'a>, Exit> {
+-        let items = list.items();
+-        items.len().checked_sub(distance).and_then(|index| items.get(index)).map(R)
++        let len = list.count() as usize;
++        len.checked_sub(distance)
++            .and_then(|index| list.get(index as i64))
+             .ok_or_else(|| self.fault("index-out-of-range", "list index", at))
+     }
+ 
+     /// `list[index] = value`
+     #[inline]
+     pub fn list_store(&self, list: &mut V, index: i64, value: V, at: At) -> Result<(), Exit> {
+-        if index as usize >= list.borrow().items().len() {
++        let Ok(idx) = usize::try_from(index) else {
++            return Err(self.fault("index-out-of-range", "list index", at));
++        };
++        if idx >= list.borrow().count() as usize {
+             return Err(self.fault("index-out-of-range", "list index", at));
+         }
+         match &mut list.0 {
+-            LoweredValue::List(items) => items[index as usize] = lowered_run::lowered_held_value(value.0),
+-            LoweredValue::SharedList(items) => lowered_run::store_list_item(items, index as usize, value.0),
++            LoweredValue::List(items) => items[idx] = lowered_run::lowered_held_value(value.0),
++            LoweredValue::SharedList(items) => lowered_run::store_list_item(items, idx, value.0),
++            LoweredValue::DenseList(dense) => {
++                let held = lowered_run::lowered_held_value(value.0);
++                if dense.assign(idx, &held).is_err() {
++                    let mut items = dense.to_values();
++                    items[idx] = held;
++                    list.0 = LoweredValue::SharedList(Arc::new(items));
++                }
++            }
+             other => unreachable!("a checked list, not {}", other.type_name()),
+         }
+         Ok(())
+@@ -542,44 +716,48 @@ impl V {
+     fn ok(value: Self) -> Self { Self(LoweredValue::ResultOk(Box::new(value.0))) }
+ 
+     #[inline]
+-    pub fn text(&self) -> &str { R(&self.0).text() }
++    pub fn text(&self) -> &str { R::from_value(&self.0).text() }
+ 
+     #[inline]
+-    pub fn borrow(&self) -> R<'_> { R(&self.0) }
++    pub fn borrow(&self) -> R<'_> { R::from_value(&self.0) }
+ }
+ 
+ impl<'a> R<'a> {
+     #[inline]
+-    fn items(self) -> &'a [LoweredValue] {
++    pub fn count(self) -> i64 {
+         match self.0 {
+-            LoweredValue::SharedList(items) => items,
+-            LoweredValue::List(items) => items,
+-            other => unreachable!("a checked list, not {}", other.type_name()),
++            Ref::Value(LoweredValue::SharedList(items)) => items.len() as i64,
++            Ref::Value(LoweredValue::List(items)) => items.len() as i64,
++            Ref::Value(LoweredValue::DenseList(dense)) => dense.len() as i64,
++            other => unreachable!("a checked list, not {other:?}"),
+         }
+     }
+ 
+-    #[inline]
+-    pub fn count(self) -> i64 { self.items().len() as i64 }
+-
+     /// `list.get(index)` whose `Err` a following `??` discards.
+     #[inline]
+     pub fn get(self, index: i64) -> Option<R<'a>> {
+-        usize::try_from(index).ok().and_then(|index| self.items().get(index)).map(R)
++        let idx = usize::try_from(index).ok()?;
++        match self.0 {
++            Ref::Value(LoweredValue::SharedList(items)) => items.get(idx).map(R::from_value),
++            Ref::Value(LoweredValue::List(items)) => items.get(idx).map(R::from_value),
++            Ref::Value(LoweredValue::DenseList(dense)) => R::from_dense(dense, idx),
++            other => unreachable!("a checked list, not {other:?}"),
++        }
+     }
+ 
+     /// `map.get(key)` for a `Str` key.
+     #[inline]
+-    pub fn text_entry(self, key: &str) -> Option<R<'a>> { MapKeyRef::Str(key).get(self.entries()).map(R) }
++    pub fn text_entry(self, key: &str) -> Option<R<'a>> { MapKeyRef::Str(key).get(self.entries()).map(R::from_value) }
+ 
+     /// `map.get(key)` for an `Int` key.
+     #[inline]
+-    pub fn int_entry(self, key: i64) -> Option<R<'a>> { MapKeyRef::Int(key).get(self.entries()).map(R) }
++    pub fn int_entry(self, key: i64) -> Option<R<'a>> { MapKeyRef::Int(key).get(self.entries()).map(R::from_value) }
+ 
+     #[inline]
+     fn entries(self) -> &'a BTreeMap<MapKey, LoweredValue> {
+         match self.0 {
+-            LoweredValue::Map(entries) => entries,
+-            other => unreachable!("a checked map, not {}", other.type_name()),
++            Ref::Value(LoweredValue::Map(entries)) => entries,
++            other => unreachable!("a checked map, not {other:?}"),
+         }
+     }
+ 
+@@ -587,41 +765,75 @@ impl<'a> R<'a> {
+     #[inline]
+     pub fn is(self, variant: &str) -> bool {
+         match self.0 {
+-            LoweredValue::Tag(tag) => &*tag.name == variant,
+-            other => unreachable!("a checked enum, not {}", other.type_name()),
++            Ref::Value(LoweredValue::Tag(tag)) => &*tag.name == variant,
++            other => unreachable!("a checked enum, not {other:?}"),
+         }
+     }
+ 
++    /// Whether the value is the variant of its enum with that name and exact field count.
+     #[inline]
+-    pub fn is_null(self) -> bool { matches!(self.0, LoweredValue::Null) }
++    pub fn is_tag(self, variant: &str, arity: usize) -> bool {
++        match self.0 {
++            Ref::Value(LoweredValue::Tag(tag)) => &*tag.name == variant && tag.fields.len() == arity,
++            _ => false,
++        }
++    }
++
++    /// Field `index` of a checked `Tag` variant.
++    #[inline]
++    pub fn tag_field(self, index: usize) -> R<'a> {
++        match self.0 {
++            Ref::Value(LoweredValue::Tag(tag)) => R::from_value(&tag.fields[index]),
++            other => unreachable!("a checked enum tag, not {other:?}"),
++        }
++    }
++
++    #[inline]
++    pub fn bytes(self) -> &'a [u8] {
++        match self.0 {
++            Ref::Value(LoweredValue::Bytes(bytes)) => bytes,
++            Ref::Value(LoweredValue::BytesView(view)) => view.as_slice(),
++            other => unreachable!("a checked Bytes, not {other:?}"),
++        }
++    }
++
++    #[inline]
++    pub fn is_null(self) -> bool { matches!(self.0, Ref::Null | Ref::Value(LoweredValue::Null)) }
+ 
+     #[inline]
+     pub fn text(self) -> &'a str {
+         match self.0 {
+-            LoweredValue::Str(text) => text,
+-            LoweredValue::StrView(view) => view.as_str(),
+-            other => unreachable!("a checked Str, not {}", other.type_name()),
++            Ref::Value(LoweredValue::Str(text)) => text,
++            Ref::Value(LoweredValue::StrView(view)) => view.as_str(),
++            other => unreachable!("a checked Str, not {other:?}"),
+         }
+     }
+ 
+     #[inline]
+     pub fn int(self) -> i64 {
+         match self.0 {
+-            LoweredValue::Int(value) => *value,
+-            other => unreachable!("a checked Int, not {}", other.type_name()),
++            Ref::Int(value) => value,
++            Ref::Value(LoweredValue::Int(value)) => *value,
++            other => unreachable!("a checked Int, not {other:?}"),
+         }
+     }
+ 
+     #[inline]
+     pub fn bool(self) -> bool {
+         match self.0 {
+-            LoweredValue::Bool(value) => *value,
+-            other => unreachable!("a checked Bool, not {}", other.type_name()),
++            Ref::Value(LoweredValue::Bool(value)) => *value,
++            other => unreachable!("a checked Bool, not {other:?}"),
+         }
+     }
+ 
+     #[inline]
+-    pub fn to_owned(self) -> V { V(self.0.clone()) }
++    pub fn to_owned(self) -> V {
++        match self.0 {
++            Ref::Value(value) => V(value.clone()),
++            Ref::Int(value) => V(LoweredValue::Int(value)),
++            Ref::Null => V(LoweredValue::Null),
++        }
++    }
+ }
+ 
+ /// `Err(Family.Variant(field: value, ..))`
+@@ -667,7 +879,18 @@ pub fn text_in(needle: &str, text: &str) -> bool {
+ }
+ 
+ /// `left == right`
+-pub fn same(left: R<'_>, right: R<'_>) -> bool { super::lowered_values_semantically_equal(left.0, right.0) }
++pub fn same(left: R<'_>, right: R<'_>) -> bool {
++    match (left.0, right.0) {
++        (Ref::Value(l), Ref::Value(r)) => super::lowered_values_semantically_equal(l, r),
++        (Ref::Int(l), Ref::Int(r)) => l == r,
++        (Ref::Null, Ref::Null) => true,
++        (Ref::Int(l), Ref::Value(r)) => super::lowered_values_semantically_equal(&LoweredValue::Int(l), r),
++        (Ref::Value(l), Ref::Int(r)) => super::lowered_values_semantically_equal(l, &LoweredValue::Int(r)),
++        (Ref::Null, Ref::Value(r)) => matches!(r, LoweredValue::Null),
++        (Ref::Value(l), Ref::Null) => matches!(l, LoweredValue::Null),
++        _ => false,
++    }
++}
+ 
+ /// `text.byte_at(index)`
+ #[inline]
+@@ -675,6 +898,12 @@ pub fn byte_at(text: &str, index: i64) -> Option<i64> {
+     usize::try_from(index).ok().and_then(|index| text.as_bytes().get(index)).copied().map(i64::from)
+ }
+ 
++/// `bytes.byte_at(index)`
++#[inline]
++pub fn bytes_at(bytes: &[u8], index: i64) -> Option<i64> {
++    usize::try_from(index).ok().and_then(|index| bytes.get(index)).copied().map(i64::from)
++}
++
+ /// `text.count_chars()`
+ #[inline]
+ pub fn count_chars(text: &str) -> i64 { text.chars().count() as i64 }
+diff --git a/experiments/native-lex/start.rs b/experiments/native-lex/start.rs
+index 9bbcad30..9c16e4d1 100644
+--- a/experiments/native-lex/start.rs
++++ b/experiments/native-lex/start.rs
+@@ -7,12 +7,15 @@ use super::{
+     Arc, CliLowering, OsString, PreparedImage, PreparedRun, RunOptions, ScriptOutput, SourceMap, evaluator_with_script_arguments,
+     finish_run_attempt, read_error_output, script_command_name, text_bytes, try_prepare_program_observed,
+ };
+-use crate::runtime::eval::{ProofPolicy, source_digests};
++use crate::runtime::eval::{ImageProof, ProofPolicy, source_digests};
+ use crate::runtime::eval::native_lex::{Native, Runtime, read};
+ 
++const EMBEDDED_PROOF_BINDING: &[u8] = b"xsh-native-embedded-proof-v1";
++
+ /// A program as its native executable carries it.
+ pub struct Package {
+     pub image: Vec<u8>,
++    pub proof: Vec<u8>,
+     pub sources: Vec<u8>,
+     /// Every function of the image, each at its own index.
+     pub functions: Vec<read::Function>,
+@@ -22,6 +25,7 @@ pub struct Package {
+ #[derive(Debug)]
+ pub struct Embedded<I: 'static> {
+     pub image: &'static [u8],
++    pub proof: &'static [u8],
+     pub sources: &'static [u8],
+     pub constants: fn(&Runtime<'_>) -> Result<I, String>,
+     pub natives: &'static [Native<I>],
+@@ -66,11 +70,29 @@ pub fn package(script: &str) -> Result<Package, String> {
+         put(&mut bytes, source.name());
+         put(&mut bytes, source.text());
+     }
+-    let same = restore(&bytes).is_some_and(|restored| {
+-        restored.files().iter().map(|file| file.id()).eq(sources.files().iter().map(|file| file.id()))
+-    });
++    let Some(restored) = restore(&bytes) else {
++        return Err(format!("{script}: the sources of the program cannot be restored\n"));
++    };
++    let same = restored.files().iter().map(|file| file.id()).eq(sources.files().iter().map(|file| file.id()));
+     if !same { return Err(format!("{script}: the sources of the program cannot be restored\n")); }
+-    Ok(Package { image, sources: bytes, functions })
++    let proof = if let Some(entry_id) = restored.files().first().map(|entry| entry.id()) {
++        let digests = source_digests(&restored);
++        let restored = Arc::new(restored);
++        match PreparedImage::load(
++            &image,
++            None,
++            &restored,
++            &digests,
++            entry_id,
++            ProofPolicy::Trust { executable: EMBEDDED_PROOF_BINDING, oracle: false },
++        ) {
++            Some((_, ImageProof::Derived(proof))) => proof,
++            _ => Vec::new(),
++        }
++    } else {
++        Vec::new()
++    };
++    Ok(Package { image, proof, sources: bytes, functions })
+ }
+ 
+ impl<I: Send + Sync> Embedded<I> {
+@@ -83,7 +105,13 @@ impl<I: Send + Sync> Embedded<I> {
+         let source_id = sources.files().first().ok_or_else(|| refused("no source"))?.id();
+         let digests = source_digests(&sources);
+         let sources = Arc::new(sources);
+-        let (image, _) = PreparedImage::load(self.image, None, &sources, &digests, source_id, ProofPolicy::Full)
++        let policy = if self.proof.is_empty() || std::env::var_os("XSH_NATIVE_VERIFY_FULL").is_some() {
++            ProofPolicy::Full
++        } else {
++            ProofPolicy::Trust { executable: EMBEDDED_PROOF_BINDING, oracle: false }
++        };
++        let proof = (!self.proof.is_empty()).then_some(self.proof);
++        let (image, _) = PreparedImage::load(self.image, proof, &sources, &digests, source_id, policy)
+             .ok_or_else(|| refused("its image does not verify"))?;
+         let mut evaluator = evaluator_with_script_arguments(
+             &options.args, image.byte_arguments(), sources, script_command_name(&options.script),
+diff --git a/experiments/native-lex/translate.rs b/experiments/native-lex/translate.rs
+index ebec627d..3734eeb2 100644
+--- a/experiments/native-lex/translate.rs
++++ b/experiments/native-lex/translate.rs
+@@ -5,7 +5,7 @@
+ 
+ use std::fmt::Write;
+ use xsh::native_lex::At;
+-use xsh::native_lex::read::{AssignOp, BinaryOp, Check, Clause, Expr, Function, Part, Pattern, Returns, Step, Stmt, Ty};
++use xsh::native_lex::read::{AssignOp, BinaryOp, Check, Clause, Expr, Function, Part, Pattern, Returns, Step, Stmt, Target, Ty};
+ 
+ type Emit<T = String> = Result<T, String>;
+ 
+@@ -74,7 +74,7 @@ fn at(at: At) -> String { format!("At({}, {}, {})", at.0, at.1, at.2) }
+ 
+ fn children(expr: &Expr) -> Vec<&Expr> {
+     match expr {
+-        Expr::List(items) => items.iter().collect(),
++        Expr::List(items) | Expr::TagPayload { fields: items, .. } => items.iter().collect(),
+         Expr::Ok(value) | Expr::Err(value) | Expr::Try { value, .. } | Expr::Failure(value)
+         | Expr::Checked { value, .. } | Expr::Require { value, .. } => vec![value],
+         Expr::Field { base, .. } | Expr::FromEnd { base, .. } | Expr::Decode { text: base, .. } => vec![base],
+@@ -113,8 +113,10 @@ fn walk<'f>(body: &'f [Stmt], visit: &mut dyn FnMut(Node<'f>)) {
+     for statement in body {
+         visit(Node::Stmt(statement));
+         match statement {
+-            Stmt::Let { value, .. } | Stmt::Assign { value, .. } | Stmt::Expr { value, .. }
+-            | Stmt::Value(value) | Stmt::Return(value) | Stmt::Default { value, .. } => walk_expr(value, visit),
++            Stmt::Let { value, .. } | Stmt::LetRecord { value, .. } | Stmt::Assign { value, .. }
++            | Stmt::Expr { value, .. } | Stmt::Value(value) | Stmt::Return(value) | Stmt::Default { value, .. } => {
++                walk_expr(value, visit)
++            }
+             Stmt::IfLet { value, body, otherwise, .. } => {
+                 walk_expr(value, visit);
+                 walk(body, visit);
+@@ -135,7 +137,9 @@ fn walk<'f>(body: &'f [Stmt], visit: &mut dyn FnMut(Node<'f>)) {
+                 }
+                 walk(otherwise, visit);
+             }
+-            Stmt::While { condition: value, body, .. } | Stmt::For { iter: value, body, .. } => {
++            Stmt::While { condition: value, body, .. }
++            | Stmt::For { iter: value, body, .. }
++            | Stmt::ForRecord { iter: value, body, .. } => {
+                 walk_expr(value, visit);
+                 walk(body, visit);
+             }
+@@ -198,7 +202,7 @@ fn used_once(expr: &Expr) -> Vec<usize> {
+     let mut repeated = Vec::new();
+     walk_expr(expr, &mut |node| match node {
+         Node::Expr(loops @ Expr::Comprehension { .. }) => repeated.extend(uses(loops)),
+-        Node::Stmt(Stmt::For { body, .. } | Stmt::While { body, .. }) => {
++        Node::Stmt(Stmt::For { body, .. } | Stmt::ForRecord { body, .. } | Stmt::While { body, .. }) => {
+             walk(body, &mut |node| if let Node::Expr(Expr::Slot(slot)) = node { repeated.push(*slot); });
+         }
+         _ => {}
+@@ -334,6 +338,10 @@ fn taken(function: &Function) -> Vec<Taken<'_>> {
+ struct Translator<'f> {
+     functions: &'f [Function],
+     function: &'f Function,
++    /// Functions compiled natively in the final image (empty during local admissibility probing).
++    compiled: &'f [bool],
++    /// Compiled functions with dynamic call depth (recursion or pure fallback).
++    dynamic: &'f [bool],
+     /// The fields of taken parameters that were read before the parameter was changed.
+     kept: Vec<(usize, String)>,
+     slots: Vec<Ty>,
+@@ -352,7 +360,7 @@ impl Translator<'_> {
+             Expr::Int(_) => Ty::Int,
+             Expr::Bool(_) => Ty::Bool,
+             Expr::Str(_) | Expr::Format(_) => Ty::Str,
+-            Expr::Tag { family, .. } => Ty::Tag(family.clone()),
++            Expr::Tag { family, .. } | Expr::TagPayload { family, .. } => Ty::Tag(family.clone()),
+             Expr::Prepared { ty, .. } => ty.clone(),
+             Expr::Decode { .. } => Ty::Result(Box::new(Ty::Any)),
+             Expr::Omitted(_) => return refuse("a default outside a call"),
+@@ -404,11 +412,12 @@ impl Translator<'_> {
+             Expr::Method { receiver, name, args, .. } => match (self.ty(receiver)?, name.as_str(), args.len()) {
+                 (Ty::Unknown, ..) => Ty::Unknown,
+                 (Ty::Str, "split", 1) => list(Ty::Str),
+-                (Ty::Str, "byte_len" | "count_chars", 0) | (Ty::List(_), "len", 0) => Ty::Int,
+-                (Ty::Str, "starts_with" | "ends_with", 1) | (Ty::Regex, "matches", 1) | (Ty::Str | Ty::List(_), "is_empty", 0) => Ty::Bool,
++                (Ty::Str, "byte_len" | "count_chars", 0) | (Ty::List(_) | Ty::Bytes, "len", 0) => Ty::Int,
++                (Ty::Int, "word_and" | "word_or" | "word_xor" | "word_shl" | "word_shr" | "word_sar" | "bit_and" | "bit_or" | "clear_bits", 1) => Ty::Int,
++                (Ty::Str, "starts_with" | "ends_with", 1) | (Ty::Regex, "matches", 1) | (Ty::Str | Ty::List(_) | Ty::Bytes, "is_empty", 0) => Ty::Bool,
+                 (Ty::Str, "byte_slice", 2) | (Ty::Str, "lower", 0) => Ty::Str,
+                 (Ty::List(item), "join", 1) if *item == Ty::Str => Ty::Str,
+-                (Ty::Str, "find" | "byte_at", 1) | (Ty::Str, "ord", 0) => optional(Ty::Int),
++                (Ty::Str, "find" | "byte_at", 1) | (Ty::Bytes, "byte_at", 1) | (Ty::Str, "ord", 0) => optional(Ty::Int),
+                 (Ty::Str, "parse_int", 0) => Ty::Result(Box::new(Ty::Int)),
+                 (Ty::List(value) | Ty::Map(_, value), "get", 1) => Ty::Result(value),
+                 (receiver, name, count) => return refuse(format!("method {name} with {count} arguments on {receiver:?}")),
+@@ -464,6 +473,27 @@ impl Translator<'_> {
+         }
+     }
+ 
++    fn infer_target(&mut self, target: &Target, ty: &Ty) -> Emit<bool> {
++        match target {
++            Target::Discard => Ok(false),
++            Target::Slot(slot) => self.learn(*slot, ty),
++            Target::Record(fields) => match ty {
++                Ty::Record(record_fields) => {
++                    let mut changed = false;
++                    for (name, inner, _) in fields {
++                        let Some((_, field_ty)) = record_fields.iter().find(|(n, _)| n == name) else {
++                            return refuse(format!("the undeclared field {name}"));
++                        };
++                        changed |= self.infer_target(inner, field_ty)?;
++                    }
++                    Ok(changed)
++                }
++                Ty::Unknown => Ok(false),
++                other => refuse(format!("record destructuring of {other:?}")),
++            },
++        }
++    }
++
+     fn infer_expr(&mut self, expr: &Expr) -> Emit<bool> {
+         let mut changed = false;
+         match expr {
+@@ -482,6 +512,11 @@ impl Translator<'_> {
+                         let ty = self.ty(value)?;
+                         changed |= self.learn(*slot, &ty)?;
+                     }
++                    Pattern::TagFields { slots, .. } => {
++                        for slot in slots.iter().flatten() {
++                            changed |= self.learn(*slot, &Ty::Any)?;
++                        }
++                    }
+                     Pattern::Refused(construct) => return refuse(construct),
+                     Pattern::Any | Pattern::Is(_) | Pattern::Tag(_) => {}
+                 }
+@@ -517,6 +552,11 @@ impl Translator<'_> {
+                     let value = self.ty(value)?;
+                     changed |= self.learn(*slot, &value)?;
+                 }
++                Stmt::LetRecord { target, value, .. } => {
++                    changed |= self.infer_expr(value)?;
++                    let ty = self.ty(value)?;
++                    changed |= self.infer_target(target, &ty)?;
++                }
+                 Stmt::Guard { slot, value, otherwise } => {
+                     changed |= self.infer_expr(value)?;
+                     changed |= self.learn_present(*slot, value)?;
+@@ -573,6 +613,15 @@ impl Translator<'_> {
+                     changed |= self.learn_item(*slot, iter)?;
+                     changed |= self.infer(body)?;
+                 }
++                Stmt::ForRecord { target, iter, body, .. } => {
++                    changed |= self.infer_expr(iter)?;
++                    match self.ty(iter)? {
++                        Ty::List(item) => changed |= self.infer_target(target, &item)?,
++                        Ty::Unknown => {}
++                        other => return refuse(format!("a loop over {other:?}")),
++                    }
++                    changed |= self.infer(body)?;
++                }
+                 Stmt::Break | Stmt::Continue | Stmt::Default { .. } => {}
+                 Stmt::Refused(construct) => return refuse(construct),
+             }
+@@ -612,7 +661,7 @@ impl Translator<'_> {
+     }
+ 
+     fn constant(&mut self, expr: &Expr) -> Option<String> {
+-        literal(expr).map(|code| format!("image.constant{}", entry(&mut self.tables.constants, code)))
++        literal(expr).map(|code| format!("image.constants[{}]", entry(&mut self.tables.constants, code)))
+     }
+ 
+     /// An operand of an operation that already borrows the runtime.
+@@ -672,6 +721,7 @@ impl Translator<'_> {
+             Expr::Slot(slot) if part == ".text()" => format!("s{slot}.text()"),
+             Expr::Slot(slot) => format!("s{slot}.borrow(){part}"),
+             Expr::Index { base, index, at: span } => {
++                if self.ty(index)? != Ty::Int { return refuse("an index that is not Int"); }
+                 let at_index = if matches!(self.ty(base)?, Ty::Map(..)) { "int_at" } else { "list_at" };
+                 format!("rt.{at_index}({}, {}, {})?{part}", self.operand(base)?, self.operand(index)?, at(*span))
+             }
+@@ -735,6 +785,9 @@ impl Translator<'_> {
+                 (Ty::Str, "find" | "byte_at", [arg]) => {
+                     return Ok((format!("{name}({}, {})", self.read(receiver)?, self.read(arg)?), Found::Int));
+                 }
++                (Ty::Bytes, "byte_at", [arg]) => {
++                    return Ok((format!("bytes_at({}.bytes(), {})", self.read(receiver)?, self.read(arg)?), Found::Int));
++                }
+                 (Ty::Str, "ord" | "parse_int", []) => return Ok((format!("{name}({})", self.read(receiver)?), Found::Int)),
+                 _ => {}
+             }
+@@ -924,13 +977,25 @@ impl Translator<'_> {
+         let ty = self.ty(value)?;
+         let mut code = format!("{{ let subject = {}; ", self.value(value, &Ty::Any)?);
+         for (pattern, arm) in arms {
+-            let test = match pattern {
+-                Pattern::Tag(variant) if matches!(ty, Ty::Tag(_)) => format!("subject.borrow().is({variant:?})"),
+-                Pattern::Is(literal) => format!("same(subject.borrow(), {})", self.whole(literal)?),
++            let (test, binds) = match pattern {
++                Pattern::Tag(variant) if matches!(ty, Ty::Tag(_) | Ty::Any) => {
++                    (format!("subject.borrow().is_tag({variant:?}, 0)"), String::new())
++                }
++                Pattern::TagFields { variant, slots } if matches!(ty, Ty::Tag(_) | Ty::Any) => {
++                    let mut binds = String::new();
++                    for (index, slot) in slots.iter().enumerate() {
++                        if let Some(slot) = slot {
++                            let conv = if scalar(&self.slots[*slot]) { part(&self.slots[*slot]) } else { ".to_owned()" };
++                            let _ = write!(binds, "let s{slot} = subject.borrow().tag_field({index}){conv}; ");
++                        }
++                    }
++                    (format!("subject.borrow().is_tag({variant:?}, {})", slots.len()), binds)
++                }
++                Pattern::Is(literal) => (format!("same(subject.borrow(), {})", self.whole(literal)?), String::new()),
+                 Pattern::Any => return Ok(format!("{code}{{ {} }} }}", self.value(arm, want)?)),
+                 _ => return refuse("a match with a pattern among others"),
+             };
+-            let _ = write!(code, "if {test} {{ {} }} else ", self.value(arm, want)?);
++            let _ = write!(code, "if {test} {{ {binds}{} }} else ", self.value(arm, want)?);
+         }
+         if !matches!(ty, Ty::Tag(_)) { return refuse(format!("a match on {ty:?} without a last arm")); }
+         Ok(format!("{code}{{ unreachable!(\"a match that names every variant\") }} }}"))
+@@ -959,15 +1024,21 @@ impl Translator<'_> {
+             Expr::Slot(slot) => format!("s{slot}"),
+             Expr::Index { .. } | Expr::FromEnd { .. } | Expr::Field { .. } => self.element(expr, part(&ty))?,
+             Expr::Binary { op, left, right, at: span } => self.binary(*op, left, right, *span)?,
+-            Expr::Method { receiver, name, args, .. } => match (name.as_str(), &args[..]) {
++            Expr::Method { receiver, name, args, at: span } => match (name.as_str(), &args[..]) {
++                ("len", []) if self.ty(receiver)? == Ty::Bytes => format!("({}.bytes().len() as i64)", self.read(receiver)?),
+                 ("len", []) => format!("{}.count()", self.read(receiver)?),
+                 ("is_empty", []) if self.ty(receiver)? == Ty::Str => format!("{}.is_empty()", self.read(receiver)?),
++                ("is_empty", []) if self.ty(receiver)? == Ty::Bytes => format!("{}.bytes().is_empty()", self.read(receiver)?),
+                 ("is_empty", []) => format!("({}.count() == 0)", self.read(receiver)?),
+                 ("count_chars", []) => format!("count_chars({})", self.read(receiver)?),
+                 ("byte_len", []) => format!("({}.len() as i64)", self.read(receiver)?),
++                ("word_and" | "word_or" | "word_xor" | "word_shl" | "word_shr" | "word_sar" | "bit_and" | "bit_or" | "clear_bits", [other]) => {
++                    let left = self.read(receiver)?;
++                    let right = self.read(other)?;
++                    format!("{{ let left = {left}; let right = {right}; rt.bit_op({name:?}, left, right, {})? }}", at(*span))
++                }
+                 ("matches", [text]) => {
+                     let text = self.value(text, &Ty::Str)?;
+-                    let Expr::Method { at: span, .. } = expr else { unreachable!("a method") };
+                     format!("{{ let text = {text}; rt.matches({}, text.text(), {})? }}", self.read(receiver)?, at(*span))
+                 }
+                 ("starts_with" | "ends_with", [needle]) => format!("{}.{name}({})", self.read(receiver)?, self.read(needle)?),
+@@ -1024,9 +1095,26 @@ impl Translator<'_> {
+             Expr::List(items) if items.is_empty() => "V::empty_list()".into(),
+             Expr::Str(_) | Expr::List(_) | Expr::Tag { .. } | Expr::Prepared { .. } => match (self.constant(expr), expr) {
+                 (Some(constant), _) => format!("{constant}.clone()"),
++                (None, Expr::List(items)) if items.len() > 4 => {
++                    let mut code = format!("{{ let mut items = Vec::with_capacity({}); ", items.len());
++                    for item in self.items(items)? {
++                        let _ = write!(code, "let item = {item}; items.push(item); ");
++                    }
++                    format!("{code}V::list(items) }}")
++                }
+                 (None, Expr::List(items)) => format!("V::list(vec![{}])", self.items(items)?.join(", ")),
+                 _ => return refuse("a text that changes"),
+             },
++            Expr::TagPayload { function, id, fields, .. } => {
++                let template = entry(&mut self.tables.constants, format!("rt.prepared({function}, {id})?"));
++                let mut code = String::from("{ ");
++                let mut names = Vec::new();
++                for (index, field) in fields.iter().enumerate() {
++                    let _ = write!(code, "let f{index} = {}; ", self.value(field, &Ty::Any)?);
++                    names.push(format!("f{index}"));
++                }
++                format!("{code}rt.tag_payload(&image.constants[{template}], vec![{}]) }}", names.join(", "))
++            }
+             Expr::EmptyMap => "V::empty_map()".into(),
+             Expr::Index { .. } | Expr::FromEnd { .. } | Expr::Field { .. } => self.element(expr, "")?,
+             Expr::Binary { op: BinaryOp::Add, .. } if ty == Ty::Str => {
+@@ -1120,7 +1208,7 @@ impl Translator<'_> {
+                     }
+                     Expr::Require { value, id, at: span, .. } => {
+                         let check = entry(&mut self.tables.checks, (self.function.index, *id));
+-                        format!("{{ let value = {}; rt.require(value, &image.check{check}, {}) }}", self.value(value, &Ty::Any)?, at(*span))
++                        format!("{{ let value = {}; rt.require(value, &image.checks[{check}], {}) }}", self.value(value, &Ty::Any)?, at(*span))
+                     }
+                     Expr::Decode { text, at: span } => {
+                         if self.ty(text)? != Ty::Str { return refuse("json.decode of a value that is not Str"); }
+@@ -1144,6 +1232,11 @@ impl Translator<'_> {
+ 
+     fn call(&mut self, function: usize, args: &[Expr], span: At) -> Emit {
+         let callee = &self.functions[function];
++        let (fallible, ret_ty) = match &callee.returns {
++            Returns::Plain(ty) => (false, ty.clone()),
++            Returns::Result(ty) => (true, ty.clone()),
++            Returns::Other(kind) => return refuse(format!("a call that returns {kind}")),
++        };
+         let left = match callee.returns {
+             Returns::Result(_) => format!(".map_err(|exit| rt.left(exit, {function}, {}))", at(span)),
+             _ => String::new(),
+@@ -1157,6 +1250,61 @@ impl Translator<'_> {
+             },
+             Some(arg) => Ok(arg),
+         }).collect::<Emit<_>>()?;
++        let ret_conv = match &ret_ty {
++            Ty::Int => ".map(|v| v.borrow().int())",
++            Ty::Bool => ".map(|v| v.borrow().bool())",
++            Ty::Unit => ".map(|_| ())",
++            _ => "",
++        };
++        // Uncovered pure callee: route through interpreter fallback.
++        if !self.compiled.is_empty() && !self.compiled[function] {
++            let mut code = String::from("{ ");
++            let mut boxed_args = Vec::new();
++            for (index, (arg, param)) in args.into_iter().zip(&params).enumerate() {
++                let ty = self.ty(arg)?;
++                if !fits(&ty, param) { return refuse(format!("an argument {ty:?} for a parameter {param:?}")); }
++                let _ = write!(code, "let a{index} = {}; ", self.value(arg, &Ty::Any)?);
++                boxed_args.push(format!("a{index}"));
++            }
++            return Ok(format!(
++                "{code}rt.call_interpreted({function}, vec![{}], {fallible}, {}){ret_conv}{left} }}",
++                boxed_args.join(", "),
++                at(span),
++            ));
++        }
++        // Recursive / dynamic-depth compiled callee: check native depth and fall back transparently at cap.
++        if !self.compiled.is_empty() && self.dynamic[function] {
++            let mut code = String::from("{ ");
++            let mut native_names = String::new();
++            let mut boxed_args = Vec::new();
++            for (index, (arg, param)) in args.into_iter().zip(&params).enumerate() {
++                let ty = self.ty(arg)?;
++                if !fits(&ty, param) { return refuse(format!("an argument {ty:?} for a parameter {param:?}")); }
++                let val = self.value(arg, param)?;
++                let _ = write!(code, "let a{index} = {val}; ");
++                if scalar(param) {
++                    let _ = write!(native_names, ", a{index}");
++                    boxed_args.push(format!("{}(a{index})", boxed(param)));
++                } else if handed.contains(&index) {
++                    let _ = write!(native_names, ", a{index}");
++                    boxed_args.push(format!("a{index}"));
++                } else if *param == Ty::Str {
++                    let _ = write!(native_names, ", a{index}.text()");
++                    boxed_args.push(format!("a{index}"));
++                } else {
++                    let _ = write!(native_names, ", a{index}.borrow()");
++                    boxed_args.push(format!("a{index}"));
++                }
++            }
++            return Ok(format!(
++                "{code}if rt.can_recurse() {{ rt.poll({})?; rt.enter_recursive(); let res = {}(rt, image{native_names}); rt.leave_recursive(); res{left} }} else {{ rt.call_interpreted({function}, vec![{}], {fallible}, {}){ret_conv}{left} }} }}",
++                at(span),
++                symbol(callee),
++                boxed_args.join(", "),
++                at(span),
++            ));
++        }
++        // Static acyclic compiled callee: zero-overhead direct Rust call.
+         let mut code = String::from("{ ");
+         let mut names = String::new();
+         for (index, (arg, param)) in args.into_iter().zip(&params).enumerate() {
+@@ -1232,6 +1380,39 @@ impl Translator<'_> {
+         ))
+     }
+ 
++    fn bind_target(&mut self, target: &Target, ty: &Ty, src: &str) -> Emit {
++        match target {
++            Target::Discard => Ok(String::new()),
++            Target::Slot(slot) => {
++                let want = self.slots[*slot].clone();
++                if want == Ty::Unit { return refuse("a slot of Unit"); }
++                let expr = if scalar(&want) {
++                    format!("{src}{}", part(&want))
++                } else {
++                    format!("{src}.to_owned()")
++                };
++                Ok(format!("let mut s{slot} = {expr}; "))
++            }
++            Target::Record(fields) => {
++                let Ty::Record(record_fields) = ty else {
++                    return refuse(format!("record destructuring of {ty:?}"));
++                };
++                let (shape, names) = self.shape(ty)?;
++                let mut code = String::new();
++                for (index, (name, inner, field_span)) in fields.iter().enumerate() {
++                    let Some(field_pos) = names.iter().position(|n| n == name) else {
++                        return refuse(format!("the undeclared field {name}"));
++                    };
++                    let field_ty = record_fields[field_pos].1.clone();
++                    let tmp = format!("rf_{shape}_{index}");
++                    let _ = write!(code, "let {tmp} = image.shape{shape}.field({src}, {field_pos}, {})?; ", at(*field_span));
++                    code.push_str(&self.bind_target(inner, &field_ty, &tmp)?);
++                }
++                Ok(code)
++            }
++        }
++    }
++
+     fn statement(&mut self, statement: &Stmt) -> Emit {
+         Ok(match statement {
+             Stmt::Let { slot, value, .. } => {
+@@ -1239,6 +1420,12 @@ impl Translator<'_> {
+                 if ty == Ty::Unit { return refuse("a slot of Unit"); }
+                 format!("let mut s{slot} = {};", self.value(value, &ty)?)
+             }
++            Stmt::LetRecord { target, value, .. } => {
++                let ty = self.ty(value)?;
++                let val = self.value(value, &ty)?;
++                let binds = self.bind_target(target, &ty, "rec.borrow()")?;
++                format!("let rec = {val}; {binds}")
++            }
+             Stmt::Guard { slot, value, otherwise } => {
+                 let ty = self.slots[*slot].clone();
+                 let otherwise = self.block(otherwise)?;
+@@ -1374,6 +1561,19 @@ impl Translator<'_> {
+             Stmt::For { slot, iter, body, at: span } => {
+                 format!("{}{} }} }}", self.loop_head(*slot, iter, body, *span)?, self.block(body)?)
+             }
++            Stmt::ForRecord { target, iter, body, at: span } => {
++                let Ty::List(item) = self.ty(iter)? else { return refuse("a loop over anything but a list") };
++                let (list, borrow) = match self.place(iter)? && !uses(iter).into_iter().any(|slot| written(body, slot)) {
++                    true => (self.borrow_place(iter, "")?, ""),
++                    false => (self.value(iter, &Ty::List(item.clone()))?, ".borrow()"),
++                };
++                let binds = self.bind_target(target, &item, "value")?;
++                let body = self.block(body)?;
++                format!(
++                    "{{ let list = {list}; let mut position = 0; while let Some(value) = list{borrow}.get(position) {{ rt.poll({})?; position += 1; {binds}{body} }} }}",
++                    at(*span),
++                )
++            }
+             Stmt::Return(value) => {
+                 let outer = std::mem::replace(&mut self.last, used_once(value));
+                 let code = self.returned(value);
+@@ -1420,7 +1620,20 @@ fn symbol(function: &Function) -> String {
+     format!("xsh_{}_{name}", function.index)
+ }
+ 
+-fn function(functions: &[Function], function: &Function, tables: &mut Tables) -> Emit {
++/// Whether an uncovered function is pure and type-compatible for `rt.call_interpreted` fallback.
++fn can_fallback(callee: &Function) -> bool {
++    callee.is_pure
++        && matches!(&callee.returns, Returns::Plain(ty) | Returns::Result(ty) if !unsigned(ty))
++        && !callee.params.iter().any(|ty| unsigned(ty) || matches!(ty, Ty::Unit | Ty::Other(_)))
++}
++
++fn function(
++    functions: &[Function],
++    function: &Function,
++    tables: &mut Tables,
++    compiled: &[bool],
++    dynamic: &[bool],
++) -> Emit {
+     let mut captured = None;
+     walk(&function.body, &mut |node| {
+         if let Node::Expr(Expr::Slot(slot)) | Node::Stmt(Stmt::Assign { slot, .. } | Stmt::Store { slot, .. }) = node {
+@@ -1438,7 +1651,17 @@ fn function(functions: &[Function], function: &Function, tables: &mut Tables) ->
+     }
+     let mut slots = vec![Ty::Unknown; function.slots];
+     slots[..function.params.len()].clone_from_slice(&function.params);
+-    let mut translator = Translator { functions, function, kept: Vec::new(), slots, items: items(&function.body), last: Vec::new(), tables };
++    let mut translator = Translator {
++        functions,
++        function,
++        compiled,
++        dynamic,
++        kept: Vec::new(),
++        slots,
++        items: items(&function.body),
++        last: Vec::new(),
++        tables,
++    };
+     while translator.infer(&function.body)? {}
+     let taken = taken(function);
+     let mut body: String = taken.iter().map(|taken| format!("let s{0} = p{0}.borrow();\n", taken.param)).collect();
+@@ -1462,10 +1685,15 @@ fn function(functions: &[Function], function: &Function, tables: &mut Tables) ->
+         (_, Ty::Unit) => "Ok(())\n",
+         _ => "unreachable!(\"a body without a value\")\n",
+     };
+-    Ok(format!(
++    let emitted = format!(
+         "\nfn {}(rt: &mut Runtime<'_>, image: &Image{params}) -> Result<{}, Exit> {{\n{body}{end}}}\n",
+         symbol(function), rust_type(returned, false),
+-    ))
++    );
++    const MAX_GENERATED_FN_BYTES: usize = 32_768;
++    if emitted.len() > MAX_GENERATED_FN_BYTES {
++        return refuse("generated function exceeds 32 KB codegen budget");
++    }
++    Ok(emitted)
+ }
+ 
+ /// The functions that the roots call, directly or not, and the roots.
+@@ -1478,76 +1706,112 @@ pub fn reachable(functions: &[Function], roots: &[usize]) -> Vec<usize> {
+     (0..functions.len()).filter(|index| found[*index]).collect()
+ }
+ 
+-/// How a function takes part in a translation.
+-#[derive(Clone)]
+-enum Cover {
+-    /// The function and the calls below it, the longest chain counted.
+-    Depth(usize),
+-    Refused(String),
++/// Computes static depth (1+) for acyclic all-native functions, or `0` for dynamic (recursive or fallback-calling) functions.
++fn compute_depths(functions: &[Function], compiled: &[bool]) -> Vec<usize> {
++    fn visit(
++        index: usize,
++        functions: &[Function],
++        compiled: &[bool],
++        visiting: &mut Vec<usize>,
++        memo: &mut [Option<usize>],
++    ) -> usize {
++        if let Some(depth) = memo[index] { return depth; }
++        if visiting.contains(&index) { return 0; }
++        visiting.push(index);
++        let mut max_child = 0usize;
++        let mut is_dynamic = false;
++        for &callee in &functions[index].calls {
++            if !compiled[callee] {
++                is_dynamic = true;
++            } else {
++                let d = visit(callee, functions, compiled, visiting, memo);
++                if d == 0 {
++                    is_dynamic = true;
++                } else {
++                    max_child = max_child.max(d);
++                }
++            }
++        }
++        visiting.pop();
++        let depth = if is_dynamic { 0 } else { max_child + 1 };
++        memo[index] = Some(depth);
++        depth
++    }
++    let mut memo = vec![None; functions.len()];
++    let mut visiting = Vec::new();
++    for i in 0..functions.len() {
++        if compiled[i] {
++            visit(i, functions, compiled, &mut visiting, &mut memo);
++        }
++    }
++    memo.into_iter().map(|d| d.unwrap_or(0)).collect()
+ }
+ 
+-/// Decides which functions are covered, together with every function they call.
+-struct Coverage<'f> { functions: &'f [Function], open: Vec<usize>, known: Vec<Option<Cover>> }
++/// The Rust module for the functions that the translator covers, and why it refuses each other one.
++pub struct Translation { pub code: String, pub covered: usize, pub refusals: Vec<(usize, String)> }
+ 
+-impl Coverage<'_> {
+-    fn of(&mut self, index: usize) -> Cover {
+-        if let Some(known) = &self.known[index] { return known.clone(); }
+-        if self.open.contains(&index) { return Cover::Refused("recursion".into()); }
+-        let own = &self.functions[index];
+-        let cover = match function(self.functions, own, &mut Tables::default()) {
++/// Translates the functions at the given indexes.
++pub fn translate(functions: &[Function], wanted: &[usize]) -> Emit<Translation> {
++    let n = functions.len();
++    let mut local_err: Vec<Option<String>> = vec![None; n];
++    let mut admitted = vec![false; n];
++    let wanted_set = {
++        let mut s = vec![false; n];
++        for &i in wanted { s[i] = true; }
++        s
++    };
++    // Pass 1: local admissibility probe for every wanted function.
++    for i in 0..n {
++        if !wanted_set[i] { continue; }
++        match function(functions, &functions[i], &mut Tables::default(), &[], &[]) {
++            Ok(_) => admitted[i] = true,
+             Err(construct) => {
+-                let mut constructs = refused(&own.body);
++                let mut constructs = refused(&functions[i].body);
+                 constructs.retain(|other| *other != construct);
+                 constructs.insert(0, &construct);
+-                Cover::Refused(constructs.join(", "))
+-            }
+-            Ok(_) => {
+-                self.open.push(index);
+-                let mut depth = 0;
+-                let mut refused = None;
+-                for callee in &own.calls {
+-                    match self.of(*callee) {
+-                        Cover::Depth(below) => depth = depth.max(below),
+-                        Cover::Refused(_) => { refused = Some(*callee); break; }
+-                    }
+-                }
+-                self.open.pop();
+-                match refused {
+-                    None => Cover::Depth(depth + 1),
+-                    Some(_) if reachable(self.functions, &own.calls).contains(&index) => Cover::Refused("recursion".into()),
+-                    Some(callee) => Cover::Refused(format!("a call to {}, which is not covered", self.functions[callee].name)),
++                local_err[i] = Some(constructs.join(", "));
++            }
++        }
++    }
++    // Pass 2: fixed-point closure — reject callers of uncovered non-fallbackable callees (e.g. effectful procs).
++    let mut changed = true;
++    while changed {
++        changed = false;
++        for i in 0..n {
++            if !admitted[i] { continue; }
++            for &callee in &functions[i].calls {
++                if !admitted[callee] && !can_fallback(&functions[callee]) {
++                    admitted[i] = false;
++                    local_err[i] = Some(format!("a call to {}, which is not covered", functions[callee].name));
++                    changed = true;
++                    break;
+                 }
+             }
+-        };
+-        self.known[index] = Some(cover.clone());
+-        cover
++        }
+     }
+-}
+-
+-/// The Rust module for the functions that the translator covers, and why it refuses each other one.
+-pub struct Translation { pub code: String, pub covered: usize, pub refusals: Vec<(usize, String)> }
++    // Pass 3: distinguish static acyclic functions from dynamic (recursive or fallback) functions.
++    let depths = compute_depths(functions, &admitted);
++    let dynamic: Vec<bool> = (0..n).map(|i| admitted[i] && depths[i] == 0).collect();
+ 
+-/// Translates the functions at the given indexes. Those they call have to be among them.
+-pub fn translate(functions: &[Function], wanted: &[usize]) -> Emit<Translation> {
+-    let mut coverage = Coverage { functions, open: Vec::new(), known: vec![None; functions.len()] };
+     let mut tables = Tables::default();
+     let mut code = String::new();
+     let mut entries = String::new();
+     let mut covered = 0;
+     let mut refusals = Vec::new();
+-    for index in wanted {
+-        let own = &functions[*index];
+-        let depth = match coverage.of(*index) {
+-            Cover::Depth(depth) => depth,
+-            Cover::Refused(construct) => { refusals.push((*index, construct)); continue; }
+-        };
++    for &index in wanted {
++        let own = &functions[index];
++        if !admitted[index] {
++            refusals.push((index, local_err[index].clone().unwrap_or_else(|| "refused".into())));
++            continue;
++        }
++        let depth = depths[index];
+         covered += 1;
+-        code.push_str(&function(functions, own, &mut tables)?);
++        code.push_str(&function(functions, own, &mut tables, &admitted, &dynamic)?);
+         let handed = taken(own);
+         let args: String = own.params.iter().zip(&own.defaults).enumerate().map(|(slot, (ty, default))| {
+             let own = if handed.iter().any(|taken| taken.param == slot) { ".to_owned()" } else { part(ty) };
+             match default.as_ref().and_then(literal) {
+-                Some(code) => format!(", args.or({slot}, &image.constant{}){}", entry(&mut tables.constants, code), own),
++                Some(code) => format!(", args.or({slot}, &image.constants[{}]){own}", entry(&mut tables.constants, code)),
+                 None => format!(", args.at({slot}){own}"),
+             }
+         }).collect();
+@@ -1569,17 +1833,26 @@ pub fn translate(functions: &[Function], wanted: &[usize]) -> Emit<Translation>
+         let _ = writeln!(fields, "    shape{index}: Shape<{}>,", shape.len());
+         let _ = writeln!(values, "            shape{index}: rt.shape({shape:?}),");
+     }
+-    for (index, constant) in tables.constants.iter().enumerate() {
+-        let _ = writeln!(fields, "    constant{index}: V,");
+-        let _ = writeln!(values, "            constant{index}: {constant},");
++    let mut init_vecs = String::new();
++    if !tables.constants.is_empty() {
++        fields.push_str("    constants: Vec<V>,\n");
++        let _ = writeln!(init_vecs, "        let mut constants = Vec::with_capacity({});", tables.constants.len());
++        for constant in &tables.constants {
++            let _ = writeln!(init_vecs, "        constants.push({constant});");
++        }
++        values.push_str("            constants,\n");
+     }
+-    for (index, (function, id)) in tables.checks.iter().enumerate() {
+-        let _ = writeln!(fields, "    check{index}: Requirement,");
+-        let _ = writeln!(values, "            check{index}: rt.requirement({function}, {id})?,");
++    if !tables.checks.is_empty() {
++        fields.push_str("    checks: Vec<Requirement>,\n");
++        let _ = writeln!(init_vecs, "        let mut checks = Vec::with_capacity({});", tables.checks.len());
++        for (function, id) in &tables.checks {
++            let _ = writeln!(init_vecs, "        checks.push(rt.requirement({function}, {id})?);");
++        }
++        values.push_str("            checks,\n");
+     }
+     Ok(Translation {
+         code: format!(
+-            "use xsh::native_lex::{{\n    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, count_chars, failure, find,\n    ord, parse_int, present, raise, same, text_in, unwrap,\n}};\n\npub struct Image {{\n{fields}}}\n\nimpl Image {{\n    pub fn new(rt: &Runtime<'_>) -> Result<Self, String> {{\n        Ok(Self {{\n{values}        }})\n    }}\n}}\n{code}\npub const NATIVE: &[Native<Image>] = &[\n{entries}];\n",
++            "use xsh::native_lex::{{\n    At, Exit, Native, R, Requirement, Runtime, Shape, V, byte_at, bytes_at, count_chars, failure, find,\n    ord, parse_int, present, raise, same, text_in, unwrap,\n}};\n\npub struct Image {{\n{fields}}}\n\nimpl Image {{\n    pub fn new(rt: &Runtime<'_>) -> Result<Self, String> {{\n{init_vecs}        Ok(Self {{\n{values}        }})\n    }}\n}}\n{code}\npub const NATIVE: &[Native<Image>] = &[\n{entries}];\n",
+         ),
+         covered,
+         refusals,
+diff --git a/src/runtime/eval.rs b/src/runtime/eval.rs
+index 2fd8c30b..d77461bc 100644
+--- a/src/runtime/eval.rs
++++ b/src/runtime/eval.rs
+@@ -5636,6 +5636,20 @@ impl Evaluator {
+             && (self.signal_state.shutdown_force || self.cleanup_depth == 0 && !self.signal_state.outcome_decided)
+     }
+ 
++    #[cfg(feature = "native-lex")]
++    #[inline]
++    pub(in crate::runtime::eval) fn is_native_poll_idle(&self) -> bool {
++        #[cfg(feature = "native-tests")]
++        let has_test_cancel = self.test_cancellation.is_some();
++        #[cfg(not(feature = "native-tests"))]
++        let has_test_cancel = false;
++        self.within_deadlines.is_empty()
++            && self.process_handles.is_empty()
++            && self.stage_abandoned.is_none()
++            && !has_test_cancel
++            && !self.signal_state.shutdown_complete
++    }
++
+     /// Record an ordinary failure at the same cleanup checkpoint as success.
+     /// A signal already recorded before this decision still owns cancellation.
+     fn decide_failure_cleanup(&mut self) {
+diff --git a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+index c501db29..76357a75 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+@@ -4488,6 +4488,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+         let evaluator = &*self.evaluator;
+         (std::ptr::eq(self.calls[index].execution.program(), program)
+             && entry.fits(evaluator.call_stack.len(), MAX_CALL_DEPTH)
++            && evaluator.frame_machine_depth.load(Ordering::Relaxed) <= 2
+             && evaluator.coverage.is_none() && evaluator.profile.is_none() && !evaluator.trace_enabled
+             && evaluator.scalar_fast_path_ready()
+             && !evaluator.indexed_root_publication_pending())
+diff --git a/src/runtime/process.rs b/src/runtime/process.rs
+index c2802025..fcae3e82 100644
+--- a/src/runtime/process.rs
++++ b/src/runtime/process.rs
+@@ -506,6 +506,11 @@ pub fn cancellation_escalated_signal() -> Option<i32> {
+     signal_snapshot().escalation
+ }
+ 
++#[inline]
++pub(crate) fn has_pending_signal_relaxed() -> bool {
++    PRIMARY_SIGNAL.load(Ordering::Relaxed) != 0
++}
++
+ pub(crate) fn signal_snapshot() -> SignalSnapshot {
+     SignalSnapshot {
+         primary: match PRIMARY_SIGNAL.load(Ordering::SeqCst) {
