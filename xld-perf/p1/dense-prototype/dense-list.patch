@@ -1,4 +1,4 @@
-From ccb8da891317ee06840b48db4fe42d7f0dd9a892 Mon Sep 17 00:00:00 2001
+From 9e66278466d720226184e7d0e5f0df2d0a50cc65 Mon Sep 17 00:00:00 2001
 From: Joshua Li <joshuarli98@gmail.com>
 Date: Sat, 26 Dec 2026 04:39:37 -0800
 Subject: [PATCH] perf(runtime): store scalar list literals in dense storage
@@ -468,10 +468,10 @@ index 48e6d18ab..6d793136d 100644
      unsupported_type(view.type_name(), format)
  }
 diff --git a/src/runtime/eval/lower.rs b/src/runtime/eval/lower.rs
-index 7167e2ba9..455021de2 100644
+index bdbb200e9..77abf640d 100644
 --- a/src/runtime/eval/lower.rs
 +++ b/src/runtime/eval/lower.rs
-@@ -11044,6 +11044,35 @@ pub(super) fn lowered_sum_values(acc: LoweredValue, val: LoweredValue, span: Spa
+@@ -11051,6 +11051,35 @@ pub(super) fn lowered_sum_values(acc: LoweredValue, val: LoweredValue, span: Spa
              acc.extend(value.iter().cloned());
              LoweredValue::List(acc)
          }
