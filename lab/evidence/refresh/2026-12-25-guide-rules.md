@@ -179,3 +179,37 @@ fewer tasks within three programs than `guide`, and is at most 5 points below `f
 Otherwise propose nothing and look at which restored part costs the most.
 
 Nothing above this line changes after this round's first call.
+
+## Third round: results
+
+All 288 trials finished and none was run again. Cost: 0.77 dollars.
+
+| Arm | First program correct | First program passes the checker | Solved within three | Programs written | Tokens per solved task |
+| --- | --- | --- | --- | --- | --- |
+| `guide` | 41 of 96 | 55 | 80 | 147 | 15,538 |
+| `full` | 70 | 78 | 88 | 119 | 11,304 |
+| `merged` | 65 | 75 | 83 | 122 | 13,238 |
+
+| Comparison | First program | Within three |
+| --- | --- | --- |
+| `merged` − `guide` | +25.0 (+12.5 to +37.5) | +3.1 (−4.2 to +11.5) |
+| `merged` − `full` | −5.2 (−17.7 to +7.3) | −5.2 (−13.5 to +3.1) |
+| `full` − `guide` | +30.2 (+16.7 to +43.8) | +8.3 (+1.0 to +15.6) |
+
+On `pre4` alone (24 tasks): `guide` 10, `full` 17, `merged` 18.
+
+**By the rule `merged` is not proposed.** It meets the two conditions against today's guide and misses
+the third: 5.2 points below `full`, where 5 were allowed. That is one task.
+
+**The third condition was badly chosen.** With one sample of 96 tasks the interval is about 12 points to
+each side, so a 5-point limit is decided mostly by chance. The run cannot tell whether `merged` is worse
+than `full`. No first error of `merged` involves one of the restored parts, so the errors do not show
+which part would cost most. The clear cost is length: 17% more tokens per solved task than `full`, and still
+15% fewer than `guide`.
+
+**What holds after three rounds.** Today's guide got 45, 43 and 41 of 96 first programs right. Every text
+that states what the checker refuses, and says `and` and `or`, got 53 to 74. The corrected December text did
+it twice, with 74 and 70. TypeScript got 84 in the first round.
+
+**Open for Joshua.** Whether `merged` may be proposed for XSH although it missed that condition. The text is on the XSH
+branch `docs/guide-rules`, without a pull request.
