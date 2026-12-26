@@ -222,3 +222,17 @@ optimization stay out. No XINF-7 tuning in this milestone.
     `glimmer_metadata_fetch.py` refetches and verifies the metadata-only files.
   - `tokenizer.xsh` now imports `glimmer_unicode.xsh` instead of embedding a
     duplicate copy; every sandbox/run directory copies both modules.
+
+- Independent review (River DeepSeek reviewer thread, 2026-12-25) returned
+  FINDINGS on the first full pass and APPROVED after all findings were
+  resolved (`5e9006a`, `891fcd3`): transcript de-duplication and oracle
+  duplicate rejection, declared FX gap, narrowed identity proofs, restored
+  ledger identities with supersession mapping, corrected tolerance numbers
+  and diagnostic wording, roadmap update, vendor provenance manifest and
+  verification, metadata fetch helper, server cleanup and tokenizer Unicode
+  module consolidation. Non-blocking notes (heading wording, metadata helper
+  Makefile pointer, legacy receipts lacking the new `vendor_manifest` field)
+  were folded into the final docs; `6/real-manual/fx`, the 131072-token
+  ceiling, real tool-result follow-up and the ledger's outstanding
+  multi-turn/hot/ssd-equivalence obligations remain open and are recorded in
+  the stage record. XINF-7 is not started.

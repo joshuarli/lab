@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-# Manual XINF-6 follow-up real session: 8-token stream, 64-token tool call, cancel.
+# Manual XINF-6 follow-up real session: 8-token stream, 80-token tool call, cancel (the main real_short.sh now also covers these).
 device=${1:-gpu}
 mode=${2:-full}
 model=${XINFER_GLIMMER_MODEL:-"$PWD/.work/tmp/x6/model"}

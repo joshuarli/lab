@@ -229,7 +229,7 @@ consumers.
 Use the [research task format](research/README.md) for independent questions.
 Research proposals do not change the existing execution or merge authorization.
 
-[LAB-2: xinfer](research/LAB-2-xinfer.md) has XINF-0 through XINF-5 closed (see [XINF-5 closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf5.md)); XINF-6 is authorized and its offline and real qualification evidence is recorded in the [XINF-6 closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf6.md), [offline stage](../lab/evidence/refresh/2026-12-25-xinfer-stage6-offline.md) and [real stage](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md), with independent review findings being resolved. XINF-0 closed with
+[LAB-2: xinfer](research/LAB-2-xinfer.md) has XINF-0 through XINF-5 closed (see [XINF-5 closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf5.md)); XINF-6 is authorized and its offline and real qualification evidence is recorded in the [XINF-6 closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf6.md), [offline stage](../lab/evidence/refresh/2026-12-25-xinfer-stage6-offline.md) and [real stage](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md), with independent review approved after all findings were resolved. XINF-6 remains open only for the declared real-model FX gap and the outstanding ledger obligations; do not start XINF-7. XINF-0 closed with
 the five recorded fixture units, the [contained rehearsal](../lab/evidence/refresh/2026-12-25-xinfer-rehearsal.md)
 and the approved [native boundary](research/LAB-2-xinfer.md#native-boundary-proposal)
 review. XINF-1 closed with the [registered closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf1.md)
@@ -249,10 +249,12 @@ and [stage5 results](../lab/evidence/refresh/2026-12-25-xinfer-stage5.md)
 after its independent review approved with all findings resolved. The
 2026-12-25 principal decision authorizes XINF-6 through functional
 qualification, stopping before XINF-7 optimization; earlier handoff authorized
-XINF-1 through XINF-5 without per-milestone approval. XINF-6 remains open
-until independent review confirms the resolved findings and the known gaps in
-the [stage record](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md)
-are accepted or closed. Keep existing active commitments and disjoint CPU
+XINF-1 through XINF-5 without per-milestone approval. XINF-6 independent review approved the resolved
+findings; the remaining gaps in the
+[stage record](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md)
+(the real-model FX turn, the 131072-token ceiling, tool-result follow-up and
+outstanding ledger obligations) keep XINF-6 open until the owner accepts or
+closes them. Keep existing active commitments and disjoint CPU
 lanes. Reserve real Glimmer for milestone proofs. Full functional correctness
 precedes all performance gates.
 

@@ -23,6 +23,8 @@ xinfer-preflight:
 xinfer-native-setup xinfer-native-build:
 	@sh xinfer/native/build.sh $(@:xinfer-native-%=%)
 
+# Offline XINF-6 tokenizer/protocol/template gates need the pinned metadata
+# files; prepare them with: python3 xinfer/native/glimmer_metadata_fetch.py .work/tmp/x6/hf
 xinfer-native-check:
 	@sh xinfer/native/check.sh
 	@sh xinfer/native/stage1.sh cpu

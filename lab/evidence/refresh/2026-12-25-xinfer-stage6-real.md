@@ -34,7 +34,7 @@ dtype=mx.float32)`) for precision diagnostics.
 - `xinfer/native/glimmer_real_sealed_receipts.json` (BF16 pinned reference):
   `sealed_math`, `sealed_list`, `sealed_code`.
 
-## Session 1: `6/real-short` (two invocations, one GPU job each)
+## Session 1: `6/real-short` (main run plus follow-up runs, merged)
 
 `sh xinfer/native/real_short.sh gpu` (main session) and
 `sh xinfer/native/real_short_extra.sh gpu [tools]` (follow-up runs that
