@@ -635,6 +635,8 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
   let ones = tensor.from_f32([hidden_size], glimmer.ones_list(hidden_size), device)?
   var new_layers: List[LayerCache] = []
+  var full_masks: List[Tensor] = []
+  var slide_masks: List[Tensor] = []
   for li in range(cfg.num_hidden_layers) {
     let prefix = f"language_model.model.layers.{li}"
     let input_w = glimmer.must_get(weights, prefix + ".input_layernorm.weight")?
@@ -684,7 +686,17 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     let k_t = tensor.transpose(k_rep, [0, 2, 1])?
     let scores_raw = tensor.matmul(q_h, k_t)?
     let scores_scaled = tensor.scale(scores_raw, attn_scale)?
-    let mask = chunk_mask(n, len_all, cache.offset, window, kind == "full_attention", device)?
+    let mask = if kind == "full_attention" {
+      if full_masks.len() == 0 {
+        full_masks += [chunk_mask(n, len_all, cache.offset, window, true, device)?]
+      }
+      full_masks.get(0)?
+    } else {
+      if slide_masks.len() == 0 {
+        slide_masks += [chunk_mask(n, len_all, cache.offset, window, false, device)?]
+      }
+      slide_masks.get(0)?
+    }
     let mask_3 = tensor.broadcast_to(tensor.reshape(mask, [1, n, len_all])?, [heads, n, len_all])?
     let scores = tensor.add(scores_scaled, mask_3)?
     let maximum = tensor.max(scores, -1)?
