@@ -127,7 +127,8 @@ emit("real.quant.head_bits", glimmer.quant_bits(real_quant, "language_model.lm_h
 let scratch = tensor.from_f32([1], [1.0], dev)?
 var rules_raw: Map[Str, Tensor] = map.empty()
 for key in ["model.language_model.a", "model.b", "lm_head.c",
-            "layers.0.self_attn.rotary_emb.inv_freq", "other.d"] {
+            "layers.0.self_attn.rotary_emb.inv_freq", "other.d",
+            "vision_tower.layers.0.weight", "model.vision_projection.weight"] {
   rules_raw = rules_raw.set(key, scratch)
 }
 let rules = glimmer.sanitize(rules_raw)?
@@ -164,6 +165,27 @@ let check_b = match glimmer.validate(cfg_b, quant_b, weights_b) {
 }
 emit("weight.mini-b.valid", check_b)?
 
+## Real-checkpoint dtype layout: bf16 scales/biases/norms cast to f32 before the graph.
+let raw_bf = tensor.load_safetensors(root, p"mini-a-bf16.safetensors", dev)?
+let weights_bf_sanitized = glimmer.sanitize(raw_bf)?
+let check_bf = match glimmer.validate(cfg_a, quant_a, weights_bf_sanitized) {
+  Err(e) => e.message,
+  Ok(_) => "weight-ok"
+}
+emit("bf16.mini-a.valid", check_bf)?
+let weights_bf = glimmer.to_f32(weights_bf_sanitized)?
+emit("bf16.mini-a.cast_dtype", tensor.dtype(glimmer.must_get(weights_bf, "language_model.model.norm.weight")?)?)?
+let traced_bf = glimmer.forward_trace(cfg_a, quant_a, weights_bf, [3, 1, 4, 1, 5], dev)?
+emit("bf16.mini-a.cross.logits", traced_bf.logits)?
+let raw_vision = tensor.load_safetensors(root, p"mini-a-vision.safetensors", dev)?
+let weights_vision = glimmer.sanitize(raw_vision)?
+emit("vision.mini-a.dropped", !("vision_tower.layers.0.weight" in weights_vision) and !("vision_projection.weight" in weights_vision))?
+let check_vision = match glimmer.validate(cfg_a, quant_a, weights_vision) {
+  Err(e) => e.message,
+  Ok(_) => "weight-ok"
+}
+emit("vision.mini-a.valid", check_vision)?
+
 ## Weight validation rejections.
 for kind in ["missing", "extra", "shape", "dtype", "qshape"] {
   let raw = tensor.load_safetensors(root, fp"mini-a-{kind}.safetensors".require(RelPath)?, dev)?
@@ -181,6 +203,39 @@ let bits_message = match glimmer.validate(cfg_a, unknown_quant, weights_a) {
   Ok(_) => "UNEXPECTED"
 }
 emit("error.weight.bits", bits_message)?
+
+## Pinned checkpoint layout fixtures: index-derived tensor table and pin digests.
+let layout_text = root.read_text(p"glimmer-tensors.json")?
+let layout_raw = json.decode(layout_text)?
+let table = json.get(layout_raw, ["tensors"])?.require(Map[Str, Any])?
+emit("layout.tensors", table.len())?
+var vision_count = 0
+var quant_count = 0
+var norm_count = 0
+for key in table.keys() {
+  if key.starts_with("vision_") {
+    vision_count += 1
+  } else if key.ends_with(".scales") {
+    quant_count += 1
+  } else if key.ends_with("norm.weight") {
+    norm_count += 1
+  }
+}
+emit("layout.vision", vision_count)?
+emit("layout.quant", quant_count)?
+emit("layout.norms", norm_count)?
+emit("layout.revision", json.get(layout_raw, ["revision"])?.require(Str)?)?
+let pin_raw = json.decode(root.read_text(p"glimmer-pin.json")?)?
+let pin_files = json.get(pin_raw, ["files"])?.require(List[Any])?
+emit("pin.files", pin_files.len())?
+var shard_bytes = 0
+for entry in pin_files {
+  let path = json.get(entry, ["path"])?.require(Str)?
+  if path.ends_with(".safetensors") {
+    shard_bytes += json.get(entry, ["size"])?.require(Int)?
+  }
+}
+emit("pin.shard_bytes", shard_bytes)?
 
 ## Forward graph traces on the fixed sequences.
 for tag in ["cross", "single"] {

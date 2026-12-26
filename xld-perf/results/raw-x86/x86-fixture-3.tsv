@@ -1,0 +1,5 @@
+link	mold	exit=0	wall_ms=182	user_ms=1	system_ms=8	max_rss_bytes=40775680	output_bytes=6419640	sha256=a714b5aec58ff787a65580053918a01e2907abbede98b542c2f17850bb6df059
+link	xld	exit=0	wall_ms=51536	user_ms=51135	system_ms=244	max_rss_bytes=417603584	output_bytes=6420024	sha256=e45f6f11850ef8de36a628c3bd1cc1fa3d3bea1bfdd2a177a700c9a6aa402398
+inputs	objects=1218	bytes=35143112
+compare	compare: equivalent semantics: segments 7 sections 39 symbols 2984 entry 2171456
+behavior	status=match	exit=0	stdout=runtime-fixture codecs=gzip,bzip2,xz,lzma,zstd detected=zstd suffix=zstd index=107 missing=0

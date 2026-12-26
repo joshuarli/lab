@@ -1,0 +1,16 @@
+floor	xsh-parse-symbols	exit=0	wall_ms=1004	user_ms=984	system_ms=16	max_rss_bytes=68616192
+floor	xsh-parse-relocs	exit=0	wall_ms=2358	user_ms=2317	system_ms=32	max_rss_bytes=112324608
+floor	xsh-emit-load	exit=0	wall_ms=1768	user_ms=1740	system_ms=22	max_rss_bytes=98807808
+floor	xsh-emit-emit	exit=0	wall_ms=2410	user_ms=2375	system_ms=17	max_rss_bytes=100417536
+floor	rust-copy_borrowed	exit=0	wall_ms=2	user_ms=0	system_ms=2	max_rss_bytes=22622208
+floor	rust-copy_cloning	exit=0	wall_ms=343	user_ms=81	system_ms=258	max_rss_bytes=22573056
+floor	rust-parse_symbols_owned	exit=0	wall_ms=10	user_ms=6	system_ms=4	max_rss_bytes=23277568
+floor	rust-parse_symbols_borrowed	exit=0	wall_ms=4	user_ms=2	system_ms=2	max_rss_bytes=23314432
+floor	rust-parse_relocs	exit=0	wall_ms=10	user_ms=4	system_ms=6	max_rss_bytes=22847488
+floor	rust-emit_load	exit=0	wall_ms=9	user_ms=2	system_ms=5	max_rss_bytes=23502848
+floor	rust-emit_naive	exit=0	wall_ms=16	user_ms=12	system_ms=4	max_rss_bytes=23760896
+floor	rust-emit_positioned	exit=0	wall_ms=11	user_ms=1	system_ms=9	max_rss_bytes=26271744
+floor	xsh-parse-symbols	exit=0	wall_ms=771	user_ms=761	system_ms=7	max_rss_bytes=67555328
+floor	xsh-parse-relocs	exit=0	wall_ms=2459	user_ms=2423	system_ms=24	max_rss_bytes=110452736
+floor	xsh-emit-load	exit=0	wall_ms=1867	user_ms=1838	system_ms=17	max_rss_bytes=97390592
+floor	xsh-emit-emit	exit=0	wall_ms=2682	user_ms=2572	system_ms=88	max_rss_bytes=97685504

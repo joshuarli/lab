@@ -200,6 +200,50 @@ def build_weights(cfg: Config, seed: bytes) -> dict[str, tuple[list[int], list[f
     return weights
 
 
+def bf16_round(value: float) -> float:
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    rounded = bits + 0x7FFF + ((bits >> 16) & 1)
+    return struct.unpack("<f", struct.pack("<I", rounded & 0xFFFF0000))[0]
+
+
+def bf16_bytes(value: float) -> bytes:
+    bits = struct.unpack("<I", struct.pack("<f", bf16_round(value)))[0]
+    return struct.pack("<H", bits >> 16)
+
+
+def build_weights_bf16(cfg: Config, seed: bytes) -> dict:
+    weights = build_weights(cfg, seed)
+    out = {}
+    for name, value in weights.items():
+        if name.endswith(".weight") and isinstance(value, list) and value and isinstance(value[0], float):
+            out[name] = [bf16_round(v) for v in value]
+        else:
+            packed, scales, biases, bits = value
+            out[name] = (packed, [bf16_round(v) for v in scales], [bf16_round(v) for v in biases], bits)
+    return out
+
+
+def tensor_dict_bf16(cfg: Config, seed: bytes) -> dict[str, tuple[str, list[int], bytes]]:
+    weights = build_weights_bf16(cfg, seed)
+    tensors = {}
+    shapes = {name: (rows, cols) for name, rows, cols, _ in weight_shapes(cfg)}
+    for name, value in weights.items():
+        if name.endswith(".weight") and isinstance(value, list) and value and isinstance(value[0], float):
+            payload = b"".join(bf16_bytes(v) for v in value)
+            tensors[raw_key(f"language_model.model.{name[:-7]}", "weight")] = ("BF16", [len(value)], payload)
+            continue
+        packed, scales, biases, bits = value
+        rows, cols = shapes[name]
+        groups = cols // 64
+        canonical = "language_model.lm_head" if name == "lm_head" else f"language_model.model.{name}"
+        tensors[raw_key(canonical, "weight")] = ("U32", [rows, cols * bits // 32], struct.pack(f"<{len(packed)}I", *packed))
+        tensors[raw_key(canonical, "scales")] = ("BF16", [rows, groups], b"".join(bf16_bytes(v) for v in scales))
+        tensors[raw_key(canonical, "biases")] = ("BF16", [rows, groups], b"".join(bf16_bytes(v) for v in biases))
+    tensors["model.language_model.layers.0.self_attn.rotary_emb.inv_freq"] = (
+        "F32", [cfg.head_dim // 2], struct.pack(f"<{cfg.head_dim // 2}f", *[1.0] * (cfg.head_dim // 2)))
+    return tensors
+
+
 def write_safetensors(path: Path, tensors: dict[str, tuple[str, list[int], bytes]]) -> None:
     header, payload, offset = {}, bytearray(), 0
     for name, (dtype, shape, data) in tensors.items():
@@ -290,6 +334,11 @@ def export(cfg: Config, seed: bytes, directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     tensors = tensor_dict(cfg, seed)
     write_safetensors(directory / f"{cfg.name}.safetensors", tensors)
+    write_safetensors(directory / f"{cfg.name}-bf16.safetensors", tensor_dict_bf16(cfg, seed))
+    vision = dict(tensors)
+    vision["vision_tower.layers.0.weight"] = ("F32", [2], struct.pack("<2f", 1.0, 2.0))
+    vision["vision_projection.weight"] = ("F32", [1], struct.pack("<1f", 0.5))
+    write_safetensors(directory / f"{cfg.name}-vision.safetensors", vision)
     (directory / f"{cfg.name}.json").write_text(json.dumps(metadata_fixture(cfg), indent=1) + "\n")
     (directory / f"{cfg.name}.quant.json").write_text(json.dumps(quant_fixture(cfg), indent=1) + "\n")
     # negative containers: same valid sf container, wrong model content

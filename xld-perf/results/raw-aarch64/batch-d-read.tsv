@@ -1,0 +1,2 @@
+floor	raw-read-bind	exit=0	wall_ms=8945	user_ms=56	system_ms=171	max_rss_bytes=36741120
+floor	raw-read-local	exit=0	wall_ms=55	user_ms=13	system_ms=13	max_rss_bytes=35815424

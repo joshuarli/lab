@@ -24,6 +24,7 @@ trap 'interrupt_check TERM' TERM
 cp xinfer/native/stage3.xsh "$run"
 cp xinfer/glimmer.xsh "$run"
 cp xinfer/tokenizer.xsh "$run"
+cp xinfer/glimmer_unicode.xsh "$run"
 cp xinfer/generation.xsh "$run"
 python3 -B "$oracle" prepare "$run"
 cd "$run"
