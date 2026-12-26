@@ -260,10 +260,11 @@ in the [release follow-up record](2026-12-26-xinfer-release.md); transcripts are
   native; FP32 fixtures keep the explicit-softmax path because the CPU F32
   fixture oracle differs from the fused kernel by 2e-5.
 - **Verification is exact.** On the pinned checkpoint with Metal, XSH matches
-  the vendored donor bit-for-bit: a tiny BF16 fixture trace (all layers through
-  logits, max diff 0.0) and the real 153-token `hi` prompt full forward
+  the vendored donor bit-for-bit: the real 153-token `hi` prompt full forward
   (embedding, layer0/1 intermediates, final norm and all 202,048 logits equal,
-  0.0). The release `real-short` session passes with 0 failures, 1053 points,
+  0.0); the tiny BF16 fixture matches the donor at 0.0 on 29 committed GPU layer
+  keys and its last-row logits match the committed CPU oracle at 5e-7 in the
+  CPU gate. The release `real-short` session passes with 0 failures, 1053 points,
   max_abs 0.0 (worst 5e-7 is six-decimal receipt rounding) and the release
   `real-manual` session with 0 failures, 243 points, max_abs 0.0, both under
   the **original pre-registered tolerance `max(2e-2, 2e-2*abs)`**, which is

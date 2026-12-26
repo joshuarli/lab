@@ -82,11 +82,16 @@ with BF16 probabilities and BF16 context matmul inside fast attention);
 keeps explicit-softmax attention because the CPU F32 oracle differs from the
 fused kernel by 2e-5.
 
-- Tiny BF16 fixture, GPU: XSH trace equals the vendored donor exactly for all
-  layers through final logits (layers 0.0; logits 4.9e-7 from trace JSON
-  rounding; vectors committed as
-  `2026-12-26-xinfer-tiny-trace-{donor,candidate}.json` and the candidate
-  logits are also the CPU regression in the gate).
+- Tiny BF16 fixture: the committed GPU traces
+  (`2026-12-26-xinfer-tiny-trace-{donor,candidate}.json`) share 29 layer keys
+  (embedding, layer0-3 `q`, `k`, `v`, `normed`, `attn`, `post_attn`, `out`)
+  and equal the vendored donor at 0.0 on every one; the donor file has no
+  logits row. The candidate's last-row logits match the committed CPU donor
+  oracle at 5e-7 in the CPU gate (`glimmer_bf16_test.sh`, tolerance 1e-5);
+  on GPU the candidate's last-row logits differ from that CPU oracle by up to
+  1.5e-3, a device-kernel difference, and the GPU logits equality (4.9e-7)
+  was measured only by an uncommitted scratch donor run, not by committed
+  files. The real-model `hi` trace below is the committed logits evidence.
 - Real model `hi` (153 tokens), GPU: full-forward trace equals the donor
   exactly at all 19 traced keys — embedding, layer0/1 `q`, `k`, `v`, `attn`,
   `post_attn`, `swiglu`, `mlp`, `out`, the final norm and all 202,048 logits

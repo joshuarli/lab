@@ -2,10 +2,17 @@
  "donor": "vendored oMLX muse_glimmer model, mlx 0.32.5, default device; xinfer revision 84ae2b0 semantics",
  "tiny_fixture": {
   "fixture": "xinfer/fixtures/mini-a-bf16.safetensors",
-  "trace": "xinfer/native/glimmer_real_trace.py (layout); tiny GPU traces committed as 2026-12-26-xinfer-tiny-trace-{donor,candidate}.json from glimmer.forward_trace on the fixture",
-  "trace_layers_max": 0.0,
-  "trace_logits_max": 4.92187499999408e-07,
-  "trace_note": "logits difference is six-decimal donor JSON rounding; xinfer/native/glimmer_bf16_test.sh CPU check compares 48 logits at tolerance 1e-5 (measured 5e-07)"
+  "committed_gpu_traces": [
+   "2026-12-26-xinfer-tiny-trace-donor.json",
+   "2026-12-26-xinfer-tiny-trace-candidate.json"
+  ],
+  "shared_layer_keys": 29,
+  "shared_layer_keys_max": 0.0,
+  "donor_has_logits": false,
+  "candidate_logits": "full 240-value (5 token x 48) matrix from glimmer.forward_trace; last 48 values are the last-token row",
+  "candidate_last_row_vs_cpu_oracle_max": 0.0014650937499999933,
+  "cpu_gate": "xinfer/native/glimmer_bf16_test.sh compares candidate last-row logits against the committed CPU donor oracle (glimmer_bf16_oracle.json) at tolerance 1e-5, measured 5e-7",
+  "gpu_logits_note": "the GPU-vs-GPU logits equality of 4.9e-7 came from an uncommitted scratch donor run; committed logits evidence is the real hi trace"
  },
  "real_hi_153": {
   "prompt_sha256_16": "d52f60d475521045",
