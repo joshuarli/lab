@@ -213,3 +213,6 @@ it twice, with 74 and 70. TypeScript got 84 in the first round.
 
 **Open for Joshua.** Whether `merged` may be proposed for XSH although it missed that condition. The text is on the XSH
 branch `docs/guide-rules`, without a pull request.
+
+**Decided on December 26, 2026.** Joshua approved proposing `merged`. It is
+[XSH #1668](https://github.com/laputa-systems/xsh/pull/1668), which also lists what the page leaves out.

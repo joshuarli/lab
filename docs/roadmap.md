@@ -273,7 +273,7 @@ on tasks nobody has seen, without automatic repair, with a 95% interval above ze
 | --- | --- |
 | 1. At least 60% of first programs correct on a fresh batch | `pre5` is the batch, [ready](../lab/evidence/refresh/2026-12-25-moonshot.md#results-of-making-pre5) and merged in [XSH #1659](https://github.com/laputa-systems/xsh/pull/1659). No verdict yet |
 | 2. Not below TypeScript on a fresh batch, at no more than twice its tokens | Open |
-| 3. The exam. It needs at least 40 sealed tasks beside the 8 of the held split | Open |
+| 3. The exam. It needs at least 40 sealed tasks beside the 8 of the held split, [10 of them by another company's model and 10 from fleet work](../lab/evidence/refresh/2026-12-25-moonshot.md#addition-to-the-exam-december-26-2026) | Open |
 
 **The guide is the first lever.** In the [guide study](../lab/evidence/refresh/2026-12-25-guide-rules.md)
 today's guide got 41 to 45 of 96 first programs right on exposed tasks, over three
@@ -281,14 +281,8 @@ rounds. The aid of December 13, corrected for today's language, got 74 and 70.
 TypeScript got 84. The page made from it for XSH got 65 and uses 15% fewer tokens per solved task than
 today's, but it missed one condition of its own rule by one task.
 
-**Needs Joshua.**
-
-- May that page be proposed for XSH? It is on the XSH branch `docs/guide-rules`, without a
-  pull request. Recommended: yes, because the condition it missed compares two new texts,
-  not the new one with today's.
-- Should the exam also have tasks by a model of another company, and tasks from fleet
-  work? Recommended: yes. Luna and the author of `pre5` come from the same company. This
-  adds to the win condition.
+Joshua approved proposing the page on 2026-12-26 although it missed that condition.
+It is [XSH #1668](https://github.com/laputa-systems/xsh/pull/1668) and waits for his merge.
 
 **Next.** When a release has the new guide, register one page and run `pre5` once. Until
 then write nothing in XSH with a `pre5` task in view. After that verdict, shorten the
