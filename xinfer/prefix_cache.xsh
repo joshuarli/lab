@@ -483,14 +483,14 @@ proc read_payload(store: Store, child: RelPath, hash_part: Str,
     return Err(error.failure("header"))
   }
   let tokens_offset = FIXED_HEADER_BYTES
+  let desc_offset = tokens_offset + token_count * 4
+  let payload_offset = desc_offset + layer_count * LAYER_DESC_BYTES
+  if desc_offset > checksum_offset or payload_offset > checksum_offset {
+    return Err(error.failure("layer"))
+  }
   var tokens: List[Int] = []
   for i in range(token_count) {
     tokens += [bytes.unpack_le(data, 4, tokens_offset + i * 4)?]
-  }
-  let desc_offset = tokens_offset + token_count * 4
-  let payload_offset = desc_offset + layer_count * LAYER_DESC_BYTES
-  if payload_offset > checksum_offset {
-    return Err(error.failure("layer"))
   }
   var descriptors: List[LayerDesc] = []
   var seen_indices: List[Int] = []
