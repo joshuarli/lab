@@ -32,6 +32,15 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/glimmer_protocol_test.sh xinfer/native/glimmer_protocol_test.xsh \
   xinfer/native/glimmer_protocol_oracle.py xinfer/native/glimmer_protocol_vectors.json \
   xinfer/fixtures/glimmer-protocol-bodies.json \
+  xinfer/fixtures/glimmer-real-cases.json xinfer/fixtures/glimmer-real-sealed.json \
+  xinfer/native/glimmer_real_cases.py xinfer/native/glimmer_real_reference.py \
+  xinfer/native/glimmer_real_short_oracle.py xinfer/native/glimmer_real_manual_oracle.py \
+  xinfer/native/glimmer_real_sealed.py xinfer/native/glimmer_pin_verify.py \
+  xinfer/native/real_short.xsh xinfer/native/real_short.sh \
+  xinfer/native/real_manual.xsh xinfer/native/real_manual.sh \
+  xinfer/native/real_short_extra.xsh xinfer/native/real_short_extra.sh \
+  xinfer/native/serve_glimmer.xsh xinfer/native/real_fx.sh \
+  xinfer/native/glimmer_real_receipts.json xinfer/native/glimmer_real_sealed_receipts.json \
   xinfer/native/check.sh xinfer/native/witness.xsh > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi

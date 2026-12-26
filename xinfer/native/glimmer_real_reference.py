@@ -99,6 +99,37 @@ def load(model_dir: Path):
     return model, time.time() - started, len(weights)
 
 
+def densify_f32(model: nn.Module) -> nn.Module:
+    """Replace quantized modules with dense FP32 parameters for precision-free receipts."""
+    def visit(module: nn.Module) -> None:
+        for name, child in list(module.items()):
+            if isinstance(child, nn.QuantizedLinear):
+                dense = mx.dequantize(child.weight, child.scales, child.biases,
+                                      group_size=child.group_size, bits=child.bits, mode=child.mode,
+                                      dtype=mx.float32)
+                mx.eval(dense)
+                out_dims, in_dims = dense.shape
+                linear = nn.Linear(in_dims, out_dims, bias=False)
+                linear.weight = dense.astype(mx.float32)
+                setattr(module, name, linear)
+            elif isinstance(child, nn.QuantizedEmbedding):
+                dense = mx.dequantize(child.weight, child.scales, child.biases,
+                                      group_size=child.group_size, bits=child.bits, mode=child.mode,
+                                      dtype=mx.float32)
+                mx.eval(dense)
+                vocab, hidden = dense.shape
+                embed = nn.Embedding(vocab, hidden)
+                embed.weight = dense.astype(mx.float32)
+                setattr(module, name, embed)
+            elif isinstance(child, nn.Module):
+                visit(child)
+            elif isinstance(child, mx.array) and child.dtype != mx.float32:
+                setattr(module, name, child.astype(mx.float32))
+    visit(model)
+    mx.eval(model.parameters())
+    return model
+
+
 def probe_ids(vocab: int) -> list[int]:
     ids = []
     state = 0x9E3779B97F4A7C15
@@ -127,9 +158,10 @@ def row_receipt(row: list[float], probes: list[int]):
 
 
 def main() -> int:
-    if len(sys.argv) < 4 or sys.argv[1] != "receipts":
+    if len(sys.argv) < 4 or sys.argv[1] not in ("receipts", "receipts-f32"):
         print(__doc__)
         return 2
+    f32_mode = sys.argv[1] == "receipts-f32"
     cases_path = Path(sys.argv[2])
     out_path = Path(sys.argv[3])
     model_dir = Path(sys.argv[4]) if len(sys.argv) > 4 else ROOT / ".work/tmp/x6/model"
@@ -142,9 +174,12 @@ def main() -> int:
     vocab = 202048
     probes = probe_ids(vocab)
     model, load_seconds, tensor_count = load(model_dir)
+    if f32_mode:
+        densify_f32(model)
     payload = {
         "checkpoint_revision": "a1db109ecb5c61a0d95db69aa093311d5c7a0165",
         "reference": "omlx-5a4b2262-vendored-mlx_vlm-muse_glimmer",
+        "precision": "f32" if f32_mode else "bf16",
         "device": str(mx.default_device()),
         "load_seconds": round(load_seconds, 2),
         "text_tensors": tensor_count,

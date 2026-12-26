@@ -54,13 +54,13 @@ def main() -> int:
     cases.append({"name": "qa", "body": qa, "forced_suffix": None, "positions": list(range(len(qa_ids) - 3, len(qa_ids))), "greedy": 8})
     cases.append({"name": "qa_forced", "body": qa, "forced_suffix": "\n\n4", "positions": list(range(len(qa_ids) - 1, len(qa_forced_ids))), "greedy": 0})
     hi_ids = tokens_for(hi)
-    cases.append({"name": "hi", "body": hi, "forced_suffix": None, "positions": [len(hi_ids) - 1], "greedy": 4})
+    cases.append({"name": "hi", "body": hi, "forced_suffix": None, "positions": [len(hi_ids) - 1], "greedy": 8})
     win_ids = tokens_for(window)
     cases.append({"name": "window", "body": window, "forced_suffix": None, "positions": [len(win_ids) - 1], "greedy": 2})
     code_ids = tokens_for(code, "a + b")
     cases.append({"name": "code_forced", "body": code, "forced_suffix": "a + b", "positions": list(range(len(code_ids) - 4, len(code_ids))), "greedy": 0})
     tools_ids = tokens_for(tools)
-    cases.append({"name": "tools", "body": tools, "forced_suffix": None, "positions": [len(tools_ids) - 1], "greedy": 24})
+    cases.append({"name": "tools", "body": tools, "forced_suffix": None, "positions": [len(tools_ids) - 1], "greedy": 64})
     lengths = {c["name"]: len(tokens_for(c["body"], c["forced_suffix"])) for c in cases}
     for c in cases:
         c["body"] = json.dumps(c["body"], ensure_ascii=False, separators=(",", ":"))

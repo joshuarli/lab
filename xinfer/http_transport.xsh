@@ -231,7 +231,7 @@ proc handle_head(hub: Hub, conn: Conn, head: RequestHead) -> Result[HeadOutcome,
       },
       Ok(value) => value
     }
-    let request = match server.parse_chat_request(text) {
+    let request = match server.parse_server_request(h.server, text) {
       Err(e) => {
         return Ok(reject_after(h, c, after, 400, e.message, keep))
       },

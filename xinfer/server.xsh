@@ -1001,7 +1001,7 @@ export proc start_server(model: Str, tok: tokenizer.Tokenizer, mode: Str, device
   Ok(Server(model: model, tok: tok, mode: mode, device: device, cfg: cfg, quant: quant,
             weights: weights, fake_logits: fake_logits, chunk: chunk, eos: [eot, end],
             admit: admit, requests: no_requests, outbox: [], completed: 0, aborted: 0, failed: 0,
-            generated: 0))
+            generated: 0, real: tok.real, today: ""))
 }
 
 proc fresh_generation(cfg: glimmer.Config, prompt: List[Int], seed: Int) -> generation.Generation {

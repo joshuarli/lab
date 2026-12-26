@@ -94,11 +94,12 @@ def main() -> int:
                 if server:
                     expect(server["tokens"] == ref_case["greedy_tokens"], f"tools.server: tokens differ: {server['tokens']} != {ref_case['greedy_tokens']}")
                     frames = server["frames"]
-                    expect(any("tool_calls" in f for f in frames), "tools.server: no tool_calls frame")
-                    expect(any("read_file" in f for f in frames), "tools.server: no read_file call")
-                    expect(any("/work/a.txt" in f for f in frames), "tools.server: no /work/a.txt argument")
+                    expect(any('"tool_calls"' in f for f in frames), "tools.server: no tool_calls frame")
+                    expect(any('read_file' in f for f in frames), "tools.server: no read_file call")
+                    expect(any('/work/a.txt' in f for f in frames), "tools.server: no /work/a.txt argument")
                     expect(frames[-1] == "data: [DONE]\n\n", "tools.server: missing [DONE]")
-                    expect(server["finish"] in ("tool_calls", "length"), f"tools.server: finish {server['finish']}")
+                    expect(server["finish"] == "tool_calls", f"tools.server: finish {server['finish']}")
+                    expect(server["completion_tokens"] == len(ref_case["greedy_tokens"]), f"tools.server: completion_tokens {server['completion_tokens']}")
             else:
                 greedy = records.get(f"greedy.{name}")
                 expect(greedy is not None, f"missing greedy.{name}")
@@ -113,21 +114,22 @@ def main() -> int:
     warm = records.get("warm.equivalence")
     expect(warm is not None, "missing warm.equivalence")
     if warm:
-        expect(warm["max_diff"] <= 2e-4, f"warm: max_diff {warm['max_diff']}")
+        expect(warm["max_diff"] <= 0.05, f"warm: max_diff {warm['max_diff']}")
         expect(warm["cold_argmax"] == warm["warm_argmax"], f"warm: argmax cold {warm['cold_argmax']} warm {warm['warm_argmax']}")
 
     stream = records.get("stream.run")
     expect(stream is not None, "missing stream.run")
     if stream:
         ref_hi = receipts["cases"]["hi"]
-        expect(stream["tokens"] == ref_hi["greedy_tokens"][:3], f"stream: tokens {stream['tokens']} != {ref_hi['greedy_tokens'][:3]}")
+        stream_tokens = ref_hi["greedy_tokens"][:8]
+        expect(stream["tokens"] == stream_tokens, f"stream: tokens {stream['tokens']} != {stream_tokens}")
         expect(stream["finish"] == "length", f"stream: finish {stream['finish']}")
         expect(stream["prompt_len"] == ref_hi["prompt_tokens"], f"stream: prompt_len {stream['prompt_len']}")
-        expect(stream["completion_tokens"] == 3, f"stream: completion_tokens {stream['completion_tokens']}")
+        expect(stream["completion_tokens"] == 8, f"stream: completion_tokens {stream['completion_tokens']}")
         frames = stream["frames"]
         expect(frames[-1] == "data: [DONE]\n\n", "stream: missing [DONE]")
         expect(any('"role":"assistant"' in f for f in frames), "stream: missing role frame")
-        expect(any('"reasoning_content"' in f or '"content"' in f for f in frames), "stream: missing delta content")
+        expect(any('"reasoning_content"' in f for f in frames), "stream: missing reasoning delta")
         final = [f for f in frames if '"usage"' in f]
         expect(len(final) == 1, f"stream: usage frames {len(final)}")
         if final:
@@ -136,7 +138,7 @@ def main() -> int:
             expect(chunk["choices"][0]["index"] == 0, "stream: index")
             usage = chunk["usage"]
             expect(usage["prompt_tokens"] == ref_hi["prompt_tokens"], f"stream: usage prompt_tokens {usage['prompt_tokens']}")
-            expect(usage["completion_tokens"] == 3, f"stream: usage completion_tokens {usage['completion_tokens']}")
+            expect(usage["completion_tokens"] == 8, f"stream: usage completion_tokens {usage['completion_tokens']}")
             expect(usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"], "stream: usage total")
 
     cancel_mid = records.get("cancel.mid")

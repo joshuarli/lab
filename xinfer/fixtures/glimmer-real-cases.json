@@ -30,7 +30,7 @@
    "positions": [
     152
    ],
-   "greedy": 4
+   "greedy": 8
   },
   {
    "name": "window",
@@ -60,7 +60,7 @@
    "positions": [
     691
    ],
-   "greedy": 24
+   "greedy": 64
   }
  ]
 }

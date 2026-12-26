@@ -174,11 +174,11 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     emit("logits." + entry.name, rows)?
     emit("prompt." + entry.name, {tokens: prompt.len(), sha256: prompt_hash, full: full.len()})?
     if entry.name == "tools" {
-      let tools_body = "{\"stream\":true,\"max_tokens\":24,\"temperature\":0.0," + entry.body.byte_slice(1)
+      let tools_body = "{\"stream\":true,\"max_tokens\":64,\"temperature\":0.0," + entry.body.byte_slice(1)
       var srv = server.start_server(model_id, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
       srv = server.set_today(srv, today)
       srv = server.submit(srv, "t1", tools_body)?
-      let ran = run_server_until_closed(srv, "t1", 50)?
+      let ran = run_server_until_closed(srv, "t1", 120)?
       let slot = ran.server.requests.get("t1")?
       var frames: List[Str] = []
       for ev in ran.events {
@@ -231,7 +231,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   emit("warm.equivalence", {max_diff: max_diff, cold_argmax: cold_receipt.get("argmax")?, warm_argmax: warm_receipt.get("argmax")?})?
 
   ## Streaming server run on the short prompt with the real model.
-  let stream_body = "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"stream\":true,\"max_tokens\":3,\"temperature\":0.0,\"seed\":1,\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}"
+  let stream_body = "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"stream\":true,\"max_tokens\":8,\"temperature\":0.0,\"seed\":1,\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}"
   var s1 = server.start_server(model_id, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
   s1 = server.set_today(s1, today)
   s1 = server.submit(s1, "s1", stream_body)?
