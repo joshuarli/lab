@@ -1,0 +1,5 @@
+variant	round	prep_cpu_s	link_cpu_s	total_cpu_s	final_hwm_mb
+base	1	1.17	48.10	49.27	473.9
+base	2	1.13	50.12	51.25	471.4
+p0	1	1.39	35.42	36.81	471.5
+p0	2	1.31	35.30	36.61	471.3

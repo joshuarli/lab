@@ -1,0 +1,13 @@
+variant	mode	objects	sections	per_call_allocs	per_call_bytes
+base	cell	130	40	1.00	1280.1
+base	cell	130	4000	1.00	128000.1
+base	is_dead	130	40	3.02	2631.7
+base	is_dead	130	4000	3.02	256010.3
+base	row_len	130	40	1.00	1280.1
+base	row_len	130	4000	1.00	128000.1
+p0	cell	130	40	0.00	0.1
+p0	cell	130	4000	0.00	0.1
+p0	is_dead	130	40	1.03	74.4
+p0	is_dead	130	4000	1.03	74.4
+p0	row_len	130	40	0.00	0.1
+p0	row_len	130	4000	0.00	0.1
