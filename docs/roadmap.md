@@ -276,22 +276,18 @@ on tasks nobody has seen, without automatic repair, with a 95% interval above ze
 
 | Milestone | State |
 | --- | --- |
-| 1. At least 60% of first programs correct on a fresh batch | `pre5` is the batch, [ready](../lab/evidence/refresh/2026-12-25-moonshot.md#results-of-making-pre5) and merged in [XSH #1659](https://github.com/laputa-systems/xsh/pull/1659). No verdict yet |
-| 2. Not below TypeScript on a fresh batch, at no more than twice its tokens | Open |
+| 1. At least 60% of first programs correct on a fresh batch | Not yet. [`pre5`](../lab/evidence/refresh/2026-12-26-pre5.md#verdict) gave 42 of 72 (58%), two short |
+| 2. Not below TypeScript on a fresh batch, at no more than twice its tokens | Not yet. On `pre5` XSH had 42 correct and TypeScript 61, at 4 times the tokens |
 | 3. The exam. It needs at least 40 sealed tasks beside the 8 of the held split, [10 of them by another company's model and 10 from fleet work](../lab/evidence/refresh/2026-12-25-moonshot.md#addition-to-the-exam-december-26-2026) | Open |
 
-**The guide is the first lever.** In the [guide study](../lab/evidence/refresh/2026-12-25-guide-rules.md)
-today's guide got 41 to 45 of 96 first programs right on exposed tasks, over three
-rounds. The aid of December 13, corrected for today's language, got 74 and 70.
-TypeScript got 84. The page made from it for XSH got 65 and uses 15% fewer tokens per solved task than
-today's, but it missed one condition of its own rule by one task.
+**The guide is the first lever.** The [guide study](../lab/evidence/refresh/2026-12-25-guide-rules.md)
+led to a new `xsht guide`, merged on 2026-12-26 in [XSH #1668](https://github.com/laputa-systems/xsh/pull/1668).
+On the fresh `pre5` tasks it got [42 of 72](../lab/evidence/refresh/2026-12-26-pre5.md#results) first programs
+right, the previous guide 28 and TypeScript 61. It still uses 4 times the tokens of TypeScript per solved task.
 
-Joshua approved proposing the page on 2026-12-26 although it missed that condition.
-It is [XSH #1668](https://github.com/laputa-systems/xsh/pull/1668) and waits for his merge.
-
-**Next.** When a release has the new guide, register one page and run `pre5` once. Until
-then write nothing in XSH with a `pre5` task in view. After that verdict, shorten the
-guide one section at a time: it is most of the token gap.
+**Next.** `pre5` is now practice material. Shorten the guide one section at a time: it is most
+of the token gap. Fix the [causes seen in `pre5`](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed).
+Milestones 1 and 2 then need a new fresh batch.
 
 | Priority | Work |
 | --- | --- |
