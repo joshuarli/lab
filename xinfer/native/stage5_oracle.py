@@ -75,6 +75,28 @@ class BlockRecord(TypedDict):
     seq: int
 
 
+POOL_FIELDS = ("hits", "misses", "evictions", "total", "allocated", "free")
+
+
+class PoolRecord(TypedDict):
+    hits: int
+    misses: int
+    evictions: int
+    total: int
+    allocated: int
+    free: int
+
+
+def decode_pool(raw: object) -> PoolRecord | None:
+    if not isinstance(raw, dict):
+        return None
+    if any(name not in raw or not isinstance(raw[name], int) or isinstance(raw[name], bool)
+           for name in POOL_FIELDS):
+        return None
+    return {"hits": raw["hits"], "misses": raw["misses"], "evictions": raw["evictions"],
+            "total": raw["total"], "allocated": raw["allocated"], "free": raw["free"]}
+
+
 def valid_digest(text: str) -> bool:
     return len(text) == 64 and all(c in "0123456789abcdef" for c in text)
 
@@ -93,6 +115,12 @@ def encode_block(cfg: ref.Config, payload: BlockRecord) -> bytes:
     tail = payload["tail"]
     if len(full) + len(tail) != len(cfg.layers):
         raise BlockFormatError(BlockErrorCode.CACHE_SHAPE)
+    if payload["version"] != BLOCK_VERSION:
+        raise BlockFormatError(BlockErrorCode.HEADER)
+    if payload["seq"] < 0 or payload["seq"] >= 1 << 63:
+        raise BlockFormatError(BlockErrorCode.HEADER)
+    if any(token < 0 or token >= 1 << 32 for token in tokens):
+        raise BlockFormatError(BlockErrorCode.TOKENS)
     if not valid_digest(payload["model_id"]) or not valid_digest(payload["hash"]):
         raise BlockFormatError(BlockErrorCode.HEADER)
     parent = payload["parent"]
@@ -1113,7 +1141,7 @@ def check_cpu(records, directory):
     expected_names = ["q1", "q2", "touch_q1", "q3", "q4", "q5"]
     rep.check(group, "row_count", len(rows), len(expected_names))
 
-    def check_row(index, name, matched=None):
+    def check_row(index: int, name: str, matched: int | None = None) -> None:
         if index >= len(rows):
             return
         row = rows[index]
@@ -1124,9 +1152,9 @@ def check_cpu(records, directory):
         check_consistency(rep, group, f"row{index}", stats, files)
         rep.check(group, f"row{index}.blocks_bound", stats.get("blocks", max_persisted + 1) <= max_persisted, True)
         rep.check(group, f"row{index}.file_bytes", files.get("bytes"), stats.get("blocks", 0) * block_bytes)
-        pool = row.get("pool", {})
-        if not isinstance(pool, dict) or "total" not in pool:
-            rep.check(group, f"row{index}.pool_shape", pool, "PoolView")
+        pool = decode_pool(row.get("pool"))
+        if pool is None:
+            rep.check(group, f"row{index}.pool_shape", row.get("pool"), "PoolRecord")
             return
         rep.check(group, f"row{index}.pool_total_bound", pool["total"] <= max_blocks, True)
         rep.check(group, f"row{index}.pool_allocated", pool["allocated"], stats.get("blocks", 0) + 1)
@@ -1134,12 +1162,11 @@ def check_cpu(records, directory):
         if matched is not None:
             rep.check(group, f"row{index}.matched", matched, records.get(f"pressure.{name}_matched"))
 
-    def commit_row(index, name):
+    def commit_row(index: int, name: str) -> None:
         req, prompt, result = preqs[name]
         p_store.lookup(prompt)
         p_store.commit(prompt + result["tokens"], len(prompt) + len(result["tokens"]))
         check_row(index, name)
-        return prompt
 
     commit_row(0, "q1")
     commit_row(1, "q2")

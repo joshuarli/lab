@@ -435,7 +435,12 @@ proc read_payload(store: Store, child: RelPath, hash_part: Str,
     return Err(error.failure("header"))
   }
   let checksum_offset = size - CHECKSUM_BYTES
-  let checksum_text = data.slice(checksum_offset, CHECKSUM_BYTES).utf8()?
+  let checksum_text = match data.slice(checksum_offset, CHECKSUM_BYTES).utf8() {
+    Err(cause) => {
+      return Err(error.failure("checksum"), cause: cause)
+    },
+    Ok(text) => text
+  }
   if !hex_valid(checksum_text) {
     return Err(error.failure("checksum"))
   }
@@ -573,13 +578,6 @@ proc plan_bound(store: Store) -> Result[BoundPlan, Error] {
     s.evictions += 1
   }
   Ok(BoundPlan(store: s, evicted: evicted))
-}
-
-proc remove_path(root: FsRoot, path: RelPath) -> Bool {
-  match root.remove(path) {
-    Err(_) => false,
-    Ok(_) => true
-  }
 }
 
 proc restore_entry_file(root: FsRoot, cfg: glimmer.Config, store: Store, hash: Str) -> Bool {
@@ -732,8 +730,8 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
   for hash in planned.evicted {
     let path = block_rel(planned.store, hash)?
     match planned.store.root.remove(path) {
-      Err(_) => {
-        return Err(error.failure("cache-remove"))
+      Err(cause) => {
+        return Err(error.failure("cache-remove"), cause: cause)
       },
       Ok(_) => ()
     }
@@ -976,23 +974,23 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
   let planned = plan_bound(candidate)?
   let final = planned.store
   var written: List[Str] = []
-  var write_failed = false
+  var write_error: Error? = null
   for i in range(prepared.len()) {
     let item = prepared.get(i)?
     let path = block_rel(store, item.entry.hash)?
     match store.root.write_atomic(path, item.encoded) {
-      Err(_) => {
-        write_failed = true
+      Err(cause) => {
+        write_error = cause
       },
       Ok(_) => {
         written += [item.entry.hash]
       }
     }
-    if write_failed {
+    if write_error != null {
       break
     }
   }
-  if write_failed {
+  if write_error != null {
     for hash in written {
       let path = block_rel(store, hash)?
       match store.root.remove(path) {
@@ -1000,25 +998,30 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
         Ok(_) => ()
       }
     }
-    return Err(error.failure("cache-write"))
+    let cause = write_error ?? error.failure("cache-write")
+    return Err(error.failure("cache-write"), cause: cause)
   }
   var removed_old: List[Str] = []
   for hash in planned.evicted {
     let path = block_rel(store, hash)?
-    if !remove_path(store.root, path) {
-      for new_hash in written {
-        let new_path = block_rel(store, new_hash)?
-        match store.root.remove(new_path) {
-          Err(_) => (),
-          Ok(_) => ()
+    match store.root.remove(path) {
+      Err(cause) => {
+        for new_hash in written {
+          let new_path = block_rel(store, new_hash)?
+          match store.root.remove(new_path) {
+            Err(_) => (),
+            Ok(_) => ()
+          }
         }
+        for old_hash in removed_old {
+          let _restored = restore_entry_file(store.root, cfg, store, old_hash)
+        }
+        return Err(error.failure("cache-remove"), cause: cause)
+      },
+      Ok(_) => {
+        removed_old += [hash]
       }
-      for old_hash in removed_old {
-        let _restored = restore_entry_file(store.root, cfg, store, old_hash)
-      }
-      return Err(error.failure("cache-remove"))
     }
-    removed_old += [hash]
   }
   Ok(final)
 }
