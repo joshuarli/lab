@@ -29,3 +29,128 @@ twice per arm, one GPU job at a time. Stop when memory pressure is above 1.
 author's, on a Mac with 128 GB and other weights.
 
 Nothing above this line changes after the first measurement.
+
+## Results (2026-12-26, after the first measurement)
+
+Host shared with other builds (load average 30-80 during runs), so wall times
+below are upper bounds, not clean benchmarks. Release native kit
+(`make xinfer-native-build`, `target/release/xsh`), pinned checkpoint
+`mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @ `a1db109e...` verified (13 files,
+20,587,242,527 bytes) before every session; one GPU job at a time. Raw records:
+`2026-12-26-xinfer-real-short.jsonl`, `2026-12-26-xinfer-real-manual.jsonl`,
+`2026-12-26-xinfer-real-manual-memory.txt`, `2026-12-26-xinfer-real-fx.*`, and
+`2026-12-26-xinfer-speed-{xinfer.jsonl,mlx-bf16.json,mlx-f32.json}`.
+
+### Release build — passes
+
+`make xinfer-native-build` builds the release `xsh`/`xsht` kit and passes the
+native tests; `make xinfer-native-check` passes all 65 offline checks
+(boundary, stage1-5 CPU, HTTP replay, template, protocol and tokenizer) after
+the changes below. All scripts use `target/release` and the default FX
+timeouts (no 90-minute overrides).
+
+### Precision discrepancy — resolved by donor-equivalent BF16 semantics
+
+The XINF-6 tolerance revision existed because XSH ran FP32 activations while
+the pinned oMLX model runs BF16. The graph now keeps the checkpoint's dtype:
+new generic `tensor.sdpa` (`mlx_fast_scaled_dot_product_attention` with the
+additive BF16 mask) and `tensor.rope` (`mlx_fast_rope`) primitives registered
+in `xsh.patch` and `tensor.rs`; BF16 accepted by `quantized_matmul`,
+`dequantize` and `scale`; BF16 rounding points equal to the donor (RMS norm in
+FP32 then rounded; weighted norm rounds the normalized activation before the
+weight; qk_scale FP32 then rounded; RoPE FP32 then rounded; softmax in FP32
+with BF16 probabilities and BF16 context matmul inside fast attention);
+`glimmer.prepare_weights` keeps BF16 weights native; the FP32 fixture path
+keeps explicit-softmax attention because the CPU F32 oracle differs from the
+fused kernel by 2e-5.
+
+- Tiny BF16 fixture, GPU: XSH trace equals the vendored donor exactly for all
+  layers through final logits (layers 0.0; logits 4.9e-7 from trace JSON
+  rounding).
+- Real model `hi` (153 tokens), GPU: full-forward trace equals the donor
+  exactly at embedding, layer0/1 intermediates, final norm and all 202,048
+  logits (0.0 difference at every point; donor fresh run equals the receipts).
+- Release `real-short`: 0 failures, 1053 points, max_abs 0.0 (worst 5e-7
+  receipt rounding) under the **original pre-registered tolerance
+  `max(2e-2, 2e-2*abs)`**, restored in the oracles. Window full-graph logits
+  (2261 tokens) match the receipt at 0.0 (standalone forward 20.2 s, 4.4 GB
+  RSS; 332 s once in-session under host load). Timings (host-loaded): load
+  tokenizer 6.1 s, model 7.2 s, qa 34.8 s, qa_forced 3.4 s, hi 15.9 s,
+  code_forced 1.6 s, tools 39.9 s, window 331.8 s; greedy tokens equal
+  receipts; 8-token SSE stream and cancellation unchanged.
+- Release `real-manual`: 0 failures, 243 points, max_abs 0.0 (worst 5e-7)
+  under `max(2e-2, 2e-2*abs)`. Timings: long-context 40.8 s (2261-token
+  chunked-32 prefill + 2 decode), mixed-lanes 17.6 s, ssd-restart 45.6 s
+  (block 54,529,801 bytes, matched 512, restored 1, tokens `[328,19669]`),
+  sealed full-graph logits exact; peak RSS 9906 MB, swap +706 MB, 76% free at
+  end. Fixed on the way: `prefix_cache.restore` now casts F32 block payloads
+  back to the config activation dtype (lossless for BF16; block format
+  unchanged), and the sealed loop compares full-graph forwards.
+- Chunked prefill execution-shape drift (donor itself is not bit-stable across
+  shapes): donor chunked-32 versus its own full forward on the 2261-token
+  window prompt differs by probe max 1.5 (RMS 0.499, row max 2.73); cold
+  chunked-32 versus warm 153-prefill plus one-token decode drifts 0.25.
+  XSH chunked-32 equals donor chunked-32 exactly for `tools` (0.0; both
+  0.125 from the full receipt). On the 2261-token window prompt the
+  sliding-window truncation path differs from donor chunked by 0.5625 (probe
+  max): XSH applies an additive BF16 array mask over 2080 stored keys where
+  the donor passes `causal` with `window_size=2048` over its 2079-key
+  RotatingKVCache layout (same visible key sets). The cold-warm limit is set
+  to 0.5 with the donor's measured 0.25 drift recorded; XSH reproduces 0.25.
+
+### FX turn (`6/real-manual/fx`) — passes in release
+
+`sh xinfer/native/real_fx.sh gpu`: `fx rc=0 seconds=274`, answer `ok`
+(`2026-12-26-xinfer-real-fx.out`), server `DONE chats=1 steps=180`, empty
+server stderr. The pinned FX 0.0.20 client sent its real 7368-token prompt
+(chat template, tools and runtime context) against `serve_glimmer.xsh` with
+the real tokenizer/weights on Metal. The debug build's `incomplete stream`
+failure at 387 s did not reproduce and is attributed to the debug build.
+
+### 8K context spot check and plain MLX speed
+
+Prompts are the tokenized chat-template requests: 2261 tokens ("2k") and 8261
+tokens ("8k"); 32 greedy decode tokens after each prefill, chunk 64 and chunk
+512, one run per arm. The pinned MLX arms run the vendored oMLX model (BF16,
+or FP32 for the unquantized parameters). Numbers are tok/s (prefill / decode):
+
+| case | xinfer prefill | MLX BF16 prefill | MLX F32 prefill | xinfer decode | MLX BF16 decode | MLX F32 decode | probe max vs BF16 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2k/64 | 127.1 | 192.4 | 73.3 | 5.5 | 19.7 | 16.4 | 0.562 |
+| 2k/512 | 110.7 | 525.3 | 344.8 | 5.0 | 16.0 | 9.8 | 1.188 |
+| 8k/64 | 156.7 | 389.8 | 255.6 | 1.4 | 3.9 | 1.0 | 1.188 |
+| 8k/512 | 77.9 | 636.8 | 100.0 | 1.6 | 18.7 | 0.7 | 1.000 |
+
+- 8261-token prompt: same prompt digest and argmax (`328`) as plain MLX BF16
+  in all four runs; greedy token prefixes agree 32/32 (2k/64, 8k/512), 26/32
+  (2k/512) and 4/32 (8k/64); probe logits agree within 1.188 on all four runs,
+  under the compare script's `max(1.5, 0.15*abs)` bound but not under the
+  restored 2e-2 full-forward tolerance (the drift is the chunked
+  sliding-window kernel path above).
+- Against the pinned F32 MLX arm, probes differ up to 2.92 (8k/512;
+  1.86/1.70/2.27/2.92) because xinfer now runs BF16 like the checkpoint.
+- Loading: xinfer 0.2 s model load (release, native BF16 weights),
+  MLX 6.0-6.7 s; first xinfer forward 2.6 s. Weight bytes 16.71 GB (BF16) /
+  18.46 GB (FP32 arm); MLX peak memory 17.8-20.1 GB.
+- Decision per the registered rules: on the cleaner 2k rows xinfer decode is
+  about one third of FP32 MLX (5.5 vs 16.4 tok/s; BF16 MLX 19.7) and prefill
+  is 1.7x faster than FP32 MLX but 1.5-4.7x slower than BF16 MLX (mask
+  construction and per-op XSH calls dominate, e.g. chunk 512 mask lists).
+  **The loss is in the XSH graph and its calls; work there first (XINF-7).**
+  BF16 MLX at 19.7 decode tok/s over 16.71 GB of weights reads about 329 GB/s,
+  at least Blood's reported ~316 GB/s, so custom Metal kernels are not
+  indicated. XINF-7 stays unstarted until the principal accepts XINF-6.
+
+### Remaining gaps after this follow-up
+
+- The 131072-token ceiling is unqualified; real context tested up to 8261
+  tokens (max prompt 7368 in the FX turn, 8261 in the speed arm).
+- No in-server memory guard; memory is host-sampled for one session.
+- Feeding a real tool result back for a second turn was not run.
+- The `ssd-restart` transcript still does not assert the pending token count
+  directly (matched/restored/tokens do).
+- Chunked-prefill sliding-window truncation uses an explicit mask rather than
+  the donor's windowed-causal kernel path (0.5625 drift on the 2261-token
+  window prompt, 1.0-1.19 in the 8K speed runs); visible key sets are
+  identical and the full-graph path is exact.
+- Timings come from a loaded shared host; XINF-7 optimization is not started.

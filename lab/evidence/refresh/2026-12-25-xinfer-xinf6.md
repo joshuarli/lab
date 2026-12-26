@@ -236,3 +236,69 @@ optimization stay out. No XINF-7 tuning in this milestone.
   ceiling, real tool-result follow-up and the ledger's outstanding
   multi-turn/hot/ssd-equivalence obligations remain open and are recorded in
   the stage record. XINF-7 is not started.
+
+## Release follow-up and precision resolution (append-only, 2026-12-26)
+
+Principal steering after the XINF-6 gaps were reported: run the registered release
+experiment (release build, a real FX turn, 8K context, plain MLX comparison) and
+explicitly resolve the numerical precision discrepancy against the pinned BF16
+reference instead of relying on the widened tolerance. Details and measurements are
+in the [release follow-up record](2026-12-26-xinfer-release.md); transcripts are
+`2026-12-26-xinfer-real-short.jsonl`, `2026-12-26-xinfer-real-manual.jsonl` and the
+`2026-12-26-xinfer-real-fx.*` files.
+
+- **Precision discrepancy resolved (donor-equivalent BF16 dtype semantics).**
+  The 2026-12-25 tolerance revision existed because XSH ran FP32 activations
+  while the pinned oMLX model runs BF16. The graph now keeps the checkpoint's
+  dtype: BF16 `quantized_matmul`/`dequantize`/`scale` in `tensor.rs`; new
+  generic `tensor.sdpa` (`mlx_fast_scaled_dot_product_attention`, additive BF16
+  mask) and `tensor.rope` (`mlx_fast_rope`) primitives; BF16 rounding points
+  match the donor (RMS norm in FP32 then rounded; weighted norm rounds the
+  normalized activation before its weight; qk_scale FP32 then rounded; RoPE
+  FP32 then rounded; softmax in FP32 with BF16 probabilities and BF16 context
+  matmul inside fast attention). `glimmer.prepare_weights` keeps BF16 weights
+  native; FP32 fixtures keep the explicit-softmax path because the CPU F32
+  fixture oracle differs from the fused kernel by 2e-5.
+- **Verification is exact.** On the pinned checkpoint with Metal, XSH matches
+  the vendored donor bit-for-bit: a tiny BF16 fixture trace (all layers through
+  logits, max diff 0.0) and the real 153-token `hi` prompt full forward
+  (embedding, layer0/1 intermediates, final norm and all 202,048 logits equal,
+  0.0). The release `real-short` session passes with 0 failures, 1053 points,
+  max_abs 0.0 (worst 5e-7 is six-decimal receipt rounding) and the release
+  `real-manual` session with 0 failures, 243 points, max_abs 0.0, both under
+  the **original pre-registered tolerance `max(2e-2, 2e-2*abs)`**, which is
+  restored in both oracles. The 2026-12-25 revision above stays in the register
+  as history and is superseded by this entry.
+- **Warm drift calibrated to the donor.** The cold-warm oracle limit is 0.5
+  because the pinned donor itself drifts 0.25 between a 154-token chunked-32
+  cold continuation and a 153-token chunked-32 prefill plus one-token decode;
+  XSH reproduces 0.25 with identical argmax and greedy tokens.
+- **Execution-shape rounding is documented, not hidden.** The donor is not
+  bit-stable across prefill shapes: donor chunked-32 versus its own full
+  forward differs by probe max 1.5 (RMS 0.499, row max 2.73) on the 2261-token
+  window prompt. XSH chunked-32 equals donor chunked-32 exactly for `tools`
+  (0.0; both 0.125 from the full receipt). For the 2261-token window prompt the
+  sliding-window truncation path differs from donor chunked by 0.5625 (probe
+  max): XSH masks 2080 stored keys with an additive BF16 array mask while the
+  donor passes `causal` with `window_size=2048` over its 2079-key
+  RotatingKVCache layout; the visible key sets are identical. Receipt logits
+  therefore compare full-graph forwards (bit-exact), and the chunked path is
+  qualified by exact greedy/long-context tokens, the warm calibration and the
+  measured drift.
+- **Closed gap: real-model FX turn.** In the release build, `real_fx.sh gpu`
+  exited 0 in 274 s; the pinned FX 0.0.20 client received the answer `ok` from
+  the XSH native server with the real 7368-token prompt (`DONE chats=1
+  steps=180`, empty server stderr). The debug-build `incomplete stream` failure
+  did not reproduce; it is attributed to the debug build.
+- **8K context and plain-MLX comparison.** Recorded in the release record
+  (8261-token prompt digest, first token and probe logits against plain MLX;
+  timings for MLX BF16/FP32 and xinfer). XINF-7 is not started; the measurements
+  are the baseline it will use.
+- **Remaining gaps (still open, kept visible in `xinfer/cases.txt`):** the
+  131072-token ceiling is unqualified (real context tested up to 8261 tokens);
+  the server has no memory guard of its own; feeding a tool result back for a
+  second real turn was not run; the `ssd-restart` transcript still does not
+  assert the pending token count directly; chunked prefill's sliding-window
+  truncation path differs from the donor chunked path by 0.5625 (visible key
+  sets identical) and no chunk beyond 8261 tokens was measured; XINF-7
+  optimization (decode/prefill cost, mask construction) is not started.

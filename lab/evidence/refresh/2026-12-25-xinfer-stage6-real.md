@@ -135,3 +135,13 @@ path, but no successful real-model FX turn completed.
   would not be caught by this transcript alone.
 - All real-session timings come from the debug XSH build; no throughput,
   TTFT or optimization claim is made (XINF-7 is not started).
+
+## Release follow-up (2026-12-26, append-only)
+
+All timings above are debug-build functional costs. The release follow-up
+([record](2026-12-26-xinfer-release.md)) re-ran `real-short` and `real-manual`
+with BF16 donor-equivalent semantics and the restored pre-registered tolerance:
+both passed with max_abs 0.0 (5e-7 receipt rounding), the real FX turn completed
+in 274 s, and an 8261-token prompt was qualified against plain MLX. The FX gap
+and the precision discrepancy are closed; the remaining gaps are listed in the
+[closing-set follow-up](2026-12-25-xinfer-xinf6.md#release-follow-up-and-precision-resolution-append-only-2026-12-26).
