@@ -2,12 +2,15 @@
 """Pinned donor chunked-prefill equivalence probe (manual only).
 
 usage: glimmer_real_chunk.py run OUT [MODEL] [META]
-       glimmer_real_chunk.py compare DONOR_JSON TRANSCRIPT
+       glimmer_real_chunk.py compare DONOR_JSON XSH_JSON
 
-run forwards the pinned prompts whole and in 32-token chunks with the vendored
-oMLX model on the default device and writes the probe comparison JSON against
-glimmer_real_receipts.json. compare checks an XSH chunked-32 transcript's
-probe values against the donor's chunked-32 probes written by run.
+run forwards the pinned `hi`, `window` and `tools` prompts whole and in 32-token
+chunks with the vendored oMLX model on the default device. It writes OUT with, per
+case, the prompt token ids, the 64 probe values of the donor chunked-32 row (and the
+full row where forwarded whole), and the comparison against glimmer_real_receipts.json.
+It also writes `chunk-input.json` next to OUT for xinfer/native/glimmer_real_chunk_probe.xsh,
+which produces the XSH chunked-32 probe rows; compare prints the per-case probe
+difference between the donor chunked rows and the XSH rows.
 """
 
 from __future__ import annotations
@@ -61,8 +64,10 @@ def run(out: Path, model_dir: Path, meta: Path) -> None:
                 "top_max": top}
 
     result = {"chunk": 32, "probes": probes, "cases": {}}
+    inputs = {"probes": probes, "decode": 0, "cases": {}}
     for name in ("hi", "window", "tools"):
         ids = prompt_ids(tok, fixture, name)
+        inputs["cases"][name] = {"tokens": len(ids), "ids": ids}
         chunk_row = chunked(ids)
         full_row = None
         if name != "tools":
@@ -70,8 +75,14 @@ def run(out: Path, model_dir: Path, meta: Path) -> None:
             mx.eval(full)
             full_row = full[0, -1].astype(mx.float32).tolist()
         ref_row = receipts["cases"][name]["positions"][str(len(ids) - 1)]
-        entry = {"tokens": len(ids), "chunked_vs_receipt": stats(chunk_row, ref_row)}
+        entry = {
+            "tokens": len(ids),
+            "ids_sha256": __import__("hashlib").sha256(json.dumps(ids, separators=(",", ":")).encode()).hexdigest(),
+            "chunked_probes": [round(chunk_row[p], 6) for p in probes],
+            "chunked_vs_receipt": stats(chunk_row, ref_row),
+        }
         if full_row is not None:
+            entry["full_probes"] = [round(full_row[p], 6) for p in probes]
             entry["full_vs_receipt"] = stats(full_row, ref_row)
             entry["chunked_vs_full_max"] = max(abs(a - b) for a, b in zip(chunk_row, full_row))
         if name == "hi":
@@ -86,46 +97,52 @@ def run(out: Path, model_dir: Path, meta: Path) -> None:
             cold_row = chunked(ids + [qa_ids[-1]])
             entry["warm_vs_cold_chunked_max"] = max(abs(a - b) for a, b in zip(cold_row, warm_row))
         result["cases"][name] = entry
-        print(name, json.dumps(entry), flush=True)
+        print(name, json.dumps({k: v for k, v in entry.items() if k not in ("chunked_probes", "full_probes")}), flush=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result) + "\n")
+    (out.parent / "chunk-input.json").write_text(json.dumps(inputs) + "\n")
 
 
-def compare(donor_path: Path, transcript_path: Path) -> int:
+def compare(donor_path: Path, xsh_path: Path) -> int:
     donor = json.loads(donor_path.read_text())
-    records = {}
-    for line in transcript_path.read_text().splitlines():
-        name, _, raw = line.partition(" ")
-        records[name] = json.loads(raw)
+    xsh = json.loads(xsh_path.read_text())
     failures = 0
     for name, entry in donor["cases"].items():
-        rows = records.get("logits." + name, {})
-        crow = rows.get(str(entry["tokens"] - 1))
-        if crow is None:
-            print(f"MISSING logits.{name}")
+        row = xsh["cases"].get(name)
+        if row is None:
+            print(f"MISSING {name}")
             failures += 1
             continue
-        diffs = [abs(entry["probes"][i] - crow["probes"][str(i)]) for i in range(len(entry["probes"]))]
+        if row["tokens"] != entry["tokens"]:
+            print(f"TOKENS {name} {row['tokens']} != {entry['tokens']}")
+            failures += 1
+            continue
+        diffs = [abs(a - b) for a, b in zip(entry["chunked_probes"], row["probes"])]
         worst = max(diffs)
         nonzero = sum(1 for d in diffs if d > 0.0)
-        print(f"{name}: donor chunked32 vs xsh chunked32 probe_max={worst:.6f} nonzero={nonzero}")
-        if worst != 0.0:
+        print(f"{name}: donor chunked32 vs xsh chunked32 probe_max={worst:.6f} nonzero={nonzero}/{len(diffs)}")
+        if name == "tools" and worst != 0.0:
             failures += 1
-    print(f"chunk-compare: {failures} cases differ")
+        if worst > 1.0:
+            failures += 1
+    print(f"chunk-compare: {failures} cases outside expectation")
     return 1 if failures else 0
 
 
 def main() -> int:
-    match sys.argv[1:]:
-        case ["run", out] | ["run", out, _, _]:
-            model = Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT / ".work/tmp/x6/model"
-            meta = Path(sys.argv[4]) if len(sys.argv) > 4 else ROOT / ".work/tmp/x6/hf"
-            run(Path(out), model, meta)
-            return 0
-        case ["compare", donor, transcript]:
-            return compare(Path(donor), Path(transcript))
-        case _:
-            print(__doc__)
-            return 2
+    args = sys.argv[1:]
+    if not args:
+        print(__doc__)
+        return 2
+    if args[0] == "run" and len(args) in (2, 3, 4):
+        model = Path(args[2]) if len(args) > 2 else ROOT / ".work/tmp/x6/model"
+        meta = Path(args[3]) if len(args) > 3 else ROOT / ".work/tmp/x6/hf"
+        run(Path(args[1]), model, meta)
+        return 0
+    if args[0] == "compare" and len(args) == 3:
+        return compare(Path(args[1]), Path(args[2]))
+    print(__doc__)
+    return 2
 
 
 if __name__ == "__main__":

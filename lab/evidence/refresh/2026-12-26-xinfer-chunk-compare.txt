@@ -1,0 +1,4 @@
+hi: donor chunked32 vs xsh chunked32 probe_max=0.000000 nonzero=0/64
+window: donor chunked32 vs xsh chunked32 probe_max=0.562500 nonzero=52/64
+tools: donor chunked32 vs xsh chunked32 probe_max=0.000000 nonzero=0/64
+chunk-compare: 0 cases outside expectation

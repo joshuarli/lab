@@ -622,8 +622,25 @@ proc record(trace: Map[Str, List[Float]], name: Str, value: Tensor) -> Result[Ma
   Ok(trace.set(name, values))
 }
 
+proc record_last(trace: Map[Str, List[Float]], name: Str, value: Tensor, axis: Int) -> Result[Map[Str, List[Float]], Error] {
+  let shape = tensor.shape(value)?
+  let length = shape.get(axis)?
+  let tail = tensor.slice(value, axis, length - 1, length)?
+  record(trace, name, tail)
+}
+
+proc record_mode(trace: Map[Str, List[Float]], name: Str, value: Tensor, mode: Int, axis: Int) -> Result[Map[Str, List[Float]], Error] {
+  if mode == 1 {
+    return record(trace, name, value)
+  }
+  if mode == 2 {
+    return record_last(trace, name, value, axis)
+  }
+  Ok(trace)
+}
+
 proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[Int], device: Str,
-           trace: Bool) -> Result[GraphOutput, Error] {
+           trace: Int, trace_layers: Int) -> Result[GraphOutput, Error] {
   var tr: Map[Str, List[Float]] = map.empty()
   let seq = tokens.len()
   if seq == 0 {
@@ -651,9 +668,7 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   }
   let embedded = tensor.concatenate(rows, 0)?
   var hidden = rms_core(embedded, cfg.rms_norm_eps, device)?
-  if trace {
-    tr = record(tr, "embedding", hidden)?
-  }
+  tr = record_mode(tr, "embedding", hidden, trace, 0)?
   let ones = tensor.from_f32([hidden_size], ones_list(hidden_size), device)?
   let mask_full = attention_mask(seq, cfg.sliding_window, true, device)?
   let mask_sliding = attention_mask(seq, cfg.sliding_window, false, device)?
@@ -663,15 +678,15 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
     let prefix = f"language_model.model.layers.{li}"
     let input_w = must_get(weights, prefix + ".input_layernorm.weight")?
     let normed = centered_norm(hidden, input_w, cfg.rms_norm_eps, ones, device)?
-    if trace {
-      tr = record(tr, f"layer{li}.normed", normed)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.normed", normed, trace, 0)?
     }
     let q_proj = linear(normed, weights, quant, prefix + ".self_attn.q_proj")?
     let k_proj = linear(normed, weights, quant, prefix + ".self_attn.k_proj")?
     let v_proj = linear(normed, weights, quant, prefix + ".self_attn.v_proj")?
     let gate_proj = linear(normed, weights, quant, prefix + ".self_attn.gate_proj")?
-    if trace {
-      tr = record(tr, f"layer{li}.gate", gate_proj)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.gate", gate_proj, trace, 0)?
     }
     let q3 = rms_core(tensor.reshape(q_proj, [seq, heads, dim])?, cfg.rms_norm_eps, device)?
     let q_scaled = qk_scale(q3, cfg.qk_scale_factor, cfg)?
@@ -688,24 +703,24 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
       k_h = rope(k_t, theta, 0)?
     }
     let v_h = tensor.transpose(v3, [1, 0, 2])?
-    if trace {
-      tr = record(tr, f"layer{li}.q", q_h)?
-      tr = record(tr, f"layer{li}.k", k_h)?
-      tr = record(tr, f"layer{li}.v", v_h)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.q", q_h, trace, 1)?
+      tr = record_mode(tr, f"layer{li}.k", k_h, trace, 1)?
+      tr = record_mode(tr, f"layer{li}.v", v_h, trace, 1)?
     }
     let mask = if kind == "full_attention" { mask_full } else { mask_sliding }
     let joined = attention_joined(cfg, q_h, k_h, v_h, mask, attn_scale, heads, seq, dim, group)?
     let sig = tensor.sigmoid(gate_proj)?
     let gated = tensor.mul(joined, sig)?
     let attn = linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
-    if trace {
-      tr = record(tr, f"layer{li}.attn", attn)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.attn", attn, trace, 0)?
     }
     let post_attn_w = must_get(weights, prefix + ".post_attention_layernorm.weight")?
     let post_attn_norm = centered_norm(attn, post_attn_w, cfg.post_norm_eps, ones, device)?
     let residual = tensor.add(hidden, post_attn_norm)?
-    if trace {
-      tr = record(tr, f"layer{li}.post_attn", residual)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.post_attn", residual, trace, 0)?
     }
     let pre_ff_w = must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
     let mlp_in = centered_norm(residual, pre_ff_w, cfg.rms_norm_eps, ones, device)?
@@ -713,25 +728,23 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
     let gate_mlp = linear(mlp_in, weights, quant, prefix + ".mlp.gate_proj")?
     let silu = tensor.mul(gate_mlp, tensor.sigmoid(gate_mlp)?)?
     let swiglu = tensor.mul(silu, up)?
-    if trace {
-      tr = record(tr, f"layer{li}.swiglu", swiglu)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.swiglu", swiglu, trace, 0)?
     }
     let down = linear(swiglu, weights, quant, prefix + ".mlp.down_proj")?
-    if trace {
-      tr = record(tr, f"layer{li}.mlp", down)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.mlp", down, trace, 0)?
     }
     let post_ff_w = must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
     let post_ff_norm = centered_norm(down, post_ff_w, cfg.post_norm_eps, ones, device)?
     hidden = tensor.add(residual, post_ff_norm)?
-    if trace {
-      tr = record(tr, f"layer{li}.out", hidden)?
+    if li < trace_layers {
+      tr = record_mode(tr, f"layer{li}.out", hidden, trace, 0)?
     }
   }
   let final_w = must_get(weights, "language_model.model.norm.weight")?
   let final_norm = weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
-  if trace {
-    tr = record(tr, "final_norm", final_norm)?
-  }
+  tr = record_mode(tr, "final_norm", final_norm, trace, 0)?
   let logits_raw = linear(final_norm, weights, quant, "language_model.lm_head")?
   let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
   let shape = tensor.shape(scaled)?
@@ -740,8 +753,8 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   let reduced = tensor.div(scaled, cap_b)?
   let capped = tensor.tanh(reduced)?
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
-  if trace {
-    tr = record(tr, "logits", logits)?
+  if trace != 0 {
+    tr = record_mode(tr, "logits", logits, trace, 0)?
   }
   Ok(GraphOutput(logits: logits, trace: tr))
 }
@@ -749,15 +762,26 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
 ## Run the graph and return the lazy logits tensor for every token.
 export proc forward(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[Int],
                     device: Str) -> Result[Tensor, Error] {
-  let out = graph(cfg, quant, weights, tokens, device, false)?
+  let out = graph(cfg, quant, weights, tokens, device, 0, 0)?
   Ok(out.logits)
 }
 
 ## Run the graph and return read-back logits and traced activations.
 export proc forward_trace(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[Int],
                           device: Str) -> Result[Trace, Error] {
-  let out = graph(cfg, quant, weights, tokens, device, true)?
+  let out = graph(cfg, quant, weights, tokens, device, 1, cfg.num_hidden_layers)?
   let logits32 = to_f32_act(out.logits)?
+  tensor.eval(logits32)?
+  let logits = tensor.read_f32(logits32)?
+  Ok(Trace(logits: logits, trace: out.trace))
+}
+
+## Run the graph and return the last-token row of each activation for the first `layers` layers.
+export proc forward_trace_last(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[Int],
+                               device: Str, layers: Int) -> Result[Trace, Error] {
+  let out = graph(cfg, quant, weights, tokens, device, 2, layers)?
+  let last = tensor.slice(out.logits, 0, tokens.len() - 1, tokens.len())?
+  let logits32 = to_f32_act(last)?
   tensor.eval(logits32)?
   let logits = tensor.read_f32(logits32)?
   Ok(Trace(logits: logits, trace: out.trace))

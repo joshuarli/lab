@@ -334,3 +334,17 @@ in the [release follow-up record](2026-12-26-xinfer-release.md); transcripts are
   - `tensor.sdpa` doc states the additive mask contract; `scale`,
     `dequantize`, `quantized_matmul` and `rope` docs state BF16 acceptance and
     rotation of the leading `dims` features; `rope` requires rank at least 3.
+
+- Follow-up re-review corrections (append-only, 2026-12-26, after the second
+  independent review pass reported only minor findings): the 8K probe-ratio
+  evidence is stated as measured against `max(2e-2, 2e-2*abs)` (worst ratios
+  2.83x/5.56x/6.55x/5.10x against BF16 MLX; greedy prefixes 32/32, 26/32,
+  4/32, 32/32); the exactness claims are reproducible from committed files —
+  `glimmer_real_trace.py` / `glimmer_real_trace.xsh` (using the new
+  `glimmer.forward_trace_last` last-token trace mode) reproduce the 19-key
+  real `hi` trace equality (`2026-12-26-xinfer-bf16-trace-compare.txt`), and
+  `glimmer_real_chunk.py` / `glimmer_real_chunk_probe.xsh` reproduce the
+  chunked-32 comparison (`2026-12-26-xinfer-chunk-compare.txt`: `hi` and
+  `tools` 0.0, window 0.5625 with 52 of 64 probes differing). The gate now
+  runs 66 checks including the BF16 fixture; the BF16 test wraps its isolated
+  runs in `timeout 20`.

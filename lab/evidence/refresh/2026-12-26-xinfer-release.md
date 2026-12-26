@@ -42,18 +42,25 @@ below are upper bounds, not clean benchmarks. Release native kit
 (including `2026-12-26-xinfer-real-fx.log` with the console rc and seconds),
 `2026-12-26-xinfer-speed-{xinfer.jsonl,mlx-bf16.json,mlx-f32.json}`,
 `2026-12-26-xinfer-bf16-exactness.json` (tiny fixture, real trace, full-graph
-window forward and chunked comparison numbers), and
-`2026-12-26-xinfer-donor-chunk.json` (donor chunked/full/warm probe output).
-Runners: `xinfer/native/glimmer_real_trace.py`, `xinfer/native/glimmer_real_chunk.py`;
-the tiny BF16 fixture (`xinfer/fixtures/mini-a-bf16.*`) is a CPU regression in
-`make xinfer-native-check` (`xinfer/native/glimmer_bf16_test.sh`).
+window forward and chunked comparison numbers),
+`2026-12-26-xinfer-donor-chunk.json`, `2026-12-26-xinfer-chunk-input.json`,
+`2026-12-26-xinfer-chunk-xsh.json`, `2026-12-26-xinfer-chunk-compare.txt`,
+`2026-12-26-xinfer-bf16-trace-compare.txt` and
+`2026-12-26-xinfer-tiny-trace-{donor,candidate}.json`.
+Runners: `xinfer/native/glimmer_real_trace.py` (donor/compare),
+`xinfer/native/glimmer_real_trace.xsh` (XSH `forward_trace_last` emitter),
+`xinfer/native/glimmer_real_chunk.py` (donor chunked rows, input file and
+compare), `xinfer/native/glimmer_real_chunk_probe.xsh` (XSH chunked-32 probe
+rows). The tiny BF16 fixture (`xinfer/fixtures/mini-a-bf16.*`) is a CPU
+regression in `make xinfer-native-check` (`xinfer/native/glimmer_bf16_test.sh`,
+48 logits at tolerance 1e-5, measured 5e-7).
 
 ### Release build — passes
 
 `make xinfer-native-build` builds the release `xsh`/`xsht` kit and passes the
-native tests; `make xinfer-native-check` passes all 65 offline checks
-(boundary, stage1-5 CPU, HTTP replay, template, protocol and tokenizer) after
-the changes below. All scripts use `target/release` and the default FX
+native tests; `make xinfer-native-check` passes all 66 offline checks
+(boundary, stage1-5 CPU, HTTP replay, template, protocol, tokenizer and BF16
+fixture) after the changes below. All scripts use `target/release` and the default FX
 timeouts (no 90-minute overrides).
 
 ### Precision discrepancy — resolved for full-graph forwards (chunked prefill path remains)
@@ -77,10 +84,16 @@ fused kernel by 2e-5.
 
 - Tiny BF16 fixture, GPU: XSH trace equals the vendored donor exactly for all
   layers through final logits (layers 0.0; logits 4.9e-7 from trace JSON
-  rounding).
+  rounding; vectors committed as
+  `2026-12-26-xinfer-tiny-trace-{donor,candidate}.json` and the candidate
+  logits are also the CPU regression in the gate).
 - Real model `hi` (153 tokens), GPU: full-forward trace equals the donor
-  exactly at embedding, layer0/1 intermediates, final norm and all 202,048
-  logits (0.0 difference at every point; donor fresh run equals the receipts).
+  exactly at all 19 traced keys — embedding, layer0/1 `q`, `k`, `v`, `attn`,
+  `post_attn`, `swiglu`, `mlp`, `out`, the final norm and all 202,048 logits
+  (0.0 difference at every point,
+  `2026-12-26-xinfer-bf16-trace-compare.txt`; donor fresh run equals the
+  receipts). Both traces come from the committed runners
+  (`glimmer_real_trace.py donor`, `glimmer_real_trace.xsh`).
 - Release `real-short`: 0 failures, 1053 points, max_abs 0.0 (worst 5e-7
   receipt rounding) under the **original pre-registered tolerance
   `max(2e-2, 2e-2*abs)`**, restored in the oracles. Window full-graph logits
@@ -96,16 +109,21 @@ fused kernel by 2e-5.
   sealed full-graph logits exact; peak RSS 9906 MB, swap +706 MB, 76% free at
   end. Fixed on the way: `prefix_cache.restore` now casts F32 block payloads
   back to the config activation dtype (lossless for BF16; block format
-  unchanged), and the sealed loop compares full-graph forwards.
+  unchanged), the prefix identity version is bumped from 2 to 3 so blocks
+  written by the previous FP32-activation graph are invalidated instead of
+  silently rounded on restore, and the sealed loop compares full-graph
+  forwards.
 - Chunked prefill execution-shape drift (donor itself is not bit-stable across
   shapes; see `2026-12-26-xinfer-donor-chunk.json`): donor chunked-32 versus
   its own full forward differs by probe max 0.25 / top max 0.53 / row max 0.66
   on `hi`, by probe max 1.5 / RMS 0.499 / top max 1.94 / row max 2.73 on the
   2261-token window prompt, and by 0.125 on `tools`; cold chunked-32 versus
   warm 153-prefill plus one-token decode drifts 0.25. XSH chunked-32 equals
-  donor chunked-32 exactly for `tools` (probe max 0.0, nonzero probes 0; both
-  0.125 from the full receipt) and on the 2261-token window prompt differs
-  from donor chunked by 0.5625 (probe max, 52 of 64 probes): XSH applies an
+  donor chunked-32 exactly for `hi` and `tools` (probe max 0.0, 0 of 64
+  probes differ) and on the 2261-token window prompt differs from donor
+  chunked by 0.5625 (probe max, 52 of 64 probes;
+  `2026-12-26-xinfer-chunk-compare.txt`, reproduced by the committed runners
+  and inputs): XSH applies an
   additive BF16 array mask over 2080 stored keys where the donor passes
   `causal` with `window_size=2048` over its 2079-key RotatingKVCache layout
   (same visible key sets); `tensor.sdpa` currently exposes only the additive
@@ -142,10 +160,15 @@ or FP32 for the unquantized parameters). Numbers are tok/s (prefill / decode):
   1.000 on the four runs. The 8K criterion in the registered design requires
   the 64 probes within the XINF-6 tolerance, now restored to
   `max(2e-2, 2e-2*abs)`. `glimmer_real_speed.py compare` now enforces that
-  bound: **the 8K logits criterion is not met on the chunked path** (all four
-  runs fail it; 59x the bound at 8k/64 and 8k/512), while prompt digest,
-  argmax, first token and most greedy tokens pass. The difference is the
-  chunked sliding-window kernel path above; the full-graph path is bit-exact.
+  bound: **the 8K logits criterion is not met on the chunked path**. Measured
+  worst probe ratios against the bound: 2.83x at 2k/64 (probe 37185, diff
+  0.5625 vs bound 0.1988), 5.56x at 2k/512 (probe 108746, 0.6562 vs 0.1181),
+  6.55x at 8k/64 (probe 108746, 1.0312 vs 0.1575) and 5.10x at 8k/512 (probe
+  138813, 0.9375 vs 0.1837)
+  (`2026-12-26-xinfer-speed-compare.txt`). Prompt digest, argmax and first
+  token pass in all four runs; greedy prefixes agree 32/32, 26/32, 4/32 and
+  32/32 (only 8k/64 is under 26/32). The difference is the chunked
+  sliding-window kernel path above; the full-graph path is bit-exact.
 - Against the pinned F32 MLX arm, probes differ up to 2.92 (8k/512;
   1.86/1.70/2.27/2.92) because xinfer now runs BF16 like the checkpoint.
 - Loading: xinfer 0.2 s model load (release, native BF16 weights),

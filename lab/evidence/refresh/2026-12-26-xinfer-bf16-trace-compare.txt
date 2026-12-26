@@ -1,0 +1,20 @@
+embedding              max=0.000000 eq=6656/6656
+final_norm             max=0.000000 eq=6656/6656
+layer0.attn            max=0.000000 eq=6656/6656
+layer0.k               max=0.000000 eq=256/256
+layer0.mlp             max=0.000000 eq=6656/6656
+layer0.out             max=0.000000 eq=6656/6656
+layer0.post_attn       max=0.000000 eq=6656/6656
+layer0.q               max=0.000000 eq=4096/4096
+layer0.swiglu          max=0.000000 eq=19968/19968
+layer0.v               max=0.000000 eq=256/256
+layer1.attn            max=0.000000 eq=6656/6656
+layer1.k               max=0.000000 eq=256/256
+layer1.mlp             max=0.000000 eq=6656/6656
+layer1.out             max=0.000000 eq=6656/6656
+layer1.post_attn       max=0.000000 eq=6656/6656
+layer1.q               max=0.000000 eq=4096/4096
+layer1.swiglu          max=0.000000 eq=19968/19968
+layer1.v               max=0.000000 eq=256/256
+logits                 max=0.000000 eq=202048/202048
+trace-compare: 0 keys differ

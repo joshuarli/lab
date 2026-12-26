@@ -24,7 +24,7 @@ cp xinfer/fixtures/mini-a-bf16.json xinfer/fixtures/mini-a-bf16.safetensors "$ru
 cp xinfer/native/glimmer_bf16_oracle.json "$run/oracle.json"
 cd "$run"
 isolated() {
-  /usr/bin/sandbox-exec -D USER="$HOME" -D KIT="$kit" -D RUN="$run" -p '
+  timeout 20 /usr/bin/sandbox-exec -D USER="$HOME" -D KIT="$kit" -D RUN="$run" -p '
     (version 1)
     (allow default)
     (deny network*)

@@ -2,7 +2,7 @@
  "donor": "vendored oMLX muse_glimmer model, mlx 0.32.5, default device; xinfer revision 84ae2b0 semantics",
  "tiny_fixture": {
   "fixture": "xinfer/fixtures/mini-a-bf16.safetensors",
-  "trace": "xinfer/native/glimmer_real_trace.py",
+  "trace": "xinfer/native/glimmer_real_trace.py (layout); tiny GPU traces committed as 2026-12-26-xinfer-tiny-trace-{donor,candidate}.json from glimmer.forward_trace on the fixture",
   "trace_layers_max": 0.0,
   "trace_logits_max": 4.92187499999408e-07,
   "trace_note": "logits difference is six-decimal donor JSON rounding; xinfer/native/glimmer_bf16_test.sh CPU check compares 48 logits at tolerance 1e-5 (measured 5e-07)"
@@ -16,7 +16,7 @@
     6656,
     6656
    ],
-   "layer0.normed": [
+   "final_norm": [
     0.0,
     6656,
     6656
@@ -26,15 +26,10 @@
     6656,
     6656
    ],
-   "layer0.post_attn": [
+   "layer0.k": [
     0.0,
-    6656,
-    6656
-   ],
-   "layer0.swiglu": [
-    0.0,
-    19968,
-    19968
+    256,
+    256
    ],
    "layer0.mlp": [
     0.0,
@@ -46,15 +41,35 @@
     6656,
     6656
    ],
-   "layer1.normed": [
+   "layer0.post_attn": [
     0.0,
     6656,
     6656
+   ],
+   "layer0.q": [
+    0.0,
+    4096,
+    4096
+   ],
+   "layer0.swiglu": [
+    0.0,
+    19968,
+    19968
+   ],
+   "layer0.v": [
+    0.0,
+    256,
+    256
    ],
    "layer1.attn": [
     0.0,
     6656,
     6656
+   ],
+   "layer1.k": [
+    0.0,
+    256,
+    256
    ],
    "layer1.mlp": [
     0.0,
@@ -66,10 +81,25 @@
     6656,
     6656
    ],
-   "final_norm": [
+   "layer1.post_attn": [
     0.0,
     6656,
     6656
+   ],
+   "layer1.q": [
+    0.0,
+    4096,
+    4096
+   ],
+   "layer1.swiglu": [
+    0.0,
+    19968,
+    19968
+   ],
+   "layer1.v": [
+    0.0,
+    256,
+    256
    ],
    "logits": [
     0.0,
@@ -78,7 +108,7 @@
    ]
   },
   "format": "[max_abs_diff, equal_elements, length]",
-  "runner": "xinfer/native/glimmer_real_trace.py trace OUT && xinfer/native/glimmer_real_trace.py compare donor.json candidate.json"
+  "runner": "reproduce: python3 xinfer/native/glimmer_real_trace.py donor .work/tmp/trace/donor.json (writes ids.json beside it); stage a run dir with xinfer/glimmer.xsh, generation.xsh, glimmer_unicode.xsh, tokenizer.xsh, xinfer/native/glimmer_real_trace.xsh, .work/tmp/x6/hf/config.json and ids.json; run `xsh glimmer_real_trace.xsh gpu .work/tmp/x6/model ids.json candidate.json`; then python3 xinfer/native/glimmer_real_trace.py compare donor.json candidate.json (output committed as 2026-12-26-xinfer-bf16-trace-compare.txt)"
  },
  "window_full_graph": {
   "tokens": 2261,
@@ -90,6 +120,11 @@
   "standalone_max_rss_bytes": 4417175552
  },
  "xsh_chunked32_vs_donor_chunked32": {
+  "hi": {
+   "probe_max": 0.0,
+   "nonzero_probes": 0,
+   "probes": 64
+  },
   "window": {
    "probe_max": 0.5625,
    "nonzero_probes": 52,
@@ -100,6 +135,7 @@
    "nonzero_probes": 0,
    "probes": 64
   },
+  "runner": "python3 xinfer/native/glimmer_real_chunk.py run .work/tmp/chunk/donor.json writes donor.json and chunk-input.json; stage a run dir with the graph modules, xinfer/native/glimmer_real_chunk_probe.xsh, config.json and chunk-input.json; run `xsh glimmer_real_chunk_probe.xsh gpu .work/tmp/x6/model chunk-input.json chunk-xsh.json`; then python3 xinfer/native/glimmer_real_chunk.py compare donor.json chunk-xsh.json (output committed as 2026-12-26-xinfer-chunk-compare.txt; inputs as 2026-12-26-xinfer-chunk-input.json and 2026-12-26-xinfer-chunk-xsh.json)",
   "note": "window differs in the sliding-window truncation kernel path (XSH additive BF16 mask over 2080 stored keys vs donor causal window_size=2048 over 2079 rotating keys; identical visible sets)"
  },
  "donor_chunk": "2026-12-26-xinfer-donor-chunk.json",
@@ -109,5 +145,25 @@
   "answer": "ok",
   "server": "DONE chats=1 steps=180 port=8000",
   "log": "2026-12-26-xinfer-real-fx.log"
- }
+ },
+ "speed_probe_ratios": {
+  "bound": "max(2e-2, 2e-2*abs(ref))",
+  "xinfer_vs_mlx_bf16": {
+   "2k/64": 2.83,
+   "2k/512": 5.56,
+   "8k/64": 6.55,
+   "8k/512": 5.1
+  },
+  "xinfer_vs_mlx_f32": {
+   "2k/64": 12.22,
+   "2k/512": 9.28,
+   "8k/64": 17.76,
+   "8k/512": 20.14
+  },
+  "note": "all four chunked runs exceed the bound against BF16 MLX; comparison output in 2026-12-26-xinfer-speed-compare.txt"
+ },
+ "tiny_traces": [
+  "2026-12-26-xinfer-tiny-trace-donor.json",
+  "2026-12-26-xinfer-tiny-trace-candidate.json"
+ ]
 }

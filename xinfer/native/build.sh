@@ -33,6 +33,8 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/glimmer_protocol_oracle.py xinfer/native/glimmer_protocol_vectors.json \
   xinfer/native/glimmer_bf16_test.sh xinfer/native/glimmer_bf16_test.xsh \
   xinfer/native/glimmer_bf16_oracle.py xinfer/native/glimmer_bf16_oracle.json \
+  xinfer/native/glimmer_real_trace.py xinfer/native/glimmer_real_trace.xsh \
+  xinfer/native/glimmer_real_chunk.py xinfer/native/glimmer_real_chunk_probe.xsh \
   xinfer/fixtures/glimmer-protocol-bodies.json \
   xinfer/fixtures/mini-a-bf16.json xinfer/fixtures/mini-a-bf16.safetensors \
   xinfer/fixtures/glimmer-real-cases.json xinfer/fixtures/glimmer-real-sealed.json \
