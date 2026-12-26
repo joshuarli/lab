@@ -50,14 +50,17 @@ it there. The lab keeps the page and the measurements, and links to it.
 ## Queue
 
 A new study needs a question that a mistake count, a fleet program or a review
-raised. Both of these start on paper.
+raised. Both of these start on paper, and both wait until the new guide is settled:
+a missing line there can look like a difficult language.
 
 1. **Naming a caught error.** Six of Luna's seven programs stopped by
    `check.match-value-exhaustive` list all eight variants of the service's error
    and lack the `else` that an `Error` of any family needs
    ([count](../lab/evidence/refresh/2026-12-25-second-model.md#first-errors-that-remain)).
    Six Ember programs confuse the same two things. Should the type say which
-   family a call can fail with, or should the message show the `else` to write?
+   family a call can fail with, or should the message show the `else` to write? As a
+   statement such a `match` passes the checker without a last arm, and the script stops
+   when another error arrives.
 2. **Should `not x` be accepted?** Five authors write it. It has one possible
    meaning, which the [language policy](roadmap.md#language-policy) allows as a
    second spelling. The guide line below removes most of the need.
@@ -66,7 +69,8 @@ raised. Both of these start on paper.
 
 | Study | Outcome |
 | --- | --- |
-| [How to negate](../lab/evidence/refresh/2026-12-25-negation.md) | Adopt two guide lines ([XSH #1658](https://github.com/laputa-systems/xsh/pull/1658), open). `not x` fell from 39 to 0 of Luna's 72 first programs and from 13 to 0 of Sol's 24; correct first programs rose from 15 to 32 and from 8 to 18. |
+| [What the guide should say](../lab/evidence/refresh/2026-12-25-guide-rules.md) | Refine. Luna's first programs on 96 exposed tasks: 41 to 45 correct with today's guide, 74 and 70 with the corrected aid of December 13. The page made for XSH got 65 and missed one of its three conditions by one task; Joshua decides. A guide cut by a third without `and` and `or` got 22. |
+| [How to negate](../lab/evidence/refresh/2026-12-25-negation.md) | Adopt two guide lines ([XSH #1658](https://github.com/laputa-systems/xsh/pull/1658), merged). `not x` fell from 39 to 0 of Luna's 72 first programs and from 13 to 0 of Sol's 24; correct first programs rose from 15 to 32 and from 8 to 18. |
 | [Map iteration](../lab/evidence/refresh/2026-12-25-map-iteration.md) | Reject. All 13 programs put their own names in `for {key, value} in m`, and the message already gives the right form. A machine repair for it is an open question. |
 | [Map lookup](../lab/evidence/refresh/2026-12-24-map-lookup.md) | Adopt `m.get(k) ?? null` ([XSH #1367](https://github.com/laputa-systems/xsh/pull/1367)). Reject a second lookup method and a changed `get`. |
 | [Structured diagnostics](../lab/evidence/refresh/2026-12-24-structured-diagnostics.md) | Reject. Text already led to a correct program in 34 of 45 repairs, and a new format could fix at most one more. |
