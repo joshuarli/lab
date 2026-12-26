@@ -40,7 +40,8 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/real_manual.xsh xinfer/native/real_manual.sh \
   xinfer/native/real_short_extra.xsh xinfer/native/real_short_extra.sh \
   xinfer/native/serve_glimmer.xsh xinfer/native/real_fx.sh \
-  xinfer/native/glimmer_real_receipts.json xinfer/native/glimmer_real_sealed_receipts.json \
+  xinfer/native/glimmer_real_receipts.json xinfer/native/glimmer_real_receipts_f32.json \
+  xinfer/native/glimmer_real_sealed_receipts.json \
   xinfer/native/check.sh xinfer/native/witness.xsh > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi

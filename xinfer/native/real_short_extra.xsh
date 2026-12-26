@@ -121,16 +121,18 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let hi_body = by_name.get("hi")?.body
   let tools_body = by_name.get("tools")?.body
 
-  let hi_prompt = prompt_of(hi_body, today, tok)?
-  let hi_opts = generation.GenOptions(max_tokens: 8,
-    sampler: generation.Sampler(temperature: 0.0, top_k: 0, top_p: 0.5), seed: 1,
-    stop_tokens: [], stop_strings: [], stop_reasoning: false, chunk: 32,
-    cancel_after: -1, cancel_chunk: -1, teacher: [])
-  let hi_gen = generation.generate(tok, cfg, quant, weights, hi_prompt, hi_opts, device)?
-  emit("greedy.hi", {tokens: hi_gen.tokens, reason: hi_gen.reason, text: hi_gen.text,
-    last_logits: row_receipt(hi_gen.logits, probes)?})?
-
-  let tools_stream_body = "{\"stream\":true,\"max_tokens\":64,\"temperature\":0.0," + tools_body.byte_slice(1)
+  let only_tools = (argv.get(2) ?? "") == "tools"
+  if !only_tools {
+    let hi_prompt = prompt_of(hi_body, today, tok)?
+    let hi_opts = generation.GenOptions(max_tokens: 8,
+      sampler: generation.Sampler(temperature: 0.0, top_k: 0, top_p: 0.5), seed: 1,
+      stop_tokens: [], stop_strings: [], stop_reasoning: false, chunk: 32,
+      cancel_after: -1, cancel_chunk: -1, teacher: [])
+    let hi_gen = generation.generate(tok, cfg, quant, weights, hi_prompt, hi_opts, device)?
+    emit("greedy.hi", {tokens: hi_gen.tokens, reason: hi_gen.reason, text: hi_gen.text,
+      last_logits: row_receipt(hi_gen.logits, probes)?})?
+  }
+  let tools_stream_body = "{\"stream\":true,\"max_tokens\":80,\"temperature\":0.0," + tools_body.byte_slice(1)
   var srv = server.start_server(model, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
   srv = server.set_today(srv, today)
   srv = server.submit(srv, "t1", tools_stream_body)?
@@ -143,45 +145,47 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   emit("tools.server", {tokens: slot.gen.tokens, raw_text: slot.raw_text,
     finish: slot.finish_reason, completion_tokens: slot.completion_tokens, frames: frames})?
 
-  let stream_body = "{\"stream\":true,\"max_tokens\":8,\"temperature\":0.0,\"seed\":1," + hi_body.byte_slice(1)
-  var s1 = server.start_server(model, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
-  s1 = server.set_today(s1, today)
-  s1 = server.submit(s1, "s1", stream_body)?
-  let stream_ran = run_until_closed(s1, "s1", 40)?
-  let sslot = stream_ran.server.requests.get("s1")?
-  var sframes: List[Str] = []
-  for ev in stream_ran.events {
-    sframes += [ev.frame]
-  }
-  emit("stream.run", {tokens: sslot.gen.tokens, frames: sframes, finish: sslot.finish_reason,
-    prompt_len: sslot.prompt_len, completion_tokens: sslot.completion_tokens})?
+  if !only_tools {
+    let stream_body = "{\"stream\":true,\"max_tokens\":8,\"temperature\":0.0,\"seed\":1," + hi_body.byte_slice(1)
+    var s1 = server.start_server(model, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
+    s1 = server.set_today(s1, today)
+    s1 = server.submit(s1, "s1", stream_body)?
+    let stream_ran = run_until_closed(s1, "s1", 40)?
+    let sslot = stream_ran.server.requests.get("s1")?
+    var sframes: List[Str] = []
+    for ev in stream_ran.events {
+      sframes += [ev.frame]
+    }
+    emit("stream.run", {tokens: sslot.gen.tokens, frames: sframes, finish: sslot.finish_reason,
+      prompt_len: sslot.prompt_len, completion_tokens: sslot.completion_tokens})?
 
-  let cancel_body = "{\"stream\":true,\"max_tokens\":8,\"temperature\":0.0,\"seed\":1," + hi_body.byte_slice(1)
-  var s2 = server.start_server(model, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
-  s2 = server.set_today(s2, today)
-  s2 = server.submit(s2, "c1", cancel_body)?
-  var cevents: List[server.OutEvent] = []
-  var ticks = 0
-  while ticks < 4 {
-    let step = server.tick(s2, false, false)?
-    let taken = server.take_events(step)
-    s2 = taken.server
-    cevents = cevents + taken.events
-    ticks += 1
+    let cancel_body = "{\"stream\":true,\"max_tokens\":8,\"temperature\":0.0,\"seed\":1," + hi_body.byte_slice(1)
+    var s2 = server.start_server(model, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
+    s2 = server.set_today(s2, today)
+    s2 = server.submit(s2, "c1", cancel_body)?
+    var cevents: List[server.OutEvent] = []
+    var ticks = 0
+    while ticks < 4 {
+      let step = server.tick(s2, false, false)?
+      let taken = server.take_events(step)
+      s2 = taken.server
+      cevents = cevents + taken.events
+      ticks += 1
+    }
+    let mid = s2.requests.get("c1")?
+    emit("cancel.mid", {closed: mid.closed, tokens: mid.gen.tokens.len(), ticks: ticks})?
+    s2 = server.cancel(s2, "c1")
+    let after_step = server.tick(s2, false, false)?
+    let after = server.take_events(after_step)
+    s2 = after.server
+    cevents = cevents + after.events
+    let done = s2.requests.get("c1")?
+    var cframes: List[Str] = []
+    for ev in cevents {
+      cframes += [ev.frame]
+    }
+    emit("cancel.run", {closed: done.closed, finish: done.finish_reason, aborted: s2.aborted,
+      tokens: done.gen.tokens.len(), frames: cframes})?
   }
-  let mid = s2.requests.get("c1")?
-  emit("cancel.mid", {closed: mid.closed, tokens: mid.gen.tokens.len(), ticks: ticks})?
-  s2 = server.cancel(s2, "c1")
-  let after_step = server.tick(s2, false, false)?
-  let after = server.take_events(after_step)
-  s2 = after.server
-  cevents = cevents + after.events
-  let done = s2.requests.get("c1")?
-  var cframes: List[Str] = []
-  for ev in cevents {
-    cframes += [ev.frame]
-  }
-  emit("cancel.run", {closed: done.closed, finish: done.finish_reason, aborted: s2.aborted,
-    tokens: done.gen.tokens.len(), frames: cframes})?
   Ok(())
 }

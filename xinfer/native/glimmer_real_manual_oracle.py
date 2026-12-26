@@ -16,8 +16,8 @@ def main() -> int:
     actual_path = Path(sys.argv[2])
     receipts = json.loads(Path(sys.argv[3]).read_text())
     sealed_receipts = json.loads(Path(sys.argv[4]).read_text())
-    abs_tol = float(sys.argv[5]) if len(sys.argv) > 5 else 0.5
-    rel_tol = float(sys.argv[6]) if len(sys.argv) > 6 else 0.05
+    abs_tol = float(sys.argv[5]) if len(sys.argv) > 5 else 1.5
+    rel_tol = float(sys.argv[6]) if len(sys.argv) > 6 else 0.15
     records: dict[str, object] = {}
     for line in actual_path.read_text().splitlines():
         if not line.strip():

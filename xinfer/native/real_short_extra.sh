@@ -2,6 +2,7 @@
 set -eu
 # Manual XINF-6 follow-up real session: 8-token stream, 64-token tool call, cancel.
 device=${1:-gpu}
+mode=${2:-full}
 model=${XINFER_GLIMMER_MODEL:-"$HOME/repos/lab/.work/tmp/x6/model"}
 meta=${XINFER_GLIMMER_METADATA:-"$HOME/repos/lab/.work/tmp/x6/hf"}
 root=$PWD
@@ -34,7 +35,7 @@ cd "$run"
 export DYLD_LIBRARY_PATH="$work/mlx/lib"
 export XSH_PREPARED_CACHE=off
 "$bin/xsht" check real_short_extra.xsh
-"$bin/xsh" real_short_extra.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
+"$bin/xsh" real_short_extra.xsh "$device" "$model" "$mode" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
 cp actual.jsonl "$root/.work/tmp/xinfer-real-short-extra.jsonl"
 cd "$root"
 echo "extra transcript saved: $(wc -l < .work/tmp/xinfer-real-short-extra.jsonl) rows"

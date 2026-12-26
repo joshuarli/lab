@@ -60,7 +60,7 @@ def main() -> int:
     code_ids = tokens_for(code, "a + b")
     cases.append({"name": "code_forced", "body": code, "forced_suffix": "a + b", "positions": list(range(len(code_ids) - 4, len(code_ids))), "greedy": 0})
     tools_ids = tokens_for(tools)
-    cases.append({"name": "tools", "body": tools, "forced_suffix": None, "positions": [len(tools_ids) - 1], "greedy": 64})
+    cases.append({"name": "tools", "body": tools, "forced_suffix": None, "positions": [len(tools_ids) - 1], "greedy": 72})
     lengths = {c["name"]: len(tokens_for(c["body"], c["forced_suffix"])) for c in cases}
     for c in cases:
         c["body"] = json.dumps(c["body"], ensure_ascii=False, separators=(",", ":"))
