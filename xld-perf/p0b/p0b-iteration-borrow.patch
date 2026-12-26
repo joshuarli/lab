@@ -1,0 +1,250 @@
+From df7fc21db21693aafe979b2e71311e19d31d35a8 Mon Sep 17 00:00:00 2001
+From: Joshua Li <joshuarli98@gmail.com>
+Date: Sat, 26 Dec 2026 02:39:07 -0800
+Subject: [PATCH] perf(runtime): borrow shared lists during list iteration
+
+A for loop or comprehension over a shared list copied the whole vector
+whenever the Arc was still shared (lowered_list_items -> clone_shared_items).
+Keep the list as either an owned vector or the shared Arc and read items by
+index in ForItems and CompIterator::Items, so iteration over a shared list
+allocates nothing. Pipeline and collect callers keep lowered_list_items.
+
+Measured on the for_loop_probe (lab-11): 1M-element shared list, len-only
+peak 33.56 MB / alloc 33.57 MB; the loop version was 65.56 MB / 65.57 MB
+(+32 MB copy) and is now 33.56 MB / 33.57 MB. Native tests 43/43.
+---
+ src/runtime/eval/lowered_run.rs               | 66 ++++++++++++++++---
+ src/runtime/eval/lowered_run/indexed_run.rs   |  2 +-
+ .../lowered_run/indexed_run/explicit_run.rs   | 35 +++++-----
+ 3 files changed, 77 insertions(+), 26 deletions(-)
+
+diff --git a/src/runtime/eval/lowered_run.rs b/src/runtime/eval/lowered_run.rs
+index 599296078..f8455ef0c 100644
+--- a/src/runtime/eval/lowered_run.rs
++++ b/src/runtime/eval/lowered_run.rs
+@@ -4395,6 +4395,40 @@ fn lowered_splice_arg_items(
+     }
+ }
+ 
++// A `for` loop's or comprehension's live list items. A shared list is
++// borrowed by index, so iteration does not copy it; an owned list moves its
++// vector in. `index` lives with the loop, not here.
++pub(super) enum LoweredListItems {
++    Owned(Vec<LoweredValue>),
++    Shared(Arc<Vec<LoweredValue>>),
++}
++
++impl LoweredListItems {
++    pub(super) fn len(&self) -> usize {
++        match self {
++            Self::Owned(items) => items.len(),
++            Self::Shared(items) => items.len(),
++        }
++    }
++
++    pub(super) fn get(&self, index: usize) -> Option<&LoweredValue> {
++        match self {
++            Self::Owned(items) => items.get(index),
++            Self::Shared(items) => items.get(index),
++        }
++    }
++
++    pub(super) fn visit_retained_values(
++        &self,
++        visitor: &mut dyn for<'retained> FnMut(crate::runtime::eval::RetainedValueRef<'retained>),
++    ) {
++        match self {
++            Self::Owned(items) => crate::runtime::eval::visit_retained_lowered_values(items, visitor),
++            Self::Shared(items) => crate::runtime::eval::visit_retained_lowered_values(items.iter(), visitor),
++        }
++    }
++}
++
+ // Direct scalar iteration retains its evaluated source, including view bounds.
+ // Advancing produces one scalar view or byte value without an intermediate List.
+ enum LoweredScalarCursor {
+@@ -5437,24 +5471,38 @@ impl Evaluator {
+         Ok(cloned)
+     }
+ 
++    fn lowered_list_iteration_items(
++        &mut self,
++        value: LoweredValue,
++        span: Span,
++        message: &'static str,
++    ) -> Result<LoweredListItems, RuntimeError> {
++        match value.materialize_list() {
++            LoweredValue::List(items) => Ok(LoweredListItems::Owned(items)),
++            LoweredValue::SharedList(items) => Ok(LoweredListItems::Shared(items)),
++            LoweredValue::Stream(stream) => self
++                .collect_lowered_stream_values(*stream, span)
++                .map(LoweredListItems::Owned),
++            // A set is iterated as its elements in key order.
++            LoweredValue::Set(elements) => Ok(LoweredListItems::Owned(super::set::lowered_set_items(&elements))),
++            LoweredValue::ResultOk(value) => self.lowered_list_iteration_items(*value, span, message),
++            LoweredValue::ResultErr(value) => Err(runtime_error_from_value(*value, span)),
++            _ => Err(RuntimeError::new("type-error", message).with_span(span)),
++        }
++    }
++
+     fn lowered_list_items(
+         &mut self,
+         value: LoweredValue,
+         span: Span,
+         message: &'static str,
+     ) -> Result<Vec<LoweredValue>, RuntimeError> {
+-        match value.materialize_list() {
+-            LoweredValue::List(items) => Ok(items),
+-            LoweredValue::SharedList(items) => match Arc::try_unwrap(items) {
++        match self.lowered_list_iteration_items(value, span, message)? {
++            LoweredListItems::Owned(items) => Ok(items),
++            LoweredListItems::Shared(items) => match Arc::try_unwrap(items) {
+                 Ok(items) => Ok(items),
+                 Err(items) => self.clone_shared_items(&items, span),
+             },
+-            LoweredValue::Stream(stream) => self.collect_lowered_stream_values(*stream, span),
+-            // A set is iterated as its elements in key order.
+-            LoweredValue::Set(elements) => Ok(super::set::lowered_set_items(&elements)),
+-            LoweredValue::ResultOk(value) => self.lowered_list_items(*value, span, message),
+-            LoweredValue::ResultErr(value) => Err(runtime_error_from_value(*value, span)),
+-            _ => Err(RuntimeError::new("type-error", message).with_span(span)),
+         }
+     }
+ 
+diff --git a/src/runtime/eval/lowered_run/indexed_run.rs b/src/runtime/eval/lowered_run/indexed_run.rs
+index 9948c946b..179e20c39 100644
+--- a/src/runtime/eval/lowered_run/indexed_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run.rs
+@@ -5,7 +5,7 @@ use super::{
+     DeferKind, Evaluator, FileRedirectionMode, Flow, FormatSpec, FunctionHeader, FunctionName,
+     LoweredFunctionKey, CallableKind, LoweredMapCursor,
+     LoweredProjectedReduceState, LoweredReduceProjection,
+-    LoweredReturnKind, LoweredScalarCursor, LoweredStrPredicate,
++    LoweredListItems, LoweredReturnKind, LoweredScalarCursor, LoweredStrPredicate,
+     LoweredTagValue, LoweredType, LoweredValue, Name, PathValue, ProcessEnd, ProcessInvocation,
+     ProcessRedirection, ProcessStatus, RecordMap, RedirectionKind,
+     RedirectionStream, ReduceByOp, RunError, RunKind, RuntimeError, RuntimeOp,
+diff --git a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+index 86133ed5f..2db9fe1be 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+@@ -52,7 +52,7 @@ use super::{
+     resolve_assign_index,
+ };
+ use crate::runtime::eval::indexed::full::ProgramOwner;
+-use super::{LoweredMapCursor, LoweredScalarCursor};
++use super::{LoweredListItems, LoweredMapCursor, LoweredScalarCursor};
+ use crate::map_key::MapKey;
+ use crate::runtime::eval::indexed::IrBlockId;
+ use crate::runtime::eval::indexed::full::schema::{
+@@ -435,7 +435,8 @@ enum CompIterator {
+         active: CompIteratorState,
+     },
+     Items {
+-        items: std::vec::IntoIter<LoweredValue>,
++        items: LoweredListItems,
++        position: usize,
+         active: CompIteratorState,
+     },
+     Stream {
+@@ -474,9 +475,7 @@ impl ListCompState {
+             match iterator {
+                 CompIterator::Scalars { .. } | CompIterator::Stream { .. } => {}
+                 CompIterator::Map { cursor, .. } => cursor.visit_retained_values(visitor),
+-                CompIterator::Items { items, .. } => {
+-                    visit_retained_lowered_values(items.as_slice(), visitor);
+-                }
++                CompIterator::Items { items, .. } => items.visit_retained_values(visitor),
+             }
+         }
+         for stream in self
+@@ -2132,7 +2131,7 @@ enum FrameWork {
+     },
+     ForItems {
+         target: Box<LoweredCompTarget>,
+-        items: Vec<LoweredValue>,
++        items: LoweredListItems,
+         index: usize,
+         body: u32,
+         span: Span,
+@@ -3136,9 +3135,7 @@ impl ProducerFrameState {
+                     next.visit_retained_values(visitor);
+                 } }
+                 FrameWork::ForMap { cursor, .. } => cursor.visit_retained_values(visitor),
+-                FrameWork::ForItems { items, .. } => {
+-                    visit_retained_lowered_values(items, visitor);
+-                }
++                FrameWork::ForItems { items, .. } => items.visit_retained_values(visitor),
+                 FrameWork::ForStream(state) => { let WorkForStreamState { stream, .. } = state; {
+                     visitor(crate::runtime::eval::RetainedValueRef::Stream(stream));
+                 } }
+@@ -11043,7 +11040,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                         });
+                         return Ok(());
+                     }
+-                    let items = self.evaluator.lowered_list_items(
++                    let items = self.evaluator.lowered_list_iteration_items(
+                         value,
+                         span,
+                         "lowered for expected List",
+@@ -11888,7 +11885,8 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                                 "comprehension expected List or Stream",
+                             )?;
+                             state.iterators.push(CompIterator::Items {
+-                                items: items.into_iter(),
++                                items: LoweredListItems::Owned(items),
++                                position: 0,
+                                 active,
+                             });
+                         }
+@@ -11898,13 +11896,14 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                             active,
+                         });
+                     } else {
+-                        let items = self.evaluator.lowered_list_items(
++                        let items = self.evaluator.lowered_list_iteration_items(
+                             iterable,
+                             active.span,
+                             "comprehension expected List or Stream",
+                         )?;
+                         state.iterators.push(CompIterator::Items {
+-                            items: items.into_iter(),
++                            items,
++                            position: 0,
+                             active,
+                         });
+                     }
+@@ -12507,7 +12506,11 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                 self.evaluator.stage_checkpoint(state.span)?;
+             }
+             let item = match state.iterators.last_mut().expect("active comprehension iterator") {
+-                CompIterator::Items { items, .. } => items.next(),
++                CompIterator::Items { items, position, .. } => {
++                    let item = items.get(*position).cloned();
++                    *position += 1;
++                    item
++                }
+                 CompIterator::Map { cursor, .. } => cursor.next(),
+                 CompIterator::Scalars { cursor, active } => {
+                     self.evaluator.service_pending_signal(active.span)?;
+@@ -13798,7 +13801,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+         &mut self,
+         index: usize,
+         target: Box<LoweredCompTarget>,
+-        items: Vec<LoweredValue>,
++        items: LoweredListItems,
+         item_index: usize,
+         body: u32,
+         span: Span,
+@@ -13815,7 +13818,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+         if item_index == items.len() { return Ok(()); }
+         bind_lowered_comp_target(
+             &target,
+-            items[item_index].clone(),
++            items.get(item_index).expect("checked list item index").clone(),
+             &mut self.calls[index].slots,
+             span,
+         )?;
+-- 
+2.54.0 (Apple Git-157)
+
