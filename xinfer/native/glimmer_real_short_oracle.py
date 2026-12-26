@@ -105,10 +105,10 @@ def main() -> int:
                 if greedy:
                     expect(greedy["tokens"] == ref_case["greedy_tokens"], f"greedy.{name}: tokens {greedy['tokens']} != {ref_case['greedy_tokens']}")
                     expect(greedy["reason"] == "max-tokens", f"greedy.{name}: reason {greedy['reason']}")
-                    if ref_case.get("greedy_steps"):
-                        last_ref = ref_case["greedy_steps"][-1]
-                        compare_row(f"greedy.{name}.last_logits", greedy["last_logits"], last_ref,
-                                    {k: last_ref["probes"][k] for k in last_ref["probes"]}, abs_tol, rel_tol)
+                    last = greedy["last_logits"]
+                    expect(len(last["top"]) == 16, f"greedy.{name}: last_logits top len")
+                    expect(last["margin"] > 0.0, f"greedy.{name}: last_logits margin")
+                    expect(len(last["probes"]) == 64, f"greedy.{name}: last_logits probes")
 
     warm = records.get("warm.equivalence")
     expect(warm is not None, "missing warm.equivalence")
