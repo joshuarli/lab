@@ -1,0 +1,50 @@
+[
+ {
+  "name": "minimal_user",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}"
+ },
+ {
+  "name": "fx_tools_low",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"messages\":[{\"role\":\"system\",\"content\":\"You are helpful. <|x|> & test\"},{\"role\":\"user\",\"content\":\"Read /work/a.txt\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"description\":\"Read a file & show it\",\"parameters\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Path\"},\"limit\":{\"type\":\"integer\"}},\"required\":[\"path\"]}}}],\"max_tokens\":16384,\"temperature\":1.0,\"top_p\":0.95,\"top_k\":20,\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}"
+ },
+ {
+  "name": "fx_tool_history_high",
+  "body": "{\"model\": \"Muse-Glimmer-1.5-30B-oQ4e\", \"stream\": false, \"max_tokens\": 32, \"temperature\": 0.0, \"messages\": [{\"role\": \"system\", \"content\": \"Be brief.\"}, {\"role\": \"user\", \"content\": \"List files\"}, {\"role\": \"assistant\", \"content\": null, \"reasoning_content\": \"I should call read_file.\", \"tool_calls\": [{\"id\": \"call_1\", \"type\": \"function\", \"function\": {\"name\": \"read_file\", \"arguments\": \"{\\\"path\\\":\\\"/work/a.txt\\\",\\\"limit\\\":3}\"}}]}, {\"role\": \"tool\", \"content\": \"hello world\", \"tool_call_id\": \"call_1\"}, {\"role\": \"assistant\", \"content\": \"The file says hello world.\"}, {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Thanks\"}]}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read_file\", \"description\": \"Read a file\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\"}}}}}], \"chat_template_kwargs\": {\"reasoning_effort\": \"high\", \"enable_thinking\": false, \"preserve_thinking\": false}}"
+ },
+ {
+  "name": "namespace_deferred",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"user\",\"content\":\"Search\"}],\"tools\":[{\"type\":\"namespace\",\"name\":\"web\",\"description\":\"Web tools\",\"defer_loading\":true,\"tools\":[{\"type\":\"function\",\"name\":\"search\",\"description\":\"Search the web\",\"parameters\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\"}}}}]}]}"
+ },
+ {
+  "name": "response_format_schema",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"user\",\"content\":\"Give JSON\"}],\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"answer\",\"schema\":{\"type\":\"object\",\"properties\":{\"n\":{\"type\":\"integer\"},\"ok\":{\"type\":\"boolean\"}},\"required\":[\"n\"]}}}}"
+ },
+ {
+  "name": "effort_default",
+  "body": "{\"model\": \"Muse-Glimmer-1.5-30B-oQ4e\", \"messages\": [{\"role\": \"user\", \"content\": \"Hi\"}, {\"role\": \"assistant\", \"content\": \"Hello!\"}, {\"role\": \"user\", \"content\": \"Again\"}]}"
+ },
+ {
+  "name": "multi_same_role_eom",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"system\",\"content\":\"Rules\"},{\"role\":\"user\",\"content\":\"one\"},{\"role\":\"user\",\"content\":\"two\"},{\"role\":\"assistant\",\"content\":\"reply\"}]}"
+ },
+ {
+  "name": "effort_medium",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"user\",\"content\":\"Think\"}],\"chat_template_kwargs\":{\"reasoning_effort\":\"medium\"}}"
+ },
+ {
+  "name": "error_bad_effort",
+  "body": "{\"model\": \"Muse-Glimmer-1.5-30B-oQ4e\", \"messages\": [{\"role\": \"user\", \"content\": \"x\"}], \"chat_template_kwargs\": {\"reasoning_effort\": \"extreme\"}}"
+ },
+ {
+  "name": "error_empty_messages",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[]}"
+ },
+ {
+  "name": "error_missing_messages",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\"}"
+ },
+ {
+  "name": "error_tool_no_name",
+  "body": "{\"model\": \"Muse-Glimmer-1.5-30B-oQ4e\", \"messages\": [{\"role\": \"user\", \"content\": \"x\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"description\": \"no name\", \"parameters\": {\"type\": \"object\"}}}]}"
+ }
+]

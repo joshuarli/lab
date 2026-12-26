@@ -1,0 +1,62 @@
+{
+ "current_date": "2026-12-25",
+ "model": "Muse-Glimmer-1.5-30B-oQ4e",
+ "cases": [
+  {
+   "name": "minimal_user",
+   "tokens": 153,
+   "ids_sha256": "0a85a14be4c7de45d653fd0d4483d497a25227ead37615a9e367da3226a095c2"
+  },
+  {
+   "name": "fx_tools_low",
+   "tokens": 691,
+   "ids_sha256": "10fd635e1e30b6e06b610e4eb4f8690ea39c2ba0bb48db62bb6f760ef50d54c5"
+  },
+  {
+   "name": "fx_tool_history_high",
+   "tokens": 778,
+   "ids_sha256": "3fb2b18c361f432056a173bf396afcc9d0fcf2b83a1ea9bc1f9712bb863ff078"
+  },
+  {
+   "name": "namespace_deferred",
+   "tokens": 624,
+   "ids_sha256": "7504be913b61e1d9c1178934c1fe1010287df272aeea17c5b3c7653859e2cc32"
+  },
+  {
+   "name": "response_format_schema",
+   "tokens": 208,
+   "ids_sha256": "42935be1760301822e23cf4d0e51865abfead8fb212aeb274d25111233036ca2"
+  },
+  {
+   "name": "effort_default",
+   "tokens": 166,
+   "ids_sha256": "f0ee76af38e49d191f20f73408b727aabddcbb9044e157e532e6ec6877e8b65b"
+  },
+  {
+   "name": "multi_same_role_eom",
+   "tokens": 167,
+   "ids_sha256": "cca24eb04a4b886207460e93b17cebab5ca45a1e9c92fe180b51e20be252a288"
+  },
+  {
+   "name": "effort_medium",
+   "tokens": 153,
+   "ids_sha256": "b59526a883bb40c90b54b2026167c2bd2009662cd19391fce0c111eacc2ff916"
+  },
+  {
+   "name": "error_bad_effort",
+   "error": "request-effort"
+  },
+  {
+   "name": "error_empty_messages",
+   "error": "request-empty-messages"
+  },
+  {
+   "name": "error_missing_messages",
+   "error": "request-schema"
+  },
+  {
+   "name": "error_tool_no_name",
+   "error": "request-tools"
+  }
+ ]
+}

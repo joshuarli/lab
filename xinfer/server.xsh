@@ -4,6 +4,8 @@ use admission
 use generation
 use tokenizer
 use glimmer
+use glimmer_template
+use wire_json
 
 ## A parsed chat completion request with frozen defaults.
 export type ChatRequest = {
@@ -20,6 +22,10 @@ export type ChatRequest = {
   preserve_thinking: Bool,
   enable_thinking: Bool,
   tools: List[generation.ToolDef],
+  real_messages: List[glimmer_template.Message]? = null,
+  real_tools: List[glimmer_template.Tool]? = null,
+  response_format: Str? = null,
+  current_date: Str? = null,
 }
 
 type RawRequest = {
@@ -36,6 +42,70 @@ type RawRequest = {
   preserve_thinking: Bool?,
   enable_thinking: Bool?,
   tools: List[generation.ToolDef]?,
+}
+
+type WirePart = {type: Str?, text: Str?}
+
+type WireFunction = {name: Str?, description: Str?, parameters: Any?, defer_loading: Bool?, arguments: Str?}
+
+type WireToolCall = {
+  id: Str?,
+  type: Str?,
+  function: WireFunction?,
+  name: Str?,
+  arguments: Any?,
+}
+
+type WireMessage = {
+  role: Str,
+  content: Union[Str, List[WirePart]]?,
+  reasoning_content: Str?,
+  reasoning: Str?,
+  recipient: Str?,
+  end_turn: Bool?,
+  tool_calls: List[WireToolCall]?,
+  name: Str?,
+  tool_call_id: Str?,
+  render_timestamp: Bool?,
+  timestamp: Str?,
+}
+
+type WireToolMember = {
+  name: Str?,
+  description: Str?,
+  parameters: Any?,
+  defer_loading: Bool?,
+  function: WireFunction?,
+}
+
+type WireTool = {
+  type: Str?,
+  name: Str?,
+  description: Str?,
+  parameters: Any?,
+  defer_loading: Bool?,
+  tools: List[WireToolMember]?,
+  function: WireFunction?,
+}
+
+type WireTemplateKwargs = {enable_thinking: Bool?, preserve_thinking: Bool?, reasoning_effort: Str?}
+
+type WireRequest = {
+  model: Str?,
+  messages: List[WireMessage]?,
+  stream: Bool?,
+  max_tokens: Int?,
+  temperature: Float?,
+  top_p: Float?,
+  top_k: Int?,
+  seed: Int?,
+  stop: List[Str]?,
+  reasoning_effort: Str?,
+  preserve_thinking: Bool?,
+  enable_thinking: Bool?,
+  tools: List[WireTool]?,
+  chat_template_kwargs: WireTemplateKwargs?,
+  response_format: Any?,
 }
 
 ## One outbound frame for a request: an SSE frame or a non-stream JSON document.
@@ -93,6 +163,8 @@ export type Server = {
   aborted: Int,
   failed: Int,
   generated: Int,
+  real: Bool = false,
+  today: Str = "",
 }
 
 ## Parsed server events.
@@ -189,8 +261,365 @@ export proc parse_chat_request(text: Str) -> Result[ChatRequest, Error] {
                  enable_thinking: file.enable_thinking ?? true, tools: tools))
 }
 
-## Render and tokenize the request prompt through the frozen template policy.
+pure wire_content(content: Union[Str, List[WirePart]]?) -> Union[Str, List[glimmer_template.ContentPart]]? {
+  if let value = content {
+    match value {
+      s is Str => {
+        return s
+      }
+      parts is List[WirePart] => {
+        var out: List[glimmer_template.ContentPart] = []
+        for part in parts {
+          out += [glimmer_template.ContentPart(type: part.type, text: part.text)]
+        }
+        return out
+      }
+    }
+  }
+  null
+}
+
+pure wire_tool_call_name(call: WireToolCall) -> Str {
+  if let fn = call.function {
+    if let value = fn.name {
+      return value
+    }
+  }
+  call.name ?? ""
+}
+
+pure wire_content_text(content: Union[Str, List[WirePart]]?) -> Str? {
+  if let value = content {
+    match value {
+      s is Str => {
+        return s
+      }
+      parts is List[WirePart] => {
+        var out = ""
+        for part in parts {
+          out += part.text ?? ""
+        }
+        return out
+      }
+    }
+  }
+  null
+}
+
+proc wire_argument_text(call: WireToolCall) -> Result[Str, Error] {
+  if let fn = call.function {
+    if let text = fn.arguments {
+      return Ok(text)
+    }
+  }
+  if let value = call.arguments {
+    if value is Str {
+      return Ok(value)
+    }
+    return Ok(json.encode(value)?)
+  }
+  Ok("{}")
+}
+
+proc wire_tool_call(call: WireToolCall, index: Int) -> Result[glimmer_template.ToolCall, Error] {
+  let arguments = wire_argument_text(call)?
+  Ok(glimmer_template.ToolCall(id: call.id ?? f"call_{index}", type: call.type ?? "function",
+    function: glimmer_template.ToolCallFunction(name: wire_tool_call_name(call), arguments: arguments)))
+}
+
+proc wire_to_message(message: WireMessage, index: Int) -> Result[glimmer_template.Message, Error] {
+  var calls: List[glimmer_template.ToolCall] = []
+  if let list = message.tool_calls {
+    var i = 0
+    for call in list {
+      calls += [wire_tool_call(call, i)?]
+      i += 1
+    }
+  }
+  Ok(glimmer_template.Message(role: message.role, content: wire_content(message.content),
+    reasoning_content: message.reasoning_content, reasoning: message.reasoning,
+    recipient: message.recipient, end_turn: message.end_turn,
+    tool_calls: if calls.len() == 0 { null } else { calls },
+    name: message.name, tool_call_id: message.tool_call_id,
+    render_timestamp: message.render_timestamp, timestamp: message.timestamp))
+}
+
+proc wire_parameters(tool: WireTool, item_span: wire_json.Span?, text: Str) -> Result[Str?, Error] {
+  if let span = item_span {
+    if let raw = wire_json.raw_nested(text, span, "function", "parameters")? {
+      return Ok(raw)
+    }
+    if let raw = wire_json.raw_member(text, span, "parameters")? {
+      return Ok(raw)
+    }
+  }
+  if let fn = tool.function {
+    if let value = fn.parameters {
+      return Ok(json.encode(value)?)
+    }
+    return Ok(null)
+  }
+  if let value = tool.parameters {
+    return Ok(json.encode(value)?)
+  }
+  Ok(null)
+}
+
+proc wire_member(tool: WireToolMember, span: wire_json.Span?, text: Str, prefix: Str) -> Result[glimmer_template.ToolMember, Error] {
+  var name = tool.name ?? ""
+  var description = tool.description
+  var deferring = tool.defer_loading
+  var parameters: Str? = null
+  var have_parameters = false
+  if let fn = tool.function {
+    if let value = fn.name {
+      name = value
+    }
+    if description == null {
+      description = fn.description
+    }
+    if deferring == null {
+      deferring = fn.defer_loading
+    }
+    if let value = fn.parameters {
+      parameters = json.encode(value)?
+      have_parameters = true
+    }
+  }
+  if !have_parameters and !have_parameters {
+    if let value = tool.parameters {
+      parameters = json.encode(value)?
+    }
+  }
+  if let item = span {
+    if let raw = wire_json.raw_nested(text, item, "function", "parameters")? {
+      parameters = raw
+    } else if let raw = wire_json.raw_member(text, item, "parameters")? {
+      parameters = raw
+    }
+  }
+  if !valid_tool_name(name) {
+    return Err(error.failure("request-tools"))
+  }
+  Ok(glimmer_template.ToolMember(name: name, description: description, parameters: parameters, defer_loading: deferring))
+}
+
+proc wire_templates(text: Str, tools: List[WireTool]?) -> Result[List[glimmer_template.Tool], Error> {
+  var out: List[glimmer_template.Tool] = []
+  let list = tools ?? []
+  if list.len() == 0 {
+    return Ok(out)
+  }
+  let root = wire_json.root_span(text)?
+  var tool_spans: List[wire_json.Span] = []
+  if let tools_span = wire_json.raw_member(text, root, "tools")? {
+    var found = false
+    if let member = wire_json.find_member(text, root, "tools")? {
+      tool_spans = wire_json.raw_items(text, member)?
+      found = true
+    }
+  }
+  var i = 0
+  for tool in list {
+    let item_span = if i < tool_spans.len() { tool_spans.get(i)? } else { null }
+    let is_namespace = (tool.type ?? "") == "namespace"
+    if is_namespace {
+      var members: List[glimmer_template.ToolMember] = []
+      var member_spans: List[wire_json.Span] = []
+      if let item = item_span {
+        if let member = wire_json.find_member(text, item, "tools")? {
+          member_spans = wire_json.raw_items(text, member)?
+        }
+      }
+      let member_list = tool.tools ?? []
+      var j = 0
+      for member in member_list {
+        let mspan = if j < member_spans.len() { member_spans.get(j)? } else { null }
+        members += [wire_member(member, mspan, text, "")?]
+        j += 1
+      }
+      out += [glimmer_template.Tool(type: "namespace", name: tool.name ?? "", description: tool.description,
+        parameters: null, defer_loading: tool.defer_loading, tools: members)]
+    } else {
+      let fn = tool.function
+      var name = tool.name ?? ""
+      var description = tool.description
+      var deferring = tool.defer_loading
+      if let value = fn {
+        if let item = value.name {
+          name = item
+        }
+        if description == null {
+          description = value.description
+        }
+        if deferring == null {
+          deferring = value.defer_loading
+        }
+      }
+      if !valid_tool_name(name) {
+        return Err(error.failure("request-tools"))
+      }
+      let parameters = wire_parameters(tool, item_span, text)?
+      out += [glimmer_template.Tool(type: tool.type, name: name, description: description,
+        parameters: parameters, defer_loading: deferring, tools: null)]
+    }
+    i += 1
+  }
+  Ok(out)
+}
+
+proc wire_synthetic_arguments(text: Str?) -> Map[Str, Str] {
+  var out: Map[Str, Str] = map.empty()
+  let raw = text ?? ""
+  if raw == "" {
+    return out
+  }
+  match json.decode(raw) {
+    Err(_) => out,
+    Ok(value) => {
+      match value.require(Map[Str, Any]) {
+        Err(_) => out,
+        Ok(members) => {
+          for key in members.keys() {
+            let item = members.get(key)?
+            match item {
+              s is Str => {
+                out = out.set(key, s)
+              },
+              else => {
+                out = out.set(key, json.encode(item)?)
+              }
+            }
+          }
+          out
+        }
+      }
+    }
+  }
+}
+
+proc wire_synthetic_message(message: WireMessage, index: Int) -> generation.Message {
+  var calls: List[generation.ToolCall] = []
+  if let list = message.tool_calls {
+    for call in list {
+      var arguments: Map[Str, Str] = map.empty()
+      match wire_argument_text(call) {
+        Err(_) => {},
+        Ok(raw) => {
+          arguments = wire_synthetic_arguments(raw)
+        }
+      }
+      calls += [generation.ToolCall(name: wire_tool_call_name(call), arguments: arguments)]
+    }
+  }
+  var reasoning: Str? = message.reasoning_content
+  if reasoning == null {
+    reasoning = message.reasoning
+  }
+  generation.Message(role: message.role, content: wire_content_text(message.content),
+    reasoning: reasoning, recipient: message.recipient,
+    tool_calls: if calls.len() == 0 { null } else { calls })
+}
+
+## Parse an OpenAI/FX chat completion body, preserving tool schema order for the real template.
+export proc parse_wire_chat_request(text: Str) -> Result[ChatRequest, Error] {
+  let decoded = match json.decode(text) {
+    Err(_) => {
+      return Err(error.failure("request-json"))
+    },
+    Ok(value) => value
+  }
+  let file = match decoded.require(WireRequest) {
+    Err(_) => {
+      return Err(error.failure("request-schema"))
+    },
+    Ok(value) => value
+  }
+  if file.messages == null {
+    return Err(error.failure("request-schema"))
+  }
+  let wire_messages = file.messages ?? []
+  if wire_messages.len() == 0 {
+    return Err(error.failure("request-empty-messages"))
+  }
+  let max_tokens = file.max_tokens ?? 64
+  if max_tokens < 0 {
+    return Err(error.failure("request-max-tokens"))
+  }
+  let temperature = file.temperature ?? 0.0
+  let top_p = file.top_p ?? 1.0
+  let top_k = file.top_k ?? 0
+  generation.validate_sampler(generation.Sampler(temperature: temperature, top_k: top_k, top_p: top_p))?
+  let seed = file.seed ?? 1
+  if seed == 0 {
+    return Err(error.failure("sampling-seed"))
+  }
+  var effort = file.reasoning_effort ?? "xhigh"
+  var preserve = file.preserve_thinking ?? false
+  var enable = file.enable_thinking ?? true
+  if let kw = file.chat_template_kwargs {
+    if let value = kw.reasoning_effort {
+      effort = value
+    }
+    if let value = kw.preserve_thinking {
+      preserve = value
+    }
+    if let value = kw.enable_thinking {
+      enable = value
+    }
+  }
+  if effort != "low" and effort != "medium" and effort != "high" and effort != "xhigh" {
+    return Err(error.failure("request-effort"))
+  }
+  let real_tools = wire_templates(text, file.tools)?
+  var messages: List[generation.Message] = []
+  var real_messages: List[glimmer_template.Message] = []
+  var index = 0
+  for message in wire_messages {
+    if message.role == "" {
+      return Err(error.failure("request-schema"))
+    }
+    messages += [wire_synthetic_message(message, index)]
+    real_messages += [wire_to_message(message, index)?]
+    index += 1
+  }
+  var tools: List[generation.ToolDef] = []
+  let wire_tool_list = file.tools ?? []
+  var ti = 0
+  for tool in wire_tool_list {
+    if ti < real_tools.len() {
+      let rt = real_tools.get(ti)?
+      tools += [generation.ToolDef(name: rt.name, description: rt.description ?? "",
+        parameters: rt.parameters ?? "{}")]
+    }
+    ti += 1
+  }
+  var response_format: Str? = null
+  if file.response_format != null {
+    let root = wire_json.root_span(text)?
+    if let raw = wire_json.raw_member(text, root, "response_format")? {
+      response_format = raw
+    } else {
+      response_format = json.encode(file.response_format)?
+    }
+  }
+  Ok(ChatRequest(model: file.model ?? "", messages: messages, stream: file.stream ?? false,
+                 max_tokens: max_tokens, temperature: temperature, top_p: top_p, top_k: top_k,
+                 seed: seed, stop: file.stop ?? [], reasoning_effort: effort,
+                 preserve_thinking: preserve, enable_thinking: enable, tools: tools,
+                 real_messages: real_messages, real_tools: real_tools,
+                 response_format: response_format, current_date: null))
+}
+
+## Render and tokenize the request prompt through the real or synthetic template policy.
 export proc request_prompt(tok: tokenizer.Tokenizer, request: ChatRequest) -> Result[List[Int], Error] {
+  if let messages = request.real_messages {
+    let options = glimmer_template.TemplateOptions(tools: request.real_tools,
+      reasoning_effort: request.reasoning_effort, response_format: request.response_format,
+      add_generation_prompt: true, current_date: request.current_date)
+    let text = glimmer_template.render_chat(messages, options)?
+    return tokenizer.encode(tok, text)
+  }
   let options = generation.TemplateOptions(tools: request.tools, enable_thinking: request.enable_thinking,
     reasoning_effort: request.reasoning_effort, preserve_thinking: request.preserve_thinking,
     add_generation_prompt: true)
@@ -582,9 +1011,24 @@ proc fresh_generation(cfg: glimmer.Config, prompt: List[Int], seed: Int) -> gene
                         pending_prompt: prompt, chunks_done: 0, teacher_pos: 0)
 }
 
+## Set the pinned date rendered by the real chat template.
+export proc set_today(server: Server, today: Str) -> Server {
+  var s = server
+  s.today = today
+  s
+}
+
+proc parse_request_for(server: Server, body: Str) -> Result[ChatRequest, Error] {
+  var request = if server.real { parse_wire_chat_request(body)? } else { parse_chat_request(body)? }
+  if server.real {
+    request.current_date = server.today
+  }
+  request
+}
+
 ## Validate one chat body, enqueue it and prepare its slot. Codes are the rejection codes.
 export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] {
-  let request = parse_chat_request(body)?
+  let request = parse_request_for(server, body)?
   if request.model != server.model {
     return Err(error.failure("request-model"))
   }
@@ -603,7 +1047,7 @@ export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] 
 ## Validate one chat body, enqueue it and prepare its slot with a restored prefix cache.
 export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
                             restored: generation.Cache) -> Result[Server, Error] {
-  let request = parse_chat_request(body)?
+  let request = parse_request_for(server, body)?
   if request.model != server.model {
     return Err(error.failure("request-model"))
   }
