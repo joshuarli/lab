@@ -165,3 +165,57 @@ https://github.com/laputa-systems/xsh/pull/1669. Not merged; XSH master untouche
   peak (391 MB tracked / 471 MB RSS) and parse/emit allocations.
 - XLD captain: fixture x86_64 parameterization landed from LAB-9 patch; run
   `TARGET=x86_64 sh dev/runtime-fixture/run.sh` on threadripper after landing.
+
+## 9. Final PR head on landed xld main (2026-12-26)
+
+PR #1669's final runtime (`97e443534` on XSH master `d3eddeef4`; `9c4d8daeb`
+changes only a Rust test assertion) measured paired on xld main `ab69a58`
+(packs landed; fixture parameterization present). Base and patched XSH were
+built from the two source commits in the pinned `xsh-test:latest` image
+(`verification` profile, aarch64-linux-musl), sources differing only in the PR
+files; xld-lab `89a7affcdcd18ad6`; aarch64 closure 1,309 objects /
+36,718,024 B via `dev/runtime-fixture/prepare.sh` (generated closure matches
+`inputs.tsv`); alternating order; `XSH_PREPARED_CACHE=off`; objects copied
+container-local. Raw files:
+`xld-perf/p0/results/raw-aarch64-final-97e443534/`; harness: `xld-perf/p0/measure-final.sh`.
+
+Plain link (wall/user ms, max RSS MB):
+
+| Round | base | p0 |
+| --- | --- | --- |
+| 1 | 57,573 / 54,131 / 543.5 | 51,442 / 46,370 / 524.2 |
+| 2 | 55,588 / 53,302 / 532.1 | 55,579 / 48,518 / 542.1 |
+| 3 | 55,570 / 53,130 / 533.4 | 51,077 / 45,834 / 541.3 |
+| median | 55,588 / 53,302 / 533.4 | 51,442 / 46,370 / 541.3 |
+| mean | 56,244 / 53,521 | 52,699 / 46,907 (-6.3% / -12.4%) |
+
+Per-pair user deltas: -14.3%, -9.0%, -13.7%.
+
+Instrumented phase CPU (xld phase marks, 2 runs each; `instrument-main.py` for
+xld main's restructured `build_report`): total 56.14 and 64.77 s -> 47.38 and
+51.29 s (mean 60.46 -> 49.34, -18.4%). Per phase (mean s): startup 2.02 ->
+1.79, load 0.50 -> 0.41, select 9.21 -> 8.72, prepass 1.19 -> 1.41, gc 2.52 ->
+2.58, merge 12.54 -> 10.82, resolve 0.42 -> 0.41, dynamic 2.63 -> 1.91,
+resolve2 0.28 -> 0.18, layout 2.31 -> 2.06, emit 26.76 -> 18.94 (-7.82 s,
+-29.2%), stamp/publish flat. Final HWM 531-538 MB on both.
+
+Allocation totals (`xsht runtime-stats`, matched builds):
+
+| Variant | prep allocs / bytes / peak | exec allocs | exec bytes | exec peak | exec wall / CPU s |
+| --- | --- | ---: | ---: | ---: | --- |
+| base | 6,044,948 / 1,750,113,494 / 387,663,619 | 92,735,324 | 47,690,407,577 | 450,152,100 | 55.69 / 55.48 |
+| p0 | 6,044,948 / 1,750,113,464 / 387,663,609 | 92,558,477 | 15,877,607,255 | 450,250,818 | 46.74 / 46.74 |
+
+Changes: exec bytes -66.7% (-31.81 GB); alloc count -0.2%; peak +0.02%
+(unchanged); wall -16.1%, CPU -15.7%; prep identical.
+
+Correctness: all 12 output hashes equal (SHA-256 `f6adabb3016114fe...`;
+mold `d13d3ccd...`); compare.xsh equivalent vs mold for both builds
+(segments 7, sections 37, symbols 8953, entry 2237376); native run stdout
+matches.
+
+Host load during the batch was ~40-90 on the shared macOS arm64 host; the
+paired order and load-independent allocation/phase numbers carry the result.
+The main-branch baseline is ~20 GB lower than `c6a59fe` because the landed
+xld packs reduced allocation traffic, so the same ~32 GB saved shows as
+-66.7% instead of -75.9%.
