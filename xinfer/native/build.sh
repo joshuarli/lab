@@ -18,7 +18,20 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/stage5.xsh xinfer/native/stage5.sh xinfer/native/stage5_oracle.py \
   xinfer/glimmer.xsh xinfer/tokenizer.xsh xinfer/generation.xsh xinfer/server.xsh \
   xinfer/prefix_cache.xsh xinfer/policy/admission.xsh xinfer/policy/blocks.xsh \
+  xinfer/glimmer_template.xsh xinfer/glimmer_unicode.xsh xinfer/wire_json.xsh \
+  xinfer/http_transport.xsh \
   xinfer/reference/glimmer.py xinfer/reference/tokenizer.py \
+  xinfer/fixtures/glimmer-pin.json xinfer/fixtures/glimmer-tensors.json \
+  xinfer/native/glimmer_tokenizer_test.sh xinfer/native/glimmer_tokenizer_test.xsh \
+  xinfer/native/glimmer_tokenizer_oracle.py xinfer/native/glimmer_tokenizer_vectors.json \
+  xinfer/native/glimmer_template_test.sh xinfer/native/glimmer_template_test.xsh \
+  xinfer/native/glimmer_template_oracle.py xinfer/native/glimmer_template_vectors.json \
+  xinfer/native/http_transport_test.sh xinfer/native/http_transport_test.xsh \
+  xinfer/native/http_replay_oracle.py xinfer/native/http_fixtures.py \
+  xinfer/native/http_serve_smoke.xsh xinfer/native/http_live_smoke.py \
+  xinfer/native/glimmer_protocol_test.sh xinfer/native/glimmer_protocol_test.xsh \
+  xinfer/native/glimmer_protocol_oracle.py xinfer/native/glimmer_protocol_vectors.json \
+  xinfer/fixtures/glimmer-protocol-bodies.json \
   xinfer/native/check.sh xinfer/native/witness.xsh > "$work/built.new"
 cd "$work"
 if test -e built; then rm built; fi

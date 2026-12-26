@@ -31,6 +31,10 @@ xinfer-native-check:
 	@sh xinfer/native/stage3.sh cpu
 	@sh xinfer/native/stage4.sh cpu
 	@sh xinfer/native/stage5.sh cpu
+	@sh xinfer/native/http_transport_test.sh
+	@sh xinfer/native/glimmer_template_test.sh
+	@sh xinfer/native/glimmer_protocol_test.sh
+	@sh xinfer/native/glimmer_tokenizer_test.sh
 
 xinfer-native-stage1-cpu:
 	@sh xinfer/native/stage1.sh cpu
