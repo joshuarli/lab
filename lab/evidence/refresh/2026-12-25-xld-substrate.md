@@ -368,3 +368,23 @@ intrinsics), routed as upstream XSH proposals.
   threadripper. Object counts differ between architectures (1,218 vs 1,309).
 - No XSH substrate prototype was written; proposals are evidence-backed
   directions, not measured fixes.
+
+## Addendum: landed x86_64 fixture on threadripper (2026-12-26)
+
+xld main `9695f6c` (fixture target parameterization landed), pinned
+`xld-lab:89a7affcdcd18ad6` image on threadripper (AMD Ryzen 9 9950X 16-core,
+32 threads, Alpine 7.3.9), `TARGET=x86_64 sh dev/runtime-fixture/run.sh`, three
+rounds. Manifest `inputs.x86_64.tsv` SHA-256 `8d6a5071…` (1,218 objects,
+35,143,112 B), verify passes. Host load 54.67 -> 12.83 as an earlier score
+refresh drained.
+
+| Round | mold wall_ms / user_ms / RSS B | xld wall_ms / user_ms / RSS B |
+| --- | --- | --- |
+| 1 | 205 / 1 / 44,568,576 | 64,962 / 62,565 / 426,807,296 |
+| 2 | 258 / 0 / 41,934,848 | 57,835 / 56,287 / 427,991,040 |
+| 3 | 172 / 1 / 43,798,528 | 58,105 / 56,823 / 431,099,904 |
+
+Mold output 6,419,640 B SHA-256 `a714b5ae…`; xld output 6,395,336 B SHA-256
+`21156545…`; `compare` equivalent (segments 7, sections 39, symbols 2984,
+entry 2171456); `behavior` status=match. Raw files:
+`xld-perf/results/raw-x86-landed/`.
