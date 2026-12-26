@@ -15,3 +15,5 @@
 6 offline tokenizer template weight-map layout http protocol kv-binary
 6 real-short logits greedy cold warm streaming tools cancellation
 6 real-manual long-context mixed-lanes ssd-restart memory fx sealed
+6 release release-build bf16-exactness fx-turn context-8k speed-vs-mlx
+6 pending context-beyond-8k memory-guard tool-result-follow-up hot-equivalence ssd-equivalence multi-turn

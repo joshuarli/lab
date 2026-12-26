@@ -73,6 +73,10 @@ struct OptionalDtype { value: i32, has_value: bool }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
+struct OptionalFloat { value: f32, has_value: bool }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 struct MapStringToArray { ctx: *mut c_void }
 
 #[repr(C)]
@@ -134,6 +138,11 @@ unsafe extern "C" {
     unsafe fn mlx_quantized_matmul(out: *mut Array, x: Array, weight: Array, scales: Array, biases: Array,
                                    transpose: bool, group_size: OptionalInt, bits: OptionalInt, mode: *const c_char,
                                    stream: Stream) -> i32;
+    unsafe fn mlx_fast_scaled_dot_product_attention(out: *mut Array, queries: Array, keys: Array, values: Array,
+                                                    scale: f32, window_size: i32, mask_mode: *const c_char, mask: Array,
+                                                    sinks: Array, force_fused: bool, stream: Stream) -> i32;
+    unsafe fn mlx_fast_rope(out: *mut Array, input: Array, dims: i32, traditional: bool, base: OptionalFloat,
+                            scale: f32, offset: i32, freqs: Array, stream: Stream) -> i32;
     unsafe fn mlx_array_eval(array: Array) -> i32;
     unsafe fn mlx_copy(out: *mut Array, input: Array, stream: Stream) -> i32;
     unsafe fn mlx_load_safetensors(arrays: *mut MapStringToArray, metadata: *mut MapStringToString,
@@ -453,7 +462,8 @@ impl Tensor {
         if !factor.is_finite() {
             return Err(Fault::Nonfinite);
         }
-        if self.dtype() != MLX_FLOAT32 {
+        let dtype = self.dtype();
+        if dtype != MLX_FLOAT32 && dtype != MLX_BFLOAT16 {
             return Err(Fault::Dtype);
         }
         init_mlx();
@@ -463,13 +473,41 @@ impl Tensor {
         if scalar.ctx.is_null() {
             return Err(Fault::Create);
         }
+        let mut operand = scalar;
+        if dtype == MLX_BFLOAT16 {
+            let mut casted = Array { ctx: null_mut() };
+            let cast = with_stream(self.device, |s| {
+                // SAFETY: the scalar is live and the output pointer is local.
+                unsafe { mlx_astype(&raw mut casted, scalar, MLX_BFLOAT16, s) }
+            });
+            // SAFETY: the FP32 scalar is not used after the cast.
+            unsafe { mlx_array_free(scalar); }
+            let code = match cast {
+                Ok(code) => code,
+                Err(_) => {
+                    if !casted.ctx.is_null() {
+                        // SAFETY: the failed cast returned this owned wrapper.
+                        unsafe { mlx_array_free(casted); }
+                    }
+                    return Err(Fault::Op);
+                }
+            };
+            if code != 0 || casted.ctx.is_null() {
+                if !casted.ctx.is_null() {
+                    // SAFETY: the failed cast returned this owned wrapper.
+                    unsafe { mlx_array_free(casted); }
+                }
+                return Err(Fault::Op);
+            }
+            operand = casted;
+        }
         let mut array = Array { ctx: null_mut() };
         let code = with_stream(self.device, |s| {
             // SAFETY: both operands are live; the scalar is freed after the graph retains its input.
-            unsafe { mlx_multiply(&raw mut array, self.array, scalar, s) }
+            unsafe { mlx_multiply(&raw mut array, self.array, operand, s) }
         });
-        // SAFETY: the scalar is owned here and released once.
-        unsafe { mlx_array_free(scalar); }
+        // SAFETY: the operand is owned here and released once.
+        unsafe { mlx_array_free(operand); }
         self.adopt(code?, array)
     }
 
@@ -674,7 +712,9 @@ impl Tensor {
     }
 
     fn dequantize(&self, scales: &Self, biases: &Self, bits: i64, group_size: i64, mode: &str) -> Checked<Self> {
-        if self.dtype() != MLX_UINT32 || scales.dtype() != MLX_FLOAT32 || biases.dtype() != MLX_FLOAT32 {
+        let scale_dtype = scales.dtype();
+        if self.dtype() != MLX_UINT32 || (scale_dtype != MLX_FLOAT32 && scale_dtype != MLX_BFLOAT16)
+            || biases.dtype() != scale_dtype {
             return Err(Fault::Dtype);
         }
         if self.device != scales.device || self.device != biases.device {
@@ -691,7 +731,7 @@ impl Tensor {
             unsafe {
                 mlx_dequantize(&raw mut array, self.array, scales.array, biases.array, group_size, bits,
                                mode.as_ptr(), Array { ctx: null_mut() },
-                               OptionalDtype { value: MLX_FLOAT32, has_value: true }, s)
+                               OptionalDtype { value: scale_dtype, has_value: true }, s)
             }
         })?;
         self.adopt(code, array)
@@ -699,7 +739,9 @@ impl Tensor {
 
     fn quantized_matmul(&self, weight: &Self, scales: &Self, biases: &Self, transpose: bool, bits: i64, group_size: i64,
                         mode: &str) -> Checked<Self> {
-        if self.dtype() != MLX_FLOAT32 || weight.dtype() != MLX_UINT32 || scales.dtype() != MLX_FLOAT32 || biases.dtype() != MLX_FLOAT32 {
+        let act_dtype = self.dtype();
+        if (act_dtype != MLX_FLOAT32 && act_dtype != MLX_BFLOAT16) || weight.dtype() != MLX_UINT32
+            || scales.dtype() != act_dtype || biases.dtype() != act_dtype {
             return Err(Fault::Dtype);
         }
         if self.device != weight.device || self.device != scales.device || self.device != biases.device {
@@ -716,6 +758,71 @@ impl Tensor {
             unsafe {
                 mlx_quantized_matmul(&raw mut array, self.array, weight.array, scales.array, biases.array,
                                      transpose, group_size, bits, mode.as_ptr(), s)
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn sdpa(&self, keys: &Self, values: &Self, scale: f32, mask: &Self) -> Checked<Self> {
+        if !scale.is_finite() {
+            return Err(Fault::Nonfinite);
+        }
+        let dtype = self.dtype();
+        if dtype != MLX_FLOAT32 && dtype != MLX_BFLOAT16 {
+            return Err(Fault::Dtype);
+        }
+        if keys.device != self.device || values.device != self.device || mask.device != self.device {
+            return Err(Fault::Device);
+        }
+        if keys.dtype() != dtype || values.dtype() != dtype || mask.dtype() != dtype {
+            return Err(Fault::Dtype);
+        }
+        let q = self.shape();
+        let k = keys.shape();
+        let v = values.shape();
+        let m = mask.shape();
+        if q.len() != 4 || k.len() != 4 || v.len() != 4 || m.len() < 2 || m.len() > 4 {
+            return Err(Fault::Rank);
+        }
+        if q[0] != k[0] || q[0] != v[0] || k[1] != v[1] || k[2] != v[2] || k[3] != q[3] || k[1] == 0 || q[1] % k[1] != 0 {
+            return Err(Fault::Shape);
+        }
+        let rows = m.len() - 2;
+        if m[rows] != q[2] || m[rows + 1] != k[2] || m[..rows].iter().any(|&dim| dim != 1) {
+            return Err(Fault::Shape);
+        }
+        let mode = CString::new("array").map_err(|_| Fault::Mode)?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: queries, keys, values and mask are live borrows on this device; sinks is null and mode is live.
+            unsafe {
+                mlx_fast_scaled_dot_product_attention(&raw mut array, self.array, keys.array, values.array, scale, -1,
+                    mode.as_ptr(), mask.array, Array { ctx: null_mut() }, false, s)
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn rope(&self, dims: i64, theta: f32, offset: i64) -> Checked<Self> {
+        let dtype = self.dtype();
+        if dtype != MLX_FLOAT32 && dtype != MLX_BFLOAT16 {
+            return Err(Fault::Dtype);
+        }
+        if !theta.is_finite() || theta <= 0.0 {
+            return Err(Fault::Nonfinite);
+        }
+        let dims = i32::try_from(dims).map_err(|_| Fault::Shape)?;
+        let offset = i32::try_from(offset).map_err(|_| Fault::Shape)?;
+        let shape = self.shape();
+        if shape.len() < 2 || dims <= 0 || dims % 2 != 0 || i64::from(dims) > shape[shape.len() - 1] as i64 || offset < 0 {
+            return Err(Fault::Shape);
+        }
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the input is a live borrow and freqs is null.
+            unsafe {
+                mlx_fast_rope(&raw mut array, self.array, dims, false, OptionalFloat { value: theta, has_value: true },
+                    1.0, offset, Array { ctx: null_mut() }, s)
             }
         })?;
         self.adopt(code, array)
@@ -1453,6 +1560,23 @@ impl Evaluator {
                 let scales = self.tensor(self.tensor_index(arg(2))?)?;
                 let biases = self.tensor(self.tensor_index(arg(3))?)?;
                 x.quantized_matmul(weight, scales, biases, *transpose, *bits, *group_size, mode)?
+            }
+            RuntimeOp::TensorSdpa => {
+                let scale = match arg(3) {
+                    Some(V::Float(value)) => value.0 as f32,
+                    _ => return Err(Fault::Nonfinite),
+                };
+                let queries = self.tensor(self.tensor_index(arg(0))?)?;
+                let keys = self.tensor(self.tensor_index(arg(1))?)?;
+                let values = self.tensor(self.tensor_index(arg(2))?)?;
+                let mask = self.tensor(self.tensor_index(arg(4))?)?;
+                queries.sdpa(&keys, &values, scale, &mask)?
+            }
+            RuntimeOp::TensorRope => {
+                let (Some(V::Int(dims)), Some(V::Float(base)), Some(V::Int(offset))) = (arg(1), arg(2), arg(3)) else {
+                    return Err(Fault::Shape);
+                };
+                self.tensor(self.tensor_index(arg(0))?)?.rope(*dims, base.0 as f32, *offset)?
             }
             _ => return Err(Fault::Closed),
         };

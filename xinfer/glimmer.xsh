@@ -18,6 +18,7 @@ export type Config = {
   final_logit_softcapping: Float,
   layer_types: List[Str],
   layer_rope_theta: List[Union[Int, Float]],
+  dtype: Str,
 }
 
 type RopeParameters = {rope_theta: Float?}
@@ -42,7 +43,7 @@ type RawConfig = {
   rope_parameters: RopeParameters?,
 }
 
-type ConfigFile = {text_config: RawConfig}
+type ConfigFile = {text_config: RawConfig, dtype: Str?}
 
 ## One module override from the pinned quantization object.
 export type QuantOverride = {bits: Int, group_size: Int, mode: Str}
@@ -171,6 +172,14 @@ export proc parse_config(text: Str) -> Result[Config, Error] {
       }
     }
   }
+  var dtype = "f32"
+  if let declared = file.dtype {
+    if declared == "bfloat16" or declared == "bf16" {
+      dtype = "bf16"
+    } else if declared != "float32" and declared != "f32" {
+      return Err(error.failure("config-dtype"))
+    }
+  }
   Ok(Config(hidden_size: cfg.hidden_size, intermediate_size: cfg.intermediate_size,
             num_attention_heads: cfg.num_attention_heads, num_key_value_heads: cfg.num_key_value_heads,
             head_dim: cfg.head_dim, vocab_size: cfg.vocab_size, num_hidden_layers: cfg.num_hidden_layers,
@@ -178,7 +187,7 @@ export proc parse_config(text: Str) -> Result[Config, Error] {
             rms_norm_eps: cfg.rms_norm_eps, post_norm_eps: cfg.post_norm_eps,
             qk_scale_factor: cfg.qk_scale_factor, output_multiplier: cfg.output_multiplier,
             final_logit_softcapping: cfg.final_logit_softcapping,
-            layer_types: layer_types, layer_rope_theta: layer_theta))
+            layer_types: layer_types, layer_rope_theta: layer_theta, dtype: dtype))
 }
 
 ## Parse the quantization policy for every affine module.
@@ -311,6 +320,14 @@ export proc to_f32(weights: Map[Str, Tensor]) -> Result[Map[Str, Tensor], Error]
   Ok(out)
 }
 
+## Keep native weights for bf16 configs; cast f16/f32 fixtures to f32 otherwise.
+export proc prepare_weights(cfg: Config, weights: Map[Str, Tensor]) -> Result[Map[Str, Tensor], Error] {
+  if cfg.dtype == "bf16" {
+    return Ok(weights)
+  }
+  to_f32(weights)
+}
+
 ## Convert a layer theta entry to float.
 export proc theta_float(value: Union[Int, Float]) -> Result[Float, Error] {
   match value {
@@ -416,12 +433,27 @@ export proc linear(x: Tensor, weights: Map[Str, Tensor], quant: Quant, module: S
   tensor.quantized_matmul(x, weight, scales, biases, true, bits, quant.group_size, quant.mode)
 }
 
-## RMS-normalize the last axis with the given epsilon.
-export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
-  let shape = tensor.shape(x)?
+proc to_f32_act(x: Tensor) -> Result[Tensor, Error] {
+  if tensor.dtype(x)? == "f32" {
+    Ok(x)
+  } else {
+    tensor.astype(x, "f32")
+  }
+}
+
+proc cast_act(x: Tensor, dtype: Str) -> Result[Tensor, Error] {
+  if dtype == "f32" {
+    Ok(x)
+  } else {
+    tensor.astype(x, dtype)
+  }
+}
+
+proc rms_core_f32(x32: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
+  let shape = tensor.shape(x32)?
   let rank = shape.len()
   let last = shape.get(rank - 1)?
-  let sq = tensor.mul(x, x)?
+  let sq = tensor.mul(x32, x32)?
   let summed = tensor.sum(sq, -1)?
   let mean = tensor.scale(summed, 1.0 / last.float())?
   var prefix: List[Int] = []
@@ -439,14 +471,25 @@ export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error
   inv_shape += [1]
   let inv_r = tensor.reshape(inv, inv_shape)?
   let inv_b = tensor.broadcast_to(inv_r, shape)?
-  tensor.mul(x, inv_b)
+  tensor.mul(x32, inv_b)
 }
 
-## Centered norm: scale by `1 + weight` after RMS normalization.
+## RMS-normalize the last axis with the given epsilon, keeping the activation dtype.
+export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
+  let dtype = tensor.dtype(x)?
+  let x32 = to_f32_act(x)?
+  let normalized = rms_core_f32(x32, eps, device)?
+  cast_act(normalized, dtype)
+}
+
+## Centered norm: scale by `1 + weight` after RMS normalization in FP32 then round to the input dtype.
 export proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, device: Str) -> Result[Tensor, Error] {
-  let base = rms_core(x, eps, device)?
-  let scale = tensor.add(weight, ones)?
-  let shape = tensor.shape(x)?
+  let dtype = tensor.dtype(x)?
+  let x32 = to_f32_act(x)?
+  let base = rms_core_f32(x32, eps, device)?
+  let weight32 = to_f32_act(weight)?
+  let scale = tensor.add(weight32, ones)?
+  let shape = tensor.shape(x32)?
   let rank = shape.len()
   let last = shape.get(rank - 1)?
   var w_shape: List[Int] = []
@@ -456,13 +499,21 @@ export proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, d
   w_shape += [last]
   let w_r = tensor.reshape(scale, w_shape)?
   let w_b = tensor.broadcast_to(w_r, shape)?
-  tensor.mul(base, w_b)
+  let out = tensor.mul(base, w_b)?
+  cast_act(out, dtype)
 }
 
-## Weighted norm: scale by `weight` after RMS normalization.
+## Weighted norm: RMS-normalize, round the normalized activation to the input dtype, then scale by `weight`.
 export proc weighted_norm(x: Tensor, weight: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
-  let base = rms_core(x, eps, device)?
-  let shape = tensor.shape(x)?
+  let dtype = tensor.dtype(x)?
+  let x32 = to_f32_act(x)?
+  var base = rms_core_f32(x32, eps, device)?
+  if dtype == "bf16" {
+    let rounded = tensor.astype(base, "bf16")?
+    base = tensor.astype(rounded, "f32")?
+  }
+  let weight32 = to_f32_act(weight)?
+  let shape = tensor.shape(x32)?
   let rank = shape.len()
   let last = shape.get(rank - 1)?
   var w_shape: List[Int] = []
@@ -470,39 +521,83 @@ export proc weighted_norm(x: Tensor, weight: Tensor, eps: Float, device: Str) ->
     w_shape += [1]
   }
   w_shape += [last]
-  let w_r = tensor.reshape(weight, w_shape)?
+  let w_r = tensor.reshape(weight32, w_shape)?
   let w_b = tensor.broadcast_to(w_r, shape)?
-  tensor.mul(base, w_b)
+  let out = tensor.mul(base, w_b)?
+  cast_act(out, dtype)
 }
 
-## Half-split RoPE starting at absolute position `start`.
+## Cast an activation tensor to FP32 for reduced-precision math.
+export proc act_f32(x: Tensor) -> Result[Tensor, Error] {
+  to_f32_act(x)
+}
+
+## Cast an FP32 result back to the requested activation dtype.
+export proc act_cast(x: Tensor, dtype: Str) -> Result[Tensor, Error] {
+  cast_act(x, dtype)
+}
+
+## Q/K scaling: FP32 multiply then round to the activation dtype.
+export proc qk_scale(x: Tensor, factor: Float, cfg: Config) -> Result[Tensor, Error] {
+  if cfg.dtype == "bf16" {
+    let x32 = tensor.astype(x, "f32")?
+    tensor.astype(tensor.scale(x32, factor)?, "bf16")
+  } else {
+    tensor.scale(x, factor)
+  }
+}
+
+## Half-split RoPE starting at absolute position `start` through MLX fast RoPE.
 export proc rope(x: Tensor, theta: Float, start: Int, device: Str) -> Result[Tensor, Error] {
   let shape = tensor.shape(x)?
-  let seq = shape.get(0)?
-  let heads_dim = shape.get(1)?
-  let dim = shape.get(2)?
-  let half = dim / 2
-  let log_theta = theta.ln()
-  var cos_values: List[Float] = []
-  var sin_values: List[Float] = []
-  for pos in range(seq) {
-    let absolute = start + pos
-    for i in range(half) {
-      let freq = (log_theta * (-2.0 * i.float() / dim.float())).exp()
-      let angle = absolute.float() * freq
-      cos_values += [angle.cos()]
-      sin_values += [angle.sin()]
-    }
+  let rank = shape.len()
+  if rank != 3 {
+    return Err(error.failure("rope-rank"))
   }
-  let cos = tensor.from_f32([seq, 1, half], cos_values, device)?
-  let sin = tensor.from_f32([seq, 1, half], sin_values, device)?
-  let cos_b = tensor.broadcast_to(cos, [seq, heads_dim, half])?
-  let sin_b = tensor.broadcast_to(sin, [seq, heads_dim, half])?
-  let x1 = tensor.slice(x, 2, 0, half)?
-  let x2 = tensor.slice(x, 2, half, dim)?
-  let r1 = tensor.sub(tensor.mul(x1, cos_b)?, tensor.mul(x2, sin_b)?)?
-  let r2 = tensor.add(tensor.mul(x2, cos_b)?, tensor.mul(x1, sin_b)?)?
-  tensor.concatenate([r1, r2], 2)
+  let dim = shape.get(2)?
+  tensor.rope(x, dim, theta, start)
+}
+
+## Cast an additive attention mask to the activation dtype for the fast attention op.
+export proc sdpa_mask(cfg: Config, mask: Tensor) -> Result[Tensor, Error] {
+  if cfg.dtype == "bf16" {
+    tensor.astype(mask, "bf16")
+  } else {
+    Ok(mask)
+  }
+}
+
+## Attention over heads-first q/k/v. BF16 uses the donor fast attention op; FP32 uses explicit FP32 softmax.
+export proc attention_joined(cfg: Config, q_h: Tensor, k_h: Tensor, v_h: Tensor, mask: Tensor, scale: Float,
+                             heads: Int, rows: Int, dim: Int, group: Int) -> Result[Tensor, Error] {
+  let k_shape = tensor.shape(k_h)?
+  let kv_heads = k_shape.get(0)?
+  let cols = k_shape.get(1)?
+  if cfg.dtype == "bf16" {
+    let q4 = tensor.reshape(q_h, [1, heads, rows, dim])?
+    let k4 = tensor.reshape(k_h, [1, kv_heads, cols, dim])?
+    let v4 = tensor.reshape(v_h, [1, kv_heads, cols, dim])?
+    let context4 = tensor.sdpa(q4, k4, v4, scale, sdpa_mask(cfg, mask)?)?
+    let context_t = tensor.transpose(context4, [0, 2, 1, 3])?
+    return tensor.reshape(context_t, [rows, heads * dim])
+  }
+  let k_rep = if group > 1 { tensor.repeat(k_h, 0, group)? } else { k_h }
+  let v_rep = if group > 1 { tensor.repeat(v_h, 0, group)? } else { v_h }
+  let k_t = tensor.transpose(k_rep, [0, 2, 1])?
+  let scores_raw = tensor.matmul(q_h, k_t)?
+  let scores_scaled = tensor.scale(scores_raw, scale)?
+  let mask_3 = tensor.broadcast_to(tensor.reshape(mask, [1, rows, cols])?, [heads, rows, cols])?
+  let scores = tensor.add(scores_scaled, mask_3)?
+  let maximum = tensor.max(scores, -1)?
+  let max_3 = tensor.broadcast_to(tensor.reshape(maximum, [heads, rows, 1])?, [heads, rows, cols])?
+  let shifted = tensor.sub(scores, max_3)?
+  let exps = tensor.exp(shifted)?
+  let denom = tensor.sum(exps, -1)?
+  let denom_3 = tensor.broadcast_to(tensor.reshape(denom, [heads, rows, 1])?, [heads, rows, cols])?
+  let probs = tensor.div(exps, denom_3)?
+  let context = tensor.matmul(probs, v_rep)?
+  let context_t = tensor.transpose(context, [1, 0, 2])?
+  tensor.reshape(context_t, [rows, heads * dim])
 }
 
 proc attention_mask(seq: Int, window: Int, full: Bool, device: Str) -> Result[Tensor, Error] {
@@ -521,8 +616,9 @@ proc attention_mask(seq: Int, window: Int, full: Bool, device: Str) -> Result[Te
 }
 
 proc record(trace: Map[Str, List[Float]], name: Str, value: Tensor) -> Result[Map[Str, List[Float]], Error] {
-  tensor.eval(value)?
-  let values = tensor.read_f32(value)?
+  let v32 = to_f32_act(value)?
+  tensor.eval(v32)?
+  let values = tensor.read_f32(v32)?
   Ok(trace.set(name, values))
 }
 
@@ -561,8 +657,8 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   let ones = tensor.from_f32([hidden_size], ones_list(hidden_size), device)?
   let mask_full = attention_mask(seq, cfg.sliding_window, true, device)?
   let mask_sliding = attention_mask(seq, cfg.sliding_window, false, device)?
-  let group = heads / kv_heads
   let attn_scale = 1.0 / dim.float().sqrt()
+  let group = heads / kv_heads
   for li in range(cfg.num_hidden_layers) {
     let prefix = f"language_model.model.layers.{li}"
     let input_w = must_get(weights, prefix + ".input_layernorm.weight")?
@@ -578,43 +674,27 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
       tr = record(tr, f"layer{li}.gate", gate_proj)?
     }
     let q3 = rms_core(tensor.reshape(q_proj, [seq, heads, dim])?, cfg.rms_norm_eps, device)?
-    let q_scaled = tensor.scale(q3, cfg.qk_scale_factor)?
+    let q_scaled = qk_scale(q3, cfg.qk_scale_factor, cfg)?
     let k3 = rms_core(tensor.reshape(k_proj, [seq, kv_heads, dim])?, cfg.rms_norm_eps, device)?
     let v3 = tensor.reshape(v_proj, [seq, kv_heads, dim])?
     let kind = cfg.layer_types.get(li)?
     let theta = theta_float(cfg.layer_rope_theta.get(li)?)?
-    var q_ready = q_scaled
-    var k_ready = k3
+    let q_t = tensor.transpose(q_scaled, [1, 0, 2])?
+    let k_t = tensor.transpose(k3, [1, 0, 2])?
+    var q_h = q_t
+    var k_h = k_t
     if theta > 0.0 {
-      q_ready = rope(q_scaled, theta, 0, device)?
-      k_ready = rope(k3, theta, 0, device)?
+      q_h = rope(q_t, theta, 0, device)?
+      k_h = rope(k_t, theta, 0, device)?
     }
-    let q_h = tensor.transpose(q_ready, [1, 0, 2])?
-    let k_h = tensor.transpose(k_ready, [1, 0, 2])?
     let v_h = tensor.transpose(v3, [1, 0, 2])?
     if trace {
       tr = record(tr, f"layer{li}.q", q_h)?
       tr = record(tr, f"layer{li}.k", k_h)?
       tr = record(tr, f"layer{li}.v", v_h)?
     }
-    let k_rep = if group > 1 { tensor.repeat(k_h, 0, group)? } else { k_h }
-    let v_rep = if group > 1 { tensor.repeat(v_h, 0, group)? } else { v_h }
-    let k_t = tensor.transpose(k_rep, [0, 2, 1])?
-    let scores_raw = tensor.matmul(q_h, k_t)?
-    let scores_scaled = tensor.scale(scores_raw, attn_scale)?
     let mask = if kind == "full_attention" { mask_full } else { mask_sliding }
-    let mask_3 = tensor.broadcast_to(tensor.reshape(mask, [1, seq, seq])?, [heads, seq, seq])?
-    let scores = tensor.add(scores_scaled, mask_3)?
-    let maximum = tensor.max(scores, -1)?
-    let max_3 = tensor.broadcast_to(tensor.reshape(maximum, [heads, seq, 1])?, [heads, seq, seq])?
-    let shifted = tensor.sub(scores, max_3)?
-    let exps = tensor.exp(shifted)?
-    let denom = tensor.sum(exps, -1)?
-    let denom_3 = tensor.broadcast_to(tensor.reshape(denom, [heads, seq, 1])?, [heads, seq, seq])?
-    let probs = tensor.div(exps, denom_3)?
-    let context = tensor.matmul(probs, v_rep)?
-    let context_t = tensor.transpose(context, [1, 0, 2])?
-    let joined = tensor.reshape(context_t, [seq, heads * dim])?
+    let joined = attention_joined(cfg, q_h, k_h, v_h, mask, attn_scale, heads, seq, dim, group)?
     let sig = tensor.sigmoid(gate_proj)?
     let gated = tensor.mul(joined, sig)?
     let attn = linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
@@ -655,7 +735,7 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   let logits_raw = linear(final_norm, weights, quant, "language_model.lm_head")?
   let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
   let shape = tensor.shape(scaled)?
-  let cap = tensor.from_f32([1], [cfg.final_logit_softcapping], device)?
+  let cap = cast_act(tensor.from_f32([1], [cfg.final_logit_softcapping], device)?, cfg.dtype)?
   let cap_b = tensor.broadcast_to(cap, shape)?
   let reduced = tensor.div(scaled, cap_b)?
   let capped = tensor.tanh(reduced)?
@@ -677,7 +757,8 @@ export proc forward(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens
 export proc forward_trace(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[Int],
                           device: Str) -> Result[Trace, Error] {
   let out = graph(cfg, quant, weights, tokens, device, true)?
-  tensor.eval(out.logits)?
-  let logits = tensor.read_f32(out.logits)?
+  let logits32 = to_f32_act(out.logits)?
+  tensor.eval(logits32)?
+  let logits = tensor.read_f32(logits32)?
   Ok(Trace(logits: logits, trace: out.trace))
 }

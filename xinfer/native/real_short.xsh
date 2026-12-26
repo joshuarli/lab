@@ -138,7 +138,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   }
   let sanitized = glimmer.sanitize(raw)?
   glimmer.validate(cfg, quant, sanitized)?
-  let weights = glimmer.to_f32(sanitized)?
+  let weights = glimmer.prepare_weights(cfg, sanitized)?
   emit("load.model_ms", time.now() - t0)?
   emit("load.tensors", weights.len())?
   let cases = json.decode(root.read_text(p"cases.json")?)?.require(CaseSet)?
@@ -153,7 +153,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     if let suffix = entry.forced_suffix {
       full = prompt + tokenizer.encode(tok, suffix)?
     }
-    let large = full.len() > 320
+    let large = full.len() > 4096
     var rows: Map[Str, Any] = map.empty()
     if large {
       let row = chunked_last_logits(cfg, quant, weights, full, 32, device)?
@@ -163,8 +163,9 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
       }
     } else {
       let logits = glimmer.forward(cfg, quant, weights, full, device)?
+      let logits32 = glimmer.act_f32(logits)?
       for pos in entry.positions {
-        let sliced = tensor.slice(logits, 0, pos, pos + 1)?
+        let sliced = tensor.slice(logits32, 0, pos, pos + 1)?
         tensor.eval(sliced)?
         let row = tensor.read_f32(sliced)?
         rows = rows.set(f"{pos}", row_receipt(row, probes)?)

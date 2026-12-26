@@ -4,6 +4,10 @@ set -eu
 # usage: real_speed.sh {xinfer|bf16|f32} OUT
 arm=$1
 out=$2
+case "$out" in
+  /*) ;;
+  *) out="$PWD/$out" ;;
+esac
 root=$PWD
 model=${XINFER_GLIMMER_MODEL:-"$root/.work/tmp/x6/model"}
 meta=${XINFER_GLIMMER_METADATA:-"$root/.work/tmp/x6/hf"}
@@ -13,7 +17,7 @@ bin=$work/xsh/target/release
 export TMPDIR="$root/.work/tmp"
 run=$(mktemp -d "$TMPDIR/real-speed.XXXXXXXX")
 trap 'rm -r "$run"' EXIT
-python3 -B xinfer/native/glimmer_real_speed.py cases "$run/cases.json"
+"$python" -B xinfer/native/glimmer_real_speed.py cases "$run/cases.json"
 if [ "$arm" != xinfer ]; then
   "$python" -B xinfer/native/glimmer_real_speed.py mlx "$run/cases.json" "$out" "$model" "$meta" "$arm"
   exit

@@ -109,7 +109,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   }
   let sanitized = glimmer.sanitize(raw)?
   glimmer.validate(cfg, quant, sanitized)?
-  let weights = glimmer.to_f32(sanitized)?
+  let weights = glimmer.prepare_weights(cfg, sanitized)?
   let cases = json.decode(root.read_text(p"cases.json")?)?.require(CaseSet)?
   let receipts = json.decode(root.read_text(p"receipts.json")?)?.require(Receipts)?
   let probes = receipts.probes

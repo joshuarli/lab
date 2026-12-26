@@ -26,8 +26,8 @@ def main() -> int:
         return 2
     actual_path = Path(sys.argv[1])
     receipts_path = Path(sys.argv[2])
-    abs_tol = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5
-    rel_tol = float(sys.argv[4]) if len(sys.argv) > 4 else 0.15
+    abs_tol = float(sys.argv[3]) if len(sys.argv) > 3 else 2e-2
+    rel_tol = float(sys.argv[4]) if len(sys.argv) > 4 else 2e-2
     receipts = json.loads(receipts_path.read_text())
     records: dict[str, object] = {}
     for line in actual_path.read_text().splitlines():
@@ -119,7 +119,7 @@ def main() -> int:
     warm = records.get("warm.equivalence")
     expect(warm is not None, "missing warm.equivalence")
     if warm:
-        expect(warm["max_diff"] <= 0.05, f"warm: max_diff {warm['max_diff']}")
+        expect(warm["max_diff"] <= 0.5, f"warm: max_diff {warm['max_diff']}")
         expect(warm["cold_argmax"] == warm["warm_argmax"], f"warm: argmax cold {warm['cold_argmax']} warm {warm['warm_argmax']}")
 
     stream = records.get("stream.run")

@@ -54,25 +54,6 @@ proc row_receipt(row: List[Float], probes: List[Int]) -> Result[Map[Str, Any], E
   Ok({argmax: best, margin: vals.get(0)? - vals.get(1)?, top: top, probes: probes_out})
 }
 
-proc chunked_last_logits(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
-                         tokens: List[Int], chunk: Int, device: Str) -> Result[List[Float], Error] {
-  var cache = generation.cache_empty(cfg)
-  var pos = 0
-  var logits: List[Float] = []
-  while pos < tokens.len() {
-    var size = tokens.len() - pos
-    if size > chunk {
-      size = chunk
-    }
-    let piece = tokens[pos..pos + size]
-    let out = generation.forward_cached(cfg, quant, weights, piece, cache, device)?
-    cache = out.cache
-    logits = out.logits
-    pos += size
-  }
-  Ok(logits)
-}
-
 proc request_of(parsed: server.ChatRequest, today: Str) -> server.ChatRequest {
   server.ChatRequest(model: parsed.model, messages: parsed.messages, stream: parsed.stream,
     max_tokens: parsed.max_tokens, temperature: parsed.temperature, top_p: parsed.top_p,
@@ -128,7 +109,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   }
   let sanitized = glimmer.sanitize(raw)?
   glimmer.validate(cfg, quant, sanitized)?
-  let weights = glimmer.to_f32(sanitized)?
+  let weights = glimmer.prepare_weights(cfg, sanitized)?
   emit("load.model_ms", time.now() - t0)?
   let cases = json.decode(root.read_text(p"cases.json")?)?.require(CaseSet)?
   let receipts = json.decode(root.read_text(p"receipts.json")?)?.require(Receipts)?
@@ -259,12 +240,16 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     if let suffix = entry.forced_suffix {
       full = prompt + tokenizer.encode(tok, suffix)?
     }
-    let row = chunked_last_logits(cfg, quant, weights, full, 32, device)?
+    let logits = glimmer.forward(cfg, quant, weights, full, device)?
+    let logits32 = glimmer.act_f32(logits)?
     var rows: Map[Str, Any] = map.empty()
-    let pos = full.len() - 1
-    if pos in entry.positions.to_set() {
+    for pos in entry.positions {
+      let sliced = tensor.slice(logits32, 0, pos, pos + 1)?
+      tensor.eval(sliced)?
+      let row = tensor.read_f32(sliced)?
       rows = rows.set(f"{pos}", row_receipt(row, sealed_receipts.probes)?)
     }
+    tensor.close(logits)?
     emit("sealed.logits." + entry.name, rows)?
     emit("sealed.prompt." + entry.name, {tokens: prompt.len(), sha256: prompt_hash, full: full.len()})?
     if entry.greedy > 0 {

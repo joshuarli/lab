@@ -105,7 +105,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   }
   let sanitized = glimmer.sanitize(raw)?
   glimmer.validate(cfg, quant, sanitized)?
-  let weights = glimmer.to_f32(sanitized)?
+  let weights = glimmer.prepare_weights(cfg, sanitized)?
   emit("load_ms", time.now() - t1)?
   ## The first forward pass pays for reading the lazily loaded weights, so it is timed apart.
   let warm = time.now()

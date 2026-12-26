@@ -242,8 +242,9 @@ proc tensor_le_bytes(source: Tensor, start: Int, count: Int) -> Result[Bytes, Er
   while offset < count {
     let stop = smaller(offset + TENSOR_CHUNK_POSITIONS, count)
     let piece = tensor.slice(source, 0, start + offset, start + stop)?
-    tensor.eval(piece)?
-    let values = tensor.read_f32(piece)?
+    let piece32 = if tensor.dtype(piece)? == "f32" { piece } else { tensor.astype(piece, "f32")? }
+    tensor.eval(piece32)?
+    let values = tensor.read_f32(piece32)?
     parts += [pack_f32_list(values)?]
     offset = stop
   }
@@ -868,8 +869,10 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
         key_parts += [data.keys]
         value_parts += [data.values]
       }
-      let kt = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(key_parts), device)?
-      let vt = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(value_parts), device)?
+      let kt_f32 = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(key_parts), device)?
+      let vt_f32 = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(value_parts), device)?
+      let kt = glimmer.act_cast(kt_f32, cfg.dtype)?
+      let vt = glimmer.act_cast(vt_f32, cfg.dtype)?
       layers += [generation.LayerCache(keys: kt, values: vt, length: matched)]
     } else {
       let last_hash = hashes.get(hashes.len() - 1)?
@@ -881,8 +884,10 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
       }
       let data = layer_data_find(entry.tail, li)?
       let positions = data.positions
-      let kt = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.keys, device)?
-      let vt = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.values, device)?
+      let kt_f32 = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.keys, device)?
+      let vt_f32 = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.values, device)?
+      let kt = glimmer.act_cast(kt_f32, cfg.dtype)?
+      let vt = glimmer.act_cast(vt_f32, cfg.dtype)?
       layers += [generation.LayerCache(keys: kt, values: vt, length: positions)]
     }
   }

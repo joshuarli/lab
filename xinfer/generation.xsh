@@ -599,7 +599,6 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   let kv_heads = cfg.num_key_value_heads
   let dim = cfg.head_dim
   let window = cfg.sliding_window
-  let group = heads / kv_heads
   let attn_scale = 1.0 / dim.float().sqrt()
   for li in range(cfg.num_hidden_layers) {
     let layer = cache.layers.get(li)?
@@ -634,6 +633,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   let embedded = tensor.concatenate(rows, 0)?
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
   let ones = tensor.from_f32([hidden_size], glimmer.ones_list(hidden_size), device)?
+  let group = heads / kv_heads
   var new_layers: List[LayerCache] = []
   var full_masks: List[Tensor] = []
   var slide_masks: List[Tensor] = []
@@ -646,7 +646,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     let v_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.v_proj")?
     let gate_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.gate_proj")?
     let q3 = glimmer.rms_core(tensor.reshape(q_proj, [n, heads, dim])?, cfg.rms_norm_eps, device)?
-    let q_scaled = tensor.scale(q3, cfg.qk_scale_factor)?
+    let q_scaled = glimmer.qk_scale(q3, cfg.qk_scale_factor, cfg)?
     let k3 = glimmer.rms_core(tensor.reshape(k_proj, [n, kv_heads, dim])?, cfg.rms_norm_eps, device)?
     let v3 = tensor.reshape(v_proj, [n, kv_heads, dim])?
     let kind = cfg.layer_types.get(li)?
@@ -654,8 +654,10 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     var q_ready = q_scaled
     var k_ready = k3
     if theta > 0.0 {
-      q_ready = glimmer.rope(q_scaled, theta, cache.offset, device)?
-      k_ready = glimmer.rope(k3, theta, cache.offset, device)?
+      let q_rot = glimmer.rope(tensor.transpose(q_scaled, [1, 0, 2])?, theta, cache.offset, device)?
+      q_ready = tensor.transpose(q_rot, [1, 0, 2])?
+      let k_rot = glimmer.rope(tensor.transpose(k3, [1, 0, 2])?, theta, cache.offset, device)?
+      k_ready = tensor.transpose(k_rot, [1, 0, 2])?
     }
     let old = cache.layers.get(li)?
     var keys_all = k_ready
@@ -678,14 +680,9 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
       stored_len = window
     }
     new_layers += [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]
+    let q_h = tensor.transpose(q_ready, [1, 0, 2])?
     let k_h = tensor.transpose(keys_all, [1, 0, 2])?
     let v_h = tensor.transpose(values_all, [1, 0, 2])?
-    let k_rep = if group > 1 { tensor.repeat(k_h, 0, group)? } else { k_h }
-    let v_rep = if group > 1 { tensor.repeat(v_h, 0, group)? } else { v_h }
-    let q_h = tensor.transpose(q_ready, [1, 0, 2])?
-    let k_t = tensor.transpose(k_rep, [0, 2, 1])?
-    let scores_raw = tensor.matmul(q_h, k_t)?
-    let scores_scaled = tensor.scale(scores_raw, attn_scale)?
     let mask = if kind == "full_attention" {
       if full_masks.len() == 0 {
         full_masks += [chunk_mask(n, len_all, cache.offset, window, true, device)?]
@@ -697,18 +694,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
       }
       slide_masks.get(0)?
     }
-    let mask_3 = tensor.broadcast_to(tensor.reshape(mask, [1, n, len_all])?, [heads, n, len_all])?
-    let scores = tensor.add(scores_scaled, mask_3)?
-    let maximum = tensor.max(scores, -1)?
-    let max_3 = tensor.broadcast_to(tensor.reshape(maximum, [heads, n, 1])?, [heads, n, len_all])?
-    let shifted = tensor.sub(scores, max_3)?
-    let exps = tensor.exp(shifted)?
-    let denom = tensor.sum(exps, -1)?
-    let denom_3 = tensor.broadcast_to(tensor.reshape(denom, [heads, n, 1])?, [heads, n, len_all])?
-    let probs = tensor.div(exps, denom_3)?
-    let context = tensor.matmul(probs, v_rep)?
-    let context_t = tensor.transpose(context, [1, 0, 2])?
-    let joined = tensor.reshape(context_t, [n, heads * dim])?
+    let joined = glimmer.attention_joined(cfg, q_h, k_h, v_h, mask, attn_scale, heads, n, dim, group)?
     let sig = tensor.sigmoid(gate_proj)?
     let gated = tensor.mul(joined, sig)?
     let attn = glimmer.linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
@@ -731,14 +717,15 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   let logits_raw = glimmer.linear(final_norm, weights, quant, "language_model.lm_head")?
   let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
   let shape = tensor.shape(scaled)?
-  let cap = tensor.from_f32([1], [cfg.final_logit_softcapping], device)?
+  let cap = glimmer.act_cast(tensor.from_f32([1], [cfg.final_logit_softcapping], device)?, cfg.dtype)?
   let cap_b = tensor.broadcast_to(cap, shape)?
   let reduced = tensor.div(scaled, cap_b)?
   let capped = tensor.tanh(reduced)?
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
   let last = tensor.slice(logits, 0, n - 1, n)?
-  tensor.eval(last)?
-  let values = tensor.read_f32(last)?
+  let last32 = glimmer.act_f32(last)?
+  tensor.eval(last32)?
+  let values = tensor.read_f32(last32)?
   Ok(Chunk(cache: Cache(layers: new_layers, offset: cache.offset + n),
            logits: values))
 }

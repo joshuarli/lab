@@ -30,7 +30,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   }
   let sanitized = glimmer.sanitize(raw)?
   glimmer.validate(cfg, quant, sanitized)?
-  let weights = glimmer.to_f32(sanitized)?
+  let weights = glimmer.prepare_weights(cfg, sanitized)?
   let empty_logits: Map[Str, List[List[Float]]] = map.empty()
   let srv = server.start_server(model, tok, "native", device, cfg, quant, weights, empty_logits, 64, 1)?
   let today = server.set_today(srv, "2026-12-25")
