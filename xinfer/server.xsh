@@ -95,8 +95,8 @@ type WireRequest = {
   messages: List[WireMessage]?,
   stream: Bool?,
   max_tokens: Int?,
-  temperature: Float?,
-  top_p: Float?,
+  temperature: Union[Int, Float]?,
+  top_p: Union[Int, Float]?,
   top_k: Int?,
   seed: Int?,
   stop: List[Str]?,
@@ -546,8 +546,28 @@ export proc parse_wire_chat_request(text: Str) -> Result[ChatRequest, Error] {
   if max_tokens < 0 {
     return Err(error.failure("request-max-tokens"))
   }
-  let temperature = file.temperature ?? 0.0
-  let top_p = file.top_p ?? 1.0
+  var temperature = 0.0
+  if let value = file.temperature {
+    match value {
+      i is Int => {
+        temperature = i.float()
+      }
+      f is Float => {
+        temperature = f
+      }
+    }
+  }
+  var top_p = 1.0
+  if let value = file.top_p {
+    match value {
+      i is Int => {
+        top_p = i.float()
+      }
+      f is Float => {
+        top_p = f
+      }
+    }
+  }
   let top_k = file.top_k ?? 0
   generation.validate_sampler(generation.Sampler(temperature: temperature, top_k: top_k, top_p: top_p))?
   let seed = file.seed ?? 1

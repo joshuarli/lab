@@ -46,5 +46,9 @@
  {
   "name": "error_tool_no_name",
   "body": "{\"model\": \"Muse-Glimmer-1.5-30B-oQ4e\", \"messages\": [{\"role\": \"user\", \"content\": \"x\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"description\": \"no name\", \"parameters\": {\"type\": \"object\"}}}]}"
+ },
+ {
+  "name": "fx_integer_temperature",
+  "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"stream\":true,\"stream_options\":{\"include_usage\":true},\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Read /work/a.txt\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"description\":\"Read a file\",\"parameters\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"}},\"required\":[\"path\"]}}}],\"max_tokens\":4,\"temperature\":1,\"top_p\":0.95,\"top_k\":20,\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}"
  }
 ]

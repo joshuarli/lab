@@ -313,9 +313,20 @@ sh xinfer/native/glimmer_tokenizer_test.sh fuzz 777 500   # random encode differ
   [stage5.oracle](native/stage5_oracle.py) implements the format independently
   and the two new required identities `5/synthetic/disk-failure` and
   `5/synthetic/pressure` are in the CPU gate.
-- Real sessions: [real_short.xsh](native/real_short.xsh) runs the teacher-forced
-  logit receipts, greedy decode, warm continuation equivalence, streaming,
-  tool call and cancellation against [glimmer_real_receipts.json](native/glimmer_real_receipts.json)
-  produced by [glimmer_real_reference.py](native/glimmer_real_reference.py) from
-  the pinned oMLX vendored model. `glimmer_real_short_oracle.py` checks the
-  transcript. Both need the verified checkpoint at `.work/tmp/x6/model`.
+- Real sessions (manual, one GPU job at a time, verified checkpoint at
+  `.work/tmp/x6/model`, pinned metadata at `.work/tmp/x6/hf`):
+  `sh xinfer/native/real_short.sh gpu` and
+  `sh xinfer/native/real_short_extra.sh gpu [tools]` run the short identities
+  (teacher-forced logits, greedy decode, cold/warm continuation, streaming,
+  complete ATEM tool call, cancellation) against
+  [glimmer_real_receipts.json](native/glimmer_real_receipts.json) and check the
+  transcript with `glimmer_real_short_oracle.py`.
+  `sh xinfer/native/real_manual.sh gpu` runs long-context (2261 tokens),
+  mixed concurrent lanes, binary SSD restart and the fresh sealed fixture
+  against `glimmer_real_manual_oracle.py`; it samples RSS/swap/memory pressure.
+  `sh xinfer/native/real_fx.sh gpu` serves the native model through
+  `http_transport.xsh` (`serve_glimmer.xsh`) and drives it with the pinned FX
+  binary. `glimmer_real_reference.py` produces the receipts (pinned oMLX
+  vendored model, plus `receipts-f32` for the dense FP32 diagnostic);
+  `glimmer_pin_verify.py` checks the restored files against the pin.
+  Evidence: [stage6-real.md](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md).

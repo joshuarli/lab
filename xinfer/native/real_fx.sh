@@ -45,7 +45,6 @@ path = sys.argv[1]
 data = json.load(open(path))
 model = data["providers"]["omlx"]["model_metadata"][data["models"]["omlx"]]
 model["max_output_tokens"] = 24
-model["context_window"] = 4096
 json.dump(data, open(path, "w"), indent=2)
 PY
 cd "$run"

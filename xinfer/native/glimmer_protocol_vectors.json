@@ -57,6 +57,11 @@
   {
    "name": "error_tool_no_name",
    "error": "request-tools"
+  },
+  {
+   "name": "fx_integer_temperature",
+   "tokens": 665,
+   "ids_sha256": "1ab73074d9889d79f8a78d7dff7983015fbe5e6203ee14b42c0298db5423c5cb"
   }
  ]
 }
