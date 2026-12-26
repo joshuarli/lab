@@ -724,11 +724,11 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   let reduced = tensor.div(scaled, cap_b)?
   let capped = tensor.tanh(reduced)?
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
-  tensor.eval(logits)?
-  let values = tensor.read_f32(logits)?
-  let start = (n - 1) * cfg.vocab_size
+  let last = tensor.slice(logits, 0, n - 1, n)?
+  tensor.eval(last)?
+  let values = tensor.read_f32(last)?
   Ok(Chunk(cache: Cache(layers: new_layers, offset: cache.offset + n),
-           logits: values[start..values.len()]))
+           logits: values))
 }
 
 ## Generation options for the stateful loop.

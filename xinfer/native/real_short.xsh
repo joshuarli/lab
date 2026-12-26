@@ -21,36 +21,37 @@ proc ids_sha256(ids: List[Int]) -> Result[Str, Error] {
 }
 
 proc row_receipt(row: List[Float], probes: List[Int]) -> Result[Map[Str, Any], Error] {
-  var best = 0
-  var second = 0.0
-  var top: List[List[Any]] = []
-  var used: List[Bool] = [false for i in range(row.len())]
-  for k in range(16) {
-    var bi = -1
-    var bv = 0.0
-    for i in range(row.len()) {
-      if !(used.get(i)?) {
-        let v = row.get(i)?
-        if bi < 0 or v > bv {
-          bi = i
-          bv = v
-        }
+  var ids: List[Int] = []
+  var vals: List[Float] = []
+  var threshold = -1.0e30
+  for i in range(row.len()) {
+    let v = row.get(i)?
+    if v > threshold {
+      var at = ids.len()
+      while at > 0 and vals.get(at - 1)? < v {
+        at -= 1
+      }
+      ids = ids[0..at] + [i] + ids[at..ids.len()]
+      vals = vals[0..at] + [v] + vals[at..vals.len()]
+      if ids.len() > 16 {
+        ids = ids[0..16]
+        vals = vals[0..16]
+      }
+      if ids.len() == 16 {
+        threshold = vals.get(15)?
       }
     }
-    used[bi] = true
-    top += [[bi, bv]]
-    if k == 0 {
-      best = bi
-    }
-    if k == 1 {
-      second = bv
-    }
+  }
+  var top: List[List[Any]] = []
+  for k in range(ids.len()) {
+    top += [[ids.get(k)?, vals.get(k)?]]
   }
   var probes_out: Map[Str, Float] = map.empty()
   for id in probes {
     probes_out = probes_out.set(f"{id}", row.get(id)?)
   }
-  Ok({argmax: best, margin: row.get(best)? - second, top: top, probes: probes_out})
+  let best = ids.get(0)?
+  Ok({argmax: best, margin: vals.get(0)? - vals.get(1)?, top: top, probes: probes_out})
 }
 
 proc chunked_last_logits(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
@@ -173,10 +174,11 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     emit("logits." + entry.name, rows)?
     emit("prompt." + entry.name, {tokens: prompt.len(), sha256: prompt_hash, full: full.len()})?
     if entry.name == "tools" {
+      let tools_body = "{\"stream\":true,\"max_tokens\":24,\"temperature\":0.0," + entry.body.byte_slice(1)
       var srv = server.start_server(model_id, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
       srv = server.set_today(srv, today)
-      srv = server.submit(srv, "t1", entry.body)?
-      let ran = run_server_until_closed(srv, "t1", 40)?
+      srv = server.submit(srv, "t1", tools_body)?
+      let ran = run_server_until_closed(srv, "t1", 50)?
       let slot = ran.server.requests.get("t1")?
       var frames: List[Str] = []
       for ev in ran.events {
