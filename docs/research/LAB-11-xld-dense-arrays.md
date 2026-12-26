@@ -40,3 +40,28 @@ headers); 45 B per row read after P0; for-loop clone +32 MB peak per 1M list.
 ## Decision
 Measure first on reduced row/table kernels with a prototype branch disjoint
 from #1669, then paired xld fixture; route through XSH captain.
+
+### Addendum (2026-12-26): P0b iteration borrowing measured
+
+The P0b prototype (`xld-perf/p0b/`, branch `exp/lab-p0b-iteration-borrow`
+`df7fc21db` on XSH master `803932977`) keeps a shared list as `Arc` plus an
+index while `ForItems`/`CompIterator::Items` iterate instead of cloning through
+`lowered_list_items`.
+
+- Reduced probe (macOS aarch64 verification build, `for_loop_probe.xsh`, 1M
+  Int): `len` 33.56 MB peak / 33.57 MB alloc; `for` was 65.56 MB / 65.57 MB;
+  P0b `for` is 33.56 MB / 33.57 MB (the +32 MB clone is gone), 43/43 native
+  tests pass.
+- Paired xld fixture (xld main `ab69a58`, base XSH `2e7444b0a` vs P0b
+  `df7fc21db`, aarch64 closure, xld-lab, alternating 3 plain + 2 instrumented
+  + 1 runtime-stats each, `XSH_PREPARED_CACHE=off`): outputs byte-identical
+  (12/12 `f6adabb3...`, compare equivalent vs mold, run stdout matches).
+  Execution allocation bytes 15,877,176,521 -> 15,787,980,151 (-89.2 MB,
+  -0.56%); alloc count 92,540,517 -> 92,409,456 (-0.14%); tracked peak
+  450.25 -> 450.25 MB; plain wall median 72,398 -> 56,244 ms and user median
+  63,983 -> 53,037 ms (host load rose during the batch, so timing is noisy;
+  phase CPU 42.17 -> 43.96 s is within noise, emit 15.40 -> 15.66 s).
+  So on the current xld fixture P0b is a small allocation win (-0.6%), not a
+  timing lever — P0 already removed the row-copy cost — while the reduced
+  loop probe shows the 2x peak for loops over a shared list. It is still the
+  right base for P1 (dense iteration must stay borrow-only).
