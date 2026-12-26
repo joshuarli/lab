@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
+import mmap
 import sys
 from pathlib import Path
 
@@ -24,6 +26,7 @@ def main() -> int:
         print(f"missing pinned files: {missing}")
         return 1
     total = 0
+    block = mmap.mmap(-1, 1 << 22)  # page aligned, as uncached reads need
     for name, entry in sorted(expected.items()):
         path = directory / name
         size = path.stat().st_size
@@ -31,12 +34,11 @@ def main() -> int:
             print(f"size mismatch: {name} {size} != {entry['size']}")
             return 1
         digest = hashlib.sha256()
-        with path.open("rb") as handle:
-            while True:
-                chunk = handle.read(1 << 22)
-                if not chunk:
-                    break
-                digest.update(chunk)
+        with path.open("rb", buffering=0) as handle:
+            # Keep 20 GB of checkpoint out of the file cache: the model is loaded right after this.
+            fcntl.fcntl(handle, fcntl.F_NOCACHE, 1)
+            while count := handle.readinto(block):
+                digest.update(memoryview(block)[:count])
         if digest.hexdigest() != entry["sha256"]:
             print(f"sha256 mismatch: {name}")
             return 1
