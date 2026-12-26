@@ -1,0 +1,14 @@
+load ms: xinfer 208, mlx 6029
+case | same prompt | same argmax | same tokens | largest logit difference | prefill tok/s, xinfer and mlx | decode tok/s, xinfer and mlx
+2k/64 | True | True | 32 of 32 | 0.562 | 127.1 192.4 | 5.5 19.7
+2k/512 | True | True | 26 of 32 | 1.188 | 110.7 525.3 | 5.0 16.0
+8k/64 | True | True | 4 of 32 | 1.188 | 156.7 389.8 | 1.4 3.9
+8k/512 | True | True | 32 of 32 | 1.000 | 77.9 636.8 | 1.6 18.7
+bf16 rc=1
+load ms: xinfer 208, mlx 6670
+case | same prompt | same argmax | same tokens | largest logit difference | prefill tok/s, xinfer and mlx | decode tok/s, xinfer and mlx
+2k/64 | True | True | 26 of 32 | 1.857 | 127.1 73.3 | 5.5 16.4
+2k/512 | True | True | 26 of 32 | 1.697 | 110.7 344.8 | 5.0 9.8
+8k/64 | True | True | 4 of 32 | 2.271 | 156.7 255.6 | 1.4 1.0
+8k/512 | True | True | 4 of 32 | 2.920 | 77.9 100.0 | 1.6 0.7
+f32 rc=1

@@ -1,0 +1,9 @@
+pin verified: 13 files 20587242527 bytes revision a1db109ecb5c61a0d95db69aa093311d5c7a0165
+xsht check: 1 file in 0.34s (thread time by stage: discover 0.00s, load 0.05s, check 0.19s, lower 0.08s)
+server ready port 8000
+fx rc=0 seconds=274
+ok--- fx stderr ---
+[notice] 60 skill descriptions were cut to the skill_description_bytes limit set by default
+--- server log ---
+READY 8000
+DONE chats=1 steps=180 port=8000

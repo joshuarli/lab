@@ -142,6 +142,16 @@ All timings above are debug-build functional costs. The release follow-up
 ([record](2026-12-26-xinfer-release.md)) re-ran `real-short` and `real-manual`
 with BF16 donor-equivalent semantics and the restored pre-registered tolerance:
 both passed with max_abs 0.0 (5e-7 receipt rounding), the real FX turn completed
-in 274 s, and an 8261-token prompt was qualified against plain MLX. The FX gap
-and the precision discrepancy are closed; the remaining gaps are listed in the
+in 274 s, and an 8261-token prompt matched plain MLX BF16 in prompt digest, argmax and
+first token (chunked-prefill probe logits differ by up to 1.188, outside the
+restored `max(2e-2, 2e-2*abs)` tolerance; see the review correction below).
+The FX gap and the full-graph precision discrepancy are closed; the remaining
+gaps are listed in the
 [closing-set follow-up](2026-12-25-xinfer-xinf6.md#release-follow-up-and-precision-resolution-append-only-2026-12-26).
+
+Follow-up review correction (2026-12-26): the precision resolution covers
+full-graph forwards (bit-exact); the chunked prefill path's sliding-window
+truncation differs from the donor chunked path by 0.5625 on the 2261-token
+window prompt, so the 8K probe-logit criterion is not met under the restored
+tolerance. The support numbers are committed in
+`2026-12-26-xinfer-bf16-exactness.json` and `2026-12-26-xinfer-donor-chunk.json`.

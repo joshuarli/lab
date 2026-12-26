@@ -302,3 +302,35 @@ in the [release follow-up record](2026-12-26-xinfer-release.md); transcripts are
   truncation path differs from the donor chunked path by 0.5625 (visible key
   sets identical) and no chunk beyond 8261 tokens was measured; XINF-7
   optimization (decode/prefill cost, mask construction) is not started.
+
+- Follow-up review corrections (append-only, 2026-12-26 after independent
+  review of the release follow-up):
+  - The precision resolution applies to full-graph forwards, which are
+    bit-exact with the donor. The chunked prefill path (`forward_cached`)
+    differs from the donor's chunked path by 0.5625 probe max on the
+    2261-token window prompt (XSH additive BF16 mask over 2080 stored keys
+    versus donor `causal` with `window_size=2048` over 2079 rotating keys;
+    same visible keys), so the 8K probe-logit criterion is not met under the
+    restored `max(2e-2, 2e-2*abs)` tolerance on the chunked path. The
+    donor's own chunked versus full drift is recorded in
+    `2026-12-26-xinfer-donor-chunk.json` (probe max 1.5 / RMS 0.499 / row max
+    2.73 on window; 0.25 warm drift) and XSH chunked-32 equals donor
+    chunked-32 for `tools` (0.0).
+  - Supporting measurements are committed in
+    `2026-12-26-xinfer-bf16-exactness.json` (tiny BF16 fixture trace, real
+    `hi` full-forward trace equality at 0.0 including all 202,048 logits,
+    standalone 2261-token forward 20.207 s and 4.4 GB RSS, FX rc 0 in 274 s)
+    and `2026-12-26-xinfer-real-fx.log`; the tiny BF16 fixture is a CPU
+    regression in `make xinfer-native-check`
+    (`xinfer/native/glimmer_bf16_test.sh`).
+  - `prefix_cache` identity version bumped from 2 to 3 so blocks persisted by
+    the previous FP32-activation graph are invalidated instead of silently
+    rounded to BF16 on restore; the block file format (version 1) is
+    unchanged.
+  - The registered speed design called two repetitions per arm; the committed
+    arms are one run per case per arm on a shared host (deviation recorded in
+    the release record), and `real_speed.sh` now checks `vm.memory_pressure`
+    above 1 and logs it.
+  - `tensor.sdpa` doc states the additive mask contract; `scale`,
+    `dequantize`, `quantized_matmul` and `rope` docs state BF16 acceptance and
+    rotation of the leading `dims` features; `rope` requires rank at least 3.

@@ -31,7 +31,10 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/http_serve_smoke.xsh xinfer/native/http_live_smoke.py \
   xinfer/native/glimmer_protocol_test.sh xinfer/native/glimmer_protocol_test.xsh \
   xinfer/native/glimmer_protocol_oracle.py xinfer/native/glimmer_protocol_vectors.json \
+  xinfer/native/glimmer_bf16_test.sh xinfer/native/glimmer_bf16_test.xsh \
+  xinfer/native/glimmer_bf16_oracle.py xinfer/native/glimmer_bf16_oracle.json \
   xinfer/fixtures/glimmer-protocol-bodies.json \
+  xinfer/fixtures/mini-a-bf16.json xinfer/fixtures/mini-a-bf16.safetensors \
   xinfer/fixtures/glimmer-real-cases.json xinfer/fixtures/glimmer-real-sealed.json \
   xinfer/native/glimmer_real_cases.py xinfer/native/glimmer_real_reference.py \
   xinfer/native/glimmer_real_short_oracle.py xinfer/native/glimmer_real_manual_oracle.py \

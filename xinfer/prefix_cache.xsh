@@ -761,7 +761,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
     Ok(_) => ()
   }
   let id_path = identity_rel(store)?
-  let wanted = Identity(version: 2, model_id: model_id, model: model, block_size: block_size)
+  let wanted = Identity(version: 3, model_id: model_id, model: model, block_size: block_size)
   var fresh = true
   var mismatch = false
   match root.read_text(id_path) {
@@ -777,7 +777,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
               mismatch = true
             },
             Ok(existing) => {
-              if existing.version != 2 or existing.model_id != model_id or existing.model != model
+              if existing.version != 3 or existing.model_id != model_id or existing.model != model
                  or existing.block_size != block_size {
                 mismatch = true
               } else {

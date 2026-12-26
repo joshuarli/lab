@@ -98,7 +98,7 @@ def compare(xinfer: Path, mlx: Path) -> int:
         b = theirs["cases"][name]
         prompt = a["prompt_tokens"] == b["prompt_tokens"] and a["prompt_sha256"] == b["prompt_sha256"]
         argmax = a["last"]["argmax"] == b["last"]["argmax"]
-        gaps = [(abs(a["last"]["probes"][key] - value), max(1.5, 0.15 * abs(value))) for key, value in b["last"]["probes"].items()]
+        gaps = [(abs(a["last"]["probes"][key] - value), max(2e-2, 2e-2 * abs(value))) for key, value in b["last"]["probes"].items()]
         same = 0
         for left, right in zip(a["tokens"], b["tokens"]):
             if left != right:

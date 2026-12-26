@@ -654,9 +654,9 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     var q_ready = q_scaled
     var k_ready = k3
     if theta > 0.0 {
-      let q_rot = glimmer.rope(tensor.transpose(q_scaled, [1, 0, 2])?, theta, cache.offset, device)?
+      let q_rot = glimmer.rope(tensor.transpose(q_scaled, [1, 0, 2])?, theta, cache.offset)?
       q_ready = tensor.transpose(q_rot, [1, 0, 2])?
-      let k_rot = glimmer.rope(tensor.transpose(k3, [1, 0, 2])?, theta, cache.offset, device)?
+      let k_rot = glimmer.rope(tensor.transpose(k3, [1, 0, 2])?, theta, cache.offset)?
       k_ready = tensor.transpose(k_rot, [1, 0, 2])?
     }
     let old = cache.layers.get(li)?

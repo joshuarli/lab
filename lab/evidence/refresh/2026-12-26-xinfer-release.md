@@ -38,8 +38,15 @@ below are upper bounds, not clean benchmarks. Release native kit
 `mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @ `a1db109e...` verified (13 files,
 20,587,242,527 bytes) before every session; one GPU job at a time. Raw records:
 `2026-12-26-xinfer-real-short.jsonl`, `2026-12-26-xinfer-real-manual.jsonl`,
-`2026-12-26-xinfer-real-manual-memory.txt`, `2026-12-26-xinfer-real-fx.*`, and
-`2026-12-26-xinfer-speed-{xinfer.jsonl,mlx-bf16.json,mlx-f32.json}`.
+`2026-12-26-xinfer-real-manual-memory.txt`, `2026-12-26-xinfer-real-fx.*`
+(including `2026-12-26-xinfer-real-fx.log` with the console rc and seconds),
+`2026-12-26-xinfer-speed-{xinfer.jsonl,mlx-bf16.json,mlx-f32.json}`,
+`2026-12-26-xinfer-bf16-exactness.json` (tiny fixture, real trace, full-graph
+window forward and chunked comparison numbers), and
+`2026-12-26-xinfer-donor-chunk.json` (donor chunked/full/warm probe output).
+Runners: `xinfer/native/glimmer_real_trace.py`, `xinfer/native/glimmer_real_chunk.py`;
+the tiny BF16 fixture (`xinfer/fixtures/mini-a-bf16.*`) is a CPU regression in
+`make xinfer-native-check` (`xinfer/native/glimmer_bf16_test.sh`).
 
 ### Release build — passes
 
@@ -49,10 +56,14 @@ native tests; `make xinfer-native-check` passes all 65 offline checks
 the changes below. All scripts use `target/release` and the default FX
 timeouts (no 90-minute overrides).
 
-### Precision discrepancy — resolved by donor-equivalent BF16 semantics
+### Precision discrepancy — resolved for full-graph forwards (chunked prefill path remains)
 
 The XINF-6 tolerance revision existed because XSH ran FP32 activations while
-the pinned oMLX model runs BF16. The graph now keeps the checkpoint's dtype:
+the pinned oMLX model runs BF16. The full-graph forward path now keeps the
+checkpoint's dtype and matches the donor bit-for-bit (below). The chunked
+prefill path (`generation.forward_cached`) matches the donor's chunked path
+for `tools` but differs from it in the sliding-window truncation kernel path
+(documented below), so the resolution is stated for full-graph forwards only:
 new generic `tensor.sdpa` (`mlx_fast_scaled_dot_product_attention` with the
 additive BF16 mask) and `tensor.rope` (`mlx_fast_rope`) primitives registered
 in `xsh.patch` and `tensor.rs`; BF16 accepted by `quantized_matmul`,
@@ -87,16 +98,20 @@ fused kernel by 2e-5.
   back to the config activation dtype (lossless for BF16; block format
   unchanged), and the sealed loop compares full-graph forwards.
 - Chunked prefill execution-shape drift (donor itself is not bit-stable across
-  shapes): donor chunked-32 versus its own full forward on the 2261-token
-  window prompt differs by probe max 1.5 (RMS 0.499, row max 2.73); cold
-  chunked-32 versus warm 153-prefill plus one-token decode drifts 0.25.
-  XSH chunked-32 equals donor chunked-32 exactly for `tools` (0.0; both
-  0.125 from the full receipt). On the 2261-token window prompt the
-  sliding-window truncation path differs from donor chunked by 0.5625 (probe
-  max): XSH applies an additive BF16 array mask over 2080 stored keys where
-  the donor passes `causal` with `window_size=2048` over its 2079-key
-  RotatingKVCache layout (same visible key sets). The cold-warm limit is set
-  to 0.5 with the donor's measured 0.25 drift recorded; XSH reproduces 0.25.
+  shapes; see `2026-12-26-xinfer-donor-chunk.json`): donor chunked-32 versus
+  its own full forward differs by probe max 0.25 / top max 0.53 / row max 0.66
+  on `hi`, by probe max 1.5 / RMS 0.499 / top max 1.94 / row max 2.73 on the
+  2261-token window prompt, and by 0.125 on `tools`; cold chunked-32 versus
+  warm 153-prefill plus one-token decode drifts 0.25. XSH chunked-32 equals
+  donor chunked-32 exactly for `tools` (probe max 0.0, nonzero probes 0; both
+  0.125 from the full receipt) and on the 2261-token window prompt differs
+  from donor chunked by 0.5625 (probe max, 52 of 64 probes): XSH applies an
+  additive BF16 array mask over 2080 stored keys where the donor passes
+  `causal` with `window_size=2048` over its 2079-key RotatingKVCache layout
+  (same visible key sets); `tensor.sdpa` currently exposes only the additive
+  mask mode, so XSH cannot issue the donor's windowed-causal call. This is an
+  open gap, not a resolution. The cold-warm limit is set to 0.5 with the
+  donor's measured 0.25 drift recorded; XSH reproduces 0.25.
 
 ### FX turn (`6/real-manual/fx`) — passes in release
 
@@ -123,23 +138,38 @@ or FP32 for the unquantized parameters). Numbers are tok/s (prefill / decode):
 
 - 8261-token prompt: same prompt digest and argmax (`328`) as plain MLX BF16
   in all four runs; greedy token prefixes agree 32/32 (2k/64, 8k/512), 26/32
-  (2k/512) and 4/32 (8k/64); probe logits agree within 1.188 on all four runs,
-  under the compare script's `max(1.5, 0.15*abs)` bound but not under the
-  restored 2e-2 full-forward tolerance (the drift is the chunked
-  sliding-window kernel path above).
+  (2k/512) and 4/32 (8k/64); probe logits agree within 0.562 / 1.188 / 1.188 /
+  1.000 on the four runs. The 8K criterion in the registered design requires
+  the 64 probes within the XINF-6 tolerance, now restored to
+  `max(2e-2, 2e-2*abs)`. `glimmer_real_speed.py compare` now enforces that
+  bound: **the 8K logits criterion is not met on the chunked path** (all four
+  runs fail it; 59x the bound at 8k/64 and 8k/512), while prompt digest,
+  argmax, first token and most greedy tokens pass. The difference is the
+  chunked sliding-window kernel path above; the full-graph path is bit-exact.
 - Against the pinned F32 MLX arm, probes differ up to 2.92 (8k/512;
   1.86/1.70/2.27/2.92) because xinfer now runs BF16 like the checkpoint.
 - Loading: xinfer 0.2 s model load (release, native BF16 weights),
   MLX 6.0-6.7 s; first xinfer forward 2.6 s. Weight bytes 16.71 GB (BF16) /
   18.46 GB (FP32 arm); MLX peak memory 17.8-20.1 GB.
-- Decision per the registered rules: on the cleaner 2k rows xinfer decode is
-  about one third of FP32 MLX (5.5 vs 16.4 tok/s; BF16 MLX 19.7) and prefill
-  is 1.7x faster than FP32 MLX but 1.5-4.7x slower than BF16 MLX (mask
-  construction and per-op XSH calls dominate, e.g. chunk 512 mask lists).
-  **The loss is in the XSH graph and its calls; work there first (XINF-7).**
-  BF16 MLX at 19.7 decode tok/s over 16.71 GB of weights reads about 329 GB/s,
-  at least Blood's reported ~316 GB/s, so custom Metal kernels are not
-  indicated. XINF-7 stays unstarted until the principal accepts XINF-6.
+- Protocol deviation (append-only): the registered design runs each case
+  twice per arm; the committed arms hold one run per case per arm because
+  shared-host load made each arm take 15 minutes or more. `real_speed.sh` now
+  checks `vm.memory_pressure` (stop above 1) and logs `memory_pressure`
+  before a run; the stop rule was not triggered (`vm.memory_pressure` 0 at
+  check time). Single runs are upper bounds on a loaded host.
+- Decision per the registered rules: on both 2k rows xinfer decode is about
+  one third of FP32 MLX (5.5 vs 16.4 tok/s at chunk 64; 5.0 vs 9.8 at chunk
+  512; BF16 MLX 19.7 and 16.0). Prefill is mixed: faster than FP32 MLX at
+  2k/64 (127.1 vs 73.3 tok/s) but 3.1x slower than FP32 MLX at 2k/512
+  (110.7 vs 344.8; 4.7x slower than BF16 MLX 525.3), and 1.5-8.2x slower than
+  BF16 MLX across the four rows (mask construction and per-op XSH calls
+  dominate, e.g. chunk 512 mask lists). At 8k, xinfer decode is 1.4-1.6 tok/s
+  against FP32 MLX 1.0-0.7 and BF16 MLX 3.9-18.7; prefill is 156.7/77.9
+  against FP32 255.6/100.0 and BF16 389.8/636.8. **The decode loss is in the
+  XSH graph and its calls; work there first (XINF-7).** BF16 MLX at 19.7
+  decode tok/s over 16.71 GB of weights reads about 329 GB/s, at least
+  Blood's reported ~316 GB/s, so custom Metal kernels are not indicated.
+  XINF-7 stays unstarted until the principal accepts XINF-6.
 
 ### Remaining gaps after this follow-up
 
@@ -152,5 +182,17 @@ or FP32 for the unquantized parameters). Numbers are tok/s (prefill / decode):
 - Chunked-prefill sliding-window truncation uses an explicit mask rather than
   the donor's windowed-causal kernel path (0.5625 drift on the 2261-token
   window prompt, 1.0-1.19 in the 8K speed runs); visible key sets are
-  identical and the full-graph path is exact.
+  identical and the full-graph path is exact, but the 8K probe-logit criterion
+  is not met under the restored `max(2e-2, 2e-2*abs)` tolerance on the
+  chunked path.
+- Legacy KV blocks from the previous FP32-activation build are invalidated by
+  the prefix identity version bump (2 to 3); `identity_of` still hashes only
+  model/config/quant text, with the activation dtype implied by the bumped
+  identity version.
+- The speed arms were run once per case per arm (design says twice); see the
+  protocol deviation above.
+- `real_short.xsh` switches from the full graph to chunked prefill only above
+  4096 tokens; every committed real-short case is 2261 tokens or fewer, so
+  that branch has no committed transcript (chunked prefill is qualified by
+  the warm/cold check, `real_speed` and `real_manual`).
 - Timings come from a loaded shared host; XINF-7 optimization is not started.

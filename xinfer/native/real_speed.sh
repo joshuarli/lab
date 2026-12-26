@@ -12,6 +12,10 @@ root=$PWD
 model=${XINFER_GLIMMER_MODEL:-"$root/.work/tmp/x6/model"}
 meta=${XINFER_GLIMMER_METADATA:-"$root/.work/tmp/x6/hf"}
 python=${XINFER_ORACLE_PYTHON:-"$root/.work/tmp/x6/venv-oracle/bin/python"}
+pressure=$(sysctl -n vm.memory_pressure 2>/dev/null || echo 0)
+echo "memory_pressure=$pressure"
+if [ "$pressure" -gt 1 ] 2>/dev/null; then echo "memory pressure $pressure; stopping" >&2; exit 1; fi
+memory_pressure | tail -1 || true
 work=$root/.work/tmp/xinfer-native
 bin=$work/xsh/target/release
 export TMPDIR="$root/.work/tmp"

@@ -1,0 +1,113 @@
+{
+ "donor": "vendored oMLX muse_glimmer model, mlx 0.32.5, default device; xinfer revision 84ae2b0 semantics",
+ "tiny_fixture": {
+  "fixture": "xinfer/fixtures/mini-a-bf16.safetensors",
+  "trace": "xinfer/native/glimmer_real_trace.py",
+  "trace_layers_max": 0.0,
+  "trace_logits_max": 4.92187499999408e-07,
+  "trace_note": "logits difference is six-decimal donor JSON rounding; xinfer/native/glimmer_bf16_test.sh CPU check compares 48 logits at tolerance 1e-5 (measured 5e-07)"
+ },
+ "real_hi_153": {
+  "prompt_sha256_16": "d52f60d475521045",
+  "tokens": 153,
+  "compared_keys": {
+   "embedding": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer0.normed": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer0.attn": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer0.post_attn": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer0.swiglu": [
+    0.0,
+    19968,
+    19968
+   ],
+   "layer0.mlp": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer0.out": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer1.normed": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer1.attn": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer1.mlp": [
+    0.0,
+    6656,
+    6656
+   ],
+   "layer1.out": [
+    0.0,
+    6656,
+    6656
+   ],
+   "final_norm": [
+    0.0,
+    6656,
+    6656
+   ],
+   "logits": [
+    0.0,
+    202048,
+    202048
+   ]
+  },
+  "format": "[max_abs_diff, equal_elements, length]",
+  "runner": "xinfer/native/glimmer_real_trace.py trace OUT && xinfer/native/glimmer_real_trace.py compare donor.json candidate.json"
+ },
+ "window_full_graph": {
+  "tokens": 2261,
+  "probe_max": 0.0,
+  "top_max": 0.0,
+  "argmax": 328,
+  "margin": 15.859375,
+  "standalone_elapsed_s": 20.207,
+  "standalone_max_rss_bytes": 4417175552
+ },
+ "xsh_chunked32_vs_donor_chunked32": {
+  "window": {
+   "probe_max": 0.5625,
+   "nonzero_probes": 52,
+   "probes": 64
+  },
+  "tools": {
+   "probe_max": 0.0,
+   "nonzero_probes": 0,
+   "probes": 64
+  },
+  "note": "window differs in the sliding-window truncation kernel path (XSH additive BF16 mask over 2080 stored keys vs donor causal window_size=2048 over 2079 rotating keys; identical visible sets)"
+ },
+ "donor_chunk": "2026-12-26-xinfer-donor-chunk.json",
+ "fx": {
+  "rc": 0,
+  "seconds": 274,
+  "answer": "ok",
+  "server": "DONE chats=1 steps=180 port=8000",
+  "log": "2026-12-26-xinfer-real-fx.log"
+ }
+}

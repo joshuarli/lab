@@ -87,7 +87,7 @@ struct MapStringToString { ctx: *mut c_void }
 #[derive(Clone, Copy)]
 struct MapIterator { ctx: *mut c_void, map_ctx: *mut c_void }
 
-// mlx-c 3a683463, mlx/c/array.h, stream.h, ops.h, vector.h and error.h.
+// mlx-c 3a683463, mlx/c/array.h, stream.h, ops.h, fast.h, vector.h and error.h.
 unsafe extern "C" {
     unsafe fn mlx_set_error_handler(handler: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void,
                              dtor: Option<extern "C" fn(*mut c_void)>);
@@ -814,7 +814,7 @@ impl Tensor {
         let dims = i32::try_from(dims).map_err(|_| Fault::Shape)?;
         let offset = i32::try_from(offset).map_err(|_| Fault::Shape)?;
         let shape = self.shape();
-        if shape.len() < 2 || dims <= 0 || dims % 2 != 0 || i64::from(dims) > shape[shape.len() - 1] as i64 || offset < 0 {
+        if shape.len() < 3 || dims <= 0 || dims % 2 != 0 || i64::from(dims) > shape[shape.len() - 1] as i64 || offset < 0 {
             return Err(Fault::Shape);
         }
         let mut array = Array { ctx: null_mut() };

@@ -540,7 +540,7 @@ export proc act_cast(x: Tensor, dtype: Str) -> Result[Tensor, Error] {
 ## Q/K scaling: FP32 multiply then round to the activation dtype.
 export proc qk_scale(x: Tensor, factor: Float, cfg: Config) -> Result[Tensor, Error] {
   if cfg.dtype == "bf16" {
-    let x32 = tensor.astype(x, "f32")?
+    let x32 = to_f32_act(x)?
     tensor.astype(tensor.scale(x32, factor)?, "bf16")
   } else {
     tensor.scale(x, factor)
@@ -548,7 +548,7 @@ export proc qk_scale(x: Tensor, factor: Float, cfg: Config) -> Result[Tensor, Er
 }
 
 ## Half-split RoPE starting at absolute position `start` through MLX fast RoPE.
-export proc rope(x: Tensor, theta: Float, start: Int, device: Str) -> Result[Tensor, Error] {
+export proc rope(x: Tensor, theta: Float, start: Int) -> Result[Tensor, Error] {
   let shape = tensor.shape(x)?
   let rank = shape.len()
   if rank != 3 {
@@ -684,8 +684,8 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
     var q_h = q_t
     var k_h = k_t
     if theta > 0.0 {
-      q_h = rope(q_t, theta, 0, device)?
-      k_h = rope(k_t, theta, 0, device)?
+      q_h = rope(q_t, theta, 0)?
+      k_h = rope(k_t, theta, 0)?
     }
     let v_h = tensor.transpose(v3, [1, 0, 2])?
     if trace {
