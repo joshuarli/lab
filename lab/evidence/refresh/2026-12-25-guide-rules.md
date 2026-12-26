@@ -130,3 +130,52 @@ the new text leaves out. The first round's limits hold here too, and more strong
 written from failures on all 96 tasks. Only `pre5` can show a gain on fresh tasks.
 
 Nothing above this line changes after this round's first call.
+
+## Second round: results
+
+All 384 trials finished and none was run again. Cost: 0.97 dollars.
+
+| Arm | First program correct | First program passes the checker | Solved within three | Programs written | Tokens per solved task |
+| --- | --- | --- | --- | --- | --- |
+| `guide` | 43 of 96 | 51 | 83 | 145 | 14,602 |
+| `old` | 64 | 71 | 87 | 122 | 11,301 |
+| `full` | 74 | 79 | 90 | 118 | 11,037 |
+| `compact` | 65 | 77 | 84 | 121 | 11,078 |
+
+| Comparison | First program | Within three |
+| --- | --- | --- |
+| `full` − `guide` | +32.3 (+20.8 to +43.8) | +7.3 (0.0 to +15.6) |
+| `compact` − `guide` | +22.9 (+11.5 to +34.4) | +1.0 (−6.2 to +8.3) |
+| `compact` − `full` | −9.4 (−19.8 to +1.0) | −6.2 (−13.5 to +1.0) |
+| `old` − `guide` | +21.9 (+9.4 to +34.4) | +4.2 (−4.2 to +12.5) |
+| `full` − `old` | +10.4 (−1.0 to +21.9) | +3.1 (−4.2 to +10.4) |
+
+On `pre4` alone (24 tasks): `guide` 15, `old` 16, `full` 19, `compact` 17.
+
+**`full` meets the rule.** `compact` also beats `guide` but is more than 3 points below `full`, so it
+is not proposed. It used no fewer tokens either: the shorter text was offset by more failed programs.
+`old` repeated its lead over `guide` exactly.
+
+With `full`, 17 first programs were refused and 5 ran and failed or were wrong. No cause accounts for more than 3.
+
+## Third round: design, written before its first run
+
+`full` leaves out things that programs outside these tasks need: the limits of `FsRoot`, `run.status`,
+`export proc` and documentation comments, `settle: true`, `json.schema` and the porting guides.
+[`merged`](guide-rules/merged.md) puts them back and is the generated page an XSH pull request would ship.
+It also corrects two statements of `full`: a field read unwraps a `Result` by itself, and a `proc` without
+a value may `fail` without declaring one.
+
+Arms `guide`, `full` and `merged`, otherwise as above: 288 trials, 2 dollars at most.
+
+```text
+83df06ac0849628ea094e4ea77492b522e93ad1cc2537084e585d18d45f8ace8  guide.md
+cbc68d4357fa822abd5c12ff57b44fbd1f40e2881312c2437d5444ef14d14659  full.md
+e3539b2e7662167e71f37ba92b4a57a6c49a0a199eedc3809a258c4336f3d061  merged.md
+```
+
+**Rule.** Propose `merged` if it is above `guide` with an interval above zero, solves no more than 5 points
+fewer tasks within three programs than `guide`, and is at most 5 points below `full` on first programs.
+Otherwise propose nothing and look at which restored part costs the most.
+
+Nothing above this line changes after this round's first call.
