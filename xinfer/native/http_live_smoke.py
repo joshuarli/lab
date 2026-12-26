@@ -34,6 +34,9 @@ COPY = [
     "xinfer/glimmer.xsh",
     "xinfer/tokenizer.xsh",
     "xinfer/generation.xsh",
+    "xinfer/glimmer_template.xsh",
+    "xinfer/glimmer_unicode.xsh",
+    "xinfer/wire_json.xsh",
     "xinfer/policy/admission.xsh",
 ]
 
