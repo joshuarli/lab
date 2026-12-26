@@ -1,0 +1,2 @@
+rust	emit_load_detail	sections_bytes=6827608	acc=241766
+rust	emit_load	ns=73942416	allocs=5727	bytes=18708044	peak=18706880	live=6828760	acc=241766
