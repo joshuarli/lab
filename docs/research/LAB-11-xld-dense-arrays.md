@@ -92,10 +92,10 @@ Not ready to land: full `LoweredValue` wildcard audit + `cargo test --lib`,
 prepared-image dense tag (currently aliases to `List`), `UInt`/`Float`/`Bool`
 variants, and paired xld fixture measurement after it lands.
 
-### Addendum (2026-12-26): P1 branch ready for review (XSH `ccb8da891`)
+### Addendum (2026-12-26): P1 branch ready for review (XSH `9e6627846`)
 
-`exp/lab-p1-dense-list` rebased on XSH master `12107b5fc` (`ccb8da891`,
-includes #1669, P0b #1688, #1686, #1689, #1690, #1691); patch
+`exp/lab-p1-dense-list` rebased on XSH master `2be6974b1` (`9e6627846`,
+includes #1669, P0b #1688, #1686, #1689, #1690, #1691, #1692); patch
 `xld-perf/p1/dense-prototype/dense-list.patch`; summary
 `xld-perf/p1/dense-prototype/FINAL.md`. Review fixes from the XSH captain:
 dense iteration through P0b's `LoweredListItems::Dense`, exhaustive
@@ -109,6 +109,6 @@ dense image encoding + malformed rejection filed as XSH-717 in `TODO.md`.
 
 Verification on aarch64: `cargo test -p xsh --lib` 3735 passed / 0 failed /
 15 ignored; three integration ratchets pass; 15 native files 123 passed;
-`xsht check --summary .` 2408 files clean. Final kernels (master `12107b5fc` +
+`xsht check --summary .` 2408 files clean. Final kernels (master `2be6974b1` +
 patch): 1M `Int` peak 4.00x / alloc 3.99x; 1M `Int?` 3.94x / 3.94x; 10k x 40
 `Int?` rows peak 2.79x / alloc 1.53x.

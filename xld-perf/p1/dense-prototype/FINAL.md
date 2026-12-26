@@ -1,8 +1,8 @@
-# P1 dense scalar lists: final prototype state (XSH `exp/lab-p1-dense-list` `ccb8da891`)
+# P1 dense scalar lists: final prototype state (XSH `exp/lab-p1-dense-list` `9e6627846`)
 
-Branch `exp/lab-p1-dense-list` at `ccb8da891` on XSH master `12107b5fc`
+Branch `exp/lab-p1-dense-list` at `9e6627846` on XSH master `2be6974b1`
 (includes #1669, P0b #1688, #1686 byte paths, #1689, #1690 SmallVec arguments,
-#1691 in-place bytes); patch `dense-list.patch` here (23 files, +1038/-74 on
+#1691 in-place bytes, #1692); patch `dense-list.patch` here (23 files, +1038/-74 on
 master). Pushed to `laputa-systems/xsh` for the XSH captain's PR after review.
 
 ## What changed from the first prototype
@@ -27,7 +27,7 @@ master). Pushed to `laputa-systems/xsh` for the XSH captain's PR after review.
   output). The tagged dense encoding and malformed rejection are filed as
   XSH-717 in `TODO.md` (Next bumped to 718).
 
-## Verification on `ccb8da891` (macOS aarch64)
+## Verification on `9e6627846` (macOS aarch64)
 
 - `cargo test --locked -p xsh --lib`: 3735 passed, 0 failed, 15 ignored.
 - `cargo test --locked --profile verification --target aarch64-apple-darwin
@@ -41,7 +41,16 @@ master). Pushed to `laputa-systems/xsh` for the XSH captain's PR after review.
   callable lists, slicing): 123 passed, 0 failed.
 - `xsht check --summary .`: 2,408 files, no diagnostics.
 
-## Final reduced-kernel numbers (new fixture, master `12107b5fc` + patch)
+Re-verified after the rebase onto master `2be6974b1` (`9e6627846`):
+`cargo build --profile verification --target aarch64-apple-darwin` succeeds;
+the three integration ratchets above pass (`scalar_list_comprehensions_use_dense_storage`
+1.48 s, `for_and_comprehension_iteration_borrow_shared_lists` 0.62 s,
+`comprehension_and_literal_list_reads_do_not_copy_rows` 0.16 s) and
+`xsht check --summary .` reports 2,408 files with no diagnostics. The lib
+suite and native subset were run on the previous head `ccb8da891` (3735 / 123
+passing); the rebase only picked up #1692's module-graph commits.
+
+## Final reduced-kernel numbers (new fixture, master `2be6974b1` + patch)
 
 `tests/fixtures/runtime/dense-list-scalar-scaling.xsh`, `xsht runtime-stats`,
 `XSH_PREPARED_CACHE=off`, raw JSON in
