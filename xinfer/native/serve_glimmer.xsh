@@ -1,4 +1,5 @@
 use server
+use memory
 use tokenizer
 use glimmer
 use http_transport
@@ -10,6 +11,8 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let port = (argv.get(2) ?? "8000").parse_int()?
   let max_chats = (argv.get(3) ?? "1").parse_int()?
   let max_steps = (argv.get(4) ?? "100000000").parse_int()?
+  let guard_floor_mb = (argv.get(5) ?? "2048").parse_int()?
+  let guard_sample_every = (argv.get(6) ?? "8").parse_int()?
   let root = fs.open_root(p".")?
   let cfg_text = root.read_text(p"config.json")?
   let cfg = glimmer.parse_config(cfg_text)?
@@ -38,7 +41,8 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let port_path: Path = "port.txt"
   port_path.write(f"{listener.port}")?
   print --flush f"READY {listener.port}"
-  let report = http_transport.serve_listener(today, listener, max_chats, max_steps)?
-  print --flush f"DONE chats={report.chats} steps={report.steps} port={report.port}"
+  let gate = memory.start(guard_floor_mb * 1048576, guard_sample_every)?
+  let report = http_transport.serve_listener_guarded(today, listener, max_chats, max_steps, gate)?
+  print --flush f"DONE chats={report.chats} steps={report.steps} port={report.port} guard_samples={report.guard_samples} guard_limited={report.guard_limited}"
   Ok(())
 }

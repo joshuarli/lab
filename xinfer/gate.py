@@ -35,7 +35,7 @@ def git(*args: str) -> str:
 
 def ledger() -> dict[str, str | None]:
     raw = (ROOT / "cases.txt").read_bytes()
-    require(sha256(raw).hexdigest() == "78ab1189bb60e12409e2ac335af2910c1042998bc310747b8c8b0b2b6cf5a5ef",
+    require(sha256(raw).hexdigest() == "5325f8af180b4c178ea4780ef2884041edd7da65cad0de128d172a791d9a918e",
             "case ledger changed")
     cases = {}
     for line in raw.decode().splitlines():

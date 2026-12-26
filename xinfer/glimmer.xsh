@@ -558,29 +558,25 @@ export proc rope(x: Tensor, theta: Float, start: Int) -> Result[Tensor, Error] {
   tensor.rope(x, dim, theta, start)
 }
 
-## Cast an additive attention mask to the activation dtype for the fast attention op.
-export proc sdpa_mask(cfg: Config, mask: Tensor) -> Result[Tensor, Error] {
-  if cfg.dtype == "bf16" {
-    tensor.astype(mask, "bf16")
-  } else {
-    Ok(mask)
-  }
-}
-
-## Attention over heads-first q/k/v. BF16 uses the donor fast attention op; FP32 uses explicit FP32 softmax.
-export proc attention_joined(cfg: Config, q_h: Tensor, k_h: Tensor, v_h: Tensor, mask: Tensor, scale: Float,
-                             heads: Int, rows: Int, dim: Int, group: Int) -> Result[Tensor, Error] {
+## Causal windowed attention over heads-first q/k/v through the donor fast attention op (no mask tensor).
+export proc attention_windowed(q_h: Tensor, k_h: Tensor, v_h: Tensor, window: Int, scale: Float,
+                               heads: Int, rows: Int, dim: Int) -> Result[Tensor, Error] {
   let k_shape = tensor.shape(k_h)?
   let kv_heads = k_shape.get(0)?
   let cols = k_shape.get(1)?
-  if cfg.dtype == "bf16" {
-    let q4 = tensor.reshape(q_h, [1, heads, rows, dim])?
-    let k4 = tensor.reshape(k_h, [1, kv_heads, cols, dim])?
-    let v4 = tensor.reshape(v_h, [1, kv_heads, cols, dim])?
-    let context4 = tensor.sdpa(q4, k4, v4, scale, sdpa_mask(cfg, mask)?)?
-    let context_t = tensor.transpose(context4, [0, 2, 1, 3])?
-    return tensor.reshape(context_t, [rows, heads * dim])
-  }
+  let q4 = tensor.reshape(q_h, [1, heads, rows, dim])?
+  let k4 = tensor.reshape(k_h, [1, kv_heads, cols, dim])?
+  let v4 = tensor.reshape(v_h, [1, kv_heads, cols, dim])?
+  let context4 = tensor.sdpa_windowed(q4, k4, v4, scale, window)?
+  let context_t = tensor.transpose(context4, [0, 2, 1, 3])?
+  tensor.reshape(context_t, [rows, heads * dim])
+}
+
+## Attention over heads-first q/k/v with an explicit additive mask and FP32 softmax (FP32 fixtures).
+export proc attention_joined(q_h: Tensor, k_h: Tensor, v_h: Tensor, mask: Tensor, scale: Float,
+                             heads: Int, rows: Int, dim: Int, group: Int) -> Result[Tensor, Error] {
+  let k_shape = tensor.shape(k_h)?
+  let cols = k_shape.get(1)?
   let k_rep = if group > 1 { tensor.repeat(k_h, 0, group)? } else { k_h }
   let v_rep = if group > 1 { tensor.repeat(v_h, 0, group)? } else { v_h }
   let k_t = tensor.transpose(k_rep, [0, 2, 1])?
@@ -670,8 +666,6 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
   var hidden = rms_core(embedded, cfg.rms_norm_eps, device)?
   tr = record_mode(tr, "embedding", hidden, trace, 0)?
   let ones = tensor.from_f32([hidden_size], ones_list(hidden_size), device)?
-  let mask_full = attention_mask(seq, cfg.sliding_window, true, device)?
-  let mask_sliding = attention_mask(seq, cfg.sliding_window, false, device)?
   let attn_scale = 1.0 / dim.float().sqrt()
   let group = heads / kv_heads
   for li in range(cfg.num_hidden_layers) {
@@ -708,8 +702,13 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
       tr = record_mode(tr, f"layer{li}.k", k_h, trace, 1)?
       tr = record_mode(tr, f"layer{li}.v", v_h, trace, 1)?
     }
-    let mask = if kind == "full_attention" { mask_full } else { mask_sliding }
-    let joined = attention_joined(cfg, q_h, k_h, v_h, mask, attn_scale, heads, seq, dim, group)?
+    let joined = if cfg.dtype == "bf16" {
+      let attn_window = if kind == "full_attention" { seq } else { cfg.sliding_window }
+      attention_windowed(q_h, k_h, v_h, attn_window, attn_scale, heads, seq, dim)?
+    } else {
+      let mask = attention_mask(seq, cfg.sliding_window, kind == "full_attention", device)?
+      attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, seq, dim, group)?
+    }
     let sig = tensor.sigmoid(gate_proj)?
     let gated = tensor.mul(joined, sig)?
     let attn = linear(gated, weights, quant, prefix + ".self_attn.o_proj")?

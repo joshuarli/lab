@@ -38,6 +38,7 @@ COPY = [
     "xinfer/glimmer_unicode.xsh",
     "xinfer/wire_json.xsh",
     "xinfer/policy/admission.xsh",
+    "xinfer/policy/memory.xsh",
 ]
 
 

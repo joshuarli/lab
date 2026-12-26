@@ -17,7 +17,7 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/stage4.xsh xinfer/native/stage4.sh xinfer/native/stage4_oracle.py \
   xinfer/native/stage5.xsh xinfer/native/stage5.sh xinfer/native/stage5_oracle.py \
   xinfer/glimmer.xsh xinfer/tokenizer.xsh xinfer/generation.xsh xinfer/server.xsh \
-  xinfer/prefix_cache.xsh xinfer/policy/admission.xsh xinfer/policy/blocks.xsh \
+  xinfer/prefix_cache.xsh xinfer/policy/admission.xsh xinfer/policy/blocks.xsh xinfer/policy/memory.xsh \
   xinfer/glimmer_template.xsh xinfer/glimmer_unicode.xsh xinfer/wire_json.xsh \
   xinfer/http_transport.xsh \
   xinfer/reference/glimmer.py xinfer/reference/tokenizer.py \
@@ -35,6 +35,12 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/glimmer_bf16_oracle.py xinfer/native/glimmer_bf16_oracle.json \
   xinfer/native/glimmer_real_trace.py xinfer/native/glimmer_real_trace.xsh \
   xinfer/native/glimmer_real_chunk.py xinfer/native/glimmer_real_chunk_probe.xsh \
+  xinfer/native/tensor_sdpa_test.sh xinfer/native/tensor_sdpa_test.xsh \
+  xinfer/native/tensor_sdpa_oracle.py \
+  xinfer/native/memory_guard_test.sh xinfer/native/memory_guard_test.xsh \
+  xinfer/native/memory_guard_oracle.py \
+  xinfer/native/ceiling_test.sh xinfer/native/ceiling_test.xsh \
+  xinfer/native/ceiling_oracle.py \
   xinfer/fixtures/glimmer-protocol-bodies.json \
   xinfer/fixtures/mini-a-bf16.json xinfer/fixtures/mini-a-bf16.safetensors \
   xinfer/fixtures/glimmer-real-cases.json xinfer/fixtures/glimmer-real-sealed.json \
@@ -42,6 +48,7 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/glimmer_real_short_oracle.py xinfer/native/glimmer_real_manual_oracle.py \
   xinfer/native/glimmer_real_sealed.py xinfer/native/glimmer_pin_verify.py \
   xinfer/native/glimmer_metadata_fetch.py \
+  xinfer/native/rss_guard.sh \
   xinfer/native/real_short.xsh xinfer/native/real_short.sh \
   xinfer/native/real_manual.xsh xinfer/native/real_manual.sh \
   xinfer/native/real_short_extra.xsh xinfer/native/real_short_extra.sh \

@@ -61,6 +61,15 @@
     691
    ],
    "greedy": 72
+  },
+  {
+   "name": "tools_followup",
+   "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"system\",\"content\":\"You are a careful assistant.\"},{\"role\":\"user\",\"content\":\"Read the file /work/a.txt with the read_file tool.\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"arguments\":\"{\\\"path\\\":\\\"/work/a.txt\\\"}\"}}]},{\"role\":\"tool\",\"name\":\"read_file\",\"tool_call_id\":\"call_1\",\"content\":\"alpha\\nbeta\\ngamma\\n\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"},\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"description\":\"Read a file and return its contents\",\"parameters\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Absolute path of the file to read\"}},\"required\":[\"path\"]}}}]}",
+   "forced_suffix": null,
+   "positions": [
+    764
+   ],
+   "greedy": 16
   }
  ]
 }

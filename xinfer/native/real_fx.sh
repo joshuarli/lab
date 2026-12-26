@@ -36,6 +36,7 @@ for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh "$run/admission.xsh"
+cp xinfer/policy/memory.xsh "$run/memory.xsh"
 cp xinfer/native/serve_glimmer.xsh "$run/serve_glimmer.xsh"
 cp "$meta/config.json" "$meta/tokenizer.json" "$run/"
 cp -R fx/. "$fx_home/"
@@ -52,7 +53,9 @@ cd "$run"
 export DYLD_LIBRARY_PATH="$work/mlx/lib"
 export XSH_PREPARED_CACHE=off
 "$bin/xsht" check serve_glimmer.xsh
-"$bin/xsh" serve_glimmer.xsh "$device" "$model" 8000 1 100000000 > server.log 2> server.err &
+cap_mb=${XINFER_RSS_CAP_MB:-16384}
+sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
+  "$bin/xsh" serve_glimmer.xsh "$device" "$model" 8000 1 100000000 > server.log 2> server.err &
 server_pid=$!
 cd "$root"
 i=0
@@ -73,6 +76,8 @@ elapsed=$(( $(date +%s) - start ))
 echo "fx rc=$fx_rc seconds=$elapsed"
 kill "$server_pid" 2>/dev/null || true
 wait "$server_pid" 2>/dev/null || true
+peak_kb=$(cat "$run/peak_rss_kb" 2>/dev/null || echo 0)
+echo "memory server_peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
 cp "$run/fx.out" "$root/.work/tmp/xinfer-real-fx.out"
 cp "$run/fx.err" "$root/.work/tmp/xinfer-real-fx.err"
 cp "$run/server.log" "$root/.work/tmp/xinfer-real-fx.server.log"

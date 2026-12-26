@@ -168,6 +168,24 @@ def row_receipt(row: list[float], probes: list[int]):
     }
 
 
+def template_messages(body: dict) -> list:
+    """Decode OpenAI string tool-call arguments to mappings, as the template requires."""
+    messages = []
+    for message in body["messages"]:
+        out = dict(message)
+        if message.get("tool_calls"):
+            calls = []
+            for call in message["tool_calls"]:
+                fn = dict(call.get("function") or {})
+                raw = fn.get("arguments")
+                if isinstance(raw, str):
+                    fn["arguments"] = json.loads(raw)
+                calls.append({"id": call.get("id"), "type": call.get("type", "function"), "function": fn})
+            out["tool_calls"] = calls
+        messages.append(out)
+    return messages
+
+
 def main() -> int:
     if len(sys.argv) < 4 or sys.argv[1] not in ("receipts", "receipts-f32"):
         print(__doc__)
@@ -206,7 +224,7 @@ def main() -> int:
         kwargs.update(body.get("chat_template_kwargs") or {})
         if body.get("tools") is not None:
             kwargs["tools"] = body["tools"]
-        prompt_text = tok.apply_chat_template(body["messages"], **kwargs)
+        prompt_text = tok.apply_chat_template(template_messages(body), **kwargs)
         prompt_ids = list(tok.encode(prompt_text, add_special_tokens=False))
         suffix = case.get("forced_suffix")
         suffix_ids = list(tok.encode(suffix, add_special_tokens=False)) if suffix is not None else []

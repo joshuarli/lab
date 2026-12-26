@@ -13,7 +13,7 @@
 5 synthetic blocks prefix-stats persist-restart invalidation corruption bounded disk-failure pressure
 5 metal server-restart hot-equivalence ssd-equivalence restart-equivalence
 6 offline tokenizer template weight-map layout http protocol kv-binary
-6 real-short logits greedy cold warm streaming tools cancellation
-6 real-manual long-context mixed-lanes ssd-restart memory fx sealed
-6 release release-build bf16-exactness fx-turn context-8k speed-vs-mlx
-6 pending context-beyond-8k memory-guard tool-result-follow-up hot-equivalence ssd-equivalence multi-turn
+6 real-short logits greedy cold warm streaming tools tools-followup cancellation
+6 real-manual long-context mixed-lanes ssd-restart memory fx sealed tools-followup
+6 release release-build bf16-exactness fx-turn context-8k context-16k speed-vs-mlx windowed-causal memory-guard ceiling-checks
+6 pending context-beyond-16k hot-equivalence ssd-equivalence multi-turn

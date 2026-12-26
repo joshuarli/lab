@@ -3,7 +3,7 @@ use tokenizer
 use glimmer
 use generation
 
-type CaseBody = {name: Str, body: Str}
+type CaseBody = {name: Str, body: Str, chunks: List[Int]?}
 type Receipts = {probes: List[Int]}
 type CaseSet = {current_date: Str, chunks: List[Int], decode: Int, cases: List[CaseBody]}
 
@@ -114,7 +114,8 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   for entry in cases.cases {
     let prompt = prompt_of(entry.body, cases.current_date, tok)?
     let digest = ids_sha256(prompt)?
-    for chunk in cases.chunks {
+    let chunk_list = entry.chunks ?? cases.chunks
+    for chunk in chunk_list {
       var cache = generation.cache_empty(cfg)
       var row: List[Float] = []
       var pos = 0

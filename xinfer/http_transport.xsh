@@ -1,6 +1,7 @@
 ##! Native HTTP/1.1 + SSE transport for the xinfer server: pure connection state machine, cooperative hub and live listener.
 
 use net
+use memory
 use server
 
 const max_head = 65536
@@ -27,13 +28,13 @@ export type Conn = {
 export type Emit = {id: Str, data: Bytes, closed: Bool}
 
 ## The cooperative server state: one server and its connections.
-export type Hub = {server: server.Server, conns: List[Conn], next_id: Int}
+export type Hub = {server: server.Server, conns: List[Conn], next_id: Int, guard: memory.State?}
 
 ## One hub step: the next hub and each connection's new output.
 export type Step = {hub: Hub, emits: List[Emit]}
 
 ## The live listener report: bound port, completed chats and hub steps run.
-export type ServeReport = {port: Int, chats: Int, steps: Int}
+export type ServeReport = {port: Int, chats: Int, steps: Int, guard_samples: Int, guard_limited: Int}
 
 type ModelCard = {id: Str, object: Str, created: Int, owned_by: Str}
 type ModelList = {object: Str, data: List[ModelCard]}
@@ -349,7 +350,14 @@ proc conn_matches(conns: List[Conn], id: Str) -> Bool {
 
 ## Create a hub with no connections around a configured server.
 export proc hub_new(srv: server.Server) -> Hub {
-  Hub(server: srv, conns: [], next_id: 0)
+  Hub(server: srv, conns: [], next_id: 0, guard: null)
+}
+
+## Attach the host-memory guard so hub steps drive the scheduler's over_limit input.
+export proc hub_guard(hub: Hub, state: memory.State) -> Hub {
+  var h = hub
+  h.guard = state
+  h
 }
 
 ## Append received bytes to a connection, creating it on first use.
@@ -428,7 +436,14 @@ export proc hub_step(hub: Hub) -> Result[Step, Error] {
   }
   h.conns = conns
 
-  let ticked = server.tick(h.server, false, false)?
+  var ticked = h.server
+  if let g = h.guard {
+    let guarded = server.tick_guarded(h.server, g, false, null)?
+    ticked = guarded.server
+    h.guard = guarded.guard
+  } else {
+    ticked = server.tick(h.server, false, false)?
+  }
   h.server = ticked
   let taken = server.take_events(h.server)
   h.server = taken.server
@@ -479,8 +494,23 @@ proc hub_busy(hub: Hub) -> Bool {
 ## Serve the hub over an owned listener until max_chats complete or max_steps run.
 export proc serve_listener(srv: server.Server, listener: TcpListener, max_chats: Int,
                            max_steps: Int) -> Result[ServeReport, Error] {
+  serve_loop(srv, listener, max_chats, max_steps, null)
+}
+
+## Serve with the host-memory guard attached: hub ticks sample host memory every
+## sample_every ticks and pass over_limit to the admission scheduler.
+export proc serve_listener_guarded(srv: server.Server, listener: TcpListener, max_chats: Int,
+                                   max_steps: Int, gate: memory.State) -> Result[ServeReport, Error] {
+  serve_loop(srv, listener, max_chats, max_steps, gate)
+}
+
+proc serve_loop(srv: server.Server, listener: TcpListener, max_chats: Int, max_steps: Int,
+                gate: memory.State?) -> Result[ServeReport, Error] {
   let bound = listener.port
   var hub = hub_new(srv)
+  if let g = gate {
+    hub = hub_guard(hub, g)
+  }
   var live: List[Live] = []
   var next_conn = 0
   var steps = 0
@@ -600,7 +630,14 @@ export proc serve_listener(srv: server.Server, listener: TcpListener, max_chats:
     Ok(_) => (),
     Err(_) => (),
   }
-  Ok(ServeReport(port: bound, chats: chats, steps: steps))
+  var guard_samples = 0
+  var guard_limited = 0
+  if let g = hub.guard {
+    guard_samples = g.samples
+    guard_limited = g.limited_ticks
+  }
+  Ok(ServeReport(port: bound, chats: chats, steps: steps, guard_samples: guard_samples,
+                 guard_limited: guard_limited))
 }
 
 ## Listen on host:port and serve until max_chats complete or max_steps run.

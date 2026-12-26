@@ -803,6 +803,48 @@ impl Tensor {
         self.adopt(code, array)
     }
 
+    fn sdpa_windowed(&self, keys: &Self, values: &Self, scale: f32, window: i64) -> Checked<Self> {
+        if !scale.is_finite() {
+            return Err(Fault::Nonfinite);
+        }
+        let dtype = self.dtype();
+        if dtype != MLX_FLOAT32 && dtype != MLX_BFLOAT16 {
+            return Err(Fault::Dtype);
+        }
+        if keys.device != self.device || values.device != self.device {
+            return Err(Fault::Device);
+        }
+        if keys.dtype() != dtype || values.dtype() != dtype {
+            return Err(Fault::Dtype);
+        }
+        let window = i32::try_from(window).map_err(|_| Fault::Shape)?;
+        if window < 1 {
+            return Err(Fault::Shape);
+        }
+        let q = self.shape();
+        let k = keys.shape();
+        let v = values.shape();
+        if q.len() != 4 || k.len() != 4 || v.len() != 4 {
+            return Err(Fault::Rank);
+        }
+        if q[0] != k[0] || q[0] != v[0] || k[1] != v[1] || k[2] != v[2] || k[3] != q[3] || k[1] == 0 || q[1] % k[1] != 0 {
+            return Err(Fault::Shape);
+        }
+        if q[2] == 0 || k[2] < q[2] {
+            return Err(Fault::Shape);
+        }
+        let mode = CString::new("causal").map_err(|_| Fault::Mode)?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: queries, keys and values are live borrows on this device; mask and sinks are null and mode is live.
+            unsafe {
+                mlx_fast_scaled_dot_product_attention(&raw mut array, self.array, keys.array, values.array, scale, window,
+                    mode.as_ptr(), Array { ctx: null_mut() }, Array { ctx: null_mut() }, false, s)
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
     fn rope(&self, dims: i64, theta: f32, offset: i64) -> Checked<Self> {
         let dtype = self.dtype();
         if dtype != MLX_FLOAT32 && dtype != MLX_BFLOAT16 {
@@ -1571,6 +1613,20 @@ impl Evaluator {
                 let values = self.tensor(self.tensor_index(arg(2))?)?;
                 let mask = self.tensor(self.tensor_index(arg(4))?)?;
                 queries.sdpa(&keys, &values, scale, &mask)?
+            }
+            RuntimeOp::TensorSdpaWindowed => {
+                let scale = match arg(3) {
+                    Some(V::Float(value)) => value.0 as f32,
+                    _ => return Err(Fault::Nonfinite),
+                };
+                let window = match arg(4) {
+                    Some(V::Int(value)) => *value,
+                    _ => return Err(Fault::Shape),
+                };
+                let queries = self.tensor(self.tensor_index(arg(0))?)?;
+                let keys = self.tensor(self.tensor_index(arg(1))?)?;
+                let values = self.tensor(self.tensor_index(arg(2))?)?;
+                queries.sdpa_windowed(&keys, &values, scale, window)?
             }
             RuntimeOp::TensorRope => {
                 let (Some(V::Int(dims)), Some(V::Float(base)), Some(V::Int(offset))) = (arg(1), arg(2), arg(3)) else {

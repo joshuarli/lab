@@ -23,13 +23,18 @@ DECODE = 32
 FILLER = " The quick brown fox jumps over the lazy dog 0123456789."
 
 
-def write_cases(out: Path) -> None:
+def write_cases(out: Path, only: set[str] | None = None) -> None:
     cases = []
-    for name, repeats in (("2k", 140), ("8k", 540)):
+    for name, repeats in (("2k", 140), ("8k", 540), ("16k", 1080)):
+        if only is not None and name not in only:
+            continue
         content = "Read this and reply with the last word:\n" + FILLER * repeats
         body = {"model": "Muse-Glimmer-1.5-30B-oQ4e", "messages": [{"role": "user", "content": content}],
                 "chat_template_kwargs": {"enable_thinking": True, "preserve_thinking": True, "reasoning_effort": "low"}}
-        cases.append({"name": name, "body": json.dumps(body, separators=(",", ":"))})
+        entry = {"name": name, "body": json.dumps(body, separators=(",", ":"))}
+        if name == "16k":
+            entry["chunks"] = [64]
+        cases.append(entry)
     out.write_text(json.dumps({"current_date": "2026-12-25", "chunks": CHUNKS, "decode": DECODE, "cases": cases}))
 
 
@@ -57,7 +62,7 @@ def run_mlx(cases: Path, out: Path, model_dir: Path, meta: Path, precision: str)
                                        current_date=fixture["current_date"], **body["chat_template_kwargs"])
         ids = list(tok.encode(text, add_special_tokens=False))
         digest = hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode()).hexdigest()
-        for chunk in fixture["chunks"]:
+        for chunk in case.get("chunks", fixture["chunks"]):
             cache = language.make_cache()
             started = time.perf_counter()
             for start in range(0, len(ids), chunk):
@@ -114,6 +119,8 @@ def main() -> int:
     match sys.argv[1:]:
         case ["cases", out]:
             write_cases(Path(out))
+        case ["cases", out, only]:
+            write_cases(Path(out), {name.strip() for name in only.split(",") if name.strip()})
         case ["mlx", cases, out, model, meta, ("bf16" | "f32") as precision]:
             run_mlx(Path(cases), Path(out), Path(model), Path(meta), precision)
         case ["compare", xinfer, mlx]:

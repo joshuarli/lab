@@ -228,8 +228,37 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let stats_b = prefix_cache.stats(session2.store)
   emit("ssd.second", {tokens: slot_b.gen.tokens, finish: slot_b.finish_reason, matched: matched_b,
     blocks: stats_b.blocks, hits: stats_b.hits, restored: stats_b.restored, stored: stats_b.stored,
-    recover_blocks: recover_stats.blocks, recover_hits: recover_stats.hits})?
+    recover_blocks: recover_stats.blocks, recover_hits: recover_stats.hits,
+    prompt_len: slot_b.prompt_len, prefill_tokens: slot_b.prefill_tokens})?
   emit("ssd.seconds", time.now() - tssd)?
+
+  ## Multi-turn tool result follow-up: feed the read_file result back and generate a second turn.
+  let tfollow = time.now()
+  let followup_body = by_name.get("tools_followup")?.body
+  let followup_prompt = prompt_of(followup_body, today, tok)?
+  let followup_hash = ids_sha256(followup_prompt)?
+  let followup_request = "{\"stream\":false,\"max_tokens\":16,\"temperature\":0.0,\"seed\":1," + followup_body.byte_slice(1)
+  var follow_srv = server.start_server(model, tok, "native", device, cfg, quant, weights, map.empty(), 64, 1)?
+  follow_srv = server.set_today(follow_srv, today)
+  follow_srv = server.submit(follow_srv, "f1", followup_request)?
+  var follow_ticks = 0
+  var follow_closed = false
+  while follow_ticks < 80 {
+    let fs0 = follow_srv.requests.get("f1")?
+    if fs0.closed {
+      follow_closed = true
+      break
+    }
+    let step = server.tick(follow_srv, false, false)?
+    let taken = server.take_events(step)
+    follow_srv = taken.server
+    follow_ticks += 1
+  }
+  let follow_slot = follow_srv.requests.get("f1")?
+  emit("tools.followup", {tokens: follow_slot.gen.tokens, finish: follow_slot.finish_reason,
+    prompt_len: follow_slot.prompt_len, prompt_sha256: followup_hash,
+    completion_tokens: follow_slot.completion_tokens, closed: follow_closed, ticks: follow_ticks})?
+  emit("tools.followup_seconds", time.now() - tfollow)?
 
   ## Sealed prompts: fresh teacher-forced logits and greedy tokens.
   for entry in sealed.cases {

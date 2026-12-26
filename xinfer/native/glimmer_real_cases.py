@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -48,6 +49,27 @@ def main() -> int:
                      "parameters": {"type": "object",
                                     "properties": {"path": {"type": "string", "description": "Absolute path of the file to read"}},
                                     "required": ["path"]}}}])
+    read_file_tool = [{"type": "function", "function": {
+        "name": "read_file", "description": "Read a file and return its contents",
+        "parameters": {"type": "object",
+                       "properties": {"path": {"type": "string", "description": "Absolute path of the file to read"}},
+                       "required": ["path"]}}}]
+    tool_messages = [
+        {"role": "system", "content": "You are a careful assistant."},
+        {"role": "user", "content": "Read the file /work/a.txt with the read_file tool."},
+        {"role": "assistant", "content": "", "tool_calls": [
+            {"id": "call_1", "type": "function",
+             "function": {"name": "read_file", "arguments": {"path": "/work/a.txt"}}}]},
+        {"role": "tool", "name": "read_file", "tool_call_id": "call_1",
+         "content": "alpha\nbeta\ngamma\n"},
+    ]
+    # Wire bodies carry tool-call arguments as JSON text (OpenAI); the chat template needs a mapping.
+    followup_wire = body(copy.deepcopy(tool_messages), tools=copy.deepcopy(read_file_tool))
+    for m in followup_wire["messages"]:
+        if "tool_calls" in m:
+            for tc in m["tool_calls"]:
+                tc["function"]["arguments"] = json.dumps(tc["function"]["arguments"], separators=(",", ":"))
+    followup_tpl = body(tool_messages, tools=read_file_tool)
     cases = []
     qa_ids = tokens_for(qa)
     qa_forced_ids = tokens_for(qa, "\n\n4")
@@ -61,9 +83,13 @@ def main() -> int:
     cases.append({"name": "code_forced", "body": code, "forced_suffix": "a + b", "positions": list(range(len(code_ids) - 4, len(code_ids))), "greedy": 0})
     tools_ids = tokens_for(tools)
     cases.append({"name": "tools", "body": tools, "forced_suffix": None, "positions": [len(tools_ids) - 1], "greedy": 72})
-    lengths = {c["name"]: len(tokens_for(c["body"], c["forced_suffix"])) for c in cases}
+    followup_ids = tokens_for(followup_tpl)
+    cases.append({"name": "tools_followup", "body": followup_wire, "forced_suffix": None,
+                  "positions": [len(followup_ids) - 1], "greedy": 16})
+    lengths = {}
     for c in cases:
         c["body"] = json.dumps(c["body"], ensure_ascii=False, separators=(",", ":"))
+    lengths = {c["name"]: len(tokens_for(json.loads(c["body"]) if c["name"] != "tools_followup" else followup_tpl, c["forced_suffix"])) for c in cases}
     target = ROOT / "xinfer/fixtures/glimmer-real-cases.json"
     target.write_text(json.dumps({"current_date": CURRENT_DATE, "cases": cases}, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps(lengths))

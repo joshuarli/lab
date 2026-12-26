@@ -1,6 +1,7 @@
 ##! FX-facing inference request state machine, continuous batching and streaming contract.
 
 use admission
+use memory
 use generation
 use tokenizer
 use glimmer
@@ -44,30 +45,36 @@ type RawRequest = {
   tools: List[generation.ToolDef]?,
 }
 
-type WirePart = {type: Str?, text: Str?}
+type WirePart = {type: Str? = null, text: Str? = null}
 
-type WireFunction = {name: Str?, description: Str?, parameters: Any?, defer_loading: Bool?, arguments: Str?}
+type WireFunction = {
+  name: Str? = null,
+  description: Str? = null,
+  parameters: Any? = null,
+  defer_loading: Bool? = null,
+  arguments: Str? = null,
+}
 
 type WireToolCall = {
-  id: Str?,
-  type: Str?,
-  function: WireFunction?,
-  name: Str?,
-  arguments: Any?,
+  id: Str? = null,
+  type: Str? = null,
+  function: WireFunction? = null,
+  name: Str? = null,
+  arguments: Any? = null,
 }
 
 type WireMessage = {
   role: Str,
-  content: Union[Str, List[WirePart]]?,
-  reasoning_content: Str?,
-  reasoning: Str?,
-  recipient: Str?,
-  end_turn: Bool?,
-  tool_calls: List[WireToolCall]?,
-  name: Str?,
-  tool_call_id: Str?,
-  render_timestamp: Bool?,
-  timestamp: Str?,
+  content: Union[Str, List[WirePart]]? = null,
+  reasoning_content: Str? = null,
+  reasoning: Str? = null,
+  recipient: Str? = null,
+  end_turn: Bool? = null,
+  tool_calls: List[WireToolCall]? = null,
+  name: Str? = null,
+  tool_call_id: Str? = null,
+  render_timestamp: Bool? = null,
+  timestamp: Str? = null,
 }
 
 type WireToolMember = {
@@ -142,6 +149,7 @@ export type Slot = {
   closed: Bool,
   finish_reason: Str,
   completion_tokens: Int,
+  prefill_tokens: Int = 0,
 }
 
 ## The server state: admission queues, slots, outbox and counters.
@@ -1054,6 +1062,9 @@ export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] 
     return Err(error.failure("request-model"))
   }
   let prompt = request_prompt(server.tok, request)?
+  if prompt.len() > server.cfg.max_position_embeddings {
+    return Err(error.failure("context-length"))
+  }
   let admit = admission.submit(server.admit, id, prompt.len())?
   let slot = Slot(request: request, prompt_len: prompt.len(),
                   gen: fresh_generation(server.cfg, prompt, request.seed), role_sent: false,
@@ -1075,6 +1086,9 @@ export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
   let prompt = request_prompt(server.tok, request)?
   if matched <= 0 or matched >= prompt.len() or restored.offset != matched {
     return Err(error.failure("restore-range"))
+  }
+  if prompt.len() > server.cfg.max_position_embeddings {
+    return Err(error.failure("context-length"))
   }
   let admit = admission.submit(server.admit, id, prompt.len())?
   let base = fresh_generation(server.cfg, prompt, request.seed)
@@ -1343,6 +1357,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       gen.cache = out.cache
       gen.logits = out.logits
       gen.pending_prompt = pending[size..pending.len()]
+      slot.prefill_tokens += size
     }
     slot.gen = gen
     s.requests = s.requests.set(id, slot)
@@ -1371,7 +1386,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
     }
     var slot = current
     let request = slot.request
-    if slot.gen.tokens.len() >= request.max_tokens {
+    if slot.gen.tokens.len() >= request.max_tokens or slot.gen.cache.offset >= s.cfg.max_position_embeddings {
       reasons_by_id = reasons_by_id.set(id, "max-tokens")
       continue
     }
@@ -1568,4 +1583,35 @@ export proc take_events(server: Server) -> Events {
   let events = s.outbox
   s.outbox = []
   Events(server: s, events: events)
+}
+
+
+## One guarded scheduler tick: the next guard state and the server after ticking.
+export type GuardStep = {server: Server, guard: memory.State}
+
+## Apply one host-memory guard step with an explicit available-bytes reading.
+export proc guard_observe(gate: memory.State, available: Int) -> Result[memory.State, Error] {
+  if memory.due(gate) {
+    return memory.observe(gate, available)
+  }
+  Ok(memory.advance(gate))
+}
+
+## Advance the server one tick while driving paused/over_limit from the host-memory guard.
+## `available` is the observed free memory for sampling ticks; when null the host is sampled.
+export proc tick_guarded(server: Server, gate: memory.State, paused: Bool, available: Int?) -> Result[GuardStep, Error] {
+  var next = gate
+  if memory.due(gate) {
+    var reading = 0
+    if let value = available {
+      reading = value
+    } else {
+      reading = system.memory()?.available
+    }
+    next = memory.observe(gate, reading)?
+  } else {
+    next = memory.advance(gate)
+  }
+  let ticked = tick(server, paused, memory.over_limit(next))?
+  Ok(GuardStep(server: ticked, guard: next))
 }

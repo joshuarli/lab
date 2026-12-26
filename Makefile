@@ -38,6 +38,9 @@ xinfer-native-check:
 	@sh xinfer/native/glimmer_protocol_test.sh
 	@sh xinfer/native/glimmer_tokenizer_test.sh
 	@sh xinfer/native/glimmer_bf16_test.sh
+	@sh xinfer/native/tensor_sdpa_test.sh
+	@sh xinfer/native/memory_guard_test.sh
+	@sh xinfer/native/ceiling_test.sh
 
 xinfer-native-stage1-cpu:
 	@sh xinfer/native/stage1.sh cpu

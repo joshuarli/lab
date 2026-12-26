@@ -12,29 +12,41 @@ root=$PWD
 model=${XINFER_GLIMMER_MODEL:-"$root/.work/tmp/x6/model"}
 meta=${XINFER_GLIMMER_METADATA:-"$root/.work/tmp/x6/hf"}
 python=${XINFER_ORACLE_PYTHON:-"$root/.work/tmp/x6/venv-oracle/bin/python"}
-pressure=$(sysctl -n vm.memory_pressure 2>/dev/null || echo 0)
-echo "memory_pressure=$pressure"
-if [ "$pressure" -gt 1 ] 2>/dev/null; then echo "memory pressure $pressure; stopping" >&2; exit 1; fi
-memory_pressure | tail -1 || true
+level=$(sysctl -n kern.memorystatus_vm_pressure_level 2>/dev/null || echo 1)
+free_line=$(memory_pressure | tail -1)
+echo "memory_pressure_level=$level $free_line"
+if [ "$level" -ge 4 ] 2>/dev/null; then echo "memory pressure level $level (critical); stopping" >&2; exit 1; fi
 work=$root/.work/tmp/xinfer-native
 bin=$work/xsh/target/release
 export TMPDIR="$root/.work/tmp"
 run=$(mktemp -d "$TMPDIR/real-speed.XXXXXXXX")
 trap 'rm -r "$run"' EXIT
-"$python" -B xinfer/native/glimmer_real_speed.py cases "$run/cases.json"
+if [ -n "${SPEED_ONLY:-}" ]; then
+  "$python" -B xinfer/native/glimmer_real_speed.py cases "$run/cases.json" "$SPEED_ONLY"
+else
+  "$python" -B xinfer/native/glimmer_real_speed.py cases "$run/cases.json"
+fi
+cap_mb=${XINFER_RSS_CAP_MB:-16384}
 if [ "$arm" != xinfer ]; then
-  "$python" -B xinfer/native/glimmer_real_speed.py mlx "$run/cases.json" "$out" "$model" "$meta" "$arm"
+  sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
+    "$python" -B xinfer/native/glimmer_real_speed.py mlx "$run/cases.json" "$out" "$model" "$meta" "$arm"
+  peak_kb=$(cat "$run/peak_rss_kb")
+  echo "memory peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
   exit
 fi
 for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh xinfer/native/real_speed.xsh "$run/"
+cp xinfer/policy/memory.xsh "$run/"
 cp xinfer/native/glimmer_real_receipts.json "$run/receipts.json"
 cp "$meta/config.json" "$meta/tokenizer.json" "$run/"
 export DYLD_LIBRARY_PATH="$work/mlx/lib"
 export XSH_PREPARED_CACHE=off
 cd "$run"
 "$bin/xsht" check real_speed.xsh
-"$bin/xsh" real_speed.xsh gpu "$model" > actual.jsonl
+sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
+  "$bin/xsh" real_speed.xsh gpu "$model" > actual.jsonl
+peak_kb=$(cat "$run/peak_rss_kb")
+echo "memory peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
 cp actual.jsonl "$out"

@@ -26,7 +26,7 @@ trap 'interrupt_check TERM' TERM
 for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh prefix_cache.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
-cp xinfer/policy/admission.xsh xinfer/policy/blocks.xsh "$run/"
+cp xinfer/policy/admission.xsh xinfer/policy/blocks.xsh xinfer/policy/memory.xsh "$run/"
 cp xinfer/native/real_short_extra.xsh "$run/real_short_extra.xsh"
 cp xinfer/fixtures/glimmer-real-cases.json "$run/cases.json"
 cp xinfer/native/glimmer_real_receipts.json "$run/receipts.json"

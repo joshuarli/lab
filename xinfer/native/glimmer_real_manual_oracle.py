@@ -110,6 +110,44 @@ def main() -> int:
         expect(second["restored"] == 1, f"ssd.second: restored {second['restored']}")
         expect(second["recover_blocks"] == 1, f"ssd.second: recover_blocks {second['recover_blocks']}")
         expect(second["recover_hits"] == 0, f"ssd.second: recover_hits {second['recover_hits']}")
+        expect(second["prompt_len"] == tools["prompt_tokens"], f"ssd.second: prompt_len {second.get('prompt_len')} != {tools['prompt_tokens']}")
+        expect(second["prefill_tokens"] == tools["prompt_tokens"] - 512,
+               f"ssd.second: prefill_tokens {second.get('prefill_tokens')} != {tools['prompt_tokens'] - 512}")
+
+    followup = records.get("tools.followup")
+    expect(followup is not None, "missing tools.followup")
+    if followup:
+        ref = receipts["cases"]["tools_followup"]
+        expect(followup["prompt_len"] == ref["prompt_tokens"], f"tools.followup: prompt_len {followup['prompt_len']} != {ref['prompt_tokens']}")
+        expect(followup["prompt_sha256"] == ref["prompt_sha256"], "tools.followup: prompt_sha256 mismatch")
+        eos = (200001, 200008)
+        ref_tokens = list(ref["greedy_tokens"])
+        first_eos = next((i for i, t in enumerate(ref_tokens) if t in eos), len(ref_tokens))
+        ref_tokens = ref_tokens[:first_eos]
+        cand_tokens = followup["tokens"]
+        steps = ref.get("greedy_steps") or []
+        divergence = None
+        for i in range(min(len(ref_tokens), len(cand_tokens))):
+            if cand_tokens[i] == ref_tokens[i]:
+                continue
+            margin = steps[i]["margin"] if i < len(steps) else None
+            top1 = steps[i]["top"][0][1] if i < len(steps) else 0.0
+            tol = max(abs_tol, rel_tol * abs(top1))
+            if margin is not None and margin <= 2.0 * tol and any(cand_tokens[i] == pair[0] for pair in steps[i]["top"][:2]):
+                divergence = i
+                break
+            expect(False, f"tools.followup: token {i} {cand_tokens[i]} != {ref_tokens[i]} (margin {margin})")
+            break
+        if divergence is not None:
+            print(f"tools.followup: allowed near-tie divergence at step {divergence} "
+                  f"(ref margin {steps[divergence]['margin']} <= 2*tolerance; ref top2 "
+                  f"{[p[0] for p in steps[divergence]['top'][:2]]}, candidate {cand_tokens[divergence]})")
+        expect(len(cand_tokens) == len(ref_tokens),
+               f"tools.followup: length {len(cand_tokens)} != {len(ref_tokens)}")
+        expected_finish = "stop" if first_eos < len(ref["greedy_tokens"]) else "length"
+        expect(followup["finish"] == expected_finish, f"tools.followup: finish {followup['finish']} != {expected_finish}")
+        expect(len(followup["tokens"]) > 0, "tools.followup: empty completion")
+        expect(followup["closed"] is True, "tools.followup: not closed")
 
     for name, ref_case in sealed_receipts["cases"].items():
         prompt = records.get(f"sealed.prompt.{name}")

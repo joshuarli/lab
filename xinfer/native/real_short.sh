@@ -17,7 +17,7 @@ trap 'rm -r "$run"' EXIT
 for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh prefix_cache.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
-cp xinfer/policy/admission.xsh xinfer/policy/blocks.xsh "$run/"
+cp xinfer/policy/admission.xsh xinfer/policy/blocks.xsh xinfer/policy/memory.xsh "$run/"
 cp xinfer/native/real_short.xsh "$run/real_short.xsh"
 cp xinfer/fixtures/glimmer-real-cases.json "$run/cases.json"
 cp xinfer/native/glimmer_real_receipts.json "$run/receipts.json"
@@ -26,7 +26,11 @@ cd "$run"
 export DYLD_LIBRARY_PATH="$work/mlx/lib"
 export XSH_PREPARED_CACHE=off
 "$bin/xsht" check real_short.xsh
-"$bin/xsh" real_short.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
+cap_mb=${XINFER_RSS_CAP_MB:-16384}
+sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
+  "$bin/xsh" real_short.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
+peak_kb=$(cat "$run/peak_rss_kb")
+echo "memory peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
 cp actual.jsonl "$root/.work/tmp/xinfer-real-short.jsonl"
 cd "$root"
 python3 -B xinfer/native/glimmer_real_short_oracle.py .work/tmp/xinfer-real-short.jsonl xinfer/native/glimmer_real_receipts.json

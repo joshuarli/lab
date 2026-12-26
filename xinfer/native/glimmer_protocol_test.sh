@@ -24,6 +24,7 @@ for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh "$run/admission.xsh"
+cp xinfer/policy/memory.xsh "$run/memory.xsh"
 cp xinfer/native/glimmer_protocol_test.xsh "$run/glimmer_protocol_test.xsh"
 cp xinfer/fixtures/glimmer-protocol-bodies.json "$run/glimmer_protocol_bodies.json"
 cp "$vectors" "$run/glimmer_protocol_vectors.json"

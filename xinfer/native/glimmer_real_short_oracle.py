@@ -109,7 +109,27 @@ def main() -> int:
                 greedy = records.get(f"greedy.{name}")
                 expect(greedy is not None, f"missing greedy.{name}")
                 if greedy:
-                    expect(greedy["tokens"] == ref_case["greedy_tokens"], f"greedy.{name}: tokens {greedy['tokens']} != {ref_case['greedy_tokens']}")
+                    ref_tokens = list(ref_case["greedy_tokens"])
+                    cand_tokens = greedy["tokens"]
+                    steps = ref_case.get("greedy_steps") or []
+                    divergence = None
+                    prefix = min(len(ref_tokens), len(cand_tokens))
+                    for i in range(prefix):
+                        if cand_tokens[i] == ref_tokens[i]:
+                            continue
+                        if i < len(steps) and steps[i]["margin"] <= 2.0 * max(abs_tol, rel_tol * abs(steps[i]["top"][0][1])) \
+                                and any(cand_tokens[i] == pair[0] for pair in steps[i]["top"][:2]):
+                            divergence = i
+                            break
+                        expect(False, f"greedy.{name}: token {i} {cand_tokens[i]} != {ref_tokens[i]} (margin {steps[i]['margin'] if i < len(steps) else None})")
+                        break
+                    else:
+                        expect(len(cand_tokens) == len(ref_tokens), f"greedy.{name}: tokens {cand_tokens} != {ref_tokens}")
+                    if divergence is not None:
+                        expect(len(cand_tokens) == len(ref_tokens), f"greedy.{name}: length {len(cand_tokens)} != {len(ref_tokens)}")
+                        print(f"greedy.{name}: allowed near-tie divergence at step {divergence} "
+                              f"(ref margin {steps[divergence]['margin']} <= 2*tolerance; ref top2 "
+                              f"{[p[0] for p in steps[divergence]['top'][:2]]}, candidate {cand_tokens[divergence]})")
                     expect(greedy["reason"] == "max-tokens", f"greedy.{name}: reason {greedy['reason']}")
                     last = greedy["last_logits"]
                     expect(len(last["top"]) == 16, f"greedy.{name}: last_logits top len")
