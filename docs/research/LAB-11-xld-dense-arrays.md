@@ -91,3 +91,24 @@ Targeted native tests on the rebased build: 14 files, 516 passed, 0 failed.
 Not ready to land: full `LoweredValue` wildcard audit + `cargo test --lib`,
 prepared-image dense tag (currently aliases to `List`), `UInt`/`Float`/`Bool`
 variants, and paired xld fixture measurement after it lands.
+
+### Addendum (2026-12-26): P1 branch ready for review (XSH `ccb8da891`)
+
+`exp/lab-p1-dense-list` rebased on XSH master `12107b5fc` (`ccb8da891`,
+includes #1669, P0b #1688, #1686, #1689, #1690, #1691); patch
+`xld-perf/p1/dense-prototype/dense-list.patch`; summary
+`xld-perf/p1/dense-prototype/FINAL.md`. Review fixes from the XSH captain:
+dense iteration through P0b's `LoweredListItems::Dense`, exhaustive
+`LoweredValue` audit for Int/Int? consumers, Rust unit tests updated,
+`size_of::<LoweredValue>() == 32` asserted, native `tests/xsh/dense-list-values.xsh`
+(5 tests: aliasing, equality/JSON, require/patterns, slices/nested rows,
+prepared-cache cold-to-warm round trip), Rust dense image round-trip test and
+`tests/runtime/collections.rs::scalar_list_comprehensions_use_dense_storage`
+ratchet with `tests/fixtures/runtime/dense-list-scalar-scaling.xsh`. Tagged
+dense image encoding + malformed rejection filed as XSH-717 in `TODO.md`.
+
+Verification on aarch64: `cargo test -p xsh --lib` 3735 passed / 0 failed /
+15 ignored; three integration ratchets pass; 15 native files 123 passed;
+`xsht check --summary .` 2408 files clean. Final kernels (master `12107b5fc` +
+patch): 1M `Int` peak 4.00x / alloc 3.99x; 1M `Int?` 3.94x / 3.94x; 10k x 40
+`Int?` rows peak 2.79x / alloc 1.53x.
