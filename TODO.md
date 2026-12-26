@@ -1,3 +1,6 @@
+Prefix: LABS
+Next: 1
+
 # Open work
 
 Start at the [agent handoff](docs/roadmap.md#agent-handoff), then follow [agent-first XSH](docs/roadmap.md#agent-first-xsh).
