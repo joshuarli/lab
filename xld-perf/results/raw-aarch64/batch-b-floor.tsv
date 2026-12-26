@@ -1,0 +1,7 @@
+2026-12-25T23:23:56Z
+floor	startup	exit=0	wall_ms=2	user_ms=0	system_ms=1	max_rss_bytes=20553728
+floor	empty	exit=0	wall_ms=3	user_ms=2	system_ms=0	max_rss_bytes=20553728
+floor	xld-version-cold	exit=0	wall_ms=1318	user_ms=739	system_ms=100	max_rss_bytes=212623360
+floor	xld-version-cache-fill	exit=0	wall_ms=1432	user_ms=818	system_ms=140	max_rss_bytes=213442560
+floor	xld-version-cache-hit	exit=0	wall_ms=367	user_ms=174	system_ms=39	max_rss_bytes=113803264
+2026-12-25T23:23:59Z
