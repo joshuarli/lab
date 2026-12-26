@@ -66,3 +66,21 @@ The `sum_ints` / `for` / `iter_rows` / slice / mutate numbers from
 `README.md` were measured on the previous head (`2cf296b2b`, master
 `197d3da62` + patch) and are unchanged in shape: 7.8x for sum/for over a dense
 list with P0b, 2.7x peak / 1.5x alloc for row slices, reads and writes.
+
+
+## Merged and paired runtime-only fixture measurement (2026-12-26)
+
+PR #1693 merged to XSH master at `96ab6516f` (runtime `ee2b34894`, docs
+`c32310f42`; includes the quadratic-append fix: dense lists in
+`list_sum_overwrites_left`, `ImmediateRow::AssignSum`,
+`take_consumed_receiver` root branch, `take_consumed_list_operand`,
+`lowered_shares_backing`, `lowered_sum_values` push_scalar and the
+`from_list_items` pre-check). Paired runtime-only aarch64 run of the xld
+runtime fixture (xld `f64114f` unchanged, no adoption): base XSH `2be6974b1` vs
+p1 `c32310f42` (runtime identical to merged `96ab6516f`) — see `FIXTURE.md`
+and `results/raw-aarch64-fixture/`. Result: exec peak 452.05 → 448.52 MB
+(−0.78%), exec alloc bytes +0.02% (flat), count −0.15%, prep identical,
+12/12 outputs byte-identical (`f6adabb3…`), compare equivalent vs mold;
+timing within shared-host noise. The 4× reduced-kernel win applies to large
+scalar lists; xld's dense-eligible tables total ~190k cells (~3 MB live), so
+the real xld gain needs xld-side API adoption (P2/P3 byte APIs, table shape).

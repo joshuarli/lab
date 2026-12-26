@@ -62,3 +62,35 @@ Rust unit tests updated for dense storage were not re-run on this branch.
 - Prepared-image dense tag (currently aliased to `List`; warm-hit decode
   materializes but is correct); malformed image rejection and image delta.
 - `UInt` / `Float` / `Bool` dense variants.
+
+
+## Merged P1 and paired runtime-only xld fixture (2026-12-26)
+
+XSH PR #1693 merged at master `96ab6516f` (runtime `ee2b34894` + docs
+`c32310f42`). Paired runtime-only aarch64 xld fixture (xld `f64114f`
+unmodified, so this is the runtime-only baseline the principal asked to
+separate from xld-side adoption): base XSH `2be6974b1` vs p1 `c32310f42`
+(runtime identical to merged master; #1695 between them touches only
+`xsh-archive` and dev tests), both `verification` profile in `xsh-test`
+image, 1,309-object closure verified, `xld-lab`, alternating 3 plain + 2
+`XLD_TIMING` + 1 `runtime-stats` each, `XSH_PREPARED_CACHE=off`, host load
+2.5–4.7. Raw: `xld-perf/p1/dense-prototype/results/raw-aarch64-fixture/`;
+summary `xld-perf/p1/dense-prototype/FIXTURE.md`.
+
+| Metric | base `2be6974b1` | p1 `c32310f42` | delta |
+| --- | ---: | ---: | ---: |
+| exec alloc bytes | 14,994,764,453 | 14,998,283,729 | +0.02% |
+| exec alloc count | 72,651,461 | 72,541,814 | −0.15% |
+| exec peak bytes | 452,045,456 | 448,516,638 | −0.78% |
+| prep alloc bytes / count | 1,755,592,596 / 6,083,067 | identical | — |
+| plain max RSS median | 538.6 MB | 534.7 MB | −0.7% |
+| outputs (12/12) | `f6adabb3…` | `f6adabb3…` | identical |
+
+Timing is within noise (plain user deltas +4.5%, −20.5%, +31.1% by pair;
+instrumented phase totals 91.85/101.38 vs 86.51/119.82 s). Dense storage is
+active on this Linux `xsht-p1` build (rows probe 10k × 40: peak 23.11 → 8.07
+MB, 2.86×; alloc 43.60 → 28.79 MB, 1.51×). On the fixture the saved live
+memory is ~3.5 MB because xld's dense-eligible tables are its two 47,308-cell
+layout tables (~3 MB at 32 B/cell) and the 452 MB peak is dominated by
+records (symbols, relocations) and emit buffers; the 4× win needs large scalar
+lists or xld-side adoption.
