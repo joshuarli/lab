@@ -10,8 +10,10 @@ from __future__ import annotations
 import json
 import struct
 import sys
+from enum import Enum
 from hashlib import sha256
 from pathlib import Path
+from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "xinfer" / "reference"))
@@ -40,25 +42,66 @@ LAYER_DESC_BYTES = 31
 CHECKSUM_BYTES = 64
 
 
-def max_block_bytes(cfg, block_size: int) -> int:
+class BlockErrorCode(Enum):
+    HEADER = "header"
+    CHECKSUM = "checksum"
+    TOKENS = "tokens"
+    LAYER = "layer"
+    OVERSIZED = "oversized"
+    CACHE_SHAPE = "cache-shape"
+
+
+class BlockFormatError(ValueError):
+    def __init__(self, code: BlockErrorCode) -> None:
+        super().__init__(code.value)
+        self.code = code
+
+
+class LayerRecord(TypedDict):
+    index: int
+    positions: int
+    keys: bytes
+    values: bytes
+
+
+class BlockRecord(TypedDict):
+    version: int
+    hash: str
+    parent: str | None
+    model_id: str
+    tokens: list[int]
+    full: list[LayerRecord]
+    tail: list[LayerRecord]
+    seq: int
+
+
+def valid_digest(text: str) -> bool:
+    return len(text) == 64 and all(c in "0123456789abcdef" for c in text)
+
+
+def max_block_bytes(cfg: ref.Config, block_size: int) -> int:
     width = cfg.kv_heads * cfg.head_dim
     positions = sum(block_size if t == "full" else cfg.window for t in cfg.layers)
     header = FIXED_HEADER_BYTES + block_size * 4 + len(cfg.layers) * LAYER_DESC_BYTES
     return header + positions * width * 8 + CHECKSUM_BYTES
 
 
-def encode_block(cfg, payload: dict) -> bytes:
+def encode_block(cfg: ref.Config, payload: BlockRecord) -> bytes:
     """Independent writer for the XINF-6 binary block format."""
     tokens = payload["tokens"]
     full = payload["full"]
     tail = payload["tail"]
     if len(full) + len(tail) != len(cfg.layers):
-        raise ValueError("cache-shape")
+        raise BlockFormatError(BlockErrorCode.CACHE_SHAPE)
+    if not valid_digest(payload["model_id"]) or not valid_digest(payload["hash"]):
+        raise BlockFormatError(BlockErrorCode.HEADER)
+    parent = payload["parent"]
+    if parent is not None and not valid_digest(parent):
+        raise BlockFormatError(BlockErrorCode.HEADER)
     body = bytearray(BLOCK_MAGIC)
     body += struct.pack("<III", BLOCK_VERSION, len(tokens), len(full) + len(tail))
     body += bytes.fromhex(payload["model_id"])
     body += bytes.fromhex(payload["hash"])
-    parent = payload["parent"]
     if parent is None:
         body += b"\x00" + bytes(32)
     else:
@@ -71,18 +114,18 @@ def encode_block(cfg, payload: dict) -> bytes:
         for layer in layers:
             index = layer["index"]
             if index < 0 or index >= len(cfg.layers):
-                raise ValueError("layer")
+                raise BlockFormatError(BlockErrorCode.LAYER)
             expected = 0 if cfg.layers[index] == "full" else 1
             if expected != kind:
-                raise ValueError("layer")
+                raise BlockFormatError(BlockErrorCode.LAYER)
             positions = layer["positions"]
             if kind == 0 and positions != len(tokens):
-                raise ValueError("layer")
+                raise BlockFormatError(BlockErrorCode.LAYER)
             if kind == 1 and (positions < 1 or positions > cfg.window):
-                raise ValueError("layer")
+                raise BlockFormatError(BlockErrorCode.LAYER)
             width = cfg.kv_heads * cfg.head_dim
             if len(layer["keys"]) != positions * width * 4 or len(layer["values"]) != positions * width * 4:
-                raise ValueError("layer")
+                raise BlockFormatError(BlockErrorCode.LAYER)
             body += struct.pack("<I", index)
             body += bytes([kind, 0])
             body += struct.pack("<III", positions, cfg.kv_heads, cfg.head_dim)
@@ -93,50 +136,53 @@ def encode_block(cfg, payload: dict) -> bytes:
     return bytes(body) + sha256(bytes(body)).hexdigest().encode()
 
 
-def decode_block(cfg, data: bytes, expected_hash: str, model_id: str, block_size: int) -> dict:
+def decode_block(cfg: ref.Config, data: bytes, expected_hash: str, model_id: str,
+                 block_size: int) -> BlockRecord:
     """Independent reader and validator for the XINF-6 binary block format."""
     size = len(data)
     if size > max_block_bytes(cfg, block_size):
-        raise ValueError("oversized")
+        raise BlockFormatError(BlockErrorCode.OVERSIZED)
     if size < FIXED_HEADER_BYTES + CHECKSUM_BYTES:
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     checksum_text = data[-CHECKSUM_BYTES:].decode("ascii", "replace")
     if len(checksum_text) != 64 or any(c not in "0123456789abcdef" for c in checksum_text):
-        raise ValueError("checksum")
+        raise BlockFormatError(BlockErrorCode.CHECKSUM)
     if sha256(data[:-CHECKSUM_BYTES]).hexdigest() != checksum_text:
-        raise ValueError("checksum")
+        raise BlockFormatError(BlockErrorCode.CHECKSUM)
     if data[:8] != BLOCK_MAGIC:
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     version, token_count, layer_count = struct.unpack_from("<III", data, 8)
     if version != BLOCK_VERSION:
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     if token_count != block_size:
-        raise ValueError("tokens")
+        raise BlockFormatError(BlockErrorCode.TOKENS)
     if layer_count != len(cfg.layers):
-        raise ValueError("layer")
+        raise BlockFormatError(BlockErrorCode.LAYER)
+    if not valid_digest(model_id) or not valid_digest(expected_hash):
+        raise BlockFormatError(BlockErrorCode.HEADER)
     if data[20:52] != bytes.fromhex(model_id):
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     if data[52:84] != bytes.fromhex(expected_hash):
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     parent_flag = data[84]
     if parent_flag == 0:
         if data[85:117] != bytes(32):
-            raise ValueError("header")
+            raise BlockFormatError(BlockErrorCode.HEADER)
         parent = None
     elif parent_flag == 1:
         parent = data[85:117].hex()
     else:
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     seq = struct.unpack_from("<Q", data, 117)[0]
     if seq >= 1 << 63:
-        raise ValueError("header")
+        raise BlockFormatError(BlockErrorCode.HEADER)
     tokens_offset = FIXED_HEADER_BYTES
-    tokens = [struct.unpack_from("<I", data, tokens_offset + 4 * i)[0] for i in range(token_count)]
     desc_offset = tokens_offset + token_count * 4
     payload_offset = desc_offset + layer_count * LAYER_DESC_BYTES
     checksum_offset = size - CHECKSUM_BYTES
-    if payload_offset > checksum_offset:
-        raise ValueError("layer")
+    if desc_offset > checksum_offset or payload_offset > checksum_offset:
+        raise BlockFormatError(BlockErrorCode.LAYER)
+    tokens = [struct.unpack_from("<I", data, tokens_offset + 4 * i)[0] for i in range(token_count)]
     descs = []
     seen_indices = set()
     for i in range(layer_count):
@@ -148,36 +194,36 @@ def decode_block(cfg, data: bytes, expected_hash: str, model_id: str, block_size
         value_dtype = data[offset + 18]
         value_length, value_heads, value_dim = struct.unpack_from("<III", data, offset + 19)
         if index >= len(cfg.layers) or index in seen_indices:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         seen_indices.add(index)
         expected_kind = 0 if cfg.layers[index] == "full" else 1
         if kind not in (0, 1) or kind != expected_kind or key_dtype != 0 or value_dtype != 0:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         if key_heads != cfg.kv_heads or value_heads != cfg.kv_heads:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         if key_dim != cfg.head_dim or value_dim != cfg.head_dim:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         if key_length < 1 or key_length != value_length:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         if kind == 0 and key_length != block_size:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         if kind == 1 and key_length > cfg.window:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         descs.append((index, kind, key_length, key_heads, key_dim))
     cursor = payload_offset
-    full = []
-    tail = []
+    full: list[LayerRecord] = []
+    tail: list[LayerRecord] = []
     for index, kind, positions, heads, dim in descs:
         byte_len = positions * heads * dim * 4
         if cursor + 2 * byte_len > checksum_offset:
-            raise ValueError("layer")
+            raise BlockFormatError(BlockErrorCode.LAYER)
         keys = data[cursor:cursor + byte_len]
         values = data[cursor + byte_len:cursor + 2 * byte_len]
         cursor += 2 * byte_len
-        layer = {"index": index, "positions": positions, "keys": keys, "values": values}
+        layer: LayerRecord = {"index": index, "positions": positions, "keys": keys, "values": values}
         (full if kind == 0 else tail).append(layer)
     if cursor != checksum_offset:
-        raise ValueError("layer")
+        raise BlockFormatError(BlockErrorCode.LAYER)
     return {"version": BLOCK_VERSION, "hash": expected_hash, "parent": parent,
             "model_id": model_id, "tokens": tokens, "full": full, "tail": tail, "seq": seq}
 
@@ -490,11 +536,12 @@ class PyPrefix:
         self.cached = set()
         self.clock = 0
 
-    def read_block_file(self, path, cfg, expected_hash, model_id):
+    def read_block_file(self, path: Path | str, cfg: ref.Config, expected_hash: str,
+                        model_id: str) -> BlockRecord:
         data = Path(path).read_bytes()
         return decode_block(cfg, data, expected_hash, model_id, self.bs)
 
-    def write_block_file(self, path, cfg, payload):
+    def write_block_file(self, path: Path | str, cfg: ref.Config, payload: BlockRecord) -> int:
         data = encode_block(cfg, payload)
         destination = Path(path)
         temporary = destination.with_name(destination.name + ".tmp")
@@ -918,21 +965,21 @@ def check_cpu(records, directory):
     fixtures_dir = case_dir / "fixtures"
     rep.check(group, "fixture.valid", (fixtures_dir / "valid.bin").read_bytes(), valid_bytes)
     rejections = [
-        ("truncated.bin", hashes[1], "checksum"),
-        ("payload-flip.bin", hashes[2], "checksum"),
-        ("header-flip.bin", hashes[3], "checksum"),
-        ("wrong-magic.bin", hashes[4], "header"),
-        ("wrong-version.bin", hashes[5], "header"),
-        ("wrong-model.bin", hashes[6], "header"),
-        ("empty.bin", hashes[7], "header"),
-        ("oversized.bin", hashes[7], "oversized"),
+        ("truncated.bin", hashes[1], BlockErrorCode.CHECKSUM),
+        ("payload-flip.bin", hashes[2], BlockErrorCode.CHECKSUM),
+        ("header-flip.bin", hashes[3], BlockErrorCode.CHECKSUM),
+        ("wrong-magic.bin", hashes[4], BlockErrorCode.HEADER),
+        ("wrong-version.bin", hashes[5], BlockErrorCode.HEADER),
+        ("wrong-model.bin", hashes[6], BlockErrorCode.HEADER),
+        ("empty.bin", hashes[7], BlockErrorCode.HEADER),
+        ("oversized.bin", hashes[7], BlockErrorCode.OVERSIZED),
     ]
     for name, expected_hash, code in rejections:
         data = (fixtures_dir / name).read_bytes()
         try:
             decode_block(MINI_S, data, expected_hash, model_id, 2)
-        except ValueError as exc:
-            rep.check(group, f"fixture.{name}", str(exc), code)
+        except BlockFormatError as exc:
+            rep.check(group, f"fixture.{name}", exc.code, code)
         else:
             rep.check(group, f"fixture.{name}", "accepted", code)
     # shape corruptions on the second prompt
@@ -1077,13 +1124,13 @@ def check_cpu(records, directory):
         check_consistency(rep, group, f"row{index}", stats, files)
         rep.check(group, f"row{index}.blocks_bound", stats.get("blocks", max_persisted + 1) <= max_persisted, True)
         rep.check(group, f"row{index}.file_bytes", files.get("bytes"), stats.get("blocks", 0) * block_bytes)
-        pool = row.get("pool", [])
-        if len(pool) != 6:
-            rep.check(group, f"row{index}.pool_shape", pool, "6 values")
+        pool = row.get("pool", {})
+        if not isinstance(pool, dict) or "total" not in pool:
+            rep.check(group, f"row{index}.pool_shape", pool, "PoolView")
             return
-        rep.check(group, f"row{index}.pool_total_bound", pool[3] <= max_blocks, True)
-        rep.check(group, f"row{index}.pool_allocated", pool[4], stats.get("blocks", 0) + 1)
-        rep.check(group, f"row{index}.pool_free", pool[5], pool[3] - pool[4])
+        rep.check(group, f"row{index}.pool_total_bound", pool["total"] <= max_blocks, True)
+        rep.check(group, f"row{index}.pool_allocated", pool["allocated"], stats.get("blocks", 0) + 1)
+        rep.check(group, f"row{index}.pool_free", pool["free"], pool["total"] - pool["allocated"])
         if matched is not None:
             rep.check(group, f"row{index}.matched", matched, records.get(f"pressure.{name}_matched"))
 

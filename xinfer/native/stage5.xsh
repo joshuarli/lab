@@ -242,14 +242,22 @@ proc first_block_hash(block_size: Int, tokens: List[Int]) -> Result[Str, Error] 
   hashes.get(0)?
 }
 
-type PressureRow = {name: Str, stats: StatsView, pool: List[Int], files: FileInfo}
+type PoolView = {hits: Int, misses: Int, evictions: Int, total: Int, allocated: Int, free: Int}
+
+proc pool_view(state: blocks.State) -> PoolView {
+  let stats = blocks.stats(state)
+  PoolView(hits: stats.hits, misses: stats.misses, evictions: stats.evictions, total: stats.total,
+           allocated: stats.allocated, free: stats.free)
+}
+
+type PressureRow = {name: Str, stats: StatsView, pool: PoolView, files: FileInfo}
 
 type PressureOutcome = {session: prefix_cache.Session, row: PressureRow}
 
 proc pressure_step(session: prefix_cache.Session, name: Str, id: Str, body: Str, device: Str) -> Result[PressureOutcome, Error] {
   var s = prefix_cache.session_submit(session, id, body, cfg, device)?
   s = run_until_closed(s, id, device)?
-  let row = PressureRow(name: name, stats: stats_view(s.store), pool: stats_list(s.store.pool),
+  let row = PressureRow(name: name, stats: stats_view(s.store), pool: pool_view(s.store.pool),
                         files: cache_files(session.store.root)?)
   Ok(PressureOutcome(session: s, row: row))
 }
@@ -756,7 +764,7 @@ if dev == "cpu" {
   let prompt_q1_p = prompt_of(bodies.get("q1")?)?
   let touch_q1_p = prefix_cache.lookup(sp.store, prompt_q1_p)
   sp = { ...sp, store: touch_q1_p.store }
-  prows += [PressureRow(name: "touch_q1", stats: stats_view(sp.store), pool: stats_list(sp.store.pool),
+  prows += [PressureRow(name: "touch_q1", stats: stats_view(sp.store), pool: pool_view(sp.store.pool),
                         files: cache_files(pressure_open.case_root)?)]
   emit("pressure.touch_q1_matched", touch_q1_p.matched)?
   let p3out = pressure_step(sp, "q3", "pq3", bodies.get("q3")?, "cpu")?
