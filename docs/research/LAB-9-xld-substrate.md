@@ -196,3 +196,11 @@ crate excluded from the closure; x86_64 object set differs from aarch64; no
 substrate prototype measured. Reopen the question when an XSH prototype of P0
 or P1 is available to rerun the fixture, or when a new workload shows a
 different cost distribution.
+
+### Addendum (2026-12-25): P0 prototype measured
+
+The P0 prototype (freezing comprehension- and literal-built lists at
+construction as copy-on-write shared lists) is recorded in
+[LAB-10](LAB-10-xld-substrate-prototype.md) with the paired xld fixture
+measurements before/after. The patch is an isolated experimental XSH branch
+and draft PR; xld and XSH master were not changed.

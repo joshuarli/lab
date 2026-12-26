@@ -1,0 +1,14 @@
+running 12 tests
+tests/xsh/shared-list-values.xsh::test_comprehension_lists_share_until_written ... ok 122ms
+tests/xsh/shared-list-values.xsh::test_append_after_field_read_keeps_the_read ... ok 123ms
+tests/xsh/generic-comprehension-list-builds.xsh::generic_comprehension_list_builds ... ok 125ms
+tests/xsh/generic-comprehension-list-builds.xsh::generic_comprehension_list_builds_reject_unproven_nonempty ... ok 126ms
+tests/xsh/shared-list-values.xsh::test_field_reads_share_until_written ... ok 15ms
+tests/xsh/shared-list-values.xsh::test_outward_list_assignment_keeps_a_child_among_scalars ... ok 19ms
+tests/xsh/shared-list-values.xsh::test_par_map_workers_copy_shared_field_lists ... ok 9ms
+tests/xsh/shared-list-values.xsh::test_repeated_list_arguments_see_each_change ... ok 9ms
+tests/xsh/shared-list-values.xsh::test_splicing_a_shared_field_preserves_its_items_and_order ... ok 0ms
+tests/xsh/shared-list-values.xsh::test_record_spread_keeps_list_values ... ok 15ms
+tests/xsh/shared-list-values.xsh::test_module_exports_receive_shared_lists ... ok 41ms
+tests/xsh/shared-list-values.xsh::test_nested_list_reads_share_until_written ... ok 41ms
+test result: ok. 12 passed; 0 failed; 0 skipped

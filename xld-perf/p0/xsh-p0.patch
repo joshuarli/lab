@@ -1,0 +1,101 @@
+From 47f156e9dc05128b62f2abf10d64665da3469741 Mon Sep 17 00:00:00 2001
+From: Joshua Li <joshuarli98@gmail.com>
+Date: Fri, 25 Dec 2026 18:04:32 -0800
+Subject: [PATCH] perf(runtime): share lists built by comprehensions and
+ literals
+
+Lists produced by list comprehensions and final list literals were plain
+owned vectors even when they hold 16 or more elements, so reading one
+through a record field, list element or argument passed a deep copy.
+Freeze them with lowered_held_value at construction, the same
+copy-on-write sharing record fields and list elements already use, and add
+a native test for comprehension aliasing and mutation.
+
+Measured on the pinned xld runtime fixture (lab LAB-10) against the same
+runtime built without this patch: see the pull request body.
+---
+ .../lowered_run/indexed_run/explicit_run.rs   |  9 +++--
+ tests/xsh/shared-list-values.xsh              | 33 +++++++++++++++++++
+ 2 files changed, 40 insertions(+), 2 deletions(-)
+
+diff --git a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+index 8e7e83893..1640c9867 100644
+--- a/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/explicit_run.rs
+@@ -11935,6 +11935,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+                 next,
+             } => match value {
+                 FrameValue::Value(value) => {
++                    let value = super::super::lowered_held_value(value);
+                     if state.map {
+                         state
+                             .map_values
+@@ -12525,7 +12526,7 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+         let value = if state.map {
+             LoweredValue::Map(Arc::new(state.map_values))
+         } else {
+-            LoweredValue::List(state.values)
++            super::super::lowered_held_value(LoweredValue::List(state.values))
+         };
+         self.push_value(index, FrameValue::Value(value), *next);
+         Ok(())
+@@ -12726,7 +12727,11 @@ impl<'a, 'p> ExplicitFrames<'a, 'p> {
+             );
+         } else {
+             let ListItemsState { values, .. } = *state;
+-            self.push_value(index, FrameValue::Value(LoweredValue::List(values)), *next);
++            self.push_value(
++                index,
++                FrameValue::Value(super::super::lowered_held_value(LoweredValue::List(values))),
++                *next,
++            );
+         }
+         Ok(())
+     }
+diff --git a/tests/xsh/shared-list-values.xsh b/tests/xsh/shared-list-values.xsh
+index 88e172943..b93b8820e 100644
+--- a/tests/xsh/shared-list-values.xsh
++++ b/tests/xsh/shared-list-values.xsh
+@@ -145,6 +145,39 @@ pure in_procedure(source: Str) -> Str {
+   header + "proc body() -> Int {\n  " + body.join("\n  ") + "\n  " + result + "\n}\n" + r"print ${body()}" + "\n"
+ }
+ 
++
++const COMPREHENSION_ALIASING = r"""var rows = [[i for i in range(64)] for _ in range(3)]
++var row = rows[1]
++row[0] = -1
++rows[2][1] = -2
++var copy = rows
++copy[0][2] = -3
++assert rows[0][2] == 2
++assert rows[1][0] == 0
++assert rows[2][1] == -2
++assert row[0] == -1
++assert copy[0][2] == -3
++let flat = [i for i in range(64)]
++var alias = flat
++alias[0] = 9
++assert flat[0] == 0
++var holder = {items: [i for i in range(64)], rows: [[i for i in range(8)] for _ in range(4)]}
++holder.items[1] = 7
++holder.rows[2][3] = 5
++let kept = holder.rows[2]
++holder.rows[2][3] = 6
++assert kept[3] == 5
++assert holder.rows[0][3] == 3
++print ${rows[2][1] + alias[0] + holder.items[1] + kept[3]}
++"""
++
++test test_comprehension_lists_share_until_written { |ctx|
++  for source in [COMPREHENSION_ALIASING, in_procedure(COMPREHENSION_ALIASING)] {
++    let output = test.expect(ctx, source, status: 0)?
++    assert output.stdout == "19\n", output.stdout
++  }
++}
++
+ test test_field_reads_share_until_written { |ctx|
+   for source in [FIELD_ALIASING, in_procedure(FIELD_ALIASING)] {
+     let output = test.expect(ctx, source, status: 0)?
+-- 
+2.54.0 (Apple Git-157)
+
