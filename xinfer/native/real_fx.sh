@@ -7,7 +7,7 @@ meta=${XINFER_GLIMMER_METADATA:-"$PWD/.work/tmp/x6/hf"}
 fx_bin=${FX_BIN:-"$HOME/.local/share/qwen4/fx/current/bin/fx"}
 root=$PWD
 work=$root/.work/tmp/xinfer-native
-bin=$work/xsh/target/debug
+bin=$work/xsh/target/release
 test -x "$bin/xsh" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
 test -x "$fx_bin" || { echo "missing pinned FX binary: $fx_bin" >&2; exit 1; }
 test -d "$model" || { echo "missing checkpoint: $model" >&2; exit 1; }
@@ -46,9 +46,6 @@ data = json.load(open(path))
 model = data["providers"]["omlx"]["model_metadata"][data["models"]["omlx"]]
 model["max_output_tokens"] = 24
 model["context_window"] = 131072
-timeouts = data["providers"]["omlx"]["timeouts"]
-timeouts["first_response_ms"] = 5400000
-timeouts["stall_ms"] = 5400000
 json.dump(data, open(path, "w"), indent=2)
 PY
 cd "$run"

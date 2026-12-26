@@ -6,7 +6,7 @@ case "$dev" in
   *) echo "usage: stage3.sh cpu|gpu" >&2; exit 2 ;;
 esac
 work=$PWD/.work/tmp/xinfer-native
-bin=$work/xsh/target/debug
+bin=$work/xsh/target/release
 test -s "$work/built" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
 shasum -a 256 -c "$work/built"
 oracle=$PWD/xinfer/native/stage3_oracle.py

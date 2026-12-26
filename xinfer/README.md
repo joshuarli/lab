@@ -130,7 +130,7 @@ make xinfer-native-check
 ```
 
 Setup fetches pinned XSH and MLX-C archives and the MLX 0.32.5 library
-wheel, verifies hashes and builds a private debug pair under
+wheel, verifies hashes and builds a private release pair under
 `.work/tmp/xinfer-native`. Cargo uses XSH's locked registry sources.
 The wheel supplies headers and native libraries only. MLX-C links
 statically into the patched pair and loads libmlx dynamically. Rebuild

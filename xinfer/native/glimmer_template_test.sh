@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
-kit=${XINFER_NATIVE_KIT:-/Users/josh/repos/lab/.work/tmp/xinfer-native}
+kit=${XINFER_NATIVE_KIT:-"$PWD/.work/tmp/xinfer-native"}
 check_python=${CHECK_PYTHON:-python3}
-bin=$kit/xsh/target/debug
+bin=$kit/xsh/target/release
 test -x "$bin/xsh" || { echo "missing xsh at $bin" >&2; exit 1; }
 test -x "$bin/xsht" || { echo "missing xsht at $bin" >&2; exit 1; }
 orig=$PWD

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 work=$PWD/.work/tmp/xinfer-native
-bin=$work/xsh/target/debug
+bin=$work/xsh/target/release
 test -x "$bin/xsh" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
 meta=${XINFER_GLIMMER_METADATA:-"$PWD/.work/tmp/x6/hf"}
 vectors=$PWD/xinfer/native/glimmer_protocol_vectors.json

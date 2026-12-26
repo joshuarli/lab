@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 work=$PWD/.work/tmp/xinfer-native
-bin=$work/xsh/target/debug
+bin=$work/xsh/target/release
 test -s "$work/built" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
 shasum -a 256 -c "$work/built"
 oracle=$PWD/xinfer/native/http_replay_oracle.py

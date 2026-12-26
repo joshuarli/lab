@@ -6,7 +6,7 @@ native=$root/xinfer/native
 export TMPDIR="$root/.work/tmp"
 work=$TMPDIR/xinfer-native
 export XSH_SOURCE_REVISION=ba7e3f2ce8bb3d7f5c5b855e8fe7761cdfe15c44
-export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0
+export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4
 mkdir -p "$work"
 shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/tensor.rs xinfer/native/xsh.patch \
@@ -41,6 +41,7 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/real_manual.xsh xinfer/native/real_manual.sh \
   xinfer/native/real_short_extra.xsh xinfer/native/real_short_extra.sh \
   xinfer/native/serve_glimmer.xsh xinfer/native/real_fx.sh \
+  xinfer/native/glimmer_real_speed.py xinfer/native/real_speed.sh xinfer/native/real_speed.xsh \
   xinfer/native/glimmer_real_receipts.json xinfer/native/glimmer_real_receipts_f32.json \
   xinfer/native/glimmer_real_sealed_receipts.json \
   xinfer/native/check.sh xinfer/native/witness.xsh > "$work/built.new"
@@ -80,10 +81,10 @@ elif ! git apply --reverse --check --directory=.work/tmp/xinfer-native/xsh --uni
 fi
 cp "$native/tensor.rs" "$work/xsh/src/runtime/eval/tensor.rs"
 cd "$work/xsh"
-cargo build --locked -p xsh -p xsht
-cargo test --locked -p xsh-registry --lib managed_resource
+cargo build --release --locked -p xsh -p xsht
+cargo test --release --locked -p xsh-registry --lib managed_resource
 cd "$root"
-shasum -a 256 "$work/xsh/target/debug/xsh" "$work/xsh/target/debug/xsht" \
+shasum -a 256 "$work/xsh/target/release/xsh" "$work/xsh/target/release/xsht" \
   "$work/mlx/lib/libmlx.dylib" "$work/mlx/lib/libjaccl.dylib" >> "$work/built.new"
 shasum -a 256 -c "$work/built.new"
 mv "$work/built.new" "$work/built"

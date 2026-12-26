@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "xinfer" / "native"))
 import http_fixtures as hf  # noqa: E402
 
 KIT = Path(os.environ.get("XINFER_NATIVE_KIT", str(ROOT / ".work" / "tmp" / "xinfer-native")))
-BIN = KIT / "xsh" / "target" / "debug" / "xsh"
+BIN = KIT / "xsh" / "target" / "release" / "xsh"
 LIB = KIT / "mlx" / "lib"
 COPY = [
     "xinfer/native/http_serve_smoke.xsh",

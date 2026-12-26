@@ -6,7 +6,7 @@ model=${XINFER_GLIMMER_MODEL:-"$PWD/.work/tmp/x6/model"}
 meta=${XINFER_GLIMMER_METADATA:-"$PWD/.work/tmp/x6/hf"}
 root=$PWD
 work=$root/.work/tmp/xinfer-native
-bin=$work/xsh/target/debug
+bin=$work/xsh/target/release
 test -x "$bin/xsh" || { echo 'Run make xinfer-native-setup first' >&2; exit 1; }
 test -d "$model" || { echo "missing checkpoint: $model" >&2; exit 1; }
 test -f "$meta/tokenizer.json" || { echo "missing metadata: $meta" >&2; exit 1; }
