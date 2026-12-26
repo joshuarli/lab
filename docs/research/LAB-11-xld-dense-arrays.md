@@ -1,5 +1,5 @@
 # LAB-11: Dense scalar lists and non-copying iteration for the XLD runtime fixture
-Status: prototype measured
+Status: landed (merged XSH #1693); runtime-only fixture measured
 Priority: P1
 Effort: M
 
@@ -112,3 +112,34 @@ Verification on aarch64: `cargo test -p xsh --lib` 3735 passed / 0 failed /
 `xsht check --summary .` 2408 files clean. Final kernels (master `2be6974b1` +
 patch): 1M `Int` peak 4.00x / alloc 3.99x; 1M `Int?` 3.94x / 3.94x; 10k x 40
 `Int?` rows peak 2.79x / alloc 1.53x.
+
+
+### Addendum (2026-12-26): P1 merged at XSH `96ab6516f`; runtime-only fixture pair
+
+XSH PR #1693 merged at master `96ab6516f` (runtime `ee2b34894`, docs
+`c32310f42`), with the captain's quadratic-append fix (dense lists in
+`list_sum_overwrites_left`, `ImmediateRow::AssignSum`,
+`take_consumed_receiver` root branch, `take_consumed_list_operand`,
+`lowered_shares_backing`, `lowered_sum_values` push_scalar, `from_list_items`
+pre-check) and lint fixes. Paired runtime-only aarch64 xld fixture (xld
+`f64114f` unchanged, no xld-side adoption; base XSH `2be6974b1` vs p1
+`c32310f42` whose runtime equals merged `96ab6516f`; verification profile,
+1,309-object closure, `xld-lab`, `XSH_PREPARED_CACHE=off`, alternating 3
+plain + 2 `XLD_TIMING` + 1 `runtime-stats`; raw
+`xld-perf/p1/dense-prototype/results/raw-aarch64-fixture/`, summary
+`xld-perf/p1/dense-prototype/FIXTURE.md`):
+
+- exec alloc bytes 14,994,764,453 → 14,998,283,729 (+0.02%, flat); alloc
+  count −0.15%; exec peak 452,045,456 → 448,516,638 B (−0.78%); plain max RSS
+  median 538.6 → 534.7 MB (−0.7%); prep identical; 12/12 outputs
+  `f6adabb3…` byte-identical, compare equivalent vs mold.
+- Timing was within host-load scatter (load 2.5–4.7): per-pair user deltas
+  +4.5%, −20.5%, +31.1%; phase CPU totals 91.85/101.38 vs 86.51/119.82 s.
+- Dense storage confirmed active on the Linux p1 build: 10k × 40 `Int?` rows
+  probe peak 23.11 → 8.07 MB (2.86×), alloc 43.60 → 28.79 MB (1.51×); 1M
+  scalar kernels remain 4.00× peak / 3.99× alloc from the prototype record.
+- Reading: runtime-only P1 saves ~3.5 MB live on the fixture because xld's
+  dense-eligible tables are its two 47,308-cell `List[List[Int?]]` layout
+  tables (~3 MB at 32 B/cell); the 452 MB peak is records (symbols,
+  relocations) and emit buffers. The xld lever is P2/P3 relocation-side
+  byte APIs and xld-side table adoption, not runtime-only dense lists.
