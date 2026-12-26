@@ -76,5 +76,6 @@ Keep this format for non-language fleet research too; language and API
 studies still follow the existing studies protocol and XSH RFC policy.
 
 ## Active syntheses
+- [PHASE-4-NATIVE-CONVERGENCE.md](PHASE-4-NATIVE-CONVERGENCE.md) — XSH Singularity Phase IV Native Convergence: unified native substrate (`patches-phase4/`), unmodified `native-xts` & `native-xld` qualification, Isomer v2 + Morphic + Marmoset layout model (`phase4_layout/`), kernel-checked Lean 4 borrow/layout legality (`LayoutAndBorrowLegality.lean`), subsecond split-`.rlib` incremental compilation (`phase4_inc/`), OptiMuzz 3-way validation (`phase4_fuzz/`), and gated self-hosting milestones (`SH1–SH7`). Registered task: [LAB-12-unified-native-substrate.md](LAB-12-unified-native-substrate.md).
 - [PHASE-3-CONVERGENCE.md](PHASE-3-CONVERGENCE.md) — XSH Singularity Phase III architectural convergence, patch triage (`patches-phase3/`), Linux `amd64` `native-lex` qualification, shared optimization matrix, and next-workload recommendations.
 
