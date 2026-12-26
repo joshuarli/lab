@@ -125,6 +125,9 @@ def check(actual_path: Path, vectors_path: Path) -> int:
                 problems.append(f"{name}: tokens {value.get('tokens')} != {case['tokens']}")
             if value.get("ids_sha256") != case["ids_sha256"]:
                 problems.append(f"{name}: ids digest mismatch")
+    state = records.get("server_state")
+    if state is None or json.loads(state) != {"real": True, "today": "2026-12-25"}:
+        problems.append(f"server_state: {state!r} != real true and pinned date after tick/take_events")
     for problem in problems:
         print("FAIL", problem)
     if problems:

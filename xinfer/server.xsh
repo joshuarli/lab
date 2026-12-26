@@ -1568,10 +1568,8 @@ export proc fail_all(server: Server) -> Result[Server, Error] {
 
 ## Drain the outbox frames.
 export proc take_events(server: Server) -> Events {
-  Events(server: Server(model: server.model, tok: server.tok, mode: server.mode, device: server.device,
-                        cfg: server.cfg, quant: server.quant, weights: server.weights,
-                        fake_logits: server.fake_logits, chunk: server.chunk, eos: server.eos,
-                        admit: server.admit, requests: server.requests, outbox: [], completed: server.completed,
-                        aborted: server.aborted, failed: server.failed, generated: server.generated),
-         events: server.outbox)
+  var s = server
+  let events = s.outbox
+  s.outbox = []
+  Events(server: s, events: events)
 }

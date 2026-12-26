@@ -22,6 +22,9 @@ let bodies = json.decode(root.read_text(p"glimmer_protocol_bodies.json")?)?.requ
 var weights: Map[Str, Tensor] = map.empty()
 let srv = server.start_server(model, tok, "fake", "cpu", cfg, quant, weights, map.empty(), 16, 1)?
 let today = server.set_today(srv, "2026-12-25")
+let stepped = server.tick(today, false, false)?
+let drained = server.take_events(stepped)
+emit("server_state", {real: drained.server.real, today: drained.server.today})?
 for entry in bodies {
   let body_text = entry.body
   let parsed = match server.parse_wire_chat_request(body_text) {
