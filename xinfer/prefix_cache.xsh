@@ -1037,7 +1037,7 @@ export proc stats(store: Store) -> PrefixStats {
 export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Config,
                            device: Str) -> Result[Session, Error] {
   var s = session
-  let request = server.parse_chat_request(body)?
+  let request = server.parse_server_request(s.server, body)?
   if request.model != s.server.model {
     return Err(error.failure("request-model"))
   }

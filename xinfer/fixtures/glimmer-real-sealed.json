@@ -1,0 +1,32 @@
+{
+ "current_date": "2026-12-25",
+ "cases": [
+  {
+   "name": "sealed_math",
+   "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"user\",\"content\":\"Compute 7 * 6. Reply with the number only.\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}",
+   "forced_suffix": null,
+   "positions": [
+    164
+   ],
+   "greedy": 2
+  },
+  {
+   "name": "sealed_list",
+   "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"system\",\"content\":\"You are terse.\"},{\"role\":\"user\",\"content\":\"List the three primary colors separated by commas.\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"high\"}}",
+   "forced_suffix": null,
+   "positions": [
+    165
+   ],
+   "greedy": 0
+  },
+  {
+   "name": "sealed_code",
+   "body": "{\"model\":\"Muse-Glimmer-1.5-30B-oQ4e\",\"messages\":[{\"role\":\"user\",\"content\":\"Write only the Python expression for the length of list xs.\"}],\"chat_template_kwargs\":{\"enable_thinking\":true,\"preserve_thinking\":true,\"reasoning_effort\":\"low\"}}",
+   "forced_suffix": null,
+   "positions": [
+    163
+   ],
+   "greedy": 0
+  }
+ ]
+}

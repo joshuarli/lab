@@ -1018,6 +1018,11 @@ export proc set_today(server: Server, today: Str) -> Server {
   s
 }
 
+## Parse a request body using the server's wire or synthetic contract.
+export proc parse_server_request(server: Server, body: Str) -> Result[ChatRequest, Error] {
+  parse_request_for(server, body)
+}
+
 proc parse_request_for(server: Server, body: Str) -> Result[ChatRequest, Error] {
   var request = if server.real { parse_wire_chat_request(body)? } else { parse_chat_request(body)? }
   if server.real {
