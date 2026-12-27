@@ -1,0 +1,13 @@
+{
+  "schema.xsh": "##! Shared schema.\n## A boxed value.\nexport type Box[T] = {value: T}\n",
+  "lib/common.xsh": "##! Imported owner.\nuse schema\ntype Count = schema.Box[Int]\nconst seed: Count = {value: 7}\n## Constructs and reads a Count through owner-local shorthand.\nexport pure count(value: Int) -> Int {\n  let box = Count(value:)\n  let pair = {value}\n  box.value + pair.value + seed.value\n}\n## Returns an inferred filesystem effect.\nexport proc exists(path: Path) -> Result[Bool, Error] { path.exists() }\n## Streams a fixed count.\nexport stream numbers(value: Int) -> Stream[Int] { yield value }\n",
+  "peer-a": "##! Sibling owner.\nuse schema\ntype Peer = schema.Box[Str]\n## An independent constant specialization.\nexport const sample: Peer = {value: \"peer\"}\n## A sibling inferred filesystem effect.\nexport proc probe(path: Path) -> Result[Bool, Error] { path.exists() }\n",
+  "peer-b": "##! Sibling owner.\nuse schema\ntype Peer = schema.Box[Bool]\n## An independent constant specialization.\nexport const sample: Peer = {value: true}\n## A sibling inferred filesystem effect.\nexport proc probe(path: Path) -> Result[Bool, Error] { true }\n",
+  "root-a": "use schema\nuse peer\nuse lib.common as common\ntype RootBox = schema.Box[Str]\nconst root_box: RootBox = {value: \"root\"}\nlet actual: Int = common.count(3)\nproc witness(path: Path) [fs] -> Result[Bool, Error] { common.exists(path) }\n",
+  "root-b": "use schema\nuse peer\nuse lib.common as common\ntype RootBox = schema.Box[Bool]\nconst root_box: RootBox = {value: true}\nlet actual: Int = common.count(3)\nproc witness(path: Path) [fs] -> Result[Bool, Error] { common.exists(path) }\n",
+  "argshared.xsh": "##! Script argument owner.\nuse schema\n## Returns the script arguments in the text domain.\nexport pure incoming() -> List[Str] { args }\n",
+  "args-root-text": "use argshared\nproc main(...argv: List[Str]) {}\nmain(@args)?\n",
+  "args-root-bytes": "use argshared\nproc main(...argv: List[Bytes]) {}\nmain(@args)?\n",
+  "shadow-bad-type": "##! Shared schema.\n## A boxed value.\nexport type Box[T] = {value: Str}\n",
+  "shadow-malformed": "##! Malformed selected schema.\nexport type Box[T] = {\n"
+}
