@@ -1,0 +1,1 @@
+Pre-run source check/lint: xsht check/lint two files pass after removing redundant local List[Str] annotation on pieces; no semantic change. Candidate not executed before fixed projection. Source pins and exact previous cases verified.
