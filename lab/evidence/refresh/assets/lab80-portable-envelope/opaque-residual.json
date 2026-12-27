@@ -1,0 +1,138 @@
+{
+  "lab73-fixture": {
+    "A_body_opaque_bytes": 6410,
+    "B_body_opaque_bytes": 6410,
+    "A_body_opaque_sha": "800ce400912bb5dd9c5a5e5fc46091c95a7b01abccb427b29901c9f15485f1f1",
+    "B_body_opaque_sha": "ecea7d026627142dd185e9e10a7a70187e658f87263256b909cc054e38d15bd5",
+    "opaque_segment_length_vectors_equal": true,
+    "A_segment_count": 19,
+    "B_segment_count": 19,
+    "equal": false,
+    "differing_common_bytes": 10,
+    "unpaired_bytes": 0,
+    "first_differences": [
+      {
+        "opaque_stream_offset": 1660,
+        "A_body_offset": 1680,
+        "B_body_offset": 1680,
+        "A_byte": 21,
+        "B_byte": 22
+      },
+      {
+        "opaque_stream_offset": 1680,
+        "A_body_offset": 1704,
+        "B_body_offset": 1704,
+        "A_byte": 20,
+        "B_byte": 21
+      },
+      {
+        "opaque_stream_offset": 2176,
+        "A_body_offset": 2200,
+        "B_body_offset": 2200,
+        "A_byte": 24,
+        "B_byte": 25
+      },
+      {
+        "opaque_stream_offset": 2232,
+        "A_body_offset": 2256,
+        "B_body_offset": 2256,
+        "A_byte": 24,
+        "B_byte": 25
+      },
+      {
+        "opaque_stream_offset": 3928,
+        "A_body_offset": 3952,
+        "B_body_offset": 3952,
+        "A_byte": 22,
+        "B_byte": 23
+      },
+      {
+        "opaque_stream_offset": 3948,
+        "A_body_offset": 3972,
+        "B_body_offset": 3972,
+        "A_byte": 23,
+        "B_byte": 24
+      },
+      {
+        "opaque_stream_offset": 4108,
+        "A_body_offset": 4132,
+        "B_body_offset": 4132,
+        "A_byte": 22,
+        "B_byte": 23
+      },
+      {
+        "opaque_stream_offset": 4120,
+        "A_body_offset": 4144,
+        "B_body_offset": 4144,
+        "A_byte": 23,
+        "B_byte": 24
+      },
+      {
+        "opaque_stream_offset": 4528,
+        "A_body_offset": 4556,
+        "B_body_offset": 4556,
+        "A_byte": 22,
+        "B_byte": 23
+      },
+      {
+        "opaque_stream_offset": 4544,
+        "A_body_offset": 4572,
+        "B_body_offset": 4572,
+        "A_byte": 23,
+        "B_byte": 24
+      }
+    ]
+  },
+  "lab73-lookup": {
+    "A_body_opaque_bytes": 1450,
+    "B_body_opaque_bytes": 1450,
+    "A_body_opaque_sha": "2791444109cb96166c53e6d9f0a6e14443c4ce5b8031b24add85c10c28c2fcfc",
+    "B_body_opaque_sha": "2791444109cb96166c53e6d9f0a6e14443c4ce5b8031b24add85c10c28c2fcfc",
+    "opaque_segment_length_vectors_equal": true,
+    "A_segment_count": 5,
+    "B_segment_count": 5,
+    "equal": true,
+    "differing_common_bytes": 0,
+    "unpaired_bytes": 0,
+    "first_differences": []
+  },
+  "lab73-xts": {
+    "A_body_opaque_bytes": 12521146,
+    "B_body_opaque_bytes": 12521146,
+    "A_body_opaque_sha": "38ae6a30f408b84cae668dd4ce52323d7dbdf5093415624b1b971624985e8e81",
+    "B_body_opaque_sha": "38ae6a30f408b84cae668dd4ce52323d7dbdf5093415624b1b971624985e8e81",
+    "opaque_segment_length_vectors_equal": true,
+    "A_segment_count": 5349,
+    "B_segment_count": 5349,
+    "equal": true,
+    "differing_common_bytes": 0,
+    "unpaired_bytes": 0,
+    "first_differences": []
+  },
+  "lab65-xts": {
+    "A_body_opaque_bytes": 16533731,
+    "B_body_opaque_bytes": 16533731,
+    "A_body_opaque_sha": "189ea1cbfd3bd2af62c47a1469dc010b7ca62e6ea0ddb8088779c1864fb7c3c6",
+    "B_body_opaque_sha": "189ea1cbfd3bd2af62c47a1469dc010b7ca62e6ea0ddb8088779c1864fb7c3c6",
+    "opaque_segment_length_vectors_equal": true,
+    "A_segment_count": 9637,
+    "B_segment_count": 9637,
+    "equal": true,
+    "differing_common_bytes": 0,
+    "unpaired_bytes": 0,
+    "first_differences": []
+  },
+  "lab65-xld": {
+    "A_body_opaque_bytes": 10112327,
+    "B_body_opaque_bytes": 10112327,
+    "A_body_opaque_sha": "e70fe37fc3fc32df9646a995ece7d319fc53153f3c5985a9214dfd08e7e9bba3",
+    "B_body_opaque_sha": "e70fe37fc3fc32df9646a995ece7d319fc53153f3c5985a9214dfd08e7e9bba3",
+    "opaque_segment_length_vectors_equal": true,
+    "A_segment_count": 7787,
+    "B_segment_count": 7787,
+    "equal": true,
+    "differing_common_bytes": 0,
+    "unpaired_bytes": 0,
+    "first_differences": []
+  }
+}
