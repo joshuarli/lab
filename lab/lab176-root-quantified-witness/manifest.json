@@ -1,0 +1,22 @@
+{
+  "identity.xsh": {
+    "bytes": 101,
+    "sha256": "06f76948687b7cfe4d765f0f006550ede01e460888def869bde9b45aeb40add5"
+  },
+  "one.xsh": {
+    "bytes": 73,
+    "sha256": "a4c05a47985a28c678184ea891fa818ce7d2395b311c0513f611b0a23a6e99d1"
+  },
+  "eight.xsh": {
+    "bytes": 451,
+    "sha256": "b666f56b746b14f40e523a0242b6d168ea7802fd32ed183ffb8a0f5ff3e28511"
+  },
+  "one.stdout": {
+    "bytes": 3,
+    "sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0"
+  },
+  "eight.stdout": {
+    "bytes": 24,
+    "sha256": "8680d0bb7501fa7250cf0087dd04a5d4c2cbc68f01ec286398254e6061c4d9b5"
+  }
+}
