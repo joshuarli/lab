@@ -1,0 +1,122 @@
+[
+  {
+    "file": "direct-tail.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "All qualified variants across two same-spelling families."
+  },
+  {
+    "file": "direct-expression.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Value expression route."
+  },
+  {
+    "file": "direct-statement.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Actual non-tail statement match route; no effect rule change."
+  },
+  {
+    "file": "missing-beta-shared.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "A.Shared cannot cover B.Shared even same variant spelling."
+  },
+  {
+    "file": "duplicate-alpha-shared.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Repeating A.Shared cannot cover B.Shared."
+  },
+  {
+    "file": "guarded-beta-shared.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Guarded variant cannot cover total domain."
+  },
+  {
+    "file": "partial-alpha-payload.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Literal payload can fail."
+  },
+  {
+    "file": "mixed-family-arm.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Retain existing whole-family type-test coverage alongside new variants."
+  },
+  {
+    "file": "alternate-alias.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Canonical aliases of the same declared family."
+  },
+  {
+    "file": "alias-map-shadow.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Fail closed on canonical family identity collision; no new resolver behavior."
+  },
+  {
+    "file": "foreign-family.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Foreign family stays inapplicable."
+  },
+  {
+    "file": "open-with-else.xsh",
+    "incumbent": 0,
+    "candidate": 0,
+    "reason": "Existing broad Error selectors with catchall unchanged."
+  },
+  {
+    "file": "open-no-else.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Open Error cannot be proven closed."
+  },
+  {
+    "file": "mixed-union.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Outside strict closed all-family domain; no broadened admission."
+  },
+  {
+    "file": "inferred-shorthand.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Target-typed .Shared stays ambiguous; no inference changes."
+  },
+  {
+    "file": "duplicate-field.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Reject duplicate field independently."
+  },
+  {
+    "file": "wrong-field.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Reject unknown field independently."
+  },
+  {
+    "file": "qualified-test-syntax.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Explicit is-pattern extension withheld; no change to union narrowing/subtraction tests."
+  },
+  {
+    "file": "nested-runtime.xsh",
+    "incumbent": 0,
+    "candidate": 0,
+    "reason": "Existing incumbent family-narrowed exhaustive match, execute normal and forced after check."
+  },
+  {
+    "file": "direct-runtime.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Exact same examples through candidate direct variant match, only after actual candidate qualification."
+  }
+]
