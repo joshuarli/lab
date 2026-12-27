@@ -51,3 +51,6 @@ pattern unknown. No execution attempted. Correction v2 fixes list contextual
 types and uses explicit error kind narrowing and payload; no input or
 expectations changed. V1 remains archived. Finite model passed independently;
 no changes to model.
+
+V2 also checker-rejected (exit 2) at detached `else`; V3 joins the `} else`
+on one line, otherwise exact same source and expectations. No execution yet.
