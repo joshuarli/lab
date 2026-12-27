@@ -1,0 +1,21 @@
+{"input":"","roundtrip":"","route":"ordinary","text":""}
+{"input":"6d61696e","roundtrip":"6d61696e","route":"ordinary","text":"6d61696e"}
+{"input":"636166c3a9","roundtrip":"636166c3a9","route":"ordinary","text":"636166c3a9"}
+{"input":"f09fa680","roundtrip":"f09fa680","route":"ordinary","text":"f09fa680"}
+{"input":"ef9dbf","roundtrip":"ef9dbf","route":"ordinary","text":"ef9dbf"}
+{"input":"efa080","roundtrip":"efa080","route":"ordinary","text":"efa080"}
+{"input":"61007a","roundtrip":"61007a","route":"ordinary","text":"61007a"}
+{"input":"ff","roundtrip":"ff","route":"slow","text":"ef9fbf"}
+{"input":"80","roundtrip":"80","route":"slow","text":"ef9e80"}
+{"input":"61ff62","roundtrip":"61ff62","route":"slow","text":"61ef9fbf62"}
+{"input":"c080","roundtrip":"c080","route":"slow","text":"ef9f80ef9e80"}
+{"input":"eda080","roundtrip":"eda080","route":"slow","text":"ef9fadef9ea0ef9e80"}
+{"input":"f4908080","roundtrip":"f4908080","route":"slow","text":"ef9fb4ef9e90ef9e80ef9e80"}
+{"input":"e282","roundtrip":"e282","route":"slow","text":"ef9fa2ef9e82"}
+{"input":"ef9e","roundtrip":"ef9e","route":"slow","text":"ef9fafef9e9e"}
+{"input":"ef9fff","roundtrip":"ef9fff","route":"slow","text":"ef9fafef9e9fef9fbf"}
+{"input":"ef9e80","roundtrip":"ef9e80","route":"slow","text":"ef9fafef9e9eef9e80"}
+{"input":"ef9fbf","roundtrip":"ef9fbf","route":"slow","text":"ef9fafef9e9fef9ebf"}
+{"input":"61ef9fbf62","roundtrip":"61ef9fbf62","route":"slow","text":"61ef9fafef9e9fef9ebf62"}
+{"input":"ef9e80ff","roundtrip":"ef9e80ff","route":"slow","text":"ef9fafef9e9eef9e80ef9fbf"}
+20 exact raw roundtrips and 8 explicit additional slow decodes
