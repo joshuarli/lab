@@ -1,0 +1,30 @@
+{
+  "encoding": "ascii base64 chunks; strip terminal newline from each; concatenate; base64 decode; gzip decompress",
+  "gzip_bytes": 184258,
+  "gzip_sha256": "9af429de4b54ddddd302d94c6faee9af96e1aa09da5290ddcdf7ecf376b702ef",
+  "parts": [
+    {
+      "bytes": 64001,
+      "name": "results-00.gzip.b64",
+      "sha256": "05d2c543df6c2a6b9cc8ee95eb53429246f22b5cc743b7c325da05299d776f85"
+    },
+    {
+      "bytes": 64001,
+      "name": "results-01.gzip.b64",
+      "sha256": "3670972a8f23d471cc34c95c6904b5be200953b6e8a97ccede6107ed8785324c"
+    },
+    {
+      "bytes": 64001,
+      "name": "results-02.gzip.b64",
+      "sha256": "66ce7c602bf986a5e0968dec8db3fbbe0fb1e5d02d45fd1384f406189105ae95"
+    },
+    {
+      "bytes": 53681,
+      "name": "results-03.gzip.b64",
+      "sha256": "b494a1c7a6438d7add899a6809c4106a216eb0492d32d535d2fd3b35730da12e"
+    }
+  ],
+  "raw_bytes": 1429344,
+  "raw_sha256": "4852a83d7445c76def2480bf369021ae49f64f91e9742fc7d43aec30db0671ec",
+  "schema": 1
+}
