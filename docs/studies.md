@@ -49,8 +49,8 @@ it there. The lab keeps the page and the measurements, and links to it.
 
 ## Queue
 
-A new study needs a question that a mistake count, a fleet program or a review
-raised. Both of these start on paper, and both wait until the new guide is settled:
+A new study needs a question that a mistake count, a fleet program, a review or a
+[breakthrough research](roadmap.md#breakthrough-research) lane raised. The two below start on paper, and both wait until the new guide is settled:
 a missing line there can look like a difficult language.
 
 1. **Naming a caught error.** Six of Luna's seven programs stopped by
