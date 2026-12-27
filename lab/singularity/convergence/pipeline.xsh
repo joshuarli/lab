@@ -1036,9 +1036,9 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
 # Preserve the donor's entry-only observer annotation while retaining
 # actual remaining fuel and untouched representation on runtime failure.
 pure run_entry(program: Program, route: Route) -> FuelResult {
-  let run = execute_function(program.functions, program.schemas, program.functions.len() - 1, [], max_steps, route)
-  return run unless run.result.ok
-  FuelResult(success({...run.result.value, observer: program.observer}), run.remaining)
+  let outcome = execute_function(program.functions, program.schemas, program.functions.len() - 1, [], max_steps, route)
+  return outcome unless outcome.result.ok
+  FuelResult(success({...outcome.result.value, observer: program.observer}), outcome.remaining)
 }
 
 ## Execute only program IR produced and checked by the compiler, under a total step budget.
