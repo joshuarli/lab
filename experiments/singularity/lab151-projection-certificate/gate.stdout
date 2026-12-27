@@ -1,0 +1,15 @@
+{
+  "priorCandidates": 85,
+  "priorCertified": 85,
+  "priorSuccessful": 65,
+  "priorRuntime": 20,
+  "ownedControls": 16,
+  "ownedPositive": 4,
+  "ownedStrictRefusal": 12,
+  "ownedCompilerRefusal": 1,
+  "unsafeLiteralOccurrences": 41,
+  "roundedFunctionUnits": 188,
+  "exactFunctionUnits": 188,
+  "collisions": 0,
+  "failures": 0
+}

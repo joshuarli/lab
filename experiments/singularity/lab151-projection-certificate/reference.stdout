@@ -1,0 +1,162 @@
+[
+  {
+    "id": "reversed-literal-scalar",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "-10\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "literal-i64-high",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "9223372036854775807\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "literal-i64-minus",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "-9223372036854775807\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "literal-callee-overflow",
+    "kind": "runtime",
+    "oracle": "runtime",
+    "why": "",
+    "status": 3,
+    "stdout": "",
+    "error": "integer-overflow",
+    "raw_equal": true
+  },
+  {
+    "id": "same-shape-wrong-owner",
+    "kind": "scope-refuse",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "status": 0,
+    "stdout": "4\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "retained-aggregate-alias",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "7\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "forwarded-callee-aggregate",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "9\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "returned-callee-aggregate",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "9\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "nested-aggregate-field",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "6\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "loop-repeated-producer",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "0\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "alternate-branch-callee",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "3\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "field-order-division-first",
+    "kind": "runtime",
+    "oracle": "runtime",
+    "why": "",
+    "status": 3,
+    "stdout": "",
+    "error": "division-by-zero",
+    "raw_equal": true
+  },
+  {
+    "id": "field-order-overflow-first",
+    "kind": "runtime",
+    "oracle": "runtime",
+    "why": "",
+    "status": 3,
+    "stdout": "",
+    "error": "integer-overflow",
+    "raw_equal": true
+  },
+  {
+    "id": "checked-result-call-edge",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "scalar-forwarded-call-edge",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "5\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "two-literal-call-occurrences",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "10\n",
+    "error": "success",
+    "raw_equal": true
+  }
+]
