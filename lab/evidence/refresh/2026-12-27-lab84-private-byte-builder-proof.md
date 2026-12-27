@@ -116,3 +116,115 @@ nonrecord premises) must refuse. Original arithmetic, interval/case,
 fact/identity and schedule enumeration unchanged; compare every original
 model output field exactly; no new actual runtime run. These toy schemas
 remain internal and not authenticated XSH IR.
+
+## Actual outcome — 2026-12-27 UTC
+
+Frozen model v1 SHA f097ca4930b567b42e12791e37ff8ecce305f988cff4d172bd3a4e33f7c10999,
+v1 actual output SHA0837c4772f6336c272311985221fa16873dfe6f47900829781693903893f725b.
+Model v2 SHA03b8d4ce5d433572cd000e6e1c706dfbcd423e0d997394a5831f6611f6f8eb25,
+v2 actual output SHAfa1b1e5996acd846ee3bdd526e4bcc6b4884bb45bd29297af6896e719c23b3e9.
+All V1 original output fields exactly equal decoded V2 excluding the seven
+added schema controls; all seven refused. [Complete model-v2 output](2026-12-27-lab84-model-v2.json)
+retains witnesses, denominators, proof refusals and ordered traces.
+
+### Independent finite interval and schedule model
+
+- 175 i64 arithmetic cases, zero mismatch vs independent exact BigInt
+  oracle; 50 signed-wrap mutant admissions, 18 negative-offset mutant
+  admissions, 4 exact terminal empty cases. First overflow example
+  (N=0, start=1, len=MAX) wraps end in signed i64; exact range refuses.
+  Negative example (0,−1,0), exact valid empty (0,0,0).
+- 4,655 all 0/1/2-patch exhaustive small-domain plans: **963 admitted,
+  zero byte divergences**, 3,424 malformed bounds refused, 268 valid
+  reference last-writer-wins overlaps refused; all 268 naive sorted
+  chunk attempts diverged from reference (e.g. refuse vs valid output).
+  Includes 148 accepted terminal empty and 381 accepted unordered
+  pairs. All six touching/disjoint triple permutations with terminal
+  empty matched. Exhaustive only over registered finite inputs, not
+  entire machine integer/byte domain.
+- Eight fact refusals (six false required premises, truthy wrong type,
+  unknown property), five exact descriptor malformed cases (stale view,
+  wrong length, builder-feedback, invalid byte, negative len). V2 seven
+  supplemental malformed schemas (extra/missing field, null descriptor,
+  nonlist, nonbyte data, noninteger, nonrecord facts) all refused.
+
+Logical scheduled prototype actual results, each 17 injections (nil plus
+16 original explicit logical checkpoints/operation ids):
+
+| Model plan | Cases | Divergences |
+|---|---:|---:|
+| full logical replay candidate |17|0|
+| late reserve |17|17|
+| drop zero checkpoint |17|16|
+| sort before source-order evaluation |17|11|
+| omit empty patch |17|4|
+| drop cleanup |17|11|
+| drop write checkpoint |17|9|
+| early publish |17|8|
+
+Seven unsafe schedules 76 actual attempted divergent outcomes of 119 cases.
+All modeled owned handles cleaned or explicit mutant effect omitted,
+terminal and publication identity compared. The reference and candidate
+model use the same restricted scheduling engine with independent ordered
+direct-write vs final-chunk materialization and literal strategy mutations;
+not a compiler theorem. Logical placement proof is arithmetic, actual
+runtime checkpoint equivalence needs further evidence. Modeled facts
+are not authenticated from typed IR; no physical allocation proof.
+
+### Published actual runtime witnesses
+
+controls.xsh SHA5f41af204d3b7a6171a2a2d2d847e753e8ad51d82a1e564c75cb33400f40dc2d,
+checker exit0. **38/38 direct executions** (19 each ordinary/canonical
+force marker), status0 and empty stderr, all19 paired mode outputs exactly
+matched. Eight reference/plan comparisons per mode matched actual output
+and logical callback/defer logs. [Exact direct and trace receipts](2026-12-27-lab84-runtime-controls.jsonl).
+
+- Unordered external Bytes views + terminal empty: both
+  `ok:0102000009\nprepare:0,defer:0,prepare:1,defer:1,prepare:2,defer:2,outer\n`.
+  Actual unsorted logical callback order remains; original backing/slices
+  checked exact. Late injected failure: both
+  `err:fault:1\nprepare:0,defer:0,prepare:1,defer:1,outer\n`,
+  no published output.
+- Actual rooted capability on each visited patch: success three roots,
+  same deferred reads, order and removed:3; late failure two roots,
+  removed:2, error and original cleanup identical. Every path asserted
+  absent, scratch root directory final child count0.
+- Overlap reference and refused-plan dispatch both actual last-writer-wins
+  `ok:00020900\nprepare:0,defer:0,prepare:1,defer:1,outer\n`;
+  no new error for legal overlapping source. Actual malformed reference
+  and fallback `err:bounds:0\nprepare:0,defer:0,outer\n`, unsafe
+  sorting before evaluation `err:bounds:1\nprepare:1,defer:1,outer\n`.
+- Empty N0 patch at0 both `ok:\nprepare:0,defer:0,outer\n`: empty
+  bytes do not erase callback/defer. Negative size actual bytes.zero Err
+  before any prepare (both `err:length cannot be negative\nouter\n`).
+- Actual evolving-owner read-back `image:07000700; old:00000000\n`;
+  prefetching stale view `image:07000000; old:00000000\n`. Earlier
+  immutable alias retained exact zeros; not a claim of actual physical
+  storage mutability.
+
+**18/18 raw traces**, nine normal/marker pairs exact all non-timing event
+fields, source spans/payload/link identity included. Counts:
+ref1/plan1 33/43, root-ref1/root-plan1 61/71, invalid-ref/plan/sorted
+30/36/32, feedback/early24/24. Cross-shape raw call traces differ:
+the actual source plan has extra validation, allocation, sorting and concat
+events; no observer identity claim and direct promotion would be unsound.
+Actual marker requested, not a direct frame/leaf-route witness.
+
+### Actual controlled external signal
+
+Frozen runner a7766fc606385ab17660ff92fee0b46986bcf52e428fce58fdf7a5f3a8794bc6,
+[actual signal receipt](2026-12-27-lab84-signal.json) SHA
+3b3317ad1e922ecd83076fc6e25ec2925787da57dd4684c9397145ad230f507d.
+Four reference/plan normal/marker children wrote exact private ready marker
+at later patch, runner sent actual SIGTERM to exact child, all code3,
+terminating signal null, no watchdog/timeout, empty stderr, exact stdout
+`prepare:0\ndefer:0\nprepare:1\nready\ndefer:1\nouter\n`.
+No result publication. Both prefix mutant modes exited0, no ready or
+signal, stdout `prepare:0\ndefer:0\nouter\nok:0000000009\nprepare:0,defer:0,outer\n`.
+Actual bounded late interruption equally observable in both source analogues;
+not arbitrary interval-loop or native signal equivalence.
+
+No allocation failure stress, no core/native/compiler build, no receiving
+product changes, no timing/speed or physical storage evidence. Candidate
+source performs extra allocation and validation; actual deterministic source
+outputs/cleanup corroborate semantics distinction, not a proof of optimizer.
