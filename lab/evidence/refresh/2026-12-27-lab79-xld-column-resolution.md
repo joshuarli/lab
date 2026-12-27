@@ -107,3 +107,9 @@ tests/resolve/*_test.xsh and tests/linker/versioning_test.xsh, selected by
 actual test declarations. Run them on the restored-row adapter in both
 routes along with the original 225 if resource budget permits. These test
 the actual full-row API boundary, not sustained native or full-link columns.
+
+## Prospective syntax-only correction
+Initial C parser rejected quoted identifier field label "external" (no
+semantic execution). Keep exact checker receipt, use semantically
+identical bare external key per checker in both C and driver; preserve
+same nonempty imports map and all oracle/representation code.

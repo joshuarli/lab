@@ -33,7 +33,7 @@ proc print_column(value: projected.Resolution) -> Result[Unit] {
 assert args.len() == 65
 let mode = args[0]
 assert mode == "A" or mode == "D" or mode == "E" or mode == "F"
-let imports: Map[Bool] = {"external": true}
+let imports: Map[Bool] = {external: true}
 fence("before")?
 if mode == "A" or mode == "D" {
   var units: List[object.Object] = []

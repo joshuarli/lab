@@ -9,7 +9,7 @@ use src.resolve.symbols
 use lab66_layout as columns
 use lab79_resolution as projected
 
-let imports: Map[Bool] = {"external": true}
+let imports: Map[Bool] = {external: true}
 pure check(boxed: List[object.Object], packed: List[columns.Packed], imports: Map[Bool]) -> Bool {
   if [columns.restore(unit) for unit in packed] != boxed { return false }
   for demangle in [false,true] {
