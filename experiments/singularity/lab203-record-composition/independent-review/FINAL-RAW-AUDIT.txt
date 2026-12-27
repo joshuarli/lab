@@ -1,0 +1,13 @@
+INPUTS.sha256 64 8d939a239f638b1be18570db3224a9c4a1803dd98626d7ad7dc763f58ca94bfb
+amendment/INPUTS.sha256 17 5ecab742753959e3d2dea750a3330dd77e06ab57654aa0b83fa5845d5dd40cb6
+amendment/original-receipts.sha256 26 be008efec1163e82c739eaa25abbe0828f58bf7d45fb0851b95d930cbfda1cbf
+amendment2/INPUTS.sha256 4 a3b1027201871d1b036619ecc63c34303dda5d3b131d2ee08991bf1b4a7012cf
+amendment2/prior-amendment-receipts.sha256 44 9811c1c265ae46cbe5f17ec89d57022c100600eb2403333817a8aa40bfca508f
+ordinary Counter({'actual route runs': 16, 'checker refusals': 5})
+manifest 8*2 22318749a776c0dd15f2916319a1849149df35b4a9dacf24ff7053eac7ac4077
+stage 6674c6a0e960439d0032016a06f562ac29bfc81e 148 cbd63816cf2bc3d060166dd456a66d746cbea666148c0836fbad03b58d8b10ba b5353842ceaf99b252599464642219e3471457f9baed0302be102e5fb1e53426
+stage 68266af82203d20712bbd260c6700805d07fbde2 148 951925a3a587223d98bf8cf4cbb981cc75621100a7841f5ef82a01424041a492 b4368db8ef50b7f45e03dc31638ba4f5d28868a2736ac24134796b5eb768a6fb
+CI local inputs 12*2 72e2c9ce0549cca1cbaf7c5ccce19ddfeade933f3fce7b3c1e61fe259ee7b085
+local predicate receipts 2 positive 50 negative 14fda2137acfa7ddf25ee05227d14d175284bbfe51923cfdb1e480c67e3c40c3
+finite model raw bfcf35582d1de4a1a3d2ad9d1a6e42a2877aa7c0fa97777f49334ab460128782 {'boundary_controls': 12, 'compose_accepted': 729, 'compose_refused': 14896, 'compose_total': 15625, 'effect_controls': 4, 'forward_accepted': 729, 'forward_refused': 14896, 'forward_total': 15625, 'manifest_actual_shapes': 4, 'manifest_clash': 3, 'ordered_overlap': 14896, 'ordered_total': 15625, 'stage_placeholder_attach': 2, 'stage_placeholder_shape': 2}
+incumbent HELD 4632bf8423b41df916dded27bf37fbaa79448d8edb1e52e02465b4e4ae9e5b77

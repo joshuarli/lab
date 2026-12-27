@@ -1,0 +1,104 @@
+{
+  "affected_files": [
+    {
+      "normalized_sha256": "4f3f62101d0890efa5d8a67fc548d848b5deacb61b24478db0cf20d9480be875",
+      "original_sha256": "a9b9da7878dca592717914e4424669589f99dcfe2d83ea25d0bc7329af9f10c1",
+      "path": "amendment/evidence/ordinary-branch-hidden.check.stdout",
+      "replacements": 3
+    },
+    {
+      "normalized_sha256": "a7ee975b9dd3319c7118ac9d6e217c6777f42bb768ad8dca9978034e16a47189",
+      "original_sha256": "5e1b9bc1b5e27f8b3930446079420a109d3de382f6ac52f3e639fee9419dcf7b",
+      "path": "amendment/evidence/ordinary-later-spread-hidden.check.stdout",
+      "replacements": 3
+    },
+    {
+      "normalized_sha256": "37d81c7d89d65f56441cd1a64f1a06ce26bcd2968ee79bb0a84c83d705fb90a5",
+      "original_sha256": "af5dd0f64eaccd3b647e67ccc338d9bae3a52f941ea84090b233738c6bccced7",
+      "path": "amendment/evidence/ordinary-literal-disjoint.check.stdout",
+      "replacements": 3
+    },
+    {
+      "normalized_sha256": "1042e95c11cc737de0c5de814006ec65080623760f5705ae331a4ad7319672bf",
+      "original_sha256": "3ea41da2ffa9bdc6204384058a1c74be95810085f934bb9762573719d24e5ce8",
+      "path": "amendment/evidence/ordinary-two-independent-generic.check.stdout",
+      "replacements": 8
+    },
+    {
+      "normalized_sha256": "43b893891a5ced1f4ffc9f39a5b931d1f0f9095230aa96b928a6437a0e9302de",
+      "original_sha256": "e5d0e7f45c963f435d0a71faaad2060a8cceb87e7dd9554db5ce5aaf0830127a",
+      "path": "amendment/evidence/ordinary-width-hidden.check.stdout",
+      "replacements": 3
+    },
+    {
+      "normalized_sha256": "65ed6c93dfad0876cb4abd030a80ecd6415bb3b8098e5f07f98fc0713de61010",
+      "original_sha256": "39935175da546c1bbe6c7336cd8ea4ae1b5f7f70881de6fb923d3127cccb700e",
+      "path": "amendment/evidence/resume.log",
+      "replacements": 3
+    },
+    {
+      "normalized_sha256": "7abc985750678752cfb6ebdd9ed1c74ab0abc3527d0af5027062e067c93dd14b",
+      "original_sha256": "4632bf8423b41df916dded27bf37fbaa79448d8edb1e52e02465b4e4ae9e5b77",
+      "path": "amendment2/evidence/incumbent-stage.xsh.check.stdout",
+      "replacements": 8
+    },
+    {
+      "normalized_sha256": "74e4b8bd9dc2c6f6bf80fcb2738a173837eac70e4ea7f43de3a28d2f7f521a30",
+      "original_sha256": "df6d4dc08fe27651bad29a137d747d10ca988f444ee912c4f6e4dfe79ab2dcb3",
+      "path": "amendment2/evidence/ordinary-effects-failure.default.stderr",
+      "replacements": 2
+    },
+    {
+      "normalized_sha256": "74e4b8bd9dc2c6f6bf80fcb2738a173837eac70e4ea7f43de3a28d2f7f521a30",
+      "original_sha256": "df6d4dc08fe27651bad29a137d747d10ca988f444ee912c4f6e4dfe79ab2dcb3",
+      "path": "amendment2/evidence/ordinary-effects-failure.forced.stderr",
+      "replacements": 2
+    },
+    {
+      "normalized_sha256": "d1c2306d57ccede18ff65488280b53b61cb8d09cad677830c63a30f50691d9e4",
+      "original_sha256": "84a09b147e3676153ad7fe1212b4c68bc8456e457611533bfac81fbf6ff528f2",
+      "path": "amendment2/evidence/ordinary-two-independent-generic-isolated.check.stdout",
+      "replacements": 4
+    },
+    {
+      "normalized_sha256": "715bd4077b93bdce08ad9d7836aa55f25fa6081481bbdc0cac108ffdda26bed9",
+      "original_sha256": "e32245efcba556379b66bb2efb9032190cd89bc096dc28b7356b499f7a55dc18",
+      "path": "amendment2/evidence/resume.log",
+      "replacements": 11
+    },
+    {
+      "normalized_sha256": "bc571de3de4cf3a188a766417663dac845713c139f9c45ff55d7bece6991cc63",
+      "original_sha256": "c8e370bd22ab68a323f57507c3a751ba8488ce5d8b3869a587a9b00af39dc4dc",
+      "path": "amendment2/evidence/stage-0.occupied.stderr",
+      "replacements": 1
+    },
+    {
+      "normalized_sha256": "dcc81c4d9a251596369ba7d4de6ac60817685920308afe4b1eedc3557ac1ea71",
+      "original_sha256": "e4b6811b61d013e19ff67ded3cb189910daaa814aeb5c996667a5486a8c424d6",
+      "path": "amendment2/evidence/stage-1.occupied.stderr",
+      "replacements": 1
+    },
+    {
+      "normalized_sha256": "ba9a3f16bc5b30e54d4bc4a1cbc8bf7b3dec17d0925d24d938c49b880a085a0e",
+      "original_sha256": "c4aac28d5cd85cda660680d5e76b6aa37717e017f174acb06418dc2bbdb88d4b",
+      "path": "evidence/actual.log",
+      "replacements": 8
+    },
+    {
+      "normalized_sha256": "0261a87473f8d42f9e59b4fb94b1704d7b7a311dae52057fedd47c36686cb3fa",
+      "original_sha256": "646b12697078a35fbd916c407ae91da481001b1a43ba5181cedc32f6f4a1a589",
+      "path": "evidence/ordinary-literal-disjoint.check.stdout",
+      "replacements": 9
+    },
+    {
+      "normalized_sha256": "50762230d43ff6f6766cf8da4d490393d860d10c5f5bddae9e18be538b8455e3",
+      "original_sha256": "3748089d1580676d4d8d69e411be38ce8cf15f1793a8b62a30637050759132ea",
+      "path": "evidence/ordinary-literal-overlap-same-type.check.stdout",
+      "replacements": 3
+    }
+  ],
+  "note": "Only private absolute workspace prefix replaced in copied UTF-8 diagnostic/log text. Original data and hashes unchanged; independent audit ran original receipts.",
+  "original_archive_sha256": "61d660df95790ec2014527c659eec01880ab9bb9f6dcb5d31d32706d9c0bcfd3",
+  "replacement": "/LAB203_WORK",
+  "unchanged_files": 195
+}
