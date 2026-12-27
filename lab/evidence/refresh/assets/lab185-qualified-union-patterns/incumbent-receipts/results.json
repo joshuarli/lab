@@ -1,0 +1,184 @@
+[
+  {
+    "file": "direct-tail.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "direct-expression.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "direct-statement.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.non-exhaustive-match"
+    ]
+  },
+  {
+    "file": "missing-beta-shared.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "duplicate-alpha-shared.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "guarded-beta-shared.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "parse.match-guard"
+    ]
+  },
+  {
+    "file": "partial-alpha-payload.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "mixed-family-arm.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "alternate-alias.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "alias-map-shadow.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "foreign-family.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "open-with-else.xsh",
+    "expected": 0,
+    "observed": 0,
+    "codes": []
+  },
+  {
+    "file": "open-no-else.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "mixed-union.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "inferred-shorthand.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "parse.inferred-variant-arm"
+    ]
+  },
+  {
+    "file": "duplicate-field.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "parse.fmt-interpolation-trailing"
+    ]
+  },
+  {
+    "file": "wrong-field.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.pattern-field",
+      "check.match-value-exhaustive"
+    ]
+  },
+  {
+    "file": "qualified-test-syntax.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type"
+    ]
+  },
+  {
+    "file": "nested-runtime.xsh",
+    "expected": 0,
+    "observed": 0,
+    "codes": []
+  },
+  {
+    "mode": "normal",
+    "status": 0,
+    "stdout_matches": true,
+    "stderr_empty": true
+  },
+  {
+    "mode": "forced",
+    "status": 0,
+    "stdout_matches": true,
+    "stderr_empty": true
+  },
+  {
+    "file": "direct-runtime.xsh",
+    "expected": 2,
+    "observed": 2,
+    "codes": [
+      "check.pattern-type",
+      "check.match-value-exhaustive"
+    ]
+  }
+]
