@@ -21,7 +21,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
   not need it; the xinfer campaign uses it only for explicit qualification. The Glimmer weights and the oMLX install were deleted to free disk space. The
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). The first Phase III batch is [published and adopted](../lab/evidence/refresh/2026-12-25-singularity-delivery.md) by XTS and Buildlib. Continue with the existing native-program delivery lane after coordinating ownership. Resume at [Singularity delivery](#xsh-singularity-delivery).
-- **Breakthrough research runs alongside delivery** (Joshua, 2026-12-26). One research generation no longer has to ship before the next begins. XSH mainline stays stable; the lab explores what XSH could become. See [breakthrough research](#breakthrough-research).
+- **Breakthrough research runs alongside delivery** (Joshua, 2026-12-26). One research generation no longer has to ship before the next begins. XSH mainline stays stable; the lab explores what XSH could become, in a substrate track and a language track. See [breakthrough research](#breakthrough-research).
 - **xinfer is paused** (Joshua, 2026-12-26): this Mac has no spare memory for it. Start no xinfer work, offline lanes included, until Joshua resumes it. State when paused: [LAB-2 / xinfer](research/LAB-2-xinfer.md) closed XINF-0 and XINF-1. The five XINF-0 fixture units are recorded; `make xinfer-native-check` passes the boundary witnesses and the CPU stage1 identities; `make xinfer-native-stage1-cpu` passes all ten 1/cpu identities (117 cases) and the manual `make xinfer-native-stage1-metal` passes all six 1/metal identities (118 cases) against the independent scalar oracle; independent review approved after all 11 findings were resolved ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf1.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage1.md)). XINF-2 closed after independent review approved with all nine findings resolved: [glimmer.xsh](../xinfer/glimmer.xsh) runs the full Glimmer graph over the generic tensor substrate, `make xinfer-native-stage2-cpu` passes all 15 synthetic identities plus the fixed sealed CPU shape, and manual `make xinfer-native-stage2-metal` passes the full tiny graph and sealed Metal identities; extra sealed CPU/GPU seeds pass against the offline scalar reference ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf2.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage2.md)). XINF-3 closed after independent review approved with all findings resolved: [tokenizer.xsh](../xinfer/tokenizer.xsh) and [generation.xsh](../xinfer/generation.xsh) own the synthetic tokenizer, template, channel splitter, full and rotating KV caches, chunked prefill and decode, deterministic sampling, stops, cancellation and resume, the compact JSON grammar and constrained greedy, and two-lane batch decode; `make xinfer-native-check` passes all 13 `3/synthetic/*` identities and manual `make xinfer-native-stage3-metal` passes both `3/metal/*` identities against the offline oracle ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf3.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage3.md)). XINF-4 closed after independent review approved with all findings resolved: [server.xsh](../xinfer/server.xsh) owns the FX-facing chat request parsing, adopted admission policy, bounded queue, continuous batching, cancellation/fail-all, SSE streaming, tool-call extraction and completion documents over deterministic fake logits and the tiny native `mini-s` config; `make xinfer-native-check` passes all eight `4/synthetic/*` identities and manual `make xinfer-native-stage4-metal` passes `4/metal/native-loop` against the offline oracle ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf4.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage4.md)). XINF-5 closed after independent review approved with all findings resolved: [prefix_cache.xsh](../xinfer/prefix_cache.xsh) owns chained prefix lookup, checksummed atomic block files under an FsRoot, sliding boundary snapshots, model identity invalidation, restart recovery and corruption removal, bounded least-recently-touched persistence, stats and the server session driver over the adopted [blocks.xsh](../xinfer/policy/blocks.xsh) policy; `make xinfer-native-check` passes all six `5/synthetic/*` identities and manual `make xinfer-native-stage5-metal` passes `5/metal/server-restart` against the offline oracle ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf5.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage5.md)). XINF-0 through XINF-5 are delivered. The owner authorized XINF-6 on 2026-12-25; the offline integration gaps are closed (real pinned tokenizer and chat-template parity, the wire request path, HTTP/SSE transport with FX replay, BF16/vision weight-map handling, typed binary KV persistence, and a reconciled case ledger adding the required disk-failure and pressure identities, with `make xinfer-native-check` green) and the verified pinned Glimmer checkpoint ran serialized Metal sessions for the `6/real-short` and `6/real-manual` identities against pinned oMLX reference receipts ([stage record](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md)). After the XINF-6 independent review, the principal's release follow-up closed the declared FX gap and the precision discrepancy for full-graph forwards: the release build passes `make xinfer-native-check`, BF16 donor-equivalent semantics make full-forward traces and receipts bit-exact with the pinned oMLX model (oracles restored to the pre-registered `max(2e-2, 2e-2*abs)`), the release real-model FX turn succeeded (`fx rc=0 seconds=274`, answer `ok`), and an 8261-token prompt and plain MLX BF16/FP32 speeds were measured ([release record](../lab/evidence/refresh/2026-12-26-xinfer-release.md)). XINF-6 remains open for the remaining declared gaps and owner acceptance; keep Glimmer 1.5 30B oQ4e fixed and do not start XINF-7.
 - **Parallel research (XLD substrate):** [LAB-9 / xld substrate](research/LAB-9-xld-substrate.md) characterized the XLD runtime-fixture link in XSH (68.2 GB allocated for 36.7 MB input, 73% in three leaf read functions, XSH preparation 209-218 MB peak before the link, reduced XSH/Rust kernels 15-31x fewer Rust allocation bytes and up to 250x wall on a quiet x86_64 host, x86_64 fixture parameterization on threadripper; [evidence](../lab/evidence/refresh/2026-12-25-xld-substrate.md), harness `xld-perf/`).
 - **Parallel research (XLD substrate prototype):** [LAB-10 / xld P0 prototype](research/LAB-10-xld-substrate-prototype.md) froze comprehension- and literal-built lists as copy-on-write shared lists; on the xld fixture this cut execution allocation bytes 68.2 -> 16.4 GB (-75.9%), CPU 50.3 -> 36.7 s (-27%, emit -49.6%) and wall mean -23% with bytes-identical output and peak RSS unchanged; upstream draft PR laputa-systems/xsh#1669 ([evidence](../lab/evidence/refresh/2026-12-25-xld-p0-prototype.md), harness `xld-perf/p0/`).
@@ -251,30 +251,70 @@ Spend about 80% of this research capacity on exploration and 20% on reproducing
 and qualifying promising results. Do not interrupt production delivery, and do
 not revive a rejected design without new evidence.
 
+This is the research side of XSH Singularity. It has two tracks that share
+toolchains, workloads and evidence. Neither waits for the other, and each has
+its own bar for production. A question that crosses both, such as ownership or
+effects, may change the language and the compiler together.
+
+**Substrate track:** what XSH costs to compile and run.
+
 | Lane | Question | Priority | Start from |
 | --- | --- | --- | --- |
 | Inferred ownership | Can Perceus-style counting, FBIP and uniqueness inference reuse storage without a borrow checker? | P0 | [LAB-4](research/LAB-4-ownership-attribution.md) |
 | Native representations | What do unboxed values, compact unions, allocation-free records and typed collections save? | P0 | [LAB-11](research/LAB-11-xld-dense-arrays.md), [LAB-12](research/LAB-12-unified-native-substrate.md) |
 | Zero-cost abstractions | Can fusion, specialization, escape analysis and monomorphization reduce a pipeline to one loop? | P0 | [LAB-7](research/LAB-7-stream-fusion.md) |
 | Compiler effect algebra | Which fine-grained inferred effects make aggressive transformations sound? | P0 | [LAB-5](research/LAB-5-optimization-discovery.md) |
-| Agent-native semantics | Do simpler error handling, type inference and API semantics close the [gap to TypeScript](#the-moonshot)? | P0 | [`pre5` failures](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed) |
-| Capability-oriented design | Can authority be explicit and resource lifetimes inferred, with safe concurrency? | P1 | New |
 | Incremental compilation | Can fine-grained invalidation and persistent artifacts make edit-to-run nearly instant? | P1 | [LAB-8](research/LAB-8-preparation-cost-reattribution.md) |
 | Self-hosting | Can the lexer, parser and compiler components be written in XSH? | P1 | [LAB-3](research/LAB-3-native-backend-lexer-slice.md) |
-| Frontend architecture | Are reactive computation, typed HTML, incremental rendering and native browser compilation feasible? | P1 | New |
-| Language minimalism | Which constructs, runtime mechanisms and APIs can go entirely? | P1 | New |
 
-Take ownership, representations and zero-cost abstractions first, and together:
-their interactions may gain more than any one alone. Use XLD, XTS, XSQLite and
+**Language track:** what XSH means and how much of it there is.
+
+| Lane | Question | Priority | Start from |
+| --- | --- | --- | --- |
+| Agent-native semantics | Do simpler error handling, type inference and API semantics close the [gap to TypeScript](#the-moonshot)? | P0 | [`pre5` failures](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed) |
+| Subtraction | Which syntax, types, special cases, runtime mechanisms and APIs can go entirely? | P0 | [Guide study](../lab/evidence/refresh/2026-12-25-guide-rules.md) |
+| Capability-oriented design | Can authority be explicit and resource lifetimes inferred, with safe concurrency? | P1 | New |
+| Frontend architecture | Are reactive computation, typed HTML, incremental rendering and native browser compilation feasible? | P1 | New |
+
+Subtraction is P0 because the guide is most of the token gap to TypeScript, and
+a construct that is gone needs no guide text. Remove the construct, not only its
+explanation: a guide cut by a third, without `and` and `or`, got 22 of 96
+first programs right.
+
+| | Substrate | Language |
+| --- | --- | --- |
+| Measured by | Compile time, run time and memory on real workloads | Luna's correct first programs and tokens per solved task |
+| Must hold | Same results as production XSH, by differential runs, and by proof where a model exists | Exact meaning written down; every effect on the mistake corpus and fleet programs listed |
+| To enter production | Qualified gain with no loss of correctness | Gain over production XSH on fresh tasks, an XSH RFC and an approved migration |
+
+Trying a language idea needs little: start [on paper](studies.md#order-of-work).
+Shipping one needs more than a substrate change, because the whole fleet
+has to follow.
+
+**Order.** Start with ownership, representations and zero-cost abstractions, and
+with subtraction beside them. Measure each idea alone before combining it, so
+that a gain can be traced to its cause. Where two only make sense together,
+measure each alone, then both. Neon periodically runs such combinations of
+successful results. Use XLD, XTS, XSQLite and
 XGit as workloads; xinfer joins them when Joshua resumes it. XSH's
 [design questions](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#design-questions)
 give the background.
 
+**Experimental arms in Luna's tests.** An experimental toolchain may run beside
+production XSH and TypeScript, under these rules:
+
+- It never counts towards [the moonshot](#the-moonshot), whose conditions need
+  the guide of a published release. A change counts once it has shipped.
+- It gets a guide that matches it. Record both digests. To tell the effect of
+  the language from that of the guide, vary them separately where possible.
+- Screen on exposed tasks. Spend fresh tasks only on finalists, and never use
+  the sealed exam tasks.
+
 **How to run a lane.** File it as a [research task](research/README.md) before
 its first run. Build the experimental toolchain from a pinned production
 revision, with each transformation selectable on its own, in its own worktree.
-Give it an executable contract, a competing baseline, a sealed evaluation set
-where agents are measured, and an isolated benchmark run. Keep a failed
+Give it an executable contract, a competing baseline, exposed or fresh
+tasks as above where agents are measured, and an isolated benchmark run. Keep a failed
 experiment reproducible in the lab, never as code in XSH. No production consumer
 may depend on an experimental toolchain. Containment, spending limits and the
 xinfer pause still apply.
@@ -351,7 +391,8 @@ On the fresh `pre5` tasks it got [42 of 72](../lab/evidence/refresh/2026-12-26-p
 right, the previous guide 28 and TypeScript 61. It still uses 4 times the tokens of TypeScript per solved task.
 
 **Next.** `pre5` is now practice material. Shorten the guide one section at a time: it is most
-of the token gap. Fix the [causes seen in `pre5`](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed).
+of the token gap. Beside that, the [language track](#breakthrough-research) tests larger changes in
+experimental arms: the guide is one variable, not the presumed answer. Fix the [causes seen in `pre5`](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed).
 Milestones 1 and 2 then need a new fresh batch.
 
 | Priority | Work |
