@@ -1,0 +1,34 @@
+--- a/src/storage/codec/page.xsh
++++ b/src/storage/codec/page.xsh
+@@ -328,7 +328,7 @@
+   }
+   let content_raw = if content_start == 65536 { 0 } else { content_start }
+   var out: List[Int] = []
+-  for i in range(page_size) {
++  for i in range(ptr_end) {
+     out += [0]
+   }
+   if page_number == 1 {
+@@ -355,12 +355,18 @@
+     out[ptr_start + i * 2] = position.word_shr(8).word_and(255)
+     out[ptr_start + i * 2 + 1] = position.word_and(255)
+     let chunk = cell_chunks[i]
+-    for j in range(chunk.len()) {
+-      out[position + j] = chunk.byte_at(j) ?? 0
+-    }
+     position += chunk.len()
+   }
+-  bytes_result(out)
++  let front = bytes_result(out)?
++  let gap = match bytes.zero(content_start - ptr_end) {
++    Ok(buffer) => buffer
++    Err(error) => { return Err(failure.DbError.Misuse(message: error.message)) }
++  }
++  let reserved = match bytes.zero(page_size - usable_size) {
++    Ok(buffer) => buffer
++    Err(error) => { return Err(failure.DbError.Misuse(message: error.message)) }
++  }
++  Ok(bytes.concat([front, gap, @cell_chunks, reserved]))
+ }
+ 
+ ## Decodes an overflow page link and its available data bytes.
