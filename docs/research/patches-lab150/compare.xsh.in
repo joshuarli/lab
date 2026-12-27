@@ -1,0 +1,109 @@
+# Fictional immutable input; only test report output.
+type Job = {key: Str, needs: List[Str], current: Int, target: Int, hold: Bool}
+type Decision = {key: Str, status: Str, wave: Int}
+type Fixture = {id: Str, policy: Bool, jobs: List[Job]}
+enum Outcome { Planned(List[Decision]), OutDuplicate(Str), OutNegative(Str), OutSelf(Str), OutMissing(Str), OutDuplicateDep(Str), OutCycle(List[Str]), OutStop(Str) }
+enum Validation { Valid, Invalid(Outcome) }
+type PlanReport = {value: Outcome, trace: List[Str]}
+pure lab_has(items: List[Str], key: Str) -> Bool {
+  for item in items { if item == key { return true } }
+  false
+}
+pure lab_count(items: List[Str], key: Str) -> Int {
+  var n = 0
+  for item in items { if item == key { n += 1 } }
+  n
+}
+pure lab_keys(jobs: List[Job]) -> List[Str] {
+  var out: List[Str] = []
+  for j in jobs { out += [j.key] }
+  out
+}
+pure lab_all_done(needs: List[Str], done: List[Str]) -> Bool {
+  for d in needs { if !lab_has(done,d) { return false } }
+  true
+}
+pure lab_validate(jobs: List[Job]) -> Validation {
+  let known = lab_keys(jobs)
+  for j in jobs {
+    if lab_count(known,j.key) > 1 { return Invalid(OutDuplicate(j.key)) }
+    if j.target < 0 { return Invalid(OutNegative(j.key)) }
+    for d in j.needs {
+      if d == j.key { return Invalid(OutSelf(f"{j.key}:{d}")) }
+      if !lab_has(known,d) { return Invalid(OutMissing(f"{j.key}:{d}")) }
+      if lab_count(j.needs,d) > 1 { return Invalid(OutDuplicateDep(f"{j.key}:{d}")) }
+    }
+  }
+  Valid
+}
+enum Topology { Waves(List[List[Job]]), Cyclic(List[Str]) }
+pure lab_topo(jobs: List[Job]) -> Topology {
+  var remain = jobs
+  var done: List[Str] = []
+  var waves: List[List[Job]] = []
+  for ignored in jobs {
+    var ready: List[Job] = []
+    for j in remain { if lab_all_done(j.needs,done) { ready += [j] } }
+    if ready.is_empty() { break }
+    let next = lab_keys(ready)
+    var rest: List[Job] = []
+    for j in remain { if !lab_has(next,j.key) { rest += [j] } }
+    remain = rest
+    done += next
+    waves += [ready]
+  }
+  if remain.is_empty() { Waves(waves) } else { Cyclic(lab_keys(remain)) }
+}
+pure lab_graph(jobs: List[Job], policy: Bool) -> PlanReport {
+  match lab_validate(jobs) {
+    Invalid(value) => { return PlanReport(value:value,trace:[]) }
+    Valid => {}
+  }
+  let waves = match lab_topo(jobs) {
+    Waves(items) => items
+    Cyclic(keys) => { return PlanReport(value:OutCycle(keys),trace:[]) }
+  }
+  var completed: List[Str] = []
+  var decisions: List[Decision] = []
+  var trace: List[Str] = []
+  var wave_index = 0
+  for wave in waves {
+    for j in wave {
+      trace += [f"visit:{j.key}"]
+      let state = if !lab_all_done(j.needs,completed) { "blocked" } else if j.hold {
+        if policy { trace += [f"held:{j.key}"] }
+        "held"
+      } else if j.current == j.target { "current" } else if j.target == 99 {
+        if !policy { trace += [f"halt:{j.key}"] }
+        trace += [f"end:{j.key}"]
+        return PlanReport(value:OutStop(j.key),trace:trace)
+      } else { "change" }
+      trace += [f"end:{j.key}"]
+      decisions += [Decision(key:j.key,status:state,wave:wave_index)]
+      if state == "current" or state == "change" { completed += [j.key] }
+    }
+    wave_index += 1
+  }
+  PlanReport(value:Planned(decisions),trace:trace)
+}
+pure lab_wire(value: Outcome) -> Str {
+  match value {
+    Planned(decisions) => {
+      var ds: List[Str] = []
+      for d in decisions { ds += [f"{d.wave}:{d.key}:{d.status}"] }
+      f"ok|{ds.join(",")}"
+    }
+    OutDuplicate(p) => f"transfer|Graph.Duplicate|{p}|fail"
+    OutNegative(p) => f"transfer|Graph.Negative|{p}|fail"
+    OutSelf(p) => f"transfer|Graph.Self|{p}|fail"
+    OutMissing(p) => f"transfer|Graph.Missing|{p}|fail"
+    OutDuplicateDep(p) => f"transfer|Graph.DuplicateDep|{p}|fail"
+    OutCycle(ps) => f"transfer|Graph.Cycle|{ps.join(",")}|fail"
+    OutStop(p) => f"transfer|Job.Stop|{p}|cancel"
+  }
+}
+let cases: List[Fixture] = __FIXTURES__
+for c in cases {
+  let result = lab_graph(c.jobs,c.policy)
+  print f"{c.id}|{lab_wire(result.value)}|{result.trace.join(",")}"
+}

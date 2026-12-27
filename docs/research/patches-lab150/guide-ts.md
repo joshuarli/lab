@@ -1,0 +1,7 @@
+# Pure TypeScript task guide
+
+Use type aliases for records and discriminated tagged unions, e.g. type Job={key:string,needs:string[],current:number,target:number,hold:boolean}; type Transfer={kind:"error",label:string,payload:string|string[]}|{kind:"ok",value:Decision[]}. Use exact string literal tags, explicit unions and ordinary local functions. All numeric inputs are small safe integers. Arrays and records use literal syntax, fields via j.key; compare ===, !==, <, >. Boolean &&/||/!. String concatenation + and .join(",").
+
+function name(arg: Type): ReturnType { ... }; return exits function. Typed arrow callbacks (x: Type)=>expr. const immutable binding, let local state; never modify input arrays/records. .map, .filter, .every, .some, .includes, .concat, for...of and indexed bounded loops permitted. Use if/else and switch on discriminant, preserving input order. Avoid exceptions for transfer values; use explicit typed tags, check and return the first non-success. A result union can carry either a string or ordered string list payload.
+
+Represent trace as an owned local list/returned record. Emit synthetic note order from the task, including local held/stop policy and always end note. No host effects, subprocesses, network, actual build or cancellation, external modules or dependencies. Console output only in outer test harness. This is the supported TS syntax subset executed by pinned Node type erasure; static compiler qualification separate.
