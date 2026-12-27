@@ -2,15 +2,18 @@
 use control_parser
 use lexer
 use parser
+use schemas
 
 ## Type-checked instruction carrying only a numeric argument or typed opcode.
-export type Instruction = {op: Str, arg: Int, data: List[Int]}
+export type Instruction = {op: Str, arg: Int, data: List[Int], kind: Str}
 ## Function bytecode with fixed parameter signature, slots and return type.
 export type Compiled = {name: Str, params: List[Str], return_type: Str, slots: Int, slot_types: List[Str], code: List[Instruction]}
 ## Whole compile result; a refusal carries no executable instructions.
-export type Program = {admitted: Bool, reason: Str, functions: List[Compiled]}
+export type Program = {admitted: Bool, reason: Str, functions: List[Compiled], schemas: List[schemas.Schema], observer: Str}
 ## Typed runtime value for the closed subset, including nominal checked Result[Int].
-export type Value = {kind: Str, integer: Int, boolean: Bool, data: List[Int], present: Bool}
+export type Value = {kind: Str, integer: Int, boolean: Bool, data: List[Int], present: Bool, fields: List[FieldValue], variant: Str, payload_kind: Str, observer: Str}
+## Flat typed field storage; schema names/order authenticate record/tag layout.
+export type FieldValue = {name: Str, kind: Str, integer: Int, boolean: Bool, data: List[Int]}
 ## Execution result with explicit semantic error class, no partial output.
 export type Execution = {ok: Bool, error: Str, value: Value}
 
@@ -20,19 +23,21 @@ const max_int = 9223372036854775807
 const min_int = 0 - max_int - 1
 const max_steps = 4096
 
-pure instruction(op: Str, arg = 0, data: List[Int] = []) -> Instruction { Instruction(op:, arg:, data:) }
+pure instruction(op: Str, arg = 0, data: List[Int] = [], kind = "") -> Instruction { Instruction(op:, arg:, data:, kind:) }
 pure expr_fail(reason: Str, at: Int) -> Expr { Expr(ok: false, reason:, next: at, kind: "", code: []) }
 pure expr_ok(next: Int, kind: Str, code: List[Instruction]) -> Expr { Expr(ok: true, reason: "", next:, kind:, code:) }
-pure refused(reason: Str) -> Program { Program(false, reason, []) }
-pure int_value(i: Int) -> Value { Value(kind: "Int", integer: i, boolean: false, data: [], present: false) }
-pure bool_value(b: Bool) -> Value { Value(kind: "Bool", integer: 0, boolean: b, data: [], present: false) }
-pure bytes_value(data: List[Int]) -> Value { Value(kind: "Bytes", integer: 0, boolean: false, data:, present: false) }
-pure list_value(data: List[Int]) -> Value { Value(kind: "List[Int]", integer: 0, boolean: false, data:, present: false) }
-pure wide_value(data: List[Int], overflow: Bool) -> Value { Value(kind: "WideSum", integer: 0, boolean: overflow, data:, present: false) }
-pure optional_int(value: Int, present: Bool) -> Value { Value(kind: "OptionalInt", integer: value, boolean: false, data: [], present:) }
-pure tar_error(data: List[Int]) -> Value { Value(kind: "TarError.Invalid", integer: 0, boolean: false, data:, present: false) }
-pure result_ok(value: Int) -> Value { Value(kind: "Result[Int]", integer: value, boolean: false, data: [], present: true) }
-pure result_err(data: List[Int]) -> Value { Value(kind: "Result[Int]", integer: 0, boolean: false, data:, present: false) }
+pure refused(reason: Str) -> Program { Program(admitted:false, reason:, functions:[], schemas:[], observer:"") }
+pure flat(kind: Str, integer = 0, boolean = false, data: List[Int] = [], present = false) -> Value { Value(kind:, integer:, boolean:, data:, present:, fields:[], variant:"", payload_kind:"", observer:"") }
+pure int_value(i: Int) -> Value { flat("Int", integer:i) }
+pure bool_value(b: Bool) -> Value { flat("Bool", boolean:b) }
+pure bytes_value(data: List[Int]) -> Value { flat("Bytes", data:) }
+pure list_value(data: List[Int]) -> Value { flat("List[Int]", data:) }
+pure optional_int(value: Int, present: Bool) -> Value { flat("OptionalInt", integer:value, present:) }
+pure field_value(value: Value, name: Str) -> FieldValue { FieldValue(name:,kind:value.kind,integer:value.integer,boolean:value.boolean,data:value.data) }
+pure read_field(value: FieldValue) -> Value { flat(value.kind,integer:value.integer,boolean:value.boolean,data:value.data) }
+pure aggregate_value(kind: Str, fields: List[FieldValue], variant = "") -> Value { {...flat(kind), fields: fields, variant: variant} }
+pure wrap_result(value: Value, kind: Str, ok: Bool) -> Value { {...value, kind: kind, present: ok, payload_kind: value.kind} }
+pure unwrap_result(value: Value) -> Value { {...value, kind: value.payload_kind, present: false, payload_kind: ""} }
 pure success(value: Value) -> Execution { Execution(true, "", value) }
 pure failure(error: Str) -> Execution { Execution(false, error, int_value(0)) }
 
@@ -46,7 +51,41 @@ pure function_index(name: Str, functions: List[Compiled]) -> Int {
   -1
 }
 
-pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled]) -> Expr {
+# Skip exactly one preorder tree, preserving physical source order.
+pure tree_end(nodes: List[parser.Node], at: Int) -> Int {
+  var need=1
+  var p=at
+  while p<nodes.len() and need>0 {
+    need += nodes[p].arity - 1
+    p += 1
+  }
+  if need==0 { p } else { -1 }
+}
+type ResolvedVariant = {schema_index: Int, variant_index: Int}
+pure enum_lookup(all: List[schemas.Schema], name: Str) -> ResolvedVariant? {
+  for i in range(all.len()) {
+    if all[i].kind=="enum" {
+      let variant=schemas.variant_at(all[i],name)
+      return ResolvedVariant(schema_index:i,variant_index:variant) when variant>=0
+    }
+  }
+  null
+}
+pure variant_expression(nodes: List[parser.Node], next_at: Int, arity: Int, owner: Int, variant: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema]) -> Expr {
+  let fs=all[owner].variants[variant].fields
+  return expr_fail("variant-arity",next_at) unless arity==fs.len()
+  var next=next_at
+  var code: List[Instruction] = []
+  for f in fs {
+    let value=expression(nodes,next,locals,functions,all,f.kind)
+    return value unless value.ok
+    return expr_fail("variant-field-type",next_at) unless value.kind==f.kind
+    next=value.next
+    code+=value.code
+  }
+  expr_ok(next,all[owner].name,code+[instruction("variant-build",owner,data:[variant])])
+}
+pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected = "") -> Expr {
   return expr_fail("tree", at) when at >= nodes.len()
   let node = nodes[at]
   if node.kind == "list" {
@@ -54,7 +93,7 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     var next = at + 1
     var code: List[Instruction] = []
     for _ in range(node.arity) {
-      let item = expression(nodes, next, locals, functions)
+      let item = expression(nodes, next, locals, functions, all)
       return item unless item.ok
       return expr_fail("list-element-type", at) unless item.kind == "Int"
       next = item.next
@@ -62,21 +101,66 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     }
     return expr_ok(next, "List[Int]", code + [instruction("list-build", node.arity)])
   }
-  if node.kind == "wide-record" {
-    let value = expression(nodes, at + 1, locals, functions)
-    return value unless value.ok
-    let overflow = expression(nodes, value.next, locals, functions)
-    return overflow unless overflow.ok
-    return expr_fail("record-field-type", at) unless value.kind == "List[Int]" and overflow.kind == "Bool"
-    return expr_ok(overflow.next, "WideSum", value.code + overflow.code + [instruction("wide-record")])
+  if node.kind=="record" {
+    var next=at+1
+    var names = []
+    var starts = []
+    for _ in range(node.arity) {
+      return expr_fail("record-tree",at) when next>=nodes.len() or nodes[next].kind!="record-field" or nodes[next].text in names
+      names += [nodes[next].text]
+      starts += [next+1]
+      next=tree_end(nodes,next+1)
+      return expr_fail("record-tree",at) when next<0
+    }
+    let eligible: List[Int] = collect {
+      for i in range(all.len()) {
+        let schema = all[i]
+        if schema.kind == "record" and schema.fields.len() == names.len() and [f for f in schema.fields if f.name not in names].is_empty() {
+          yield i
+        }
+      }
+    }
+    let wanted=schemas.find(all,expected)
+    var index=-1
+    if wanted>=0 and all[wanted].kind=="record" {
+      return expr_fail("record-context",at) unless wanted in eligible
+      index=wanted
+    } else {
+      return expr_fail("record-ambiguous-or-unknown",at) unless eligible.len()==1
+      index=eligible[0]
+    }
+    let schema=all[index]
+    var code: List[Instruction] = []
+    let order: List[Int] = collect {
+      for i in range(names.len()) {
+        let f = schemas.field_at(schema.fields, names[i])
+        let child = expression(nodes, starts[i], locals, functions, all, schema.fields[f].kind)
+        return child unless child.ok
+        return expr_fail("record-field-type", at) unless child.kind == schema.fields[f].kind and child.next == tree_end(
+          nodes,
+          starts[i],
+        )
+        yield f
+        code += child.code
+      }
+    }
+    return expr_ok(next,schema.name,code+[instruction("record-build",index,data:order)])
   }
-  if node.kind == "tar-invalid" {
-    let scanned = lexer.lex_flat(node.text)
-    return expr_fail("error-literal", at) unless scanned.admitted and scanned.diagnostics.is_empty() and scanned.decoded.len() == 1
-    let raw = bytes.from_text(scanned.decoded[0].text)
-    return expr_fail("error-literal-limit", at) when raw.len() > 1024
-    let data = [raw.byte_at(i) ?? 0 for i in range(raw.len())]
-    return expr_ok(at + 1, "TarError.Invalid", [instruction("tar-invalid", data:)])
+  if node.kind=="qualified" {
+    let parts=node.text.split(".")
+    let owner=schemas.find(all,parts[0])
+    return expr_fail("qualified-error-family",at) when owner<0 or all[owner].kind!="error"
+    let v=schemas.variant_at(all[owner],parts[1])
+    return expr_fail("unknown-error-variant",at) when v<0
+    return variant_expression(nodes,at+1,node.arity,owner,v,locals,functions,all)
+  }
+  if node.kind=="text" {
+    return expr_fail("text-scope",at) when all.is_empty()
+    let scanned=lexer.lex_flat(node.text)
+    return expr_fail("text-literal",at) unless scanned.admitted and scanned.diagnostics.is_empty() and scanned.decoded.len()==1
+    let raw=bytes.from_text(scanned.decoded[0].text)
+    return expr_fail("text-limit",at) when raw.len()>1024
+    return expr_ok(at+1,"Str",[instruction("text",data:[raw.byte_at(i) ?? 0 for i in range(raw.len())])])
   }
   if node.kind == "bytes" {
     let scanned = lexer.lex_flat(node.text)
@@ -87,6 +171,9 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
   }
   if node.kind == "atom" {
     if node.text in ["true", "false"] { return expr_ok(at + 1, "Bool", [instruction("bool", if node.text == "true" { 1 } else { 0 })]) }
+    if let resolved=enum_lookup(all,node.text) {
+      return variant_expression(nodes,at+1,0,resolved.schema_index,resolved.variant_index,locals,functions,all)
+    }
     let loc = local_index(node.text, locals)
     return expr_ok(at + 1, locals[loc].kind, [instruction("load", locals[loc].slot)]) when loc >= 0
     let first = node.text.byte_at(0) ?? -1
@@ -97,12 +184,17 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
   if node.kind == "call" {
     return expr_fail("call-tree", at) when at + 1 >= nodes.len() or nodes[at + 1].kind != "atom"
     let name = nodes[at + 1].text
-    if name in ["Ok", "Err"] {
-      return expr_fail("result-arity", at) unless node.arity == 2
-      let argument = expression(nodes, at + 2, locals, functions)
-      return argument unless argument.ok
-      return expr_fail("result-payload-type", at) unless argument.kind == (if name == "Ok" { "Int" } else { "TarError.Invalid" })
-      return expr_ok(argument.next, "Result[Int]", argument.code + [instruction(if name == "Ok" { "result-ok" } else { "result-err" })])
+    if name in ["Ok","Err"] {
+      return expr_fail("result-arity",at) unless node.arity==2
+      guard let target=schemas.result_parts(expected) else { return expr_fail("result-context",at) }
+      let value=expression(nodes,at+2,locals,functions,all,if name=="Ok" { target.value } else { target.error })
+      return value unless value.ok
+      let compatible=if name=="Ok" { value.kind==target.value } else { schemas.compatible_error(all,value.kind,target.error) }
+      return expr_fail("result-payload-type",at) unless compatible
+      return expr_ok(value.next,expected,value.code+[instruction(if name=="Ok" { "result-ok" } else { "result-err" },kind:expected)])
+    }
+    if let resolved=enum_lookup(all,name) {
+      return variant_expression(nodes,at+2,node.arity - 1,resolved.schema_index,resolved.variant_index,locals,functions,all)
     }
     let index = function_index(name, functions)
     return expr_fail("unknown-or-forward-call", at) when index < 0
@@ -111,7 +203,7 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     var next = at + 2
     var code: List[Instruction] = []
     for kind in fn.params {
-      let value = expression(nodes, next, locals, functions)
+      let value = expression(nodes, next, locals, functions, all, kind)
       return value unless value.ok
       return expr_fail("argument-type", at) unless value.kind == kind
       next = value.next
@@ -119,20 +211,20 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     }
     return expr_ok(next, fn.return_type, code + [instruction("call", index)])
   }
-  let left = expression(nodes, at + 1, locals, functions)
+  let left = expression(nodes, at + 1, locals, functions, all, if node.kind=="group" { expected } else { "" })
   return left unless left.ok
   return left when node.kind == "group"
   if node.kind == "result-try" {
-    return expr_fail("result-try-type", at) unless left.kind == "Result[Int]"
-    return expr_ok(left.next, "Int", left.code + [instruction("result-try")])
+    guard let parts=schemas.result_parts(left.kind) else { return expr_fail("result-try-type",at) }
+    return expr_ok(left.next, parts.value, left.code + [instruction("result-try")])
   }
   if node.kind == "result-status" {
-    return expr_fail("result-status-type", at) unless left.kind == "Result[Int]"
+    return expr_fail("result-status-type", at) when schemas.result_parts(left.kind)==null
     return expr_ok(left.next, "Bool", left.code + [instruction(if node.text == "Ok" { "result-is-ok" } else { "result-is-err" })])
   }
   if node.kind == "index" {
     return expr_fail("list-receiver", at) unless left.kind == "List[Int]"
-    let index = expression(nodes, left.next, locals, functions)
+    let index = expression(nodes, left.next, locals, functions, all)
     return index unless index.ok
     return expr_fail("list-index-type", at) unless index.kind == "Int"
     if node.text == "from-end" and nodes[at + 1].kind == "list" {
@@ -141,9 +233,12 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     }
     return expr_ok(index.next, "Int", left.code + index.code + [instruction(if node.text == "from-end" { "list-index-end" } else { "list-index" })])
   }
-  if node.kind == "field" {
-    return expr_fail("record-receiver", at) unless left.kind == "WideSum"
-    return expr_ok(left.next, if node.text == "value" { "List[Int]" } else { "Bool" }, left.code + [instruction(if node.text == "value" { "field-value" } else { "field-overflow" })])
+  if node.kind=="field" {
+    let owner=schemas.find(all,left.kind)
+    return expr_fail("record-receiver",at) when owner<0 or all[owner].kind!="record"
+    let slot=schemas.field_at(all[owner].fields,node.text)
+    return expr_fail("unknown-field",at) when slot<0
+    return expr_ok(left.next,all[owner].fields[slot].kind,left.code+[instruction("record-field",owner,data:[slot])])
   }
   if node.kind == "method" {
     return expr_fail("method-receiver", at) unless left.kind in ["Bytes", "List[Int]"]
@@ -152,7 +247,7 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
       return expr_ok(left.next, "Int", left.code + [instruction(if left.kind == "Bytes" { "byte-len" } else { "list-len" })])
     }
     return expr_fail("method-arity", at) unless node.text == "byte_at" and node.arity == 2 and left.kind == "Bytes"
-    let index = expression(nodes, left.next, locals, functions)
+    let index = expression(nodes, left.next, locals, functions, all)
     return index unless index.ok
     return expr_fail("byte-index-type", at) unless index.kind == "Int"
     return expr_ok(index.next, "OptionalInt", left.code + index.code + [instruction("byte-at")])
@@ -162,7 +257,7 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     return expr_ok(left.next, left.kind, left.code + [instruction(if node.text == "-" { "neg" } else { "not" })])
   }
   return expr_fail("unknown-node", at) unless node.kind == "binary"
-  let right = expression(nodes, left.next, locals, functions)
+  let right = expression(nodes, left.next, locals, functions, all, if node.text in ["==","!="] { left.kind } else { "" })
   return right unless right.ok
   let op = node.text
   if op == "??" {
@@ -179,7 +274,7 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     return expr_ok(right.next, result, left.code + right.code + [instruction(op)])
   }
   if op in ["==", "!="] {
-    return expr_fail("equality-type", at) unless left.kind == right.kind and left.kind in ["Int", "Bool"]
+    return expr_fail("equality-type", at) unless left.kind == right.kind and schemas.valid_type(all,left.kind) and (left.kind in ["Int","Bool"] or !all.is_empty())
     return expr_ok(right.next, "Bool", left.code + right.code + [instruction(op)])
   }
   expr_fail("operator", at)
@@ -196,7 +291,7 @@ pure resolve_break(code: List[Instruction], suffix: Int) -> List[Instruction] {
   [if code[i].op == "break-placeholder" { instruction("jump", code.len() + suffix - i) } else { code[i] } for i in range(code.len())]
 }
 
-pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], return_type: Str, top: Bool) -> LowerBlock {
+pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], all: List[schemas.Schema], return_type: Str, top: Bool) -> LowerBlock {
   var locals = inherited
   var slot_types = initial_types
   let scope_start = if top { 0 } else { inherited.len() }
@@ -210,19 +305,26 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
     let next = at + 1 + row.first_count + row.second_count
     return block_fail("statement-tree") when next > nodes.len()
     let last = next == nodes.len()
-    let value = expression(stmt.tree, 0, locals, functions)
+    var expected=""
+    if stmt.kind=="return" or (top and last and stmt.kind=="expr") { expected=return_type }
+    if stmt.kind=="assign" {
+      let found=local_index(stmt.target,locals)
+      if found>=0 { expected=locals[found].kind }
+    }
+    let value = expression(stmt.tree, 0, locals, functions, all,expected)
     return block_fail(value.reason) unless value.ok
     return block_fail("partial-expression") unless value.next == stmt.tree.len()
     if stmt.kind == "break-when" {
       return block_fail("break-type") unless value.kind == "Bool"
-      code += value.code + [instruction("jump-false-pop", 2), instruction("break-placeholder")]
+      code += value.code
+      code += [instruction("jump-false-pop", 2), instruction("break-placeholder")]
     } else if stmt.kind == "for" {
       return block_fail("range-type") unless value.kind == "Int"
       let bound = slot_types.len()
       let index = bound + 1
       slot_types += ["Int", "Int"]
       let binding = Local(name: stmt.target, kind: "Int", mutable: false, slot: index)
-      let body = lower_block(nodes[at + 1..next], locals + [binding], slot_types, functions, return_type, false)
+      let body = lower_block(nodes[at + 1..next], locals + [binding], slot_types, functions, all, return_type, false)
       return body unless body.ok
       slot_types = body.slot_types
       code += value.code
@@ -236,11 +338,11 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
       if !body.terminal { code += [instruction("jump", 0 - condition.len() - body.code.len() - step.len() - 1)] }
     } else if stmt.kind in ["if", "while"] {
       return block_fail("condition-type") unless value.kind == "Bool"
-      let yes = lower_block(nodes[at + 1..at + 1 + row.first_count], locals, slot_types, functions, return_type, false)
+      let yes = lower_block(nodes[at + 1..at + 1 + row.first_count], locals, slot_types, functions, all, return_type, false)
       return yes unless yes.ok
       slot_types = yes.slot_types
       if stmt.kind == "if" {
-        let no = lower_block(nodes[at + 1 + row.first_count..next], locals, slot_types, functions, return_type, false)
+        let no = lower_block(nodes[at + 1 + row.first_count..next], locals, slot_types, functions, all, return_type, false)
         return no unless no.ok
         slot_types = no.slot_types
         let skip = row.has_else and !yes.terminal
@@ -269,7 +371,7 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
       let binding = locals[local]
       return block_fail("immutable-assignment") unless binding.mutable
       return block_fail("indexed-assignment-type") unless binding.kind == "List[Int]" and value.kind == "Int"
-      let index = expression(row.index_tree, 0, locals, functions)
+      let index = expression(row.index_tree, 0, locals, functions, all)
       return block_fail("index-type") unless index.ok and index.kind == "Int" and index.next == row.index_tree.len()
       code += [instruction("load", binding.slot)] + index.code + value.code + [instruction("list-set"), instruction("store", binding.slot)]
     } else if stmt.kind == "assign" {
@@ -300,19 +402,19 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
   LowerBlock(ok: true, reason: "", terminal:, slot_types:, code:)
 }
 
-pure lower(decl: control_parser.Function, functions: List[Compiled]) -> Lowered {
+pure lower(decl: control_parser.Function, functions: List[Compiled], all: List[schemas.Schema]) -> Lowered {
   let head = decl.header
   return lower_fail("declaration-kind") unless head.kind == "pure"
-  return lower_fail("return-type") unless head.return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+  return lower_fail("return-type") unless schemas.valid_type(all,head.return_type) and (head.return_type in ["Int","Bool","List[Int]"] or !all.is_empty()) and head.return_type!="OptionalInt"
   return lower_fail("duplicate-function") when function_index(head.name, functions) >= 0
   var locals: List[Local] = []
   for p in head.params {
-    return lower_fail("parameter-type") unless p.type_name in ["Int", "Bool", "Bytes", "List[Int]", "WideSum", "Result[Int]"]
+    return lower_fail("parameter-type") unless schemas.valid_type(all,p.type_name) and (p.type_name in ["Int","Bool","Bytes","List[Int]"] or !all.is_empty()) and p.type_name!="OptionalInt"
     return lower_fail("duplicate-parameter") when local_index(p.name, locals) >= 0
     locals += [Local(name: p.name, kind: p.type_name, mutable: false, slot: locals.len())]
   }
   let params = [p.type_name for p in head.params]
-  let block = lower_block(decl.nodes, locals, params, functions, head.return_type, true)
+  let block = lower_block(decl.nodes, locals, params, functions, all, head.return_type, true)
   return lower_fail(block.reason) unless block.ok
   return lower_fail("missing-terminal") unless block.terminal
   Lowered(true, "", Compiled(name: head.name, params:, return_type: head.return_type, slots: block.slot_types.len(), slot_types: block.slot_types, code: block.code))
@@ -323,13 +425,11 @@ pure lower(decl: control_parser.Function, functions: List[Compiled]) -> Lowered 
 type Trace = {at: Int, stack: List[Str]}
 type Seen = {visited: Bool, stack: List[Str]}
 
-pure valid_type(kind: Str) -> Bool { kind in ["Int", "Bool", "Bytes", "OptionalInt", "List[Int]", "WideSum", "Result[Int]", "TarError.Invalid"] }
-
-pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
+pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Schema]) -> Bool {
   let limit = fn.code.len()
   return false when limit == 0 or fn.slots != fn.slot_types.len() or fn.params.len() > fn.slots
-  return false unless fn.slot_types[..fn.params.len()] == fn.params and valid_type(fn.return_type)
-  for kind in fn.slot_types { return false unless valid_type(kind) }
+  return false unless fn.slot_types[..fn.params.len()] == fn.params and schemas.valid_type(all,fn.return_type)
+  for kind in fn.slot_types { return false unless schemas.valid_type(all,kind) }
   for i in range(limit) {
     let row = fn.code[i]
     if row.op in ["jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip"] {
@@ -354,19 +454,47 @@ pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
     seen[at] = Seen(true, stack)
     let row = fn.code[at]
     let op = row.op
-    if op == "tar-invalid" {
-      return false when row.data.len() > 1024
-      guard let raw = bytes.from_ints(row.data) else { return false }
+    if op=="text" {
+      return false when row.data.len()>1024
+      guard let raw=bytes.from_ints(row.data) else { return false }
       return false when raw.utf8() is Err(_)
-      stack += ["TarError.Invalid"]
-    } else if op in ["result-ok", "result-err"] {
-      return false when n < 1 or stack[-1] != (if op == "result-ok" { "Int" } else { "TarError.Invalid" })
-      stack[n - 1] = "Result[Int]"
-    } else if op in ["result-is-ok", "result-is-err", "result-try"] {
-      return false when n < 1 or stack[-1] != "Result[Int]"
-      return false when op == "result-try" and fn.return_type != "Result[Int]"
-      # Error edge exits this frame with the same Result; continuation gets Int.
-      stack[n - 1] = if op == "result-try" { "Int" } else { "Bool" }
+      stack += ["Str"]
+    } else if op=="record-build" {
+      return false when row.arg<0 or row.arg>=all.len() or all[row.arg].kind!="record"
+      let fs=all[row.arg].fields
+      let count=fs.len()
+      return false when row.data.len()!=count or n<count
+      var seen_fields=[]
+      for i in range(count) {
+        let field=row.data[i]
+        return false when field<0 or field>=count or field in seen_fields or stack[n - count+i]!=fs[field].kind
+        seen_fields += [field]
+      }
+      stack=[@stack[..n - count],all[row.arg].name]
+    } else if op=="record-field" {
+      return false when row.arg<0 or row.arg>=all.len() or all[row.arg].kind!="record" or row.data.len()!=1 or n<1 or stack[-1]!=all[row.arg].name
+      let fs=all[row.arg].fields
+      return false when row.data[0]<0 or row.data[0]>=fs.len()
+      stack[n - 1]=fs[row.data[0]].kind
+    } else if op=="variant-build" {
+      return false when row.arg<0 or row.arg>=all.len() or all[row.arg].kind not in ["enum","error"] or row.data.len()!=1 or row.data[0]<0 or row.data[0]>=all[row.arg].variants.len()
+      let fs=all[row.arg].variants[row.data[0]].fields
+      return false when n<fs.len() or stack[n - fs.len()..]!=[f.kind for f in fs]
+      stack=[@stack[..n - fs.len()],all[row.arg].name]
+    } else if op in ["result-ok","result-err"] {
+      guard let target=schemas.result_parts(row.kind) else { return false }
+      return false unless schemas.valid_type(all,row.kind) and n>=1
+      let compatible=if op=="result-ok" { stack[-1]==target.value } else { schemas.compatible_error(all,stack[-1],target.error) }
+      return false unless compatible
+      stack[n - 1]=row.kind
+    } else if op in ["result-is-ok","result-is-err","result-try"] {
+      return false when n<1
+      guard let source=schemas.result_parts(stack[-1]) else { return false }
+      if op=="result-try" {
+        guard let target=schemas.result_parts(fn.return_type) else { return false }
+        return false unless schemas.compatible_error(all,source.error,target.error)
+      }
+      stack[n - 1]=if op=="result-try" { source.value } else { "Bool" }
     } else if op == "list-build" {
       return false when row.arg < 0 or row.arg > 1024 or row.arg > n
       return false unless stack[n - row.arg..] == ["Int" for _ in range(row.arg)]
@@ -383,12 +511,6 @@ pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
     } else if op == "list-concat" {
       return false when n < 2 or stack[n - 2..] != ["List[Int]", "List[Int]"]
       stack = [@stack[..n - 2], "List[Int]"]
-    } else if op == "wide-record" {
-      return false when n < 2 or stack[n - 2..] != ["List[Int]", "Bool"]
-      stack = [@stack[..n - 2], "WideSum"]
-    } else if op in ["field-value", "field-overflow"] {
-      return false when n < 1 or stack[-1] != "WideSum"
-      stack[n - 1] = if op == "field-value" { "List[Int]" } else { "Bool" }
     } else if op == "range-step" {
       return false when n < 2 or stack[n - 2..] != ["Int", "Int"]
       stack = [@stack[..n - 2], "Int"]
@@ -439,7 +561,7 @@ pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
       let kind = if op == "neg" { "Int" } else { "Bool" }
       return false when n < 1 or stack[-1] != kind
     } else if op in ["==", "!="] {
-      return false when n < 2 or stack[n - 2] != stack[n - 1] or stack[n - 1] not in ["Int", "Bool"]
+      return false when n < 2 or stack[n - 2] != stack[n - 1] or !schemas.valid_type(all,stack[n - 1])
       stack = [@stack[..n - 2], "Bool"]
     } else if op in ["+", "-", "*", "/", "%", "<", "<=", ">", ">="] {
       return false when n < 2 or stack[n - 2..] != ["Int", "Int"]
@@ -453,9 +575,9 @@ pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
 
 ## Check typed stack joins, targets and call signatures on our compiler IR.
 export pure verify_program(program: Program) -> Bool {
-  return false unless program.admitted and !program.functions.is_empty()
+  return false unless program.admitted and !program.functions.is_empty() and schemas.valid(program.schemas)
   for i in range(program.functions.len()) {
-    return false unless verify_function(program.functions[i], program.functions[..i])
+    return false unless verify_function(program.functions[i], program.functions[..i],program.schemas)
   }
   true
 }
@@ -467,19 +589,15 @@ export pure compile(source: Str) -> Program {
   let tokens = [t for t in scan.tokens if t.tag != 53]
   let n = tokens.len()
   var at = 0
-  var schema = false
-  var error_schema = false
-  if n > 0 and tokens[0].lexeme == "error" {
-    let expected = ["error", "TarError", "=", "Invalid"]
-    return refused("error-schema") when n <= expected.len() or [t.lexeme for t in tokens[..expected.len()]] != expected or tokens[expected.len()].tag != 15
-    error_schema = true
-    at = expected.len() + 1
-  }
-  if n > 0 and tokens[0].lexeme == "type" {
-    let expected = ["type", "WideSum", "=", "{", "value", ":", "List", "[", "Int", "]", ",", "overflow", ":", "Bool", "}"]
-    return refused("record-schema") when n < expected.len() or [t.lexeme for t in tokens[..expected.len()]] != expected
-    schema = true
-    at = expected.len()
+  var all: List[schemas.Schema] = []
+  while at<n {
+    if tokens[at].tag in [14,15] { at+=1;continue }
+    break when tokens[at].lexeme not in ["type","enum","error"]
+    let parsed=schemas.declaration(tokens,at)
+    guard let schema=parsed.schema else { return refused(parsed.reason) }
+    all += [schema]
+    return refused("invalid-schema") unless schemas.valid(all)
+    at=parsed.next
   }
   var functions: List[Compiled] = []
   while at < n {
@@ -499,26 +617,54 @@ export pure compile(source: Str) -> Program {
     return refused("declaration-boundary") when end < at
     let parsed = control_parser.parse(source.byte_slice(start, tokens[end].end - start))
     guard let decl = parsed.declaration else { return refused("frontend:" + parsed.reason) }
-    let lowered = lower(decl, functions)
+    let lowered = lower(decl, functions, all)
     guard let fn = lowered.function else { return refused(lowered.reason) }
-    return refused("record-schema-required") when !schema and (fn.return_type == "WideSum" or "WideSum" in fn.params or "WideSum" in fn.slot_types or ![i for i in fn.code if i.op == "wide-record"].is_empty())
-    return refused("error-schema-required") when !error_schema and (fn.return_type == "Result[Int]" or "Result[Int]" in fn.params or "Result[Int]" in fn.slot_types or "TarError.Invalid" in fn.slot_types or ![i for i in fn.code if i.op in ["tar-invalid", "result-ok", "result-err", "result-try", "result-is-ok", "result-is-err"]].is_empty())
     functions += [fn]
     return refused("function-limit") when functions.len() > 16
     at = end + 1
   }
   return refused("entry") when functions.is_empty() or at + 3 >= n
   let entry = functions[-1]
-  let aggregate = entry.return_type in ["List[Int]", "WideSum"]
-  let checked = entry.return_type == "Result[Int]"
-  let expected = if checked { ["match", "main", "(", ")", "{", "Ok", "(", "value", ")", "=>", "print", "(", "json", ".", "encode", "(", "{", "ok", ":", "true", ",", "value", ":", "value", "}", ")", "?", ")", ";", "Err", "(", "error", ")", "=>", "print", "(", "json", ".", "encode", "(", "{", "ok", ":", "false", ",", "nominal", ":", "error", "is", "TarError", ".", "Invalid", ",", "message", ":", "error", ".", "message", "}", ")", "?", ")", "}"] } else if aggregate { ["print", "(", "json", ".", "encode", "(", "main", "(", ")", ")", "?", ")"] } else { ["print", "main", "(", ")"] }
+  let record=schemas.find(all,entry.return_type)
+  let aggregate=entry.return_type=="List[Int]" or (record>=0 and all[record].kind=="record")
+  return refused("record-output-bytes") when record>=0 and ![f for f in all[record].fields if f.kind=="Bytes"].is_empty()
+  let checked=schemas.result_parts(entry.return_type)!=null
+  var observer=""
+  var family=""
+  var variant=""
+  if checked {
+    guard let observed = schemas.result_parts(entry.return_type) else { return refused("result-observer-type") }
+    let output = schemas.find(all, observed.value)
+    let json_value = observed.value in ["Int", "Bool", "List[Int]", "Str"] or (output >= 0 and all[output].kind == "record" and [f for f in all[output].fields if f.kind == "Bytes"].is_empty())
+    return refused("result-observer-type") unless json_value
+    for source_error in all {
+      if source_error.kind == "error" and (observed.error == "Error" or observed.error == source_error.name) {
+        for member in source_error.variants {
+          let message = schemas.field_at(member.fields, "message")
+          return refused("result-observer-message") when message < 0 or member.fields[message].kind != "Str"
+        }
+      }
+    }
+    return refused("result-observer") when at+62>=n
+    family=tokens[at+49].lexeme
+    variant=tokens[at+51].lexeme
+    let schema=schemas.find(all,family)
+    return refused("result-observer-family") when schema<0 or all[schema].kind!="error"
+    let v=schemas.variant_at(all[schema],variant)
+    return refused("result-observer-variant") when v<0
+    let field=schemas.field_at(all[schema].variants[v].fields,"message")
+    return refused("result-observer-message") when field<0 or all[schema].variants[v].fields[field].kind!="Str"
+    observer=family+"."+variant
+  }
+  return refused("entry-result-type") unless aggregate or checked or entry.return_type in ["Int","Bool"]
+  let expected = if checked { ["match", "main", "(", ")", "{", "Ok", "(", "value", ")", "=>", "print", "(", "json", ".", "encode", "(", "{", "ok", ":", "true", ",", "value", ":", "value", "}", ")", "?", ")", ";", "Err", "(", "error", ")", "=>", "print", "(", "json", ".", "encode", "(", "{", "ok", ":", "false", ",", "nominal", ":", "error", "is", family, ".", variant, ",", "message", ":", "error", ".", "message", "}", ")", "?", ")", "}"] } else if aggregate { ["print", "(", "json", ".", "encode", "(", "main", "(", ")", ")", "?", ")"] } else { ["print", "main", "(", ")"] }
   return refused("entry") when at + expected.len() > n or [t.lexeme for t in tokens[at..at + expected.len()]] != expected
   return refused("entry-glue") when !aggregate and !checked and tokens[at + 1].end != tokens[at + 2].start
   at += expected.len()
   while at < n and tokens[at].tag in [14, 15] { at += 1 }
   return refused("trailing-source") unless at == n
   return refused("main-signature") unless entry.name == "main" and entry.params.is_empty()
-  let program = Program(true, "", functions)
+  let program=Program(admitted:true,reason:"",functions:,schemas:all,observer:)
   return refused("invalid-ir") unless verify_program(program)
   program
 }
@@ -625,28 +771,64 @@ pure derive_init(fn: Compiled) -> List[InitRow] {
 }
 
 pure entry_abi(program: Program) -> Bool {
-  program.admitted and program.reason == "" and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty() and program.functions[-1].return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+  program.admitted and program.reason == "" and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty()
+}
+
+# Authenticate actual accepted source observer domain against the same
+# immutable ordered schema table, not merely a caller-provided tag.
+pure observer_valid(program: Program) -> Bool {
+  let all = program.schemas
+  let returned = program.functions[-1].return_type
+  if let observed = schemas.result_parts(returned) {
+    let record = schemas.find(all, observed.value)
+    let json_value = observed.value in ["Int", "Bool", "List[Int]", "Str"] or (record >= 0 and all[record].kind == "record" and [f for f in all[record].fields if f.kind == "Bytes"].is_empty())
+    return false unless json_value
+    for source_error in all {
+      if source_error.kind == "error" and (observed.error == "Error" or observed.error == source_error.name) {
+        for member in source_error.variants {
+          let message = schemas.field_at(member.fields, "message")
+          return false when message < 0 or member.fields[message].kind != "Str"
+        }
+      }
+    }
+    let parts = program.observer.split(".")
+    return false unless parts.len() == 2
+    let owner = schemas.find(all, parts[0])
+    return false when owner < 0 or all[owner].kind != "error"
+    let variant = schemas.variant_at(all[owner], parts[1])
+    return false when variant < 0
+    let fields = all[owner].variants[variant].fields
+    let field = schemas.field_at(fields, "message")
+    # An explicitly different family/variant is a valid negative
+    # observation; do not conflate it with the actual payload identity.
+    return field >= 0 and fields[field].kind == "Str"
+  }
+  return false unless program.observer == ""
+  let record = schemas.find(all, returned)
+  returned in ["Int", "Bool", "List[Int]"] or (record >= 0 and all[record].kind == "record" and [f for f in all[record].fields if f.kind == "Bytes"].is_empty())
 }
 
 # Source-expressible ABI and canonical instruction channels. The old
 # typed verifier remains unchanged; it deliberately does not authenticate
 # unused operands or the full source-level call boundary.
 pure authenticate_shape(program: Program) -> Bool {
-  return false unless entry_abi(program) and verify_program(program)
+  return false unless entry_abi(program) and verify_program(program) and observer_valid(program)
+  let all = program.schemas
   var names: List[Str] = []
   for fn in program.functions {
     return false when fn.name == "" or fn.name in names
     names += [fn.name]
-    return false unless fn.return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+    return false unless schemas.valid_type(all, fn.return_type) and (fn.return_type in ["Int", "Bool", "List[Int]"] or !all.is_empty()) and fn.return_type != "OptionalInt"
     for param in fn.params {
-      return false unless param in ["Int", "Bool", "Bytes", "List[Int]", "WideSum", "Result[Int]"]
+      return false unless schemas.valid_type(all, param) and (param in ["Int", "Bool", "Bytes", "List[Int]"] or !all.is_empty()) and param != "OptionalInt"
     }
     return false unless all_reachable(fn)
     for row in fn.code {
-      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip"] {
+      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip", "record-build", "record-field", "variant-build"] {
         return false when row.arg != 0
       }
-      if row.op not in ["bytes", "tar-invalid"] { return false unless row.data.is_empty() }
+      if row.op not in ["bytes", "text", "record-build", "record-field", "variant-build"] { return false unless row.data.is_empty() }
+      if row.op not in ["result-ok", "result-err"] { return false unless row.kind == "" }
     }
   }
   true
@@ -705,7 +887,7 @@ type Route = {banked: Bool, checked_loads: Bool, layouts: List[SlotLayout]}
 pure boxed_route() -> Route { Route(banked: false, checked_loads: false, layouts: []) }
 
 
-pure execute_function(functions: List[Compiled], index: Int, args: List[Value], fuel: Int, route: Route) -> FuelResult {
+pure execute_function(functions: List[Compiled], all: List[schemas.Schema], index: Int, args: List[Value], fuel: Int, route: Route) -> FuelResult {
   let fn = functions[index]
   var slots: List[Value] = []
   if !route.banked { slots = args + [int_value(0) for _ in range(fn.slots - args.len())] }
@@ -733,18 +915,35 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
     let inst = fn.code[ip]
     let op = inst.op
     let n = stack.len()
-    if op == "tar-invalid" {
-      stack += [tar_error(inst.data)]
-    } else if op == "result-ok" {
-      stack[n - 1] = result_ok(stack[n - 1].integer)
-    } else if op == "result-err" {
-      stack[n - 1] = result_err(stack[n - 1].data)
-    } else if op == "result-try" {
-      let result = stack[n - 1]
-      return FuelResult(success(result), remaining) unless result.present
-      stack[n - 1] = int_value(result.integer)
-    } else if op in ["result-is-ok", "result-is-err"] {
-      stack[n - 1] = bool_value(stack[n - 1].present == (op == "result-is-ok"))
+    if op=="text" {
+      stack += [flat("Str",data:inst.data)]
+    } else if op=="record-build" {
+      let schema=all[inst.arg]
+      let count=schema.fields.len()
+      let start=n - count
+      var fields: List[FieldValue]=[]
+      for i in range(count) {
+        var source=0
+        for j in range(count) { if inst.data[j]==i { source=j;break } }
+        fields += [field_value(stack[start+source],schema.fields[i].name)]
+      }
+      stack=stack[..start]+[aggregate_value(schema.name,fields)]
+    } else if op=="record-field" {
+      stack[n - 1]=read_field(stack[n - 1].fields[inst.data[0]])
+    } else if op=="variant-build" {
+      let schema=all[inst.arg]
+      let v=schema.variants[inst.data[0]]
+      let start=n - v.fields.len()
+      let fields=[field_value(stack[start+i],v.fields[i].name) for i in range(v.fields.len())]
+      stack=stack[..start]+[aggregate_value(schema.name,fields,variant:v.name)]
+    } else if op in ["result-ok","result-err"] {
+      stack[n - 1]=wrap_result(stack[n - 1],inst.kind,op=="result-ok")
+    } else if op=="result-try" {
+      let result=stack[n - 1]
+      return FuelResult(success({...result, kind: fn.return_type}),remaining) unless result.present
+      stack[n - 1]=unwrap_result(result)
+    } else if op in ["result-is-ok","result-is-err"] {
+      stack[n - 1]=bool_value(stack[n - 1].present == (op=="result-is-ok"))
     } else if op == "list-build" {
       let start = n - inst.arg
       let data = [v.integer for v in stack[start..]]
@@ -767,12 +966,6 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
       let data = stack[n - 2].data + stack[n - 1].data
       return FuelResult(failure("collection-limit"), remaining) when data.len() > 1024
       stack = stack[..n - 2] + [list_value(data)]
-    } else if op == "wide-record" {
-      stack = stack[..n - 2] + [wide_value(stack[n - 2].data, stack[n - 1].boolean)]
-    } else if op == "field-value" {
-      stack[n - 1] = list_value(stack[n - 1].data)
-    } else if op == "field-overflow" {
-      stack[n - 1] = bool_value(stack[n - 1].boolean)
     } else if op == "range-step" {
       let direction = if stack[n - 1].integer < 0 { -1 } else { 1 }
       let stepped = arithmetic("+", stack[n - 2].integer, direction)
@@ -809,7 +1002,7 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
       stack = stack[..n - 1]
     } else if op == "return" { return FuelResult(success(stack[n - 1]), remaining) } else if op == "call" {
       let start = n - functions[inst.arg].params.len()
-      let call = execute_function(functions, inst.arg, stack[start..], remaining, route)
+      let call = execute_function(functions, all, inst.arg, stack[start..], remaining, route)
       return call unless call.result.ok
       remaining = call.remaining
       stack = stack[..start] + [call.result.value]
@@ -840,10 +1033,18 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
   FuelResult(failure("internal-no-return"), remaining)
 }
 
+# Preserve the donor's entry-only observer annotation while retaining
+# actual remaining fuel and untouched representation on runtime failure.
+pure run_entry(program: Program, route: Route) -> FuelResult {
+  let outcome = execute_function(program.functions, program.schemas, program.functions.len() - 1, [], max_steps, route)
+  return outcome unless outcome.result.ok
+  FuelResult(success({...outcome.result.value, observer: program.observer}), outcome.remaining)
+}
+
 ## Execute only program IR produced and checked by the compiler, under a total step budget.
 export pure execute(program: Program) -> Execution {
   return failure("not-compiled") unless program.admitted
-  execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route()).result
+  run_entry(program, boxed_route()).result
 }
 
 # This capability is private and scoped to the same immutable Program
@@ -872,7 +1073,7 @@ pure run_prepared(program: Program, prepared: PreparedMode) -> FuelResult {
   guard let route = prepared.route else { return FuelResult(failure(prepared.error), max_steps) }
   # execute_function allocates fresh frame, stack and initialized state
   # and receives the same initial logical fuel on every invocation.
-  execute_function(program.functions, program.functions.len() - 1, [], max_steps, route)
+  run_entry(program, route)
 }
 
 ## Independently selectable source-bound arms. No external unverifiable route or certificate accepted.
@@ -904,14 +1105,38 @@ export pure execute_source_batch(source: Str, mode: Str, repetitions: Int, prepa
   BatchResult(admitted: program.admitted, reason: program.reason, slots:, scalar_slots:, results:)
 }
 
-## Render only scalar or fully typed aggregate entry results using a fixed adapter.
-export pure render(value: Value) -> Result[Str, Error] {
-  if value.kind == "Result[Int]" {
-    return json.encode({ok: true, value: value.integer}) when value.present
-    let message = bytes.from_ints(value.data)?.utf8()?
-    return json.encode({ok: false, nominal: true, message: message})
-  }
+pure render_leaf(value: Value) -> Result[Str, Error] {
   return json.encode(value.data) when value.kind == "List[Int]"
-  return json.encode({value: value.data, overflow: value.boolean}) when value.kind == "WideSum"
-  Ok(if value.kind == "Bool" { f"{value.boolean}" } else { f"{value.integer}" })
+  return json.encode(bytes.from_ints(value.data)?.utf8()?) when value.kind == "Str"
+  return json.encode(value.boolean) when value.kind == "Bool"
+  return json.encode(value.integer) when value.kind == "Int"
+  Err(error.failure("non-JSON leaf"))
+}
+pure render_record(fields: List[FieldValue]) -> Result[Str, Error] {
+  var pending=fields
+  let parts: List[Str] = collect {
+    while !pending.is_empty() {
+      var best=0
+      for i in range(pending.len()) { if pending[i].name < pending[best].name { best=i } }
+      let row=pending[best]
+      yield json.encode(row.name)? + ":" + render_leaf(read_field(row))?
+      pending=pending[..best]+pending[best+1..]
+    }
+  }
+  Ok("{" + parts.join(",") + "}")
+}
+pure render_value(value: Value) -> Result[Str, Error] {
+  guard value.fields.is_empty() else { return render_record(value.fields) }
+  render_leaf(value)
+}
+## Render only admitted typed values using the fixed independently witnessed observation adapter.
+export pure render(value: Value) -> Result[Str, Error] {
+  guard schemas.result_parts(value.kind)==null else {
+    if value.present { return Ok("{\"ok\":true,\"value\":" + render_value(unwrap_result(value))? + "}") }
+    var message=""
+    for f in value.fields { if f.name=="message" and f.kind=="Str" { message=bytes.from_ints(f.data)?.utf8()? } }
+    let nominal=value.payload_kind+"."+value.variant==value.observer
+    return json.encode({ok: false, nominal: nominal, message: message})
+  }
+  render_value(value)
 }

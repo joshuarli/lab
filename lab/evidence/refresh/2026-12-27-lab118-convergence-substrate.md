@@ -520,3 +520,70 @@ Actual matched allocation improvement only for repeated auth of
 same immutable Program; no repeated absolute CPU or native speed
 claim, keep guarded source-only scope. Next finite generalized schema
 integration against this exact baseline.
+
+## Finite general schemas: integrated shared source qualification
+
+Exact source f1ca15f897016d8c4dd39ef6f2824607e27dc35e pipeline SHA
+d13f6b3f0cefa01f7f9d2a7ca974764413d3e4858dbb056cbbb5b46a1c060a35 and
+schemas dffe3fb633caec3417c1ab7745bafd06085c61168876aa529f7143aaeee30b13.
+One actual common typed VM; immutable donor LAB123 parser/schema
+extension intact, exact source-bound private prepare-once and typed
+cache authority unchanged. Three structural integration conflicts
+resolved in same path; actual first checker diagnostic reserved run
+binding archived, corrected prospectively to outcome, seven checked
+modules pass. Independent observer-valid/source ABI and canonical
+operand channel auth; typed stack verification donor preserved.
+Success only entry attaches program.observer, nominal Err payload
+family/variant/fields exact; failure unannotated as donor. No schema
+normalization or generic representation inferred from a type name.
+All aggregate values remain unchanged boxed fallback, certified scalar
+bank mode retained only as semantic control.
+
+Actual complete primary/payload cohort: 135 original qualified fixture
+rows including explicit 11 holds + 8 typed payload cases, all 143
+default, 90 complete success/21 expected fault/21 refuse/11 holds,
+333 exact mode result/error/fuel comparisons. Prior 1,424 default
+cases all exact (all 29 stdout+stderr summaries byte-identical to
+previous qualified preparation baseline). Total **1,567** actual
+default source cases, 1,301 successes/189 faults/2 budgets/64
+refusals/11 original holds, **4,476 exact mode comparisons**, zero
+discrepancies, no guard fired. No invented pass for holds.
+
+Selected exact schema-native independent actual 35 source cases both
+ordinary/forced: 27 full successes,1 actual fault,7 refusals,84 exact
+mode comparisons each; separate eight finite payload cases both
+routes exact all successes and 24 mode comparisons each. Actual
+check-only 44 independent controls both routes byte-identical:
+7 valid preserved,19 incumbent rejects preserved,18 incumbent
+unsafe accepts newly rejected. Explicit forged hidden-handler reach
+row rejected. No malformed VM execution; wrong nominal owner,
+same-shape record permutation, wrong field/payload, wrong UTF8,
+unused operand kind/data/arg, out-of-domain observer, uninit/hidden
+handler/entry ABI all exact. Directly source-bound preparation proof
+preserved after extension: same authority stale payload/repeat/mode
+checks both routes exact, actual 35 schema source cases each route
+420 each-vs-once full ordered observations,336 executions/28
+mode refusals; same complete values/error/fuel. No generalized
+schema/native/effect/interruption claim.
+
+Actual source-bound Program + certificate export SHA
+344055325a24d62a9f1a2751fdb37daa97f0e55103e332a5b913eb83f790a7f1.
+Independent LAB143 integrated read-only audit of this exact source:
+all 35 Programs structurally identical to prior donor/reference
+(28 admitted/7 refused), ordered schemas (62 actual schema rows)
+and four observer identities exact; 118 functions / 1,007 PCs /
+900 ordinary edges / 862 init bits (635 true), exact independent
+typed control-flow and slot state. 76 logical slots (15 Int /
+61 aggregate), all actual mapping/156 load-store/57 calls/15 arg
+placements,39 checked Err terminals including two nonempty-prefix
+widening sites. All 44 owner check-only receipts independently
+matched, exact 7/37. No malformed execution and no independent
+native/physical allocation proof.
+
+Raw [schema-integrated manifest](../../singularity/convergence/evidence/schema-integrated/manifest.tsv)
+145 gzip bodies with exact uncompressed byte counts/SHA. Scope
+flat finite source-local schemas only, no recursive/modules/general
+patterns/effects. Observer closure explicit. Next projection-only
+materialization hypothesis requires independent LAB151 source/IR
+literal, nominal identity, ordered field use and first fault controls
+plus private representation/virtual fuel; no code added here.
