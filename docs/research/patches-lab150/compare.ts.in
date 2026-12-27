@@ -1,0 +1,60 @@
+type Job = {key:string,needs:string[],current:number,target:number,hold:boolean};
+type Fixture = {id:string,policy:boolean,jobs:Job[]};
+type Decision = {key:string,status:string,wave:number};
+type Outcome = {kind:"success",value:Decision[]}|{kind:"outcome",label:string,payload:string|string[],classification:"fail"|"cancel"};
+type PlanReport={value:Outcome,trace:string[]};
+function validate(jobs:Job[]):Outcome|null {
+ const keys=jobs.map(j=>j.key);
+ const count=(items:string[],k:string)=>items.filter(x=>x===k).length;
+ const fail=(label:string,payload:string):Outcome=>({kind:"outcome",label,payload,classification:"fail"});
+ for(const j of jobs){
+  if(count(keys,j.key)>1)return fail("Graph.Duplicate",j.key);
+  if(j.target<0)return fail("Graph.Negative",j.key);
+  for(const d of j.needs){
+   if(d===j.key)return fail("Graph.Self",j.key+":"+d);
+   if(!keys.includes(d))return fail("Graph.Missing",j.key+":"+d);
+   if(count(j.needs,d)>1)return fail("Graph.DuplicateDep",j.key+":"+d);
+  }
+ }
+ return null;
+}
+function topo(jobs:Job[]):Job[][]|Outcome{
+ let remaining=jobs.slice(),done:string[]=[],waves:Job[][]=[];
+ for(const _ of jobs){
+  const ready=remaining.filter(j=>j.needs.every(d=>done.includes(d)));
+  if(!ready.length)break;
+  const ids=ready.map(j=>j.key);
+  remaining=remaining.filter(j=>!ids.includes(j.key));
+  done=done.concat(ids);waves=waves.concat([ready]);
+ }
+ if(remaining.length)return {kind:"outcome",label:"Graph.Cycle",payload:remaining.map(j=>j.key),classification:"fail"};
+ return waves;
+}
+function graph(jobs:Job[],policy:boolean):PlanReport{
+ const validation=validate(jobs);if(validation)return {value:validation,trace:[]};
+ const waves=topo(jobs);if(!Array.isArray(waves))return {value:waves,trace:[]};
+ let completed:string[]=[],decisions:Decision[]=[],trace:string[]=[];
+ for(let wave=0;wave<waves.length;wave++)for(const j of waves[wave]){
+  trace=trace.concat("visit:"+j.key);
+  let status:string;
+  if(j.needs.some(d=>!completed.includes(d)))status="blocked";
+  else if(j.hold){status="held";if(policy)trace=trace.concat("held:"+j.key);}
+  else if(j.current===j.target)status="current";
+  else if(j.target===99){
+   if(!policy)trace=trace.concat("halt:"+j.key);
+   trace=trace.concat("end:"+j.key);
+   return {value:{kind:"outcome",label:"Job.Stop",payload:j.key,classification:"cancel"},trace};
+  }else status="change";
+  trace=trace.concat("end:"+j.key);
+  decisions=decisions.concat({key:j.key,status,wave});
+  if(status==="change"||status==="current")completed=completed.concat(j.key);
+ }
+ return {value:{kind:"success",value:decisions},trace};
+}
+const fixtures:Fixture[]=__FIXTURES__;
+for(const f of fixtures){
+ const {value,trace}=graph(f.jobs,f.policy);
+ const body=value.kind==="success"?"ok|"+value.value.map(d=>d.wave+":"+d.key+":"+d.status).join(","):
+  "transfer|"+value.label+"|"+(Array.isArray(value.payload)?value.payload.join(","):value.payload)+"|"+value.classification;
+ console.log(f.id+"|"+body+"|"+trace.join(","));
+}
