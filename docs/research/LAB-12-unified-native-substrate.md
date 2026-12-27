@@ -3,6 +3,8 @@ Status: completed
 Priority: P0
 Effort: L
 
+Disposition: research archive; production adoption held.
+
 ## Summary
 Can a single unified native substrate — combining Isomer v2 locally justified layout specialization, Morphic/Perceus borrow inference with XSH `errdefer` legality, bounded native recursion with pure interpreter fallback, and split-`.rlib` incremental compilation — materially accelerate real unmodified XTS and XLD workloads while keeping compilation latency practical and preserving 100% behavioral parity?
 
@@ -20,9 +22,9 @@ Can a single unified native substrate — combining Isomer v2 locally justified 
   - *H3 (Compilation Economics):* Eliminating $O(K^2)$ MIR drop edges, embedding pre-verified `ProofPolicy::Trust` sidecars, and splitting generated code into trait-mediated `.rlib` shards achieves subsecond incremental `-O0` rebuilds and `>15×` faster `-O2` edits without `rustc E0460` cascades.
   - *Disproof criteria:* Any semantic mismatch across 3-way differential testing, any `unsafe` code, any `sorry` in Lean proofs, or speedup disappearing after accounting for startup/fallback overhead.
 - **Inputs (pinned):**
-  - `xsh@cbfcff1791a41ceecc43db100081303af6355549` (live check-in `b2f6bdd9d7`), `xts@08f501b5185949daec8360916bf06e161e65d728` (live check-in `68a85d1463`), `xld` 41-object ELF64 link fixture, `lab@77754bc2e09e49223bea53694c745c3eac889ee2`.
+  - `xsh@cbfcff1791a41ceecc43db100081303af6355549` (live check-in `b2f6bdd9d7`), `xts@08f501b5185949daec8360916bf06e161e65d728` (live check-in `68a85d1463`), unpinned local XLD snapshot / 41-object ELF64 fixture (revision and input digests missing), `lab@77754bc2e09e49223bea53694c745c3eac889ee2`.
   - Incumbents: Bun `1.2.14`, GNU `ld`, Lean `v4.35.0`, `rustc 1.100.0 (0ef1bc386 2026-11-09)`.
-- **Method & controls:** Exact matched-corpus 3-way differential validation (`xsh` vs `XSH_INTERNAL_TEST_FORCE_FRAMES=1` vs standalone native binary), byte-identical JS/ELF output checks, deadline/SIGTERM interruption latency controls, exact 32-byte `Val` allocator model, and mechanized Lean 4 proofs.
+- **Method & controls:** Exact matched-corpus 3-way differential validation (`xsh` vs `XSH_INTERNAL_TEST_FORCE_FRAMES=1` vs standalone native binary), byte-identical JS/ELF output checks, deadline/SIGTERM interruption latency controls, synthetic 32-byte `Val` allocator model, and mechanized Lean 4 proofs.
 - **Must hold:** Zero `unsafe` in XSH; zero `sorry`/`Lean.ofReduceBool` in Lean; unconditional `FullVerifier::verify_structure` + LAB-8 `ProofBounds::check`; no disruption to `xsh` master or open PRs (`#1677`, `#1657`, `#1663`, `#1697`).
 
 ## Alternatives considered
@@ -36,14 +38,14 @@ Can a single unified native substrate — combining Isomer v2 locally justified 
 - Raising XTS/XLD dynamic native coverage from `35.7%` / `31.7%` to `>85%` requires `ValidatedType` unwrapping and typed enum payload field inference (next tranche).
 
 ## Decision
-**Adopt (sequenced tranches A–D in [PHASE-4-NATIVE-CONVERGENCE.md](PHASE-4-NATIVE-CONVERGENCE.md)).**
-- **Decisive evidence:**
+**Refine / hold (research archive, not production promotion).** Independent review in [PHASE-4-NATIVE-CONVERGENCE.md](PHASE-4-NATIVE-CONVERGENCE.md) records the limitations. Advance only disjoint, independently qualified bugfixes/compile improvements after the serialized native owner handoff; keep Full verification. Hold the Trust sidecar, real layouts/borrow inference, whole-program substrate and incremental compiler until the downstream gates are satisfied.
+- **Historical observations (author-reported, not independently rerun):**
   - Unmodified `native-xts` (`565` funcs, `35.7%` dynamic self-time): `22.29 s` vs `51.40 s` cold (`2.31×`) / `33.85 s` warm (`1.52×`), **100% byte-identical JS (`186,330 B`)**, `--help` startup `635.3 → 100.9 ms` (`6.30×`), break-even `2` cold / `5` warm runs.
-  - Unmodified `native-xld` (`591` funcs, `31.7%` dynamic self-time): `1,242.1 ms` vs `8.63 s` cold (`6.95×`) / `1,616.3 ms` warm (`1.30×`), **100% byte-identical ELF64 (`108,408 B`, runs to exit `54`)**, `--version` startup `635.6 → 195.4 ms` (`3.25×`).
+  - Unpinned historical `native-xld` (`591` funcs, `31.7%` dynamic self-time): `1,242.1 ms` vs `8.63 s` cold (`6.95×`) / `1,616.3 ms` warm (`1.30×`), **100% byte-identical ELF64 (`108,408 B`, runs to exit `54`)**, `--version` startup `635.6 → 195.4 ms` (`3.25×`).
   - `native-lex compare`: `1,107` inputs (`336` failing), `0` differ; `SH1` lexer `24.90×` faster (`3,754.4 → 150.8 ms`).
-  - Isomer + Morphic layout model: XLD `6.33×` smaller (`L3`) / `7.27×` smaller & `20.91×` faster reloc pass (`L4`); XTS 67-field `Cursor` split `8.05×` vs `RecordVec` / `3.81×` vs flat struct.
-  - Lean 4 `LayoutAndBorrowLegality.lean`: kernel-checked `SPEC_PROVED` (proving XSH `errdefer` invalidates naive Morphic moves while borrows remain unconditionally sound).
-  - Compilation economics: eliminated two $O(K^2)$ MIR drop bombs (`native-xts` `>600 s → 37.95 s`, `native-xld` `>323 s → 23.09 s`); split-`.rlib` edit-one-function = **`952.7 ms` (`-O0` dev, subsecond)** / **`2.48 s` (`-O2`)**; no-op **`1.27 ms`**.
-  - OptiMuzz 3-way validation: **`31/31` passed (`0` mismatches)**, `SIGTERM` stop latency `3.41 ms` vs `3.51 ms` interpreter.
+  - Synthetic Isomer + Morphic layout model (not integrated): XLD `6.33×` smaller (`L3`) / `7.27×` smaller & `20.91×` faster reloc pass (`L4`); XTS 67-field `Cursor` split `8.05×` vs `RecordVec` / `3.81×` vs flat struct.
+  - Lean 4 `LayoutAndBorrowLegality.lean`: author-reported kernel check of codec round-trips and a pure one-slot Nat model; does not prove runtime borrow/cleanup legality.
+  - Compilation economics: eliminated two $O(K^2)$ MIR drop bombs (`native-xts` `>600 s → 37.95 s`, `native-xld` `>323 s → 23.09 s`); partial unlinked-shard microfixture = **`952.7 ms` (`-O0` dev, subsecond)** / **`2.48 s` (`-O2`)**; no-op **`1.27 ms`**.
+  - Recorded narrow OptiMuzz comparison (success stderr and full diagnostics not compared; SIGTERM has no readiness handshake): **`31/31` passed (`0` mismatches)**, `SIGTERM` stop latency `3.41 ms` vs `3.51 ms` interpreter.
 - **Downstream owners:** `laputa-systems/xsh` native compilation captain (Tranches A–D after `#1677`/`#1657`/`#1697` merge window).
-- **Reopening conditions:** If static-PIE musl/Crabc profiling shows different link/allocator ratios, or if typed enum payload inference reveals unforeseen interaction with `#1663` record layouts.
+- **Reopening conditions:** Recover exact XLD source/input and generated XTS artifacts; independently qualify actual shipping Linux static-PIE musl/Crabc, exact native semantic/interruption behavior, real layout field/alias/cleanup contracts, and full incremental linkage + complete provenance. Preserve the Lane E historical `abi_changed:false` inconsistency until replay.
