@@ -1,0 +1,74 @@
+{
+  "schema": "LAB127 proof attempt envelope",
+  "encoding": "base64(gzip(JSON filename -> base64(file)))",
+  "envelope_sha256": "ba7f04e63fe6c4ebd2a59a941f7836fd66a61e33e30d4ea712e20f2b6ee474ce",
+  "envelope_bytes": 95413,
+  "gzip_sha256": "4e98330b515864ffac12c8d560bcce450550fac06bbd276cfecab3a79aa0e8ef",
+  "gzip_bytes": 19518,
+  "files": {
+    "attempt-1.lean": {
+      "sha256": "a1259f29b527e4850281ab357bb7d1daedf32b3280dcecb1d69482a0530c0e10",
+      "bytes": 14303
+    },
+    "attempt-1.status": {
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    "attempt-1.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "attempt-1.stdout": {
+      "sha256": "dcdaebdf4373770e5d03741837a8da4d1eb075bc5dc68dff9e4fd743cb9112ba",
+      "bytes": 9992
+    },
+    "attempt-2.lean": {
+      "sha256": "e3f2f12b29d22fcdc5c67a90d442595a2ce234c227d02cd659300bda2e1a14f7",
+      "bytes": 14258
+    },
+    "attempt-2.status": {
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    "attempt-2.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "attempt-2.stdout": {
+      "sha256": "57a03c66e5a734d7698e5010818f759d5653c28cf74b651e31c6c8d43f8b00a0",
+      "bytes": 1236
+    },
+    "attempt-3.lean": {
+      "sha256": "8c9ad51f455f716fad8a2cda1a70be4abc7f9a10ef1d4e5fa8438a87718a2fb3",
+      "bytes": 14260
+    },
+    "attempt-3.status": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "attempt-3.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "attempt-3.stdout": {
+      "sha256": "3838fcde3064c0d14721e5360f2a57695839a80d0cd899dd2a5d7e725f227ca2",
+      "bytes": 883
+    },
+    "attempt-4.lean": {
+      "sha256": "302fed68bbd071c6e7dc5f676ee49fc628f93986337458db3407ccc16424f3a2",
+      "bytes": 15388
+    },
+    "attempt-4.status": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "attempt-4.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "attempt-4.stdout": {
+      "sha256": "184179dc68713c6aa907f0c0ff982419bb12dcba8448003c1f977a2e9d477bc1",
+      "bytes": 960
+    }
+  }
+}
