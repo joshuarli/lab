@@ -1,0 +1,17 @@
+bit_and--1-0
+bit_and-0--1
+bit_or--1-0
+bit_or-0--1
+clear_bits--1-0
+clear_bits-0--1
+word_shl--1
+word_shl-64
+word_shl-9223372036854775807
+word_shr--1
+word_shr-64
+word_shr-9223372036854775807
+word_sar--1
+word_sar-64
+word_sar-9223372036854775807
+receiver-first
+argument-first-before-shift

@@ -1,0 +1,7 @@
+interpreted: bytes_aggregate_refused: constant Bytes
+interpreted: bytes_slice_refused: method slice with 2 arguments on Bytes
+interpreted: bytes_read_le_refused: ExprModuleCall
+interpreted: bytes_nested_operand_refused: a call inside an operand
+interpreted: bytes_append_refused: ExprModuleCall
+interpreted: main: StmtPrint
+compiled: 1 of 7 functions

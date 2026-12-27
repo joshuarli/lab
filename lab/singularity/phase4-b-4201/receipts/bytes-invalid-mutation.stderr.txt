@@ -1,0 +1,5 @@
+native-lex: err[check.assign-target]: indexed assignment requires List or Map values
+  bytes-mutation-invalid.xsh:3:3
+    output[0] = 0
+    ^^^^^^^^^^^^^ indexed assignment requires List or Map values
+

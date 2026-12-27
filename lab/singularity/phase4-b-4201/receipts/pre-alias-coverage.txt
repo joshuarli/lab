@@ -1,0 +1,12 @@
+interpreted: prepared_list: constant Tag
+interpreted: prepared_record: constant Record
+interpreted: prepared_payload: constant Tag
+interpreted: dynamic_payload: ExprTag
+interpreted: earlier: method byte_len with 0 arguments on Bytes
+interpreted: sort_run: a call to earlier, which is not covered
+interpreted: shard_order: a call to sort_run, which is not covered
+interpreted: bytes_probe: method byte_len with 0 arguments on Bytes
+interpreted: bytes_print_cmp: StmtPrint
+interpreted: bytes_print_probe: StmtPrint
+interpreted: run_bytes_controls: StmtPrint
+compiled: 27 of 38 functions

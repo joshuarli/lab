@@ -1,0 +1,1 @@
+native-lex: bounded_receiver: not covered: a parameter of Other("Validated(ValidatedType { validation: Range(IntRange { low: 0, high: 9 }), base: Int })")
