@@ -1,0 +1,11 @@
+err[parse.expr-string-interpolation]: expression string literals do not interpolate; use raw strings for literal `$` or formatted strings for interpolation
+  effect-model.xsh:55:15
+      trace += ["first-result:${first}"]
+                ^^^^^^^^^^^^^^^^^^^^^^^ interpolation is only valid in command words
+note: use `r"""..."""` for literal `$` characters, or `f"""..."""` for intentional interpolation
+
+err[parse.expr-string-interpolation]: expression string literals do not interpolate; use raw strings for literal `$` or formatted strings for interpolation
+  effect-model.xsh:73:28
+    if dominates { trace += ["first-result:${cached}"] }
+                             ^^^^^^^^^^^^^^^^^^^^^^^^ interpolation is only valid in command words
+note: use `r"""..."""` for literal `$` characters, or `f"""..."""` for intentional interpolation

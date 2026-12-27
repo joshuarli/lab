@@ -1,0 +1,19 @@
+err[check.display-conversion]: value of type `List[Int]` cannot be displayed by print
+  effect-controls.xsh:108:9
+    print original_fault_order(a, b, 9223372036854775807, 1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this value is `List[Int]`
+
+err[check.display-conversion]: value of type `List[Int]` cannot be displayed by print
+  effect-controls.xsh:110:9
+    print invalid_fault_order(a, b, 9223372036854775807, 1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this value is `List[Int]`
+
+err[check.display-conversion]: value of type `List[Int]` cannot be displayed by print
+  effect-controls.xsh:112:9
+    print repeated_division(a, b)
+          ^^^^^^^^^^^^^^^^^^^^^^^ this value is `List[Int]`
+
+err[check.display-conversion]: value of type `List[Int]` cannot be displayed by print
+  effect-controls.xsh:114:9
+    print reused_division(a, b)
+          ^^^^^^^^^^^^^^^^^^^^^ this value is `List[Int]`

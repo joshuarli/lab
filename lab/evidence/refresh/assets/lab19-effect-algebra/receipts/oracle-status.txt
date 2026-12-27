@@ -1,0 +1,4 @@
+normal baseline 0
+normal candidate 0
+forced baseline 0
+forced candidate 0

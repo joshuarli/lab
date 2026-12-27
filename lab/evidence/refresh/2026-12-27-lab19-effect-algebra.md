@@ -116,3 +116,171 @@ from actual experiment execution and avoid contested timing measurements.
 
 Append results, exact fixture/model source, raw compact receipts and limitations
 below this design without altering it.
+
+## Result (2026-12-27 UTC)
+
+**Refine.** An ordered, transformation-specific legality contract survived
+this bounded screen. No product compiler was modified or built. No native
+execution, end-to-end acceleration, observer equivalence, or production
+qualification is claimed.
+
+All inputs in the registered manifest were checked before independent replay.
+Exact source, model and control programs, original rejected attempts,
+complete compact outcomes, command harness, and SHA-256 manifest are
+in [assets/lab19-effect-algebra](assets/lab19-effect-algebra/).
+Reproduce on Linux x86-64 with the exact released executable and pinned XTS
+checkout, using a new output directory:
+
+```sh
+sh lab/evidence/refresh/assets/lab19-effect-algebra/verify.sh \
+  /path/to/release-4201fdd5/xsh /path/to/xts-296bb334 /path/to/new-output
+```
+
+The launcher verifies the executable and ten input files, copies only the
+relevant source/test trees, applies the two-function patch without fuzz,
+and compares all expected outputs and diagnostics. The exact full run
+completed successfully, then an independent fresh-directory harness run
+also passed. The controller did not measure timing; no workload amplification
+or extra compiler build. Original diagnostics were compared in full
+between normal and forced routes. In committed compact receipts only the
+physical executable path is replaced with `<PINNED-XSH>`; status table has
+the original raw stdout/stderr hashes. Full scanner transcripts are
+reproducible rather than committed four times (see checksums and counts).
+
+### Real workload: XTS source-level length motion
+
+| Arm | Exit | JSONL lines | stdout bytes | stderr bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Exact baseline normal | 0 | 2776 | 2636813 | 0 |
+| Exact two-function rewrite normal | 0 | 2776 | 2636813 | 0 |
+| Exact baseline forced frames | 0 | 2776 | 2636813 | 0 |
+| Exact rewrite forced frames | 0 | 2776 | 2636813 | 0 |
+
+All four complete stdout streams are byte-identical, SHA-256
+`5b7dcc2b6d9608ca7b1ffc638982a63a2703bd6d8e1447042b28c772f7929930`.
+Two added immutable locals replace three static `text.byte_len()` loop
+condition occurrences: one in scan_hex_digits, two in re_scan_slash_token.
+The latter's early return remains before the new local. No loop body,
+conditional/fault evaluation or checkpoint was removed in source.
+This demonstrates a realistic legal *source rewrite* on the tested
+transcripts. It neither establishes how often each path executed nor
+shows that the actual interpreter/compiler generates fewer runtime rows
+or executes faster. The oracle is not full XTS parse/bundle qualification.
+
+### Bounded executable model
+
+| Family | Enumerated | Allowed, exact matches | Refused | Refused naive rewrite differs |
+| --- | ---: | ---: | ---: | ---: |
+| Immutable-length motion (3 lengths x 3 counts x 3 binary flags) | 72 | 9 | 63 | 33 |
+| Checked-division reuse (5 x 5 Int inputs x 5 binary flags) | 800 | 25 | 775 | 532 |
+| Planted non-total / unstable-identity facts | 2 | 0 | 2 | n/a |
+| Total | 874 | 34 | 840 | 565 |
+
+Both routes emitted byte-identical summary, no stderr. The reference
+and attempted transformed executors compute state/result/ordered trace
+separately; they share the primitive checked division-domain function,
+whose key zero/minus-one behavior was also tested using actual XSH.
+The model checks ordered checkpoint markers, read/first/second observation,
+writes, unknown-call mutation, handler transition, first-result use and
+fault kind plus original operation identity. The predicate is separate
+from either executor. It refuses every enumerated unsupported fact
+combination; not all refusals have a concrete difference, deliberately.
+These are finite supplied facts, not inference from an actual verified
+CFG, and the artificial observations are not a model of the entire XSH
+runtime. In particular, the extra two non-total/unstable cases test the
+predicate only; the actual skipped-loop and mutation controls below
+supply concrete counterexamples.
+
+### Actual XSH controls (both ordinary and forced)
+
+16 final invocations: two expected success, fourteen expected runtime
+failures, no unexpected status, exact per-mode stdout/stderr parity
+between the two execution routes. Reproduction repeated all 16.
+
+- Empty, ASCII, multibyte Str and zero/one/three iterations: original
+  and hoisted length agree, with the expected length-times-count result.
+  Sliced Bytes length is also checked (expected 6 for repeated length 2).
+  No claim about internal view storage or zero-copy representation.
+- Mutable receiver `"a"` then append `"é"`: real repeated length sum
+  9 versus invalid hoisted sum 3 at count 3. An empty effect contract
+  cannot justify such a rewrite.
+- Division in a zero-count loop yields 0; moving it before the loop gives
+  exit 3, division-by-zero at the actual cached expression, 44:16–44:21.
+  Runtime-derived arguments `12,0` avoid requiring constant-fault syntax.
+  Short-circuited false condition with the same division also succeeds.
+- Reordering independent checked computations changes the *first*
+  diagnostic: original division-by-zero at 58:15–58:20; reversed order
+  integer-overflow at 63:16–63:29.
+- Original repeated division and reuse both return [3,3] for 12/4.
+  With 12/0 both fail at their first division (50:15–50:20 versus
+  54:15–54:20 in the respective source functions). With Int minimum
+  and -1 both produce integer-overflow at those same respective first
+  division spans. These are explicit source correspondences, not equal
+  physical locations across different functions.
+- Actual propagated Result failure and cleanup observes
+  `enter,failure,defer,outer-defer,caught`. The model does not establish
+  that arbitrary movement across error/cleanup regions is safe.
+
+Early fixture authoring attempts were rejected by the actual checker:
+model ordinary expression interpolation, then incorrect dollar-prefixed
+f-string interpolation; initial controls attempted to display List[Int]
+directly. The exact rejected fixture sources and diagnostic outputs are
+retained in attempts/. Repairs were syntax/display only (correct f-string
+form and select first result for failure-path print); no hypothesis,
+inputs, expected case counts, decision threshold or source rewrite
+changed. The model and controls then ran the complete frozen domain.
+No actual signal/deadline timing, trace/profile/coverage attribution,
+unknown closure capture or resource mutation semantics were tested here;
+those remain conservative refusals, not convenient inferred proofs.
+
+## Proposed compiler-local contract (not implemented)
+
+Do not expand the public effect vocabulary merely to make optimizer
+decisions. Keep the existing capability permissions and verification.
+For the bounded optimization pass, recover facts from the already
+verified IR and existing exact types:
+
+1. A read refers to a verified definition (function/frame identity,
+   binding/SSA version and type), not the spelling of a variable.
+   Writes kill dependent facts; unknown calls or aliasing operations kill
+   facts they may change. An immutable unescaped local binding read
+   does not alias a different mutated field of an enclosing record.
+2. A verified Str/Bytes length is deterministic and total for the
+   verified receiver representation. This conclusion comes from the
+   exact evaluator operation and type, not a capability mask of zero.
+   Unknown, validated-wrapper or derived alias semantics must be
+   established separately. Place only this total operation in the loop
+   preheader; never speculate a checked arithmetic expression because
+   the loop might not execute. Do not move the branch or arithmetic.
+3. A candidate CSE uses a key for the exact checked operator, its operand
+   definitions/types and relevant semantic mode. Reuse a previous result
+   only when its successful definition dominates every reuse and is live;
+   the original first checked expression (and its fault source) remains.
+   A write/unknown kill, failure/handler/cleanup boundary, or an
+   unpreserved observation invalidates reuse. Preserve all checkpoints
+   regardless of whether expression evaluation itself can disappear.
+4. The trace of observable exits and operations is an ordered sequence
+   with control alternatives, not a commutative set. Compose a local
+   summary with read/write dependencies, totality and first-fault and
+   observation-region facts along each path; join conservatively.
+   Unknown is a deny for a transformation requiring a fact, not false.
+   A pass may use sparse per-definition liveness/dominance and region
+   side tables rather than attaching a new heavyweight effect record to
+   every IR row.
+5. Observation modes (including source trace, profile and coverage)
+   require existing exact attribution behavior or an explicit refusal.
+   The real evaluator fast-path guard already handles mode-sensitive
+   routing; integrate with the existing contract rather than bypassing it.
+   Signal, deadline and cleanup ordering must be qualified on the actual
+   native and frame routes before any product use. Elapsed signal timing
+   is not promised by the finite model.
+
+The economical next step is a tiny verifier-backed analysis and one
+transformation with exact before/after emitted-row evidence plus
+observer and interruption controls on the actual compiler. First check
+whether the current lowering already performs either optimization:
+do not implement a redundant pass. If there is no measured actual
+runtime/IR gain, retain the negative research outcome and avoid a new
+framework. This experiment does not establish that richer effects alone
+solve native coverage, ownership, or representations, and does not
+authorize any production PR/merge or release.

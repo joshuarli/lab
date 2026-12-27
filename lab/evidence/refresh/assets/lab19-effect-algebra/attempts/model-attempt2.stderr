@@ -1,0 +1,13 @@
+err[parse.fmt-dollar-interpolation]: f-strings interpolate with `{expr}`, not `${expr}`
+  effect-model.xsh:55:30
+      trace += [f"first-result:${first}"]
+                               ^^ `${` is command-word interpolation
+note: a literal `$` before a brace is written `${{`
+help: write `{` -> {
+
+err[parse.fmt-dollar-interpolation]: f-strings interpolate with `{expr}`, not `${expr}`
+  effect-model.xsh:73:43
+    if dominates { trace += [f"first-result:${cached}"] }
+                                            ^^ `${` is command-word interpolation
+note: a literal `$` before a brace is written `${{`
+help: write `{` -> {

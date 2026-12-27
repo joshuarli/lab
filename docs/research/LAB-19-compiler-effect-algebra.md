@@ -1,5 +1,5 @@
 # LAB-19: Can ordered local effects justify loop-invariant motion and reuse?
-Status: running
+Status: completed
 Priority: P0
 Effort: M
 
@@ -67,4 +67,13 @@ possible without an observer-mode refusal; whether this actually reduces
 emitted/runtime rows in a real compiler (not qualified by this study).
 
 ## Decision
-Pending. No production change or optimization claim.
+**Refine**, not adopt. The bounded screen passed: 34/34 admitted finite
+model cases matched, 840 cases were refused (565 of the attempted naive
+rewrites actually diverged), and all four exact XTS scanner-oracle arms
+matched byte-for-byte. Sixteen actual normal/forced controls retained
+first-fault, mutation and cleanup semantics. See the
+[result and reproducible sources](../../lab/evidence/refresh/2026-12-27-lab19-effect-algebra.md#result-2026-12-27-utc).
+The next step is a verifier-backed narrow pass only if current lowering
+does not already optimize these sites and actual emitted-row/runtime
+evidence warrants it. No observer, interruption or shipping qualification;
+no production change or optimization speed claim.

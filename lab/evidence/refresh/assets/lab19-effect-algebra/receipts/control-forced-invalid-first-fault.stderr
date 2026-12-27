@@ -1,0 +1,7 @@
+err[runtime.error]: integer overflow
+  effect-controls.xsh:63:16
+    let second = maximum + one
+                 ^^^^^^^^^^^^^
+err: integer-overflow: integer overflow
+executable: <PINNED-XSH>
+at effect-controls.xsh:63:16-63:29
