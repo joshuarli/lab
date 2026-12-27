@@ -140,6 +140,16 @@ def main():
     for name in ("name_token", "reserved_expression_start", "arrow_statement_word"):
         result = wrapper(function(parser, name), consumers)
         assert not result["eligible_source_shape"], (name, result)
+        if name == "name_token":
+            terminal = function(parser, name)["body"].splitlines()[-1].strip()
+            try:
+                terminal_chain(terminal, consumers)
+            except ValueError as error:
+                assert str(error) == "retained state in other call argument"
+                result["independent_terminal_rejection"] = str(error)
+                result["terminal"] = terminal
+            else:
+                raise AssertionError("actual retained-state negative accepted")
         report["actual_negative_controls"][name] = result
     # Only direct same-slot rebindings in source; not a count of dynamic calls
     # or proof of ownership. Every candidate needs actual typed slot/liveness.
