@@ -1,0 +1,144 @@
+--- a/src/runtime/eval.rs
++++ b/src/runtime/eval.rs
+@@ -2995,6 +2995,95 @@
+     ])
+ }
+ 
++// LAB22 observation-only. Trace target-width record schema and backing
++// operations, never field values. A pointer change with one strong reference
++// can be weak dissociation (move, not element cloning). Multi-threaded Arc
++// ownership races are unqualified; only single-worker actual replay is valid.
++fn lab22_trace_enabled() -> bool {
++    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ENABLED.get_or_init(|| std::env::var_os("XSH_LAB22_RECORD_TRACE").as_deref() == Some(std::ffi::OsStr::new("1")))
++}
++
++fn lab22_observe_width(len: usize) -> bool {
++    matches!(len, 11 | 57) && lab22_trace_enabled()
++}
++
++fn lab22_trace_slot() -> bool {
++    const LIMIT: usize = 200_000;
++    static EVENTS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++    let n = EVENTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++    if n == LIMIT { eprintln!("xsh-lab22\toverflow"); }
++    n < LIMIT
++}
++
++fn lab22_record_shape(fields: &[(Name, LoweredValue)]) -> String {
++    use std::fmt::Write as _;
++    let mut out = String::new();
++    for (name, value) in fields {
++        if !out.is_empty() { out.push(','); }
++        // Escaped quoted name, exact stored order. Kind only, never value.
++        let _ = write!(out, "{:?}:{}", name.as_str().as_str(), value.type_name());
++    }
++    out
++}
++
++fn lab22_trace_record_construct(fields: &Arc<Vec<(Name, LoweredValue)>>) {
++    if lab22_observe_width(fields.len()) && lab22_trace_slot() {
++        eprintln!("xsh-lab22\tconstruct-new\t{:p}\t{}\t{}\t{}\t{}",
++            Arc::as_ptr(fields), fields.len(), fields.capacity(),
++            std::mem::size_of::<(Name, LoweredValue)>(), lab22_record_shape(fields));
++    }
++}
++
++// Called only for existing lowered_record_field_mut RecordVec branch;
++// no retain of Arc or Weak, no new COW action. Capture actual before/after
++// Vec object address, strong/weak counts, capacity and target field.
++fn lab22_record_make_mut(
++    fields: &mut Arc<Vec<(Name, LoweredValue)>>,
++    field: Name,
++) -> &mut Vec<(Name, LoweredValue)> {
++    if !lab22_observe_width(fields.len()) || !lab22_trace_slot() {
++        return Arc::make_mut(fields);
++    }
++    let before = Arc::as_ptr(fields);
++    let strong = Arc::strong_count(fields);
++    let weak = Arc::weak_count(fields);
++    let before_capacity = fields.capacity();
++    let values = Arc::make_mut(fields);
++    let after = values as *const Vec<(Name, LoweredValue)>;
++    let action = if before == after { "same" }
++        else if strong > 1 { "strong-clone" }
++        else { "move-or-race" };
++    eprintln!("xsh-lab22\tfield-cow\t{action}\t{before:p}\t{after:p}\t{strong}\t{weak}\t{}\t{before_capacity}\t{}\t{}\t{:?}\t{}",
++        values.len(), values.capacity(), std::mem::size_of::<(Name, LoweredValue)>(),
++        field.as_str().as_str(), lab22_record_shape(values));
++    values
++}
++
++// Record spread source contributes cloned field values to a fresh destination.
++// Its final destination's construct-new event counts the retained final Vec
++// capacity once. This spread event counts source fields/shape, not allocation.
++fn lab22_record_spread(fields: &Arc<Vec<(Name, LoweredValue)>>) {
++    if lab22_observe_width(fields.len()) && lab22_trace_slot() {
++        eprintln!("xsh-lab22\tspread-source\t{:p}\t{}\t{}\t{}",
++            Arc::as_ptr(fields), fields.len(), fields.capacity(), lab22_record_shape(fields));
++    }
++}
++
++// RecordMap branch is not a Vec slot allocation: note schema only, never
++// charge the nominal pair size to it.
++fn lab22_record_map_event(event: &str, fields: &Arc<BTreeMap<Arc<str>, LoweredValue>>) {
++    if lab22_observe_width(fields.len()) && lab22_trace_slot() {
++        use std::fmt::Write as _;
++        let mut shape = String::new();
++        for (key, value) in fields.iter() {
++            if !shape.is_empty() { shape.push(','); }
++            let _ = write!(shape, "{:?}:{}", key.as_ref(), value.type_name());
++        }
++        eprintln!("xsh-lab22\tmap-{event}\t{:p}\t{}\t{}", Arc::as_ptr(fields), fields.len(), shape);
++    }
++}
++
+ pub(in crate::runtime::eval) fn lowered_record_vec_or_stats(
+     record: Vec<(Name, LoweredValue)>,
+ ) -> LoweredValue {
+@@ -3008,7 +3097,9 @@
+         }
+         return LoweredValue::StatsBlob(Box::new(stats));
+     }
+-    LoweredValue::RecordVec(Arc::new(record))
++    let record = Arc::new(record);
++    lab22_trace_record_construct(&record);
++    LoweredValue::RecordVec(record)
+ }
+ 
+ fn lowered_stats_from_record_vec(record: &[(Name, LoweredValue)]) -> Option<LoweredStatsValue> {
+--- a/src/runtime/eval/lowered_ops.rs
++++ b/src/runtime/eval/lowered_ops.rs
+@@ -3545,9 +3545,12 @@
+         }));
+     }
+     let selected = match value {
+-        LoweredValue::Record(fields) => Arc::make_mut(fields).get_mut(field.as_str().as_str()),
++        LoweredValue::Record(fields) => {
++            super::lab22_record_map_event("field-update", fields);
++            Arc::make_mut(fields).get_mut(field.as_str().as_str())
++        }
+         LoweredValue::RecordVec(fields) => super::lowered_record_vec_get_mut(
+-            Arc::make_mut(fields).as_mut_slice(),
++            super::lab22_record_make_mut(fields, field).as_mut_slice(),
+             field,
+         ),
+         _ => {
+--- a/src/runtime/eval/lowered_run/indexed_run.rs
++++ b/src/runtime/eval/lowered_run/indexed_run.rs
+@@ -215,6 +215,7 @@
+     }
+     match value {
+         LoweredValue::Record(record) | LoweredValue::Module(record) => {
++            super::super::lab22_record_map_event("spread", &record);
+             for (key, value) in record.iter() {
+                 lowered_record_vec_append_or_replace_unsorted(
+                     fields,
+@@ -224,6 +225,7 @@
+             }
+         }
+         LoweredValue::RecordVec(record) => {
++            super::super::lab22_record_spread(&record);
+             for (key, value) in record.iter() {
+                 lowered_record_vec_append_or_replace_unsorted(fields, *key, value.clone());
+             }
