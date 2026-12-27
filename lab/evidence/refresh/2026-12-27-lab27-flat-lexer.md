@@ -106,3 +106,125 @@ native execution, performance parity or production merge permission.
 
 ## Execution deviation (append-only)
 - Pre-run source check required replacing a detached disjoint counter `else`, adding mandatory module/export documentation to the extracted numeric module, using `"-" in word` (removed `.contains`), and emitting covered tags as integer lines (lists cannot print directly). Exact source checker and lint then passed after applying the existing `lint.prefer-collect` fix to token accumulation, preserving early structured refusal and numeric diagnostic accumulation. All corrections were before new corpus extraction or candidate execution, no oracle/acceptance/selection change. Record the additional source checks honestly. Extracted numeric bodies unchanged apart from export/doc boundary.
+
+
+## Results — completed
+
+Reused verified exact official ZIP from LAB-24, streamed all 44,559
+rows without new transport or extracting the full corpus. The new selector
+preserves ordinals and admission mask independently from production
+lexer tags, continuations, refusal and diagnostics. Selected 24,918 rows;
+one oversized and 19,640 outside the predeclared group/limits were excluded.
+No source-program execution, no oracle-provided token starts.
+
+| Group | Selected | Oracle-eligible and actually admitted | Oracle-ineligible and actually refused |
+| --- | ---: | ---: | ---: |
+| Ordinary repository files | 64 | 9 | 55 |
+| Actual corpus mutations | 64 | 11 | 53 |
+| Representative token pairs | 24,649 | 20,749 | 3,900 |
+| Existing edges | 122 | 38 | 84 |
+| Existing nested quote/interpolation edges | 18 | 0 | 18 |
+| Explicit awk source | 1 | 0 | 1 |
+| **Total** | **24,918** | **20,807** | **4,111** |
+
+[Selection summary](../../singularity/lab27-flat-lexer/selection-summary.json)
+SHA-256 `881ad99f0659843c2f09cd3b3f30e7b64a5fc9d26979df6033ffbc1a1707f905`;
+full raw selection NDJSON SHA-256
+`4688321fe4bc801e9fe4626083e799d7d257ccc6cde6e1ffcb218191dac6f012`;
+typed selected case data SHA-256
+`60bd1b753d686f343b7282873dcff9a7b71b1f5e44bdd79ac92e63c32783d8e6`;
+compact ordinal/name/group/eligible/token-count/diag-count TSV generated
+as in reproduction below SHA-256
+`9fb12130fec94482f1a1bdca75c83c1b96907afce240fec8409671b90f268c43`.
+All projected row ordinals unique. Exact corpus and projection inputs
+reproduce full expected tokens/diagnostics; the 17.4MB selected source
+data and existing full archive are not duplicated in the repository.
+
+### Actual executable result
+
+Candidate
+[flat-lexer.xsh](../../singularity/lab27-flat-lexer/flat-lexer.xsh)
+SHA-256 `92f69ba764d17bd1b953b49560382dc20d86a38b6b17b0b9e4c67fe46900bce5`;
+[numeric.xsh](../../singularity/lab27-flat-lexer/numeric.xsh)
+SHA-256 `1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343`.
+Extracted LAB-24 scan_number body compared byte-identically after stripping
+the single export visibility marker; module documentation/export boundary
+only. Both actual pinned Crabc4201 source check and lint green, exact
+published binary checksums verified before and after.
+
+- Complete source-start lexical scan through EOF matched **51,907 actual
+  token rows** including exact token-count, tag, keyword index, UTF-8 byte
+  spans, exact source slices, and **152 numeric diagnostic instances** in
+  order. Zero mismatched rows, zero individual field/diagnostic mismatches.
+- All 44 keyword IDs and all 43 supported token tags observed. Actual
+  oracle-eligible coverage: 1,516 numeric tokens, 488 proc-identifiers,
+  370 E>/E>> redirect tokens, 365 comments, 10 CRLF two-byte newline tokens.
+- All 4,111 expected-ineligible rows refused with valid in-range byte offset
+  and nonempty reason, zero partially returned tokens/diagnostics:
+  3,191 quote, 904 interpolation/dollar, 11 continuation, 5 unexpected
+  byte; zero numeric contract failures, false admissions or false refusals.
+  All 18 selected nested quote/interpolation rows refused.
+- The admitted corpus is overwhelmingly representative token pairs.
+  Only 20 ordinary/mutation whole repository sources were admitted. No
+  admitted selected source contained non-ASCII bytes (so full source
+  UTF-8 comment handling is presently unqualified; LAB-24 separately
+  covered 1,506 numeric starts after earlier non-ASCII bytes). All
+  offsets here remain byte comparisons, not scalar indexes.
+- Actual process exit0, empty stderr; descriptive elapsed7.964s user7.762s
+  sys0.148s, not matched lexer speed or native execution. Exact
+  [parity stdout receipt](../../singularity/lab27-flat-lexer/parity.stdout)
+  SHA-256 `083d409c30cf54ff2ff2f9956ebe566cdb33df70db48fa2bf66c4d867bccf823`.
+
+### Negative controls
+
+Separate candidate with only preregistered mutations `and` spelling
+replaced by `ander` and `E>` ordered before `E>>` exactly:
+mutant SHA-256
+`9646f40731056a0e13716469d4caa49eefc6486541c405ab4de61e3ab3865909`.
+Actual source check green; same full unchanged selected corpus,
+exit1, empty stderr; **259 differing rows**, 160 keyword-index differences,
+188 expected E>> span differences; 182 token-count differences, 589 tag,
+517 span, 516 exact lexeme field differences. No wrong admission or
+false refusal and no diagnostic differences. Both named mutation categories
+detected, showing the independent oracle rejects real dispatch precedence
+and keyword classification defects. Exact bounded
+[mutant stdout](../../singularity/lab27-flat-lexer/mutant.stdout)
+SHA-256 `f4afd3f5afe09f34463e8e89936c9b9b8260caf020804ccb7073ee0a073b9b5e`.
+Original source, extracted module, selector, cases and binaries rehashed
+unchanged after mutation.
+
+### Reproduction
+
+[Exact independent selector](../../singularity/lab27-flat-lexer/select.jq)
+SHA-256 `4ececadf1b28b461a3734bdcd6b42bb47fc6bf149301b46bfb64cb78f35b038a`.
+Copy candidate/module/selector to disposable scratch, set exact ZIP and
+XSH/XSHT variables, run following with XSH_MODULE_PATH set to that scratch
+directory. Source contains no executable evaluation of corpus programs.
+
+```sh
+unzip -p "$ZIP" lexer-corpus.jsonl | jq -n -c -f select.jq > selection.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection.ndjson > cases.json
+jq -r '[.[]|[.ordinal,.name,.group,.eligible,(.expected|length),(.diagnostics|length)]][]|@tsv' cases.json | sha256sum
+export XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off
+"$XSHT" check flat-lexer.xsh numeric.xsh
+"$XSHT" lint flat-lexer.xsh numeric.xsh
+"$XSH" flat-lexer.xsh cases.json
+sed -e 's/const keywords = \["and",/const keywords = ["ander",/' -e 's/\[Fixed(text: "E>>", tag: 52), Fixed(text: "E>", tag: 51)\]/[Fixed(text: "E>", tag: 51), Fixed(text: "E>>", tag: 52)]/' flat-lexer.xsh > flat-lexer-mutant.xsh
+"$XSHT" check flat-lexer-mutant.xsh
+"$XSH" flat-lexer-mutant.xsh cases.json
+# Last command must fail and both keyword_diff, redirect_span > 0.
+```
+
+**Decision: refine.** Actual source-start flat subset composes numeric
+branch, identifier/keyword/hyphen, fixed longest operator, comment, CRLF/LF
+and EOF with complete comparison and independently checked refusal.
+Unlike LAB-24 this candidate discovers all starts from zero within its
+admitted subset. It is still not a complete XSH lexer: quoted/raw literals,
+f-string/interpolation/nesting, continuation and general lexical error
+rendering are intentionally refused, parser/AST/type/lowering and actual
+native compiler path not invoked, and only 20 whole ordinary/mutated
+repo files accepted in a pair-heavy corpus. Next qualify one actual quoted
+literal family with byte/escape/diagnostic information and compose
+independent refusal; use UTF-8/comment positive controls where exposure
+permits. The production frontend/native/bootstrapping roadmap holds
+remain in force.
