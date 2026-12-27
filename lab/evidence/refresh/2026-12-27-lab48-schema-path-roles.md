@@ -34,6 +34,69 @@ Source hashes exact pinned old: program_image.rs b2ce8002cd1ecfd05283bbb00b79b9c
 
  shorthand. Preserve original failure and complete corpus, **do not rerun corpus**. One separate scratch fixture rerun with only `print $failure.message` correction, exact same helper+nominal/error/literal/default construction and expected known outputs, same independent decoder definitions and admission; preserve prior failure. If actual nominal/literal role witness absent or fixture unexpected failure stops, report nonactivation. No performance, core, proof or modified-artifact execution.
 
-## Results
+## Completed evidence
 
-Pending.
+Original [run.py](assets/lab48-schema-path-roles/run.py) SHA256 `a501098940a93c4fb1362602839dda84b36bcaedf5001c00c1c51d6541a6abf9` completed all four exact corpus images and all16 independent [synthetic controls](assets/lab48-schema-path-roles/synthetic-controls.json) (SHA256 ec9691bb999ca3099d083dbb55027823d8f0b2e57ad2a809afca14759b5648f5); each actual image also passed two memory-only rejects (wrong exact middle endpoint and truncated schema map; eight total). Process stopped exit1 only when initial fresh fixture off checker correctly rejected bare field access in print. Preserve [actual initial rejection](assets/lab48-schema-path-roles/initial-fixture-rejection.json), SHA25675ecb8b2314d2a813d57ede14a944132764c1197fe88a789690b9d8744d6264c. This is fixture syntax failure, not a cache/decoder failure. Corrected separately [run-fixture.py](assets/lab48-schema-path-roles/run-fixture.py), SHA256 `fbdb6bd0736434de002d57f2b534a537a2bf8596668f8026f67e213ff193a64b`, decoder definitions unchanged, no prior corpus redecode, actual fresh fixture6/6 rc0 parity, process exit0. No compiler or modified image executed.
+
+Replay controller inputs are exact previous LAB28 output root and full LAB41 aggregate JSON SHA256 `44f9b2c3d5501dcb107e0b650bd208c6b51ff2c0b11305109ef72cc4175a10b3` (can regenerate exact observations with archived prior controllers; artifact hashes are checked; do not manufacture them).
+```sh
+python3 run.py "$new_corpus_scratch" "$verified_4201_xsh" "$lab28_output_dir" "$lab41_real_census_json"
+# First version's fixture syntax rejection occurs only after all four corpus outputs.
+python3 run-fixture.py "$new_fixture_scratch" "$verified_4201_xsh" "$lab28_output_dir" "$lab41_real_census_json"
+```
+
+### Exact middle and path-role census
+
+Read-only source-defined independent decoder parses bounded RawFullRows variable-middle in exact wire order, from LAB41 function metadata end through the schema map and all following fields to the separately proved structural strings vector. Explicit bounds/tagged variant/recursive Type decode and canonical default grammar, no native struct size assumptions. Original body SHA and endpoints checked against exact previous A/B images; no new proof verification claim. Actual aggregate JSON SHA256 `c24682dc11cbc978e0807e6b9a8569b8168aefbfe822219fa849d89bbe5f2724`.
+
+| Consumer/tree | Schema map first/end body offset | Schema rows | Structural / retained / content | Exact middle end = prior strings vector |
+|---|---:|---:|---|---:|
+| XTS A and B | 13,583,764 / 13,685,954 |250|95 / 4 / 151|15,798,506|
+| XLD A and B | 8,573,378 / 8,628,847 |312|221 / 0 / 91|9,440,391|
+
+Portable complete section maps and per-occurrence roles:
+- [XTS A sections](assets/lab48-schema-path-roles/xts-A-sections.json), [roles1](assets/lab48-schema-path-roles/xts-A-roles-1.json), [roles2](assets/lab48-schema-path-roles/xts-A-roles-2.json)
+- [XTS B sections](assets/lab48-schema-path-roles/xts-B-sections.json), [roles1](assets/lab48-schema-path-roles/xts-B-roles-1.json), [roles2](assets/lab48-schema-path-roles/xts-B-roles-2.json)
+- [XLD A sections](assets/lab48-schema-path-roles/xld-A-sections.json), [roles1](assets/lab48-schema-path-roles/xld-A-roles-1.json), [roles2](assets/lab48-schema-path-roles/xld-A-roles-2.json)
+- [XLD B sections](assets/lab48-schema-path-roles/xld-B-sections.json), [roles1](assets/lab48-schema-path-roles/xld-B-roles-1.json), [roles2](assets/lab48-schema-path-roles/xld-B-roles-2.json)
+
+All normalized A/B typed body offset records and middle anchor maps JSON-value equal per consumer. Both exactly reach old string-pool anchor. **All observed old body root prefix occurrences accounted for in these exact four images**:
+
+| Body role, actual offset count per image | XTS | XLD |
+|---|---:|---:|
+| SchemaIdentity.module |244|305|
+| canonical_defaults.nominal_family (typed t field) |0|15|
+| string pool with prior typed refs |24|122|
+| string pool with actual ExprError.family_identity |0|5|
+| unclassified observed body root occurrence |0|0|
+| total |268|447|
+
+The original immediate u32-length source-like strings244/305 are now independently decoded as `SchemaIdentity.module` fields, not inferred from spelling. Fifteen XLD holds outside the pool are exact `canonical_defaults.nominal_family` tokens in SchemaContent.defaults, not literal strings. Schema definition IDs28 (11 positions: Bsymbolic, BuildId, DebugCompression, Icf, OutputKind, PackRelocs, Shuffle, Strip, ReportKind, Gcs, PageSplit),48 OutputKind,105/106 Shuffle,111 PageSplit; all defining family labels in src/contracts/request.xsh. Exact typed ranges/definition IDs per record are in raw role rows. Actual grammar is source-grounded: canonical_defaults encodes tag family `t<byte-len>:text`, variant `v...`, then field count and constants; ordinary string `s<byte-len>:text`, path literal `p...`, regex, keys, nested maps/records/lists/sets and byte encodings separately. Embedded lengths are byte lengths. No nominal identity may be relocated using an untyped string replacement. Independent synthetic equal-spelling family/literal and UTF8 byte-length control confirmed separate role tags; malformed/truncated sequence/collection/field/map/enum controls refused.
+
+XLD previous five structural-only pool names all reached by actual `ExprError=106 Structured(1).family_identity` typed one-based string IDs. First decoded actual payload extent6 words, field/facet Vec block IDs and complete block row lengths bounded; error message/family/variant/string refs explicitly distinct. Counts per tree:
+- pool328 LinkError,180 family_identity refs
+- pool1347 EncodeError,7 refs
+- pool1795 CppError,1 ref
+- pool2002 RustError,1 ref
+- pool2311 Rejected,4 refs.
+
+193 root-bound family_identity sites of197 actual structured XLD ExprError rows; other four non-root. XTS four structured error rows, none adds root occurrence. No claimed exclusivity of other pool refs or all source/semantic symbol roles. LAB41 prior prefix refs preserved. This completes the four-image **body root-occurrence** audit, not a proof for arbitrary future source, all typed symbol uses, image semantics, corrupt producers or normalized codec legality.
+
+### Actual nominal/default/error/literal collision
+
+[Corrected6 runtime rows](assets/lab48-schema-path-roles/corrected-fixture-runs.json) SHA256 `c704a7ae33c4dd72de58b57a59f290bda97a5ae598605e3caf28f66928467755`; [actual new-image census](assets/lab48-schema-path-roles/corrected-fixture-census.json) SHA256 `ce17bbaba9b11a7daf6f7ef96c2a838e0cdfdd735d1145e475cac83f4ac1d24a`. Absolute operand, byte-identical helper and entry sources in A/B. Helper exports nominal Package, record Settings with literal default equal to A's exact fully qualified error family path, and typed Failure.Bad. All off/enabled/repeat stdout bytes within both trees exactly identical: A-qualified Failure literal, `ok` nominal package property, `Failure.Bad` current error message, A-qualified Failure literal. Empty stderr, rc0. The actual compiler-produced new images prove the combined typed counterexample, not just output:
+
+| Field/role | A | B |
+|---|---|---|
+| SchemaIdentity.module, definitions0 retained nominal and1 content | A helper physical label | B helper physical label |
+| definition1 canonical_defaults.string_literal | A/helper.xsh.Failure | unchanged A/helper.xsh.Failure |
+| ordinary ExprStr.literal | index5 A qualified | index5 unchanged A qualified |
+| typed ExprError.family_identity instruction15 | **same index5** A qualified | **new index18** B qualified |
+
+Actual nominal retention and structural default are exercised; image schema count2 both, semantics1 retained /1 content. Reader sees A same interned string used by both ordinary literal and error identity, B distinct independent metadata reference. The canonical default literal remains A in B although its defining schema moves to B. Real output does not expose qualified family path itself; typed identity evidence comes from exact image field decoding, not message text. Earlier LAB41 separate module-key collision had the same split phenomenon. Root-prefix literal matches must be classified by exact wire role, not spelling.
+
+## Decision
+
+**REFINE, implementation HOLD until owner-approved actual portable codec.** The remaining20 XLD body path occurrences and prior244/305 descriptive fields are resolved on the exact four real images. The observed body roles require typed schema identity, structured canonical-default grammar and error identity representation **in addition to** LAB41 module metadata/string pool separation. Include canonical defaultization as a typed data structure, not opaque rewrites: separate nominal tag family/type identity tokens from ordinary literal defaults, string/path/regex/map key payload and embedded byte lengths. For error constructor, family display string/variant and nominal family identity have separate roles; split pooled mixed literal/metadata before canonical encode or reject unsupported role. Source-slot+definition identity and fresh full verification/loader/activation remain mandatory.
+
+Actual root-bearing canonical symbol table entries remain typed-reference-role inventory work; body offset accounting does not establish their complete uses or safe mapping across arbitrary roots. Also no all-codec exclusivity or proof of portable identity semantics; complete typed role walk including any opaque pools, unequal-length roots, collision/refusal cases, real unchanged XTS/XLD whole-entry gate and exact product qualification before promotion. No artifact mutation, old proof reuse, compiler or production merge, no speed claim.
