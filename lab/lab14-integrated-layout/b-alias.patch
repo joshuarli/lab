@@ -1,0 +1,209 @@
+diff --git a/experiments/native-lex/read.rs b/experiments/native-lex/read.rs
+index 64025033654027b4cecbbbfe522fbbb70395aee5..79f03a708a8f563c06e4f5e85f05ff5f65131ca6 100644
+--- a/experiments/native-lex/read.rs
++++ b/experiments/native-lex/read.rs
+@@ -31,6 +31,7 @@ pub enum Ty {
+     UInt,
+     Bool,
+     Str,
++    Bytes,
+     List(Box<Ty>),
+     Map(Box<Ty>, Box<Ty>),
+     Record(Vec<(String, Ty)>),
+@@ -172,6 +173,7 @@ fn ty(ty: &Type) -> Ty {
+         Type::UInt => Ty::UInt,
+         Type::Bool => Ty::Bool,
+         Type::Str => Ty::Str,
++        Type::Bytes => Ty::Bytes,
+         Type::List(item) => Ty::List(Box::new(self::ty(item))),
+         Type::Map(key, value) => Ty::Map(Box::new(self::ty(key)), Box::new(self::ty(value))),
+         Type::Optional(value) => Ty::Optional(Box::new(self::ty(value))),
+@@ -288,9 +290,20 @@ impl Reader<'_, '_> {
+             ExprView::Int(value) => Expr::Int(value),
+             ExprView::Bool(value) => Expr::Bool(value),
+             ExprView::Str(value) => Expr::Str(value.to_string()),
+-            ExprView::PreparedConstant(value) => match (constant(&value.0), constant_ty(&value.0)) {
+-                (written, Some(ty)) if refused(&written) => Expr::Prepared { ty, function: self.function, id: raw },
+-                (written, _) => written,
++            ExprView::Bytes(_) => Expr::Prepared { ty: Ty::Bytes, function: self.function, id: raw },
++            ExprView::PreparedConstant(value) if matches!(&value.0, LoweredValue::Bytes(_) | LoweredValue::BytesView(_)) => {
++                Expr::Prepared { ty: Ty::Bytes, function: self.function, id: raw }
++            },
++            ExprView::PreparedConstant(value) => match &value.0 {
++                // The full verifier has checked this exact value. Keep its canonical family,
++                // variant and wire identity by reusing the prepared constant itself.
++                LoweredValue::Tag(tag) if tag.fields.is_empty() => {
++                    Expr::Prepared { ty: Ty::Tag(tag.type_name.to_string()), function: self.function, id: raw }
++                }
++                _ => match (constant(&value.0), constant_ty(&value.0)) {
++                    (written, Some(ty)) if refused(&written) => Expr::Prepared { ty, function: self.function, id: raw },
++                    (written, _) => written,
++                },
+             },
+             ExprView::PreparedRegex(_) => Expr::Prepared { ty: Ty::Regex, function: self.function, id: raw },
+             ExprView::Tag { type_name, name, fields, .. } if fields.len() == 0 => {
+@@ -643,6 +656,7 @@ pub(super) fn prepared(program: &FullProgram, index: usize, id: u32) -> Result<L
+         let (tag, payload) = execution.instruction_id(id)?;
+         Ok(match ExprView::decode(&execution, tag, payload)? {
+             ExprView::PreparedConstant(value) => Some(value.0.clone()),
++            ExprView::Bytes(value) => Some(LoweredValue::Bytes(std::sync::Arc::from(value))),
+             ExprView::PreparedRegex(value) => Some(LoweredValue::Regex(Box::new(value.clone()))),
+             ExprView::Tag { type_name, name, wire, fields } if fields.len() == 0 => Some(LoweredValue::Tag(Box::new(LoweredTagValue {
+                 type_name, wire: wire.cloned(), name: name.into(), fields: Vec::new(),
+diff --git a/experiments/native-lex/runtime.rs b/experiments/native-lex/runtime.rs
+index f12d850500bb1820f61f2751633af0fd873849dc..5de69f03a4b050662a5e39b78855908a5d109b24 100644
+--- a/experiments/native-lex/runtime.rs
++++ b/experiments/native-lex/runtime.rs
+@@ -79,6 +79,9 @@ impl Exit {
+ #[derive(Debug)]
+ pub struct Requirement(LoweredTypeCheck);
+ 
++/// Whether the ordinary evaluator defines an integer mask or word method of this name.
++pub fn is_int_bit_method(name: &str) -> bool { lowered_ops::BitOp::method(name).is_some() }
++
+ /// A compiled function, with the constants `I` of its module.
+ #[derive(Debug)]
+ pub struct Native<I> {
+@@ -434,6 +437,35 @@ impl<'e> Runtime<'e> {
+         crate::modules::codec::decode_json_into(text, at.span()).map(V).map_err(|error| Exit::raised(Value::Error(Box::new(error))))
+     }
+ 
++    /// Immutable Bytes operations use the interpreter's own lowered dispatch, including BytesView.
++    fn read_bytes_method(&self, receiver: R<'_>, name: &str, args: super::MethodArgs, at: At) -> Result<LoweredValue, Exit> {
++        lowered_ops::lowered_bytes_method_value(&receiver.value(), name, args, at.span()).map_err(Exit::Fault)
++    }
++
++    pub fn bytes_len(&self, receiver: R<'_>, at: At) -> Result<i64, Exit> {
++        self.read_bytes_method(receiver, "len", super::MethodArgs::new(), at).map(|value| R::borrow(&value).int())
++    }
++
++    pub fn bytes_is_empty(&self, receiver: R<'_>, at: At) -> Result<bool, Exit> {
++        self.read_bytes_method(receiver, "is_empty", super::MethodArgs::new(), at).map(|value| R::borrow(&value).bool())
++    }
++
++    pub fn bytes_byte_at(&self, receiver: R<'_>, index: i64, at: At) -> Result<Option<i64>, Exit> {
++        let mut args = super::MethodArgs::new();
++        args.push(LoweredValue::Int(index));
++        match self.read_bytes_method(receiver, "byte_at", args, at)? {
++            LoweredValue::Null => Ok(None),
++            LoweredValue::Int(value) => Ok(Some(value)),
++            other => unreachable!("Bytes.byte_at returns Int or null, not {}", other.type_name()),
++        }
++    }
++
++    pub fn bytes_compare(&self, left: R<'_>, right: R<'_>, at: At) -> Result<V, Exit> {
++        let mut args = super::MethodArgs::new();
++        args.push(right.value().into_owned());
++        self.read_bytes_method(left, "compare", args, at).map(V)
++    }
++
+     /// `regex.matches(text)`
+     pub fn matches(&mut self, regex: R<'_>, text: &str, at: At) -> Result<bool, Exit> {
+         let LoweredValue::Regex(regex) = regex.borrowed() else { unreachable!("a checked Regex, not {}", regex.borrowed().type_name()) };
+@@ -497,6 +529,15 @@ impl<'e> Runtime<'e> {
+         left.checked_rem(right).ok_or_else(|| self.arithmetic(BinaryOp::Rem, left, right, at))
+     }
+ 
++    /// Apply the same checked bit operation as an interpreted Int method, including its fault span.
++    #[inline]
++    pub fn int_bit_method(&self, name: &str, value: i64, other: i64, at: At) -> Result<i64, Exit> {
++        let Some((operation, _)) = lowered_ops::BitOp::method(name) else {
++            return Err(self.fault("unsupported-call", "unsupported lowered Int method", at));
++        };
++        operation.apply(value, other, at.span()).map_err(Exit::Fault)
++    }
++
+     pub fn split(&self, text: &str, separator: &str) -> V {
+         let parts = split_text(text, separator, None, |part| LoweredValue::Str(part.into()));
+         V(lowered_run::lowered_held_value(LoweredValue::List(parts)))
+diff --git a/experiments/native-lex/translate.rs b/experiments/native-lex/translate.rs
+index 133799f30048f949ab900c22b034448ee08134a9..0a64648ce5f32118c0eb94847b5632733b806aa7 100644
+--- a/experiments/native-lex/translate.rs
++++ b/experiments/native-lex/translate.rs
+@@ -4,7 +4,7 @@
+ //! A construct outside the coverage stops the translation with its name.
+ 
+ use std::fmt::Write;
+-use xsh::native_lex::At;
++use xsh::native_lex::{At, is_int_bit_method};
+ use xsh::native_lex::read::{AssignOp, BinaryOp, Check, Clause, Expr, Function, Part, Pattern, Returns, Step, Stmt, Ty};
+ 
+ type Emit<T = String> = Result<T, String>;
+@@ -410,6 +410,14 @@ impl Translator<'_> {
+                 (Ty::List(item), "join", 1) if *item == Ty::Str => Ty::Str,
+                 (Ty::Str, "find" | "byte_at", 1) | (Ty::Str, "ord", 0) => optional(Ty::Int),
+                 (Ty::Str, "parse_int", 0) => Ty::Result(Box::new(Ty::Int)),
++                (Ty::Bytes, "len" | "byte_len", 0) => Ty::Int,
++                (Ty::Bytes, "is_empty", 0) => Ty::Bool,
++                (Ty::Bytes, "byte_at", 1) => optional(Ty::Int),
++                (Ty::Bytes, "compare", 1) => Ty::Record(vec![
++                    ("byte".into(), Ty::Int), ("equal".into(), Ty::Bool), ("left".into(), Ty::Int),
++                    ("line".into(), Ty::Int), ("right".into(), Ty::Int),
++                ]),
++                (Ty::Int, name, 1) if is_int_bit_method(name) => Ty::Int,
+                 (Ty::List(value) | Ty::Map(_, value), "get", 1) => Ty::Result(value),
+                 (receiver, name, count) => return refuse(format!("method {name} with {count} arguments on {receiver:?}")),
+             },
+@@ -736,6 +744,11 @@ impl Translator<'_> {
+                     return Ok((format!("{name}({}, {})", self.read(receiver)?, self.read(arg)?), Found::Int));
+                 }
+                 (Ty::Str, "ord" | "parse_int", []) => return Ok((format!("{name}({})", self.read(receiver)?), Found::Int)),
++                (Ty::Bytes, "byte_at", [index]) => {
++                    let Expr::Method { at: span, .. } = expr else { unreachable!("a method") };
++                    if self.ty(index)? != Ty::Int { return refuse("a non-Int byte index"); }
++                    return Ok((format!("rt.bytes_byte_at({}, {}, {})?", self.operand(receiver)?, self.operand(index)?, at(*span)), Found::Int));
++                }
+                 _ => {}
+             }
+         }
+@@ -960,6 +973,14 @@ impl Translator<'_> {
+             Expr::Index { .. } | Expr::FromEnd { .. } | Expr::Field { .. } => self.element(expr, part(&ty))?,
+             Expr::Binary { op, left, right, at: span } => self.binary(*op, left, right, *span)?,
+             Expr::Method { receiver, name, args, .. } => match (name.as_str(), &args[..]) {
++                ("len" | "byte_len", []) if self.ty(receiver)? == Ty::Bytes => {
++                    let Expr::Method { at: span, .. } = expr else { unreachable!("a method") };
++                    format!("rt.bytes_len({}, {})?", self.operand(receiver)?, at(*span))
++                }
++                ("is_empty", []) if self.ty(receiver)? == Ty::Bytes => {
++                    let Expr::Method { at: span, .. } = expr else { unreachable!("a method") };
++                    format!("rt.bytes_is_empty({}, {})?", self.operand(receiver)?, at(*span))
++                }
+                 ("len", []) => format!("{}.count()", self.read(receiver)?),
+                 ("is_empty", []) if self.ty(receiver)? == Ty::Str => format!("{}.is_empty()", self.read(receiver)?),
+                 ("is_empty", []) => format!("({}.count() == 0)", self.read(receiver)?),
+@@ -971,6 +992,15 @@ impl Translator<'_> {
+                     format!("{{ let text = {text}; rt.matches({}, text.text(), {})? }}", self.read(receiver)?, at(*span))
+                 }
+                 ("starts_with" | "ends_with", [needle]) => format!("{}.{name}({})", self.read(receiver)?, self.read(needle)?),
++                (name, [other]) if is_int_bit_method(name) => {
++                    if self.ty(receiver)? != Ty::Int || self.ty(other)? != Ty::Int {
++                        return refuse("a bit method without two Int operands");
++                    }
++                    let receiver = self.value(receiver, &Ty::Int)?;
++                    let other = self.value(other, &Ty::Int)?;
++                    let Expr::Method { at: span, .. } = expr else { unreachable!("a method") };
++                    format!("{{ let receiver = {receiver}; let other = {other}; rt.int_bit_method({name:?}, receiver, other, {})? }}", at(*span))
++                }
+                 _ => return refuse(format!("method {name}")),
+             },
+             Expr::Call { function, args, at: span } => format!("{}?", self.call(*function, args, *span)?),
+@@ -1085,6 +1115,9 @@ impl Translator<'_> {
+                 }
+                 ("join", [separator]) => format!("rt.join({}, {}, {})?", self.operand(receiver)?, self.whole(separator)?, at(*span)),
+                 ("lower", []) => format!("rt.lower({}, {})?", self.operand(receiver)?, at(*span)),
++                ("compare", [right]) if self.ty(receiver)? == Ty::Bytes && self.ty(right)? == Ty::Bytes => {
++                    format!("rt.bytes_compare({}, {}, {})?", self.operand(receiver)?, self.operand(right)?, at(*span))
++                }
+                 _ => return refuse(format!("method {name}")),
+             },
+             Expr::Call { .. } if matches!(ty, Ty::Result(_)) => format!("{{ let result = {}; rt.settle(result)? }}", self.attempt(expr, &Ty::Any)?),
+@@ -1436,6 +1469,9 @@ fn function(functions: &[Function], function: &Function, tables: &mut Tables) ->
+     if let Some(ty) = function.params.iter().find(|ty| unsigned(ty) || matches!(ty, Ty::Unit | Ty::Other(_))) {
+         return refuse(format!("a parameter of {ty:?}"));
+     }
++    if function.params.iter().enumerate().any(|(slot, ty)| *ty == Ty::Bytes && written(&function.body, slot)) {
++        return refuse("a written Bytes parameter");
++    }
+     let mut slots = vec![Ty::Unknown; function.slots];
+     slots[..function.params.len()].clone_from_slice(&function.params);
+     let mut translator = Translator { functions, function, kept: Vec::new(), slots, items: items(&function.body), last: Vec::new(), tables };
