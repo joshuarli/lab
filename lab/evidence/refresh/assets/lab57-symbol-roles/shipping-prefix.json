@@ -1,0 +1,17 @@
+{
+  "binary_sha": "67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d",
+  "generated_not_found_sha": "74ac84ec04290d561e0d3f6d1276f250edc694cefe88ed6eb59ef2c3d365c0b9",
+  "first_dynamic": 2099,
+  "text_offset": 1834560,
+  "text_bytes": 21331,
+  "text_sha": "e9c3377c51077ef11efb2cb63df25012bab38d6a0d491d93bf5f005d164e9404",
+  "ranges_offset": 1495820,
+  "ranges_sha": "0591af4f053657b840fa2045ef541718fe7ae250835fe2fcda79dd7ae1989e44",
+  "rank_offset": 1475236,
+  "rank_sha": "93731167e6c0eff8f3fbd417aaffe0a9f95961bfa86f855687641f60cb49de94",
+  "hash_table_offset": 1479434,
+  "hash_table_sha": "2f36439ee0c3212030f90ab7660d86d096d12ad93cc0c8d4f69a2f2dda07792d",
+  "table_slots": 8192,
+  "core_count": 40,
+  "names_sha": "b6b15f3cf8fdde6a656a4d8d6d8a7642f385bfb4ffd4ccec9e087b74261071fc"
+}
