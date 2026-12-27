@@ -1,0 +1,18 @@
+[
+  {
+    "force": false,
+    "status": 0,
+    "stdout": "25 enum transitions; false/true/retained cursor controls\n",
+    "stderr": "",
+    "signal": null,
+    "error": null
+  },
+  {
+    "force": true,
+    "status": 0,
+    "stdout": "25 enum transitions; false/true/retained cursor controls\n",
+    "stderr": "",
+    "signal": null,
+    "error": null
+  }
+]
