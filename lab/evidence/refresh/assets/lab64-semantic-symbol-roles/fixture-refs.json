@@ -1,0 +1,412 @@
+{
+  "B": {
+    "image_sha": "4e6e1b0fea5e766d027bbb284105be66bb6215b4b7c100be1588dc49403e2034",
+    "byte_pool_end": 4573,
+    "body_end": 5126,
+    "anchors": {
+      "prepared_regexes": [
+        4573,
+        0,
+        4577
+      ],
+      "prepared_constants": [
+        4577,
+        0,
+        4581
+      ],
+      "wire_enums": [
+        4581,
+        0,
+        4585
+      ],
+      "prepared_schemas": [
+        4585,
+        0,
+        4589
+      ],
+      "prepared_module_call_plans": [
+        4589,
+        0,
+        4593
+      ],
+      "registered_calls": [
+        4593,
+        0,
+        4597
+      ],
+      "locations": [
+        4597,
+        22,
+        4777
+      ],
+      "location_sources": [
+        4777,
+        22,
+        4869
+      ],
+      "runtime_ops": [
+        4869,
+        0,
+        4873
+      ],
+      "assign_ops": [
+        4873,
+        0,
+        4877
+      ],
+      "binary_ops": [
+        4877,
+        0,
+        4881
+      ],
+      "run_kinds": [
+        4881,
+        0,
+        4885
+      ],
+      "redirection_kinds": [
+        4885,
+        0,
+        4889
+      ],
+      "links": [
+        4889,
+        0,
+        4893
+      ],
+      "link_parameter_schemas": [
+        4893,
+        0,
+        4897
+      ],
+      "link_return_schemas": [
+        4897,
+        0,
+        4901
+      ],
+      "type_tags": [
+        4913,
+        11,
+        4928
+      ],
+      "type_data": [
+        4928,
+        11,
+        5020
+      ],
+      "type_extra": [
+        5020,
+        3,
+        5036
+      ],
+      "signature_data": [
+        5036,
+        2,
+        5056
+      ],
+      "signature_extra": [
+        5056,
+        6,
+        5084
+      ],
+      "shapes": [
+        5084,
+        2,
+        5104
+      ],
+      "shape_fields": [
+        5104,
+        3,
+        5120
+      ],
+      "semantic": [
+        4901,
+        11,
+        5120
+      ],
+      "script_driver": [
+        5120,
+        1,
+        5122
+      ],
+      "run_state": [
+        5122,
+        1,
+        5126
+      ]
+    },
+    "semantic": {
+      "owner": 1,
+      "scheme_callable_count": 0,
+      "type_rows": 11,
+      "signature_rows": 2,
+      "signature_word_count": 6,
+      "shape_rows": 2,
+      "shape_field_count": 3,
+      "signature_unused_words": 0
+    },
+    "packed_delta_counts": {
+      "tags:106": 1,
+      "driver_steps:2": 3
+    },
+    "root_symbols": 3,
+    "identified": 2,
+    "unique_positions": 3,
+    "roles": {
+      "Semantic.TypeRhs.Nominal": 1,
+      "Semantic.TypeLhs.ErrorFamily": 1,
+      "Semantic.TypeLhs.ErrorVariant": 1
+    },
+    "all_refs": {
+      "Semantic.TypeRhs.Nominal": 1,
+      "Semantic.TypeLhs.ErrorFamily": 1,
+      "Semantic.TypeLhs.ErrorVariant": 1,
+      "Semantic.TypeRhs.ErrorVariant": 1,
+      "Semantic.shape_fields.Name": 3,
+      "DriverLet.target": 3
+    },
+    "hits": [
+      {
+        "index": 2,
+        "word": 2101,
+        "text": "<ROOT>/helper.xsh.Package",
+        "role": "Semantic.TypeRhs.Nominal",
+        "offset": 4984,
+        "row": [
+          "semantic.type_data",
+          6,
+          "Nominal"
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "role": "Semantic.TypeLhs.ErrorFamily",
+        "offset": 5004,
+        "row": [
+          "semantic.type_data",
+          9,
+          "ErrorFamily"
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "role": "Semantic.TypeLhs.ErrorVariant",
+        "offset": 5012,
+        "row": [
+          "semantic.type_data",
+          10,
+          "ErrorVariant"
+        ]
+      }
+    ]
+  },
+  "A": {
+    "image_sha": "c718b76b4e192ac03a01680a366b33aed57a10fbfefcc0fcb5d394512fac96da",
+    "byte_pool_end": 4506,
+    "body_end": 5059,
+    "anchors": {
+      "prepared_regexes": [
+        4506,
+        0,
+        4510
+      ],
+      "prepared_constants": [
+        4510,
+        0,
+        4514
+      ],
+      "wire_enums": [
+        4514,
+        0,
+        4518
+      ],
+      "prepared_schemas": [
+        4518,
+        0,
+        4522
+      ],
+      "prepared_module_call_plans": [
+        4522,
+        0,
+        4526
+      ],
+      "registered_calls": [
+        4526,
+        0,
+        4530
+      ],
+      "locations": [
+        4530,
+        22,
+        4710
+      ],
+      "location_sources": [
+        4710,
+        22,
+        4802
+      ],
+      "runtime_ops": [
+        4802,
+        0,
+        4806
+      ],
+      "assign_ops": [
+        4806,
+        0,
+        4810
+      ],
+      "binary_ops": [
+        4810,
+        0,
+        4814
+      ],
+      "run_kinds": [
+        4814,
+        0,
+        4818
+      ],
+      "redirection_kinds": [
+        4818,
+        0,
+        4822
+      ],
+      "links": [
+        4822,
+        0,
+        4826
+      ],
+      "link_parameter_schemas": [
+        4826,
+        0,
+        4830
+      ],
+      "link_return_schemas": [
+        4830,
+        0,
+        4834
+      ],
+      "type_tags": [
+        4846,
+        11,
+        4861
+      ],
+      "type_data": [
+        4861,
+        11,
+        4953
+      ],
+      "type_extra": [
+        4953,
+        3,
+        4969
+      ],
+      "signature_data": [
+        4969,
+        2,
+        4989
+      ],
+      "signature_extra": [
+        4989,
+        6,
+        5017
+      ],
+      "shapes": [
+        5017,
+        2,
+        5037
+      ],
+      "shape_fields": [
+        5037,
+        3,
+        5053
+      ],
+      "semantic": [
+        4834,
+        11,
+        5053
+      ],
+      "script_driver": [
+        5053,
+        1,
+        5055
+      ],
+      "run_state": [
+        5055,
+        1,
+        5059
+      ]
+    },
+    "semantic": {
+      "owner": 1,
+      "scheme_callable_count": 0,
+      "type_rows": 11,
+      "signature_rows": 2,
+      "signature_word_count": 6,
+      "shape_rows": 2,
+      "shape_field_count": 3,
+      "signature_unused_words": 0
+    },
+    "packed_delta_counts": {
+      "tags:106": 1,
+      "driver_steps:2": 3
+    },
+    "root_symbols": 3,
+    "identified": 2,
+    "unique_positions": 3,
+    "roles": {
+      "Semantic.TypeRhs.Nominal": 1,
+      "Semantic.TypeLhs.ErrorFamily": 1,
+      "Semantic.TypeLhs.ErrorVariant": 1
+    },
+    "all_refs": {
+      "Semantic.TypeRhs.Nominal": 1,
+      "Semantic.TypeLhs.ErrorFamily": 1,
+      "Semantic.TypeLhs.ErrorVariant": 1,
+      "Semantic.TypeRhs.ErrorVariant": 1,
+      "Semantic.shape_fields.Name": 3,
+      "DriverLet.target": 3
+    },
+    "hits": [
+      {
+        "index": 2,
+        "word": 2101,
+        "text": "<ROOT>/helper.xsh.Package",
+        "role": "Semantic.TypeRhs.Nominal",
+        "offset": 4917,
+        "row": [
+          "semantic.type_data",
+          6,
+          "Nominal"
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "role": "Semantic.TypeLhs.ErrorFamily",
+        "offset": 4937,
+        "row": [
+          "semantic.type_data",
+          9,
+          "ErrorFamily"
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "role": "Semantic.TypeLhs.ErrorVariant",
+        "offset": 4945,
+        "row": [
+          "semantic.type_data",
+          10,
+          "ErrorVariant"
+        ]
+      }
+    ]
+  }
+}
