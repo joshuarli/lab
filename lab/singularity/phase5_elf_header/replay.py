@@ -81,13 +81,17 @@ elif phase=='candidate':
     for source,name in [(root/'A/src/elf/object.xsh','lab42_old.xsh'),(root/'B/src/elf/object.xsh','lab42_fast.xsh')]:
         (c/'src/elf'/name).write_bytes(source.read_bytes()+(here/'header-wrapper.xsh').read_bytes())
     shutil.copyfile(here/'full-equality.xsh',c/'lab42-full-equality.xsh')
-elif phase=='correctness':
+elif phase in ('correctness','correctness-retry'):
     for mode in ('default','forced'):
-        for arm in ('A','B'): run(arm,f'census-{arm}-{mode}',['lab42-census.xsh','--',*inputs],route=mode,census=True)
-        run('C',f'equality-{mode}',['lab42-full-equality.xsh','--',*inputs],route=mode)
-    assert (receipt/'equality-default/stdout').read_bytes()==(receipt/'equality-forced/stdout').read_bytes()
-    assert (receipt/'equality-default/stderr').read_bytes()==(receipt/'equality-forced/stderr').read_bytes()==b''
-    lines=(receipt/'equality-default/stdout').read_text().splitlines()
+        for arm in ('A','B'):
+            if phase=='correctness-retry' and mode=='default': continue
+            run(arm,f'census-{arm}-{mode}',['lab42-census.xsh','--',*inputs],route=mode,census=True)
+        run('C',f'equality-{mode}' + ('-retry' if phase=='correctness-retry' else ''),['lab42-full-equality.xsh','--',*inputs],route=mode)
+    suffix='-retry' if phase=='correctness-retry' else ''
+    a_dir=receipt/('equality-default'+suffix); b_dir=receipt/('equality-forced'+suffix)
+    assert (a_dir/'stdout').read_bytes()==(b_dir/'stdout').read_bytes()
+    assert (a_dir/'stderr').read_bytes()==(b_dir/'stderr').read_bytes()==b''
+    lines=(a_dir/'stdout').read_text().splitlines()
     assert lines[2:-1]==[x[0] for x in manifest] and lines[-1]=='64 exact complete typed Object results'
 elif phase=='stats':
     for i,arm in enumerate(('A','B','B','A')):

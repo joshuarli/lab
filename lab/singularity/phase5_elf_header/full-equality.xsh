@@ -10,13 +10,13 @@ pure overwrite(data: Bytes, at: Int, replacement: Bytes) -> Bytes {
 }
 
 pure control_row() -> Bytes {
-  bytes.concat([build.le(4294967295, 4), build.le(16909060, 4), build.le(-1, 8), build.le(123456789, 8), build.le(-9223372036854775808, 8), build.le(9223372036854775807, 8), build.le(4294967295, 4), build.le(2309737967, 4), build.le(81985529216486895, 8), build.le(-2, 8)])
+  bytes.concat([build.le(4294967295, 4), build.le(16909060, 4), build.le(-1, 8), build.le(123456789, 8), build.le((-9223372036854775807 - 1), 8), build.le(9223372036854775807, 8), build.le(4294967295, 4), build.le(2309737967, 4), build.le(81985529216486895, 8), build.le(-2, 8)])
 }
 
 proc main() [io, error] {
   let row = control_row()
   assert row.len() == 64
-  let expected = [4294967295,16909060,-1,-9223372036854775808,9223372036854775807,4294967295,2309737967,81985529216486895,-2]
+  let expected = [4294967295,16909060,-1,(-9223372036854775807 - 1),9223372036854775807,4294967295,2309737967,81985529216486895,-2]
   assert old.lab42_header_fields("word", row, 0)? == expected
   assert fast.lab42_header_fields("word", row, 0)? == expected
   let padded = bytes.concat([b"\xff\x00",row,b"\xaa"])
@@ -28,7 +28,7 @@ proc main() [io, error] {
     let b = fast.lab42_header_fields("short", data, 0)
     assert a == b and a is Err(failure.LinkError.Malformed {..})
   }
-  for at in [-9223372036854775808,-1,1,63,64,9223372036854775807] {
+  for at in [(-9223372036854775807 - 1),-1,1,63,64,9223372036854775807] {
     let a = old.lab42_header_fields("offset", row, at)
     let b = fast.lab42_header_fields("offset", row, at)
     assert a == b and a is Err(failure.LinkError.Malformed {..})
