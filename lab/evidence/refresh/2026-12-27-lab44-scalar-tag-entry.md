@@ -156,3 +156,154 @@ Original main SHA-256
 original module SHA91e6ac52bc836cb156b35cc5821594d8cde5e07ed3ee6775c936fc51306c37f7.
 Do not change inputs, body shapes tested for rank, or eager failure oracle.
 No runtime executed; one corrected checker attempt on each exact release.
+
+### Actual result — 2026-12-27 UTC
+
+Corrected controls blob f1fc9aaa14574bb03fdcac29280a49b0d88887cf,
+SHA-256 9d2e7f426961a160a74986b2040d2701f659f95f735273a4ba0c45ff26598501;
+the two module sources are byte-identical blob
+d7711b31c9cbe643885f6bbbf7962ec3c288636f, SHA
+b0d46f3168ccf1a8069613d9266a10813075cf7041f97d820f1213dde88f2f1a.
+Distinct module identities are verified by actual equality/require
+controls despite identical variant names and source. Both corrected
+checker arms exited0 on the one allowed syntax retry.
+
+All 8 actual profile runs had complete true, zero dropped/omitted hooks,
+expected exact successful stdout or fatal status3, all preregistered
+function call totals and exact source/call spans. Each ordinary release
+and its requested forced-frame partner observed the same call totals.
+The complete actual observed scalar route counts, however, include two
+**failed preregistered positive predictions**, not a green admission
+matrix:
+
+| Target (success fixture) | Calls per run | b293 ordinary scalar | 4201 ordinary scalar | Both forced scalar |
+| --- | ---: | ---: | ---: | ---: |
+| step_int | 25 | 25 | 25 | 0 |
+| step_bool (computed comparison argument) | 25 | **0** | **0** | 0 |
+| int_rank_early | 25 | 0 | 0 | 0 |
+| int_rank_nested | 25 | 0 (not assumed) | **0** | 0 |
+| meaning_rank | 26 | 0 | 0 | 0 |
+| meaning_nested | 25 | 0 | 0 | 0 |
+| tag_bool | 25 | 0 | 0 | 0 |
+| tag_return | 25 | 0 | 0 | 0 |
+| int_default | 2 | 1 | 1 | 0 |
+| tag_default | 2 | 0 | 0 | 0 |
+| alias_eq, payload_eq, wire_eq, nominal_eq, dynamic_eq, require_meaning | 2 each | 0 | 0 | 0 |
+| tracked proc | 2 | 0 | 0 | 0 |
+
+Explicit `int_default(5, 3)` has 1/1 ordinary scalar entry on both
+releases, omitted `int_default(5)` 0/1. This is an exact distinct
+callsite receipt, not a general conclusion about all defaults.
+All nominal/alias/payload/wire/Any/default semantic assertions passed;
+actual argument order first then second on successful tracked ranking.
+On all four fatal profiles actual fail_tag called1, meaning_rank called0:
+the second argument's division-by-zero occurs before entering even a
+ranking whose first tag is Unknown, exactly at controls.xsh:48:11–19;
+no stdout and scalar entry0. No unsupported reruns or changed
+experimental route expectations to manufacture a positive result.
+
+The [eight actual route receipts](2026-12-27-lab44-route-controls.jsonl)
+contain complete/status/hooks, exact source/callspan/text/counts of
+each targeted site (including all per-mode totals), report digests and
+actual diagnostic. Source/executable paths normalized only at executable
+message. 32,804 bytes, blob bd334f6424a92186f3b86391bee080c5203f08e6,
+SHA-256 82ad5be0a4041b35964331c920231baeb10ec4ba227c8dd1208976ff9aeb8b0d;
+unnormalized local raw receipt SHA
+aab3631afd2ab97edb8b2485d29c682848698b1be150b61d97d49291abe43cb7.
+The positive step_int and supplied-default observed scalar plan entries,
+together with forced0, demonstrate the published witness works.
+They do not prove arbitrary Bool/integer shape admission.
+
+Four actual 4201 trace reports also match profile outputs, status and
+stderr exactly, including fatal. Full ordered selected trace event
+identity (event ID, parent, depth, kind/name, full source and definition
+span) was byte-equal between ordinary and requested forced modes:
+success 446 events, identity SHA
+cd05598591e2d77e373921ef84d70caa7da61167636b27873d1d0a0defcafc7f;
+fatal 7 events, identity SHA
+9b5a07665c1ba553264b2f57a5c39951d0e3a7ee2db068848ccb9587e686d9b4.
+[Trace report status and digests](2026-12-27-lab44-trace-controls.jsonl)
+blob 76c0c319c5bdcc06283fddcc7161d6046a9b801c, SHA
+cc5004734a7d426651e306beea8ba221c81d94e85dec33511c54f832738e8ff8.
+[Common compact trace identity projection](2026-12-27-lab44-trace-identity.jsonl)
+453 rows, selected file/start/end offsets instead of full span objects;
+blob 6ef862c80bfff66fe0c1579450d3d01c78f3da5c, SHA
+693312eac787d97b35fdff9511b2ae7b86d5d08cab296a28601d7ae5bbb92fbf.
+No timers, trace duration or payload identity inference. No actual
+coverage or OS interrupt cadence qualification from these trace controls.
+
+### Why the two positive predictions failed; exact bounded source gates
+
+- Step_bool call span bytes2651..2667 is `step_bool(i < j)`. Current
+  scalar_calls.rs:2144–2157 direct Bool argument admission requires an
+  in-place operand and decoded ExprView::Bool literal or ExprView::Param
+  slot. A computed comparison is outside this exact direct-site admission
+  shape. That is a concrete source-side candidate refusal seam for this
+  call, not evidence that all Bool helpers are refused. Other evaluator
+  paths may still execute it, and the profile does not report refusal
+  reason. Int default supplied calls prove simple supported caller
+  operands can take the route.
+- Integer early rank has multiple preceding postfix conditional returns;
+  current compile_body accepts only supported preceding Let/LetInt/LetBool
+  forms, so the original meaning_rank donor would still need a separate
+  control-flow-shape admission even with Tag header support.
+- Integer terminal nested rank at bytes2739..2760 is also 0/25 on both
+  binaries; a plain if-expression resemblance is not sufficient. Current
+  MAX_STEPS=31 (scalar_calls.rs:27) and compile_expr_inner decrements
+  it on each visited expression (1221–1239); compile_short_circuit
+  compiles both operands with the same finite budget. The straightforward
+  five conditions have two simple comparisons (3 nodes each) plus
+  three two-comparison ORs (7 each), and six arm values, i.e. at least
+  33 visits before additional branch wrapper nodes, if lowered to the
+  expected expression tree. This is a concrete **possible budget
+  blocker**, not proof of the exact prepared-image refusal; neither
+  route counter nor source alone identifies actual row layout.
+  Other control/header/argument checks may also reject. Do not increase
+  MAX_STEPS or replace source with a new predicate to hide this
+  failed experiment; an exact prepared-row admission-reason witness is
+  needed on a future approved build host.
+- Both tag param and tag return are independent header/layout blockers.
+  Narrowing this would not automatically admit nested or early donor.
+  In the existing verifier, full.rs:10111 tag_variants_have checks
+  declared variant layout; full.rs:14469 validates prepared Tag owner,
+  declared variant and field count/type. Any proposed fieldless plan
+  needs the full closed family with at least one declared variant and
+  zero payload fields across all variants, exact checked owner on both
+  arguments and return, exact variant identity, no wire mapping initially,
+  no optional/Any/generic/unknown types, payload, erased or mixed owner,
+  no skipped defaults, no hidden capture/resources. Runtime
+  value_matches_static_type and default validation remain intact; do
+  not use the coarse LoweredType::Tag representation check as proof.
+  Unit tag interning bounded by 64 is an implementation cache, not pointer
+  equality/ordinal semantic authority. Preserve existing semantic equality
+  (owner/name/wire/fields) and canonical value materialization.
+
+### Decision: defer enum scalar plan and broader shape changes
+
+The existing actual observed route witness suffices; no new observer
+instrumentation patch is needed for this question. But the frozen
+positive predictions for computed Bool argument and terminal integer
+rank did not hold. Thus **defer** a standalone enum scalar-plan
+candidate despite LAB39's bounded ordinary allocation evidence.
+Source-proven header exclusions, unsupported early prefix, possible
+integer nested budget/control restriction and direct caller argument
+constraints are separable. A "Tag equals integer" coercion or simple
+enum header toggle is neither a proven implementation nor load-bearing
+delivery path.
+
+If a larger-host lane reopens, first obtain the exact prepared
+instruction/call-site admission reason for the unchanged deposited
+rank shapes; retain this negative baseline and positive Int control,
+do not export an alternative as product success. Then qualify only a
+small ground nominal fieldless-tag body independently (closed
+schema, exact owner/variant constant/read/equality/return, supplied
+arguments only, existing checks and no pointer/ordinal conflation).
+A separate validated branch/early-return lowering must retain original
+statement/decision events, operand evaluation order, first-fault and
+argument defaults, especially tracked/failing second argument, and
+actual poll/interrupt/defer/cleanup behavior. Keep current observer
+fallback if events cannot be reconstructed. Prove each new admitted
+route on actual XTS rather than only synthetic nested source, with
+native/ordinary product output, true profile route and independently
+attributed ordinary allocations plus quiet-host benefit. No compiler
+build, source patch, current product edit, new model or timing claim.
