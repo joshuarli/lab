@@ -50,17 +50,12 @@ it there. The lab keeps the page and the measurements, and links to it.
 ## Queue
 
 A new study needs a question that a mistake count, a fleet program, a review or a
-[breakthrough research](roadmap.md#breakthrough-research) lane raised. The two below start on paper, and both wait until the new guide is settled:
-a missing line there can look like a difficult language.
+[breakthrough research](roadmap.md#breakthrough-research) lane raised.
+Both of these start on paper. The new guide they waited for has shipped and was
+tested on [`pre5`](../lab/evidence/refresh/2026-12-26-pre5.md), so the first can start.
 
-1. **Naming a caught error.** Six of Luna's seven programs stopped by
-   `check.match-value-exhaustive` list all eight variants of the service's error
-   and lack the `else` that an `Error` of any family needs
-   ([count](../lab/evidence/refresh/2026-12-25-second-model.md#first-errors-that-remain)).
-   Six Ember programs confuse the same two things. Should the type say which
-   family a call can fail with, or should the message show the `else` to write? As a
-   statement such a `match` passes the checker without a last arm, and the script stops
-   when another error arrives.
+1. **Naming a caught error.** Now [LAB-13](research/LAB-13-typed-failure-sets.md), which also asks
+   whether XSH should infer the exact errors a function can return.
 2. **Should `not x` be accepted?** Five authors write it. It has one possible
    meaning, which the [language policy](roadmap.md#language-policy) allows as a
    second spelling. The guide line below removes most of the need.

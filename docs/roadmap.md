@@ -271,7 +271,7 @@ effects, may change the language and the compiler together.
 
 | Lane | Question | Priority | Start from |
 | --- | --- | --- | --- |
-| Agent-native semantics | Do simpler error handling, type inference and API semantics close the [gap to TypeScript](#the-moonshot)? | P0 | [`pre5` failures](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed) |
+| Agent-native semantics | Do simpler error handling, type inference and API semantics close the [gap to TypeScript](#the-moonshot)? | P0 | [LAB-13](research/LAB-13-typed-failure-sets.md) first, then the [`pre5` failures](../lab/evidence/refresh/2026-12-26-pre5.md#why-first-programs-failed) |
 | Subtraction | Which syntax, types, special cases, runtime mechanisms and APIs can go entirely? | P0 | [Guide study](../lab/evidence/refresh/2026-12-25-guide-rules.md) |
 | Capability-oriented design | Can authority be explicit and resource lifetimes inferred, with safe concurrency? | P1 | New |
 | Frontend architecture | Are reactive computation, typed HTML, incremental rendering and native browser compilation feasible? | P1 | New |
@@ -291,9 +291,12 @@ Trying a language idea needs little: start [on paper](studies.md#order-of-work).
 Shipping one needs more than a substrate change, because the whole fleet
 has to follow.
 
-**Order.** Start with ownership, representations and zero-cost abstractions, and
-with subtraction beside them. Measure each idea alone before combining it, so
-that a gain can be traced to its cause. Where two only make sense together,
+**Order.** In the substrate track, start with ownership, representations and
+zero-cost abstractions. In the language track, start with
+[LAB-13](research/LAB-13-typed-failure-sets.md), which asks whether XSH should infer
+and check the errors a function can return, and with subtraction beside it.
+Measure each idea alone before combining it, so that a gain can be traced to its
+cause. Where two only make sense together,
 measure each alone, then both. Neon periodically runs such combinations of
 successful results. Use XLD, XTS, XSQLite and
 XGit as workloads; xinfer joins them when Joshua resumes it. XSH's
