@@ -122,3 +122,14 @@ after independent full consumer/browser qualification. Do not invent
 generic reactive language, native DOM or frontend framework. If model
 fails or work reduction marginal, hold/reject; no speed or browser
 claims without separate evidence.
+
+## Supplemental registration: output record syntax only
+
+The original candidate check rejects before execution at line304:108:
+an abbreviated constructor-style field patches: was used in a record
+literal, causing expected expression and closing delimiter recovery
+diagnostics. Parent approved prospective one mechanical correction:
+patches: patches in the output record only. The original candidate
+and diagnostic are retained; every input, oracle, stage, patch, mutant
+and counter is unchanged. Check exactly this corrected source before
+any runtime. If a new error occurs, stop affected run and preserve it.
