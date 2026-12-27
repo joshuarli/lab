@@ -1,0 +1,834 @@
+{
+  "A": {
+    "image_sha": "c718b76b4e192ac03a01680a366b33aed57a10fbfefcc0fcb5d394512fac96da",
+    "prefix_end": 3246,
+    "middle_anchors": {
+      "function_return_schemas": [
+        3246,
+        2,
+        3260
+      ],
+      "function_parameter_schemas": [
+        3260,
+        2,
+        3272
+      ],
+      "schemes": [
+        3272,
+        0,
+        3276
+      ],
+      "scheme_types": [
+        3276,
+        0,
+        3280
+      ],
+      "scheme_callable_monotypes": [
+        3280,
+        0,
+        3284
+      ],
+      "scheme_callable_values": [
+        3284,
+        0,
+        3288
+      ],
+      "scheme_callable_targets": [
+        3288,
+        0,
+        3292
+      ],
+      "scheme_callable_binders": [
+        3292,
+        0,
+        3296
+      ],
+      "scheme_callable_calls": [
+        3296,
+        0,
+        3300
+      ],
+      "value_materializations": [
+        3300,
+        0,
+        3304
+      ],
+      "materialization_nodes": [
+        3304,
+        0,
+        3308
+      ],
+      "materialization_edges": [
+        3308,
+        0,
+        3312
+      ],
+      "materialization_leaves": [
+        3312,
+        0,
+        3316
+      ],
+      "scheme_callable_parameters": [
+        3316,
+        0,
+        3320
+      ],
+      "scheme_fields": [
+        3320,
+        0,
+        3324
+      ],
+      "scheme_children": [
+        3324,
+        0,
+        3328
+      ],
+      "scheme_type_parameters": [
+        3328,
+        0,
+        3332
+      ],
+      "scheme_row_parameters": [
+        3332,
+        0,
+        3336
+      ],
+      "scheme_row_lacks": [
+        3336,
+        0,
+        3340
+      ],
+      "scheme_params": [
+        3340,
+        0,
+        3344
+      ],
+      "scheme_validations": [
+        3344,
+        0,
+        3348
+      ],
+      "scheme_effects": [
+        3348,
+        0,
+        3352
+      ],
+      "scheme_effect_parameters": [
+        3352,
+        0,
+        3356
+      ],
+      "scheme_effect_terms": [
+        3356,
+        0,
+        3360
+      ],
+      "scheme_effect_predicates": [
+        3360,
+        0,
+        3364
+      ],
+      "scheme_applications": [
+        3364,
+        0,
+        3368
+      ],
+      "scheme_operations": [
+        3368,
+        0,
+        3372
+      ],
+      "scheme_methods": [
+        3372,
+        0,
+        3376
+      ],
+      "call_guard_bindings": [
+        3376,
+        0,
+        3380
+      ],
+      "scheme_guard_reads": [
+        3380,
+        0,
+        3384
+      ],
+      "scheme_guards": [
+        3384,
+        0,
+        3388
+      ],
+      "scheme_guard_calls": [
+        3388,
+        0,
+        3392
+      ],
+      "scheme_method_slots": [
+        3392,
+        0,
+        3396
+      ],
+      "scheme_method_arguments": [
+        3396,
+        0,
+        3400
+      ],
+      "call_operation_bindings": [
+        3400,
+        0,
+        3404
+      ],
+      "call_method_bindings": [
+        3404,
+        0,
+        3408
+      ],
+      "call_wrapper_bindings": [
+        3408,
+        0,
+        3412
+      ],
+      "wrapper_contributions": [
+        3412,
+        0,
+        3416
+      ],
+      "wrapper_captures": [
+        3416,
+        0,
+        3420
+      ],
+      "wrapper_completions": [
+        3420,
+        0,
+        3424
+      ],
+      "wrapper_handlers": [
+        3424,
+        0,
+        3428
+      ],
+      "wrapper_fields": [
+        3428,
+        0,
+        3432
+      ],
+      "wrapper_key_validations": [
+        3432,
+        0,
+        3436
+      ],
+      "scheme_wrappers": [
+        3436,
+        0,
+        3440
+      ],
+      "scheme_application_arguments": [
+        3440,
+        0,
+        3444
+      ],
+      "scheme_proc_returns": [
+        3444,
+        0,
+        3448
+      ],
+      "call_application_bindings": [
+        3448,
+        0,
+        3452
+      ],
+      "call_application_slots": [
+        3452,
+        0,
+        3456
+      ],
+      "scheme_application_calls": [
+        3456,
+        0,
+        3460
+      ],
+      "scheme_application_returns": [
+        3460,
+        0,
+        3464
+      ],
+      "call_effect_arguments": [
+        3464,
+        0,
+        3468
+      ],
+      "scheme_schema_expectations": [
+        3468,
+        5,
+        3710
+      ],
+      "requirement_schema_roots": [
+        3710,
+        0,
+        3714
+      ],
+      "schema_identities": [
+        3714,
+        2,
+        3953
+      ],
+      "scheme_schema_instances": [
+        3953,
+        2,
+        3981
+      ],
+      "scheme_schema_definitions": [
+        3981,
+        0,
+        3985
+      ],
+      "scheme_schema_arguments": [
+        3985,
+        0,
+        3989
+      ],
+      "scheme_schema_children": [
+        3989,
+        3,
+        4029
+      ],
+      "call_instantiations": [
+        4029,
+        0,
+        4033
+      ],
+      "call_type_arguments": [
+        4033,
+        0,
+        4037
+      ],
+      "call_row_arguments": [
+        4037,
+        0,
+        4041
+      ],
+      "call_row_fields": [
+        4041,
+        0,
+        4045
+      ],
+      "scheme_body_facts": [
+        4045,
+        0,
+        4049
+      ],
+      "params": [
+        4049,
+        0,
+        4053
+      ],
+      "param_cold": [
+        4053,
+        0,
+        4057
+      ],
+      "captures": [
+        4057,
+        2,
+        4109
+      ],
+      "validations": [
+        4109,
+        0,
+        4113
+      ]
+    },
+    "pool_start": 4113,
+    "middle_end": 4113,
+    "exact_middle_endpoint": true,
+    "schema_count": 2,
+    "schema_semantics_counts": {
+      "1": 1,
+      "2": 1
+    },
+    "role_counts": {
+      "SchemaIdentity.module": 2,
+      "canonical_defaults.string_literal": 1,
+      "pool_with_prior_role": 1,
+      "pool_with_error_role": 1
+    },
+    "root_offset_count": 5,
+    "error_expression_count": 1,
+    "records": [
+      {
+        "offset": 3727,
+        "role": "SchemaIdentity.module",
+        "definition_id": 0,
+        "typed_range_start": 3727,
+        "typed_range_len": 51,
+        "text": "<root0>/helper.xsh"
+      },
+      {
+        "offset": 3792,
+        "role": "SchemaIdentity.module",
+        "definition_id": 1,
+        "typed_range_start": 3792,
+        "typed_range_len": 51,
+        "text": "<root0>/helper.xsh"
+      },
+      {
+        "offset": 3881,
+        "role": "canonical_defaults.string_literal",
+        "definition_id": 1,
+        "typed_range_start": 3881,
+        "typed_range_len": 59,
+        "text": "<root0>/helper.xsh.Failure"
+      },
+      {
+        "offset": 4285,
+        "role": "string_pool",
+        "index": 1,
+        "text": "<root0>/helper.xsh",
+        "prior_refs": {
+          "DriverUse.key": 1,
+          "DriverProgram.owner": 1,
+          "FunctionMetadata.owner": 2
+        },
+        "error_refs": []
+      },
+      {
+        "offset": 4353,
+        "role": "string_pool",
+        "index": 5,
+        "text": "<root0>/helper.xsh.Failure",
+        "prior_refs": {
+          "ExprStr.literal": 1
+        },
+        "error_refs": [
+          {
+            "role": "ExprError.family_identity",
+            "instruction_index": 15,
+            "fields": 1,
+            "facets": 0
+          }
+        ]
+      }
+    ]
+  },
+  "B": {
+    "image_sha": "4e6e1b0fea5e766d027bbb284105be66bb6215b4b7c100be1588dc49403e2034",
+    "prefix_end": 3246,
+    "middle_anchors": {
+      "function_return_schemas": [
+        3246,
+        2,
+        3260
+      ],
+      "function_parameter_schemas": [
+        3260,
+        2,
+        3272
+      ],
+      "schemes": [
+        3272,
+        0,
+        3276
+      ],
+      "scheme_types": [
+        3276,
+        0,
+        3280
+      ],
+      "scheme_callable_monotypes": [
+        3280,
+        0,
+        3284
+      ],
+      "scheme_callable_values": [
+        3284,
+        0,
+        3288
+      ],
+      "scheme_callable_targets": [
+        3288,
+        0,
+        3292
+      ],
+      "scheme_callable_binders": [
+        3292,
+        0,
+        3296
+      ],
+      "scheme_callable_calls": [
+        3296,
+        0,
+        3300
+      ],
+      "value_materializations": [
+        3300,
+        0,
+        3304
+      ],
+      "materialization_nodes": [
+        3304,
+        0,
+        3308
+      ],
+      "materialization_edges": [
+        3308,
+        0,
+        3312
+      ],
+      "materialization_leaves": [
+        3312,
+        0,
+        3316
+      ],
+      "scheme_callable_parameters": [
+        3316,
+        0,
+        3320
+      ],
+      "scheme_fields": [
+        3320,
+        0,
+        3324
+      ],
+      "scheme_children": [
+        3324,
+        0,
+        3328
+      ],
+      "scheme_type_parameters": [
+        3328,
+        0,
+        3332
+      ],
+      "scheme_row_parameters": [
+        3332,
+        0,
+        3336
+      ],
+      "scheme_row_lacks": [
+        3336,
+        0,
+        3340
+      ],
+      "scheme_params": [
+        3340,
+        0,
+        3344
+      ],
+      "scheme_validations": [
+        3344,
+        0,
+        3348
+      ],
+      "scheme_effects": [
+        3348,
+        0,
+        3352
+      ],
+      "scheme_effect_parameters": [
+        3352,
+        0,
+        3356
+      ],
+      "scheme_effect_terms": [
+        3356,
+        0,
+        3360
+      ],
+      "scheme_effect_predicates": [
+        3360,
+        0,
+        3364
+      ],
+      "scheme_applications": [
+        3364,
+        0,
+        3368
+      ],
+      "scheme_operations": [
+        3368,
+        0,
+        3372
+      ],
+      "scheme_methods": [
+        3372,
+        0,
+        3376
+      ],
+      "call_guard_bindings": [
+        3376,
+        0,
+        3380
+      ],
+      "scheme_guard_reads": [
+        3380,
+        0,
+        3384
+      ],
+      "scheme_guards": [
+        3384,
+        0,
+        3388
+      ],
+      "scheme_guard_calls": [
+        3388,
+        0,
+        3392
+      ],
+      "scheme_method_slots": [
+        3392,
+        0,
+        3396
+      ],
+      "scheme_method_arguments": [
+        3396,
+        0,
+        3400
+      ],
+      "call_operation_bindings": [
+        3400,
+        0,
+        3404
+      ],
+      "call_method_bindings": [
+        3404,
+        0,
+        3408
+      ],
+      "call_wrapper_bindings": [
+        3408,
+        0,
+        3412
+      ],
+      "wrapper_contributions": [
+        3412,
+        0,
+        3416
+      ],
+      "wrapper_captures": [
+        3416,
+        0,
+        3420
+      ],
+      "wrapper_completions": [
+        3420,
+        0,
+        3424
+      ],
+      "wrapper_handlers": [
+        3424,
+        0,
+        3428
+      ],
+      "wrapper_fields": [
+        3428,
+        0,
+        3432
+      ],
+      "wrapper_key_validations": [
+        3432,
+        0,
+        3436
+      ],
+      "scheme_wrappers": [
+        3436,
+        0,
+        3440
+      ],
+      "scheme_application_arguments": [
+        3440,
+        0,
+        3444
+      ],
+      "scheme_proc_returns": [
+        3444,
+        0,
+        3448
+      ],
+      "call_application_bindings": [
+        3448,
+        0,
+        3452
+      ],
+      "call_application_slots": [
+        3452,
+        0,
+        3456
+      ],
+      "scheme_application_calls": [
+        3456,
+        0,
+        3460
+      ],
+      "scheme_application_returns": [
+        3460,
+        0,
+        3464
+      ],
+      "call_effect_arguments": [
+        3464,
+        0,
+        3468
+      ],
+      "scheme_schema_expectations": [
+        3468,
+        5,
+        3710
+      ],
+      "requirement_schema_roots": [
+        3710,
+        0,
+        3714
+      ],
+      "schema_identities": [
+        3714,
+        2,
+        3953
+      ],
+      "scheme_schema_instances": [
+        3953,
+        2,
+        3981
+      ],
+      "scheme_schema_definitions": [
+        3981,
+        0,
+        3985
+      ],
+      "scheme_schema_arguments": [
+        3985,
+        0,
+        3989
+      ],
+      "scheme_schema_children": [
+        3989,
+        3,
+        4029
+      ],
+      "call_instantiations": [
+        4029,
+        0,
+        4033
+      ],
+      "call_type_arguments": [
+        4033,
+        0,
+        4037
+      ],
+      "call_row_arguments": [
+        4037,
+        0,
+        4041
+      ],
+      "call_row_fields": [
+        4041,
+        0,
+        4045
+      ],
+      "scheme_body_facts": [
+        4045,
+        0,
+        4049
+      ],
+      "params": [
+        4049,
+        0,
+        4053
+      ],
+      "param_cold": [
+        4053,
+        0,
+        4057
+      ],
+      "captures": [
+        4057,
+        2,
+        4109
+      ],
+      "validations": [
+        4109,
+        0,
+        4113
+      ]
+    },
+    "pool_start": 4113,
+    "middle_end": 4113,
+    "exact_middle_endpoint": true,
+    "schema_count": 2,
+    "schema_semantics_counts": {
+      "1": 1,
+      "2": 1
+    },
+    "role_counts": {
+      "canonical_defaults.string_literal": 1,
+      "pool_with_prior_role": 2,
+      "SchemaIdentity.module": 2,
+      "pool_with_error_role": 1
+    },
+    "root_offset_count": 6,
+    "error_expression_count": 1,
+    "records": [
+      {
+        "offset": 3727,
+        "role": "SchemaIdentity.module",
+        "definition_id": 0,
+        "typed_range_start": 3727,
+        "typed_range_len": 51,
+        "text": "<root1>/helper.xsh"
+      },
+      {
+        "offset": 3792,
+        "role": "SchemaIdentity.module",
+        "definition_id": 1,
+        "typed_range_start": 3792,
+        "typed_range_len": 51,
+        "text": "<root1>/helper.xsh"
+      },
+      {
+        "offset": 3881,
+        "role": "canonical_defaults.string_literal",
+        "definition_id": 1,
+        "typed_range_start": 3881,
+        "typed_range_len": 59,
+        "text": "<root0>/helper.xsh.Failure"
+      },
+      {
+        "offset": 4293,
+        "role": "string_pool",
+        "index": 1,
+        "text": "<root1>/helper.xsh",
+        "prior_refs": {
+          "DriverUse.key": 1,
+          "DriverProgram.owner": 1,
+          "FunctionMetadata.owner": 2
+        },
+        "error_refs": []
+      },
+      {
+        "offset": 4361,
+        "role": "string_pool",
+        "index": 5,
+        "text": "<root0>/helper.xsh.Failure",
+        "prior_refs": {
+          "ExprStr.literal": 1
+        },
+        "error_refs": []
+      },
+      {
+        "offset": 4497,
+        "role": "string_pool",
+        "index": 18,
+        "text": "<root1>/helper.xsh.Failure",
+        "prior_refs": {},
+        "error_refs": [
+          {
+            "role": "ExprError.family_identity",
+            "instruction_index": 15,
+            "fields": 1,
+            "facets": 0
+          }
+        ]
+      }
+    ]
+  }
+}
