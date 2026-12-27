@@ -99,3 +99,15 @@ work. Even positive nested split is bounded to this pattern; real
 dynamic scheduler moves requests across loops and has distinct
 error/cancellation/early-output policies, requires separate owner
 integration and full tests before any source simplification.
+
+## Prospective check-only correction
+
+Original fixture freeze e6f115aac7dbb86e7ab0c0a300fcfd91dccccdb2.
+Actual main/child check0 first attempt. Structural ProcessHandle
+forgery exact check.type-mismatch, second direct wait
+check.use-after-release; original with-spawn snippet parse.expected-token
+before resource type checker. Coordinator approved only binding
+spawn result to local child then `with held = child { ... }`, to
+test resource boundary rather than parse grammar. Keep original
+source/check failure, exact corrected snippet frozen before recheck.
+No runtime source or expected-output change.
