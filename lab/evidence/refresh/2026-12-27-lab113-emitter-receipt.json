@@ -1,0 +1,706 @@
+{
+  "runs": [
+    {
+      "name": "profile12",
+      "status": 0,
+      "guard": "completed",
+      "stdout": "12\n",
+      "stderr": "",
+      "stdout_sha256": "a1fb50e6c86fae1679ef3351296fd6713411a08cf8dd1790a4fd05fae8688164",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "oracle_stdout": "src/constants.js 058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17\nsrc/index.js 3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69\nsrc/internal.js b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310\nsrc/restoreAll.js c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94\nsrc/spy.js 5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816\nsrc/spyOn.js 2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a\nsrc/utils.js eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335\ntest/class.test.js 0c8385ee031ec4ddb3022e2b0b9e9a205ee08a4a7496da05d42bb328a3b87067\ntest/index.test.js 67ce8f1541e392e6af5c15433b613ad1d2b7c4de26ee8e71f1dd2bf23e2dab03\ntest/mod/mod.js 62184e126ffdf8eda3b929a3cab8117d4065e9c42d92f0090c542a8c45dcf1b7\ntest/mod/mod.test.js 561414eae8ca85a8cd41b46c8e3f476f2b3815970de3e9d3f4280be78fee5299\ntest/mod/other.js cd252a9eaca032596f15fea78dbc2d9bdd9d234cc95f420a15ead6fcc266b5f6\ntranspile: 12 files matched recorded tsc 7.1.2 normalized text\n",
+      "oracle_stderr": "",
+      "oracle_stdout_sha256": "0b0b1f23a031f93e91e4447166b0c1a3a37f096cec7e1c348905c415cdbdf06e",
+      "outputs": {
+        "src/constants.js": {
+          "sha256": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+          "bytes": 43
+        },
+        "src/index.js": {
+          "sha256": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+          "bytes": 162
+        },
+        "src/internal.js": {
+          "sha256": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+          "bytes": 2169
+        },
+        "src/restoreAll.js": {
+          "sha256": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+          "bytes": 126
+        },
+        "src/spy.js": {
+          "sha256": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+          "bytes": 156
+        },
+        "src/spyOn.js": {
+          "sha256": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+          "bytes": 2730
+        },
+        "src/utils.js": {
+          "sha256": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335",
+          "bytes": 419
+        },
+        "test/class.test.js": {
+          "sha256": "0c8385ee031ec4ddb3022e2b0b9e9a205ee08a4a7496da05d42bb328a3b87067",
+          "bytes": 2267
+        },
+        "test/index.test.js": {
+          "sha256": "67ce8f1541e392e6af5c15433b613ad1d2b7c4de26ee8e71f1dd2bf23e2dab03",
+          "bytes": 14905
+        },
+        "test/mod/mod.js": {
+          "sha256": "62184e126ffdf8eda3b929a3cab8117d4065e9c42d92f0090c542a8c45dcf1b7",
+          "bytes": 170
+        },
+        "test/mod/mod.test.js": {
+          "sha256": "561414eae8ca85a8cd41b46c8e3f476f2b3815970de3e9d3f4280be78fee5299",
+          "bytes": 448
+        },
+        "test/mod/other.js": {
+          "sha256": "cd252a9eaca032596f15fea78dbc2d9bdd9d234cc95f420a15ead6fcc266b5f6",
+          "bytes": 71
+        }
+      }
+    },
+    {
+      "name": "profile-index",
+      "status": 0,
+      "guard": "completed",
+      "stdout": "1\n",
+      "stderr": "",
+      "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "oracle_stdout": "test/index.test.js 67ce8f1541e392e6af5c15433b613ad1d2b7c4de26ee8e71f1dd2bf23e2dab03\ntranspile: 1 files matched recorded tsc 7.1.2 normalized text\n",
+      "oracle_stderr": "",
+      "oracle_stdout_sha256": "8520965bf7158459ed989ba7d9295f00bee45c53152340c8a6377fae50c4f834",
+      "outputs": {
+        "test/index.test.js": {
+          "sha256": "67ce8f1541e392e6af5c15433b613ad1d2b7c4de26ee8e71f1dd2bf23e2dab03",
+          "bytes": 14905
+        }
+      }
+    },
+    {
+      "name": "normal12",
+      "status": 0,
+      "guard": "completed",
+      "stdout": "12\n",
+      "stderr": "",
+      "stdout_sha256": "a1fb50e6c86fae1679ef3351296fd6713411a08cf8dd1790a4fd05fae8688164",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "oracle_stdout": "src/constants.js 058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17\nsrc/index.js 3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69\nsrc/internal.js b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310\nsrc/restoreAll.js c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94\nsrc/spy.js 5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816\nsrc/spyOn.js 2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a\nsrc/utils.js eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335\ntest/class.test.js 0c8385ee031ec4ddb3022e2b0b9e9a205ee08a4a7496da05d42bb328a3b87067\ntest/index.test.js 67ce8f1541e392e6af5c15433b613ad1d2b7c4de26ee8e71f1dd2bf23e2dab03\ntest/mod/mod.js 62184e126ffdf8eda3b929a3cab8117d4065e9c42d92f0090c542a8c45dcf1b7\ntest/mod/mod.test.js 561414eae8ca85a8cd41b46c8e3f476f2b3815970de3e9d3f4280be78fee5299\ntest/mod/other.js cd252a9eaca032596f15fea78dbc2d9bdd9d234cc95f420a15ead6fcc266b5f6\ntranspile: 12 files matched recorded tsc 7.1.2 normalized text\n",
+      "oracle_stderr": "",
+      "oracle_stdout_sha256": "0b0b1f23a031f93e91e4447166b0c1a3a37f096cec7e1c348905c415cdbdf06e",
+      "outputs": {
+        "src/constants.js": {
+          "sha256": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+          "bytes": 43
+        },
+        "src/index.js": {
+          "sha256": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+          "bytes": 162
+        },
+        "src/internal.js": {
+          "sha256": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+          "bytes": 2169
+        },
+        "src/restoreAll.js": {
+          "sha256": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+          "bytes": 126
+        },
+        "src/spy.js": {
+          "sha256": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+          "bytes": 156
+        },
+        "src/spyOn.js": {
+          "sha256": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+          "bytes": 2730
+        },
+        "src/utils.js": {
+          "sha256": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335",
+          "bytes": 419
+        },
+        "test/class.test.js": {
+          "sha256": "0c8385ee031ec4ddb3022e2b0b9e9a205ee08a4a7496da05d42bb328a3b87067",
+          "bytes": 2267
+        },
+        "test/index.test.js": {
+          "sha256": "67ce8f1541e392e6af5c15433b613ad1d2b7c4de26ee8e71f1dd2bf23e2dab03",
+          "bytes": 14905
+        },
+        "test/mod/mod.js": {
+          "sha256": "62184e126ffdf8eda3b929a3cab8117d4065e9c42d92f0090c542a8c45dcf1b7",
+          "bytes": 170
+        },
+        "test/mod/mod.test.js": {
+          "sha256": "561414eae8ca85a8cd41b46c8e3f476f2b3815970de3e9d3f4280be78fee5299",
+          "bytes": 448
+        },
+        "test/mod/other.js": {
+          "sha256": "cd252a9eaca032596f15fea78dbc2d9bdd9d234cc95f420a15ead6fcc266b5f6",
+          "bytes": 71
+        }
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "name": "profile12",
+      "sha256": "0b1703ec17fad46e223a31ad5f39e95115bd3ea83a316567b2afad2dd301592a",
+      "size": 793308,
+      "complete": false,
+      "execution_status": 0,
+      "dropped": 27510,
+      "omitted_path_calls": 27510,
+      "site_count": 1629,
+      "edge_count": 3206
+    },
+    {
+      "name": "profile-index",
+      "sha256": "b7765bb06f36f2bf38dad846d17eddfcc6fea6c8ab87a77988b058382d814ceb",
+      "size": 490587,
+      "complete": true,
+      "execution_status": 0,
+      "dropped": 0,
+      "omitted_path_calls": 0,
+      "site_count": 997,
+      "edge_count": 2153,
+      "target_sites": [
+        {
+          "site_index": 901,
+          "name": "statements_code",
+          "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+          "line": 959,
+          "definition_span": {
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "start": 39584,
+            "end": 45799
+          },
+          "call_site_span": {
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "start": 67151,
+            "end": 67179
+          },
+          "calls": 36,
+          "alloc_count": 174388,
+          "alloc_bytes": 19891058
+        },
+        {
+          "site_index": 925,
+          "name": "statements_code",
+          "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+          "line": 959,
+          "definition_span": {
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "start": 39584,
+            "end": 45799
+          },
+          "call_site_span": {
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "start": 38780,
+            "end": 38813
+          },
+          "calls": 78,
+          "alloc_count": 171036,
+          "alloc_bytes": 19833848
+        }
+      ],
+      "root_sites": [
+        {
+          "site_index": 11,
+          "name": "transpile",
+          "file": "/tmp/lab113-builder/A/src/project/library.xsh",
+          "line": 33,
+          "definition_span": {
+            "file": "/tmp/lab113-builder/A/src/project/library.xsh",
+            "start": 1818,
+            "end": 2904
+          },
+          "call_site_span": {
+            "file": "/tmp/lab113-builder/A/src/xts.xsh",
+            "start": 2679,
+            "end": 2760
+          },
+          "calls": 1,
+          "alloc_count": 1216057,
+          "alloc_bytes": 191572070
+        }
+      ],
+      "emit_sites": [
+        {
+          "site_index": 775,
+          "name": "emit",
+          "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+          "line": 1297,
+          "definition_span": {
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "start": 55109,
+            "end": 55425
+          },
+          "call_site_span": {
+            "file": "/tmp/lab113-builder/A/src/project/library.xsh",
+            "start": 3114,
+            "end": 3192
+          },
+          "calls": 1,
+          "alloc_count": 325063,
+          "alloc_bytes": 33100961
+        }
+      ],
+      "direct_children": [
+        {
+          "data": {
+            "site_index": 902,
+            "name": "len",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 961,
+            "definition_span": null,
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 39705,
+              "end": 39715
+            },
+            "calls": 114,
+            "alloc_count": 0,
+            "alloc_bytes": 0
+          },
+          "incoming": [
+            {
+              "caller": 901,
+              "callee": 902,
+              "calls": 36
+            },
+            {
+              "caller": 925,
+              "callee": 902,
+              "calls": 78
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 903,
+            "name": "declaration_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 428,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 16497,
+              "end": 16906
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 41287,
+              "end": 41325
+            },
+            "calls": 108,
+            "alloc_count": 23330,
+            "alloc_bytes": 3388514
+          },
+          "incoming": [
+            {
+              "caller": 901,
+              "callee": 903,
+              "calls": 3
+            },
+            {
+              "caller": 925,
+              "callee": 903,
+              "calls": 105
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 921,
+            "name": "called_function",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 944,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 38979,
+              "end": 39582
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 44813,
+              "end": 44837
+            },
+            "calls": 301,
+            "alloc_count": 21880,
+            "alloc_bytes": 1608840
+          },
+          "incoming": [
+            {
+              "caller": 901,
+              "callee": 921,
+              "calls": 33
+            },
+            {
+              "caller": 925,
+              "callee": 921,
+              "calls": 268
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 923,
+            "name": "expression_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 667,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 25262,
+              "end": 32243
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 44857,
+              "end": 44879
+            },
+            "calls": 301,
+            "alloc_count": 260722,
+            "alloc_bytes": 31933144
+          },
+          "incoming": [
+            {
+              "caller": 901,
+              "callee": 923,
+              "calls": 33
+            },
+            {
+              "caller": 925,
+              "callee": 923,
+              "calls": 268
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 934,
+            "name": "expression_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 667,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 25262,
+              "end": 32243
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 44638,
+              "end": 44660
+            },
+            "calls": 21,
+            "alloc_count": 1531,
+            "alloc_bytes": 244060
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 934,
+              "calls": 21
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 949,
+            "name": "expression_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 667,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 25262,
+              "end": 32243
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 44419,
+              "end": 44441
+            },
+            "calls": 5,
+            "alloc_count": 30,
+            "alloc_bytes": 9880
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 949,
+              "calls": 5
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 954,
+            "name": "class_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 906,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 37437,
+              "end": 38703
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43128,
+              "end": 43157
+            },
+            "calls": 2,
+            "alloc_count": 1571,
+            "alloc_bytes": 224336
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 954,
+              "calls": 2
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 967,
+            "name": "expression_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 667,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 25262,
+              "end": 32243
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 44725,
+              "end": 44747
+            },
+            "calls": 2,
+            "alloc_count": 222,
+            "alloc_bytes": 25720
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 967,
+              "calls": 2
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 968,
+            "name": "block_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 938,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 38705,
+              "end": 38977
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43745,
+              "end": 43764
+            },
+            "calls": 2,
+            "alloc_count": 559,
+            "alloc_bytes": 65584
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 968,
+              "calls": 2
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 969,
+            "name": "pattern_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 795,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 32245,
+              "end": 33878
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43897,
+              "end": 43918
+            },
+            "calls": 2,
+            "alloc_count": 18,
+            "alloc_bytes": 8704
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 969,
+              "calls": 2
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 970,
+            "name": "block_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 938,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 38705,
+              "end": 38977
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 44127,
+              "end": 44150
+            },
+            "calls": 2,
+            "alloc_count": 610,
+            "alloc_bytes": 70342
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 970,
+              "calls": 2
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 975,
+            "name": "expression_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 667,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 25262,
+              "end": 32243
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43565,
+              "end": 43591
+            },
+            "calls": 1,
+            "alloc_count": 136,
+            "alloc_bytes": 17872
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 975,
+              "calls": 1
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 977,
+            "name": "block_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 938,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 38705,
+              "end": 38977
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43602,
+              "end": 43624
+            },
+            "calls": 1,
+            "alloc_count": 107,
+            "alloc_bytes": 13872
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 977,
+              "calls": 1
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 978,
+            "name": "block_code",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 938,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 38705,
+              "end": 38977
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43639,
+              "end": 43662
+            },
+            "calls": 1,
+            "alloc_count": 107,
+            "alloc_bytes": 13872
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 978,
+              "calls": 1
+            }
+          ],
+          "subtracted": true
+        },
+        {
+          "data": {
+            "site_index": 979,
+            "name": "function_code_value",
+            "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+            "line": 847,
+            "definition_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 34430,
+              "end": 35462
+            },
+            "call_site_span": {
+              "file": "/tmp/lab113-builder/A/src/emit/printer.xsh",
+              "start": 43034,
+              "end": 43063
+            },
+            "calls": 4,
+            "alloc_count": 1702,
+            "alloc_bytes": 212864
+          },
+          "incoming": [
+            {
+              "caller": 925,
+              "callee": 979,
+              "calls": 4
+            }
+          ],
+          "subtracted": true
+        }
+      ],
+      "upper_bound": 1887302
+    }
+  ]
+}
