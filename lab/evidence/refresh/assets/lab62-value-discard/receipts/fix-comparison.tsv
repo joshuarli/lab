@@ -1,0 +1,4 @@
+case	start-offset	end-offset	inserted-bytes-hex	prefix-matches	insertion-matches	suffix-matches	exact-corresponding-accepted-line	other-diagnostic-count
+luna-pre4-image-promote-2	1488	1488	6c6574205f203d20	true	true	true	54	0
+luna-pre4-image-promote-3	2056	2056	6c6574205f203d20	false	false	false	65	3
+luna-pre4-release-assets-1	1565	1565	6c6574205f203d20	true	true	true	56	0

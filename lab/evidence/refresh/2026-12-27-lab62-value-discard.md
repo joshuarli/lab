@@ -119,3 +119,138 @@ Budget 6 checker-only original author arms, 18 owned checker invocations,
 at most 22 owned runtime arms (11×2), 30s each, five CPU minutes.
 No author/consumer/service/test subprocess execution, model, sealed
 input, compiler build, product/source or issue changes without approval.
+
+## Results
+
+Exact prereg 9883505a5fa0a880987f1a3b98e48355cba5cd70 pushed before
+any check or runtime execution. On released4201 x86-64 Crabc, six
+exposed checker-only arms and eighteen owned checker controls completed.
+Ten accepted owned non-builtin sources actually executed under normal
+and forced frames, **20 runtime arms**. No author program or service
+execution, no checker fix application to author code, test subprocess,
+real linker execution, live host operation, model, sealed task,
+compiler build or product edit.
+
+### Existing structured repair matches accepted bytes
+
+All three original submitted files exit2, all three exact preexisting
+accepted files exit0. All three historical ignored-result diagnostics
+reproduced on this release. Other than the success payload discard,
+only image-promote-3 has other errors (two duplicate-name, one
+standard-module-shadow). The current structured fix is insertion of
+eight bytes (let _ = followed by space; hex 6c6574205f203d20).
+
+| Pair | Actual diagnostic line and offset | Prefix / insertion / suffix equal to preexisting accepted? | Existing accepted call line |
+| --- | --- | --- | --- |
+| luna-pre4-image-promote-2 | 54, 1488 | yes / yes / yes | 54 |
+| luna-pre4-image-promote-3 | 67, 2056 | no / no / no (other edits) | 65 |
+| luna-pre4-release-assets-1 | 56, 1565 | yes / yes / yes | 56 |
+
+Offsets are actual byte offsets from original diagnostic, all
+zero-width. Comparison checked the original prefix, existing accepted
+insertion bytes and accepted suffix against original suffix at the
+offset; no revised author source was assembled or written. For the
+third, the actual existing accepted line matches the left/right
+slices of the original offending line around the insertion; the
+overall program is not a one-edit repair. Exact comparison TSV and
+raw checker diagnostics are archived. These are actual deterministic
+repair outputs that correspond to *already accepted source*, not a
+fresh repair experiment, program execution, or new author success
+measure. The pre5 aggregate remains a separate cohort, and its raw
+individual programs were not available.
+
+### Actual statement semantics
+
+18/18 preregistered checker outcomes match. The bare-success fixture
+produces check.ignored-result for a propagated Record payload with one
+insertion. Raw Result statement rejects with no fix. Guarded bare
+success rejects with no insertion; diagnostic explains binding or
+explicit if block. Discarded list push emits a specific copy-update
+diagnostic (returns a new list and leaves items unchanged) with no
+insertion. Bool statement reports check.bool-statement (the distinct
+assert suggestion); we did not apply it. Marked builtin test.expect
+with ? checks as expected, without ? raw Result rejection; test.run_script
+with ? rejects ignored success payload. Neither builtin fixture executes.
+
+All 20 runtime arms on the ten accepted non-builtin sources have
+identical normal/forced exit/status bytes; 14 exit0, four expected
+exit3, two expected exit7. Empty stderr except the propagated typed
+failure diagnostics.
+
+| Control | Actual status / stdout, escaped newline |
+| --- | --- |
+| discard-success | 0 / publish\nafter\n |
+| discard-failure | 3 / publish\n |
+| raw-discard-failure | 0 / publish\nafter\n |
+| unit-success | 0 / commit\nafter\n |
+| unit-failure | 3 / commit\n |
+| guarded-block | 0 / after\n |
+| copy-intentional-discard | 0 / 1\n |
+| copy-assign | 0 / 2\n |
+| int-final | 7 / empty |
+| plain-unit | 0 / note\nafter\n |
+
+Propagated discard-failure produces actual Failure.Broken: not
+published at 13:9–13:24 in both modes; unit-failure actual
+Failure.Broken: not committed at 13:1–14:1, both actual status3.
+Raw explicit discard suppresses the error intentionally as data and
+continues, its stdout coincides with success:
+dae104a9f25b18099571c35a80c9079550f29aea91b0d3ad8f9eea5d43aa2f33.
+This is a meaningful contrast, not an alternative fix. Rewriting
+all bare Result statements to silent discard would remove propagation
+intent; rewriting unwrapped copy updates to discard would silently
+lose intended updates. The final integer status7, guard side-effect
+skip and separate Bool/assert behavior also distinguish statement
+contracts. A bare successful payload with explicit ? currently
+rejects before execution; no actual alternative grammar was executed,
+so no claim about a prospective change's precise runtime.
+
+The selected current XLD caller fits(...) uses the existing explicit
+validation-discard idiom; preserving its failure propagation is
+important. No real XLD code was run. The explicit signature-level
+test.expect discardability is a real narrow exception intentionally
+authored in the registry and validated by checker controls, not a
+reason to make all Result payloads implicitly discardable.
+
+## Decision
+
+**No language or diagnostic change for this observed Luna cluster.**
+The current structured fix already matches two exact independently
+accepted one-edit counterparts and the third corresponding
+call-line change. The existing rule/guide communicates intentional
+discard, and the checker offers a deterministic source insertion
+at the correct eligible location. Preserve explicit statement meaning:
+Unit and Result[Unit] rules, apply propagation before intentionally
+discarding another value, raw Result handling as data, copy-update,
+guard and final exit-int boundaries. Do not broaden inferred discard
+or expose a user-defined discardable-signature mechanism without an
+actual stronger need. Exact checker repair is already available; the
+evidence does not establish a need for an alternative syntax, and
+removing this rule from the guide without broader real author evidence
+is not justified. No new issue, grammar patch, repair applied or
+production change. Await actual fresh Luna evidence in the exposed
+authorized cohort before revisiting these closed author cases.
+
+## Evidence and reproduction
+
+[Assets](assets/lab62-value-discard/) include exact selection hashes,
+all 18 owned sources, checker stdout/status, 20 runtime stdout/stderr
+pairs, original raw SHA ledger (checker timing stderr hashes only),
+and fix-comparison.tsv. Only disposable absolute paths and executable
+path normalize to WORKDIR/PINNED_XSH labels in the archive; raw runtime
+diagnostic bytes agreed before normalization. Prereg manifest unchanged.
+Final SHA256SUMS digest
+940b30b552d4dab01304ffb54262d09d2c825fa1278f013a4da284d96dbe6672
+(90 entries; verified).
+
+Verify pinned release binaries and selection. Copy each original
+submitted/accepted to main.xsh and existing svc module to svc.xsh in
+private cwd; run only xsht check --format json main.xsh, cache off,
+XSH_MODULE_PATH private root, 30s bound. For the three emitted fixes,
+check prefix/insert/suffix against the unchanged preexisting accepted
+files at exact byte offset as described; no fixed source generation or
+execution. For the owned controls run checker only on every file,
+then execute the ten accepted non-builtin names from run-status.tsv
+using xsh FILE under normal and XSH_INTERNAL_TEST_FORCE_FRAMES=1.
+Never execute the builtin test scripts, author files or rejected
+controls. Compare exact status/bytes, not timing.
