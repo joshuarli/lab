@@ -1,0 +1,892 @@
+{
+  "passed": 724,
+  "total": 724,
+  "killed": 8,
+  "mutants": 8,
+  "precision": {
+    "selector": {
+      "minimal": 160,
+      "observations": 160,
+      "exactPredicted": 160
+    },
+    "core": {
+      "minimal": 81,
+      "observations": 160,
+      "exactPredicted": 160
+    }
+  },
+  "overapproxPairs": [
+    "1,0",
+    "1,2",
+    "1,4",
+    "1,6",
+    "2,0",
+    "2,1",
+    "2,4",
+    "2,5",
+    "3,0",
+    "3,1",
+    "3,2",
+    "3,4",
+    "3,5",
+    "3,6",
+    "4,0",
+    "4,1",
+    "4,2",
+    "4,3",
+    "5,0",
+    "5,1",
+    "5,2",
+    "5,3",
+    "5,4",
+    "5,6",
+    "6,0",
+    "6,1",
+    "6,2",
+    "6,3",
+    "6,4",
+    "6,5",
+    "7,0",
+    "7,1",
+    "7,2",
+    "7,3",
+    "7,4",
+    "7,5",
+    "7,6"
+  ],
+  "sizes": {
+    "scopeV2": {
+      "chars": 1701,
+      "words": 140
+    },
+    "scopeS": {
+      "chars": 1260,
+      "words": 117
+    },
+    "scopeH": {
+      "chars": 1685,
+      "words": 137
+    },
+    "expandedV2": {
+      "chars": 2669,
+      "words": 135
+    },
+    "expandedClassless": {
+      "chars": 2640,
+      "words": 129
+    },
+    "reportAdapters": {
+      "chars": 820,
+      "words": 44
+    },
+    "adaptedClassless": {
+      "chars": 3460,
+      "words": 173
+    }
+  },
+  "mutationResults": [
+    {
+      "arm": "selector",
+      "mode": "wrongSelector",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "arm": "selector",
+      "mode": "subtractSelector",
+      "killed": true,
+      "actual": {
+        "ok": false,
+        "diagnostic": {
+          "code": "T_UNUSED_SELECTOR",
+          "message": "cleanup outcome absent Flow.A",
+          "line": 8,
+          "column": 13
+        }
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "arm": "selector",
+      "mode": "cleanupOrder",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always",
+          "selected"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "arm": "selector",
+      "mode": "eagerLater",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "later",
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "arm": "core",
+      "mode": "swallowAll",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.B",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "arm": "core",
+      "mode": "alwaysBeforeBody",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "outer-always",
+          "inner-always",
+          "inner",
+          "outer"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "inner",
+          "inner-always",
+          "outer",
+          "outer-always"
+        ]
+      }
+    },
+    {
+      "arm": "core",
+      "mode": "eagerLater",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "later",
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "arm": "core",
+      "mode": "dropTail",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.B",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.B",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    }
+  ],
+  "canonicalCases": [
+    {
+      "name": "S selected",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "H selected",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "V2 selected",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      },
+      "classifiedV2": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "classification": "alt",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "S bypassed",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "H bypassed",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "V2 bypassed",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "classifiedV2": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.A",
+          "classification": "alt",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "symbolic precision distinction",
+      "passed": true,
+      "actual": {
+        "selector": {
+          "labels": [],
+          "masks": [
+            []
+          ]
+        },
+        "core": {
+          "labels": [
+            "Flow.A",
+            "Flow.C"
+          ],
+          "masks": [
+            []
+          ]
+        }
+      },
+      "expected": {
+        "selector": {
+          "labels": [],
+          "masks": [
+            []
+          ]
+        },
+        "core": {
+          "labels": [
+            "Flow.A",
+            "Flow.C"
+          ],
+          "masks": [
+            []
+          ]
+        }
+      }
+    },
+    {
+      "name": "plan explicit class adapter selector invalid",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "decisions": [],
+            "kind": "fail",
+            "label": "Plan.Invalid",
+            "payload": "i"
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "kind": "fail",
+            "label": "Plan.Invalid",
+            "payload": "i",
+            "decisions": []
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "plan explicit class adapter core stopped",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "decisions": [],
+            "kind": "cancel",
+            "label": "Plan.Stopped",
+            "payload": "j"
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "kind": "cancel",
+            "label": "Plan.Stopped",
+            "payload": "j",
+            "decisions": []
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "diff explicit class adapter selector conflict",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "changes": [],
+            "kind": "fail",
+            "label": "Diff.Conflict",
+            "payload": "c",
+            "same": "0"
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "kind": "fail",
+            "label": "Diff.Conflict",
+            "payload": "c",
+            "same": "0",
+            "changes": []
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    }
+  ]
+}
