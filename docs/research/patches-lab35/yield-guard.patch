@@ -1,0 +1,11 @@
+diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
+--- a/src/parser/parser.xsh
++++ b/src/parser/parser.xsh
+@@ -5627,6 +5627,6 @@
+     s = single.cursor
+     arrow_done = true
+-  } else if minimum == 0 and yield_follows(s) {
++  } else if minimum == 0 and s.kind == .Word and s.text == "yield" and yield_follows(s) {
+     let keyword = if exact_word(s) { s } else { escaped_keyword(s) }
+     let after = scanner.scan(keyword)
+     s = after
