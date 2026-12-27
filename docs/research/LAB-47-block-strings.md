@@ -1,5 +1,5 @@
 # LAB-47: Ordinary triple-string lexical and block margin composition
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -24,4 +24,11 @@ of other forms and missing coverage; negative controls both layout
 and invalid margin.
 
 ## Decision
-Pending.
+**Refine this narrow component.** 25,144 actual selected rows, 22,982
+admitted, 2,162 explicit refusals; 58,830 token records, 235 admitted
+lexical diagnostics, 1,529 independent decoded values including 357
+ordinary triples, all exact. Both preregistered mutants detected
+intended errors, all prior identities/controls preserved. Actual CRLF,
+tab/blank/Unicode margins and suffix-disabled rows qualified; no lone-CR
+positive in observed sample. This is not full lexer/parser/native
+qualification or production approval. Exact evidence linked above.

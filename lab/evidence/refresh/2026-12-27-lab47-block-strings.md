@@ -164,3 +164,101 @@ and new admitted/refused paths, complete exact independent available
 values; mutants detect intended defect. Explicit class gaps as above.
 Refine narrow slice only; whole frontend, contextual interpolation,
 other quote types and native backend separate open gates.
+
+## Outcome (2026-12-27 UTC): refine narrowly
+Actual source check and lint clean (two files each); only pre-run
+correction removed needless List[Str] annotation from inferred
+`pieces`. No adaptive post-result source/eligibility changes. Full
+oracle ZIP SHA unchanged before and after. Three actual interpreter
+runs exited 0/1/1, all stderr empty, wall
+10.937s / 13.874s / 15.170s; these are qualification observations,
+not a benchmark.
+
+### Exact independent selection
+Streamed all 44,559 official full source rows; identical 24,918
+previous full ordinal/name/group/source/oracle token records and same
+130 previously derived fragments, previous eligible diagnostics and
+decoded values preserved exactly. Full-row eligibility 22,511 ->
+22,809 (+298; no narrowing). Total 25,144 unique ordinal + origin +
+group identities; 226 derived rows (130 prior, 96 additional).
+Additional 96 actual-derived controls comprise 85 distinct source
+spellings: 10 overlaps across groups, one shared by three. These are
+not independent additional programs. All original byte offsets,
+source and decoded-value hashes and parser diagnostic ranges are in
+the compact 96-new-controls manifest; old 130 exact controls remain
+in LAB40. All actual new classes present, no fabricated controls:
+- Structural nonempty margin 8, zero margin 8, blank line 8, partial
+  blank margin 7, tab margin 2, CRLF 1, Unicode blank 1.
+- Triple inline 8, suffix-disabled 8 (source suffix bytes/tokens
+  preserved), escaped 8, malformed EOF 8.
+- Invalid parser block margin 7, interpolation 8, invalid lexical
+  escape 8, invalid UTF8 6.
+The classes with fewer than eight exhausted exact distinct eligible
+spellings (no replacement). The observed derived CRLF source has 3 CRLF
+breaks and no lone CR; all admitted ordinary triple records contain 9
+CRLF occurrences across 3 records (including repeated controls), no
+lone CR. Thus lone-CR positive coverage is explicitly missing.
+Prior raw-dollar positive coverage remains missing.
+
+### Actual semantics and controls
+**22,982 admitted; 2,162 explicit no-output refusals; 58,830 token
+records; 235 admitted lexical diagnostics; 1,529 independently exposed
+decoded text values, including 357 ordinary triple tokens/values.**
+All 44 keyword IDs and 46 token tags; zero count/tag/keyword/span/
+lexeme/diagnostic/decoded-value differences, zero false refusal/wrong
+admission or partial refuse, zero unqualified decoded values.
+Ordinary newline17, EOF21 diagnostics (EOF includes 8 exact new
+triple fragments). Candidate explicitly refuses 9 invalid block
+margin/decoder cases; actual parser diagnostic code/ranges in manifest
+are evidence of ineligibility, **not** a claim that the pilot emits
+full parser diagnostics. Raw text199/regex198/env201, single593/triple5,
+raw-backslash3, raw-dollar0, raw newline16/EOF17, original 32 UTF8
+comment controls still checked.
+
+Mutant A changes only the suffix-boundary guard to return untrimmed
+text whenever opening>0 (after prior structural opening/closing checks).
+It exits1 with 50 differences: 41 ordinary-triple value diffs including
+all 8 nonempty-margin derived controls, plus 9 wrong admissions
+including all 7 invalid-margin controls; no token/span/lexical
+diagnostic difference on the admitted comparisons. Mutant B changes
+only missing-margin refusal to reset matched=0 for that deficient
+nonblank line, preserving unmatched bytes but admitting invalid
+layout. It exits1 with 9 wrong admissions including all 7 exact
+invalid-margin controls, zero other diffs. These actual negative
+checks establish that the experiment is sensitive both to block text
+semantics and fail-closed parser-side margin admission.
+
+### Replay and SHA256
+Use exact pinned xsh/xsht/Node and unchanged official ZIP above.
+From scratch containing candidate, numeric module, and projector:
+```sh
+unzip -p "$official_zip" | node select.mjs > selection.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection.ndjson > cases.json
+XSH_MODULE_PATH="$PWD" "$xsht" check block-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" "$xsht" lint block-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off "$xsh" block-lexer.xsh cases.json
+sed 's/return untrimmed unless horizontal(source, closing + 3, suffix_end)/return untrimmed when opening > 0 or !horizontal(source, closing + 3, suffix_end)/' block-lexer.xsh > mutant-layout.xsh
+sed 's/return null when matched != margin_size and !blank_line(source, at, line_end) # missing margin/if matched != margin_size and !blank_line(source, at, line_end) { matched = 0 } # missing margin/' block-lexer.xsh > mutant-margin.xsh
+# Evaluate each mutant in identical environment with exact cases; exit1.
+```
+All source/selection/outputs checked into `lab/singularity/lab47-block-strings/`,
+full projected cases regenerated, not duplicated.
+- block-lexer.xsh 5db0ea166d93fd5000bc80eb2a3c5bf0b48cf2820b4628e37dfba4c754cc3194
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- select.mjs c4a149fe8870c7b7c693056dcec3584641cac3fa75ae20d1a077b2bc95e47af8
+- cases.json 60b61b2f6dbc32104de4bd22cc2cdc4ab9ce3af2a571383f646f9a8f0d50a263
+- selection.ndjson 8944d8219b0b29c89e6cf92c8dbf90b570d2cfd219c388d0da1042a5865e9a87
+- derived-manifest.jsonl db6a686604b7a7fd45be0470b0bd8ad114dad47964ebad6186ff4ff4e90ff375
+- selection-summary.json fcff2146de17162e2cde095fa580694da7a10ae11baca372c7551c5fcca07ce9
+- positive.stdout 1be1de3f1f4472daa48cdbc100376f85b57932ad7ebfe905bb47b873d37bd93d
+- mutant-layout.xsh 3aad9cb75fcd8b9d201ac8a92ca7f2346867f82f6bf40e51f507882cf474f0a8
+- mutant-layout.stdout 462e4e039d1b31418b07f6da0a20480a2b1cd050f22220ba371c9b95deab71d3
+- mutant-margin.xsh 48dffc2452636676aae7735620e9ec00b990bac12fe9651e709e1bbd05726ff4
+- mutant-margin.stdout ee58ecec06234399225e26d6d42c987985b9ff277119f10e8a0e6e57826e30fe
+
+Refine flat source-start and ordinary valid quote composition, no
+production promotion. This small component has a clean direct
+oracle, but command interpolation, f/b/p/g/etc contextual string forms,
+full parser diagnostic output, complete syntax coverage, native
+bootstrapping and compiler economics remain open. Do not infer broad
+self-hosted frontend or runtime performance.
