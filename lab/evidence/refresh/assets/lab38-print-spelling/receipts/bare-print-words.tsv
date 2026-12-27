@@ -1,0 +1,16 @@
+case	line	column	word	suggested-replacement	matching-accepted-print-lines	all-submitted-diagnostic-count
+glimmer-pre2-csv-join-1	63	7	joined	$joined	67	2
+glimmer-pre2-hosts-merge-1	59	12	m	$m	56	1
+glimmer-pre2-tag-sync-1	107	10	fail_kind	$fail_kind	105	1
+glimmer-pre2-tag-sync-2	222	21	text	$text	222	1
+glimmer-pre2-timeout-run-2	5	10	msg	$msg	-	3
+glimmer-pre3-cart-checkout-2	82	7	primary	$primary	82	2
+glimmer-pre3-cart-checkout-2	84	9	leak	$leak	84	2
+glimmer-pre3-cart-checkout-3	76	9	failure	$failure	74	1
+glimmer-pre3-port-conflicts-5	142	9	c.text	$c.text	142	3
+glimmer-pre3-tsv-pivot-3	80	12	line	$line	80	4
+glimmer-pre3-tsv-pivot-3	121	12	e.message	$e.message	121	4
+neutrino-pre4-install-manifest-5	109	9	text	$text	-	24
+neutrino-pre4-kconfig-merge-6	82	7	out	$out	82	1
+neutrino-pre4-log-rotate-2	37	12	err	$err	-	18
+neutrino-pre4-mirror-verify-3	122	19	line	$line	-	3

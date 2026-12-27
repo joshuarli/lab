@@ -1,0 +1,9 @@
+42 a b 3 20 a/../b
+plain  7 true
+pad=0042
+mark 1
+mark 2
+1 2
+42
+--flush
+finished
