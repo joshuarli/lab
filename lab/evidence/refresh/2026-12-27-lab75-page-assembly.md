@@ -120,3 +120,79 @@ thread peak. If no effect or correctness failure hold/reject honestly.
 Even positive remains source-level generic builder economic evidence;
 no actual checkpoint/observer or allocation-failure equivalence,
 no production/consumer migration, no C6 benchmark, no core build.
+
+## Actual matched phase2 outcome (2026-12-27 UTC)
+
+Exact A/B candidate/reference files as frozen, edge fixture SHA
+bcfc1a672c88cd4e86a89cccc924691b361e7ad67c532dbbd12bca64585a095b,
+stats fixture SHAf56b78e15203588a36c863e15cbd92b14b61c0dc72be0d9bcdb7ffffe13f0986.
+Both actual `xsht check gate.xsh edge.xsh stats.xsh` accepted3 files
+status0. A/B gate and independent edge direct normal and canonical
+force-marker **8/8**, status0 empty stderr, same exact bytes.
+All actual reference five canonical 4096-byte pages match complete
+hex output SHA a6802bab802c91e2a937df89395d567ec33b06e06d87fcf3f348d30525ef0636.
+Seven exact typed errors match across every variant/mode:
+- Range: page number must be positive (before invalid size/cell)
+- Corrupt: invalid page size 513 (before bad cell)
+- Corrupt: page 1 encoding requires a 100-byte database header prefix
+- Misuse: interior page requires a right child
+- Misuse: cell kind does not match a leaf table page
+- TooBig: cells do not fit on the page
+- Misuse: cell kind does not match a leaf table page (later invalid cell
+  before eventual fit error from earlier valid cells).
+
+Repeated page1 content/payload/prefix aliases retained exact values and
+encoded output identical; reserved32 bytes zero, prefix100 bytes identical.
+65536 empty page content_raw=0000 and decoded cells empty, actual CRC
+2079217613. Entire edge stdout SHA
+befb0eb6d3b1727b6cb8eca6237fe8f4746ab7747b9ac652e687d8ae5b3eaba4
+all four. All four existing test runs (A/B ordinary/marker) selected exact
+eight original native test IDs and **32/32 passed**, zero failed/skipped/
+cancelled/timeout/not executed. Includes 60 seeded round trips per run,
+all four page kinds, compact freeblock, overflow, page1, freelist.
+Two prospectively excluded decode-only tests not qualified. Receipts include
+selected IDs and actual case_finished counts; no interpretation of test times.
+
+### Allocation-only matched actual page operation
+
+Six ordinary `runtime-stats` trials complete tracking_active=true status0,
+empty stderr, each re-encoding full five actual pages and **asserting every
+output against frozen exact reference bytes**. All matched output; N5
+CRC sum40686309220, N30 244117855320. Same source input/expected data hashes
+unchanged after all executions. [Exact compact machine receipts](2026-12-27-lab75-page-controls.jsonl)
+retain actual raw report SHA, output hashes, status, selected test IDs and
+per-case outcomes; allocation fields only, no timing.
+
+| Repeats × five real pages | A requested alloc count | B | A requested bytes | B | A peak thread balance | B |
+|---:|---:|---:|---:|---:|---:|---:|
+|5|113133|10987|8,128,321|1,798,239|309380|185732|
+|30|665159|52244|46,453,097|8,464,939|311236|187844|
+|30 repeat|665159|52244|46,453,097|8,464,939|311236|187844|
+
+Measured execution requested bytes −77.88% and −81.78%, requested allocation
+counts −90.29% and −92.15%, peak thread balance −39.97% and −39.65%
+(respectively). N30 repeat exactly reproduces all six counters. Difference
+N30−N5 (125 actual additional encodes): requests A552026 B41257;
+bytes A38,324,776 B6,666,700, i.e. −82.60% incremental requested bytes.
+Exceeds both predeclared ≥10% materiality and no-increased-peak criterion.
+Allocated request traffic and saturating thread-local peak balance are
+not retained process/RSS, exclusive stage cost or speed. This is actual
+narrow isolated source-level encoding work (including common setup/oracle),
+not whole DB SQL engine, actual native candidate, C6 qualification or
+shipping result. Source shape deliberately removes per-byte operations
+and likely different checkpoints; exact interruption, observer and
+allocation-exhaustion schedule unproven. No production change or merge.
+
+Reproduce from exact snapshot: decode the two small archived gzip/base64
+fixtures to input.db and expected.bin and verify SHA above. Copy exact
+XSQLite source + xsht-config.ini and only unmodified tests/storage/page.xsh
+into two separate scratch roots. Copy frozen gate/edge/stats scripts;
+apply page.patch only to B (verify source hashes). Use exact deployed
+pinned xsh/xsht and same config; check three scripts per variant, execute
+gate/edge with ordinary and XSH_INTERNAL_TEST_FORCE_FRAMES=1, compare full
+reference stdout; select eight exact IDs `tests/storage/page.xsh::page_…`
+per registration, xsht test -j1 --exact-id repeated, ordinary and marker.
+Run ordinary XSH_PREPARED_CACHE=off xsht runtime-stats --json output
+stats.xsh -- input.db expected.bin 5 and30 plus 30 repeat. No benchmark
+timing reliance; profile only unchanged reference gate if rechecking
+attribution, not old censored whole replay.
