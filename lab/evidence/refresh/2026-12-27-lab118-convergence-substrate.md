@@ -507,3 +507,16 @@ Park narrowly optimizing this confirmed low-root-share callsite;
 seek genuine aggregate layout/ownership after schema integration,
 not speculative scalar micro-tuning. No overinterpretation of nested
 inclusive attribution or assumed native physical allocation.
+
+Final full refactor regression on exact prepared source:
+1,424 default prior cases, 1,211 success/168 actual expected faults/
+2 fuel budgets/43 refusals/0 holds, 4,143 exact mode result/error/fuel
+comparisons, zero mismatch. All 29 ordered batch summaries/stderr
+byte-identical to previously qualified Result receipts, all prior
+11 and Result24 check-only controls both ordinary/forced byte-identical
+to previous exact source. No malformed execution. Full exact raw
+[prepared-once manifest](../../singularity/convergence/evidence/prepared-once/manifest.tsv).
+Actual matched allocation improvement only for repeated auth of
+same immutable Program; no repeated absolute CPU or native speed
+claim, keep guarded source-only scope. Next finite generalized schema
+integration against this exact baseline.
