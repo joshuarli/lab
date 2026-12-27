@@ -83,7 +83,7 @@ elif phase=='profile':
             d=json.loads((receipt/name/'profile.json').read_text()); assert d['complete'] and d['execution_status']==0
             sites={}
             for target in ('duplicate_members','transpile','parse_one','parse'):
-                selected=[s for s in d['sites'] if s['name']==target and s['kind']=='function']
+                selected=[s for s in d['sites'] if s['name']==target and s['kind'] in ('pure','proc')]
                 # Inclusive allocations; target functions are named and only called from same modules.
                 sites[target]=dict(calls=sum(s['calls'] for s in selected),alloc_count=sum(s['alloc_count'] for s in selected),alloc_bytes=sum(s['alloc_bytes'] for s in selected),n=len(selected),files=sorted(set(s['file'].replace(str(trees[arm]),'') for s in selected)))
             assert sites['duplicate_members']['calls']>0,sites
