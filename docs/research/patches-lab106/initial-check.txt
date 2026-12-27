@@ -1,0 +1,41 @@
+Ownership.lean:112:19: error: unsolved goals
+case cons
+V : Type
+h : Heap V
+a : Nat
+cell : Cell V
+r : Ref
+rest : List Ref
+ih : (∀ (r : Ref), r ∈ rest → r.address ≠ a) → project (write a cell h) rest = project h rest
+safe : ∀ (r_1 : Ref), r_1 ∈ r :: rest → r_1.address ≠ a
+headSafe : r.address ≠ a
+tailSafe : ∀ (t : Ref), t ∈ rest → t.address ≠ a
+⊢ ∀ (a_1 : Ref), a_1 ∈ rest → read (write a cell h) a_1 = read h a_1
+Ownership.lean:117:57: error: This simp argument is unused:
+  ih tailSafe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [project, read_write_other h a cell r headSafe, project]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Ownership.lean:223:5: error: unexpected token 'prefix'; expected '_' or identifier
+Ownership.lean:223:11: error: unexpected identifier; expected ':'
+Ownership.lean:224:31: error: unexpected token ','; expected ':'
+Ownership.lean:225:26: error: unexpected token '++'; expected ':'
+Ownership.lean:226:18: error: unexpected token 'with'; expected ':'
+Ownership.lean:237:5: error: unexpected token 'prefix'; expected '_' or identifier
+Ownership.lean:237:11: error: unexpected identifier; expected ':'
+Ownership.lean:238:31: error: unexpected token ','; expected ':'
+Ownership.lean:239:53: error: unexpected token '++'; expected ':'
+Ownership.lean:241:47: error: unexpected token '++'; expected ':'
+Ownership.lean:243:47: error: unexpected identifier; expected ':'
+'Ownership.lookup_write_same' depends on axioms: [propext]
+'Ownership.lookup_write_other' depends on axioms: [propext]
+'Ownership.project_noninterference' depends on axioms: [sorryAx]
+'Ownership.fresh_not_reachable' depends on axioms: [propext]
+'Ownership.success_noninterference' depends on axioms: [propext, sorryAx]
+'Ownership.ownership_observational_equality' depends on axioms: [propext, sorryAx]
+'Ownership.structural_difference' depends on axioms: [propext]
+'Ownership.exclusive_last_use_update' depends on axioms: [propext, sorryAx]
+Ownership.lean:308:14: error(lean.unknownIdentifier): Unknown constant `first_semantic_failure`
+Ownership.lean:309:14: error(lean.unknownIdentifier): Unknown constant `checked_failure_preserves_heap`
