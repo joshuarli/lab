@@ -43,3 +43,11 @@ controls pass, derive mathematical proof and bounded implementation
 contract; hold all actual implementation absent a production owner,
 compiler verification, matched observer/interrupt qualification and actual
 consumer benefit. No core build, no XSH/XLD writes, no new model calls.
+
+## Fixture correction before execution
+Frozen v1 check was rejected by the actual checker (exit 2): mixed list inferred
+Int/Null and equality List[Int] vs List[Int?]; nested nominal error constructor
+pattern unknown. No execution attempted. Correction v2 fixes list contextual
+types and uses explicit error kind narrowing and payload; no input or
+expectations changed. V1 remains archived. Finite model passed independently;
+no changes to model.
