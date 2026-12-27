@@ -1,0 +1,16 @@
+{
+  "encoding": "strip newline from chunks and concatenate, base64 then gzip decode JSON; each file content utf-8 or base64 per row",
+  "files": 57,
+  "gzip_bytes": 28254,
+  "gzip_sha256": "655658d04443cf3c73e1374a2e28d996dc5e6e32ee587910b3e8d4e9bfba1471",
+  "parts": [
+    {
+      "bytes": 37673,
+      "name": "evidence-00.gzip.b64",
+      "sha256": "d5093de74b4c91ce6cc71df92caa9e5b54ef03ca996599182e91ec6f8ad43d21"
+    }
+  ],
+  "raw_bytes": 332123,
+  "raw_sha256": "4e123e267202ba869d180b095907ac773defd43244342f4e27608b2a279fea0a",
+  "schema": 1
+}
