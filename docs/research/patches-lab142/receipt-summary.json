@@ -1,0 +1,893 @@
+{
+  "passed": 1997,
+  "total": 1997,
+  "killed": 5,
+  "mutants": 5,
+  "oldBroad": {
+    "guarded": 46,
+    "nested": 410
+  },
+  "metrics": {
+    "count": 1348,
+    "rows": 211671,
+    "normalizations": 350582,
+    "inputTerms": 403620,
+    "peakTerms": 4,
+    "peakAtoms": 3,
+    "andPairs": 88582,
+    "subsumptionChecks": 76300,
+    "substitutions": 18463,
+    "guardCalls": 2713,
+    "capRefusals": 0
+  },
+  "oldSymbolicBytes": 851,
+  "conditionalSymbolicBytes": 2013,
+  "symbolic": {
+    "ok": true,
+    "signatures": {
+      "guarded": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"guarded/r1\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"guarded/r2\",\"except\":[]}]}",
+          "'a"
+        ],
+        "result": "'b",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "guarded/r1",
+              "except": [
+                "Flow.A"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "label": "Flow.A",
+              "terms": [
+                [
+                  {
+                    "variable": "guarded/r1",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "guarded/r2",
+                    "label": "Flow.A"
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Flow.B",
+              "terms": [
+                [
+                  {
+                    "variable": "guarded/r1",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "guarded/r2",
+                    "label": "Flow.B"
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Flow.C",
+              "terms": [
+                [
+                  {
+                    "variable": "guarded/r1",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "guarded/r2",
+                    "label": "Flow.C"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "nested": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"nested/r3\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"nested/r4\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"nested/r5\",\"except\":[]}]}",
+          "'a"
+        ],
+        "result": "'b",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "nested/r3",
+              "except": [
+                "Flow.A",
+                "Flow.B"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "label": "Flow.A",
+              "terms": [
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "nested/r4",
+                    "label": "Flow.A"
+                  }
+                ],
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.B"
+                  },
+                  {
+                    "variable": "nested/r5",
+                    "label": "Flow.A"
+                  }
+                ],
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "nested/r4",
+                    "label": "Flow.B"
+                  },
+                  {
+                    "variable": "nested/r5",
+                    "label": "Flow.A"
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Flow.B",
+              "terms": [
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.B"
+                  },
+                  {
+                    "variable": "nested/r5",
+                    "label": "Flow.B"
+                  }
+                ],
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "nested/r4",
+                    "label": "Flow.B"
+                  },
+                  {
+                    "variable": "nested/r5",
+                    "label": "Flow.B"
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Flow.C",
+              "terms": [
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "nested/r4",
+                    "label": "Flow.C"
+                  }
+                ],
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.B"
+                  },
+                  {
+                    "variable": "nested/r5",
+                    "label": "Flow.C"
+                  }
+                ],
+                [
+                  {
+                    "variable": "nested/r3",
+                    "label": "Flow.A"
+                  },
+                  {
+                    "variable": "nested/r4",
+                    "label": "Flow.B"
+                  },
+                  {
+                    "variable": "nested/r5",
+                    "label": "Flow.C"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "oldSymbolic": {
+    "ok": true,
+    "signatures": {
+      "guarded": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"guarded/r1\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"guarded/r2\",\"except\":[]}]}",
+          "'a"
+        ],
+        "result": "'b",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "guarded/r1",
+              "except": [
+                "Flow.A"
+              ]
+            },
+            {
+              "variable": "guarded/r2",
+              "except": []
+            }
+          ]
+        }
+      },
+      "nested": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"nested/r3\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"nested/r4\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"nested/r5\",\"except\":[]}]}",
+          "'a"
+        ],
+        "result": "'b",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "nested/r3",
+              "except": [
+                "Flow.A",
+                "Flow.B"
+              ]
+            },
+            {
+              "variable": "nested/r4",
+              "except": [
+                "Flow.B"
+              ]
+            },
+            {
+              "variable": "nested/r5",
+              "except": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "caps": [
+    {
+      "name": "terms",
+      "diagnostic": {
+        "ok": false,
+        "diagnostic": {
+          "code": "I_ROW_COMPLEXITY",
+          "message": "row disjunction exceeds 64 canonical terms",
+          "line": 1,
+          "column": 235
+        }
+      },
+      "metrics": {
+        "rows": 192,
+        "normalizations": 343,
+        "inputTerms": 1023,
+        "peakTerms": 60,
+        "peakAtoms": 5,
+        "andPairs": 312,
+        "subsumptionChecks": 10854,
+        "substitutions": 14,
+        "guardCalls": 5,
+        "capRefusals": 1,
+        "universe": 3
+      }
+    },
+    {
+      "name": "atoms",
+      "diagnostic": {
+        "ok": false,
+        "diagnostic": {
+          "code": "I_ROW_COMPLEXITY",
+          "message": "row conjunction exceeds 16 canonical atoms",
+          "line": 1,
+          "column": 161
+        }
+      },
+      "metrics": {
+        "rows": 291,
+        "normalizations": 521,
+        "inputTerms": 1498,
+        "peakTerms": 17,
+        "peakAtoms": 16,
+        "andPairs": 323,
+        "subsumptionChecks": 5592,
+        "substitutions": 17,
+        "guardCalls": 17,
+        "capRefusals": 1,
+        "universe": 3
+      }
+    }
+  ],
+  "mutationResults": [
+    {
+      "mode": "dropGuard",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "Flow.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "wrongGuard",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "unionGuard",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "Flow.A",
+            "Flow.B",
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "wrongSubstitution",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "unsafeCap",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "signature": {
+          "params": [
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r1\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r2\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r3\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r4\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r5\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r6\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r7\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r8\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r9\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r10\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r11\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r12\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r13\",\"except\":[]}]}",
+            "('a)->Int!{\"labels\":[],\"tails\":[{\"variable\":\"blow/r14\",\"except\":[]}]}",
+            "'a"
+          ],
+          "result": "Int",
+          "quantified": [
+            "'a"
+          ],
+          "row": {
+            "labels": [],
+            "tails": [
+              {
+                "variable": "blow/r1",
+                "except": [
+                  "Flow.A"
+                ]
+              },
+              {
+                "variable": "blow/r2",
+                "except": [
+                  "Flow.A"
+                ]
+              }
+            ],
+            "conditions": [
+              {
+                "label": "Flow.B",
+                "terms": [
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.B"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.B"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.B"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.B"
+                    }
+                  ]
+                ]
+              },
+              {
+                "label": "Flow.C",
+                "terms": [
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r5",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r6",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r5",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r1",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r6",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r5",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r3",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r6",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r5",
+                      "label": "Flow.C"
+                    }
+                  ],
+                  [
+                    {
+                      "variable": "blow/r2",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r4",
+                      "label": "Flow.A"
+                    },
+                    {
+                      "variable": "blow/r6",
+                      "label": "Flow.C"
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected": "I_ROW_COMPLEXITY"
+    }
+  ],
+  "canonicalCases": [
+    {
+      "name": "same-label exact conditional aggregate",
+      "passed": true,
+      "actual": {
+        "newExact": 160,
+        "previousBroad": 79
+      },
+      "expected": {
+        "newExact": 160,
+        "previousBroad": 79
+      }
+    },
+    {
+      "name": "guarded symbolic 1,4",
+      "passed": true,
+      "actual": [
+        "Flow.C"
+      ],
+      "expected": [
+        "Flow.C"
+      ]
+    },
+    {
+      "name": "guarded concrete 1,4,0",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.C",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.C",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "nested symbolic 1,2,4",
+      "passed": true,
+      "actual": [
+        "Flow.C"
+      ],
+      "expected": [
+        "Flow.C"
+      ]
+    },
+    {
+      "name": "nested concrete 1,2,4,0",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.C",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.C",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Flow.C"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "antichain absorbs redundant C conjunctions",
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "name": "fail closed cap terms",
+      "passed": true,
+      "actual": "I_ROW_COMPLEXITY",
+      "expected": "I_ROW_COMPLEXITY"
+    },
+    {
+      "name": "fail closed cap atoms",
+      "passed": true,
+      "actual": "I_ROW_COMPLEXITY",
+      "expected": "I_ROW_COMPLEXITY"
+    },
+    {
+      "name": "guide exact executable",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Work.Current",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Work.Current"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "exit"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Work.Current",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Work.Current"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "selected",
+          "exit"
+        ]
+      }
+    }
+  ]
+}
