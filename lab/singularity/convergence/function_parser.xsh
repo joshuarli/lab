@@ -38,6 +38,10 @@ pure type_token(t: lexer.Token) -> Bool {
 type TypePart = {name: Str, next: Int}
 pure type_at(tokens: List[lexer.Token], at: Int) -> TypePart? {
   return null when at >= tokens.len() or !type_token(tokens[at])
+  if tokens[at].lexeme == "Result" {
+    return null when at + 3 >= tokens.len() or [t.lexeme for t in tokens[at + 1..at + 4]] != ["[", "Int", "]"]
+    return TypePart("Result[Int]", at + 4)
+  }
   if tokens[at].lexeme == "List" {
     return null when at + 3 >= tokens.len() or [t.lexeme for t in tokens[at + 1..at + 4]] != ["[", "Int", "]"]
     return TypePart("List[Int]", at + 4)
