@@ -1,0 +1,21 @@
+<pinned-runtime>/xsh: OK
+<pinned-runtime>/xsht: OK
+patching file src/codec/candidate.xsh (read from src/codec/inflate.xsh)
+rows 187 positive 13 manifest 879ca3d294ea06516caba48161fe7c6ba8f95315c0e98069a7f7ced8e8421a05
+57700 exhaustive finite action/cap rows, 1 maximum distance positive, 1 frozen-prefix mutant rejected, 15 eligibility refusals
+xsht check: 4 files in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
+13 success rows with exact Python oracle ×4, 173 source malformed controls ×4, 186 pair equality ×2, 187 mode agreement ×2, 1 cap distinct ×2; alias/cleanup and 28 native donor tests passed
+879ca3d294ea06516caba48161fe7c6ba8f95315c0e98069a7f7ced8e8421a05  manifest.json
+0325e86419e35e91e7a30e9e5d602d5dccef9f16978a29661de0994f4e40c50d  baseline.xsh
+d88f312c8a9ddaba1c896cb652074519d00b9fa6b0e529bb81c8018b8cbe442f  treatment.xsh
+6260229db91eeb5d33f44912004f1108aaa9097a7ac47fdb4569162b6265c569  src/codec/candidate.xsh
+e6de125ffc9406c4abcbc5aee26334dcf8020a013cff770fe8efa71c8877ca28  alias-default.out
+e6de125ffc9406c4abcbc5aee26334dcf8020a013cff770fe8efa71c8877ca28  alias-forced.out
+5fd1f097073330580d06bf79bcac295b8fa333d517af47f1c775113ef875248d  baseline-default.out
+5fd1f097073330580d06bf79bcac295b8fa333d517af47f1c775113ef875248d  baseline-forced.out
+db9d6a63062f5246c3c54c20dffb23ef5629f94ae8cf175d66110873186afbd4  donor-baseline-default.out
+d13b1352b30a196a908f61bca305caa23515a13c4c7e2fc49118d79da9e58dd4  donor-baseline-forced.out
+8a4af084ff18f120d1a987b9c954f58fba8737de01f3e133239d970b2f5988a7  donor-treatment-default.out
+b2e9aa99c6300a4aca49a85c97dd8c43cf3e8fd015b88914d994970e7eae2705  donor-treatment-forced.out
+06755a6d4e5908f4084abb5910c79da8a9b498fcbdbc246615b819d11e534456  treatment-default.out
+06755a6d4e5908f4084abb5910c79da8a9b498fcbdbc246615b819d11e534456  treatment-forced.out

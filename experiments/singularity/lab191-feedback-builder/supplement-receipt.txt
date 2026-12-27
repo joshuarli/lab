@@ -1,0 +1,18 @@
+<pinned-runtime>/xsh: OK
+<pinned-runtime>/xsht: OK
+patching file src/codec/candidate.xsh (read from src/codec/inflate.xsh)
+src/codec/candidate.xsh: OK
+supplement 4 rows, Python exact-cap oracle, manifest 8e11f38ff14cc643c1e02450a67bbbaf00fd7bfdd3d6aacf302791bc39b93b60
+8e11f38ff14cc643c1e02450a67bbbaf00fd7bfdd3d6aacf302791bc39b93b60  supplement-manifest.json
+1f7703812a0e8a45338f809fb5fa119c83fecab7affb10c3fb87662cbb9dd5fb  supplement-baseline.xsh
+1ad60594f61a59dffb080bed2adce387af242168ed8a128e5b158a62de982cff  supplement-treatment.xsh
+xsht check: 2 files in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
+4 exact rows × 4 source/mode arms, no unexpected stderr
+{"name":"trailing","size":12,"bytes":24,"input_sha256":"4a1c0456ec07af59cba1220c6a8d4d3a8caca7f1276200b4f892a297e224987d","expected_data_sha256":null,"expected_line":"trailing|malformed|trailing|trailing: malformed: a compressed section has trailing bytes"}
+{"name":"negative-valid","size":-1,"bytes":23,"input_sha256":"23766a5735ed9829335c9597e72a0e5fa7f8c4bc8379639fd60e789e50d3cd4e","expected_data_sha256":null,"expected_line":"negative-valid|malformed|negative-valid|negative-valid: malformed: a compressed section is truncated"}
+{"name":"negative-bad-header","size":-1,"bytes":7,"input_sha256":"837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619","expected_data_sha256":null,"expected_line":"negative-bad-header|malformed|negative-bad-header|negative-bad-header: malformed: a compressed section is truncated"}
+{"name":"exact-cap","size":65536,"bytes":882,"input_sha256":"3d90676faa947c4f11550c08193d3d010c7593ded3247d7f250899000ca4b11b","expected_data_sha256":"7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2","kind":"ok"}
+71b591b0ef87b2d6722a592fa7e2d74ef44cde2dcf6432bdf26d25602ab2b7d2  supplement-baseline-default.out
+71b591b0ef87b2d6722a592fa7e2d74ef44cde2dcf6432bdf26d25602ab2b7d2  supplement-baseline-forced.out
+71b591b0ef87b2d6722a592fa7e2d74ef44cde2dcf6432bdf26d25602ab2b7d2  supplement-treatment-default.out
+71b591b0ef87b2d6722a592fa7e2d74ef44cde2dcf6432bdf26d25602ab2b7d2  supplement-treatment-forced.out

@@ -1,0 +1,83 @@
+--- a/src/codec/inflate.xsh
++++ b/src/codec/inflate.xsh
+@@ -97,7 +97,12 @@
+     return Err(failure.malformed(name, "a compressed section is not a zlib stream"))
+   }
+   let end_bits = (data.len() - 4) * 8
+-  var out: List[Int] = []
++  if size > 65536 { return Err(failure.LinkError.Limit(limit: "research-cap", message: "research cap exceeded")) }
++  var out = match bytes.zero(size) {
++    Ok(value) => value
++    Err(_) => { return Err(failure.LinkError.Limit(limit: "research-reserve", message: "research reservation failed")) }
++  }
++  var produced = 0
+   var position = 16
+   var last = false
+   var fixed: Table? = null
+@@ -110,9 +115,14 @@
+       let length = take(data, position, 16)
+       if take(data, position + 16, 16) != 65535 - length { return Err(failure.malformed(name, "a stored block has a bad length")) }
+       position += 32
+-      if position + length * 8 > end_bits or out.len() + length > size { return Err(failure.malformed(name, "a compressed section is truncated or too long")) }
++      if position + length * 8 > end_bits or produced + length > size { return Err(failure.malformed(name, "a compressed section is truncated or too long")) }
+       let start = position / 8
+-      for index in range(length) { out += [data.byte_at(start + index) ?? 0] }
++      for index in range(length) {
++        let written = bytes.with_le(out, data.byte_at(start + index) ?? 0, 1, offset: produced)
++        if written == null { return Err(failure.LinkError.Limit(limit: "research-write", message: "research write failed")) }
++        out = written
++        produced += 1
++      }
+       position += length * 8
+       continue
+     }
+@@ -177,8 +187,11 @@
+       position = found.position
+       let symbol = found.value
+       if symbol < 256 {
+-        if out.len() >= size { return Err(failure.malformed(name, "a compressed section is longer than it says")) }
+-        out += [symbol]
++        if produced >= size { return Err(failure.malformed(name, "a compressed section is longer than it says")) }
++        let written = bytes.with_le(out, symbol, 1, offset: produced)
++        if written == null { return Err(failure.LinkError.Limit(limit: "research-write", message: "research write failed")) }
++        out = written
++        produced += 1
+       } else if symbol == 256 {
+         done = true
+       } else {
+@@ -191,22 +204,24 @@
+         position = far.position
+         let distance = DISTANCE_BASE[far.value] + take(data, position, DISTANCE_EXTRA[far.value])
+         position += DISTANCE_EXTRA[far.value]
+-        if distance > out.len() { return Err(failure.malformed(name, "a compressed block copies from outside the section")) }
+-        if out.len() + length > size { return Err(failure.malformed(name, "a compressed section is longer than it says")) }
+-        for _ in range(length) { out += [out[out.len() - distance]] }
++        if distance > produced { return Err(failure.malformed(name, "a compressed block copies from outside the section")) }
++        if produced + length > size { return Err(failure.malformed(name, "a compressed section is longer than it says")) }
++        for _ in range(length) {
++          let byte = out.byte_at(produced - distance)
++          if byte == null { return Err(failure.LinkError.Limit(limit: "research-read", message: "research prefix read failed")) }
++          let written = bytes.with_le(out, byte, 1, offset: produced)
++          if written == null { return Err(failure.LinkError.Limit(limit: "research-write", message: "research write failed")) }
++          out = written
++          produced += 1
++        }
+       }
+     }
+   }
+-  if out.len() != size or position > end_bits { return Err(failure.malformed(name, "a compressed section is shorter than it says")) }
++  if produced != size or position > end_bits { return Err(failure.malformed(name, "a compressed section is shorter than it says")) }
+   let tail = (position + 7) / 8
+   if tail + 4 != data.len() { return Err(failure.malformed(name, "a compressed section has trailing bytes")) }
+   var checksum = 0
+   for index in range(4) { checksum = checksum * 256 + (data.byte_at(tail + index) ?? 0) }
+-  match bytes.from_ints(out) {
+-    Ok(result) => {
+-      if checksum != adler32.compute(result) { return Err(failure.malformed(name, "a compressed section fails its checksum")) }
+-      Ok(result)
+-    }
+-    Err(_) => Err(failure.malformed(name, "a compressed section did not decode"))
+-  }
++  if checksum != adler32.compute(out) { return Err(failure.malformed(name, "a compressed section fails its checksum")) }
++  Ok(out)
+ }
