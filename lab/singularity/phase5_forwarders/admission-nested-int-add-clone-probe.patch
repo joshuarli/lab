@@ -1,0 +1,32 @@
+diff --git a/experiments/native-lex/translate.rs b/experiments/native-lex/translate.rs
+index 0a64648..25715af 100644
+--- a/experiments/native-lex/translate.rs
++++ b/experiments/native-lex/translate.rs
+@@ -1370,6 +1370,27 @@ impl Translator<'_> {
+                 };
+                 format!("{{ let value = {value}; image.shape{shape}.store(&mut s{slot}, {field}, value, {})?; }}", at(*span))
+             }
++            Stmt::Store { slot, path, op: AssignOp::Add, value, check: None, at: span } if matches!(&path[..], [Step::Field(_), Step::Field(_)]) => {
++                let [Step::Field(outer), Step::Field(inner)] = &path[..] else { unreachable!("two fields") };
++                if self.param(*slot) { return refuse("a store to a parameter"); }
++                let record = self.slots[*slot].clone();
++                let (outer_shape, outer_field) = self.field(&record, outer)?;
++                let Ty::Record(fields) = &record else { return refuse("a nested field of anything but a record") };
++                // A structurally narrower type can receive a compact Stats/StatsBlob.
++                // Such values synthesize scalar fields rather than lending an R.
++                let ordinary = |fields: &[(String, Ty)]| fields.iter().any(|(name, _)| !matches!(name.as_str(), "blanks" | "blobs" | "code" | "comments"));
++                if !ordinary(fields) { return refuse("a nested store through a compact Stats-compatible root"); }
++                let nested = &fields[outer_field].1;
++                let (inner_shape, inner_field) = self.field(nested, inner)?;
++                let Ty::Record(fields) = nested else { return refuse("a nested field of anything but a record") };
++                if !ordinary(fields) { return refuse("a nested store through a compact Stats-compatible field"); }
++                if fields[inner_field].1 != Ty::Int || self.ty(value)? != Ty::Int {
++                    return refuse("a nested compound store that is not Int += Int");
++                }
++                let rhs = self.value(value, &Ty::Int)?;
++                let span = at(*span);
++                format!("{{ let value = {rhs}; let old = image.shape{inner_shape}.field(image.shape{outer_shape}.field(s{slot}.borrow(), {outer_field}, {span})?, {inner_field}, {span})?.int(); let replacement = rt.add(old, value, {span})?; let mut nested = image.shape{outer_shape}.field(s{slot}.borrow(), {outer_field}, {span})?.to_owned(); image.shape{inner_shape}.store(&mut nested, {inner_field}, V::int(replacement), {span})?; image.shape{outer_shape}.store(&mut s{slot}, {outer_field}, nested, {span})?; }}")
++            }
+             Stmt::Store { slot, path, op: AssignOp::Set, value, check: None, at: span } => {
+                 let [Step::Index(index)] = &path[..] else { return refuse("a store through a path") };
+                 if self.param(*slot) || self.ty(index)? != Ty::Int { return refuse("a store under a key that is not Int"); }
