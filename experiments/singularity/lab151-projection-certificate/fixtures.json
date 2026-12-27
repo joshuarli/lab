@@ -1,0 +1,146 @@
+[
+  {
+    "id": "reversed-literal-scalar",
+    "kind": "success",
+    "expected": "-10\n",
+    "projectionExpectation": "admit",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  read_pair({y: 7, x: -3})\n}\nprint main()\n",
+    "source_sha256": "0f9b47a51441ddf60a792df4aa734d6a32155c4e361be8166e6c82c10df6798d"
+  },
+  {
+    "id": "literal-i64-high",
+    "kind": "success",
+    "expected": "9223372036854775807\n",
+    "projectionExpectation": "admit",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x }\npure main() -> Int {\n  read_pair({y: 0, x: 9223372036854775807})\n}\nprint main()\n",
+    "source_sha256": "961fe7965e39029aeea99762bbd1e8a1115328f5a82848e2f1ed9c29764eb6f7"
+  },
+  {
+    "id": "literal-i64-minus",
+    "kind": "success",
+    "expected": "-9223372036854775807\n",
+    "projectionExpectation": "admit",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x }\npure main() -> Int {\n  read_pair({x: -9223372036854775807, y: 0})\n}\nprint main()\n",
+    "source_sha256": "35580edeab3c104cde758821f03533b93accc276a354018a3a524d719d51dba4"
+  },
+  {
+    "id": "literal-callee-overflow",
+    "kind": "runtime",
+    "expected": "integer-overflow",
+    "projectionExpectation": "admit",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x + p.y }\npure main() -> Int {\n  read_pair({x: 9223372036854775807, y: 1})\n}\nprint main()\n",
+    "source_sha256": "1bf12e69da09d8cc7c2d801143b2ae925e1efd52703d8398c04b3273198113ad"
+  },
+  {
+    "id": "same-shape-wrong-owner",
+    "kind": "scope-refuse",
+    "expected": null,
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Alpha = {x: Int}\ntype Beta = {x: Int}\npure make_beta() -> Beta { {x: 4} }\npure read_alpha(p: Alpha) -> Int { p.x }\npure main() -> Int {\n  let b = make_beta()\n  read_alpha(b)\n}\nprint main()\n",
+    "source_sha256": "4b1611080aa8a82efc9fa40d6a10c72a0e3958e7a6d870a50d6d00b6d11fdff4"
+  },
+  {
+    "id": "retained-aggregate-alias",
+    "kind": "success",
+    "expected": "7\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  let pair = {x: 7, y: 2}\n  let before = read_pair(pair)\n  before + pair.y\n}\nprint main()\n",
+    "source_sha256": "d047c4cdc4c3683ed460de1fd8c239916e85dbc9ff9f327d88f4ab41d960e6ca"
+  },
+  {
+    "id": "forwarded-callee-aggregate",
+    "kind": "success",
+    "expected": "9\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x }\npure forward(p: Pair) -> Int { read_pair(p) }\npure main() -> Int {\n  forward({x: 9, y: 2})\n}\nprint main()\n",
+    "source_sha256": "3f3c4adcddc1f3646697388744981349b87f4f40ed19453e94943872ee771605"
+  },
+  {
+    "id": "returned-callee-aggregate",
+    "kind": "success",
+    "expected": "9\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure echo(p: Pair) -> Pair { p }\npure main() -> Int {\n  echo({x: 9, y: 2}).x\n}\nprint main()\n",
+    "source_sha256": "698c6df7fc67f7963270db1df60f70e0ef1c8abe29a391e8ba63c9dec0c67ec6"
+  },
+  {
+    "id": "nested-aggregate-field",
+    "kind": "success",
+    "expected": "6\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Packet = {raw: List[Int], flag: Bool}\npure read_packet(p: Packet) -> Int { p.raw[0] }\npure main() -> Int {\n  read_packet({raw: [6, 7], flag: true})\n}\nprint main()\n",
+    "source_sha256": "b3a29a2fcc8b694e50a3bc29d3988961a56ca1fd1b4cc07ca5202d00c0d8e6db"
+  },
+  {
+    "id": "loop-repeated-producer",
+    "kind": "success",
+    "expected": "0\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  var total = 0\n  for i in range(3) { total += read_pair({x: i, y: 1}) }\n  total\n}\nprint main()\n",
+    "source_sha256": "3c803a7c6c87a29228f0294457177b4433deea7dc19608daad4cd4ee93277fec"
+  },
+  {
+    "id": "alternate-branch-callee",
+    "kind": "success",
+    "expected": "3\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure choose(p: Pair) -> Int {\n  if p.x > 0 { return p.x }\n  p.y\n}\npure main() -> Int {\n  choose({x: 3, y: 5})\n}\nprint main()\n",
+    "source_sha256": "48aed449353a757492ca6c36da8017f27c859692c9c0b95efef53145d891d5e7"
+  },
+  {
+    "id": "field-order-division-first",
+    "kind": "runtime",
+    "expected": "division-by-zero",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 8 / z }\npure main() -> Int {\n  read_pair({y: divide(0), x: over(9223372036854775807)})\n}\nprint main()\n",
+    "source_sha256": "f5da07e54217de1e920ea842363b831ef0c547f81b67a47287d894fbefde9780"
+  },
+  {
+    "id": "field-order-overflow-first",
+    "kind": "runtime",
+    "expected": "integer-overflow",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 8 / z }\npure main() -> Int {\n  read_pair({x: over(9223372036854775807), y: divide(0)})\n}\nprint main()\n",
+    "source_sha256": "c947a22852cf56a114ed20400d0a7aacaa66bc7d3446f0612bbb711ab343f972"
+  },
+  {
+    "id": "checked-result-call-edge",
+    "kind": "success",
+    "expected": "true\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\nerror Fault = Bad(message: Str)\npure checked(p: Pair) -> Result[Int, Fault] {\n  return Err(Fault.Bad(\"negative\")) when p.x < 0\n  Ok(p.x)\n}\npure outer() -> Result[Int, Fault] {\n  let x = checked({x: -1, y: 7})?\n  Ok(x)\n}\npure main() -> Bool {\n  let actual = outer()\n  actual == Err(Fault.Bad(\"negative\"))\n}\nprint main()\n",
+    "source_sha256": "d14d301d3bfe647288e5db77d1e2f6b4209391dd58a1f29bfcfb0a9fa1d111c0"
+  },
+  {
+    "id": "scalar-forwarded-call-edge",
+    "kind": "success",
+    "expected": "5\n",
+    "projectionExpectation": "refuse",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure plus_one(x: Int) -> Int { x + 1 }\npure forward_scalar(p: Pair) -> Int { plus_one(p.x) }\npure main() -> Int {\n  forward_scalar({x: 4, y: 9})\n}\nprint main()\n",
+    "source_sha256": "3577d067f65163edff97b530868e181c378ea42027660c078482407334e64265"
+  },
+  {
+    "id": "two-literal-call-occurrences",
+    "kind": "success",
+    "expected": "10\n",
+    "projectionExpectation": "refuse-ambiguous-source",
+    "cli": true,
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  read_pair({x: 7, y: 2}) + read_pair({x: 7, y: 2})\n}\nprint main()\n",
+    "source_sha256": "87c785626051a5621bff64d472c9f6e7543348629d97948a4ca8390cfe9e1c16"
+  }
+]

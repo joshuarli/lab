@@ -1,0 +1,25 @@
+import fs from 'node:fs';import crypto from 'node:crypto';
+const rows=[];
+const pair='type Pair = {x: Int, y: Int}\n';
+const read=pair+'pure read_pair(p: Pair) -> Int { p.x - p.y }\n';
+function add(id,kind,pre,body,expected,projectionExpectation){const source=pre+'pure main() -> Int {\n'+body+'\n}\nprint main()\n';rows.push({id,kind,expected,projectionExpectation,cli:true,source,source_sha256:crypto.createHash('sha256').update(source).digest('hex')});}
+add('reversed-literal-scalar','success',read,'  read_pair({y: 7, x: -3})','-10\n','admit');
+add('literal-i64-high','success',pair+'pure read_pair(p: Pair) -> Int { p.x }\n','  read_pair({y: 0, x: 9223372036854775807})','9223372036854775807\n','admit');
+add('literal-i64-minus','success',pair+'pure read_pair(p: Pair) -> Int { p.x }\n','  read_pair({x: -9223372036854775807, y: 0})','-9223372036854775807\n','admit');
+add('literal-callee-overflow','runtime',pair+'pure read_pair(p: Pair) -> Int { p.x + p.y }\n','  read_pair({x: 9223372036854775807, y: 1})','integer-overflow','admit');
+const same='type Alpha = {x: Int}\ntype Beta = {x: Int}\npure make_beta() -> Beta { {x: 4} }\npure read_alpha(p: Alpha) -> Int { p.x }\n';
+add('same-shape-wrong-owner','scope-refuse',same,'  let b = make_beta()\n  read_alpha(b)',null,'refuse');
+add('retained-aggregate-alias','success',read,'  let pair = {x: 7, y: 2}\n  let before = read_pair(pair)\n  before + pair.y','7\n','refuse');
+add('forwarded-callee-aggregate','success',pair+'pure read_pair(p: Pair) -> Int { p.x }\npure forward(p: Pair) -> Int { read_pair(p) }\n','  forward({x: 9, y: 2})','9\n','refuse');
+add('returned-callee-aggregate','success',pair+'pure echo(p: Pair) -> Pair { p }\n','  echo({x: 9, y: 2}).x','9\n','refuse');
+add('nested-aggregate-field','success','type Packet = {raw: List[Int], flag: Bool}\npure read_packet(p: Packet) -> Int { p.raw[0] }\n','  read_packet({raw: [6, 7], flag: true})','6\n','refuse');
+add('loop-repeated-producer','success',read,'  var total = 0\n  for i in range(3) { total += read_pair({x: i, y: 1}) }\n  total','0\n','refuse');
+add('alternate-branch-callee','success',pair+'pure choose(p: Pair) -> Int {\n  if p.x > 0 { return p.x }\n  p.y\n}\n','  choose({x: 3, y: 5})','3\n','refuse');
+const faults=read+'pure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 8 / z }\n';
+add('field-order-division-first','runtime',faults,'  read_pair({y: divide(0), x: over(9223372036854775807)})','division-by-zero','refuse');
+add('field-order-overflow-first','runtime',faults,'  read_pair({x: over(9223372036854775807), y: divide(0)})','integer-overflow','refuse');
+const checked=pair+'error Fault = Bad(message: Str)\npure checked(p: Pair) -> Result[Int, Fault] {\n  return Err(Fault.Bad("negative")) when p.x < 0\n  Ok(p.x)\n}\npure outer() -> Result[Int, Fault] {\n  let x = checked({x: -1, y: 7})?\n  Ok(x)\n}\n';
+const ck=checked+'pure main() -> Bool {\n  let actual = outer()\n  actual == Err(Fault.Bad("negative"))\n}\nprint main()\n';rows.push({id:'checked-result-call-edge',kind:'success',expected:'true\n',projectionExpectation:'refuse',cli:true,source:ck,source_sha256:crypto.createHash('sha256').update(ck).digest('hex')});
+add('scalar-forwarded-call-edge','success',pair+'pure plus_one(x: Int) -> Int { x + 1 }\npure forward_scalar(p: Pair) -> Int { plus_one(p.x) }\n','  forward_scalar({x: 4, y: 9})','5\n','refuse');
+add('two-literal-call-occurrences','success',read,'  read_pair({x: 7, y: 2}) + read_pair({x: 7, y: 2})','10\n','refuse-ambiguous-source');
+console.log(JSON.stringify(rows,null,2));
