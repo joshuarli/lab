@@ -29,6 +29,65 @@ Owner-anchor invocation exited1, same exact candidate with insufficient anchors.
 
 One-based correction classified actual four immutable corpus images: XTS all24 typed pool entries per A/B, XLD122 typed +5 structurally mapped pool without decoded refs +15 outside pool; exact normalized A/B maps. This evidence is complete and frozen, do not rerun corpus. Host then ran tiny relative-entry A off/enabled/repeat exact stdout (A literal, A defining origin,7) but candidate pool role validation rejected known-source anchor; actual XSHIMG08 source labels `entry.xsh`, `helper.xsh` are relative, whereas canonical module key is absolute. Current `workspace_source_name` explicitly keeps basename labels (no separator) unchanged. Preserve actual relative fixture as semantic-success/independent decoder refusal, no universal anchor inference. A separate new scratch fixture deterministically invokes absolute entry operand both trees so independently known source label and canonical path agree for intended collision. Use byte-identical decoder definitions from corrected controller, no acceptance changes, no existing corpus decode/write, same off/enabled/repeat and exact independent literal A vs actual physical A/B output. Require actual metadata+literal shared ID in A or fail to activate; B metadata B and literal A separate with unchanged output. All existing structural/ref checks retain. No new proof read. Stop after this one bounded fixture experiment.
 
-## Results
+## Completed bounded evidence
 
-Pending.
+### Controller attempt accounting
+
+- Initial [run.py](assets/lab41-path-codec-census/run.py) SHA256 `663105278597a819572a9a309bb2e27a4f1d8dea8007814094d288a0e7028af7`: 10 synthetic controls pass, actual XTS header/prefix reaches function metadata, zero accepted candidates, exit1. No corpus classification.
+- Diagnostic [run-diagnostic.py](assets/lab41-path-codec-census/run-diagnostic.py) SHA256 `3e4754913fe3981e0606455141d2877dca3c94c6bbb22d2a968fb5d554e229c0` exit1 on root Use anchor; owner [run-owner-anchor.py](assets/lab41-path-codec-census/run-owner-anchor.py) SHA256 `01a224e001e5b818aeff63079577145a67220b395efc6cf156c5250e0045940b` exit1 on insufficient typed anchors. [Actual failure diagnostics](assets/lab41-path-codec-census/initial-failure-receipts.json) include exact prefix anchors and structural search candidate; both failed because independent decoder treated raw NonZeroU32 IDs as zero-based. This is a **decoder bug**, not product/cache error. Source `indexed.rs` exact blob e73d08a2dd86c02083d91baecb14b46ffd46b708 and `FullStore.string` establish the correct offset; prospective correction only.
+- Corrected [run-one-based.py](assets/lab41-path-codec-census/run-one-based.py) SHA256 `8039245e4b40aa430b6b5a1db9d0a3263fb6ce88343138754c6e0341d6002dd2`: [15 synthetic controls](assets/lab41-path-codec-census/one-based-synthetic-controls.json) exact pass (first/last one-based, zero/NONE/out-of-range distinctions, bounds, duplicates, invalid UTF8, mixed roles), all four exact prior images successfully inventoried; also four actual in-memory envelope truncation / four prefix truncation controls refused. No modified image executed. It then completed relative fixture A's three runtime invocations, but correctly refused its independent canonical source-label anchor. Process exit1; do **not** imply whole corrected controller exit0. [Relative-fixture negative receipt](assets/lab41-path-codec-census/relative-collision-refusal.json) records correct output and distinct decoder refusal. Actual inner source label vector `entry.xsh`, `helper.xsh`, builtin; full driver key canonical. This distinction is legitimate current semantics, not a bug or license to weaken mapping.
+- Separately preregistered [run-absolute-collision.py](assets/lab41-path-codec-census/run-absolute-collision.py) SHA256 `6a5898bf8286e98fa37ad0f395581c24ca2b684b17b34e5ec51e96f4c5075a49`, exact same decoder prefix definitions and strict checks; no re-decode of prior corpus. Actual six runtime controls and typed collision witness passed; process exit0. [Complete collision evidence](assets/lab41-path-codec-census/absolute-collision.json). Neither original image nor proof edited/read as trust source; ordinary disposable fixtures use existing current runtime cache.
+
+Replay in fresh directories, do not use existing checkout directories; third argument is exact prior LAB28 experiment root (only corrected corpus controller reads it):
+
+```sh
+python3 run-one-based.py "$new_corpus_scratch" "$verified_published4201_xsh" "$lab28_output_dir"
+# The relative fixture's expected independent source-label rejection stops this run after corpus files and A controls are recorded.
+python3 run-absolute-collision.py "$new_collision_scratch" "$verified_published4201_xsh" "$lab28_output_dir"
+```
+
+### Actual independent census
+
+Exact prior A/B SHA verified before every actual corpus inspection. Raw corrected aggregate original SHA256 `44f9b2c3d5501dcb107e0b650bd208c6b51ff2c0b11305109ef72cc4175a10b3`; portable [XTS A](assets/lab41-path-codec-census/real-xts-A.json), [XTS B](assets/lab41-path-codec-census/real-xts-B.json), [XLD A](assets/lab41-path-codec-census/real-xld-A.json), [XLD B](assets/lab41-path-codec-census/real-xld-B.json) each contains exact offset/role references, scope anchor ranges and file digests.
+
+Independent prefix parser reads exact fixed wire order plus typed variable checked-expression options and pattern maps through function_metadata. Structural string-pool search uses unique candidate with contiguous `IrRange` covering blob, strict UTF8/uniqueness and adjacent byte pool bounds/coverage. It is corroborated by actual source-label metadata references with one-based IDs; not a full decoder of variable middle or exhaustive semantic role map. Source exact codec `RawFullRows` schema, ImageCodec fields, FullBuilder string/use/owner encoding and actual data+extra ranges determine role; no raw substring replacement or classification solely by name.
+
+| Per tree | XTS | XLD |
+|---|---:|---:|
+| decoded prefix reference sites (all roles) |10,283|10,101|
+| structurally unique string rows |4,237|5,054|
+| root source-label metadata anchor IDs |24|122|
+| formerly unknown body occurrences |24|142|
+| confirmed pool row + typed role ref |24|122|
+| structural pool row without decoded role ref |0|5|
+| outside structural pool / unknown |0|15|
+| remaining unknown typed role |0|20|
+
+XTS body string vector begins15,798,506, bytes15,832,410–15,904,490; adjacent byte blob15,904,730–15,904,872. XLD string vector/adjacent byte pool exact offsets in raw inventory; string blob9,480,831–9,554,258, byte blob9,554,786–9,555,118. All relative to body after source and symbol tables. **Normalized A/B previously-unknown offset records and source-owner anchor lists byte-for-byte JSON-value equal** for each consumer, independent exact artifact identity. Confirmed typed reference counts over those occurrences (per tree, same A/B):
+
+| Typed field role | XTS | XLD |
+|---|---:|---:|
+| DriverUse.key |67|653|
+| DriverProgram.owner |67|653|
+| BindingIdentity.owner |188|1,594|
+| FunctionMetadata.owner |1,078|1,347|
+
+No observed literal references to these previously unknown root-bearing pool rows under decoded ExprStr/FullValueTag.Str roles. **Not exclusive metadata proof**: other undecoded roles may refer to same bytes. This is necessary distinction given actual collision below. This study did not reclassify prior LAB36's other244/305 length-prefixed source-name occurrences as typed fields; those remain descriptive and need an explicit wire-field audit, not path spelling normalization.
+
+Five XLD structural-only string rows (typed role still unknown): pool indices328 `src/contracts/failure.xsh.LinkError`,1347 `src/contracts/relocation.xsh.EncodeError`,1795 `src/demangle/cpp.xsh.CppError`,2002 `src/demangle/rust.xsh.RustError`,2311 `src/reloc/tls.xsh.Rejected`. These spell qualified error/type-like names, but spelling is not role evidence. Remaining15 offsets outside structural pool:8576299,8576410,8576585,8577225,8577529,8577647,8578116,8578301,8578714,8578977,8579382,8582572,8590828,8591324,8591848. All unclassified, no claim schema role.
+
+### Actual mixed-role counterexample
+
+Relative fixture A all three off/enabled/repeat rc0, stdout literal A helper path / actual A physical module path / 7, stderr empty. Independent decoder rejected canonical Use key vs relative source label as prereg controls require. Absolute-operand separate fixture uses the *same source bytes* in A and B, source literal explicitly names A's exact absolute helper path. All 6 expected executions rc0, exact same-context disabled stdout and empty stderr. A prints literal A and defining A path then7, B prints **literal A, defining B path,7**. Actual independent typed rows:
+
+| Tree | Zero-based pool ID (raw ID = +1) | String spelling | Observed typed reference roles |
+|---|---:|---|---|
+| A |1| A/helper.xsh | ExprStr.literal1, DriverUse.key1, DriverProgram.owner1, FunctionMetadata.owner2 |
+| B |1| B/helper.xsh | DriverUse.key1, DriverProgram.owner1, FunctionMetadata.owner2 |
+| B |6| A/helper.xsh | ExprStr.literal1 |
+
+Actual [witness](assets/lab41-path-codec-census/absolute-collision.json) inner original SHA256 `fcc3adb94e9c14e074a5b8c389d307bfbc09e3fe77940bbbba6796eec970e569`; complete run rows `731ec5bab2bc2fd17d06145b28ed2bf17607c6bd385187605e2f17e4cd72bcc4`; independent pool census `99e54acb07252c1b0eb1dd3b09671a26b0b49ca67cfffd822a75899821c8bd20`. This is a concrete actual compiler-output collision, not only a finite model. Same A pool raw2 simultaneously an ordinary literal and source-dependent metadata. Relocating the shared existing string text would incorrectly mutate literal. In B the normal compiler correctly creates two separate rows because physical B owner no longer equals source's literal A text. No portable compiler candidate executed.
+
+## Decision: REFINE / implementation HOLD
+
+The narrower role-typed codec seam in LAB36 is now source-bound and demonstrated on real images: direct driver/owner fields account for all24 XTS and122 XLD of the formerly unknown occurrences. For next owner-reviewed source pilot **role partition at the image encoder before canonicalization/interning or decline any mixed index**; never edit shared raw `string_bytes` by matching prefix or even by detecting one metadata reference. Existing raw pool uses spelling dedup; tagged portable logical metadata references and literal references must serialize independently, then decode by explicit current source-slot mapping into fresh consumer interner/pool (coalescing only if actual identity and role semantics permit). Retain separate exact source label vs canonical path/entry operand checks; relative fixture shows why label inequality is not path-independent identity evidence. A/B unequal-length roots, unknown metadata refs, source-slot and typed declaration mapping, complete remaining field role audit (XLD20 and already-known-length-prefixed fields), actual independent resolver/negative probes, fresh FullVerifier source/activation/cleanup semantics and real unchanged whole-entry consumer gates required before performance. Unknown/mixed roles without implemented safe mapping fall back to original path-bound cache. No production changes, no compiler build, no old proof reuse, no timing claim. 
