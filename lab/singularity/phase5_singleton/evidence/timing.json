@@ -1,0 +1,914 @@
+[
+  {
+    "first": {
+      "arm": "B",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 2.5037069999999995,
+      "load": [
+        0.8505859375,
+        1.07470703125,
+        1.04833984375
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 2.454465193
+    },
+    "index": 2,
+    "kind": "AB",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.6132009999999999,
+      "load": [
+        0.8505859375,
+        1.07470703125,
+        1.04833984375
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.608311793
+    }
+  },
+  {
+    "first": {
+      "arm": "B",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9037409999999997,
+      "load": [
+        0.8505859375,
+        1.07470703125,
+        1.04833984375
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.914877941
+    },
+    "index": 3,
+    "kind": "AB",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.6285750000000005,
+      "load": [
+        0.8505859375,
+        1.07470703125,
+        1.04833984375
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.630048942
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 1.1678109999999997,
+      "load": [
+        0.8505859375,
+        1.07470703125,
+        1.04833984375
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 1.178792129
+    },
+    "index": 2,
+    "kind": "AA",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.7848510000000006,
+      "load": [
+        0.8505859375,
+        1.07470703125,
+        1.04833984375
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.78280242
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9967430000000008,
+      "load": [
+        0.86279296875,
+        1.0732421875,
+        1.0478515625
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.997025208
+    },
+    "index": 5,
+    "kind": "AB",
+    "second": {
+      "arm": "B",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 1.1156259999999993,
+      "load": [
+        0.86279296875,
+        1.0732421875,
+        1.0478515625
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 1.113989515
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9729620000000008,
+      "load": [
+        0.86279296875,
+        1.0732421875,
+        1.0478515625
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.976612497
+    },
+    "index": 0,
+    "kind": "AA",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9325130000000006,
+      "load": [
+        0.86279296875,
+        1.0732421875,
+        1.0478515625
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.938446525
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.7451589999999999,
+      "load": [
+        0.86279296875,
+        1.0732421875,
+        1.0478515625
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.740873367
+    },
+    "index": 3,
+    "kind": "AA",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.993202999999999,
+      "load": [
+        0.8740234375,
+        1.07177734375,
+        1.04736328125
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.997923922
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 1.341874999999999,
+      "load": [
+        0.8740234375,
+        1.07177734375,
+        1.04736328125
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 1.304481583
+    },
+    "index": 1,
+    "kind": "AA",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 1.006552000000001,
+      "load": [
+        0.8740234375,
+        1.07177734375,
+        1.04736328125
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 1.009577257
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9291540000000009,
+      "load": [
+        0.8740234375,
+        1.07177734375,
+        1.04736328125
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.933506927
+    },
+    "index": 0,
+    "kind": "AB",
+    "second": {
+      "arm": "B",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9034799999999992,
+      "load": [
+        0.8740234375,
+        1.07177734375,
+        1.04736328125
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.915784124
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.7844780000000036,
+      "load": [
+        0.88427734375,
+        1.0703125,
+        1.046875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.78607011
+    },
+    "index": 4,
+    "kind": "AA",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.8241289999999974,
+      "load": [
+        0.88427734375,
+        1.0703125,
+        1.046875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.827034428
+    }
+  },
+  {
+    "first": {
+      "arm": "B",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.8041889999999996,
+      "load": [
+        0.88427734375,
+        1.0703125,
+        1.046875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.807503959
+    },
+    "index": 4,
+    "kind": "AB",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.838746,
+      "load": [
+        0.88427734375,
+        1.0703125,
+        1.046875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.839198899
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.826283000000001,
+      "load": [
+        0.88427734375,
+        1.0703125,
+        1.046875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.830643665
+    },
+    "index": 1,
+    "kind": "AB",
+    "second": {
+      "arm": "B",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.7485780000000029,
+      "load": [
+        0.88427734375,
+        1.0703125,
+        1.046875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.75090717
+    }
+  },
+  {
+    "first": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.8226860000000014,
+      "load": [
+        0.8935546875,
+        1.06884765625,
+        1.04638671875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.82383473
+    },
+    "index": 5,
+    "kind": "AA",
+    "second": {
+      "arm": "A",
+      "command": [
+        "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+        "src/xts.xsh",
+        "transpile",
+        "tests/external/tinyspy",
+        "scratch-output",
+        "src/constants.ts",
+        "src/index.ts",
+        "src/internal.ts",
+        "src/restoreAll.ts",
+        "src/spy.ts",
+        "src/spyOn.ts",
+        "src/utils.ts"
+      ],
+      "cpu": 0.9307729999999999,
+      "load": [
+        0.8935546875,
+        1.06884765625,
+        1.04638671875
+      ],
+      "outputs": {
+        "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+        "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+        "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+        "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+        "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+        "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+        "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+      },
+      "rc": 0,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+      "wall": 0.944322902
+    }
+  }
+]
