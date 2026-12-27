@@ -1,0 +1,186 @@
+##! Bounded source-start expression parser over isolated LAB63 lexer.
+use lexer
+
+## A preorder tree node with exact lexical extent and child arity.
+export type Node = {kind: Str, text: Str, start: Int, end: Int, group_start: Int, group_end: Int, arity: Int}
+## Complete expression tree or explicit refusal.
+export type ParseResult = {admitted: Bool, reason: Str, nodes: List[Node]}
+type Parsed = {ok: Bool, next: Int, nodes: List[Node]}
+
+pure failed(at: Int) -> Parsed { Parsed(false, at, []) }
+
+pure node(kind: Str, text: Str, start: Int, end: Int, arity: Int, group_start = -1, group_end = -1) -> Node {
+  Node(kind:, text:, start:, end:, group_start:, group_end:, arity:)
+}
+
+pure ident(text: Str) -> Bool {
+  return false when text.is_empty()
+  for i in range(text.byte_len()) {
+    let b = text.byte_at(i) ?? -1
+    let valid = (b >= 97 and b <= 122) or b == 95 or (i > 0 and b >= 48 and b <= 57)
+    return false unless valid
+  }
+  true
+}
+
+pure atom(t: lexer.Token) -> Bool {
+  return true when t.tag == 12
+  return ident(t.lexeme) when t.tag == 0
+  if t.tag == 3 {
+    for i in range(t.lexeme.byte_len()) {
+      let b = t.lexeme.byte_at(i) ?? -1
+      return false when b < 48 or b > 57
+    }
+    return !t.lexeme.is_empty()
+  }
+  t.tag == 2 and t.lexeme in ["true", "false", "null"]
+}
+
+pure power(op: Str) -> Int {
+  return 1 when op in ["??", "or"]
+  return 2 when op == "and"
+  return 3 when op in ["==", "!="]
+  return 4 when op in ["<", "<=", ">", ">="]
+  return 5 when op in ["+", "-"]
+  return 6 when op in ["*", "/", "%"]
+  -1
+}
+
+pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
+  var operators = 0
+  var comparisons = 0
+  var segment: List[Int] = [0]
+  var opens = 0
+  var logical: List[Int] = [0]
+  for i in range(tokens.len()) {
+    let t = tokens[i]
+    let text = t.lexeme
+    if power(text) >= 0 {
+      operators += 1
+      if text in ["==", "!=", "<", "<=", ">", ">="] {
+        comparisons += 1
+        let level = segment.len() - 1
+        segment[level] += 1
+        return false when wide and segment[level] > 1
+      }
+      if text in ["and", "or"] {
+        let flag = if text == "and" { 1 } else { 2 }
+        let level = logical.len() - 1
+        return false when logical[level] != 0 and logical[level] != flag
+        logical[level] = flag
+        segment[level] = 0
+      }
+    } else if text == "(" {
+      opens += 1
+      logical += [0]
+      segment += [0]
+      if i > 0 and (atom(tokens[i - 1]) or tokens[i - 1].lexeme == ")") {
+        let previous = tokens[i - 1]
+        return false unless previous.tag == 0 and ident(previous.lexeme) and previous.end == t.start
+      }
+    } else if text == ")" {
+      if logical.len() > 1 { logical = logical[..logical.len() - 1]; segment = segment[..segment.len() - 1] }
+    } else {
+      if wide and text == "," { logical[logical.len() - 1] = 0; segment[segment.len() - 1] = 0 }
+      return false unless atom(t) or text in ["!", ","] or (wide and text == ".")
+    }
+  }
+  if wide { operators <= 24 and opens <= 16 } else { operators <= 5 and comparisons <= 1 and opens <= 5 }
+}
+
+pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
+  return failed(at) when depth > 32 or at >= tokens.len()
+  let t = tokens[at]
+  return Parsed(true, at + 1, [node(if t.tag == 12 { "bytes" } else { "atom" }, t.lexeme, t.start, t.end, 0)]) when atom(t)
+  if t.lexeme in ["!", "-"] {
+    let right = expression(tokens, at + 1, 9, depth + 1)
+    return right unless right.ok
+    return Parsed(true, right.next, [node("unary", t.lexeme, t.start, right.nodes[0].end, 1)] + right.nodes)
+  }
+  if t.lexeme == "(" {
+    let inner = expression(tokens, at + 1, 0, depth + 1)
+    return inner unless inner.ok
+    return failed(inner.next) when inner.next >= tokens.len() or tokens[inner.next].lexeme != ")"
+    let close = tokens[inner.next]
+    return Parsed(true, inner.next + 1, [node("group", "()", t.start, close.end, 1, group_start: t.start, group_end: close.end)] + inner.nodes)
+  }
+  failed(at)
+}
+
+pure call_suffix(tokens: List[lexer.Token], left: Parsed, depth: Int, opening: Int, method = "") -> Parsed {
+  let root = left.nodes[0]
+  let open = tokens[opening]
+  return failed(left.next) when method == "" and !(root.kind == "atom" and ident(root.text) and root.end == open.start)
+  var at = opening + 1
+  var children = left.nodes
+  var arity = 1
+  while at < tokens.len() and tokens[at].lexeme != ")" {
+    let arg = expression(tokens, at, 0, depth + 1)
+    return arg unless arg.ok
+    children += arg.nodes
+    arity += 1
+    at = arg.next
+    if at < tokens.len() and tokens[at].lexeme == "," {
+      at += 1
+      continue
+    }
+    break
+  }
+  return failed(at) when at >= tokens.len() or tokens[at].lexeme != ")"
+  let close = tokens[at]
+  Parsed(true, at + 1, [node(if method == "" { "call" } else { "method" }, if method == "" { "call" } else { method }, root.start, close.end, arity, group_start: open.start, group_end: close.end)] + children)
+}
+
+pure expression(tokens: List[lexer.Token], at: Int, minimum: Int, depth: Int) -> Parsed {
+  return failed(at) when depth > 32
+  var left = prefix(tokens, at, depth)
+  return left unless left.ok
+  while left.next < tokens.len() {
+    let t = tokens[left.next]
+    if t.lexeme == "(" {
+      left = call_suffix(tokens, left, depth, left.next)
+      return left unless left.ok
+      continue
+    }
+    if t.lexeme == "." {
+      let suffix_at = left.next
+      return failed(suffix_at) when suffix_at + 2 >= tokens.len() or tokens[suffix_at + 1].lexeme not in ["byte_at", "len"] or tokens[suffix_at + 2].lexeme != "("
+      return failed(suffix_at) unless left.nodes[0].end == t.start and t.end == tokens[suffix_at + 1].start and tokens[suffix_at + 1].end == tokens[suffix_at + 2].start
+      left = call_suffix(tokens, left, depth, suffix_at + 2, tokens[suffix_at + 1].lexeme)
+      return left unless left.ok
+      continue
+    }
+    let precedence = power(t.lexeme)
+    break when precedence < minimum or precedence < 0
+    let right_minimum = if t.lexeme == "??" { precedence } else { precedence + 1 }
+    let right = expression(tokens, left.next + 1, right_minimum, depth + 1)
+    return right unless right.ok
+    let root = node("binary", t.lexeme, left.nodes[0].start, right.nodes[0].end, 2)
+    left = Parsed(true, right.next, [root] + left.nodes + right.nodes)
+  }
+  left
+}
+
+pure refuse(reason: Str) -> ParseResult { ParseResult(admitted: false, reason:, nodes: []) }
+
+## Parse one complete bounded source expression without evaluation.
+export pure parse_expression(source: Str) -> ParseResult {
+  return refuse("source-limit") when source.byte_len() > 160
+  let scanned = lexer.lex_flat(source)
+  return refuse("lexical") unless scanned.admitted and scanned.diagnostics.is_empty()
+  let tokens = [t for t in scanned.tokens if t.tag != 53]
+  return refuse("token-limit") when tokens.len() > 22
+  return refuse("unsupported-scope") unless supported(tokens)
+  let parsed = expression(tokens, 0, 0, 0)
+  return refuse("syntax") unless parsed.ok and parsed.next == tokens.len()
+  ParseResult(true, "", parsed.nodes)
+}
+
+## Parse a complete preframed expression token slice retaining original source offsets.
+export pure parse_tokens(tokens: List[lexer.Token]) -> ParseResult {
+  return refuse("token-limit") when tokens.len() > 96
+  return refuse("unsupported-scope") unless supported(tokens, wide: true)
+  let parsed = expression(tokens, 0, 0, 0)
+  return refuse("syntax") unless parsed.ok and parsed.next == tokens.len()
+  ParseResult(true, "", parsed.nodes)
+}

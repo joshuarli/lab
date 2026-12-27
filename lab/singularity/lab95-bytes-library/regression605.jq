@@ -1,0 +1,1 @@
+[.[]|{id,source,oracle:(if all(.routes[];.matched) then (if .routes[0].status==0 then "success" else "runtime" end) else "hold" end),reference_status:.routes[0].status,reference_stdout:.routes[0].stdout,reference_error:.routes[0].class}]

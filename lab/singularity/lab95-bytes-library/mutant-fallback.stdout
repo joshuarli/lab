@@ -1,0 +1,6 @@
+wrong value four-f4-max 1 error=
+wrong value whole-scan 14 error=
+wrong value alias-rebind 11 error=
+wrong value present-zero-lazy 0 error=integer-overflow
+wrong value byte-last 7 error=
+cases=8 success=7 runtime_errors=1 refusals=0 holds=0 functions=35 instructions=1761 errors=5 partial=0

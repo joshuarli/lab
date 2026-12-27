@@ -1,0 +1,4 @@
+wrong runtime absent-lazy-overflow:expected=integer-overflow got=
+wrong value negative-index-fallback 0 error=
+wrong value end-index-fallback 0 error=
+cases=8 success=7 runtime_errors=1 refusals=0 holds=0 functions=35 instructions=1761 errors=3 partial=0
