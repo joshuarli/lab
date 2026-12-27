@@ -131,3 +131,93 @@ false refusal/partial refusals, negative controls detect intended
 defects. Append pre-run source-check or operational deviations only.
 Refine narrowly; no native/product/full parser/frontend/selfhost/
 performance claims.
+
+## Outcome (2026-12-27 UTC): refine narrowly
+Source check and lint both passing (two files each) without correction.
+No adaptive post-result source/selection changes; ZIP SHA unchanged.
+The independent full-row projector extended only its eligibility
+wrappers; prior derived selectors intentionally use exact LAB47 scope,
+preserving all previous fragment choices. Three actual interpreter
+runs exited 0,1,1; all stderr empty. Wall times14.220s,12.011s,11.646s
+are qualification observations, not a benchmark.
+
+### Exact selection and semantics
+All44,559 oracle rows streamed; same24,918 full identities/source bytes/
+token projections and exact same226 prior derived controls, including
+previous admitted diagnostics, parser diagnostic metadata and decoded
+text records. Full eligible22,809 ->23,010 (+201 without narrowing).
+25,248 unique ordinal+origin+group identities; 330 derived rows, 226
+prior and 104 new, the latter 85 distinct source spellings (14 source
+digests repeated across groups, not independent tasks).
+New actual positive groups: nonUTF8, NUL, high byte, 255, direct Unicode
+source, hex, simple escape, unescaped dollar interpolation-like marker,
+triple — eight per group; triple structural-style layout one; single
+malformed newline and EOF eight each. Refusal controls: invalid
+escaped dollar2, invalid Unicode5, other invalid escape8. Triple
+unterminated EOF positive absent both selected full and derived (0),
+explicitly unqualified; no invented fixtures. No raw byte quote
+prefix exists in the pinned grammar.
+
+**23,272 admitted, 1,976 explicit no-output refused, 59,599 tokens,
+251 admitted lexical diagnostics, 1,534 independently exposed decoded
+text values and 275 independent byte arrays matched exactly**.
+Byte values comprise 1,340 observed bytes, 28 nonUTF8 arrays, 21
+containing NUL, 36 high-byte, 14 containing 255; 11 triple byte values.
+47 distinct token tags, 44 keyword IDs. Byte diagnostics: single newline8,
+EOF8, triple EOF0. Byte-invalid refusal18. Zero token count/tag/keyword/
+span/lexeme/diagnostic/text/byte-value discrepancies; zero wrong
+admissions, false refusals, partial refusals, unqualified value
+records. Previous admitted text paths remain checked including359
+ordinary triple values. Raw-dollar positive remains absent.
+No parser diagnostic rendering claim: recorded actual lexical and
+parser diagnostic metadata on refused inputs is evidence of
+ineligibility only.
+
+Mutant A adds a postdecode bytes-to-UTF8 validator, leaving lexical
+span identity unchanged. It exits1 exactly 28 false refusals, including
+all 8 actual distinct nonUTF8 derived fragments, no other difference.
+Mutant B accepts escaped dollar in byte escape guard, modeling the
+permissive parser-only decode despite lexer's stricter rule. It exits1
+with 3 wrong admissions including both actual invalid-dollar derived
+controls; no other diff. These controls prove this comparison detects
+misusing Str semantics for bytes or treating parser-only literal
+values as unconditional lexical admission.
+
+### Replay and source-bound hashes
+Use exact pinned xsh/xsht/Node and unchanged official ZIP from above.
+The source and independent selector, 104-new-controls digest manifest,
+full selection summary, original and two mutant stdout are under
+`lab/singularity/lab55-byte-literals/`. Replay:
+```sh
+unzip -p "$official_zip" | node select.mjs > selection.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection.ndjson > cases.json
+XSH_MODULE_PATH="$PWD" "$xsht" check byte-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" "$xsht" lint byte-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off "$xsh" byte-lexer.xsh cases.json
+sed '/# Arbitrary byte values: no UTF8 validation and no triple margin decode./a\
+      if let Ok(raw) = bytes.from_ints(decoded) {\
+        if let Err(_) = raw.utf8() { return byte_refuse(start) }\
+      }' byte-lexer.xsh > mutant-utf8.xsh
+sed 's/numeric.peek(source, at + 1) in \[36, 117\] # strict lexer byte escapes/numeric.peek(source, at + 1) == 117 # strict lexer byte escapes/' byte-lexer.xsh > mutant-dollar.xsh
+# Run each mutant in identical environment with exact projected cases;
+# both must exit 1.
+```
+SHA256:
+- byte-lexer.xsh f257bc2bfdec60af3bb588a5e881172623c5ca02c60d0b0974420a5d142a7c18
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- select.mjs 05844d1ecf5b80921e6bf609e0ac9a5f433f164028a8e92a482a3d49dfb40952
+- cases.json baa9c9538786aa391ef5bd88c42d9241d8325c81146f6c69535adb52d7f94d77
+- selection.ndjson 7f5a5e563a67b83c1480ba6c545d9c477dc1be7bdfd0060cb7f825213c375617
+- derived-manifest.jsonl e98dd09317dc668a597c4e70bd7c84ad279f919b1796fdcdcd333a8b992f2e9b
+- selection-summary.json 1dcb2956d10452b951014aa29984b292392811f76f1d19c05502b6e1c3d25582
+- positive.stdout 085b6ab11f66b2e5b6c1b8b7aaa625749f8e0d1da92770c4a3f89263a5119a55
+- mutant-utf8.xsh 24487d317f9e94f4c596645ffdbecc78abbec4bbd8bb36a6676adc4992a130e3
+- mutant-utf8.stdout d4234bbd60e0c300379f6a906f92c2ffa9e52ee21fc5be895993a09f162b7bd7
+- mutant-dollar.xsh 2fe03da59898eeca69424d6ed7cefe19b33dbf35656928cd58be49d44757201d
+- mutant-dollar.stdout 28ac7ca00ccac09bc462dc3c6f7fc699e72a5207820140b80d70bb5fcc60f328
+
+Refine this narrow actual bytes literal component, no production
+promotion. Triple unterminated positive, command interpolation and
+remaining contextual f/p/g/other quote types, full parser diagnostic
+output, complete frontend and native backend qualification remain
+independent open gates. No self-hosted compiler or performance claim.

@@ -1,5 +1,5 @@
 # LAB-55: Compose the bytes literal family into the XSH lexer
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -21,4 +21,11 @@ source-program execution, model or compiler build, product change or
 full frontend claim.
 
 ## Decision
-Pending.
+**Refine this narrow component.** Exact 25,248 selected rows, 23,272
+admitted, 1,976 explicit refusals, 59,599 token records, 251 lexical
+diagnostics, 1,534 independent text and 275 byte-array values (1,340
+bytes, 28 nonUTF8 arrays, 11 triples); all exact. Both actual mutants
+expose intended errors (28 false refusals and 3 wrong admissions).
+All prior 24,918 full and 226 derived identities preserved. Triple
+unterminated positive absent; no raw byte prefix in grammar. No full
+frontend/native or production approval. Exact evidence linked above.
