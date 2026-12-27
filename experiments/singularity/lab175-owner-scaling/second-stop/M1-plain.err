@@ -1,0 +1,164 @@
+err[check.missing-module-doc]: exported modules require a preceding ##! module doc comment
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:1:1
+  export pure f000(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported modules require a preceding ##! module doc comment
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:1:1
+  export pure f000(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:7:1
+  export pure f001(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:13:1
+  export pure f002(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:19:1
+  export pure f003(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:25:1
+  export pure f004(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:31:1
+  export pure f005(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:37:1
+  export pure f006(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:43:1
+  export pure f007(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:49:1
+  export pure f008(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:55:1
+  export pure f009(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:61:1
+  export pure f010(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:67:1
+  export pure f011(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:73:1
+  export pure f012(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:79:1
+  export pure f013(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:85:1
+  export pure f014(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:91:1
+  export pure f015(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:97:1
+  export pure f016(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:103:1
+  export pure f017(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:109:1
+  export pure f018(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:115:1
+  export pure f019(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:121:1
+  export pure f020(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:127:1
+  export pure f021(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:133:1
+  export pure f022(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:139:1
+  export pure f023(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:145:1
+  export pure f024(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:151:1
+  export pure f025(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:157:1
+  export pure f026(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:163:1
+  export pure f027(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:169:1
+  export pure f028(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:175:1
+  export pure f029(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:181:1
+  export pure f030(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
+
+err[check.missing-public-doc]: exported declarations require preceding ## doc comments
+  /workspace/scratch/6e35abd95a32/singularity-lab175-owner-scaling/measurements-corrected/source/M1-plain/mods/m000.xsh:187:1
+  export pure f031(x: Int) -> Int {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ exported declarations require preceding ## doc comments
