@@ -1,0 +1,114 @@
+[
+  {
+    "id": "octal-9-0",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  octal_field(b\"\\x20\\x20\\x30\\x37\\x20\\x38\", 0, 6)\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":7}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tandem-first-invalid",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure combine(a: Bytes, b: Bytes) -> Result[Int] {\n  let left = octal_field(a, 0, a.len())?\n  let right = octal_field(b, 0, b.len())?\n  Ok(left + right)\n}\npure main() -> Result[Int] { combine(b\"\\x38\", b\"\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\") }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"corrupted octal value in tar header\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tandem-second-invalid",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure combine(a: Bytes, b: Bytes) -> Result[Int] {\n  let left = octal_field(a, 0, a.len())?\n  let right = octal_field(b, 0, b.len())?\n  Ok(left + right)\n}\npure main() -> Result[Int] { combine(b\"\\x31\", b\"\\x38\") }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"corrupted octal value in tar header\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "first-0-1",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(0, 1) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"first\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "first-1-0",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(1, 0) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"second\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "first-2-1",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(2, 1) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"second\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "alias-err",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  var r = octal_field(b\"9\", 0, 1)\n  let save = r\n  r = octal_field(b\"7\", 0, 1)\n  save\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"corrupted octal value in tar header\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "alias-ok",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  var r = octal_field(b\"7\", 0, 1)\n  let save = r\n  r = octal_field(b\"9\", 0, 1)\n  save\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":7}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "inspect-err",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  let r = octal_field(b\"9\", 0, 1)\n  if r is Err(_) { return Ok(7) }\n  Ok(2)\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":7}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "inspect-ok",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  let r = octal_field(b\"1\", 0, 1)\n  if r is Ok(_) { return Ok(7) }\n  Ok(2)\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":7}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "dead-checked-failure",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  if false { return octal_field(b\"9\", 0, 1) }\n  Ok(3)\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":3}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "guarded-nested-break",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  var i = 0\n  var x = 0\n  while i < 3 {\n    var j = 0\n    while j < 5 {\n      break when j == 2\n      x += 1\n      j += 1\n    }\n    i += 1\n  }\n  Ok(x)\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":6}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "unicode-message",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  Err(TarError.Invalid(\"é 雪\"))\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"é 雪\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "empty-message",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  Err(TarError.Invalid(\"\"))\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  }
+]

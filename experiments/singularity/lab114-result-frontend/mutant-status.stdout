@@ -1,0 +1,3 @@
+wrong value inspect-err {"ok":true,"value":2} error=
+wrong value inspect-ok {"ok":true,"value":2} error=
+cases=14 success=14 runtime_errors=0 budget=0 refusals=0 holds=0 functions=36 instructions=1255 errors=2 partial=0

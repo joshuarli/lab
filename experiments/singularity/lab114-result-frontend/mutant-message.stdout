@@ -1,0 +1,9 @@
+wrong value tandem-first-invalid {"message":"A","nominal":true,"ok":false} error=
+wrong value tandem-second-invalid {"message":"A","nominal":true,"ok":false} error=
+wrong value first-0-1 {"message":"A","nominal":true,"ok":false} error=
+wrong value first-1-0 {"message":"A","nominal":true,"ok":false} error=
+wrong value first-2-1 {"message":"A","nominal":true,"ok":false} error=
+wrong value alias-err {"message":"A","nominal":true,"ok":false} error=
+wrong value unicode-message {"message":"A","nominal":true,"ok":false} error=
+wrong value empty-message {"message":"A","nominal":true,"ok":false} error=
+cases=14 success=14 runtime_errors=0 budget=0 refusals=0 holds=0 functions=36 instructions=1255 errors=8 partial=0
