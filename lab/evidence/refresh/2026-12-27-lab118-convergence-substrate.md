@@ -587,3 +587,99 @@ patterns/effects. Observer closure explicit. Next projection-only
 materialization hypothesis requires independent LAB151 source/IR
 literal, nominal identity, ordered field use and first fault controls
 plus private representation/virtual fuel; no code added here.
+
+## Projection-only private scalar bundle — preregistered separate arm
+
+Exact qualified common schema baseline 96418daca34212503bde9a1e7aaae0f1b8afb958
+merged #171 at ff1c53bb; pipeline d13f6b3f0cefa01f7f9d2a7ca974764413d3e4858dbb056cbbb5b46a1c060a35,
+schemas dffe3fb633caec3417c1ab7745bafd06085c61168876aa529f7143aaeee30b13.
+Exact LAB151 independently qualified archive c8d0e957517db236364bb6f76eb1a1de055e0e27,
+merged fd973f2d. Actual certificate.mjs SHA
+1b6ba7c72b1c30b4078e33aeb527ac1629069d91e5334c0e9ab880dc983db328;
+prior-certificate SHA82132af7653b904ca14af9092470b57d16bf1a6b1389e3617a2ae91d17e12d58.
+85 prior source/call sites (65 success,20 runtime) plus four owned
+admitted and 12 strict refused; 69,004 virtual prefix/fault checks,
+85 BigInt rows and 30 forged check-only controls. Virtual ledger is
+not actual candidate execution proof. Freeze exact whole current
+typed Program under private source-bound authentication. No externally
+constructible plan, externally trusted flag, serialized proof or stale
+reuse. Never execute malformed Program or counterfeit plan.
+
+Use existing lexer and control_parser AST to reparse exact immutable
+caller declaration, match actual typed call node and every direct
+record argument's ordered fields and canonical Int/Bool literal
+or unary negative atom to lossless typed IR producer instructions.
+Must be unique exact matching AST call subtree with exact source span;
+canonical literal syntax checked by actual token sequence after AST.
+Do not infer source identity from a same-shaped nominal name,
+substring match or secondary parser. Compare exact schema/param
+owner/permutation/literal values and source spans with LAB151
+independent source/IR certificates. All parameters nonempty scalar-only
+nominal records, all demanded; only straight-line allowed callee
+scalar/local ops, every parameter load followed by owner-matching
+scalar record-field and sole predecessor, no parameter store, opaque
+call/branch/return/forward/equality using aggregate or Result propagation
+inside callee. Result scalar or exact direct return scalar record
+build, local slots scalar, all actual callee PCs reachable.
+Reverse exact literal/neg + record-build for every argument including
+first origin, sole predecessor of every subsequent PC in suffix,
+first origin predecessor rule, no cycles/repeated origin, no
+alternate entry, no partial evaluation/restart. If uncertain before
+execution, leave canonical ordinary route. All 85+4 plan expectations
+and 12 refusal controls exact (or explicit conservative hold,
+never broaden by ad hoc case names).
+
+Implement two separately selected certified modes in existing single
+VM: projection-probe keeps ordinary record materialization and counts
+actual executed eligible record-build PC; projection replacement
+uses private side bundle of canonical ordered scalar field data,
+non-observable inert placeholder only in verified direct call
+argument/load boundaries. No public Value representation changed.
+Pass private bundle only to exact admitted call and matching nominal
+parameter; callee load→field reconstructs ordinary canonical scalar,
+no ordinary aggregate/equality/observer/escape consumes placeholder,
+no stores or other unsupported use. Dynamic defensive fail-closed
+must never trigger valid qualified source. Preserve every original
+logical instruction, same per-instruction fuel decrement and checked
+first error, return, field evaluation order, alias snapshots, no
+mutation/reuse/physical ownership claim. Private count through nested
+calls and failure/budget paths, compare actual probe vs replacement
+counts and full original FuelResult on every case. Ordinary public
+FuelResult and modes unchanged; source-only test observers expose
+counts and bounded actual budget comparisons, not a public fuel
+setting, route or certificate. Actual per-budget source-bound replay
+canonical/probe/replacement at every integer fuel 0 through full
+original executed fuel +1 (≤128, explicitly report bounded-out
+control if any); compare exact error/value/remaining incl exhaustion
+before/after each record-build/call and checked first failure. All
+12 owned refusal controls use ordinary route, no fallback replay
+after effects. Actual host owned readiness/SIGTERM compatibility
+if feasible, no claim exact internal host poll cadence.
+
+Real evidence: exact LAB140 frozen 140 source corpus and LAB151 16
+owned controls (source/IR/budget/BigInt expectations). Compare
+actual plan observation and 85+4 independent expected identities,
+count actual site reach (prior runtime may fail before call).
+Separate real data economics only:
+previous exact already-owned LAB14 XLD object.manifest.tsv SHA
+b725b7d16471a46f05b3d9f5f4674ed133bba9b359448d3f0b77a93d4338e762,
+64 ordered actual object size rows totaling 6,360,904 B, 32 adjacent
+pairs all inputs, exact Count.add unmodified donor
+6f60f52ea1097a9ad74e96fd95e4790f5e18c120ef46ec629572291ccf8084b4.
+Each pure source adapter converts the two actual size integers to
+base-1e9 Count literal fields/ordered permutations and returns
+exact Count.add JSON, independent integer oracle and actual pinned
+direct source reference both routes. Use one donor repeated,
+not broad XLD product or native coverage. Match ordinary certified,
+probe, replacement source-bound data, repeat1/8 actual allocation
+requests/peak, charge all plan parsing/auth/metadata costs, exact
+logical output/fuel/actual materialization count. No timing claim.
+Keep all source held/refused or unsupported gates explicit. Full
+1,567 prior source ordinary four-mode regression after shared
+execution refactor; actual projection source cohort and new 32
+data cases, independent candidate plan+observer/fuel check before
+research disposition. No production/native or whole-XLD link
+claims. Reject/park if real economic gain not shown, no speculative
+bank optimization or unrelated corpus fetch. Resource guard
+MemAvailable≥1.5GiB max180s per process, coordinate other active
+lanes.
