@@ -1,5 +1,5 @@
 # LAB-36: Can a checked prepared unit be relocated across exact worktrees without weakening image identity?
-Status: running
+Status: completed
 Priority: P1 (assumed)
 Effort: M
 
@@ -23,4 +23,6 @@ Current path-bound cache remains safe. Blind key normalization, replacing arbitr
 Does the whole-entry image's body and symbols remain identical after separately normalizing only typed source identities? How much of standalone unit code is portable vs runtime path-sensitive? Which unit reuse path is actually exercised by fleet consumers?
 
 ## Decision
-Pending.
+**REFINE, implementation HOLD.** Actual read-only LAB28 whole-entry image census: XTS/XLD source vectors equal after diagnostic path mapping;93/161 path-bearing canonical symbol entries; body differs at 268/447 positions, exactly checkout root prefix occurrences in same-length A/B copies. 244/305 immediate-length-prefixed known source names,24/142 unknown role occurrences. Header-only design falsified; typed contextual codec is promising. Proof bodies equal after distinct exact-image bindings, no reuse authority. Existing cache behavior and dynamic unit witness validated (110 correct runtime controls after one recorded invalid fixture syntax failure); 4096-state prospective admission model 2 accepted/4094 rejected/0 discrepancies, explicitly not compiler proof. Detailed [evidence](../../lab/evidence/refresh/2026-12-27-lab36-portable-prepared-unit.md). 
+
+[Implementation contract](patches-lab36/IMPLEMENTATION-CONTRACT.md) grounds source interfaces, typed roles and conservative admission with exact actual loader/SourceMap/definition/SymbolOwner mapping, fresh full verifier, source-derived contracts and selected CLI activation, fallback on ambiguity, no existing proof. Dynamic leaf only a risk-reduction pilot; **real XTS/XLD top-level units=0**, prioritize separate verifier-backed whole-entry route and actual unchanged consumer gates, unequal-length paths, all identity/stale/diagnostic/cleanup tests. Owner must authorize actual larger-host patch/build; no candidate or production claim.
