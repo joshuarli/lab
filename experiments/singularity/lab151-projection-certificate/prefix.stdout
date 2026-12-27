@@ -1,0 +1,11 @@
+{
+  "certificates": 89,
+  "prefixQueries": 69004,
+  "logicalSteps": 2307,
+  "budgetControlsFailed": 0,
+  "arithmeticRows": 85,
+  "arithmeticSuccess": 64,
+  "arithmeticRuntime": 21,
+  "arithmeticFailures": 0,
+  "failures": 0
+}

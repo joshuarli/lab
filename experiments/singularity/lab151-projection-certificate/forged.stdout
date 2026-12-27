@@ -1,0 +1,9 @@
+{
+  "checks": 30,
+  "passed": 30,
+  "structural": 15,
+  "external": 4,
+  "forgedCertificates": 11,
+  "prefixSensitivity": 6,
+  "failures": 0
+}
