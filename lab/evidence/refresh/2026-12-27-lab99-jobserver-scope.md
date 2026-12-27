@@ -111,3 +111,141 @@ spawn result to local child then `with held = child { ... }`, to
 test resource boundary rather than parse grammar. Keep original
 source/check failure, exact corrected snippet frozen before recheck.
 No runtime source or expected-output change.
+
+## Actual results and exact mechanism
+
+Prereg1d54ce3e2f4ea829fe4caaeb7c0cc48db9114165; frozen main/child
+and initial check-only source e6f115aac7dbb86e7ab0c0a300fcfd91dccccdb2;
+corrected check-only freeze7a449465127e45666c2d3407b86833b822b8d278.
+Exact positive main and child xsht check succeed first attempt.
+All initial negative checker receipts retained: explicit forged
+ProcessHandle record check.type-mismatch ("runtime-only type and
+cannot be constructed with a record literal; obtain it from spawn"),
+direct second wait check.use-after-release with primary and source
+release span; with direct spawn original parse.expected-token,
+corrected existing local child with actual check.with-resource
+("ProcessHandle is not one"). These negative snippets never run.
+Actual checker spells additional supported with resource types beyond
+early SPEC list; no proposed grammar/API change.
+
+Exact extracted helper bodies independently verified against current
+Buildlib source: completed_index_key, put_tokens, unanswered,
+return_tokens, unchanged byte-for-byte in concatenated main.
+Buildlib own src/runtime.lock e60163ca5089894c8401657dc70e9d30424f1e51,
+bootstrap xsh-runtime.lock1e120b4f4ded33c6279bcdfa881cb00241e5298c;
+actual tested runtime4201, no claim of that product pin running
+whole scheduler. Existing /bin/dd SHA
+77df5e24d6c8bb5e1736d1e21eb5b25699ba5215a797ee029fcf234a637c1619
+and /bin/true SHA
+b381cc8c55ec524b9fa92897f0882e855357468b4a763519cec47e05994d61ff.
+Only generated private FIFO, owned exact XSH children and dd
+private token byte, no live fleet data/network/source changes.
+
+All 10 preregistered executions (5 cases × default/forced
+frames) actual status0 and empty stderr, exact independent expected
+stdout and exact paired mode bytes, no timeout guard. Marker evidence
+exact hashes and sizes. Both explicit and split actual stdout
+byte-identical:
+
+    peer-reaped reader-live
+    reader-drained alias-consumed cancel-idempotent
+    outer-errdefer
+    outer-defer
+    tokens=1 primary=fixture worker failed sibling-live
+
+Actual initial pool + byte consumed by owned reader before ready
+marker, private token file exact "+". Reader waits release gate;
+separate owned failure process exits7 and checked TaskFailure
+becomes primary. Explicit branch cancels worker exactly before
+reader gate/drain; nested branch owns worker/failure inside
+callee, returns primary error without resource payload, automatic
+scope cancellation stops/reaps peer before own defer. Outer-owned
+reader, returned from nested aggregate and assigned across block
+to outer list, passed inner as borrowed handle, still live at
+defer. Explicit return_tokens waits reader, returns actual byte,
+reader-done marker exact; post-drain aliases cannot wait again,
+cancel no-op succeeds. Error cleanup outer errdefer then defer;
+actual FIFO count1 (sentinel + read, original byte restored),
+unrelated outer owned sibling remains live until own cancellation,
+no late worker/sibling marker. No claim cancellation order of
+multiple peers, process group descendant tree or OS recycled PID;
+exact signal0 ESRCH probes used only on independently spawned
+owned peer/reader with captured handle.
+
+Deliberately wrong co-owned reader and peer:
+
+    coowned-peer-reader-reaped
+    outer-errdefer
+    outer-defer
+    tokens=0 primary=fixture worker failed sibling-live
+
+Same independently checked actual reader token and ready marker
+before error, both handles gone before defer, no reader-release/
+done marker. FIFO count **0** despite cancellation success.
+This demonstrates failure of blind lexical cancellation simplification
+for transfer-in-flight; not proof of actual Buildlib defect
+(the current explicit failure path is designed to prevent this).
+
+Deadline case actual worker born inside within2s, ready marker
+then deliberate 5s sleep. Deadline cleanup reaps worker before
+defer, borrowed reader live, explicitly drained afterwards,
+original timeout message "did not finish within 2s" retained,
+outer errdefer then defer, tokens1; stdout identical split
+except `primary=deadline`. No use of process timing as success
+criterion; only actual deadline result and readiness/liveness.
+
+Foreign evaluator authority actual two par-map workers each try
+existing opaque outer handle: wait, cancel, wait list, wait_any,
+wait_ready, wait_timeout each returns Err, local owned /bin/true
+runs/waits successfully; outer handle still live then owner
+cancels it. Actual stdout "foreign-refused local-completed
+outer-live". This reproduces the real resource ownership
+guard under this harness; does not grant filesystem authority
+to child or test Landlock. Closed ProcessHandle construction and
+local use-after-release checks prevent those direct misuses,
+alias consumption remains runtime (not static unique linear
+typing). Lifetime of returned/assigned aggregate verified.
+
+## Decision
+
+**Conditional source simplification, no language or product change.**
+Existing lexical activities ownership can remove redundant explicit
+worker cancel loop only if worker-owned scope actually ends before
+token reconciliation and token reader requests deliberately remain
+outer-owned/borrowed; preserve checked primary error, reader drain,
+and exact defer/errdefer order. Auto cleanup is not an authority-
+agnostic transaction rollback; it cannot know a reader took a
+jobserver token before finishing. Real run_tasks also tracks
+multiple dynamic requests/held tokens, peer subprocess groups,
+completion indices, early signals and stamp publication; full
+error paths, cancellation races and actual scheduler pin not covered,
+including return_tokens failure replacing primary, partially
+acquired tokens, worker descendants and token loss by a tool.
+Do not apply mechanical cleanup removal or infer general
+liveness/cancellation/lock/closed-fs proof. If Buildlib owner
+chooses future simplification, keep explicit drain and separate
+lifetime phase, actual existing token conservation and failed
+stamp tests plus adverse cancellation/early-output controls.
+Current language idiom sufficient for this narrow explicit scope
+separation; no new syntax, API removal, issue or production patch.
+
+## Reproducibility
+
+[Assets](assets/lab99-jobserver-scope/) exact prereg frozen original
+source, check-only correction separate and expected bytes,
+Buildlib helper/source pin manifest and combined main.xsh.
+Private scratch per mode/route, selected published XSH and xsht SHA,
+LC_ALL=C, XSH_MODULE_PATH=source, XSH_PREPARED_CACHE=off,
+private HOME/TMPDIR, PATH=/usr/bin:/bin. Original main+child
+check-only `xsht check --format json NAME.xsh`; negative files
+check only including corrected with. Then `xsh main.xsh --
+MODE ROOT XSH_BIN CHILD_SOURCE` with 30s wall watchdog,
+owned child marker waits and own <15s fallback. Fresh ROOT per
+run, same source and argv for default and forced frames, no
+real credentials or references. Compare exact stdout/status/stderr
+and private token / ready/release/done marker hash+size with
+frozen expectations. No PID or private path in receipts.
+Raw ledger stores 88 exact stdout/stderr/status/comparison/marker
+files deduplicated losslessly, verify_receipts.py checks full raw
+hashes and outcomes, original parse and corrected checker diagnostic.
+Source/original manifest and final evidence manifest verified.
