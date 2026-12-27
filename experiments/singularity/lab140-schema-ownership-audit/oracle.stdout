@@ -1,0 +1,16 @@
+{
+  "units": 188,
+  "livenessQueries": 8442,
+  "livenessFailures": 0,
+  "dynamicStates": 24029,
+  "dynamicTerminals": 1469,
+  "errEdges": 12,
+  "completeUnits": 171,
+  "cappedUnits": 17,
+  "cutRoutes": 717,
+  "eventVisits": 3868,
+  "distinctEventReach": 661,
+  "aliasAssertions": 372,
+  "escapeAssertions": 1861,
+  "dynamicFailures": 0
+}

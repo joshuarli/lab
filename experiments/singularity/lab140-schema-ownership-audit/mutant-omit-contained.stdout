@@ -1,0 +1,19 @@
+{
+  "units": 188,
+  "livenessQueries": 8442,
+  "livenessFailures": 0,
+  "dynamicStates": 24029,
+  "dynamicTerminals": 1469,
+  "errEdges": 12,
+  "completeUnits": 171,
+  "cappedUnits": 17,
+  "cutRoutes": 717,
+  "eventVisits": 3868,
+  "distinctEventReach": 661,
+  "aliasAssertions": 369,
+  "escapeAssertions": 1861,
+  "dynamicFailures": 4
+}
+{"name":"main","source":{"source":"schema-mixed-alias","corpus":"schema","function_index":0},"dynamic":{"type":"false-demand","pc":14,"event":"list-set","root":"new:5","holders":["slot:0","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]}}
+{"name":"main","source":{"source":"schema-bytes-field","corpus":"schema","function_index":0},"dynamic":{"type":"false-demand","pc":14,"event":"record-field-outer","root":"new:2","holders":["stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]}}
+{"name":"main","source":{"source":"owned-record-retained","corpus":"owned","function_index":0},"dynamic":{"type":"false-demand","pc":12,"event":"list-set","root":"new:2","holders":["slot:0","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12]}}

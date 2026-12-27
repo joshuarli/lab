@@ -1,0 +1,278 @@
+{
+  "all": {
+    "uniqueFunctions": 188,
+    "occurrences": 397,
+    "staticLoads": 292,
+    "lastReads": 189,
+    "aggregateLoads": 119,
+    "aggregateLastReads": 94,
+    "events": 661,
+    "physical": {
+      "unknown-target": 225,
+      "scalar-only": 311,
+      "unknown-other-holder": 14,
+      "single-modeled-holder": 94,
+      "shared-or-missing": 14,
+      "ambiguous-origin": 1,
+      "repeated-origin": 1,
+      "escaped-before": 1
+    },
+    "demand": {
+      "unknown-target": 225,
+      "scalar-only": 311,
+      "single-modeled-holder": 107,
+      "unknown-other-holder": 7,
+      "shared-or-missing": 8,
+      "ambiguous-origin": 1,
+      "repeated-origin": 1,
+      "escaped-before": 1
+    },
+    "births": {
+      "record-build": {
+        "sites": 183,
+        "known": 183,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "list-build": {
+        "sites": 45,
+        "known": 41,
+        "repeated": 4,
+        "unknown": 0
+      },
+      "variant-build": {
+        "sites": 33,
+        "known": 33,
+        "repeated": 0,
+        "unknown": 0
+      }
+    },
+    "lifetimeEscapingEvents": 301,
+    "physicalSingleNoEscape": 1,
+    "demandSingleNoEscape": 5,
+    "physicalSingleEscapes": 93,
+    "demandSingleEscapes": 102,
+    "demandOnly": 13,
+    "callEscapeEvents": 96,
+    "terminalForwardEvents": 130,
+    "checkedTryEvents": 12
+  },
+  "staticEntryReachable": {
+    "uniqueFunctions": 185,
+    "occurrences": 373,
+    "staticLoads": 251,
+    "lastReads": 172,
+    "aggregateLoads": 110,
+    "aggregateLastReads": 90,
+    "events": 655,
+    "physical": {
+      "unknown-target": 223,
+      "scalar-only": 307,
+      "unknown-other-holder": 14,
+      "single-modeled-holder": 94,
+      "shared-or-missing": 14,
+      "ambiguous-origin": 1,
+      "repeated-origin": 1,
+      "escaped-before": 1
+    },
+    "demand": {
+      "unknown-target": 223,
+      "scalar-only": 307,
+      "single-modeled-holder": 107,
+      "unknown-other-holder": 7,
+      "shared-or-missing": 8,
+      "ambiguous-origin": 1,
+      "repeated-origin": 1,
+      "escaped-before": 1
+    },
+    "births": {
+      "record-build": {
+        "sites": 183,
+        "known": 183,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "list-build": {
+        "sites": 44,
+        "known": 40,
+        "repeated": 4,
+        "unknown": 0
+      },
+      "variant-build": {
+        "sites": 33,
+        "known": 33,
+        "repeated": 0,
+        "unknown": 0
+      }
+    },
+    "lifetimeEscapingEvents": 299,
+    "physicalSingleNoEscape": 1,
+    "demandSingleNoEscape": 5,
+    "physicalSingleEscapes": 93,
+    "demandSingleEscapes": 102,
+    "demandOnly": 13,
+    "callEscapeEvents": 96,
+    "terminalForwardEvents": 129,
+    "checkedTryEvents": 12
+  },
+  "entryReachableCompleteOracle": {
+    "uniqueFunctions": 171,
+    "occurrences": 344,
+    "staticLoads": 136,
+    "lastReads": 113,
+    "aggregateLoads": 95,
+    "aggregateLastReads": 79,
+    "events": 626,
+    "physical": {
+      "unknown-target": 210,
+      "scalar-only": 292,
+      "unknown-other-holder": 14,
+      "single-modeled-holder": 94,
+      "shared-or-missing": 14,
+      "ambiguous-origin": 1,
+      "escaped-before": 1
+    },
+    "demand": {
+      "unknown-target": 210,
+      "scalar-only": 292,
+      "single-modeled-holder": 107,
+      "unknown-other-holder": 7,
+      "shared-or-missing": 8,
+      "ambiguous-origin": 1,
+      "escaped-before": 1
+    },
+    "births": {
+      "record-build": {
+        "sites": 182,
+        "known": 182,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "list-build": {
+        "sites": 35,
+        "known": 35,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "variant-build": {
+        "sites": 32,
+        "known": 32,
+        "repeated": 0,
+        "unknown": 0
+      }
+    },
+    "lifetimeEscapingEvents": 285,
+    "physicalSingleNoEscape": 1,
+    "demandSingleNoEscape": 5,
+    "physicalSingleEscapes": 93,
+    "demandSingleEscapes": 102,
+    "demandOnly": 13,
+    "callEscapeEvents": 96,
+    "terminalForwardEvents": 123,
+    "checkedTryEvents": 12
+  },
+  "allCompleteOracle": {
+    "uniqueFunctions": 171,
+    "occurrences": 344,
+    "staticLoads": 136,
+    "lastReads": 113,
+    "aggregateLoads": 95,
+    "aggregateLastReads": 79,
+    "events": 626,
+    "physical": {
+      "unknown-target": 210,
+      "scalar-only": 292,
+      "unknown-other-holder": 14,
+      "single-modeled-holder": 94,
+      "shared-or-missing": 14,
+      "ambiguous-origin": 1,
+      "escaped-before": 1
+    },
+    "demand": {
+      "unknown-target": 210,
+      "scalar-only": 292,
+      "single-modeled-holder": 107,
+      "unknown-other-holder": 7,
+      "shared-or-missing": 8,
+      "ambiguous-origin": 1,
+      "escaped-before": 1
+    },
+    "births": {
+      "record-build": {
+        "sites": 182,
+        "known": 182,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "list-build": {
+        "sites": 35,
+        "known": 35,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "variant-build": {
+        "sites": 32,
+        "known": 32,
+        "repeated": 0,
+        "unknown": 0
+      }
+    },
+    "lifetimeEscapingEvents": 285,
+    "physicalSingleNoEscape": 1,
+    "demandSingleNoEscape": 5,
+    "physicalSingleEscapes": 93,
+    "demandSingleEscapes": 102,
+    "demandOnly": 13,
+    "callEscapeEvents": 96,
+    "terminalForwardEvents": 123,
+    "checkedTryEvents": 12
+  },
+  "capped": {
+    "uniqueFunctions": 17,
+    "occurrences": 53,
+    "staticLoads": 156,
+    "lastReads": 76,
+    "aggregateLoads": 24,
+    "aggregateLastReads": 15,
+    "events": 35,
+    "physical": {
+      "scalar-only": 19,
+      "unknown-target": 15,
+      "repeated-origin": 1
+    },
+    "demand": {
+      "scalar-only": 19,
+      "unknown-target": 15,
+      "repeated-origin": 1
+    },
+    "births": {
+      "list-build": {
+        "sites": 10,
+        "known": 6,
+        "repeated": 4,
+        "unknown": 0
+      },
+      "record-build": {
+        "sites": 1,
+        "known": 1,
+        "repeated": 0,
+        "unknown": 0
+      },
+      "variant-build": {
+        "sites": 1,
+        "known": 1,
+        "repeated": 0,
+        "unknown": 0
+      }
+    },
+    "lifetimeEscapingEvents": 16,
+    "physicalSingleNoEscape": 0,
+    "demandSingleNoEscape": 0,
+    "physicalSingleEscapes": 0,
+    "demandSingleEscapes": 0,
+    "demandOnly": 0,
+    "callEscapeEvents": 0,
+    "terminalForwardEvents": 7,
+    "checkedTryEvents": 0
+  }
+}

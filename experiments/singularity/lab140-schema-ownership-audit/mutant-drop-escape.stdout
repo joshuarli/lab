@@ -1,0 +1,24 @@
+{
+  "units": 188,
+  "livenessQueries": 8442,
+  "livenessFailures": 0,
+  "dynamicStates": 24029,
+  "dynamicTerminals": 1469,
+  "errEdges": 12,
+  "completeUnits": 171,
+  "cappedUnits": 17,
+  "cutRoutes": 717,
+  "eventVisits": 3868,
+  "distinctEventReach": 661,
+  "aliasAssertions": 372,
+  "escapeAssertions": 1861,
+  "dynamicFailures": 1861
+}
+{"name":"add","source":{"source":"schema-count-0-0","corpus":"schema","function_index":0},"dynamic":{"type":"escape-underestimate","pc":19,"root":"new:18","trace":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+{"name":"main","source":{"source":"schema-count-0-0","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":6,"root":"new:2","trace":[0,1,2,3,4,5,6]}}
+{"name":"main","source":{"source":"schema-count-0-1","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":6,"root":"new:2","trace":[0,1,2,3,4,5,6]}}
+{"name":"main","source":{"source":"schema-count-0-2","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":6,"root":"new:2","trace":[0,1,2,3,4,5,6]}}
+{"name":"main","source":{"source":"schema-count-0-3","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":6,"root":"new:2","trace":[0,1,2,3,4,5,6]}}
+{"name":"main","source":{"source":"schema-count-0-4","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":6,"root":"new:2","trace":[0,1,2,3,4,5,6]}}
+{"name":"main","source":{"source":"schema-count-0-5","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":6,"root":"new:2","trace":[0,1,2,3,4,5,6]}}
+{"name":"main","source":{"source":"schema-count-0-6","corpus":"schema","function_index":1},"dynamic":{"type":"escape-underestimate","pc":7,"root":"new:2","trace":[0,1,2,3,4,5,6,7]}}
