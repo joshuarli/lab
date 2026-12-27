@@ -49,3 +49,5 @@ Can a single unified native substrate — combining Isomer v2 locally justified 
   - Recorded narrow OptiMuzz comparison (success stderr and full diagnostics not compared; SIGTERM has no readiness handshake): **`31/31` passed (`0` mismatches)**, `SIGTERM` stop latency `3.41 ms` vs `3.51 ms` interpreter.
 - **Downstream owners:** `laputa-systems/xsh` native compilation captain (Tranches A–D after `#1677`/`#1657`/`#1697` merge window).
 - **Reopening conditions:** Recover exact XLD source/input and generated XTS artifacts; independently qualify actual shipping Linux static-PIE musl/Crabc, exact native semantic/interruption behavior, real layout field/alias/cleanup contracts, and full incremental linkage + complete provenance. Preserve the Lane E historical `abi_changed:false` inconsistency until replay.
+
+- **Bounded B follow-up:** [independent 4201 admission and actual linked replay](../../lab/evidence/refresh/2026-12-27-lab12-native-b-4201.md) qualifies a narrow experimental Int/fieldless-Tag/immutable-Bytes subset on GNU verification. Direct scalar CLI witness remains held; shipping-product qualification and production adoption remain held.

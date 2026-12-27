@@ -1,0 +1,15 @@
+interpreted: align_up: method word_and with 1 arguments on Int
+interpreted: conflict_message: method bit_and with 1 arguments on Int
+interpreted: fn_bit_and: method bit_and with 1 arguments on Int
+interpreted: fn_bit_or: method bit_or with 1 arguments on Int
+interpreted: fn_clear_bits: method clear_bits with 1 arguments on Int
+interpreted: fn_word_and: method word_and with 1 arguments on Int
+interpreted: fn_word_or: method word_or with 1 arguments on Int
+interpreted: fn_word_xor: method word_xor with 1 arguments on Int
+interpreted: fn_word_shl: method word_shl with 1 arguments on Int
+interpreted: fn_word_shr: method word_shr with 1 arguments on Int
+interpreted: fn_word_sar: method word_sar with 1 arguments on Int
+interpreted: guarded: method word_shl with 1 arguments on Int
+interpreted: receiver_first: method word_shl with 1 arguments on Int
+interpreted: argument_first_before_shift: method word_shl with 1 arguments on Int
+compiled: 1 of 15 functions

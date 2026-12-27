@@ -1,0 +1,5 @@
+Deadline stops Interpreter after 50 ms
+Deadline stops Native after 50 ms
+Signal stops Interpreter after 50 ms
+Signal stops Native after 50 ms
+1212 inputs, 356 of them fail, 0 differ

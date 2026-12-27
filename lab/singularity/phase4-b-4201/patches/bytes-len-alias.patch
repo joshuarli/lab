@@ -1,0 +1,22 @@
+diff --git a/experiments/native-lex/translate.rs b/experiments/native-lex/translate.rs
+index 27331d4..0a64648 100644
+--- a/experiments/native-lex/translate.rs
++++ b/experiments/native-lex/translate.rs
+@@ -410,7 +410,7 @@ impl Translator<'_> {
+                 (Ty::List(item), "join", 1) if *item == Ty::Str => Ty::Str,
+                 (Ty::Str, "find" | "byte_at", 1) | (Ty::Str, "ord", 0) => optional(Ty::Int),
+                 (Ty::Str, "parse_int", 0) => Ty::Result(Box::new(Ty::Int)),
+-                (Ty::Bytes, "len", 0) => Ty::Int,
++                (Ty::Bytes, "len" | "byte_len", 0) => Ty::Int,
+                 (Ty::Bytes, "is_empty", 0) => Ty::Bool,
+                 (Ty::Bytes, "byte_at", 1) => optional(Ty::Int),
+                 (Ty::Bytes, "compare", 1) => Ty::Record(vec![
+@@ -973,7 +973,7 @@ impl Translator<'_> {
+             Expr::Index { .. } | Expr::FromEnd { .. } | Expr::Field { .. } => self.element(expr, part(&ty))?,
+             Expr::Binary { op, left, right, at: span } => self.binary(*op, left, right, *span)?,
+             Expr::Method { receiver, name, args, .. } => match (name.as_str(), &args[..]) {
+-                ("len", []) if self.ty(receiver)? == Ty::Bytes => {
++                ("len" | "byte_len", []) if self.ty(receiver)? == Ty::Bytes => {
+                     let Expr::Method { at: span, .. } = expr else { unreachable!("a method") };
+                     format!("rt.bytes_len({}, {})?", self.operand(receiver)?, at(*span))
+                 }

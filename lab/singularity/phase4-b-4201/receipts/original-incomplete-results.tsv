@@ -1,0 +1,4 @@
+feature	selector	arm	status	witnesses	stdout_parity	stderr_parity
+bitwise	bit-success	interp-default	0	0	anchor	anchor
+bitwise	bit-success	interp-forced	0	0	equal	equal
+bitwise	bit-success	native-normal	0	0	equal	equal
