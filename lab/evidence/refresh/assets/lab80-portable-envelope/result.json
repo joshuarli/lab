@@ -1,0 +1,506 @@
+{
+  "synthetic": {
+    "opaque_noop": true,
+    "offset": true,
+    "length": true,
+    "overlap": true,
+    "corruption": true,
+    "unknown_segment": true,
+    "opaque_materialization": true,
+    "duplicate_name": true,
+    "duplicate_pool": true,
+    "malformed_pool": true,
+    "alias_ambiguity": true,
+    "changed_name_sort": true,
+    "inline_length": true,
+    "literal_preserved": true,
+    "literal_tamper": true,
+    "unbound_owner": true
+  },
+  "alias_hold": "LAB73 actual alias source-vs-canonical owner mismatch and missing original locator manifests, no capsule relocation attempted",
+  "cases": {
+    "lab73-fixture": {
+      "capsule_A": {
+        "sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+        "bytes": 7808,
+        "typed_bytes": 1264,
+        "opaque_bytes": 6544,
+        "segments": 41,
+        "serialized_bytes": 12795,
+        "compressed_bytes": 3222,
+        "compressed_sha": "0aa9d0049ee4b187101897a78108a05f27af26228439fc953c9c6ca9a2792a6d",
+        "typed_region_bytes": {
+          "header": 524,
+          "u32": 60,
+          "text32": 126,
+          "canonical_default": 71,
+          "range_pool": 483
+        },
+        "opaque_materialization_refused": true
+      },
+      "capsule_B": {
+        "sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+        "bytes": 8225,
+        "typed_bytes": 1681,
+        "opaque_bytes": 6544,
+        "segments": 41,
+        "serialized_bytes": 13259,
+        "compressed_bytes": 3319,
+        "compressed_sha": "9c8c5e256f2cfc6f4e4b5af70afe50f3ee71f2b6e6bafab9bd20d94252d2a117",
+        "typed_region_bytes": {
+          "header": 714,
+          "u32": 60,
+          "text32": 202,
+          "canonical_default": 71,
+          "range_pool": 634
+        },
+        "opaque_materialization_refused": true
+      },
+      "A_to_B": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "0d4bfb6e30f8ea1e1a608eed2168c11545a6ce831bf4a66e6f53911f440171d0",
+        "semantic_bytes": 10100,
+        "source_count": 2,
+        "canonical_name_count": 15,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 8,
+        "source_string_count": 24,
+        "destination_string_count": 25,
+        "complete_projected_string_domain_count": 25,
+        "selected_string_uses": 7,
+        "string_rows_with_changed_or_split_ordinal": 6,
+        "split_rows": [
+          {
+            "source_index": 5,
+            "destination_indices": [
+              5,
+              19
+            ],
+            "partition_count": 2
+          }
+        ],
+        "changed_ordinal_witnesses": [
+          {
+            "source_index": 5,
+            "destination_indices": [
+              5,
+              19
+            ],
+            "partition_count": 2
+          },
+          {
+            "source_index": 19,
+            "destination_indices": [
+              20
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 20,
+            "destination_indices": [
+              21
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 21,
+            "destination_indices": [
+              22
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 22,
+            "destination_indices": [
+              23
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 23,
+            "destination_indices": [
+              24
+            ],
+            "partition_count": 1
+          }
+        ],
+        "bytes_domain_count": 1,
+        "inline_fields": 3,
+        "inline_lengths_changed": 2,
+        "activation": false
+      },
+      "B_to_A": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "7694367e38d1aa89f2a18a8ae794963121c5e4ada4718d6edb45bdfca7f0e7c2",
+        "semantic_bytes": 9590,
+        "source_count": 2,
+        "canonical_name_count": 15,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 8,
+        "source_string_count": 25,
+        "destination_string_count": 24,
+        "complete_projected_string_domain_count": 24,
+        "selected_string_uses": 7,
+        "string_rows_with_changed_or_split_ordinal": 6,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [
+          {
+            "source_index": 19,
+            "destination_indices": [
+              5
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 20,
+            "destination_indices": [
+              19
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 21,
+            "destination_indices": [
+              20
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 22,
+            "destination_indices": [
+              21
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 23,
+            "destination_indices": [
+              22
+            ],
+            "partition_count": 1
+          },
+          {
+            "source_index": 24,
+            "destination_indices": [
+              23
+            ],
+            "partition_count": 1
+          }
+        ],
+        "bytes_domain_count": 1,
+        "inline_fields": 3,
+        "inline_lengths_changed": 2,
+        "activation": false
+      },
+      "decision": "qualified supported metadata domains only; opaque body activation held"
+    },
+    "lab73-lookup": {
+      "capsule_A": {
+        "sha": "ece8165623c566dcb69d76ba517676fb9b1831793a63d4db054c091f661d9794",
+        "bytes": 2017,
+        "typed_bytes": 433,
+        "opaque_bytes": 1584,
+        "segments": 13,
+        "serialized_bytes": 3620,
+        "compressed_bytes": 1147,
+        "compressed_sha": "5dfbd2bdd5371e969d4db961c77b83dc8b81df0730ee1148684291cfddbbb72d",
+        "typed_region_bytes": {
+          "header": 289,
+          "u32": 16,
+          "range_pool": 128
+        },
+        "opaque_materialization_refused": true
+      },
+      "capsule_B": {
+        "sha": "8be83b7455db164132b7e4e271f54a124e325ea7e10d1d45f6716da965255a7c",
+        "bytes": 2169,
+        "typed_bytes": 585,
+        "opaque_bytes": 1584,
+        "segments": 13,
+        "serialized_bytes": 3786,
+        "compressed_bytes": 1209,
+        "compressed_sha": "f1dba1af5b79eef01c821daa267a702ed4b2d95c677e5fa6f30a2b32805c0466",
+        "typed_region_bytes": {
+          "header": 403,
+          "u32": 16,
+          "range_pool": 166
+        },
+        "opaque_materialization_refused": true
+      },
+      "A_to_B": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "639919ba845e91ad5bb6f5d5bb940731b4d050d717e93890b914efb6e3f8c232",
+        "semantic_bytes": 3089,
+        "source_count": 2,
+        "canonical_name_count": 2,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 1,
+        "source_string_count": 4,
+        "destination_string_count": 4,
+        "complete_projected_string_domain_count": 4,
+        "selected_string_uses": 3,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 0,
+        "inline_fields": 0,
+        "inline_lengths_changed": 0,
+        "activation": false
+      },
+      "B_to_A": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "2086357f7725711147c225b10805c1bd1a648d96ea443dae1c2f8070f58b47da",
+        "semantic_bytes": 2847,
+        "source_count": 2,
+        "canonical_name_count": 2,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 1,
+        "source_string_count": 4,
+        "destination_string_count": 4,
+        "complete_projected_string_domain_count": 4,
+        "selected_string_uses": 3,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 0,
+        "inline_fields": 0,
+        "inline_lengths_changed": 0,
+        "activation": false
+      },
+      "decision": "qualified supported metadata domains only; opaque body activation held"
+    },
+    "lab73-xts": {
+      "capsule_A": {
+        "sha": "00715dfb4b296897422863f00d605bb4b6a8de48d9837592819792b2e88ba8e9",
+        "bytes": 12650663,
+        "typed_bytes": 129383,
+        "opaque_bytes": 12521280,
+        "segments": 10717,
+        "serialized_bytes": 17527263,
+        "compressed_bytes": 2725025,
+        "compressed_sha": "90aa91be4bedb844d973d2bb6e00859aa685c7fbae3f7dad6e4034a48b619ab1",
+        "typed_region_bytes": {
+          "header": 19126,
+          "u32": 20904,
+          "text32": 9595,
+          "range_pool": 79758
+        },
+        "opaque_materialization_refused": true
+      },
+      "capsule_B": {
+        "sha": "43e8344852b943b71f92d27b44c95a1168b3dcc3e842dcf002fdde75c7b19e1a",
+        "bytes": 12658681,
+        "typed_bytes": 137401,
+        "opaque_bytes": 12521280,
+        "segments": 10717,
+        "serialized_bytes": 17535537,
+        "compressed_bytes": 2725256,
+        "compressed_sha": "d2afbc826566531677f347240d1d9c6f5310914050f54227cb5e04b004e39b69",
+        "typed_region_bytes": {
+          "header": 21558,
+          "u32": 20904,
+          "text32": 14839,
+          "range_pool": 80100
+        },
+        "opaque_materialization_refused": true
+      },
+      "A_to_B": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "44df9bd44917ac6a85f37e5674e1d65ccebe5a4ddc129365b4b2fa2840fe1824",
+        "semantic_bytes": 1209565,
+        "source_count": 12,
+        "canonical_name_count": 994,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 4512,
+        "source_string_count": 3138,
+        "destination_string_count": 3138,
+        "complete_projected_string_domain_count": 3138,
+        "selected_string_uses": 714,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 9,
+        "inline_fields": 138,
+        "inline_lengths_changed": 138,
+        "activation": false
+      },
+      "B_to_A": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "f93bf3e2f7a909164deb631673159edfb27298788463ebdfdb6475c58be22af1",
+        "semantic_bytes": 1199125,
+        "source_count": 12,
+        "canonical_name_count": 994,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 4512,
+        "source_string_count": 3138,
+        "destination_string_count": 3138,
+        "complete_projected_string_domain_count": 3138,
+        "selected_string_uses": 714,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 9,
+        "inline_fields": 138,
+        "inline_lengths_changed": 138,
+        "activation": false
+      },
+      "decision": "qualified supported metadata domains only; opaque body activation held"
+    },
+    "lab65-xts": {
+      "capsule_A": {
+        "sha": "03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9",
+        "bytes": 16724597,
+        "typed_bytes": 190732,
+        "opaque_bytes": 16533865,
+        "segments": 19342,
+        "serialized_bytes": 23500764,
+        "compressed_bytes": 3901910,
+        "compressed_sha": "c4b8a628545a50b3f2b23da849376cb1c2e338093dd78f3b15cd624d90f55622",
+        "typed_region_bytes": {
+          "header": 28651,
+          "u32": 37828,
+          "text32": 17887,
+          "range_pool": 106366
+        },
+        "opaque_materialization_refused": true
+      },
+      "capsule_B": {
+        "sha": "fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f",
+        "bytes": 16724597,
+        "typed_bytes": 190732,
+        "opaque_bytes": 16533865,
+        "segments": 19342,
+        "serialized_bytes": 23500764,
+        "compressed_bytes": 3901915,
+        "compressed_sha": "94623d2373732a059a38b3e42af71f64a691d3312d85b06ada2ab4f28917f746",
+        "typed_region_bytes": {
+          "header": 28651,
+          "u32": 37828,
+          "text32": 17887,
+          "range_pool": 106366
+        },
+        "opaque_materialization_refused": true
+      },
+      "A_to_B": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "f5f0f6f8e14c0a12393c738749417d2b535137e47a2efeb137e4392cb33038b3",
+        "semantic_bytes": 1870003,
+        "source_count": 27,
+        "canonical_name_count": 1375,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 8057,
+        "source_string_count": 4237,
+        "destination_string_count": 4237,
+        "complete_projected_string_domain_count": 4237,
+        "selected_string_uses": 1400,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 29,
+        "inline_fields": 244,
+        "inline_lengths_changed": 0,
+        "activation": false
+      },
+      "B_to_A": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "8357b94d6692d00395f038405b3d5ce1ef80468dc982bac735e9e31cb80f02b8",
+        "semantic_bytes": 1870003,
+        "source_count": 27,
+        "canonical_name_count": 1375,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 8057,
+        "source_string_count": 4237,
+        "destination_string_count": 4237,
+        "complete_projected_string_domain_count": 4237,
+        "selected_string_uses": 1400,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 29,
+        "inline_fields": 244,
+        "inline_lengths_changed": 0,
+        "activation": false
+      },
+      "decision": "qualified supported metadata domains only; opaque body activation held"
+    },
+    "lab65-xld": {
+      "capsule_A": {
+        "sha": "127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b",
+        "bytes": 10337870,
+        "typed_bytes": 225409,
+        "opaque_bytes": 10112461,
+        "segments": 16007,
+        "serialized_bytes": 14748347,
+        "compressed_bytes": 2795513,
+        "compressed_sha": "a35c7d18337a67913fc80b33a825529820c8b261919afc042c78abba5ea91678",
+        "typed_region_bytes": {
+          "header": 55403,
+          "u32": 31584,
+          "text32": 22403,
+          "canonical_default": 1292,
+          "range_pool": 114727
+        },
+        "opaque_materialization_refused": true
+      },
+      "capsule_B": {
+        "sha": "2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57",
+        "bytes": 10337870,
+        "typed_bytes": 225409,
+        "opaque_bytes": 10112461,
+        "segments": 16007,
+        "serialized_bytes": 14748347,
+        "compressed_bytes": 2795505,
+        "compressed_sha": "2ae7d8270796f602936f663c13a0e1ff492955c346c839088f6b1fc32a46bf24",
+        "typed_region_bytes": {
+          "header": 55403,
+          "u32": 31584,
+          "text32": 22403,
+          "canonical_default": 1292,
+          "range_pool": 114727
+        },
+        "opaque_materialization_refused": true
+      },
+      "A_to_B": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "703a3f5ab1841e8b54f54911f6eff06a4190045eef2b45ac6f88c6faa0d9b4ce",
+        "semantic_bytes": 2055180,
+        "source_count": 125,
+        "canonical_name_count": 2291,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 3456,
+        "source_string_count": 5054,
+        "destination_string_count": 5054,
+        "complete_projected_string_domain_count": 5054,
+        "selected_string_uses": 4440,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 65,
+        "inline_fields": 320,
+        "inline_lengths_changed": 0,
+        "activation": false
+      },
+      "B_to_A": {
+        "standalone_format": "LAB80-PORTABLE-SEMANTIC/1",
+        "semantic_sha": "c11276be78a0bd89770fd6962051eac1add5727eeafef8902dd18668691d559a",
+        "semantic_bytes": 2055180,
+        "source_count": 125,
+        "canonical_name_count": 2291,
+        "canonical_name_ordinals_changed": 0,
+        "selected_name_uses": 3456,
+        "source_string_count": 5054,
+        "destination_string_count": 5054,
+        "complete_projected_string_domain_count": 5054,
+        "selected_string_uses": 4440,
+        "string_rows_with_changed_or_split_ordinal": 0,
+        "split_rows": [],
+        "changed_ordinal_witnesses": [],
+        "bytes_domain_count": 65,
+        "inline_fields": 320,
+        "inline_lengths_changed": 0,
+        "activation": false
+      },
+      "decision": "qualified supported metadata domains only; opaque body activation held"
+    }
+  }
+}
