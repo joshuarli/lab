@@ -1,5 +1,5 @@
 # LAB-20: Invalidate native package artifacts only when verified inputs change
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -60,4 +60,4 @@ Does byte-identical publication actually remove rustc work? The last question
 requires a separately authorized actual compiler/link trial, not this pilot.
 
 ## Decision
-Pending.
+**Refine.** The preregistered whole-XTS package screen completed 10/10 calls and all identity/oracle/tamper controls. Direct unchanged packaging rewrites every mtime despite identical 19.2 MB payload; a trusted fresh-stage conditional publisher retains all metadata and refuses a corrupted stage before mutation. All valid mutated/restore stages exactly match fresh bytes. Actual comment/body/default-argument perturbations alter 20/1/57 of 316 generated function blocks respectively; the signature also alters global image state and native wrappers while registration index/name/depth/fallibility remain the same. This defeats naïve name-based or per-function textual reuse. Package prep alone costs several seconds; no compiler/link or shipping speed claim. See [results and replay](../../lab/evidence/refresh/2026-12-27-lab20-native-incremental.md#results--completed). Reopen with a separate exact matched Cargo/Forge no-op/full executable study, real source/signature mutations and Full verification. Do not promote or shard until actual invalidation safety and tangible compile economics are qualified and Joshua chooses to proceed.
