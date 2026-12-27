@@ -1,0 +1,8 @@
+function shape mismatch 12
+function shape mismatch 24
+function shape mismatch 25
+function shape mismatch 26
+function shape mismatch 27
+function shape mismatch 28
+function shape mismatch 29
+cases=47 qualified=27 refusals=11 held=9 held_accepted=9 statements=21 nodes=56 errors=7 token_diff=0 shape_diff=7 false_refusal=0 wrong_admission=0 partial=0
