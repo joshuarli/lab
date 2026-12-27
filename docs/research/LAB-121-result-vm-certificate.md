@@ -1,6 +1,6 @@
 # LAB121 — Checked-result VM certificate and convergence verification
 
-Status: preregistered, no new execution result. Independent LAB116 checker lane; no compiler production or convergence implementation writes. Exact LAB114 candidate #136 frozen head e2827313df4d39e101499af821259e7a775a0069, tree1ea0e79ecc3539db9a85be9814a544b6e24715ff. Exact archive blobs verified locally before prereg:
+Status: completed (bounded LAB114 actual gate and LAB118 independent convergence certificate comparison passed; further integration/production held). Independent LAB116 checker lane; no compiler production or convergence implementation writes. Exact LAB114 candidate #136 frozen head e2827313df4d39e101499af821259e7a775a0069, tree1ea0e79ecc3539db9a85be9814a544b6e24715ff. Exact archive blobs verified locally before prereg:
 
 - `experiments/singularity/lab114-result-frontend/control_parser.xsh` e7013b19a4d62366ae827450c3751b0d87ca0b8a
 - `experiments/singularity/lab114-result-frontend/fixtures.json.gz.b64` 87623f31b86a413b9e554538e0d1a728b542f050
@@ -26,3 +26,7 @@ Controller and manifest must be frozen before run. Manifest verifies common orig
 - Only genuine emitted outputs passing independent audit may run: a separate owned-source adapter recompiles exact original source, checks equality to prior certified Program and actual incumbent verifier, then executes that *fresh* compiler-produced program. Compare precise raw stdout/error class and Value.kind/present/int/UTF8 bytes with archived reference; normal and exact force-frames env XSH_INTERNAL_TEST_FORCE_FRAMES=1. Negative source refusals and all malformed check-only data never execute. No runtime result for held actual IR. Single serial invocations, 90s max each, no performance. No proof or native claim.
 
 Parallel integration: Tansu LAB118 maintains sole convergence writer. When exact source/output frozen, separately prereg and consume actual Program+InitCertificate JSON from that lane using independent LAB116 dataflow and exact candidate snapshots; no source edits or second compiler. Compare every reached slot membership/PC/stack/type where exposed and exact prior program shape; distinguish a conservative subset admissible vs equality to inferred maximal set; unsupported certificate shape/IR op fails closed. No theorem authenticates actual bytecode.
+
+## Actual disposition
+
+[Receipt](../../lab/evidence/refresh/2026-12-27-lab121-result-vm-certificate.md): 19/19 actual admitted LAB114 programs independently certified (50 functions,1700 PCs,1805 ordinary edges,40 backedges,16 checked terminal exits); six exact source refusals; 38 genuine source-compiled normal/forced case comparisons exact. Four valid and 20 malformed check-only controls independently classified; nine malformed forms pass original verifier. Actual LAB118 29/29 generated certificates exactly match independent per-PC facts (107 functions,4296 PCs,21601 init Boolean positions), six source refusals, six external certificate mutations rejected. No malformed bytecode executed, no product/core build or proof claim. Convergence sole writer receives actual verifier interface and detailed evidence.
