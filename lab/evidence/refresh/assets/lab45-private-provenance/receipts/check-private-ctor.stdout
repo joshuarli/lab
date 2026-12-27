@@ -1,0 +1,1 @@
+{"code":"check.unknown-method","severity":"error","message":"unknown method `Hidden` on Record","file":"private-ctor.xsh","start_line":2,"start_column":22,"end_line":2,"end_column":51,"labels":[{"style":"primary","file":"private-ctor.xsh","start_line":2,"start_column":22,"end_line":2,"end_column":51,"text":"`Hidden` is not defined for Record"}],"notes":[],"helps":[],"fixes":[]}

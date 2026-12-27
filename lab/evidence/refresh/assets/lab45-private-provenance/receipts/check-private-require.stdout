@@ -1,0 +1,1 @@
+{"code":"check.unknown-type","severity":"error","message":"unknown exported type","file":"private-require.xsh","start_line":3,"start_column":34,"end_line":3,"end_column":47,"labels":[{"style":"primary","file":"private-require.xsh","start_line":3,"start_column":34,"end_line":3,"end_column":47,"text":"unknown exported type"}],"notes":[],"helps":[],"fixes":[]}

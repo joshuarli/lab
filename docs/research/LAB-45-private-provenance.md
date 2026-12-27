@@ -1,5 +1,5 @@
 # LAB-45: Private nominal types and provenance at module boundaries
-Status: running
+Status: completed
 Priority: P1
 Effort: S
 
@@ -18,4 +18,13 @@ normal/forced interpreter controls. No real consumer execution, browser,
 live paths, external calls, model/author code or production changes.
 
 ## Decision
-Pending.
+Private names, nominal identity and immutability reject seven ordinary
+construction/mutation mistakes. Five actual routes still establish the
+private category from raw shape (contextual require, dynamic call,
+exported alias constructor/require, nested wrapper require). Seventeen
+checker controls and twenty normal/forced runtime arms confirm identical
+behavior, including genuine RelPath lexical validation and malformed
+nominal dynamic rejection. Do not treat these documented conversions
+as bugs. Prefer existing typed raw-input escaping at the serialization
+boundary for LAB43; no new grammar or product change. See the
+[exact receipt](../../lab/evidence/refresh/2026-12-27-lab45-private-provenance.md).

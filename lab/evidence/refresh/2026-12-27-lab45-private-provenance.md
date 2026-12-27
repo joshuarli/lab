@@ -103,3 +103,154 @@ security boundary when documented dynamic checks validate shape only.
 Consider genuinely property-checking construction/validation or local
 raw-input sink escaping if an invariant is needed; no generalized
 language mechanism absent demonstrated demand.
+
+## Results
+
+Exact prereg pushed `eba9d969d0ddc9f5799c84c1ad79750bebd3a457`
+before all actual checks. Release4201 x86-64 Crabc; all 17 checker
+invocations completed, 10 accepted and seven rejected; ran only the
+ten accepted handwritten programs under both normal/forced routes:
+**20 runtime arms**, identical paired status/stdout/stderr. Sixteen
+exit0 and four expected exit3; no unrelated diagnostics, no fixture
+repair, browser, child process, live host file operation, real consumer
+or model-authored program execution, new compiler or product changes.
+
+### Private name and static identity are useful
+
+The private module exports its factory and serializer, retaining the
+private type identity on the returned value. Both import aliases use the
+same returned inferred value, and its field is readable. Check0 and
+actual stdout exactly:
+
+    <span>&lt;x&gt;&amp;</span>
+    <span>&lt;x&gt;&amp;</span>
+    &lt;x&gt;&amp;
+
+SHA-256 `f6bedb9d876d1093c723dc4d19008e86d202e20d6215f40009f6355a458df697`.
+In the seven negative controls, no runtime execution was attempted:
+
+| Attempt | Checker result |
+| --- | --- |
+| Call hidden constructor as module member | 2, check.unknown-method |
+| Explicit private type name in annotation | 2, check.unknown-type |
+| Explicit private require target name | 2, check.unknown-type |
+| Pass structural literal | 2, check.type-mismatch |
+| Spread returned value with changed field then serialize | 2, check.type-mismatch |
+| Pass separate local nominal sharing field shape | 2, check.type-mismatch |
+| Directly mutate escaped field on factory-returned var | 2, check.assign-target: field assignment requires a record value |
+
+This is meaningful protection against ordinary accidental wrong-category
+calls and straightforward mutation or reconstruction. It does not prove
+content safety across all invocation forms.
+
+### Five actual shape-based escape routes
+
+Each of the following independently checks successfully and prints raw
+`<span><x></span>\n` in both normal and forced modes, SHA
+`f0bf284b6450fba38d1e1e15ef5fd0806568a5df03c132ef528d79fb44d03aa9`,
+empty stderr. These outputs are inert private test evidence only.
+
+| Route | Minimal actual mechanism |
+| --- | --- |
+| Contextual require, no public type name | `shield.render(raw.require()?)`; expected argument supplies private nominal target |
+| Dynamic callable | `handle.call(argument)` with correct structural fields, private parameter type checked by shape |
+| Public alias constructor | Separate module intentionally exports Exposed alias of Hidden; caller invokes aliasbox.Exposed(encoded: raw) |
+| Public alias explicit require | Any record converted via require(aliasbox.Exposed) |
+| Public wrapper nested require | Any outer record converted via require(aliasbox.Box), nested private shape reached |
+
+The first two are present even though the shield module exports no type
+name or alias. The last three depend on the separate aliasbox module
+intentionally exposing the alias or wrapper: they are not a claim about
+the entirely private shield namespace.
+
+Dynamic malformed record is still rejected: check0, runtime exit3
+both routes, empty stdout, actual
+`type-error: lowered call expected Hidden, found Record` at 3:3–3:24.
+The checker is not bypassing shape validation. It has no content
+provenance in this nominal record. This is consistent with SPEC 4.7:
+nominal identity is static, .require builds from fields, dynamic
+calls hold the parameter to its record shape. The contextual expected
+type makes naming privacy insufficient; it does not invent a new
+run-time identity. The current declared rules, not an exploit or
+compiler bug, explain these observations.
+
+### Property-checking validation is different
+
+The genuine RelPath control is intentionally pure and lexical: it
+constructs Path values from a literal, does not access any files or
+directories. Explicit good require permits a/b, bad ../x require
+returns Err. Both runs stdout `a/b\ntrue\n`, SHA
+`3f2c6c4428c3a5a698b5458e746c08d314c79e4443cd6a4292fed117d94faa60`.
+Dynamic Pure.call with an invalid Path type checks then rejects
+at runtime exit3 with the exact `type-error: lowered call expected
+RelPath, found Path`, at 3:3–3:24; no stdout. Both diagnostic pairs
+matched exact raw bytes. This agrees with the real usr callsites'
+choice of RelPath validation before capability-relative operations.
+It establishes lexical validation for this one valid/invalid pair and
+dynamic boundary, not traversal, symlink, FsRoot lifetime or OS authority.
+
+The real XTS public nominal ids are appropriate for preventing ordinary
+static category mixups. They do not, by virtue of nominal identity,
+prove that a particular index belongs to a genuine current arena or
+generation. We did not test or judge XTS runtime index validation.
+
+### Existing raw-input boundary suffices for the measured HTML need
+
+The separate exported pure serializer consumes raw Str and applies the
+five-character encoder inside the actual emission boundary. Its typed
+direct call and dynamic callable both print
+`<span>&lt;x&gt;&amp;</span>\n` twice, SHA
+`05692df18074dbcf9be1d95aa6b4ec1be6281e5f43a0bcf9256351f2408228ef`,
+empty stderr. This fixed HTML text context requires neither hidden
+nominal return value nor additional language mechanism. It avoids
+trusted-escape provenance claims because it always performs encoding
+on raw input at the sink. LAB43 already established separate quoted
+attribute and relative URL fragment encoding requirements; this control
+does not extend any of those claims to new contexts.
+
+## Decision
+
+Private schemas and factory patterns give useful *static identity*
+protection, not robust property/authority provenance. Do not document
+private nominal returns as inherently safe escaped values, and do not
+export a public alias or nested schema that intentionally assumes
+constructibility is forbidden. Even without such exports, contextual
+require and dynamic callable checked shape conversion remain. For this
+actual HTML use, **prefer existing pure raw-data typed serialization that
+escapes as it renders**, not generic safe-string categories or new
+syntax. Use nominal identities for their ordinary purpose (e.g.
+distinguishing identifiers), validate actual properties at all relevant
+boundaries (e.g. existing RelPath), and use real handle authority where
+required. No product change or issue filed.
+
+If a future actual workload needs reusable prevalidated/opaque payloads
+for performance or authority, register the invariant first and require
+the mechanism to withstand not just private name lookup but constructors,
+contextual/explicit require, alias/nested schema, dynamic calls, mutation,
+and prepared/runtime verification. Such functionality would need
+property validation or genuine opaque provenance rather than nominal
+shape alone. Current evidence does not establish this need for the
+selected caller; no broad language feature, framework or security
+guarantee proposed.
+
+## Reproduction and evidence
+
+[Assets](assets/lab45-private-provenance/) contain both original modules,
+all 17 exact control sources, status TSVs, checker stdout, all 20 raw
+runtime outputs except executable/disposable scratch path normalization,
+and original raw SHA ledger (checker timing stderr hashes only). Frozen
+prereg manifest verifies unchanged. Final archive SHA256SUMS digest
+`b87543903b44bf25bfe8292176404dccdd2403b2aed0d64a37e2285eae3ac172`
+(80 files, verified). For both runtime failures, exact raw stderr agrees
+normal/forced before normalization, and status 3 with empty stdout.
+No timing or author throughput measurement.
+
+Verify the registered binary hashes and prereg manifest; copy all files
+from modules and controls into one private module root, run checker once
+per control with XSH_MODULE_PATH equal to that root and
+XSH_PREPARED_CACHE=off. Use `xsht check --format json FILE` with 30s
+timeout. Execute only accepted control names from check-status.tsv with
+`xsh FILE` in same root, normal and XSH_INTERNAL_TEST_FORCE_FRAMES=1,
+cache off. Compare statuses and raw stdout/stderr (path normalization
+only), not stage timing. No actual fleet, browser or live host path
+actions are required.
