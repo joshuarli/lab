@@ -1,5 +1,5 @@
 # LAB-66: Can homogeneous symbol columns preserve complete XLD Objects and lower retained cost?
-Status: registered
+Status: completed
 Priority: P0
 Effort: M
 
@@ -21,4 +21,4 @@ conversion and projection are included. This is not actual compiler
 inference, full link, or production layout. No other LAB interventions.
 
 ## Decision
-Pending.
+**Refine typed-column candidate; hold production.** Full64 Object roundtrip and original rank/name projection parity in both routes; actual +2.83% allocation events/+2.76% requested bytes, -9.35% tracked peak, -22.36% incremental private/PSS and -7.42% absolute retained PSS. Real symbol snapshot only, not whole link or automatic compiler; see evidence for exact controls and lowering/ownership boundaries.
