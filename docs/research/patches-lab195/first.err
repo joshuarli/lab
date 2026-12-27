@@ -1,0 +1,22 @@
+
+
+#
+# Fatal process out of memory: Failed to reserve virtual memory for CodeRange
+#
+----- Native stack trace -----
+
+ 1: 0x9d1e51  [node]
+ 2: 0x290c195 v8::base::FatalOOM(v8::base::OOMType, char const*) [node]
+ 3: 0xc98ed1  [node]
+ 4: 0xc98f7f  [node]
+ 5: 0xf57b05  [node]
+ 6: 0xe861e6  [node]
+ 7: 0xe871cd  [node]
+ 8: 0x1495005  [node]
+ 9: 0xcc9b89 v8::Isolate::Initialize(v8::Isolate*, v8::Isolate::CreateParams const&) [node]
+10: 0x7dc356 node::NewIsolate(v8::Isolate::CreateParams*, uv_loop_s*, node::MultiIsolatePlatform*, node::SnapshotData const*, node::IsolateSettings const&) [node]
+11: 0x98a439 node::NodeMainInstance::NodeMainInstance(node::SnapshotData const*, uv_loop_s*, node::MultiIsolatePlatform*, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) [node]
+12: 0x8b62a1 node::Start(int, char**) [node]
+13: 0x7f7048732ca8  [/lib/x86_64-linux-gnu/libc.so.6]
+14: 0x7f7048732d65 __libc_start_main [/lib/x86_64-linux-gnu/libc.so.6]
+15: 0x7d228e _start [node]

@@ -1,0 +1,1 @@
+{"matrices":8192,"actualV6":256,"ordinary":832,"cancelled":7360,"masked":3072,"fail":0,"kills":{"capture-cancel":3584,"reopen-replay":1280,"cancel-global":3328,"forget-first":1984,"fifo-close":7680,"lose-payload":48,"reclassify-mid-close":512,"skip-masked-close":6016},"firstMismatch":null,"firstV6Failure":null}

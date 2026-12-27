@@ -1,0 +1,468 @@
+{
+  "capture-cancel": {
+    "c": {
+      "id": "0-0-0-0:5",
+      "outer": 0,
+      "child": 0,
+      "kind": 0,
+      "mode": 0,
+      "payload": -30,
+      "pulses": [
+        "child.before.acquire1"
+      ]
+    },
+    "observed": {
+      "result": {
+        "kind": "cancel",
+        "site": "child.before.acquire1"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "cancel:child.before.acquire1",
+        "capture:child",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [
+        {
+          "kind": "cancel",
+          "site": "child.before.acquire1"
+        }
+      ],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "cancel",
+        "site": "child.before.acquire1"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "cancel:child.before.acquire1",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "reopen-replay": {
+    "c": {
+      "id": "0-0-0-2:0",
+      "outer": 0,
+      "child": 0,
+      "kind": 0,
+      "mode": 2,
+      "payload": -30,
+      "pulses": []
+    },
+    "observed": {
+      "result": {
+        "kind": "success",
+        "value": -30
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "close:child:2",
+        "close:child:1",
+        "capture:child",
+        "replay:1",
+        "close:child:1",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [
+        {
+          "kind": "success",
+          "value": -30
+        }
+      ],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "success",
+        "value": -30
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "close:child:2",
+        "close:child:1",
+        "capture:child",
+        "replay:1",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [
+        {
+          "kind": "success",
+          "value": -30
+        }
+      ],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "cancel-global": {
+    "c": {
+      "id": "0-0-0-0:2",
+      "outer": 0,
+      "child": 0,
+      "kind": 0,
+      "mode": 0,
+      "payload": -30,
+      "pulses": [
+        "outer.after.acquire1"
+      ]
+    },
+    "observed": {
+      "result": {
+        "kind": "cancel",
+        "site": "outer.after.acquire1"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "cancel:outer.after.acquire1",
+        "revert:outer:1",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "cancel",
+        "site": "outer.after.acquire1"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "cancel:outer.after.acquire1",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "forget-first": {
+    "c": {
+      "id": "0-0-0-0:24",
+      "outer": 0,
+      "child": 0,
+      "kind": 0,
+      "mode": 0,
+      "payload": -30,
+      "pulses": [
+        "child.before.acquire1",
+        "outer.during.close1"
+      ]
+    },
+    "observed": {
+      "result": {
+        "kind": "cancel",
+        "site": "outer.during.close1"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "cancel:child.before.acquire1",
+        "close:outer:2",
+        "close:outer:1",
+        "cancel:outer.during.close1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "cancel",
+        "site": "child.before.acquire1"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "cancel:child.before.acquire1",
+        "close:outer:2",
+        "close:outer:1",
+        "cancel:outer.during.close1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "fifo-close": {
+    "c": {
+      "id": "0-0-0-0:0",
+      "outer": 0,
+      "child": 0,
+      "kind": 0,
+      "mode": 0,
+      "payload": -30,
+      "pulses": []
+    },
+    "observed": {
+      "result": {
+        "kind": "success",
+        "value": -30
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "close:child:1",
+        "close:child:2",
+        "close:outer:1",
+        "close:outer:2"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "success",
+        "value": -30
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "close:child:2",
+        "close:child:1",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "lose-payload": {
+    "c": {
+      "id": "0-0-1-3:0",
+      "outer": 0,
+      "child": 0,
+      "kind": 1,
+      "mode": 3,
+      "payload": 71,
+      "pulses": []
+    },
+    "observed": {
+      "result": {
+        "kind": "outcome",
+        "label": "Event.Current",
+        "payload": 0
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "close:child:2",
+        "close:child:1",
+        "capture:child",
+        "replay:1",
+        "observe:1",
+        "replay:2",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [
+        {
+          "kind": "outcome",
+          "label": "Event.Current",
+          "payload": 71
+        }
+      ],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "outcome",
+        "label": "Event.Current",
+        "payload": 71
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "close:child:2",
+        "close:child:1",
+        "capture:child",
+        "replay:1",
+        "observe:1",
+        "replay:2",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [
+        {
+          "kind": "outcome",
+          "label": "Event.Current",
+          "payload": 71
+        }
+      ],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "reclassify-mid-close": {
+    "c": {
+      "id": "0-0-3-0:11",
+      "outer": 0,
+      "child": 0,
+      "kind": 3,
+      "mode": 0,
+      "payload": 273,
+      "pulses": [
+        "child.during.close2"
+      ]
+    },
+    "observed": {
+      "result": {
+        "kind": "cancel",
+        "site": "child.during.close2"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "revert:child:2",
+        "close:child:2",
+        "cancel:child.during.close2",
+        "close:child:1",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    },
+    "expected": {
+      "result": {
+        "kind": "cancel",
+        "site": "child.during.close2"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "acquire:child:1",
+        "acquire:child:2",
+        "body:child",
+        "revert:child:2",
+        "close:child:2",
+        "cancel:child.during.close2",
+        "revert:child:1",
+        "close:child:1",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  },
+  "skip-masked-close": {
+    "c": {
+      "id": "0-0-0-0:3",
+      "outer": 0,
+      "child": 0,
+      "kind": 0,
+      "mode": 0,
+      "payload": -30,
+      "pulses": [
+        "outer.after.acquire2"
+      ]
+    },
+    "observed": {
+      "reject": "Error: owner exits with live obligation"
+    },
+    "expected": {
+      "result": {
+        "kind": "cancel",
+        "site": "outer.after.acquire2"
+      },
+      "trace": [
+        "acquire:outer:1",
+        "acquire:outer:2",
+        "cancel:outer.after.acquire2",
+        "close:outer:2",
+        "close:outer:1"
+      ],
+      "captures": [],
+      "row": [
+        "Event.Current",
+        "Event.Fault",
+        "Event.Retry"
+      ]
+    }
+  }
+}
