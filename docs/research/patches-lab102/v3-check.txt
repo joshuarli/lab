@@ -1,0 +1,5 @@
+'FrameReuse.memoRaw_eq' depends on axioms: [propext]
+'FrameReuse.previous_sound' depends on axioms: [propext]
+'FrameReuse.successful_cells_sound' depends on axioms: [propext]
+'FrameReuse.memoRows_eq' depends on axioms: [propext, Quot.sound]
+'FrameReuse.partition_equivalence' depends on axioms: [propext, Quot.sound]

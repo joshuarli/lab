@@ -1,0 +1,94 @@
+FrameReuse.lean:158:52: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  memoRows reduce other calls (some { key := row.key, cells := cells }) rest
+in the target expression
+  (match Except.ok cells with
+    | Except.error e => Except.error e
+    | Except.ok cells =>
+      match memoRows reduce other calls (some { key := row.key, cells := cells }) rest with
+      | Except.error e => Except.error e
+      | Except.ok rows => Except.ok (cells :: rows)) =
+    match Except.ok cells with
+    | Except.error e => Except.error e
+    | Except.ok cells =>
+      match baselineRows reduce other calls rest with
+      | Except.error e => Except.error e
+      | Except.ok rows => Except.ok (cells :: rows)
+
+case cons.ok
+K V E : Type
+inst✝ : DecidableEq K
+reduce : K → Nat → Except E V
+other : Row K → Nat → Except E V
+calls : List Call
+row : Row K
+rest : List (Row K)
+ih :
+  ∀ (cache : Option (Cache K V)),
+    Sound reduce cache → memoRows reduce other calls cache rest = baselineRows reduce other calls rest
+cache : Option (Cache K V)
+good : Sound reduce cache
+same : memoRaw reduce other cache row = raw reduce other row
+cells : RowOut V
+hrow : evalCalls row.index (raw reduce other row) calls = Except.ok cells
+nextGood : Sound reduce (some { key := row.key, cells := cells })
+⊢ (match Except.ok cells with
+    | Except.error e => Except.error e
+    | Except.ok cells =>
+      match memoRows reduce other calls (some { key := row.key, cells := cells }) rest with
+      | Except.error e => Except.error e
+      | Except.ok rows => Except.ok (cells :: rows)) =
+    match Except.ok cells with
+    | Except.error e => Except.error e
+    | Except.ok cells =>
+      match baselineRows reduce other calls rest with
+      | Except.error e => Except.error e
+      | Except.ok rows => Except.ok (cells :: rows)
+FrameReuse.lean:211:20: error: failed to synthesize
+  Decidable
+    (memoRaw reduceWitness otherWitness (some previous) { index := 2, key := sameLength } (Call.agg 1) = Except.ok 114)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:213:20: error: failed to synthesize
+  Decidable
+    (memoRaw reduceWitness otherWitness (some previous) { index := 2, key := reordered } (Call.agg 1) = Except.ok 122)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:215:20: error: failed to synthesize
+  Decidable
+    (memoRaw reduceWitness otherWitness (some previous) { index := 2, key := changedVersion } (Call.agg 1) =
+      Except.ok 213)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:219:20: error: failed to synthesize
+  Decidable (memoRaw reduceWitness otherWitness (some previous) { index := 2, key := k1 } (Call.agg 2) = Except.ok 114)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:221:40: error: failed to synthesize
+  Decidable
+    (memoRaw reduceWitness otherWitness (some { key := k1, cells := [(Call.current 1, 11)] }) { index := 2, key := k1 }
+        (Call.current 1) =
+      Except.ok 21)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:227:60: error: failed to synthesize
+  Decidable
+    (memoRaw reduceWitness otherWitness (some forged) { index := 2, key := k1 } (Call.agg 9) ≠
+      raw reduceWitness otherWitness { index := 2, key := k1 } (Call.agg 9))
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:235:35: error: failed to synthesize
+  Decidable
+    (memoRows reduceWitness otherWitness [Call.agg 9, Call.current 8] none [{ index := 5, key := k1 }] =
+      Except.error (5, Call.agg 9, 90))
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FrameReuse.lean:237:39: error: failed to synthesize
+  Decidable
+    (memoRows reduceWitness otherWitness [Call.current 8, Call.agg 9] none [{ index := 5, key := k1 }] =
+      Except.error (5, Call.current 8, 58))
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'FrameReuse.memoRaw_eq' depends on axioms: [propext]
+'FrameReuse.successful_cells_sound' depends on axioms: [propext]
+'FrameReuse.memoRows_eq' depends on axioms: [propext, sorryAx, Quot.sound]
+'FrameReuse.partition_equivalence' depends on axioms: [propext, sorryAx, Quot.sound]
