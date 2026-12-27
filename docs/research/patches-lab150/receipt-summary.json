@@ -1,0 +1,847 @@
+{
+  "passed": 2211,
+  "total": 2211,
+  "cases": 276,
+  "counts": {
+    "success": 200,
+    "Job.Stop": 66,
+    "Graph.Duplicate": 2,
+    "Graph.Negative": 2,
+    "Graph.Self": 1,
+    "Graph.Missing": 2,
+    "Graph.DuplicateDep": 1,
+    "Graph.Cycle": 2
+  },
+  "canonicalCases": [
+    {
+      "name": "chain10 S raw",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "j0",
+              "status": "change",
+              "wave": "0"
+            },
+            {
+              "key": "j1",
+              "status": "current",
+              "wave": "1"
+            },
+            {
+              "key": "j2",
+              "status": "change",
+              "wave": "2"
+            },
+            {
+              "key": "j3",
+              "status": "current",
+              "wave": "3"
+            },
+            {
+              "key": "j4",
+              "status": "change",
+              "wave": "4"
+            },
+            {
+              "key": "j5",
+              "status": "current",
+              "wave": "5"
+            },
+            {
+              "key": "j6",
+              "status": "change",
+              "wave": "6"
+            },
+            {
+              "key": "j7",
+              "status": "current",
+              "wave": "7"
+            },
+            {
+              "key": "j8",
+              "status": "change",
+              "wave": "8"
+            },
+            {
+              "key": "j9",
+              "status": "current",
+              "wave": "9"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:j0",
+          "end:j0",
+          "visit:j1",
+          "end:j1",
+          "visit:j2",
+          "end:j2",
+          "visit:j3",
+          "end:j3",
+          "visit:j4",
+          "end:j4",
+          "visit:j5",
+          "end:j5",
+          "visit:j6",
+          "end:j6",
+          "visit:j7",
+          "end:j7",
+          "visit:j8",
+          "end:j8",
+          "visit:j9",
+          "end:j9"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "j0",
+              "status": "change",
+              "wave": "0"
+            },
+            {
+              "key": "j1",
+              "status": "current",
+              "wave": "1"
+            },
+            {
+              "key": "j2",
+              "status": "change",
+              "wave": "2"
+            },
+            {
+              "key": "j3",
+              "status": "current",
+              "wave": "3"
+            },
+            {
+              "key": "j4",
+              "status": "change",
+              "wave": "4"
+            },
+            {
+              "key": "j5",
+              "status": "current",
+              "wave": "5"
+            },
+            {
+              "key": "j6",
+              "status": "change",
+              "wave": "6"
+            },
+            {
+              "key": "j7",
+              "status": "current",
+              "wave": "7"
+            },
+            {
+              "key": "j8",
+              "status": "change",
+              "wave": "8"
+            },
+            {
+              "key": "j9",
+              "status": "current",
+              "wave": "9"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:j0",
+          "end:j0",
+          "visit:j1",
+          "end:j1",
+          "visit:j2",
+          "end:j2",
+          "visit:j3",
+          "end:j3",
+          "visit:j4",
+          "end:j4",
+          "visit:j5",
+          "end:j5",
+          "visit:j6",
+          "end:j6",
+          "visit:j7",
+          "end:j7",
+          "visit:j8",
+          "end:j8",
+          "visit:j9",
+          "end:j9"
+        ]
+      }
+    },
+    {
+      "name": "diamond H raw",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "change",
+              "wave": "0"
+            },
+            {
+              "key": "c",
+              "status": "change",
+              "wave": "1"
+            },
+            {
+              "key": "b",
+              "status": "change",
+              "wave": "1"
+            },
+            {
+              "key": "d",
+              "status": "change",
+              "wave": "2"
+            },
+            {
+              "key": "e",
+              "status": "change",
+              "wave": "3"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:c",
+          "end:c",
+          "visit:b",
+          "end:b",
+          "visit:d",
+          "end:d",
+          "visit:e",
+          "end:e"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "change",
+              "wave": "0"
+            },
+            {
+              "key": "c",
+              "status": "change",
+              "wave": "1"
+            },
+            {
+              "key": "b",
+              "status": "change",
+              "wave": "1"
+            },
+            {
+              "key": "d",
+              "status": "change",
+              "wave": "2"
+            },
+            {
+              "key": "e",
+              "status": "change",
+              "wave": "3"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:c",
+          "end:c",
+          "visit:b",
+          "end:b",
+          "visit:d",
+          "end:d",
+          "visit:e",
+          "end:e"
+        ]
+      }
+    },
+    {
+      "name": "two-stop H explicit report",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "classification": "cancel",
+            "decisions": [],
+            "kind": "transfer",
+            "label": "Job.Stop",
+            "payload": [
+              "b"
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:b",
+          "halt:b",
+          "end:b"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "kind": "transfer",
+            "label": "Job.Stop",
+            "payload": [
+              "b"
+            ],
+            "classification": "cancel",
+            "decisions": []
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:b",
+          "halt:b",
+          "end:b"
+        ]
+      }
+    },
+    {
+      "name": "held-stop-policy H explicit report",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "classification": "cancel",
+            "decisions": [],
+            "kind": "transfer",
+            "label": "Job.Stop",
+            "payload": [
+              "b"
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "held:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "kind": "transfer",
+            "label": "Job.Stop",
+            "payload": [
+              "b"
+            ],
+            "classification": "cancel",
+            "decisions": []
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "held:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      }
+    },
+    {
+      "name": "blocked-stop S raw",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "held",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "blocked",
+              "wave": "1"
+            },
+            {
+              "key": "c",
+              "status": "blocked",
+              "wave": "2"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "held",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "blocked",
+              "wave": "1"
+            },
+            {
+              "key": "c",
+              "status": "blocked",
+              "wave": "2"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "name": "disconnected-cycle V2 classified raw",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Graph.Cycle",
+          "classification": "fail",
+          "payload": [
+            "c",
+            "d",
+            "after"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Graph.Cycle",
+          "payload": [
+            "c",
+            "d",
+            "after"
+          ],
+          "classification": "fail"
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "priority-dep-order H raw",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Graph.Missing",
+          "payload": "a:z"
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Graph.Missing",
+          "payload": "a:z"
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "conditional callback V4 H",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "current",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "current",
+              "wave": "1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "current",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "current",
+              "wave": "1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      }
+    },
+    {
+      "name": "selector callback V3 S",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "current",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "current",
+              "wave": "1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "current",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "current",
+              "wave": "1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      }
+    },
+    {
+      "name": "conservative callback V2 H",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "current",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "current",
+              "wave": "1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "key": "a",
+              "status": "current",
+              "wave": "0"
+            },
+            {
+              "key": "b",
+              "status": "current",
+              "wave": "1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Graph.Cycle",
+            "Graph.Duplicate",
+            "Graph.DuplicateDep",
+            "Graph.Missing",
+            "Graph.Negative",
+            "Graph.Self",
+            "Job.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b"
+        ]
+      }
+    }
+  ]
+}
