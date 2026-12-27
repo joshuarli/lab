@@ -1,0 +1,17 @@
+file:///tmp/lab158-capture/base.mjs:507
+      case "field":{const r=this.expr(e.value,env);return isOk(r)?ok(r.value.get(e.name)):r;}
+                                                                             ^
+
+TypeError: Cannot read properties of null (reading 'get')
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:507:78)
+    at Evaluator.sequence (file:///tmp/lab158-capture/base.mjs:470:43)
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:506:35)
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:508:162)
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:514:93)
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:508:162)
+    at Evaluator.invoke (file:///tmp/lab158-capture/base.mjs:475:17)
+    at Evaluator.call (file:///tmp/lab158-capture/base.mjs:497:69)
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:527:31)
+    at Evaluator.expr (file:///tmp/lab158-capture/base.mjs:508:162)
+
+Node.js v24.24.0
