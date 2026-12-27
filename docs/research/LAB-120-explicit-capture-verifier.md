@@ -33,3 +33,7 @@ independently source reviewed, real exact gates pending. No merge approval. No i
 [Receipt](../../lab/evidence/refresh/2026-12-27-lab120-explicit-capture-verifier.md)
 archives exact evidence and source diff. Await owner qualification;
 not merged, released or issue closed.
+
+## Actual product disposition (post-qualification)
+
+[Final actual gate and landing receipt](../../lab/evidence/refresh/2026-12-27-lab120-product-verifier-landed.md): #1720 merged `494ac3fd`, exact landed default Test/Lint green, #1714 closed and own Fleet lease released. The baseline record above is historical, not current status. First real failed oracle, exact corrected receipt and distinct merged-tree qualification retained. Automatic descendant release pending at cutoff; no release/AOT claim.

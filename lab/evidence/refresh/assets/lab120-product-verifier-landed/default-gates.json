@@ -1,0 +1,277 @@
+{
+  "runs": [
+    {
+      "id": 52067756449,
+      "name": "Test",
+      "head_sha": "494ac3fdd32db50d78606c6bfa6aead96f6d0d3e",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 160995369212,
+          "name": "Find a passing pull request run of this tree",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:33Z",
+          "completed_at": "2026-12-27T06:17:41Z"
+        },
+        {
+          "id": 160995369469,
+          "name": "Map the changed paths to job groups",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:33Z",
+          "completed_at": "2026-12-27T06:17:40Z"
+        },
+        {
+          "id": 160995370471,
+          "name": "Native x86-64 pilot (${{ matrix.part }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T06:17:25Z",
+          "completed_at": "2026-12-27T06:17:25Z"
+        },
+        {
+          "id": 160995454758,
+          "name": "Build the Linux test products (lib)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:46Z",
+          "completed_at": "2026-12-27T06:23:30Z"
+        },
+        {
+          "id": 160995454779,
+          "name": "Build the Linux test products (xsh)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:46Z",
+          "completed_at": "2026-12-27T06:26:35Z"
+        },
+        {
+          "id": 160995454787,
+          "name": "Build and audit the Lean formal project",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:50Z",
+          "completed_at": "2026-12-27T06:18:13Z"
+        },
+        {
+          "id": 160998435411,
+          "name": "Check the Rust lexer and grammar against the Lean definitions",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:27:10Z",
+          "completed_at": "2026-12-27T06:31:08Z"
+        },
+        {
+          "id": 160998435483,
+          "name": "Test shard rust 3/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:27:37Z",
+          "completed_at": "2026-12-27T06:32:45Z"
+        },
+        {
+          "id": 160998435490,
+          "name": "Test shard rust 1/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:31:11Z",
+          "completed_at": "2026-12-27T06:37:11Z"
+        },
+        {
+          "id": 160998435498,
+          "name": "Test shard native 1/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:27:26Z",
+          "completed_at": "2026-12-27T06:33:39Z"
+        },
+        {
+          "id": 160998435505,
+          "name": "Test shard native 3/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:28:34Z",
+          "completed_at": "2026-12-27T06:35:11Z"
+        },
+        {
+          "id": 160998435518,
+          "name": "Test shard native 2/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:30:48Z",
+          "completed_at": "2026-12-27T06:37:19Z"
+        },
+        {
+          "id": 160998435532,
+          "name": "Test shard rust 2/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:28:05Z",
+          "completed_at": "2026-12-27T06:34:06Z"
+        },
+        {
+          "id": 161002002887,
+          "name": "Test on Ubuntu (rust)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:37:25Z",
+          "completed_at": "2026-12-27T06:37:37Z"
+        },
+        {
+          "id": 161002002913,
+          "name": "Test on Ubuntu (native)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:37:26Z",
+          "completed_at": "2026-12-27T06:37:39Z"
+        }
+      ]
+    },
+    {
+      "id": 52067756470,
+      "name": "Lint",
+      "head_sha": "494ac3fdd32db50d78606c6bfa6aead96f6d0d3e",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 160995245318,
+          "name": "Lint on Ubuntu",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:06Z",
+          "completed_at": "2026-12-27T06:21:39Z"
+        }
+      ]
+    },
+    {
+      "id": 52067799987,
+      "name": "Release",
+      "head_sha": "494ac3fdd32db50d78606c6bfa6aead96f6d0d3e",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "jobs": [
+        {
+          "id": 160995380572,
+          "name": "Require green CI",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:17:32Z",
+          "completed_at": "2026-12-27T06:17:47Z"
+        },
+        {
+          "id": 160995488579,
+          "name": "Package aarch64-apple-darwin",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "started_at": "2026-12-27T06:17:47Z",
+          "completed_at": "2026-12-27T06:33:13Z"
+        },
+        {
+          "id": 160995488592,
+          "name": "Package x86_64-unknown-linux-musl",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "started_at": "2026-12-27T06:17:53Z",
+          "completed_at": "2026-12-27T06:33:27Z"
+        },
+        {
+          "id": 160995488613,
+          "name": "Package aarch64-unknown-linux-musl",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "started_at": "2026-12-27T06:18:00Z",
+          "completed_at": "2026-12-27T06:33:27Z"
+        },
+        {
+          "id": 161000733703,
+          "name": "Publish the Linux pre-release",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "started_at": "2026-12-27T06:33:28Z",
+          "completed_at": "2026-12-27T06:33:28Z"
+        },
+        {
+          "id": 161000734998,
+          "name": "Add the Darwin assets",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "started_at": "2026-12-27T06:33:28Z",
+          "completed_at": "2026-12-27T06:33:28Z"
+        }
+      ]
+    },
+    {
+      "id": 52069911038,
+      "name": "Release",
+      "head_sha": "a09c358dd9c87a8ce31ac478681fdbfe25d4b41c",
+      "status": "queued",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 161002125108,
+          "name": "Require green CI",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:37:49Z",
+          "completed_at": "2026-12-27T06:38:05Z"
+        },
+        {
+          "id": 161002246460,
+          "name": "Package x86_64-unknown-linux-musl",
+          "status": "in_progress",
+          "conclusion": null,
+          "started_at": "2026-12-27T06:38:11Z",
+          "completed_at": null
+        },
+        {
+          "id": 161002246487,
+          "name": "Package aarch64-unknown-linux-musl",
+          "status": "in_progress",
+          "conclusion": null,
+          "started_at": "2026-12-27T06:38:10Z",
+          "completed_at": null
+        },
+        {
+          "id": 161002246619,
+          "name": "Package aarch64-apple-darwin",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-27T06:38:05Z",
+          "completed_at": null
+        }
+      ]
+    }
+  ],
+  "selected_log_lines": [
+    {
+      "job": 160998435490,
+      "lines": [
+        "2026-12-27T06:33:05.3271140Z test runtime::eval::indexed::full::tests::try_capture_authenticates_each_member_of_an_explicit_nominal_union ... ok <0.001s>",
+        "2026-12-27T06:33:05.8856554Z test runtime::eval::indexed::full::verify_schemes::producers::declared_producer_fact_tests::explicit_capture_union_checks_every_nominal_member_and_bounds_work ... ok <0.000s>"
+      ]
+    },
+    {
+      "job": 160998435498,
+      "lines": [
+        "2026-12-27T06:30:27.5647477Z tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors ... ok 30ms",
+        "2026-12-27T06:30:33.8906640Z tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_rejects_uncovered_sources ... ok 29ms",
+        "2026-12-27T06:33:33.7263460Z test result: ok. 6592 passed; 0 failed; 62 skipped"
+      ]
+    },
+    {
+      "job": 160998435505,
+      "lines": [
+        "2026-12-27T06:35:07.7149976Z test result: ok. 6569 passed; 0 failed; 50 skipped"
+      ]
+    },
+    {
+      "job": 160998435518,
+      "lines": [
+        "2026-12-27T06:37:14.5596436Z test result: ok. 5674 passed; 0 failed; 149 skipped"
+      ]
+    }
+  ]
+}
