@@ -1,0 +1,10 @@
+err[check.schema-field]: unknown schema field
+  /workspace/scratch/6e35abd95a32/lab22-record-layout/trace-control.xsh:53:44
+  let wide: Any = cursor_width({...restored, lab22_extra: "keep"})
+                                             ^^^^^^^^^^^^^^^^^^^ unknown schema field
+
+err[check.schema-field]: unknown schema field
+  /workspace/scratch/6e35abd95a32/lab22-record-layout/trace-control.xsh:57:57
+  let wide_ctx: Any = context_width({...restored.context, lab22_extra: 123})
+                                                          ^^^^^^^^^^^^^^^^ unknown schema field
+xsht check: 3 files in 0.35s (thread time by stage: discover 0.00s, load 0.02s, check 0.57s, lower 0.23s)

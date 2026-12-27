@@ -1,0 +1,12 @@
+err[parse.expected-ident]: a record type needs a name before it can be used here
+  /workspace/scratch/6e35abd95a32/lab22-record-layout/trace-control.xsh:54:21
+  assert wide.require({lab22_extra: Str})?.lab22_extra == "keep"
+                      ^^^^^^^^^^^^^^^^^^ expected type name
+help: declare the record on its own line, `type Row = {lab22_extra: Str}`, then write `Row` here
+
+err[parse.expected-ident]: a record type needs a name before it can be used here
+  /workspace/scratch/6e35abd95a32/lab22-record-layout/trace-control.xsh:58:25
+  assert wide_ctx.require({lab22_extra: Int})?.lab22_extra == 123
+                          ^^^^^^^^^^^^^^^^^^ expected type name
+help: declare the record on its own line, `type Row = {lab22_extra: Int}`, then write `Row` here
+xsht check: 3 files in 0.35s (thread time by stage: discover 0.00s, load 0.01s, check 0.39s, lower 0.22s)
