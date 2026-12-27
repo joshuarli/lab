@@ -1,0 +1,78 @@
+err[parse.inferred-variant-arm]: a match arm head must qualify its variant
+  lab16-diagnostics.xsh:6:5
+      .Syntax => "Syntax"
+      ^^^^^^^ spell the variant in full, as `Variant`, `module.Variant`, or `Family.Variant`
+note: a line that begins with `.name` continues the line before it, so an arm cannot start with a target-typed variant; inside a pattern, as in `Err(.Name)`, it can
+
+err[parse.inferred-variant-arm]: a match arm head must qualify its variant
+  lab16-diagnostics.xsh:7:5
+      .Semantic => "Semantic"
+      ^^^^^^^^^ spell the variant in full, as `Variant`, `module.Variant`, or `Family.Variant`
+note: a line that begins with `.name` continues the line before it, so an arm cannot start with a target-typed variant; inside a pattern, as in `Err(.Name)`, it can
+
+err[parse.inferred-variant-arm]: a match arm head must qualify its variant
+  lab16-diagnostics.xsh:8:5
+      .Unsupported => "Unsupported"
+      ^^^^^^^^^^^^ spell the variant in full, as `Variant`, `module.Variant`, or `Family.Variant`
+note: a line that begins with `.name` continues the line before it, so an arm cannot start with a target-typed variant; inside a pattern, as in `Err(.Name)`, it can
+
+err[parse.inferred-variant-arm]: a match arm head must qualify its variant
+  lab16-diagnostics.xsh:9:5
+      .Internal => "Internal"
+      ^^^^^^^^^ spell the variant in full, as `Variant`, `module.Variant`, or `Family.Variant`
+note: a line that begins with `.name` continues the line before it, so an arm cannot start with a target-typed variant; inside a pattern, as in `Err(.Name)`, it can
+
+err[parse.expected-expression]: expected expression
+  lab16-diagnostics.xsh:14:29
+    print (json.encode({label:, items: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.spa…
+                              ^ expected expression
+
+err[parse.expected-token]: expected `)` after call arguments
+  lab16-diagnostics.xsh:14:29
+    print (json.encode({label:, items: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.spa…
+                              ^ expected `)` after call arguments
+
+err[parse.expected-token]: expected `)` after typed command argument
+  lab16-diagnostics.xsh:14:29
+    print (json.encode({label:, items: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.spa…
+                              ^ expected `)` after typed command argument
+
+err[parse.expected-token]: expected `{` to start block
+  lab16-diagnostics.xsh:14:184
+  …ems: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.span.end} for d in diagnostics]})?)
+                                                                                                                                                          ^ expected `{` to start block
+
+err[parse.expected-expression]: expected expression
+  lab16-diagnostics.xsh:14:186
+  …ems: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.span.end} for d in diagnostics]})?)
+                                                                                                                                                            ^ expected expression
+
+err[parse.expected-expression]: expected expression
+  lab16-diagnostics.xsh:15:1
+  }
+  ^ expected expression
+
+err[parse.expected-expression]: expected expression
+  lab16-diagnostics.xsh:19:28
+    print (json.encode({name:, statements: parsed.statements.len(), escaped: parsed.escaped_keywords, module_await: parsed.module_await, template_breaks: pars…
+                             ^ expected expression
+
+err[parse.expected-token]: expected `)` after call arguments
+  lab16-diagnostics.xsh:19:28
+    print (json.encode({name:, statements: parsed.statements.len(), escaped: parsed.escaped_keywords, module_await: parsed.module_await, template_breaks: pars…
+                             ^ expected `)` after call arguments
+
+err[parse.expected-token]: expected `)` after typed command argument
+  lab16-diagnostics.xsh:19:28
+    print (json.encode({name:, statements: parsed.statements.len(), escaped: parsed.escaped_keywords, module_await: parsed.module_await, template_breaks: pars…
+                             ^ expected `)` after typed command argument
+
+err[parse.expected-expression]: expected expression
+  lab16-diagnostics.xsh:19:176
+  …name:, statements: parsed.statements.len(), escaped: parsed.escaped_keywords, module_await: parsed.module_await, template_breaks: parsed.template_breaks})?)
+                                                                                                                                                            ^ expected expression
+
+err[parse.expected-expression]: expected expression
+  lab16-diagnostics.xsh:23:1
+  }
+  ^ expected expression
