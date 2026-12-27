@@ -1,0 +1,9 @@
+# LAB-191 — registered valid maximum-distance source witness
+
+This independent follow-up preserves the original comparison and supplemental receipts unchanged. Use the exact same four donor blobs, configuration, candidate and XSH 35e375a9 Linux x86-64 Crabc runtime. No new malformed compressed streams, targets, host actions, production changes or performance claims.
+
+Hypothesis: for a valid zlib stream consisting of a nonfinal stored block of exactly 32,768 bytes and a final fixed-code block containing one length-3 match at distance exactly 32,768 followed by the end-of-block code, both the frozen original and preallocated bounded analogue return the stored bytes followed by their first three bytes. This is the DEFLATE maximum backward distance, not just a large valid result or an abstract maximum-distance model.
+
+Freeze the deterministic literal bytes (given by the generator), whole compressed bytes, exact expected output and all hashes before XSH runs. An independent Python zlib decompression must yield the expected 32,771 bytes. Separately inspect the actual encoded bits with a narrow structural oracle independent of the writer, proving the stored-block length/complement, final block type and finality, exact length symbol, distance symbol and extra bits, end code, zero alignment and checksum. The oracle only recognizes this single valid structure, not arbitrary streams.
+
+Compare complete output hex (no checksum-only acceptance) on original and treatment in both default and forced frames, exact kind and output, no stderr. Candidate hash remains unchanged. Bound each child to 90 seconds and 1 GiB virtual address space, use only isolated scratch ≤100 MB. Stop/archive if any mismatch, unsupported checker/runtime path or resource failure. Missing three preregistered real-object derived selections stay unqualified; no substituting this synthetic witness for them. No allocator/interruption/economic or real-link claim.
