@@ -1,0 +1,4 @@
+{"path":"fixtures.json","rows":118,"fixture_sha":"efb81e5f99d9ab4e6fdbd2d48bb11fd158b30d865de4596b1df32caab20c1858","reference_sha":"e8214b2103e6cd1a76943fe18d531ec46f968469559c708bafa32071fe0d8e93","actual_count":87}
+{"path":"supplemental-fixtures.json","rows":17,"fixture_sha":"c12076f16dc424827d92c5cfed83e5649e7d8745c74ce0ab7c18b0188d50343b","reference_sha":"e30e637a0e3b920fd27c0cda5f29c158d890eb0f3fadd942d1e38e4adc2187dc","actual_count":0}
+{"path":"payload-controls/fixtures.json","rows":8,"fixture_sha":"a3daf7282485ce6d82edf5dd1ff7b1878ad94914992aec6b5e0b4c2772238a93","reference_sha":"14a6b61d0366092cae6ef97ed4c51e252f33d82aed93290df842a496c9dda14e","actual_count":0}
+{"commit":"4201fdd5ccafb958839a81aa25558a671ed31d9c","blob":"05760f4bd72a766a36ace95608f92269b264c308","full_sha":"9d464044d282178e4388831e3a7ee78c6e4fb3c56b325c6471528dd701e36137","family_sha":"6f60f52ea1097a9ad74e96fd95e4790f5e18c120ef46ec629572291ccf8084b4","actual":87}

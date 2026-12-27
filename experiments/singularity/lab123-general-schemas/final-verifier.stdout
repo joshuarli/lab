@@ -1,0 +1,5 @@
+verified valid typed join/backedge; rejected target, join type, join depth, condition, fallthrough and no-return cycle
+verified real typed Bytes/OptionalInt/fallback join; rejected invalid bytes, receiver/index/fallback/join/len
+general schema record ordering, field identity, duplicate declarations, finite leaf and exact call signature checks passed
+nominal enum/error payload, UTF8, concrete Result propagation context and malformed opcode checks passed
+noncanonical externally supplied enum payload field name refused

@@ -1,0 +1,2 @@
+verified valid typed join/backedge; rejected target, join type, join depth, condition, fallthrough and no-return cycle
+verified real typed Bytes/OptionalInt/fallback join; rejected invalid bytes, receiver/index/fallback/join/len

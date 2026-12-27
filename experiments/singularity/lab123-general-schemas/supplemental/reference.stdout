@@ -1,0 +1,172 @@
+[
+  {
+    "id": "corrected-nominal-tag-quiet",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-nominal-tag-payload",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-nominal-tag-wrong-payload",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "false\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-nominal-tag-cross",
+    "kind": "scope-refuse",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "status": 2,
+    "stdout": "",
+    "error": "other-error",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-nominal-tag-arity",
+    "kind": "static-refuse",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "status": 2,
+    "stdout": "",
+    "error": "other-error",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-nominal-tag-type",
+    "kind": "static-refuse",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "status": 2,
+    "stdout": "",
+    "error": "other-error",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-first-error-full",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-second-error-full",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-first-error-wrong",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "false\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-first-error-wrong-message",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "false\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-checked-ok",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-checked-alias",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-checked-family-mismatch",
+    "kind": "scope-refuse",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "status": 2,
+    "stdout": "",
+    "error": "other-error",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-error-typed-arity",
+    "kind": "static-refuse",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "status": 2,
+    "stdout": "",
+    "error": "other-error",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-error-typed-type",
+    "kind": "static-refuse",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "status": 2,
+    "stdout": "",
+    "error": "other-error",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-error-family-collision",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "false\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "corrected-error-family-self",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  }
+]
