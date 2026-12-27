@@ -422,7 +422,7 @@ export pure lex_flat(source: Str) -> Lexed {
         diagnostics += raw.diagnostics
         continue
       }
-      if numeric.prefix_at(source, at, "b\"") {
+      if b == 98 and numeric.prefix_at(source, at, "b\"") {
         let literal = byte_quote(source, start)
         return refuse(start, literal.reason) unless literal.admitted
         at = literal.end
@@ -431,7 +431,7 @@ export pure lex_flat(source: Str) -> Lexed {
         diagnostics += literal.diagnostics
         continue
       }
-      if numeric.prefix_at(source, at, "p\"") {
+      if b == 112 and numeric.prefix_at(source, at, "p\"") {
         let path = path_quote(source, start)
         return refuse(start, path.reason) unless path.admitted
         at = path.end
@@ -440,7 +440,7 @@ export pure lex_flat(source: Str) -> Lexed {
         diagnostics += path.diagnostics
         continue
       }
-      if numeric.prefix_at(source, at, "g\"") {
+      if b == 103 and numeric.prefix_at(source, at, "g\"") {
         let glob = glob_quote(source, start)
         return refuse(start, glob.reason) unless glob.admitted
         at = glob.end
