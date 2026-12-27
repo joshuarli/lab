@@ -1,0 +1,4 @@
+fleet-bytes-cases bytes reduction 7.057966414773842 events reduction 17.614790520195044 gate False
+projection-data32 bytes reduction 3.6476726985223973 events reduction 12.445808281743409 gate False
+schema143-common34 bytes reduction 3.409722174984642 events reduction 12.068378396785395 gate True
+exact input, candidate, tailed raw, and bounded negative manifest checks passed
