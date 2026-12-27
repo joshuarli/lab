@@ -1,0 +1,5 @@
+prereg d07e1b1a; frozen controller d2ceb38e
+80ba23ad6a1b0f3f0e640b0ca3f26b16a9d98a6415baea651595c9da4aec015b  inventory.py
+status=0
+47cf5f84ef7fdbc5d364bcad48c288ff8260ef52b3894c1c14e2aced24288a83  inventory.raw.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  inventory.stderr
