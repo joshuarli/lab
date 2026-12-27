@@ -1,0 +1,47 @@
+err[parse.detached-else]: `else` must be on the same line as the `}` that closes the `if` block
+  compare.xsh:7:3
+    else if j.current == j.target { Current(j) }
+    ^^^^ a newline before `else` ends the `if` statement
+note: the rule: a newline ends the `if` statement at its `}`, and no statement begins with `else`
+help: join `else` to the closing `}` -> } else
+help: the line becomes: `if j.target < 0 { Invalid(j.key) } else if j.current == j.target { Current(j) }`
+
+err[parse.detached-else]: `else` must be on the same line as the `}` that closes the `if` block
+  compare.xsh:8:3
+    else if j.blocked { Deferred(j) }
+    ^^^^ a newline before `else` ends the `if` statement
+note: the rule: a newline ends the `if` statement at its `}`, and no statement begins with `else`
+help: join `else` to the closing `}` -> } else
+help: the line becomes: `else if j.current == j.target { Current(j) } else if j.blocked { Deferred(j) }`
+
+err[parse.detached-else]: `else` must be on the same line as the `}` that closes the `if` block
+  compare.xsh:9:3
+    else if j.target == 99 { Stopped(j.key) }
+    ^^^^ a newline before `else` ends the `if` statement
+note: the rule: a newline ends the `if` statement at its `}`, and no statement begins with `else`
+help: join `else` to the closing `}` -> } else
+help: the line becomes: `else if j.blocked { Deferred(j) } else if j.target == 99 { Stopped(j.key) }`
+
+err[parse.detached-else]: `else` must be on the same line as the `}` that closes the `if` block
+  compare.xsh:10:3
+    else { Changed(f"change:{j.key}") }
+    ^^^^ a newline before `else` ends the `if` statement
+note: the rule: a newline ends the `if` statement at its `}`, and no statement begins with `else`
+help: join `else` to the closing `}` -> } else
+help: the line becomes: `else if j.target == 99 { Stopped(j.key) } else { Changed(f"change:{j.key}") }`
+
+err[parse.detached-else]: `else` must be on the same line as the `}` that closes the `if` block
+  compare.xsh:38:3
+    else if e.seen == e.desired { Same(e) }
+    ^^^^ a newline before `else` ends the `if` statement
+note: the rule: a newline ends the `if` statement at its `}`, and no statement begins with `else`
+help: join `else` to the closing `}` -> } else
+help: the line becomes: `if e.expected != e.seen { Conflict(e.key) } else if e.seen == e.desired { Same(e) }`
+
+err[parse.detached-else]: `else` must be on the same line as the `}` that closes the `if` block
+  compare.xsh:39:3
+    else { Edit(f"edit:{e.key}") }
+    ^^^^ a newline before `else` ends the `if` statement
+note: the rule: a newline ends the `if` statement at its `}`, and no statement begins with `else`
+help: join `else` to the closing `}` -> } else
+help: the line becomes: `else if e.seen == e.desired { Same(e) } else { Edit(f"edit:{e.key}") }`

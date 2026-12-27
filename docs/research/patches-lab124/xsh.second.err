@@ -1,0 +1,4 @@
+err[check.standard-module-shadow]: name `diff` shadows the standard module `diff`
+  compare-v2.xsh:32:1
+  pure diff(e: Entry) -> Difference {
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ name `diff` shadows the standard module `diff`
