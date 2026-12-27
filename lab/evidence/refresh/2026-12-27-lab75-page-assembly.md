@@ -50,3 +50,73 @@ LAB67 proved skipping actual poll/ownership is unsafe: candidate source
 does not prove exact original per-byte checkpoint/allocator-failure route.
 No compiler/native/product change, no inference or timing or approval to
 ship. Any source obligation unproven remains explicit hold.
+
+## Actual reference gate and phase-2 registration (before candidate execution)
+
+Exact gate checker status0 and actual unchanged reference normal, canonical
+force marker, and profile status0, byte-identical stdout and empty stderr.
+Source gate fixture SHA5c178fd74983c53d87fc3bf3566f4d46f782f51cc29e43833f80fd6e6ff932bf.
+Actual geometry4096 usable4096, 6 physical pages. Explicit skip page6 raw
+kind0 (not btree; not asserted free/overflow). Five btree pages:
+p1 kind13 4 cells, p2 kind13 6 cells, p3 kind13 0 cells, p4 kind10 0
+cells, p5 kind13 2 cells. All encode/decode kind/cells/right_child exact.
+Reference emitted 5 complete page images (not required to equal original
+physical packing); exact stdout SHA
+a6802bab802c91e2a937df89395d567ec33b06e06d87fcf3f348d30525ef0636.
+Selected profile SHA68b9cc5aff5f64b1793e1b88a4202e6ee1f9311722d1bf72faf4968cddb8d47f
+complete=true, dropped=0, omitted=0, status0, no opaque regions.
+Actual main inclusive 25,409 requested allocs / 2,437,181 bytes;
+page.encode exact source definition 5 calls, 22,318 requested allocs /
+1,578,392 inclusive bytes, **64.7630%** of main allocation attribution.
+Pass prospective materiality criterion. This is narrow page codec
+operation, not final stage direct attribution or whole SQL workload.
+
+Frozen phase2 patch `page.patch` SHA
+bf51e779d5c49c1361f220008b21a5d96b01a77b37748a7ace1b250c4522aeed,
+candidate page.xsh SHA837b53bb537790de36b62110ac2542346373dc93927e0e5d7ae6e6c4a946954c.
+Only final private assembly edits: front sized ptr_end instead of page_size,
+same header/pointer writes and every cell offset check, no per-byte copy,
+concatenate front, native zero-gap, exact original ordered cell_chunks,
+native zero reserved tail. All prior checked validations/cell encoders
+and count/fit order unchanged; source reorders physical storage operations
+and eliminates logical per-byte polling, not production proof. Gap/tail
+zero errors map to DbError.Misuse; allocation/size exhaustion exact
+first failure unproven, explicitly do not promote.
+
+Freeze reference DB and exact expected concatenated five encoded images
+as tiny deterministic gzip -n/base64 text fixtures in same directory.
+Decode (base64 -d | gzip -d) input.db.gz.b64 and expected.bin.gz.b64;
+input SHA00df9bb9beec0741f10bd1cb38549af10245d470da33dbdfa745cce95fff9900
+(24576B), expected SHA3cb72c629245b43954f68526fdd477ee32bc71f206b53150c4aece03f6d9a6f4
+(20480B). Expected is derived only from actual reference stdout page
+rows; no candidate data in oracle. No mutation of pinned source or DB.
+Copy exact source into isolated A/B roots; B apply exact patch; identical
+independent gate/edge/stats scripts in both. Existing unchanged
+tests/storage/page.xsh SHA29575005b2dd983453822d757e5a6ed38829a5909d01326cd77dff7735b15c29.
+Run exact eight existing tests: page_hand_leaf_table, page_hand_interior_and_index,
+page_freeblocks_and_fragments, page_overflow_thresholds, page_overflow_cells_round_trip,
+page_first_page_offset_and_lock_byte, page_random_round_trips (60), page_overflow_and_freelist_pages.
+Exclude two decode-only mutation/structure tests prospectively; no full-suite
+claim. Both A/B ordinary and marker-set, single worker. Actual exact discovery
+must match eight selected, no skips used as pass.
+
+Frozen `edge.xsh` check independently in both, normal and marker:
+first-error priority invalid number/size, page1 missing prefix, missing
+interior child, wrong cell, cells do not fit, later malformed cell precedes
+fit (exact variant/message), original retained typed content/Bytes prefix
+and payload unchanged after repeated encoding, 32 reserved bytes zero,
+page1 100 prefix exact, empty 65536 page with content_raw=0 exact output CRC.
+A/B exact stdout and status/diagnostic (line identity not preserved across
+intentionally changed source); no partial publication. Frozen `stats.xsh`
+actual five replay jobs decode once, expected reference images loaded
+before repeat loop, every reencode compares full bytes with oracle,
+retains snapshot and CRC, same exact output A/B. Ordinary
+`XSH_PREPARED_CACHE=off xsht runtime-stats --json ... stats.xsh -- input.db expected.bin N`
+N=5 and30 each A/B, exact independent repeat N30 (6 trials), tracked
+execution requested alloc count, bytes, peak thread balance, no timing.
+Criterion ≥10% decrease in execution requested bytes in both N counts and
+N30 repeat, exact output/status/errors and controls, no worse large
+thread peak. If no effect or correctness failure hold/reject honestly.
+Even positive remains source-level generic builder economic evidence;
+no actual checkpoint/observer or allocation-failure equivalence,
+no production/consumer migration, no C6 benchmark, no core build.
