@@ -1,5 +1,5 @@
 # LAB-35: Can a dominating checked guard specialize a hot record argument call?
-Status: accepted
+Status: completed
 Priority: P0
 Effort: S
 
@@ -59,4 +59,4 @@ evaluation and LAB34 generic preparation remain separate.
   standalone implementation unwise, retain legality only and defer.
 
 ## Decision
-Pending.
+**Refine the entry admission constraint; defer standalone implementation.** [Actual result](../../lab/evidence/refresh/2026-12-27-lab35-guard-call.md#actual-result--2026-12-27-utc): actual exact XTS one-line source alternative passed both b293 checker arms and 14 projected parser/emit outputs byte-identically across four runs. Independent current 4201 controls passed 22/22, including retained snapshots, fault span and later-argument effect/checked-error/cleanup negatives. Old callsite attribution is <1% parent allocation and <0.2% parent inclusive time; no false-guard count or speedup. Preserve existing argument evaluation and version, observer/poll and failure/ownership semantics. Reopen only broader verifier-backed entry specialization with material actual product economics; no compiler build or production change.
