@@ -1,0 +1,346 @@
+{
+  "runs": [
+    {
+      "id": 52064257267,
+      "name": "Test",
+      "head_sha": "5325b24f7cb9b3faf1a078f0174bb800f5fa57cf",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "jobs": [
+        {
+          "id": 160984283533,
+          "name": "Map the changed paths to job groups",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:42:54Z",
+          "completed_at": "2026-12-27T05:43:00Z"
+        },
+        {
+          "id": 160984284678,
+          "name": "Native x86-64 pilot (${{ matrix.part }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T05:42:48Z",
+          "completed_at": "2026-12-27T05:42:48Z"
+        },
+        {
+          "id": 160984323857,
+          "name": "Find a passing pull request run of this tree",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T05:42:56Z",
+          "completed_at": "2026-12-27T05:42:48Z"
+        },
+        {
+          "id": 160984344411,
+          "name": "Build the Linux test products (lib)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:43:05Z",
+          "completed_at": "2026-12-27T05:48:33Z"
+        },
+        {
+          "id": 160984344414,
+          "name": "Build the Linux test products (xsh)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:43:05Z",
+          "completed_at": "2026-12-27T05:51:07Z"
+        },
+        {
+          "id": 160984344490,
+          "name": "Build and audit the Lean formal project",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:43:05Z",
+          "completed_at": "2026-12-27T05:43:28Z"
+        },
+        {
+          "id": 160986889094,
+          "name": "Check the Rust lexer and grammar against the Lean definitions",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:51:12Z",
+          "completed_at": "2026-12-27T05:55:05Z"
+        },
+        {
+          "id": 160986889105,
+          "name": "Test shard native 3/3",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "started_at": "2026-12-27T05:51:12Z",
+          "completed_at": "2026-12-27T05:57:53Z"
+        },
+        {
+          "id": 160986889145,
+          "name": "Test shard native 1/3",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-12-27T05:51:11Z",
+          "completed_at": "2026-12-27T05:55:57Z"
+        },
+        {
+          "id": 160986889148,
+          "name": "Test shard rust 3/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:51:12Z",
+          "completed_at": "2026-12-27T05:55:55Z"
+        },
+        {
+          "id": 160986889165,
+          "name": "Test shard rust 1/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:51:12Z",
+          "completed_at": "2026-12-27T05:57:32Z"
+        },
+        {
+          "id": 160986889194,
+          "name": "Test shard native 2/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:51:12Z",
+          "completed_at": "2026-12-27T05:56:25Z"
+        },
+        {
+          "id": 160986889228,
+          "name": "Test shard rust 2/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:51:12Z",
+          "completed_at": "2026-12-27T05:57:05Z"
+        },
+        {
+          "id": 160988983012,
+          "name": "Test on Ubuntu (native)",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-12-27T05:58:01Z",
+          "completed_at": "2026-12-27T05:58:10Z"
+        },
+        {
+          "id": 160988983027,
+          "name": "Test on Ubuntu (rust)",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-12-27T05:57:59Z",
+          "completed_at": "2026-12-27T05:58:08Z"
+        }
+      ]
+    },
+    {
+      "id": 52064257259,
+      "name": "Lint",
+      "head_sha": "5325b24f7cb9b3faf1a078f0174bb800f5fa57cf",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 160984201355,
+          "name": "Lint on Ubuntu",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:42:37Z",
+          "completed_at": "2026-12-27T05:47:02Z"
+        }
+      ]
+    },
+    {
+      "id": 52065774554,
+      "name": "Test",
+      "head_sha": "cf71c476e1bcbd54b13d39c5625dde628ad05625",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 160989069309,
+          "name": "Map the changed paths to job groups",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:58:18Z",
+          "completed_at": "2026-12-27T05:58:27Z"
+        },
+        {
+          "id": 160989070476,
+          "name": "Native x86-64 pilot (${{ matrix.part }})",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T05:58:11Z",
+          "completed_at": "2026-12-27T05:58:11Z"
+        },
+        {
+          "id": 160989070491,
+          "name": "Find a passing pull request run of this tree",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-27T05:58:11Z",
+          "completed_at": "2026-12-27T05:58:11Z"
+        },
+        {
+          "id": 160989149196,
+          "name": "Build the Linux test products (xsh)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:58:32Z",
+          "completed_at": "2026-12-27T06:07:43Z"
+        },
+        {
+          "id": 160989149208,
+          "name": "Build and audit the Lean formal project",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:58:32Z",
+          "completed_at": "2026-12-27T05:58:55Z"
+        },
+        {
+          "id": 160989149233,
+          "name": "Build the Linux test products (lib)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:58:43Z",
+          "completed_at": "2026-12-27T06:05:10Z"
+        },
+        {
+          "id": 160992189448,
+          "name": "Test shard rust 3/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:49Z",
+          "completed_at": "2026-12-27T06:13:00Z"
+        },
+        {
+          "id": 160992189460,
+          "name": "Test shard rust 1/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:49Z",
+          "completed_at": "2026-12-27T06:14:26Z"
+        },
+        {
+          "id": 160992189461,
+          "name": "Test shard native 2/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:49Z",
+          "completed_at": "2026-12-27T06:13:57Z"
+        },
+        {
+          "id": 160992189470,
+          "name": "Test shard rust 2/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:48Z",
+          "completed_at": "2026-12-27T06:14:05Z"
+        },
+        {
+          "id": 160992189471,
+          "name": "Test shard native 3/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:49Z",
+          "completed_at": "2026-12-27T06:14:12Z"
+        },
+        {
+          "id": 160992189483,
+          "name": "Test shard native 1/3",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:49Z",
+          "completed_at": "2026-12-27T06:13:59Z"
+        },
+        {
+          "id": 160992189492,
+          "name": "Check the Rust lexer and grammar against the Lean definitions",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:07:49Z",
+          "completed_at": "2026-12-27T06:11:42Z"
+        },
+        {
+          "id": 160994389618,
+          "name": "Test on Ubuntu (native)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:14:33Z",
+          "completed_at": "2026-12-27T06:14:43Z"
+        },
+        {
+          "id": 160994389632,
+          "name": "Test on Ubuntu (rust)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T06:14:32Z",
+          "completed_at": "2026-12-27T06:14:42Z"
+        }
+      ]
+    },
+    {
+      "id": 52065774429,
+      "name": "Lint",
+      "head_sha": "cf71c476e1bcbd54b13d39c5625dde628ad05625",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 160988924932,
+          "name": "Lint on Ubuntu",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-27T05:57:47Z",
+          "completed_at": "2026-12-27T06:03:53Z"
+        }
+      ]
+    }
+  ],
+  "selected_log_lines": [
+    {
+      "job": 160986889145,
+      "lines": [
+        "2026-12-27T05:53:34.8050973Z tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors ... FAILED 11ms",
+        "2026-12-27T05:53:39.7063340Z tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_rejects_uncovered_sources ... ok 25ms",
+        "2026-12-27T05:55:52.4909674Z ---- tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors ----",
+        "2026-12-27T05:55:52.4910831Z AssertionError.Failed: assertion failed: output.stderr == \"\": cleanup error [Second.Failed] at /xsh-ci-checkout/.work/tmp/native-tests-1000-1000/tmp/xsh-test-26-1798350727331581949-6551-test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors/capture-explicit-union.xsh-1:44:17: cleanup",
+        "2026-12-27T05:55:52.4912237Z left: \"cleanup error [Second.Failed] at /xsh-ci-checkout/.work/tmp/native-tests-1000-1000/tmp/xsh-test-26-1798350727331581949-6551-test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors/capture-explicit-union.xsh-1:44:17: cleanup\\n\"",
+        "2026-12-27T05:55:52.4914156Z -cleanup error [Second.Failed] at /xsh-ci-checkout/.work/tmp/native-tests-1000-1000/tmp/xsh-test-26-1798350727331581949-6551-test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors/capture-explicit-union.xsh-1:44:17: cleanup",
+        "2026-12-27T05:55:52.4914894Z test result: FAILED. 6626 passed; 1 failed; 53 skipped"
+      ]
+    },
+    {
+      "job": 160986889165,
+      "lines": [
+        "2026-12-27T05:53:04.0060085Z test runtime::eval::indexed::full::tests::try_capture_authenticates_each_member_of_an_explicit_nominal_union ... ok <0.001s>",
+        "2026-12-27T05:53:04.7214782Z test runtime::eval::indexed::full::verify_schemes::producers::declared_producer_fact_tests::explicit_capture_union_checks_every_nominal_member_and_bounds_work ... ok <0.000s>"
+      ]
+    },
+    {
+      "job": 160992189483,
+      "lines": [
+        "2026-12-27T06:10:44.8368587Z tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors ... ok 29ms",
+        "2026-12-27T06:10:51.6665934Z tests/xsh/try-capture.xsh::test_try_explicit_nominal_union_rejects_uncovered_sources ... ok 37ms",
+        "2026-12-27T06:13:55.6507415Z test result: ok. 6627 passed; 0 failed; 53 skipped"
+      ]
+    },
+    {
+      "job": 160992189460,
+      "lines": [
+        "2026-12-27T06:09:48.7418461Z test runtime::eval::indexed::full::tests::try_capture_authenticates_each_member_of_an_explicit_nominal_union ... ok <0.002s>",
+        "2026-12-27T06:09:49.4427154Z test runtime::eval::indexed::full::verify_schemes::producers::declared_producer_fact_tests::explicit_capture_union_checks_every_nominal_member_and_bounds_work ... ok <0.000s>"
+      ]
+    },
+    {
+      "job": 160994389618,
+      "lines": [
+        "2026-12-27T06:14:41.3167477Z ##[group]Run dev/bootstrap/xsh-run x86_64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/ci_shards.xsh -- verify \"native\" .work/ci-plan .work/records/*",
+        "2026-12-27T06:14:41.3168700Z \u001b[36;1mdev/bootstrap/xsh-run x86_64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/ci_shards.xsh -- verify \"native\" .work/ci-plan .work/records/*\u001b[0m"
+      ]
+    },
+    {
+      "job": 160994389632,
+      "lines": [
+        "2026-12-27T06:14:40.8887481Z ##[group]Run dev/bootstrap/xsh-run x86_64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/ci_shards.xsh -- verify \"rust\" .work/ci-plan .work/records/*",
+        "2026-12-27T06:14:40.8888477Z \u001b[36;1mdev/bootstrap/xsh-run x86_64-unknown-linux-musl dev/bootstrap/xsh-runtime.lock dev/ci_shards.xsh -- verify \"rust\" .work/ci-plan .work/records/*\u001b[0m"
+      ]
+    }
+  ]
+}
