@@ -23,6 +23,19 @@ Registered 2026-12-27 UTC **before** source inventory or corpus replay. Study: [
 
 The task permits prototypes in a separate subsequent study, not in this paper screen. Every candidate measured alone, no production consumer.
 
+### Frozen candidate inventory (before fleet/corpus inventory and replay)
+
+Source inspection identifies six independent screens, not six proposed deletions:
+
+1. Postfix guards (`when`, `unless`, contextual postfix `if`): use existing prefix `if` and `if cond {} else { ... }` expansions, preserving Status's control truth rather than negating it.
+2. Record-literal puns (`{name, size}`): explicit field initializers; distinguish literal from destructuring.
+3. Map-specific direct iteration/destructuring: test whether a snapshot plus ordered keys/get can cover identical semantics without a special pair record protocol; count Map callsites separately from records.
+4. Argument splice bare `@name` and one-token expression restrictions: retain already documented `@(expr)` only; assess whether rules truly disappear rather than simply making code longer.
+5. Formatted Path literal `fp"..."`: compare existing typed Path assembly rather than text conversion; reject loss of non-UTF-8 native path fragments.
+6. `run.status` vs existing process command plans/run: compare the exact status/error/argv/stream behavior, not just successful exits.
+
+The guide source is `docs/agent-context.md` SHA-256 `e3539b2e7662167e71f37ba92b4a57a6c49a0a199eedc3809a258c4336f3d061` at pinned XSH master. Actual checker is published release `4201fdd5ccafb958839a81aa25558a671ed31d9c` (not exact master), `xsht` digest `07bf3fba9a1a14a4ba398d06ae77c4a4a26284f6e99fe10d92cece77516520d9`, `xsh` digest `67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d`, emitted guide digest `70f182d55842f1d64ee99f3ccd3e9c08aea1dac644d16d9e80f43e8999fc2826`. Exposed mistake cases digest `5085e00f8ba4695549cd76147ccc6f1409b1d0976e8410a0e635c509bd07e7b8`; sorted corpus manifest (all submitted/accepted programs and imported module text): `9a760fe84fc953a2f78a4996ec6f522faef70fecc56b3b1dd1b4f82517dd71a0`; replay script `4206b178fc8c342a3a8fbe99c29ff91c53d3cbf544072cc4dc3c44674349d6cd`; prior replay `66a696436362ff922cbdda9b76c5b1912e864445280a2b2710bbc1c970c0c8dc`. No corpus/fleet evaluation before this freeze. Candidate-review hypotheses were chosen from current XSH guide/spec, not corpus outcomes.
+
 ## Results
 
 Pending.
