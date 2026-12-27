@@ -1,0 +1,7 @@
+{
+  "start_kib": 4695300,
+  "minimum_kib": 4690536,
+  "end_kib": 4690536,
+  "threshold_kib": 1572864,
+  "abort": null
+}

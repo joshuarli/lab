@@ -1,0 +1,107 @@
+[
+  {
+    "tag": "P32-plain",
+    "variant": "P32",
+    "kind": "plain",
+    "argv": [
+      "/workspace/scratch/6e35abd95a32/lab34-release35e375-preflight/x86_64/xsh",
+      "entry.xsh"
+    ],
+    "rc": 0,
+    "stdout_bytes": 18,
+    "stdout_sha256": "d38c71d8677bb35e66a92765191d0ebadf2311d257ebb8fe1a4fd10678dd179c",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "guard": {
+      "start_kib": 4694416,
+      "minimum_kib": 4690540,
+      "end_kib": 4690540,
+      "threshold_kib": 1572864,
+      "abort": null
+    }
+  },
+  {
+    "tag": "S32-plain",
+    "variant": "S32",
+    "kind": "plain",
+    "argv": [
+      "/workspace/scratch/6e35abd95a32/lab34-release35e375-preflight/x86_64/xsh",
+      "entry.xsh"
+    ],
+    "rc": 0,
+    "stdout_bytes": 18,
+    "stdout_sha256": "d38c71d8677bb35e66a92765191d0ebadf2311d257ebb8fe1a4fd10678dd179c",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "guard": {
+      "start_kib": 4690540,
+      "minimum_kib": 4690540,
+      "end_kib": 4693832,
+      "threshold_kib": 1572864,
+      "abort": null
+    }
+  },
+  {
+    "tag": "C32-plain",
+    "variant": "C32",
+    "kind": "plain",
+    "argv": [
+      "/workspace/scratch/6e35abd95a32/lab34-release35e375-preflight/x86_64/xsh",
+      "entry.xsh"
+    ],
+    "rc": 0,
+    "stdout_bytes": 18,
+    "stdout_sha256": "d38c71d8677bb35e66a92765191d0ebadf2311d257ebb8fe1a4fd10678dd179c",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "guard": {
+      "start_kib": 4693832,
+      "minimum_kib": 4692792,
+      "end_kib": 4692792,
+      "threshold_kib": 1572864,
+      "abort": null
+    }
+  },
+  {
+    "tag": "R32-plain",
+    "variant": "R32",
+    "kind": "plain",
+    "argv": [
+      "/workspace/scratch/6e35abd95a32/lab34-release35e375-preflight/x86_64/xsh",
+      "entry.xsh"
+    ],
+    "rc": 0,
+    "stdout_bytes": 18,
+    "stdout_sha256": "d38c71d8677bb35e66a92765191d0ebadf2311d257ebb8fe1a4fd10678dd179c",
+    "stderr_bytes": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "guard": {
+      "start_kib": 4692792,
+      "minimum_kib": 4692792,
+      "end_kib": 4695300,
+      "threshold_kib": 1572864,
+      "abort": null
+    }
+  },
+  {
+    "tag": "M1-plain",
+    "variant": "M1",
+    "kind": "plain",
+    "argv": [
+      "/workspace/scratch/6e35abd95a32/lab34-release35e375-preflight/x86_64/xsh",
+      "entry.xsh"
+    ],
+    "rc": 2,
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 11272,
+    "stderr_sha256": "aa0d9a8104912da3d454455025c7dda086b9319d64c2e8720cd74535119d8aae",
+    "guard": {
+      "start_kib": 4695300,
+      "minimum_kib": 4690536,
+      "end_kib": 4690536,
+      "threshold_kib": 1572864,
+      "abort": null
+    }
+  }
+]
