@@ -1,0 +1,14 @@
+EagerFusion.lean:103:50: error: This simp argument is unused:
+  count_fold_length
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eagerFold, eagerCount, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'EagerFusion.eager_fusion_equivalence' depends on axioms: [propext]
+'EagerFusion.predicate_observations_equal' depends on axioms: [propext]
+'EagerFusion.count_fold_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EagerFusion.eager_count_equivalence' depends on axioms: [propext]
+'EagerFusion.seen_fold_true' does not depend on any axioms
+'EagerFusion.seen_fold_nonempty' depends on axioms: [propext]
+'EagerFusion.eager_nonempty_equivalence' depends on axioms: [propext]
