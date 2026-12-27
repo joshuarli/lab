@@ -62,7 +62,7 @@ may extend slot ownership. No claim of exact liveness interference graph.
 **Refine memory-only architectural hypothesis; hold compiler implementation.**
 Actual [matched published results](../../lab/evidence/refresh/2026-12-27-lab60-physical-slot-high-water.md#actual-results--2026-12-27-utc)
 show deep capacity/requested-byte amplification (40,992B extra depth increment,
-+43,536B peak thread balance, fixed over elevenfold call-count change).
++43,536B peak thread balance, fixed over tenfold call-count change).
 No per-call slope gain or speed claim. This is distinct from LAB39 aggregate
 call allocation attribution and LAB44/49 scalar route; both controlled
 typed-record calls are ordinary scalar_plan_calls=0. Real XTS expression body
