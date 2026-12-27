@@ -1,0 +1,258 @@
+[
+  {
+    "id": "xld-size-00",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 341616, major: 0}, {major: 0, minor: 392048}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":733664}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-01",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 316904, major: 0}, {major: 0, minor: 342680}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":659584}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-02",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 70856, major: 0}, {major: 0, minor: 184416}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":255272}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-03",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 175768, major: 0}, {major: 0, minor: 243496}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":419264}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-04",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 268928, major: 0}, {major: 0, minor: 101616}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":370544}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-05",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 68992, major: 0}, {major: 0, minor: 186872}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":255864}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-06",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 167272, major: 0}, {major: 0, minor: 73664}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":240936}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-07",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 142184, major: 0}, {major: 0, minor: 96000}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":238184}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-08",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 26520, major: 0}, {major: 0, minor: 106088}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":132608}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-09",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 65000, major: 0}, {major: 0, minor: 84288}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":149288}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-10",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 97328, major: 0}, {major: 0, minor: 64824}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":162152}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-11",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 100584, major: 0}, {major: 0, minor: 109768}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":210352}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-12",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 118288, major: 0}, {major: 0, minor: 47824}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":166112}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-13",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 109160, major: 0}, {major: 0, minor: 72056}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":181216}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-14",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 67344, major: 0}, {major: 0, minor: 77840}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":145184}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-15",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 124176, major: 0}, {major: 0, minor: 88296}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":212472}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-16",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 36760, major: 0}, {major: 0, minor: 29008}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":65768}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-17",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 96408, major: 0}, {major: 0, minor: 36920}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":133328}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-18",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 54600, major: 0}, {major: 0, minor: 39608}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":94208}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-19",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 71384, major: 0}, {major: 0, minor: 29184}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":100568}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-20",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 64768, major: 0}, {major: 0, minor: 30360}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":95128}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-21",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 65880, major: 0}, {major: 0, minor: 33072}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":98952}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-22",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 38456, major: 0}, {major: 0, minor: 24440}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":62896}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-23",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 78664, major: 0}, {major: 0, minor: 50008}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":128672}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-24",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 46456, major: 0}, {major: 0, minor: 58648}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":105104}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-25",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 71552, major: 0}, {major: 0, minor: 51880}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":123432}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-26",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 72896, major: 0}, {major: 0, minor: 119992}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":192888}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-27",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 54592, major: 0}, {major: 0, minor: 85824}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":140416}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-28",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 40696, major: 0}, {major: 0, minor: 77128}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":117824}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-29",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 68280, major: 0}, {major: 0, minor: 41856}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":110136}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-30",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 78712, major: 0}, {major: 0, minor: 65488}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":144200}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "xld-size-31",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count { add({minor: 50616, major: 0}, {major: 0, minor: 64072}) }\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":0,\"minor\":114688}\n",
+    "reference_error": "success"
+  }
+]

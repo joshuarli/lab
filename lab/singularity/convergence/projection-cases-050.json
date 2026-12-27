@@ -1,0 +1,202 @@
+[
+  {
+    "id": "schema-count-5-5",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 18446744073, minor: 709551615}, {minor: 709551615, major: 18446744073})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":36893488147,\"minor\":419103230}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-5-6",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 18446744073, minor: 709551615}, {major: -2, minor: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":18446744071,\"minor\":709551615}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-5-7",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 18446744073, minor: 709551615}, {minor: 0, major: 9223372036854775807})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-5-8",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 18446744073, minor: 709551615}, {major: 9223372036854775806, minor: 999999999})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-6-0",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {major: 0, minor: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":-2,\"minor\":0}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-1",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {minor: 999999999, major: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":-2,\"minor\":999999999}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-2",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {major: 1, minor: 1})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":-1,\"minor\":1}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-3",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {minor: 500000000, major: 17})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":15,\"minor\":500000000}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-4",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {major: 1000000000000, minor: 999999999})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":999999999998,\"minor\":999999999}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-5",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {minor: 709551615, major: 18446744073})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":18446744071,\"minor\":709551615}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-6",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {major: -2, minor: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":-4,\"minor\":0}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-7",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {minor: 0, major: 9223372036854775807})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775805,\"minor\":0}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-6-8",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 0, major: -2}, {major: 9223372036854775806, minor: 999999999})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775804,\"minor\":999999999}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-7-0",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {major: 0, minor: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775807,\"minor\":0}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-7-1",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {minor: 999999999, major: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775807,\"minor\":999999999}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-7-2",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {major: 1, minor: 1})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-7-3",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {minor: 500000000, major: 17})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-7-4",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {major: 1000000000000, minor: 999999999})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-7-5",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {minor: 709551615, major: 18446744073})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-7-6",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {major: -2, minor: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775805,\"minor\":0}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-7-7",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {minor: 0, major: 9223372036854775807})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-7-8",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({major: 9223372036854775807, minor: 0}, {major: 9223372036854775806, minor: 999999999})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "schema-count-8-0",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 999999999, major: 9223372036854775806}, {major: 0, minor: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775806,\"minor\":999999999}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-8-1",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 999999999, major: 9223372036854775806}, {minor: 999999999, major: 0})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"major\":9223372036854775807,\"minor\":999999998}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-count-8-2",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\n\npure main() -> Count {\n  add({minor: 999999999, major: 9223372036854775806}, {major: 1, minor: 1})\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  }
+]

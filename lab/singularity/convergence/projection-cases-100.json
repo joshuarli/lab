@@ -1,0 +1,202 @@
+[
+  {
+    "id": "schema-corrected-checked-alias",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  var r = tandem(-2, 0)\n  let saved = r\n  r = tandem(1, 2)\n  saved == Err(Fault.Bad(-2, \"first\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-corrected-error-family-collision",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure first() -> Result[Int] { Err(Fault.Bad(2, \"same\")) }\npure second() -> Result[Int] { Err(OtherFault.Bad(2, \"same\")) }\n\npure main() -> Bool {\n  first() == second()\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "schema-corrected-error-family-self",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure first() -> Result[Int] { Err(Fault.Bad(2, \"same\")) }\npure second() -> Result[Int] { Err(OtherFault.Bad(2, \"same\")) }\n\npure main() -> Bool {\n  first() == first()\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-enum-bytes-list-match",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = Wire(b\"\\x00\\xff\", [1, 2])\n  a == Wire(b\"\\x00\\xff\", [1, 2])\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-enum-bytes-list-miss",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = Wire(b\"\\x00\\xff\", [1, 2])\n  a == Wire(b\"\\x00\\xff\", [2, 1])\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-error-bytes-list-match",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = fail_value()\n  a == Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-error-bytes-list-miss",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = fail_value()\n  a == Err(PayloadFault.Bad(b\"\\xff\\x00\", [1, 2], false))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-result-enum-try",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = enum_use()\n  a == Ok(true)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-result-bytes-try",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = bytes_use()\n  a == Ok(255)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-result-list-try",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = list_use()\n  a == Ok(8)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-payload-result-list-covariance-error",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = list_failure_use()\n  a == Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "shuf-alias-index",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure main() -> WideSum {\n  var a = [1, 2, 3]\n  let saved = a\n  a[1] = 9\n  {value: saved, overflow: a[1] == 9}\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"overflow\":true,\"value\":[1,2,3]}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "shuf-record-field-alias",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure main() -> WideSum {\n  let result = wide_add([0, 0, 0, 0, 0, 0, 0, 255], [0, 0, 0, 0, 0, 0, 0, 1])\n  var copy = result.value\n  copy[0] = 99\n  result\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"overflow\":false,\"value\":[0,0,0,0,0,0,1,0]}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "shuf-append-alias",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure main() -> WideSum {\n  var a = [1, 2]\n  let saved = a\n  a += [3, 4]\n  {value: saved, overflow: a.len() == 4}\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"overflow\":true,\"value\":[1,2]}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "shuf-index-rhs-first",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 7 / z }\npure main() -> Int {\n  var a = [1]\n  a[over(9223372036854775807)] = divide(0)\n  a[0]\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "shuf-bounds-rhs-first",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 7 / z }\npure main() -> Int {\n  var a = [1]\n  a[9] = over(9223372036854775807)\n  a[0]\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "shuf-descending-range",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure main() -> List[Int] {\n  var out = [9]\n  for i in range(-3) { out += [i] }\n  out\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "[9,0,-1,-2]\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "shuf-range-bound-once",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure main() -> List[Int] {\n  var bound = 3\n  var out = [8]\n  for i in range(bound) { bound += 1; out += [i] }\n  out\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "[8,0,1,2]\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "shuf-zero-range",
+    "source": "type WideSum = {value: List[Int], overflow: Bool}\npure wide_less(left: List[Int], right: List[Int]) -> Bool {\n  for index in range(8) {\n    return left[index] < right[index] when left[index] != right[index]\n  }\n\n  false\n}\n\npure wide_add(left: List[Int], right: List[Int]) -> WideSum {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var carry = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    let sum = left[index] + right[index] + carry\n    value[index] = sum % 256\n    carry = sum / 256\n  }\n\n  {value: value, overflow: carry != 0}\n}\n\npure wide_subtract(left: List[Int], right: List[Int]) -> List[Int] {\n  var value = [0, 0, 0, 0, 0, 0, 0, 0]\n  var borrow = 0\n\n  for offset in range(8) {\n    let index = 7 - offset\n    var difference = left[index] - right[index] - borrow\n\n    if difference < 0 {\n      difference += 256\n      borrow = 1\n    } else {\n      borrow = 0\n    }\n\n    value[index] = difference\n  }\n\n  value\n}\n\npure wide_bit_length(value: List[Int]) -> Int {\n  for index in range(8) {\n    let byte = value[index]\n\n    if byte != 0 {\n      var top = byte\n      var byte_bits = 0\n\n      while top > 0 {\n        byte_bits += 1\n        top = top / 2\n      }\n\n      return (7 - index) * 8 + byte_bits\n    }\n  }\n\n  0\n}\n\npure main() -> List[Int] {\n  var out = [8]\n  for i in range(0) { out += [i] }\n  out\n}\nprint (json.encode(main())?)\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "[8]\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-tandem-first-invalid",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure combine(a: Bytes, b: Bytes) -> Result[Int] {\n  let left = octal_field(a, 0, a.len())?\n  let right = octal_field(b, 0, b.len())?\n  Ok(left + right)\n}\npure main() -> Result[Int] { combine(b\"\\x38\", b\"\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\") }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"corrupted octal value in tar header\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-tandem-real-overflow-first",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure combine(a: Bytes, b: Bytes) -> Result[Int] {\n  let left = octal_field(a, 0, a.len())?\n  let right = octal_field(b, 0, b.len())?\n  Ok(left + right)\n}\npure main() -> Result[Int] { combine(b\"\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\\x37\", b\"\\x38\") }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "tar-first-0-1",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(0, 1) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"first\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-first-1-0",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(1, 0) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"second\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-first-2-1",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(2, 1) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"second\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-first-3-2",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure failure(n: Int) -> Result[Int] {\n  if n == 0 { return Err(TarError.Invalid(\"first\")) }\n  if n == 1 { return Err(TarError.Invalid(\"second\")) }\n  Ok(n)\n}\npure choose(a: Int, b: Int) -> Result[Int] {\n  let x = failure(a)?\n  let y = failure(b)?\n  Ok(x + y)\n}\npure main() -> Result[Int] { choose(3, 2) }\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":5}\n",
+    "reference_error": "success"
+  }
+]

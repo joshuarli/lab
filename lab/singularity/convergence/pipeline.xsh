@@ -867,6 +867,219 @@ export pure verify_init(program: Program, certificate: InitCertificate) -> Bool 
   true
 }
 
+# Projection plans are private, derived only after the typed certificate
+# authenticates the immutable freshly compiled source Program.
+type ProjectionField = {field: Int, field_name: Str, kind: Str, producer_start: Int, producer_end: Int, raw_literal: Int, neg: Bool, source_span: List[Int]}
+type ProjectionArg = {slot: Int, schema_index: Int, schema_name: Str, build_pc: Int, permutation: List[Int], fields: List[ProjectionField]}
+type ProjectionSite = {caller_index: Int, callee_index: Int, call_pc: Int, producer_start: Int, producer_end: Int, call_source_span: List[Int], arguments: List[ProjectionArg]}
+type SourceFunction = {base: Int, declaration: control_parser.Function}
+type SourceMatch = {span: List[Int], arguments: List[ProjectionArg]}
+
+pure scalar_kind(kind: Str) -> Bool { kind in ["Int", "Bool"] }
+pure scalar_record(all: List[schemas.Schema], kind: Str) -> Int {
+  let i=schemas.find(all,kind)
+  return -1 when i<0
+  let schema=all[i]
+  return -1 unless schema.kind=="record" and !schema.fields.is_empty() and [f for f in schema.fields if !scalar_kind(f.kind)].is_empty()
+  i
+}
+pure predecessor_rows(fn: Compiled) -> List[List[Int]] {
+  var rows: List[List[Int]] = [[] for _ in range(fn.code.len())]
+  for pc in range(fn.code.len()) {
+    for target in successors(fn,pc) {
+      if pc not in rows[target] { rows[target] += [pc] }
+    }
+  }
+  rows
+}
+pure repeated_pc(pred: List[List[Int]], pc: Int) -> Bool {
+  var work=pred[pc]
+  var seen: List[Bool]=[false for _ in range(pred.len())]
+  var at=0
+  while at<work.len() {
+    let prior=work[at]
+    at+=1
+    return true when prior==pc
+    if !seen[prior] { seen[prior]=true;work+=pred[prior] }
+  }
+  false
+}
+pure callee_projection(fn: Compiled, all: List[schemas.Schema]) -> Bool {
+  return false when fn.params.is_empty() or [k for k in fn.params if scalar_record(all,k)<0].len()>0
+  return false unless scalar_kind(fn.return_type) or scalar_record(all,fn.return_type)>=0
+  return false when [k for k in fn.slot_types[fn.params.len()..] if !scalar_kind(k)].len()>0
+  var used: List[Bool]=[false for _ in fn.params]
+  for pc in range(fn.code.len()) {
+    let row=fn.code[pc]
+    return false unless row.op in ["int","bool","load","store","record-field","record-build","+","-","*","/","%","==","!=","<","<=",">",">=","neg","not","return"]
+    return false when row.op=="return" and pc!=fn.code.len()-1
+    return false when row.op=="store" and row.arg<fn.params.len()
+    if row.op=="load" and row.arg<fn.params.len() {
+      return false when pc+1>=fn.code.len()
+      let next=fn.code[pc+1]
+      return false unless next.op=="record-field" and next.arg==scalar_record(all,fn.params[row.arg])
+      used[row.arg]=true
+    }
+    if row.op=="record-field" {
+      return false when pc==0 or fn.code[pc - 1].op!="load" or fn.code[pc - 1].arg>=fn.params.len()
+    }
+    if row.op=="record-build" {
+      return false unless row.arg==scalar_record(all,fn.return_type) and pc+1<fn.code.len() and fn.code[pc+1].op=="return"
+    }
+  }
+  fn.code[-1].op=="return" and false not in used
+}
+# Reuse the original lexer/parser and same source declaration boundaries.
+# No alternate text grammar, no externally supplied certificate.
+pure projection_sources(source: Str, program: Program) -> List[SourceFunction]? {
+  let scan=lexer.lex_flat(source)
+  return null unless scan.admitted and scan.diagnostics.is_empty()
+  let tokens=[t for t in scan.tokens if t.tag!=53]
+  var at=0
+  var all: List[schemas.Schema]=[]
+  while at<tokens.len() {
+    if tokens[at].tag in [14,15] { at+=1;continue }
+    break when tokens[at].lexeme not in ["type","enum","error"]
+    let row=schemas.declaration(tokens,at)
+    guard let schema=row.schema else { return null }
+    all += [schema]
+    at=row.next
+  }
+  return null unless all==program.schemas
+  var result: List[SourceFunction]=[]
+  for fn in program.functions {
+    while at<tokens.len() and tokens[at].tag in [14,15] { at+=1 }
+    return null when at>=tokens.len() or tokens[at].lexeme!="pure"
+    let base=tokens[at].start
+    var depth=0
+    var opened=false
+    var end=-1
+    for i in range(at,tokens.len()) {
+      if tokens[i].lexeme=="{" { depth+=1;opened=true }
+      if tokens[i].lexeme=="}" {
+        depth -= 1
+        if opened and depth==0 { end=i;break }
+      }
+    }
+    return null when end<at
+    let parsed=control_parser.parse(source.byte_slice(base,tokens[end].end - base))
+    guard let decl=parsed.declaration else { return null }
+    return null unless decl.header.name==fn.name and [p.type_name for p in decl.header.params]==fn.params and decl.header.return_type==fn.return_type
+    result += [SourceFunction(base,decl)]
+    at=end+1
+  }
+  result
+}
+pure match_source_call(nodes: List[parser.Node], at: Int, base: Int, name: Str, args: List[ProjectionArg], source: Str) -> SourceMatch? {
+  let node=nodes[at]
+  return null unless node.kind=="call" and node.arity==args.len()+1 and at+1<nodes.len() and nodes[at+1].kind=="atom" and nodes[at+1].text==name
+  var next=at+2
+  var bound: List[ProjectionArg]=[]
+  for arg in args {
+    return null when next>=nodes.len() or nodes[next].kind!="record" or nodes[next].arity!=arg.fields.len()
+    let end=tree_end(nodes,next)
+    next+=1
+    var fields: List[ProjectionField]=[]
+    for f in arg.fields {
+      return null when next+1>=nodes.len() or nodes[next].kind!="record-field" or nodes[next].text!=f.field_name
+      next+=1
+      let start=base+nodes[next].start
+      let finish=base+nodes[next].end
+      if f.neg {
+        return null unless nodes[next].kind=="unary" and nodes[next].text=="-" and next+1<nodes.len()
+        next+=1
+      }
+      let expected=if f.kind=="Bool" { if f.raw_literal==1 { "true" } else { "false" } } else { f"{f.raw_literal}" }
+      return null unless nodes[next].kind=="atom" and nodes[next].arity==0 and nodes[next].text==expected
+      let literal=if f.neg { "-"+expected } else { expected }
+      return null unless source.byte_slice(start,finish - start)==literal
+      fields += [{...f, source_span:[start,finish]}]
+      next+=1
+    }
+    return null unless next==end
+    bound += [{...arg,fields:fields}]
+  }
+  return null unless next==tree_end(nodes,at)
+  SourceMatch(span:[base+node.start,base+node.end],arguments:bound)
+}
+pure projection_site(program: Program, caller: Int, pc: Int, decl: SourceFunction, source: Str, pred: List[List[Int]]) -> ProjectionSite? {
+  let fn=program.functions[caller]
+  let call=fn.code[pc]
+  return null unless call.op=="call" and call.arg<caller
+  let callee=program.functions[call.arg]
+  let all=program.schemas
+  return null unless callee_projection(callee,all)
+  var pos=pc - 1
+  var args: List[ProjectionArg]=[]
+  for offset in range(callee.params.len()) {
+    let slot=callee.params.len()-1 - offset
+    let owner=scalar_record(all,callee.params[slot])
+    return null when pos<0 or fn.code[pos].op!="record-build" or fn.code[pos].arg!=owner
+    let build=pos
+    let order=fn.code[pos].data
+    pos -= 1
+    var fields: List[ProjectionField]=[]
+    for off in range(order.len()) {
+      let field=order[order.len()-1 - off]
+      let meta=all[owner].fields[field]
+      let last=pos
+      let negative=pos>=0 and fn.code[pos].op=="neg"
+      if negative { pos -= 1 }
+      return null when pos<0
+      let literal=fn.code[pos]
+      let valid=if meta.kind=="Int" { literal.op=="int" and literal.arg>=0 } else { literal.op=="bool" and !negative and literal.arg in [0,1] }
+      return null unless valid
+      fields=[ProjectionField(field:,field_name:meta.name,kind:meta.kind,producer_start:pos,producer_end:last,raw_literal:literal.arg,neg:negative,source_span:[])]+fields
+      pos -= 1
+    }
+    args=[ProjectionArg(slot:,schema_index:owner,schema_name:all[owner].name,build_pc:build,permutation:order,fields:)]+args
+  }
+  let start=pos+1
+  return null unless pred[start].len()==(if start==0 { 0 } else { 1 })
+  for p in range(start,pc+1) {
+    return null when repeated_pc(pred,p) or (p>start and pred[p]!=[p - 1])
+  }
+  # A distinct source call with identical lowering must not borrow this
+  # literal AST witness. Require unique exact producer+call bytecode.
+  let width=pc - start + 1
+  let body=fn.code[start..pc+1]
+  for other in range(fn.code.len()) {
+    if other!=pc and other+1>=width and fn.code[other].op=="call" {
+      return null when fn.code[other+1 - width..other+1]==body
+    }
+  }
+  var matches: List[SourceMatch]=[]
+  for statement in decl.declaration.nodes {
+    for nodes in [statement.value.tree,statement.index_tree] {
+      for i in range(nodes.len()) {
+        if let witness=match_source_call(nodes,i,decl.base,callee.name,args,source) { matches += [witness] }
+      }
+    }
+  }
+  return null unless matches.len()==1
+  let witness=matches[0]
+  ProjectionSite(caller_index:caller,callee_index:call.arg,call_pc:pc,producer_start:start,producer_end:pc,call_source_span:witness.span,arguments:witness.arguments)
+}
+pure derive_projection(program: Program, source: Str) -> List[ProjectionSite] {
+  guard let declarations=projection_sources(source,program) else { return [] }
+  var sites: List[ProjectionSite]=[]
+  for caller in range(program.functions.len()) {
+    let fn=program.functions[caller]
+    let pred=predecessor_rows(fn)
+    for pc in range(fn.code.len()) {
+      if let site=projection_site(program,caller,pc,declarations[caller],source,pred) { sites += [site] }
+    }
+  }
+  sites
+}
+## Report only source - bound observed sites, never reusable plan authority.
+export pure projection_plan_report(source: Str) -> Result[Str, Error] {
+  let program=compile(source)
+  let admitted=prepare_mode(program,"cert")
+  return json.encode([]) when admitted.route==null
+  json.encode(derive_projection(program,source))
+}
+
 type SlotAddress = {kind: Str, column: Int}
 type SlotLayout = {address: List[SlotAddress], ints: Int, bools: Int, aggregates: Int}
 
@@ -883,11 +1096,31 @@ pure slot_layout(fn: Compiled) -> SlotLayout {
 
 ## Every arm has the same logical instructions and fuel; only frame storage differs.
 export type FuelResult = {result: Execution, remaining: Int}
-type Route = {banked: Bool, checked_loads: Bool, layouts: List[SlotLayout]}
-pure boxed_route() -> Route { Route(banked: false, checked_loads: false, layouts: []) }
+type Route = {banked: Bool, checked_loads: Bool, layouts: List[SlotLayout], projection: Str, sites: List[ProjectionSite]}
+pure boxed_route() -> Route { Route(banked: false, checked_loads: false, layouts: [], projection:"",sites:[]) }
 
 
-pure execute_function(functions: List[Compiled], all: List[schemas.Schema], index: Int, args: List[Value], fuel: Int, route: Route) -> FuelResult {
+# Side entries are not Values. No observer, equality, return, or ordinary
+# record consumer can see the inert stack/slot position of a private bundle.
+type ProjectionAt = {position: Int, owner: Int, columns: List[Int]}
+type StepResult = {result: Execution, remaining: Int, materializations: Int}
+## Observations only, including logical opcode reach, never the private plan.
+export type ProjectionObservation = {fuel: FuelResult, materializations: Int}
+pure step_result(result: Execution, remaining: Int, materializations: Int) -> StepResult {
+  StepResult(result:,remaining:,materializations:)
+}
+pure projection_build(route: Route, index: Int, pc: Int) -> Bool {
+  return false when route.projection==""
+  for site in route.sites {
+    if site.caller_index==index and ![a for a in site.arguments if a.build_pc==pc].is_empty() { return true }
+  }
+  false
+}
+pure projection_call(route: Route, index: Int, pc: Int) -> ProjectionSite? {
+  for site in route.sites { return site when site.caller_index==index and site.call_pc==pc }
+  null
+}
+pure execute_function(functions: List[Compiled], all: List[schemas.Schema], index: Int, args: List[Value], fuel: Int, route: Route, projected_args: List[ProjectionAt] = []) -> StepResult {
   let fn = functions[index]
   var slots: List[Value] = []
   if !route.banked { slots = args + [int_value(0) for _ in range(fn.slots - args.len())] }
@@ -907,29 +1140,61 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
     }
   }
   var stack: List[Value] = []
+  var side: List[ProjectionAt] = []
+  var materializations=0
   var ip = 0
   var remaining = fuel
   while ip < fn.code.len() {
-    return FuelResult(failure("step-limit"), 0) when remaining == 0
+    return step_result(failure("step-limit"), 0,materializations) when remaining == 0
     remaining -= 1
     let inst = fn.code[ip]
     let op = inst.op
     let n = stack.len()
+    # No inert placeholder may reach ordinary observation, even if an
+    # internally generated plan were inconsistent. All admitted paths were
+    # proved before execution; this is an internal consistency guard.
+    if !side.is_empty() {
+      return step_result(failure("internal-projection-use"),remaining,materializations) unless op in ["int","bool","neg","record-build","record-field","call"]
+      return step_result(failure("internal-projection-neg"),remaining,materializations) when op=="neg" and side[-1].position==n - 1
+    }
     if op=="text" {
       stack += [flat("Str",data:inst.data)]
     } else if op=="record-build" {
       let schema=all[inst.arg]
       let count=schema.fields.len()
       let start=n - count
-      var fields: List[FieldValue]=[]
-      for i in range(count) {
-        var source=0
-        for j in range(count) { if inst.data[j]==i { source=j;break } }
-        fields += [field_value(stack[start+source],schema.fields[i].name)]
+      let selected=projection_build(route,index,ip)
+      if selected { materializations+=1 }
+      return step_result(failure("internal-projection-build"),remaining,materializations) when !side.is_empty() and side[-1].position>=start
+      if selected and route.projection=="replace" {
+        var columns: List[Int]=[0 for _ in range(count)]
+        for i in range(count) {
+          let field=inst.data[i]
+          let value=stack[start+i]
+          columns[field]=if schema.fields[field].kind=="Bool" { if value.boolean { 1 } else { 0 } } else { value.integer }
+        }
+        side += [ProjectionAt(position:start,owner:inst.arg,columns:columns)]
+        stack=stack[..start]+[int_value(0)]
+      } else {
+        var fields: List[FieldValue]=[]
+        for i in range(count) {
+          var source=0
+          for j in range(count) { if inst.data[j]==i { source=j;break } }
+          fields += [field_value(stack[start+source],schema.fields[i].name)]
+        }
+        stack=stack[..start]+[aggregate_value(schema.name,fields)]
       }
-      stack=stack[..start]+[aggregate_value(schema.name,fields)]
     } else if op=="record-field" {
-      stack[n - 1]=read_field(stack[n - 1].fields[inst.data[0]])
+      if !side.is_empty() and side[-1].position==n - 1 {
+        let bundle=side[-1]
+        return step_result(failure("internal-projection-owner"),remaining,materializations) unless bundle.owner==inst.arg
+        let field=inst.data[0]
+        let raw=bundle.columns[field]
+        stack[n - 1]=if all[inst.arg].fields[field].kind=="Bool" { bool_value(raw==1) } else { int_value(raw) }
+        side=side[..side.len() - 1]
+      } else {
+        stack[n - 1]=read_field(stack[n - 1].fields[inst.data[0]])
+      }
     } else if op=="variant-build" {
       let schema=all[inst.arg]
       let v=schema.variants[inst.data[0]]
@@ -940,7 +1205,7 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       stack[n - 1]=wrap_result(stack[n - 1],inst.kind,op=="result-ok")
     } else if op=="result-try" {
       let result=stack[n - 1]
-      return FuelResult(success({...result, kind: fn.return_type}),remaining) unless result.present
+      return step_result(success({...result, kind: fn.return_type}),remaining,materializations) unless result.present
       stack[n - 1]=unwrap_result(result)
     } else if op in ["result-is-ok","result-is-err"] {
       stack[n - 1]=bool_value(stack[n - 1].present == (op=="result-is-ok"))
@@ -954,22 +1219,22 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       let data = stack[n - 2].data
       let raw = stack[n - 1].integer
       let position = if op == "list-index-end" and raw < 0 { data.len() + raw } else { raw }
-      return FuelResult(failure("index-out-of-range"), remaining) when position < 0 or position >= data.len()
+      return step_result(failure("index-out-of-range"), remaining,materializations) when position < 0 or position >= data.len()
       stack = stack[..n - 2] + [int_value(data[position])]
     } else if op == "list-set" {
       var data = stack[n - 3].data
       let position = stack[n - 2].integer
-      return FuelResult(failure("index-out-of-range"), remaining) when position < 0 or position >= data.len()
+      return step_result(failure("index-out-of-range"), remaining,materializations) when position < 0 or position >= data.len()
       data[position] = stack[n - 1].integer
       stack = stack[..n - 3] + [list_value(data)]
     } else if op == "list-concat" {
       let data = stack[n - 2].data + stack[n - 1].data
-      return FuelResult(failure("collection-limit"), remaining) when data.len() > 1024
+      return step_result(failure("collection-limit"), remaining,materializations) when data.len() > 1024
       stack = stack[..n - 2] + [list_value(data)]
     } else if op == "range-step" {
       let direction = if stack[n - 1].integer < 0 { -1 } else { 1 }
       let stepped = arithmetic("+", stack[n - 2].integer, direction)
-      return FuelResult(stepped, remaining) unless stepped.ok
+      return step_result(stepped, remaining,materializations) unless stepped.ok
       stack = stack[..n - 2] + [stepped.value]
     } else if op == "bytes" { stack += [bytes_value(inst.data)] } else if op == "byte-len" {
       stack[n - 1] = int_value(stack[n - 1].data.len())
@@ -987,23 +1252,40 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       }
       stack = stack[..n - 1]
     } else if op == "int" { stack += [int_value(inst.arg)] } else if op == "bool" { stack += [bool_value(inst.arg == 1)] } else if op == "load" {
-      if route.banked {
-        return FuelResult(failure("uninitialized-slot"), remaining) when route.checked_loads and !initialized[inst.arg]
+      let provided=[binding for binding in projected_args if binding.position==inst.arg]
+      if !provided.is_empty() {
+        side += [{...provided[0],position:n}]
+        stack += [int_value(0)]
+      } else if route.banked {
+        return step_result(failure("uninitialized-slot"), remaining,materializations) when route.checked_loads and !initialized[inst.arg]
         let address = route.layouts[index].address[inst.arg]
         let item = if address.kind == "Int" { int_value(int_slots[address.column]) } else if address.kind == "Bool" { bool_value(bool_slots[address.column]) } else { aggregates[address.column] }
         stack += [item]
       } else { stack += [slots[inst.arg]] }
     } else if op == "store" {
+      return step_result(failure("internal-projection-store"),remaining,materializations) when ![p for p in projected_args if p.position==inst.arg].is_empty()
       if route.banked {
         let address = route.layouts[index].address[inst.arg]
         if address.kind == "Int" { int_slots[address.column] = stack[n - 1].integer } else if address.kind == "Bool" { bool_slots[address.column] = stack[n - 1].boolean } else { aggregates[address.column] = stack[n - 1] }
         if route.checked_loads { initialized[inst.arg] = true }
       } else { slots[inst.arg] = stack[n - 1] }
       stack = stack[..n - 1]
-    } else if op == "return" { return FuelResult(success(stack[n - 1]), remaining) } else if op == "call" {
+    } else if op == "return" { return step_result(success(stack[n - 1]), remaining,materializations) } else if op == "call" {
       let start = n - functions[inst.arg].params.len()
-      let call = execute_function(functions, all, inst.arg, stack[start..], remaining, route)
-      return call unless call.result.ok
+      var transferred: List[ProjectionAt]=[]
+      if !side.is_empty() {
+        guard let site=projection_call(route,index,ip) else { return step_result(failure("internal-projection-call"),remaining,materializations) }
+        return step_result(failure("internal-projection-arity"),remaining,materializations) unless side.len()==site.arguments.len() and site.callee_index==inst.arg
+        for i in range(side.len()) {
+          let bundle=side[i]
+          return step_result(failure("internal-projection-call-shape"),remaining,materializations) unless bundle.position==start+i and bundle.owner==site.arguments[i].schema_index
+          transferred += [{...bundle,position:i}]
+        }
+      }
+      let call = execute_function(functions, all, inst.arg, stack[start..], remaining, route, transferred)
+      materializations += call.materializations
+      return step_result(call.result,call.remaining,materializations) unless call.result.ok
+      side=[]
       remaining = call.remaining
       stack = stack[..start] + [call.result.value]
     } else if op in ["and-skip", "or-skip"] {
@@ -1019,26 +1301,28 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       continue
     } else if op == "neg" {
       let x = stack[n - 1].integer
-      return FuelResult(failure("integer-overflow"), remaining) when x == min_int
+      return step_result(failure("integer-overflow"), remaining,materializations) when x == min_int
       stack[n - 1] = int_value(-x)
     } else if op == "not" {
       stack[n - 1] = bool_value(!stack[n - 1].boolean)
     } else {
       let result = binary(op, stack[n - 2], stack[n - 1])
-      return FuelResult(result, remaining) unless result.ok
+      return step_result(result, remaining,materializations) unless result.ok
       stack = stack[..n - 2] + [result.value]
     }
     ip += 1
   }
-  FuelResult(failure("internal-no-return"), remaining)
+  step_result(failure("internal-no-return"), remaining,materializations)
 }
 
-# Preserve the donor's entry-only observer annotation while retaining
-# actual remaining fuel and untouched representation on runtime failure.
+# Preserve entry-only observer and exact logical remaining budget.
+pure run_entry_observed(program: Program, route: Route, fuel: Int) -> ProjectionObservation {
+  let outcome=execute_function(program.functions,program.schemas,program.functions.len() - 1,[],fuel,route)
+  let result=if outcome.result.ok { success({...outcome.result.value, observer:program.observer}) } else { outcome.result }
+  ProjectionObservation(fuel:FuelResult(result,outcome.remaining),materializations:outcome.materializations)
+}
 pure run_entry(program: Program, route: Route) -> FuelResult {
-  let outcome = execute_function(program.functions, program.schemas, program.functions.len() - 1, [], max_steps, route)
-  return outcome unless outcome.result.ok
-  FuelResult(success({...outcome.result.value, observer: program.observer}), outcome.remaining)
+  run_entry_observed(program,route,max_steps).fuel
 }
 
 ## Execute only program IR produced and checked by the compiler, under a total step budget.
@@ -1064,7 +1348,7 @@ pure prepare_mode(program: Program, mode: Str) -> PreparedMode {
     return rejected_mode("invalid-ir") unless authenticate_shape(program)
   }
   let route = if mode == "cert" { boxed_route() } else {
-    Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])
+    Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions],projection:"",sites:[])
   }
   PreparedMode(route, "")
 }
@@ -1103,6 +1387,43 @@ export pure execute_source_batch(source: Str, mode: Str, repetitions: Int, prepa
     for _ in range(repetitions) { results += [execute_mode(program, mode)] }
   }
   BatchResult(admitted: program.admitted, reason: program.reason, slots:, scalar_slots:, results:)
+}
+
+# Only the private source-compiled, independently checked Program enters
+# these arms. No public caller can supply a budget or a projection plan.
+type ProjectionPreparation = {route: Route?, error: Str}
+pure prepare_projection(program: Program, source: Str, strategy: Str) -> ProjectionPreparation {
+  let checked=prepare_mode(program,"cert")
+  guard let route=checked.route else { return ProjectionPreparation(null,checked.error) }
+  return ProjectionPreparation(route,"") when strategy=="cert"
+  return ProjectionPreparation(null,"unknown-projection") unless strategy in ["probe","replace"]
+  ProjectionPreparation({...route,projection:strategy,sites:derive_projection(program,source)},"")
+}
+## Batch observations from one immutable source-bound proof, fresh frames.
+export type ProjectionBatch = {admitted: Bool, reason: Str, results: List[ProjectionObservation]}
+## Execute a source-only bounded repeat under the selected certified or projection arm.
+export pure execute_projection_batch(source: Str, strategy: Str, repetitions: Int) -> ProjectionBatch {
+  return ProjectionBatch(false,"repeat-limit",[]) when repetitions<1 or repetitions>8
+  let program=compile(source)
+  let prepared=prepare_projection(program,source,strategy)
+  guard let route=prepared.route else {
+    return ProjectionBatch(program.admitted,program.reason,[ProjectionObservation(fuel:FuelResult(failure(prepared.error),max_steps),materializations:0) for _ in range(repetitions)])
+  }
+  ProjectionBatch(program.admitted,program.reason,[run_entry_observed(program,route,max_steps) for _ in range(repetitions)])
+}
+## Fixed internal exhaustive budget audit. No caller-controlled VM budget.
+export type ProjectionBudget = {admitted: Bool, reason: Str, complete: Bool, baseline: List[ProjectionObservation], probe: List[ProjectionObservation], replacement: List[ProjectionObservation]}
+## Audit each logical budget through one past the completion threshold.
+export pure projection_budget_observations(source: Str) -> ProjectionBudget {
+  let program=compile(source)
+  let prep=prepare_projection(program,source,"cert")
+  guard let cert=prep.route else { return ProjectionBudget(admitted:false,reason:program.reason,complete:true,baseline:[],probe:[],replacement:[]) }
+  let full=run_entry_observed(program,cert,max_steps)
+  let used=max_steps - full.fuel.remaining
+  return ProjectionBudget(admitted:true,reason:"budget-audit-bound",complete:false,baseline:[],probe:[],replacement:[]) when used>128
+  guard let probe=prepare_projection(program,source,"probe").route else { return ProjectionBudget(admitted:true,reason:"probe-prepare",complete:false,baseline:[],probe:[],replacement:[]) }
+  guard let replacement=prepare_projection(program,source,"replace").route else { return ProjectionBudget(admitted:true,reason:"replacement-prepare",complete:false,baseline:[],probe:[],replacement:[]) }
+  ProjectionBudget(admitted:true,reason:"",complete:true,baseline:[run_entry_observed(program,cert,b) for b in range(used+2)],probe:[run_entry_observed(program,probe,b) for b in range(used+2)],replacement:[run_entry_observed(program,replacement,b) for b in range(used+2)])
 }
 
 pure render_leaf(value: Value) -> Result[Str, Error] {
