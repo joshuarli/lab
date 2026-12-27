@@ -240,3 +240,86 @@ No new allocator-stats runs, no source representation changes, no
 retroactive adjustment to the missed initial gate. Same guards and
 exact same full consumer output/status/DB hash. Stop after four runs,
 regardless of result.
+
+## Supplementary post-catalog RSS-only result: still not an interpretable retention gate
+
+All four prospectively separate ABBA exact original full output/status and
+DB hash unchanged, no guard invocation and no new allocator-stat run.
+Observed KiB:
+
+| Arm | Before RSS | Post-catalog RSS | Retained RSS | Post-catalog to retained RSS/PSS/private |
+|---|---:|---:|---:|---:|
+| A0 | 70,544 | 70,476 | 40,424 | -30,052 |
+| B1 | 70,720 | 71,992 | 40,136 | -31,856 |
+| B2 | 70,488 | 71,760 | 40,288 | -31,472 |
+| A3 | 70,364 | 41,252 | 40,268 | -984 |
+
+All stage increments negative again. Preparation/catalog backing release
+has variable timing: one A child releases most pages by catalog fence
+(41,252 vs 70,476 in other A), others release afterward. The extra
+catalog-stage fence did not isolate table-positive incremental
+retention. Absolute retained medians A 40,346 KiB, B 40,212 KiB, only
+-134 KiB/-0.33% and same-arm ranges overlap (A40,268..40,424 and
+B40,136..40,288). No physical retained-memory benefit established.
+This is a supplementary **negative/inconclusive** result, not a replacement
+for primary prereg result; original tracked execution peak difference
+and observed extra traffic remain valid separate counters. Stop further
+measurement and tuning.
+
+## Decision and larger-host constraint
+
+Do not adopt this source-level flat variant arena as a universal XSQLite
+layout or use it to justify an engine/production change. Full SQL
+Value/order/error/alias contract works on actual heterogeneous data,
+but meaningful retained threshold is not demonstrated; tracked
+execution peak improves modestly and allocation traffic increases.
+Compared with XLD's retained homogeneous typed rows and sparse demand
+success, this actual workload is a counterexample against assuming
+representation gains transfer to arbitrary mixed-table consumers.
+
+The actual t projected consumer reads two cells per row plus rowid,
+ignores two retained t fields; actual w consumer reads every one of
+its three cells. Logical demanded original row cells from source
+contract 2*3,637 + 3*4,000 = 19,274/26,548 (72.6%) plus 3,637 t rowid
+Values in both arms. This count is source ordinal/projection arithmetic,
+not observed allocation or per-call profile. Candidate keeps one tag
+and one payload ordinal per stored cell, typed Int/Real/Bytes lanes
+and optional rowid; raw byte payloads shared, all five classes needed.
+Demand materializes many original Value variants for unchanged sort.
+No physical dense/tagged slot size established; new tag/ordinal and
+payload lookup plus row conversion and high demand can plausibly
+offset reduced per-row representation. Actual measured higher traffic
+and low absolute retention effect justify conservative fallback on this
+shape, not selecting a speculative alternative now.
+
+For future common native layout cost model, use actual class occupancy,
+column homogeneity/variant metadata, raw bytes/Float-bit/null/alias
+preservation, producer width guarantee and exact downstream observed
+cell/row demand, dynamic full row escapes and cost of materialization.
+Choose only with matched actual representation+allocation evidence,
+never erase unknown SQL value class or assume SQLite record encoding
+preserves NaN as Value. Preserve raw text invalid bytes vs blob tag,
+all signed/float bits, order/null/collation and original stream error/
+pull limits and interruption/cleanup. Infallible typed shape must be
+proved before admission; ragged/unknown original rows or full escaping
+shape retains exact boxed fallback. Real large-host compiler evaluation
+would need native physical layout/actual dispatch+escape counts and
+complete original conformance on exact source/published shipping
+product, not this source-only bounded result. XLD larger-host packet
+unchanged. No new C6 tuning, user DB, network, native/core/product.
+
+## Archived exact replay
+[Archive index](../../singularity/phase5_sql_value_arena/evidence/receipt-index.json)
+binds all compressed raw original receipts including syntax/entry refusal
+and corrected runs, exact actual SQLite identity, full original fixture
+walk, full C/A/B outputs, primary+supplementary memory snapshots and
+allocator stats. Includes only the actual privately generated strictly
+synthetic original shapes database, no user or service DB, exact bytes
+SHA30948ab1c3a43faaf858936fd058432e15cd89fb36b630462c442e8ba455dfac.
+All compressed raw contents independently verified after decompression.
+Replay exact input source tar and required binary dir in new private
+root: replay.py ROOT SOURCE_TAR BINARY_DIRECTORY setup (identity and
+original fixture build/full original walk, compare generated hash),
+control, measure, stage. Same exact read-only input and strict memory/
+duration guards; no pin or oracle substitution. Original fixture
+source and generator retained. Stop here.

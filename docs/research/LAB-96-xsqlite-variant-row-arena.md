@@ -1,5 +1,5 @@
 # LAB-96: Can a typed variant arena retain actual XSQLite result rows?
-Status: registered
+Status: completed
 Priority: P0
 Effort: M
 
@@ -21,4 +21,4 @@ RSS/PSS/private and allocator traffic/peak, no C6 engine tuning,
 automatic/native/whole-engine speed claim.
 
 ## Decision
-Pending.
+**Hold/reject adoption on this mixed row workload.** Exact 7,637 actual rows/26,548 typed cells, original SQLite walk 25,457 entries and original sorted/index parity, full error and alias controls. Tracked peak -7.56% but allocation bytes +3.39% and initial retained RSS -1.89%; separately preregistered post-catalog fence remains negative/noisy, absolute retained ranges overlap (-0.33% median). No meaningful retained percentage gate. Preserve source counterexample and no further engine/source tuning.
