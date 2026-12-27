@@ -23,3 +23,9 @@ Archive source head536a8e7c. SHA-256:
 - LAB174 exact model 989066d70e5e6176a6b8261f73b8e724afc531b414e717550a9a6828d7385a8c, oracle dc65ab87ffb2a30246d17ccb054527f85cb53ece361bc2607a42e4177b05adcc
 
 Single bounded pinned Node invocation `node verify.mjs`; no product build or timing. Mechanical translator is restricted to these frozen fixture templates, not a new general language front end. Pre-execution code cost A 906 lines/53736 bytes, B 932 lines/55533 bytes (+26/+1797); guide A 467 words/3529 B, B 507/3828. Same number of top-level special control forms (handle replaced by case), additional arm machinery. No claim of reduction if behavioral gates pass.
+
+## First invocation and narrow correction
+
+Actual first exit1, stdout3,862,615 B SHA b96d282bf20e5b0ee818678bd7f621d15b3ae24d97b428e1fc41aa4bf75211dd, stderr0 B. 1841/1842 checks passed. Every normal graph/catalog/row case and focused negative passed; only caseTwice was not killed because its existing selected witness read an already stored immutable variable, so its duplicate scrutinee evaluation had no note side effect. This is an unqualified first mutation run, not an ordinary case failure. Original exact compressed receipt archived as first.out.gz.base64.
+
+Before second invocation, freeze verify-v2.mjs SHA 708f9ebb9a575080aaf1ea08ac42261c4627c761ae77aaa1bca837c8429daef6. Exactly one index changed from 0 to 2 for caseTwice, using the existing checked unmatched-case capture control where the scrutinee invokes `pick` and emits body/cleanup notes. Candidate, all normal expectations, fixtures, and other mutant controls unchanged. No rerun unless this exact correction.
