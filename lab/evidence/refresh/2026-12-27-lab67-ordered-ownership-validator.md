@@ -133,3 +133,111 @@ case enumeration, expected classifications and all actual XSH witnesses
 unchanged. V2 actual model output must match original 15 rows byte-equivalent
 after decoding, 7 refused schema controls, same-join/different-order true.
 No new compiler or product experiment.
+
+## Actual results — 2026-12-27 UTC
+
+Exact SHA256 frozen model v1 b3dfd6aa4d7730002b523a4e3a7ae03e0770871aa3ca1296ed388dc09865fb92,
+v1 output fdf96b9feaadc0ee5ea6f4f4fe8de9c1215609f2da2b6d7928c065d3f3ece181;
+v2 source 3b3cfaf3f9419d1040925b4a9a14f8ae2bf477eb2337575162b033757dfeca19,
+v2 output ecc69cfb8d711cbac6bc26c1af125c05cd8d7477a2dea4c5b7a1538f358d681f.
+Original 15 rows and totals match V2 exactly after decoding. V2
+[complete executable model receipt](2026-12-27-lab67-model-v2.json) includes
+each first counterexample with terminal, ordered trace and owners.
+Source-only bounded model, no actual compiler. No timing interpretation.
+
+| Rule | Symbolic admitted | Actual finite cases | Attempted rewrite divergences |
+|---|---|---:|---:|
+| sink-all | yes |271|0|
+| sink-short | no |271|72|
+| drop-poll | no |271|220|
+| publish-early | no |271|222|
+| drop-cleanup | no |271|172|
+| allocation-unproved | no |271|222|
+| temp-escaped | no |271|15|
+| stage-self | yes |511|0|
+| stage-interleave | no |511|352|
+| unique-record | yes |18|0|
+| record-alias | no |18|6|
+| record-defer | no |18|6|
+| record-identity | no |18|6|
+| record-alloc | no |18|12|
+| record-early-release | no |18|6|
+
+Total **3027 cases, 800 admitted cases zero divergence, 2227 refused
+cases, 1311 attempted mutant divergences**, every one of 12 refused plans
+has a counterexample. Not all refused cases must diverge: refusal means
+lack of a general proof. Seven additional malformed/missing schema controls
+all refused (unknown extra field, Boolean mistype, unknown strategy,
+truthy premise, unknown premise, absent allocation-total proof, unknown
+kind). Explicit actual set join control has same `fault,observe,read,write`
+facets but opposite ordered schedules; join equality is not a move grant.
+The model is independent of published XSH execution; finite inputs and
+symbolic strategy grammar are restricted, not a theorem for real IR.
+
+### Actual published source witnesses
+
+controls.xsh SHA bfe9d53b615557e0d558f10ba6df0cc21bec26603fbfeafd0fa2b92b07ab4f66;
+xts-controls.xsh 53cf6e96aa6e03592ea6829400fb396955de45a61456447e7783b7855e0d67fa;
+exact original config copied to scratch SHA
+7328fc2a671d9be15a5da50f60eaf54c811da9e8e8d8bfab8c642b09e4ef2666.
+Both separate checks exit0 after the module-config correction, no fixture
+rewrite. Real reference XTS wrapper three exact rows passed ordinary and
+marker-set: stdout `TS2300:21\nTS2374:21\nTS1044:7\n`, no stderr, status0.
+Unchanged modules; not actual transformed XTS or proof of complete caller
+activation/candidate benefit.
+
+**36/36 direct executions** status0 (checked errors were intentionally
+caught/reported by caller), all 18 normal/marker pairs exact stdout/stderr
+(empty stderr). **18/18 raw trace runs** status0; nine pairs equal after
+deleting only timestamps/durations; event identity, source spans and
+payloads retained. No direct frame/leaf witness or cross-shape exact
+trace equality claim. [Exact semantic control receipts](2026-12-27-lab67-source-controls.jsonl)
+include stdout, hashes, paired trace counts/hash and parity. Actual key
+witnesses:
+
+- Late checked failure list/all: `err:fault:2\npred:1,defer:1,pred:2,defer:2,outer\n`.
+  Short returns success without late predicate or cleanup. Success list/all
+  visits all three; short only first.
+- Stage successful output visits all producer bodies/defers before consumer
+  rows2,3,4; mixed interleaves consumer calls. Stage with producer fault2
+  emits **no consume**; mixed emits consume:2 before producer2's fault.
+  Both catch same failure, but observable effects diverge.
+- Root list/all with bad2: `err:root-fault:2\nroot:1,root-defer:1,root:2,root-defer:2,outer\nremoved:2\n`.
+  Both actual temporary capabilities readable inside defer then removed
+  by ownership scope. Short skipped second resource/fault, reported success
+  and removed:1. Success list/all removed2, short removed1. All root paths
+  independently asserted absent after return, isolated scratch final child
+  count0. No resource retention/leak under executed witnesses.
+- Original record snapshot: `result:8; retained:7\ndefer:7\n`. Deliberate
+  overwrite mutant: same result/retained snapshot but **defer:8**. Logical
+  value equality alone misses delayed observation; actual XSH COW snapshots
+  correctly remain7 (not a claim of actual physical alias mutation).
+
+### Actual external signal on owned children
+
+Initial stdout handshake source SHA
+5eafd70d4a94c13f516ce33bff4e2902c23a5ed02e2c0b5b78a933a57fca626b,
+raw output SHA524167260614da9dc9b02c3f85be165bc4ec63aa96f5281f8ebe33464a44055e.
+Four long children had empty stdout before watchdog SIGKILL, no SIGTERM;
+**failed handshake only**, not counted as passed cancellation or language
+failure. Short two exited status0 without readiness. This motivated
+private-file readiness witness with only one retry.
+
+Corrected fixture SHA54e1889a7894491c9b3d9bcb146330d8b90c4ee725c30ca5bbdd94e2feabf3a9,
+runner SHA1c0fc595545bcb1d7c392b6f08d3f02bde350a6e0a3c59c21dd10b3b770ce24b;
+checker exit0; corrected raw output SHA
+23ce0c7057fbe0aacf3c2d74efa42cce79d967ea317d2a0592d61df858b3d98b.
+All six follow-up outcomes predicted. The two list and two all (normal/
+marker-set) created fresh marker with exact content, runner sent actual
+SIGTERM to that exact child, no watchdog; child handled signal and code3,
+terminating signal null, empty stderr. Exact stdout across four:
+`visit:1\ncleanup:1\nvisit:2\nready\ncleanup:2\nouter\n`.
+Neither successful publication nor skipped cleanup. Short both code0,
+no marker or SIGTERM, stdout
+`visit:1\ncleanup:1\nok:true\nouter\n`. [Actual initial and corrected receipts](2026-12-27-lab67-signal-controls.json)
+retain sent/witness/timeout/code and output. This qualifies one actual
+late-interrupt behavior in fixture only, not all checkpoint correspondence
+or arbitrary external signals/live streams/native cancellation.
+
+No actual compiler or XTS candidate built. No production change, no measured
+cost/performance claim, no inference.
