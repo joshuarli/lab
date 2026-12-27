@@ -1,0 +1,42 @@
+{
+  "schema": "LAB134 cleanup proof attempt envelope",
+  "encoding": "base64(gzip(JSON filename -> base64(file)))",
+  "envelope_sha256": "9e212e0fa3068fccc985893f44cc808839e3a753f1b132c384f8b63810b50d83",
+  "envelope_bytes": 33521,
+  "gzip_sha256": "572c28a786278c5223c4dec042ffb1ee5b30ccc2d170240fd1cd7afde8c3c8ac",
+  "gzip_bytes": 8280,
+  "files": {
+    "attempt-1.lean": {
+      "sha256": "3380ece03261ce98b026eaa9403d135881ce9dcb2119880d1d37c6e9b58f66e9",
+      "bytes": 9376
+    },
+    "attempt-1.status": {
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    "attempt-1.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "attempt-1.stdout": {
+      "sha256": "288bd1f9519c0136ce2e2ea7dfab46e99873761e86083e6855e32790e089685b",
+      "bytes": 5582
+    },
+    "attempt-2.lean": {
+      "sha256": "28544cd45020ed08fc589807184e7155145e260f55ad93a45530b541509da126",
+      "bytes": 9466
+    },
+    "attempt-2.status": {
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "attempt-2.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "attempt-2.stdout": {
+      "sha256": "486b9c3cfa2d9cb7f38b5570a9d9aeac37021d3d1804f205192cfa927b829c86",
+      "bytes": 576
+    }
+  }
+}
