@@ -1,0 +1,80 @@
+[
+  {
+    "name": "minimal-union",
+    "baseline": 2,
+    "code": "compact.indexed-build",
+    "candidate": 0
+  },
+  {
+    "name": "minimal-single",
+    "baseline": 0,
+    "code": "",
+    "candidate": 0
+  },
+  {
+    "name": "minimal-broad",
+    "baseline": 0,
+    "code": "",
+    "candidate": 0
+  },
+  {
+    "name": "mixed-explicit",
+    "baseline": 2,
+    "code": "compact.indexed-build",
+    "candidate": 0
+  },
+  {
+    "name": "cleanup-union",
+    "baseline": 2,
+    "code": "compact.indexed-build",
+    "candidate": 0
+  },
+  {
+    "name": "mixed-inferred",
+    "baseline": 2,
+    "code": "check.type-mismatch",
+    "candidate": 2
+  },
+  {
+    "name": "cleanup-narrow",
+    "baseline": 2,
+    "code": "check.type-mismatch",
+    "candidate": 2
+  },
+  {
+    "name": "assertion-capture",
+    "baseline": 2,
+    "code": "check.type-mismatch",
+    "candidate": 2
+  },
+  {
+    "name": "broad-capture",
+    "baseline": 0,
+    "code": "",
+    "candidate": 0
+  },
+  {
+    "name": "same-family",
+    "baseline": 0,
+    "code": "",
+    "candidate": 0
+  },
+  {
+    "name": "third-family",
+    "baseline": 2,
+    "code": "check.type-mismatch",
+    "candidate": 2
+  },
+  {
+    "name": "open-contributor",
+    "baseline": 2,
+    "code": "check.type-mismatch",
+    "candidate": 2
+  },
+  {
+    "name": "assertion-union",
+    "baseline": 2,
+    "code": "check.type-mismatch",
+    "candidate": 2
+  }
+]
