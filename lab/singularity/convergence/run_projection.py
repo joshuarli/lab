@@ -18,6 +18,8 @@ def invoke(label,route,cmd):
     print(label,flush=True)
     return (p/"stdout").read_bytes()
 if stage=="projection":
+    invoke("data32-plans","default",["xsh","projection_plan_report.xsh","--","projection-data32.json"])
+    invoke("data32-ir","default",["xsh","export_certificates.xsh","--","projection-data32.json"])
     for route in ("default","forced"):
         for file in sorted(Path(".").glob("projection-cases-*.json")):
             label="first-budget" if route=="default" and file.stem=="projection-cases-000" else f"budget-{route}-{file.stem}"
