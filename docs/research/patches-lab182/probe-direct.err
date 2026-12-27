@@ -1,0 +1,4 @@
+err[check.type-mismatch]: type mismatch
+  probe-direct.xsh:55:38
+  assert lab_pipeline(catalog,good) == Ok(Decision(status:"change",key:"a",current:0,target:2))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected Result[Record, Union[LabCatalog, LabRead, LabVerify, LabPlan]], found Result[Record, Error]
