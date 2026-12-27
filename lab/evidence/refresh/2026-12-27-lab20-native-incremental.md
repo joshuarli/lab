@@ -122,3 +122,119 @@ and cross-unit semantic verification.
 
 ## Execution deviations (append-only)
 - First launch precondition failed before any emitter invocation: Dot Cloud lacks external `/usr/bin/time` (exit 127 from timeout; exact anchor output empty). No package or candidate result was produced. Preserve failed log; use Bash built-in elapsed/user/sys timing instead (no max RSS report) in a fresh isolated workspace. Same preregistered package/oracle/byte/mtime controls and call budget; no eligibility or decision change.
+
+
+## Results — completed
+
+Ten actual package calls completed, aggregate elapsed 76.714 s (sum of
+process wall times; 63.502 s user, 12.768 s system). No timeout, compiler,
+link or native-binary execution. Current host contention varied, so the
+timings below are descriptive, not a speed comparison or admission proof
+for current XSH master.
+
+| Run | Elapsed s | Functions admitted | Changed function text blocks vs pristine MIR | Shared header changed | Native wrapper rows changed |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Baseline GNU anchor | 10.978 | 316 / 1200 | 82 (different emitter) | yes | different code/entry expressions |
+| D1 (pristine MIR) | 8.964 | 316 / 1200 | 0 | no | 0 |
+| D2 (direct overwrite) | 9.693 | 316 / 1200 | 0 | no | 0 |
+| S1 (staged identical) | 6.350 | 316 / 1200 | 0 | no | 0 |
+| Comment-only span shift | 6.853 | 316 / 1200 | 20 | no | 0 |
+| Restore 1 | 6.035 | 316 / 1200 | 0 | no | 0 |
+| Equal-length actual digit boundary change | 8.246 | 316 / 1200 | 1 | no | 0 |
+| Restore 2 | 6.831 | 316 / 1200 | 0 | no | 0 |
+| Actual added default argument | 5.831 | 316 / 1200 | 57 | yes | 4 |
+| Final restore | 6.933 | 316 / 1200 | 0 | no | 0 |
+
+Count method: split text at top-level `fn xsh_<index>_<name>(` headers and
+`pub const NATIVE:`, retaining entire function blocks including whitespace,
+then compare by exact generated function identifier. All 316 identities
+present in every package; 0 added/removed. The comment insertion changes
+source spans of 20 functions without semantic changes; digit edit changes
+only `xsh_253_identifier_part` (1/316). The argument change changes 57
+generated blocks, global image header, 4 native registration closure
+expressions, but not index/name/depth/fallibility metadata. It changes 29
+refusal log rows solely by interned `Symbol(number)` ordinals (the raw logs
+remain different; normalizing that specific ordinal yields identical
+refusal rows). All other refusal logs byte-identical. Metadata equality is
+clearly insufficient as a code-reuse key. No claims of safe reusable
+function units or caller transitive coverage based on these text counts.
+
+### Exact payload SHA-256
+
+| Arm | image | sources | compiled.rs |
+| --- | --- | --- | --- |
+| D1, D2, S1, all restores | `08f6540e700e7e119ebe777bc79ca727fe146099d2e48be7131757b8457c5654` | `a9742d8527ce46a32243f029959f24fb5b4b0f2ab723160b1bf422a83ee8a065` | `1ace4b1fff9a877c9f403d9a03800ada4a35768028cee467d6b765d5fbb98209` |
+| Comment | `1a6a8361207863b2fe4e3da408e8975c5ac3812672439d66cb2df5babbc8ab86` | `104ecf879054498eab372b3202172c07cf56f88c6895fd1c45830f5e833f82b0` | `7bf3916270181a66bf63c16c3d39e47d9d3c18fc5d53a792949b431536d2df86` |
+| Body | `dc679f4c117694f1deb94074e1817ae442865c8315d27f300053e4e4fac26244` | `a973ac59ca482684fa15e337fbfbc1d585bbe7ae034e28ef1af105e9a6b5dcdb` | `5677fd126ec334633466a6d71953cba454b6cbb4ed1447f490f6f1d3fb02ca73` |
+| Interface | `4ec4ed43e5f0d0764ded86e3d1eaaee5817aa4f48a671a400334992b5f23e766` | `dddb2ac0c720b820274c37bd4e88728d6152c21c83004bf2006e966cda0f0725` | `d474e7e4e2225c23ea33c8bc11a8694b0d7a1bac769846f5114f3f7e96fd00f0` |
+
+Baseline GNU anchor image/sources bytes and refusal stdout/stderr matched the
+MIR anchor exactly. D1/D2/S1/comment/body/restores refusal stdout SHA-256
+`6bffd9d061f9bd5cb72677ecd52b9d06857a91cfd8803a7e25b08ebc8a80aa08`;
+interface `ed645a318d922780bfea6eb928e334aa59861288bff919ba460bf71e8101d1f1`.
+Absolute source paths are embedded, so fresh-directory reproduction requires
+within-run equality, not these historical hashes.
+
+### Publication and oracle
+
+Direct repeated package wrote identical bytes but advanced all three mtimes:
+image from nanosecond suffix `.859268738` to `.966356219`, sources
+`.871267700` to `.010352280`, generated Rust `.875267354` to
+`.010352280` (different seconds). Their sizes were 17,431,132; 1,337,782;
+465,288 bytes respectively; direct inodes unchanged.
+
+S1 staged publisher retained all 3 files (19,234,202 bytes), exact inode,
+size, nanosecond mtime and bytes across all three. Stage hashes checked
+before mutation. All 3 payloads replaced on each of the six real
+mutation/restore transitions and verified fresh bytes/digest after each;
+no file retained when bytes differ. Private tampered compiled.rs stage
+failed SHA-256 before any destination mutation (exit 9); all destination
+stat and digest rows unchanged. This is single-writer, trusted already
+verified fresh stage, **not** a cryptographically authenticated artifact
+cache, compound transaction, general path/race defense, or proof that a
+stale/forged manifest with altered hashes is rejected. Identity receipts
+record emitter/source graph and package payload hashes; the prototype
+publisher checks the payload digest manifest in a controlled process, not
+arbitrary external identity assertions.
+
+Actual Crabc4201 independent scanner fixture outputs (case order: digit9
+continuation, digit8 continuation, digit9 initial, dollar initial;
+interface adds explicit allow_digit:false): pristine/comment/final
+`true,true,false,true`, body `false,true,false,true`, interface
+`true,true,false,true,false`. All statuses zero, empty stderr. Actual
+source archive, emitter and interpreter hashes verified both ends;
+restored scanner SHA unchanged and full src tree comparison to independently
+extracted original showed no difference. No native code from mutated
+packages executed or linked.
+
+### Reproduction and boundary
+
+[Replay driver](../../singularity/lab20-native-package/run.sh) retains the
+exact control sequence, with only local binary/archive/work directory
+paths parameterized after the run. Actual recorded local driver SHA-256
+`844c39780a1440403505167bc6722df43ce3c39555334c5900ccf205792c670f`.
+Set LAB20_WORK to a new empty directory, LAB20_BASELINE, LAB20_MIR,
+LAB20_XSH, LAB20_XTS_ARCHIVE to the four inputs prescribed above, and run
+`timeout 180s bash lab/singularity/lab20-native-package/run.sh`. It
+verifies pins; emits per-call status/timing/stdout/stderr, each payload
+digest/stats/identity, publication decisions, oracle outputs, tamper receipt.
+Raw refusal bodies and absolute generated paths are not necessary to the
+summary; the full reproduction outputs the local evidence.
+
+The actual package preparation itself took 5.831–10.978 s per call even
+for no-op: unchanged file publication alone cannot deliver instant edit-to-run.
+The first safe next experiment would separately qualify full Cargo/Forge
+build and linked execution with real XTS, proving no compiler invocation
+on byte-identical package+runtime/toolchain/environment and correct
+rebuild for actual changes. A real independently verified static product
+would be required before any shipping claim. Stable per-unit layout, span
+and prepared instruction identifiers, whole-bound package identities,
+callee signatures/dependency hashes, and complete linking remain
+prerequisites to safe partial unit reuse.
+
+**Decision: refine.** A narrowly scoped write-if-content-different
+proposal merits real compiler/link qualification, not production
+promotion or split-unit adoption yet. The comment and ABI perturbations
+show why naive per-function text hashes or name/ordinal lookup at runtime
+cannot guarantee a match to a newer image. Prior archive subsecond
+figures remain unqualified for real whole XTS.
