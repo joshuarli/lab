@@ -1,6 +1,6 @@
 # LAB-94: source-generated typed visitation contract
 
-Status: preregistered; no result yet.
+Status: complete bounded offline structural visitation for observed originals; complete codec semantics and activation held. Original preregistration follows.
 
 Question: Can the exact pinned Rust image/packed shape declarations generate a complete mechanically audited source-indexed catalog, with actual visitation where executable shape coverage is available, without a second production decoder or unsafe numeric rewriting?
 
@@ -25,3 +25,7 @@ Frozen visitor SHA `d164d5f1f2b9746e6c3fafb63dbedb3a1b878af0ccc64b69c47646ad620e
 ### Prospective residual owner audit
 
 All ten original-image generated shape walks passed: 669,972/669,972 declared packed rows visited (135 distinct observed tags), zero held rows, 116 RawFullRows/9 semantic section boundaries each, no declared frame gaps or overlap. 2,188,662/2,226,458 extra words already visited (98.30%). The remaining 37,796 words have not yet been assigned a semantic shape; do not infer from values. Root approved one residual audit of only exact outer FullFunction.body ownership, using source `full.rs:382–407,6590–6606,23449–23459,25893`: fixed 45-byte function row named/type contract/ranges/body/slot facts, one-based body block, owner must equal exact IrFunctionId for function row, flags exactly statement + function-body (3), result NONE, reserved zero, count plus exactly that many zero-based Stmt-tag operands. Require each flagged function-body block owned once, no overlap with existing successful generated visitor, all counts/row endpoints and previous exact receipt matched. Compare remaining unvisited word cardinality; if other residual remains, hold rather than infer. Synthetic controls wrong owner/flags/result, nonstatement tag, out-of-range/truncation/count/overlap. Freeze prior result SHA `274b0b94f525e23fd493d1de6dae4742b0d5c374032d30f90c21bbd736dcd55e`, new controller SHA `341561c652c0bef6251cfc15324f7a46f5cc5eb47780499e9216c94a4625773b`. Read-only rerun of same generated visitor to establish physical visited positions while auditing body blocks, no XSH execution or new files besides receipt. No completeness claim for direct/custom/context semantics.
+
+## Result and handoff
+
+[Exact generated contract, observed visitation and larger-host implementation packet](../../lab/evidence/refresh/2026-12-27-lab94-generated-codec-contract.md): all 669,972 observed packed rows across ten original images and all 2,226,458 physical extra words have structural role coverage after exact function-body owner audit. 135 observed source tags of243 declared; 116 raw and9 semantic row boundaries validated per image. 7 extraction, 13 visitor,9 outer-body controls. Generated contract and immutable receipt digests archived. Four direct declaration joins, 110 unresolved recursive raw context-domain descriptor occurrences, 54 source-indexed custom ImageCodec implementations and dependent semantic/path/order verification remain held, not qualified. No production changes, image emission or execution.
