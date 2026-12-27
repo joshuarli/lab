@@ -1,0 +1,1 @@
+Pre-run xsht check and lint both clean, two files each; no semantic correction. Only full selector wrappers and separate new derived path selector expanded; prior derived scopes unchanged. Candidate not executed before projection.
