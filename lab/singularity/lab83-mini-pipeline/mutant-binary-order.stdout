@@ -1,0 +1,22 @@
+wrong value locals-call -15 error=
+wrong value argument-order -23 error=
+wrong value nested-calls -21 error=
+wrong value precedence -21 error=
+wrong value left-associative 28 error=
+wrong value negative-div 0 error=
+wrong value negative-rem 5 error=
+wrong value negative-divisor -5 error=
+wrong value minimum -9223372036854775806 error=
+wrong value bool-call false error=
+wrong runtime sub-overflow:expected=integer-overflow got=
+wrong runtime mul-negative-overflow:expected=integer-overflow got=
+wrong runtime neg-overflow:expected=integer-overflow got=
+wrong runtime div-overflow:expected=integer-overflow got=
+wrong runtime rem-overflow:expected=integer-overflow got=
+wrong runtime divide-zero:expected=division-by-zero got=
+wrong runtime remain-zero:expected=division-by-zero got=
+wrong runtime first-error-binary-right:expected=division-by-zero got=integer-overflow
+wrong runtime first-error-call-right:expected=division-by-zero got=integer-overflow
+wrong runtime selected-and-right:expected=division-by-zero got=
+wrong runtime selected-or-right:expected=division-by-zero got=
+cases=47 success=20 runtime_errors=15 refusals=12 holds=0 functions=65 instructions=346 errors=21 partial=0
