@@ -41,7 +41,7 @@ let c = old.parse("invalid section",build.file(odd_spec).data,request.Limits())?
 let d = fast.parse("invalid section",build.file(odd_spec).data,request.Limits())?
 assert c == d and fast_names.encode(d.sections[1].name) == b".te\x80xt"
 # Exact malformed string-table boundary: offsets point beyond this replacement table.
-let short = replaced(renamed,5,build.Section(name:b".strtab",kind:abi.SHT_STRTAB,data:b"\0"))
+let short = replaced(renamed,5,build.Section(name: b".strtab", kind: abi.SHT_STRTAB, data: b"\0"))
 let malformed = build.file(short).data
 let fail_a = old.parse("bad string table",malformed,request.Limits())
 let fail_b = fast.parse("bad string table",malformed,request.Limits())
