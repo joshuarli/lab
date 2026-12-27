@@ -56,3 +56,50 @@ The coordinator approved exactly one same-source, same-toolchain, same-feature/p
 ### Prospective activation witness amendment (before execution)
 
 Independent LAB-14 reviewer identified a distinction: normal xsh trace alone does not prove actual packing under forced frames or under the xsht allocation tracker. The coordinator approved a separate exact all-64 `atoms-witness.xsh` trace-only run under forced xsh B and xsht runtime-stats B, same actual decoder/row markers and byte oracle. Separate controller SHA256 `1e7958bdce00c9e301611d19d69d7dd31275f0f8c554b7774e7ff84927572903`, original matched script unchanged. Require actual matched unique checkpoint backing and rows for each route to claim activation; absent/undecodable/unsupported marker evidence is explicitly no activation proof, not a pass. Separate stdout/status/trace/raw report retained. No instrumented duration, traffic, or RSS from these extra trace runs enters matched measurement; no benchmark inference from the flag alone. Run after original semantic gates and before interpreting candidate A/O/B stats evidence.
+
+## Final integrated disposition on this host: resource-blocked / inconclusive
+
+The approved same-profile, exact-feature serial continuation stopped the
+**same memory guard**. Actual receipt: disk free2,415,556 KiB, memory
+available1,493,468 KiB (<1,500,000 KiB). Exit143. This was lib-only jobs1,
+with no pipelined xsht or dependent binary compile. The compiler emitted no
+Rust error diagnostics, but no candidate core rlib completed and the artifact
+directory remained empty. No bins phase, native opt-in refusal, retained
+trace, A/O/B semantic or measurement runs were possible. No direct activation,
+retained-storage result, allocation delta, peak RSS comparison or performance
+claim follows. Do not run a third attempt or change the profile/guards.
+
+| Actual artifact/context | SHA256 |
+|---|---|
+| exact combined source diff, preserved | `c411ae79cc6d26b49edf2290e7a95a16d56af1b6923340864e37e7e79b9c0b62` |
+| serial core log | `ba8b0b2c9b02d399e14f44a5c4bb4a13900acec130d8b7c1e89c8d84e0c25b08` |
+| serial resource stop receipt | `45f0f5faca102f6c3955930d5eb4e1845540af03c4b72d32ba0e36989b800b9c` |
+| preserved original B rlib (rehash after both stops) | `0ae606653a718df23f8d1666346411fe65d12925d0a0ae3a987554952370dbd0` |
+| preserved baseline A xsh | `b2fa547b383f04d16e434e5d3a3f97cc13a7f3cf1be1b52f75206c166c60da08` |
+| preserved baseline A xsht | `6519441df297b4758d0c79e66c9344c4300d08ed051790b386e1c39a30e6b111` |
+
+The source remains an isolated research candidate, not a validated runtime.
+An additional independent source review found a **cross-program Name-owner
+hold**: candidate `PackedRecords` retains field names as program-scoped
+`Name` IDs. Existing XSH `src/runtime/eval/lowered_run/module_utils.rs:65–91`
+`has_program_record_keys` and `own_cross_program_record_keys` only detect
+ordinary record/list/shared-list representations, not packed-record DenseList
+payloads; `retain_cross_program_values` and
+`explicit_run.rs:4751–4762` invoke that exact ownership path on differing
+`FullProgram` pointers. Leaving packed rows opaque to that conversion can
+carry names across a symbol-owner boundary incorrectly. The intended parser
+cohort imports static XLD modules and source inspection found no dynamic
+eval/load-module call in those selected paths, but no candidate ran, so no
+runtime owner-crossing claim or cross-program semantic qualification is made.
+A future separately preregistered experiment needs actual boundary demotion or
+owned names with an exact owner-crossing oracle. Keep opt-in research-only;
+do not promote as a general representation.
+
+**Decision:** defer this integrated build/measurement until an authorized
+host has sufficient memory for the same exact profile and complete bounded
+gates, or a separately reviewed leaner representation addresses the owner
+boundary. Do not infer runtime safety from a metadata build or infer benefit
+from the missing executable. The accepted existing LAB-14 all64 parser census
+and standalone measured codec model, plus the separately recorded actual XLD
+link refusal, remain valid within their stated limits. Full product threshold
+remains unfulfilled. No XSH product branch, release, or promotion changed.
