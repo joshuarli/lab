@@ -1,0 +1,14 @@
+err[check.int-literal]: integer literal is outside the 64-bit signed range
+  lab42-full-equality.xsh:13:116
+  …le(16909060, 4), build.le(-1, 8), build.le(123456789, 8), build.le(-9223372036854775808, 8), build.le(9223372036854775807, 8), build.le(4294967295, 4), buil…
+                                                                       ^^^^^^^^^^^^^^^^^^^ integer literal is outside the 64-bit signed range
+
+err[check.int-literal]: integer literal is outside the 64-bit signed range
+  lab42-full-equality.xsh:19:43
+    let expected = [4294967295,16909060,-1,-9223372036854775808,9223372036854775807,4294967295,2309737967,81985529216486895,-2]
+                                            ^^^^^^^^^^^^^^^^^^^ integer literal is outside the 64-bit signed range
+
+err[check.int-literal]: integer literal is outside the 64-bit signed range
+  lab42-full-equality.xsh:31:15
+    for at in [-9223372036854775808,-1,1,63,64,9223372036854775807] {
+                ^^^^^^^^^^^^^^^^^^^ integer literal is outside the 64-bit signed range
