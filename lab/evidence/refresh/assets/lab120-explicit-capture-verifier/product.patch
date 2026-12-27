@@ -1,0 +1,264 @@
+diff --git a/src/runtime/eval/indexed/full.rs b/src/runtime/eval/indexed/full.rs
+index db5ff84..7b35a37 100644
+--- a/src/runtime/eval/indexed/full.rs
++++ b/src/runtime/eval/indexed/full.rs
+@@ -50836,6 +50836,55 @@ assert nearest(bad, different)? == bad
+         });
+     }
+ 
++    #[test]
++    fn try_capture_authenticates_each_member_of_an_explicit_nominal_union() {
++        run_with_large_stack(|| {
++            let mut program = fixture("capture-explicit-union.xsh", r#"
++error First = Failed(message: Str)
++error Second = Failed(message: Str)
++error Third = Failed(message: Str)
++pure captured(first: Result[Int, First], second: Result[Int, Second], third: Result[Int, Third]) -> Result[Int, Union[First, Second]] {
++    let _ = third
++    try { let _ = first?; second? }
++}
++"#);
++            FullVerifier::verify(&program).unwrap();
++            program.store.checked_expr_types.retain(|fact| fact.is_contract());
++            FullVerifier::verify(&program).unwrap();
++            let owner = scheme_fixture_root_function(&program, "captured");
++            let decoder = function_view_decoder(&program.store, owner);
++            let mut instructions = program.store.function_instruction_range(owner).unwrap();
++            let second = instructions.clone().find(|&instruction| matches!(
++                decoder.expression_view(instruction), Ok(schema::ExprView::Param(1))
++            )).unwrap();
++            let mut forged_producer = program.clone();
++            let payload = forged_producer.store.data[second].range().bounds(forged_producer.store.extra.len()).unwrap();
++            assert_eq!(payload.len(), 1);
++            forged_producer.store.extra[payload.start] = 2;
++            let error = FullVerifier::verify(&forged_producer).expect_err("capture must reject the actual unadmitted third producer, not just trust the declared union");
++            assert!(error.message.contains("contract") || error.message.contains("capture"), "{error:?}");
++
++            let capture = instructions.find(|&instruction| program.store.tags[instruction] == FullTag::ExprCapture).unwrap();
++            let fact = program.store.checked_expr_types.iter().position(|fact| fact.instruction as usize == capture).unwrap();
++            let mut forged_contract = program.clone();
++            let _symbols = program.symbol_owner().enter();
++            let expected = program.store.semantic.to_type(program.store.checked_expr_types[fact].type_id).unwrap();
++            let Type::Result(ok, expected_error) = expected else { panic!("capture must have a checked Result") };
++            let Type::Union(members) = *expected_error else { panic!("capture must have the declared union") };
++            assert_eq!(members.len(), 2);
++            let FullCallableContract::Ground(signature) = program.store.functions[owner].contract else { panic!("capture must be ground") };
++            let third_parameter = program.store.semantic.signature_param(signature, 2).unwrap().1;
++            let Type::Result(_, third_error) = program.store.semantic.to_type(third_parameter).unwrap() else { panic!("third parameter must be a Result") };
++            let narrower = Type::Union(vec![members[0].clone(), *third_error]);
++            let mut semantic = SemanticPoolBuilder::default();
++            forged_contract.store.checked_expr_types[fact].type_id = semantic.intern_type(
++                &mut forged_contract.store.semantic, &Type::Result(ok, Box::new(narrower)),
++            ).unwrap();
++            let error = FullVerifier::verify(&forged_contract).expect_err("capture must reject a declared union leaving out an actual producer");
++            assert!(error.message.contains("contract") || error.message.contains("capture"), "{error:?}");
++        });
++    }
++
+     #[test]
+     fn try_capture_authenticates_formal_payloads_without_constructor_demand() {
+         run_with_large_stack(|| {
+diff --git a/src/runtime/eval/indexed/full/verify_schemes/producers.rs b/src/runtime/eval/indexed/full/verify_schemes/producers.rs
+index 5220800..69a4e0b 100644
+--- a/src/runtime/eval/indexed/full/verify_schemes/producers.rs
++++ b/src/runtime/eval/indexed/full/verify_schemes/producers.rs
+@@ -8072,7 +8072,11 @@ impl<'a> ProducerProof<'a> {
+                 let errors = self.captured_error_types(&decoder, instruction)?;
+                 if !errors.is_empty() {
+                     let actual = self.join_captured_errors(errors.as_ref())?;
+-                    if !actual.matches_expected(error) { return Err(IrVerifyError::new("captured error producer disagrees with its nominal error contract")); }
++                    if !actual.matches_expected(error)
++                        && !closed_nominal_capture_union_covers(errors.as_ref(), error, &mut self.budget)?
++                    {
++                        return Err(IrVerifyError::new("captured error producer disagrees with its nominal error contract"));
++                    }
+                 }
+                 self.verify_block_value(&decoder, body, Arc::new((**ok).clone()), false)
+             }
+@@ -11329,6 +11333,51 @@ fn function_owner(index: usize) -> Result<u32, IrVerifyError> {
+     IrFunctionId::new(index).map(IrFunctionId::raw).map_err(|_| IrVerifyError::new("ground producer function index is invalid"))
+ }
+ 
++/// An explicit closed nominal union can cover independent physical
++/// capture contributions even when their inferred join is broad Error.
++/// Never substitute the claimed contract for the producer census.
++fn closed_nominal_capture_union_covers(
++    errors: &[Type],
++    expected: &Type,
++    budget: &mut SchemeInstantiationBudget,
++) -> Result<bool, IrVerifyError> {
++    let Type::Union(expected_members) = expected else { return Ok(false) };
++    let nominal = |ty: &Type| matches!(ty, Type::ErrorFamily(_) | Type::ErrorVariant { .. });
++    if expected_members.len() < 2 || errors.is_empty() {
++        return Ok(false);
++    }
++    for member in expected_members {
++        budget.charge(1)?;
++        if !nominal(member) { return Ok(false); }
++    }
++    for error in errors {
++        budget.charge(1)?;
++        let actual_members = match error {
++            Type::Union(members) if members.len() >= 2 => members.as_slice(),
++            actual if nominal(actual) => std::slice::from_ref(actual),
++            // The verifier must not refine Error, Any, recovery or an
++            // unknown/faceted producer using the declared error type.
++            _ => return Ok(false),
++        };
++        for actual in actual_members {
++            budget.charge(1)?;
++            if !nominal(actual) { return Ok(false); }
++            let mut covered = false;
++            for expected in expected_members {
++                // Both are nominal leaves; charge each comparison before
++                // doing it, including nonmatching members of a wide union.
++                budget.charge(1)?;
++                if actual.matches_expected(expected) {
++                    covered = true;
++                    break;
++                }
++            }
++            if !covered { return Ok(false); }
++        }
++    }
++    Ok(true)
++}
++
+ fn is_nominal_error_type(ty: &Type) -> bool {
+     matches!(ty, Type::ErrorFamily(_) | Type::ErrorVariant { .. } | Type::ErrorFacet(_))
+ }
+@@ -11337,6 +11386,42 @@ fn is_nominal_error_type(ty: &Type) -> bool {
+ mod declared_producer_fact_tests {
+     use super::*;
+ 
++    #[test]
++    fn explicit_capture_union_checks_every_nominal_member_and_bounds_work() {
++        let program = super::super::super::noncompletion_tests::checked_program(
++            "capture-union-budget.xsh", "pure identity(value: Int) -> Int { value }",
++        );
++        let _symbols = program.symbol_owner().enter();
++        let first = Name::intern("First");
++        let second = Name::intern("Second");
++        let third = Name::intern("Third");
++        let failed = Name::intern("Failed");
++        let a = Type::ErrorFamily(first);
++        let b = Type::ErrorFamily(second);
++        let c = Type::ErrorFamily(third);
++        let av = Type::ErrorVariant { family: first, variant: failed };
++        let bv = Type::ErrorVariant { family: second, variant: failed };
++        let cv = Type::ErrorVariant { family: third, variant: failed };
++        let expected = Type::Union(vec![a.clone(), b.clone()]);
++        let mut budget = SchemeInstantiationBudget::new(&program.store);
++        assert!(closed_nominal_capture_union_covers(&[av.clone(), b.clone()], &expected, &mut budget).unwrap());
++        assert!(closed_nominal_capture_union_covers(&[Type::Union(vec![av.clone(), bv.clone()]), a.clone()], &expected, &mut budget).unwrap());
++        for bad in [c.clone(), cv.clone(), Type::Error, Type::Any, Type::Unknown, Type::Invalid, Type::ErrorFacet(Name::intern("NotFound")),
++            Type::Union(vec![a.clone(), c.clone()])]
++        {
++            assert!(!closed_nominal_capture_union_covers(&[a.clone(), bad], &expected, &mut budget).unwrap());
++        }
++        let variants = Type::Union(vec![av.clone(), bv]);
++        assert!(!closed_nominal_capture_union_covers(&[av, cv], &variants, &mut budget).unwrap());
++        assert!(!closed_nominal_capture_union_covers(&[a.clone(), b.clone()], &a, &mut budget).unwrap());
++        assert!(!closed_nominal_capture_union_covers(&[a.clone(), b.clone()], &Type::Union(vec![a.clone(), Type::Error]), &mut budget).unwrap());
++        // A successful first contribution must not hide the cost of
++        // examining the remaining physical sources and expected members.
++        budget.remaining = 7;
++        assert_eq!(closed_nominal_capture_union_covers(&[a, b], &expected, &mut budget).unwrap_err().message,
++            "generic call type materialization exceeds its work bound");
++    }
++
+     #[test]
+     fn only_a_collection_without_members_resolves_a_callee_without_targets() {
+         let empty = ProducerTargets { vacant: true, ..ProducerTargets::default() };
+diff --git a/tests/xsh/try-capture.xsh b/tests/xsh/try-capture.xsh
+index 5b1bbb3..1dd7916 100644
+--- a/tests/xsh/try-capture.xsh
++++ b/tests/xsh/try-capture.xsh
+@@ -505,3 +505,87 @@ let narrow: Result[Int, LocalError] = value
+   )?
+   assert accepted.stderr == "", accepted.stderr
+ }
++
++test test_try_explicit_nominal_union_preserves_return_local_and_cleanup_errors { |ctx|
++  let script = test.temp_file(ctx, name: "capture-explicit-union.xsh", contents: bytes.from_text(r"""error First = Failed(message: Str)
++error Second = Failed(message: Str)
++pure first(fails: Bool) -> Result[Int, First] {
++  if fails { Err(First.Failed(message: "first")) } else { Ok(1) }
++}
++pure second(fails: Bool) -> Result[Int, Second] {
++  if fails { Err(Second.Failed(message: "second")) } else { Ok(2) }
++}
++pure captured(first_fails: Bool, second_fails: Bool) -> Result[Int, Union[First, Second]] {
++  try { let _ = first(first_fails)?; second(second_fails)? }
++}
++pure local_capture(first_fails: Bool, second_fails: Bool) -> Result[Int, Union[First, Second]] {
++  let local: Result[Int, Union[First, Second]] = try {
++    let _ = first(first_fails)?
++    second(second_fails)?
++  }
++  local
++}
++proc cleanup(fails: Bool) [] -> Result[Unit, Second] {
++  return Err(Second.Failed(message: "cleanup")) when fails
++  Ok(())
++}
++proc capture_cleanup(first_fails: Bool, cleanup_fails: Bool) [error] -> Result[Int, Union[First, Second]] {
++  try { defer cleanup(cleanup_fails)?; first(first_fails)? }
++}
++pure label(result: Result[Int, Union[First, Second]]) -> Str {
++  match result {
++    Ok(value) => f"ok:{value}"
++    Err(problem) => match problem {
++      left is First => match left {
++        First.Failed {message} => f"first:{message}"
++      }
++      right is Second => match right {
++        Second.Failed {message} => f"second:{message}"
++      }
++    }
++  }
++}
++for first_fails in [false, true] {
++  for second_fails in [false, true] {
++    let value = label(captured(first_fails, second_fails))
++    assert label(local_capture(first_fails, second_fails)) == value
++    print $value
++    print label(capture_cleanup(first_fails, second_fails))
++  }
++}
++"""))?
++  let xsh = ctx.xsh_bin
++  for forced in [false, true] {
++    let output = if forced {
++      run.capture --text XSH_PREPARED_CACHE=off XSH_INTERNAL_TEST_FORCE_FRAMES=1 $xsh $script
++    } else {
++      run.capture --text XSH_PREPARED_CACHE=off env -u XSH_INTERNAL_TEST_FORCE_FRAMES $xsh $script
++    }
++    assert output.status.exited_with(0), output.stderr
++    assert output.stderr == "", output.stderr
++    assert output.stdout == "ok:2\nok:1\nsecond:second\nsecond:cleanup\nfirst:first\nfirst:first\nfirst:first\nfirst:first\n", output.stdout
++  }
++}
++
++test test_try_explicit_nominal_union_rejects_uncovered_sources { |ctx|
++  let declarations = r"""error First = Failed
++error Second = Failed
++error Third = Failed
++pure first() -> Result[Int, First] { Err(First.Failed()) }
++pure second() -> Result[Int, Second] { Err(Second.Failed()) }
++pure third() -> Result[Int, Third] { Err(Third.Failed()) }
++pure opened() -> Result[Int, Error] { first() }
++proc cleanup() [] -> Result[Unit, Third] { Err(Third.Failed()) }
++"""
++  for body in [
++    "pure captured() -> Result[Int, Union[First, Second]] { try { let _ = first()?; let _ = second()?; third()? } }",
++    "pure captured() -> Result[Int, Union[First, Second]] { try { let _ = first()?; opened()? } }",
++    "pure captured(flag: Bool) -> Result[Int, Union[First, Second]] { try { assert flag; first()? } }",
++    "proc captured() [error] -> Result[Int, Union[First, Second]] { try { defer cleanup()?; first()? } }",
++    "pure captured() -> Result[Int, Union[First, Second]] { let inferred = try { let _ = first()?; second()? }; let annotated: Result[Int, Union[First, Second]] = inferred; annotated }",
++  ] {
++    let result = test.expect(ctx, declarations + body + "\n", status: 2)?
++    assert "check.type-mismatch" in result.stderr, result.stderr
++    assert "compact.indexed-build" not in result.stderr, result.stderr
++  }
++}

@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"third-family.xsh","start_line":15,"start_column":5,"end_line":15,"end_column":17,"labels":[{"style":"primary","file":"third-family.xsh","start_line":15,"start_column":5,"end_line":15,"end_column":17,"text":"expected Union[First, Second], found Third"}],"notes":[],"helps":[],"fixes":[]}

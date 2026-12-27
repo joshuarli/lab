@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"cleanup-narrow.xsh","start_line":24,"start_column":9,"end_line":24,"end_column":29,"labels":[{"style":"primary","file":"cleanup-narrow.xsh","start_line":24,"start_column":9,"end_line":24,"end_column":29,"text":"expected Encode, found Sequence"}],"notes":[],"helps":[],"fixes":[]}
