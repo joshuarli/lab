@@ -509,6 +509,7 @@ pure binary(op: Str, left: Value, right: Value) -> Execution {
 
 ## Finite initialized-slot facts attached to the exact typed function CFG.
 export type InitRow = {reached: Bool, initialized: List[Bool]}
+## One finite per-PC certificate for every function in source order.
 export type InitCertificate = {functions: List[List[InitRow]]}
 
 pure successors(fn: Compiled, at: Int) -> List[Int] {
@@ -594,13 +595,13 @@ pure slot_layout(fn: Compiled) -> SlotLayout {
   for kind in fn.slot_types {
     if kind == "Int" { address += [SlotAddress(kind, ints)]; ints += 1 } else if kind == "Bool" { address += [SlotAddress(kind, bools)]; bools += 1 } else { address += [SlotAddress(kind, aggregates)]; aggregates += 1 }
   }
-  SlotLayout(address, ints, bools, aggregates)
+  SlotLayout(address:, ints:, bools:, aggregates:)
 }
 
 ## Every arm has the same logical instructions and fuel; only frame storage differs.
 export type FuelResult = {result: Execution, remaining: Int}
 type Route = {banked: Bool, checked_loads: Bool, layouts: List[SlotLayout]}
-const boxed_route = Route(false, false, [])
+const boxed_route = Route(banked: false, checked_loads: false, layouts: [])
 
 
 pure execute_function(functions: List[Compiled], index: Int, args: List[Value], fuel: Int, route: Route) -> FuelResult {
@@ -745,7 +746,7 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
     return FuelResult(failure("invalid-ir"), max_steps) unless verify_program(program)
   }
   let route = if mode == "cert" { boxed_route } else {
-    Route(true, mode == "banked", [slot_layout(fn) for fn in program.functions])
+    Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])
   }
   execute_function(program.functions, program.functions.len() - 1, [], max_steps, route)
 }
