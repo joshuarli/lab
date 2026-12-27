@@ -1,0 +1,3 @@
+# LAB116 preregistered adapter correction
+
+Initial frozen execution used controller SHA256 f985ebdf9e1096e237bb5e433692454da67b715c34d90ebd73a0ed75c0b23352 (commit5bb1fc1f). The first LAB89 export attempt exited2 during XSH parsing: anonymous record shorthand `program:` is invalid. Raw stderr SHA256 6b5cfdd9fca5bec8c7e595fa328da25b6c90ce318a88613dc3a77fff110523f4, stdout empty. No compiler input executed, no IR obtained and no mutation checker invocation. Preserve original controller/receipt. Correct only the export and check-only stdout constructors by explicit typed Receipt records, preserving actual function calls and all fixture/VM verification/negative gate logic. Freeze corrected source before reattempt on fresh output directory. No other change.
