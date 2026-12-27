@@ -1,5 +1,5 @@
 # LAB-27: Compose a boundary-discovering flat XSH lexer subset
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -47,4 +47,4 @@ the subset's actual full-source boundary discovery cover real files or
 primarily representative token pairs? Report both separately.
 
 ## Decision
-Pending.
+**Refine.** On 24,918 selected official Rust/Lean corpus rows, the actual XSH scanner starting at byte zero admitted all 20,807 oracle-eligible sources with zero differences over 51,907 complete token rows and 152 numeric lexical diagnostics; all 4,111 ineligible sources explicitly refused with no partial outputs. All 44 keyword IDs and all 43 supported token tags covered, including 9 ordinary and 11 mutated full repository sources, 38 edge rows and 20,749 representative pairs. Both preregistered mutants detected (259 differing rows). See [complete evidence and replay](../../lab/evidence/refresh/2026-12-27-lab27-flat-lexer.md#results--completed). Actual boundary discovery established only for the flat subset; admitted rows contain no UTF-8 multibyte comments, quoted/continuation/interpolation paths remain refused, no parser/native/product/self-host claim. Reopen for one source-grounded quoted-literal family and independent composition, not a duplicate production lexer.
