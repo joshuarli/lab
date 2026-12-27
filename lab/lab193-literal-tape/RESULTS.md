@@ -14,3 +14,22 @@ All three current material gates fail predeclared ≥5% nonoverlapping eligible 
 No Lean theorem run or implementation commission as preregistered. Observational fuel model and first-fault horizon remains a useful legality contract but this opportunity does not merit integration on present evidence. The arithmetic/source rules used by static screen are not an independent proof of actual runtime/cancellation behavior, source span mapping or compiler correctness. We have no real admitted checked-fault tape case here and do not construct new examples to rescue the gate. Next investigate truly dynamic expression/ownership/checking work on actual evidence, not relaxing scope or inventing large literal workloads.
 
 Reproduce on exact immutable Lab e01e061c547a8cd46f9dca9ea6d8f51b7c16b5c7 and archived LAB186 A1/A2 baseline output (WC10 SHA792b691f51d2ae8f86dfd57e382ab6527b8a21ce37a6edec42b29165d218670c, Count32 SHA15c02d6fff0a4d95f23d506c50a002cb5b47526268d34e321071dc721bd70204), reconstruct paths `A{1,2}-{wc10,count32}-profile/stdout` from owner archive. `python inventory.py <exact Lab checkout> <receipt root> > inventory.raw.json`. No external network, no XSH binary, source test, model, or real workload execution by this experiment. The original LAB186 output paths were frozen owner read-only receipts; crosslink via exact hashes rather than duplicate large result bodies. Retain existing compiled Programs/fuel and all historical evidence.
+
+## Independent recovery review (2026-12-27)
+
+The original receipt above is preserved. Its WC10 and Count32 primary A1/A2
+Program/Fuel stdout bodies are owner-reported, not independently reproduced:
+the named owner-local archive was unavailable in the recovery cloud and no
+corresponding durable LAB186 branch/archive was found during the review. The
+reported zero windows for those two cohorts therefore remain unverified by
+this recovery review. Do not describe all three gates as independently measured.
+
+The negative disposition nevertheless does **not** depend on those missing
+bodies. [Independent review](reviewer-receipt.md) uses the immutable existing
+schema35 Program data and a separately written permissive type-only upper
+bound: at most 9/519 reachable static PC occurrences (1.734%), including all
+overlapping candidate windows and even one excluded control-flow window.
+This fails the preregistered 5% threshold before adding stricter eligibility
+conditions. The gate is a conjunction: one failed arm independently rejects
+this hypothesis, so no new XSH invocation, proof, optimizer, timing or
+performance claim is warranted.
