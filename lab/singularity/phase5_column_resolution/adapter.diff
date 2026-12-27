@@ -1,0 +1,79 @@
+--- a/src/resolve/symbols.xsh
++++ b/src/resolve/symbols.xsh
+@@ -6,6 +6,8 @@
+ use src.contracts.plan
+ use src.version.names as symnames
+ use src.demangle.demangle as spelled
++use lab66_layout as columns
++use lab79_resolution as projected
+ 
+ const STT_NOTYPE = 0
+ const STT_OBJECT = 1
+@@ -16,63 +18,14 @@
+ const STV_INTERNAL = 1
+ const STV_HIDDEN = 2
+ 
+-## Resolves names across objects in input order. A strong definition beats a weak one; two strong ones are an error
+-## unless `allow_multiple`, which keeps the first. Common symbols define nothing here: the linker's object defines the
+-## ones no input does. Duplicate definitions are reported for every loser, in input order, in one failure.
+-## imports names the globals a shared library defines, which satisfy a reference without a definition in the objects.
++## Resolves names at the original boxed API boundary via isolated projected resolver.
+ export pure resolve(objects: List[object.Object], allow_multiple: Bool = false, imports: Map[Bool] = {}, demangle_enabled: Bool = true) -> Result[plan.Resolution, failure.LinkError] {
+-  var sites: Map[plan.Site] = {}
+-  var duplicates: List[Str] = []
+-  for object_index, unit in objects {
+-    for index in range(unit.first_global, unit.symbols.len()) {
+-      let symbol = unit.symbols[index]
+-      if symbol.place is object.Undefined or symbol.place is object.Common { continue }
+-      let name = symnames.symbol_key(symbol)
+-      let known = sites.get(name)
+-      if let Ok(site) = known {
+-        let earlier = objects[site.object].symbols[site.symbol]
+-        # `foo` and `foo@@V` of one object name one place; the suffixed entry carries the version.
+-        if site.object == object_index and earlier.place == symbol.place {
+-          if earlier.suffix == "" and symbol.suffix != "" {
+-            sites[name] = plan.Site(object: object_index, symbol: index)
+-          }
+-          continue
+-        }
+-        if symbol.bind == abi.STB_WEAK { continue }
+-        if earlier.bind != abi.STB_WEAK {
+-          if !allow_multiple {
+-            duplicates += [f"duplicate symbol: {unit.name}: {objects[site.object].name}: {spelled.shown(symbol.name, demangle_enabled, objects[site.object].is_rust)}"]
+-          }
+-          continue
+-        }
+-      }
+-      sites[name] = plan.Site(object: object_index, symbol: index)
+-    }
+-  }
+-  if !duplicates.is_empty() { return Err(failure.LinkError.Report(lines: duplicates)) }
+-  Ok(plan.Resolution(objects: objects, sites: sites, imports: imports))
++  projected.resolve_escaping([columns.transpose(unit) for unit in objects], allow_multiple: allow_multiple, imports: imports, demangle_enabled: demangle_enabled)
+ }
+ 
+-## Every strong definition that loses to an earlier strong one, as the donor's `check_duplicate_symbols` names them.
++## Every strong losing definition, through isolated projected resolver.
+ export pure duplicates(objects: List[object.Object], demangle_enabled: Bool = true) -> List[Str] {
+-  var sites: Map[plan.Site] = {}
+-  var lines: List[Str] = []
+-  for object_index, unit in objects {
+-    for index in range(unit.first_global, unit.symbols.len()) {
+-      let symbol = unit.symbols[index]
+-      if symbol.place is object.Undefined or symbol.place is object.Common or symbol.bind == abi.STB_WEAK { continue }
+-      let name = symnames.symbol_key(symbol)
+-      let known = sites.get(name)
+-      if let Ok(site) = known {
+-        let earlier = objects[site.object].symbols[site.symbol]
+-        if site.object == object_index and earlier.place == symbol.place { continue }
+-        lines += [f"duplicate symbol: {unit.name}: {objects[site.object].name}: {spelled.shown(symbol.name, demangle_enabled, objects[site.object].is_rust)}"]
+-      } else {
+-        sites[name] = plan.Site(object: object_index, symbol: index)
+-      }
+-    }
+-  }
+-  lines
++  projected.duplicates([columns.transpose(unit) for unit in objects], demangle_enabled: demangle_enabled)
+ }
+ 
+ ## One shared library symbol's name and type.
