@@ -1,5 +1,5 @@
 # LAB-40: Compose valid ordinary escaped string literals into the XSH lexer
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -31,4 +31,11 @@ including supported UTF-8 escapes and independent decoded-value oracle
 (this screen). Raw triple lexing remains previous qualified subset.
 
 ## Decision
-Pending.
+**Refine (narrow component only).** The exact actual source-start candidate
+matched 22,617 admitted rows, 57,755 token records, 225 diagnostics,
+1,164 independent decoded text records, and refused 2,431 rows without
+partial output. Both preregistered negative mutants detected the intended
+error. Exact prior full-source and derived identities preserved. High-byte
+hex had two actual distinct positive spellings, not eight, and no raw-dollar
+coverage. This is not full lexer/parser coverage, native qualification or
+production approval. See the immutable evidence and replay above.

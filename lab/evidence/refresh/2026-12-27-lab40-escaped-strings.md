@@ -134,3 +134,91 @@ component; no whole frontend/semantic decoder/native performance or product
 approval inference. Next ordinary triple margin decoding/interpolation
 remain separate production-held questions.
 
+
+## Outcome (2026-12-27 UTC): refine, narrowly
+The preregistered source checked and linted clean (two files each). Before
+corpus projection, replaced the one redundant tail return with an implicit
+null, preserving mutant B's one-expression replacement; cached the
+oracle text lookup map once per row without changing selection. The
+optional /usr/bin/time wrapper was absent (127 before XSH launch), so
+Bash time was used for the same limit and invocation. No adaptive
+post-result source/eligibility change. Three actual interpreter runs:
+positive 0, dollar mutant 1, unknown-escape mutant 1; all stderr empty;
+13.804s / 11.532s / 12.959s wall respectively (not a benchmark).
+
+### Independent selection and real scope
+Binary LF projection streamed all 44,559 official source rows, selected
+the same exact prior 24,918 full row identities, source bytes, oracle
+tokens/spans, old eligible diagnostics and 64 derived fragments. All
+25,048 selected identities unique. Former 21,378 full rows eligible;
+22,511 now eligible: +1,133 without narrowing old eligibility. 130
+derived (64 prior + 66 new). Newly derived actual escaped-dollar 8,
+escaped-backslash 8, high-byte hex 2 (only two distinct eligible
+spellings available; no replacements), Unicode scalar 8, unknown
+escape 8, invalid UTF-8 8, interpolation 8, ordinary newline 8,
+ordinary EOF 8. Each group has original artifact ordinal and byte start;
+no duplicate source digest across derived groups. The 106 derived
+admitted rows include original 64, all 26 valid decoded and 16 new
+malformed termination controls; 24 new invalid/interpolation refusals.
+See exact compact manifest with source and parser-value byte lengths and
+SHA256, full selection summary, source and all raw stdout in
+`lab/singularity/lab40-escaped-strings/`.
+
+### Actual candidate
+25,048 rows, **22,617 admitted and 2,431 explicitly refused**.
+57,755 token projections with 44 keyword IDs and 46 distinct token
+tags; 225 total admitted diagnostics (historical stdout field
+`numeric_diagnostics` also counts lexical unterminated diagnostics).
+**1,164 ordinary string tokens and 1,164 independently exposed decoded
+text values checked, all exact**, zero unqualified ordinary values in
+admitted sample. 17 ordinary newline and 11 ordinary EOF diagnostics.
+Zero token count/tag/keyword/span/lexeme/diagnostic/decoded value
+differences; zero wrong admission, false refusal or nonempty refusal.
+The composed prior raw subset remains intact: raw text197, regex196,
+env199, 587 single and 5 triple, 3 raw-backslash, no raw-dollar
+positive, 16 raw newline and 17 raw EOF diagnostics; existing 32 UTF8
+comment fragments checked. This is a flat/source-start lexical subset,
+not a parser, full lexer, self-hosted compiler, native implementation or
+performance measurement. Some selected source rows intentionally refuse.
+
+The escaped-dollar mutant changes only `36 => 36` to `36 => 64` in
+ordinary_escape; exactly eight actual decoded-value differences, all
+eight derived dollar controls, no changed token/diagnostic/eligibility.
+Unknown-escape mutant changes only the final bare null to
+`Escape(at + 2, [b])`; ten incorrect admissions, incl all eight actual
+unknown-escape controls. Both exit1. These are independently sensible
+negative controls: result does not pass on token-boundary-only matching
+or unconditional escape acceptance.
+
+### Reproduction and immutable input/output hashes
+Reuse exact pinned published Crabc4201 xsh/xsht and Node (above),
+official ZIP unchanged before/after. In a scratch directory containing
+the three checked-in files, run:
+```sh
+unzip -p "$official_zip" | node select.mjs > selection.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection.ndjson > cases.json
+XSH_MODULE_PATH="$PWD" "$xsht" check escaped-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" "$xsht" lint escaped-lexer.xsh numeric.xsh
+XSH_PREPARED_CACHE=off XSH_MODULE_PATH="$PWD" "$xsh" escaped-lexer.xsh cases.json
+sed 's/^    36 => 36$/    36 => 64/' escaped-lexer.xsh > mutant-dollar.xsh
+sed 's/^  null # unsupported simple escape$/  Escape(at + 2, [b]) # unsupported simple escape/' escaped-lexer.xsh > mutant-unknown.xsh
+# Run both mutated files with identical env and cases; each must exit 1.
+```
+SHA256:
+- escaped-lexer.xsh 927c403777f423ef12f73b445e33cc4cb86bb0b60d5d70b89a5fc3df5e342490
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- select.mjs 143e51961df379a1270096b18ffa55cc0b7cb5cc109d285f9541be6aac584741
+- full projected cases.json 28099cf6d3e61da08e7db765595eabfa0728a7bad3d24cc5ba834a617e3e8133
+- selection.ndjson 17496c75ddaf0531e02fe7156884901061f62754e812a76c1373e518e169fc26
+- derived-manifest.jsonl a39f244dda04de82aa9cbbba02fd04a620ade1453c9d97799b099f800587eca3
+- selection-summary.json 54cbfe83cf590b76d966c9083df0a2407261025a7f0ef98b4c8b05a6def94a32
+- positive.stdout 6ecd668774706af275308ff2af10461a642bb02f847c5474946d10192d5f1050
+- mutant-dollar.xsh 93b59670167587f592d4230c5e936fc58fd6d4600de45577efc453e84c63211c
+- mutant-dollar.stdout 0420c0ab23a2117f453743d34591e5f283e6fa7c5f6c24e3891430e486f23a4b
+- mutant-unknown.xsh 4bd869b7a5fd67079572c3396232a33fc58ade1142ac371e2676f08326fea5dc
+- mutant-unknown.stdout 94c8a8453744f996cb6b8aa10a9119879bb41e633f3854ad44d63f7ab53642e7
+
+This supports refining the composition, not production promotion. Ordinary
+triple margin/layout, interpolation, byte/path/glob and mixed parser
+context remain explicit independent gaps. Full boundary discovery,
+source coverage and native bootstrapping remain open.
