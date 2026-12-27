@@ -1,0 +1,219 @@
+[
+  {
+    "local": "buildlib/AGENTS.md",
+    "remotePath": "AGENTS.md",
+    "remoteGit": "c73b8c925a8b81d5492c0e8c02c51c0f6a2e391b",
+    "sha256": "509984b857def5fe1d76b62ea7c6383f82e9e2e9a863d965038723d607dd8593",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/TODO.md",
+    "remotePath": "TODO.md",
+    "remoteGit": "359b3c0e89c30a8cbff973b3bd6c147b193086da",
+    "sha256": "a858923168f156638be1148e50ddf54241956b50076538b219ce4b4fa67efba5",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/roadmap.md",
+    "remotePath": "docs/roadmap.md",
+    "remoteGit": "51055606bff32940fb688a418c45fff0fc543a63",
+    "sha256": "d646311b6927a560e20cca43372d467e1dabcdda9230c2185d1631b84b905f10",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/charter.md",
+    "remotePath": "docs/charter.md",
+    "remoteGit": "3acd3e122b0a57a7ddfceacd48f60eaa1200de4b",
+    "sha256": "c8a8951b1cf9dd791dc040d98d40c2341aaebca4fc70038f7e37794ff90b752b",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/stage_xsh_release.xsh",
+    "remotePath": "scripts/stage_xsh_release.xsh",
+    "remoteGit": "1a07c0f9e2de0497759653ac79978243a14fdde9",
+    "sha256": "2030dcfd5bdf8a494bddee9a7ab1d3de1000a1d36d7ea131e15bf15b15b135b6",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/package_xsh.xsh",
+    "remotePath": "scripts/package_xsh.xsh",
+    "remoteGit": "100b3b9526eb5cf81b481e41cad10682d73accb2",
+    "sha256": "84ba991abfe811c4206a432432e86365fff81829746e47191bae36f887d7e072",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/release_assets.xsh",
+    "remotePath": "src/buildlib/xsh/release_assets.xsh",
+    "remoteGit": "f1a28787e516a130bbb04b2047e2efc9a4027a77",
+    "sha256": "0cd92c41eb472ac62bb83cb7d6a303897f989631cd70832b9418dda3ba896550",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/release_assets_test.xsh",
+    "remotePath": "src/buildlib/xsh/release_assets_test.xsh",
+    "remoteGit": "d55036bce1367ab42fcc7fc3ba86b9ffc655dc4b",
+    "sha256": "73bb877672001bcb486b107c2ec100a1558d865b88e1ecbc28f3e3af7035f74a",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/package_test.xsh",
+    "remotePath": "tests/xsh/package_test.xsh",
+    "remoteGit": "df18da22cb63798b3ab5701d219bfc4491fe74cb",
+    "sha256": "69e8fd83311d5d734113129f1a40bb3c670cf1784b8982dab6e96e90df0c7cd7",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/hashing.xsh",
+    "remotePath": "src/buildlib/xsh/hashing.xsh",
+    "remoteGit": "dbef491f493868ef9002f7dd0c468aa644d2caee",
+    "sha256": "ce140f362119fc7f04719854d272f1f453a12588b7e1325f3b25313cd2820f97",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/release_gate.xsh",
+    "remotePath": "src/buildlib/xsh/release_gate.xsh",
+    "remoteGit": "21affdffdc6e2e12267e2ef6bcd822eb140cab2f",
+    "sha256": "4e1b28baf302d1a7eaf7db9890c999175f2c8989f95befb286f4238f36f9734b",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/xsh-runtime.lock",
+    "remotePath": "bootstrap/xsh-runtime.lock",
+    "remoteGit": "9300bd259c3ad7615a2470b82e0aa9911b048b3c",
+    "sha256": "44e42923176e1531d02c4a19e51a01bfcff19a6baca42131844db17fe3a0208c",
+    "repo": "buildlib"
+  },
+  {
+    "local": "xsh/AGENTS.md",
+    "remotePath": "AGENTS.md",
+    "remoteGit": "976068324f34e5a298f079442d28adfb818f28d6",
+    "sha256": "afdb6fb0395b736dc7b415dd2b5a32e1d682d29c3e78f6fe424cb62757ed3a89",
+    "repo": "xsh"
+  },
+  {
+    "local": "xsh/QuantifiedRows.lean",
+    "remotePath": "formal/Xsh/Calls/QuantifiedRows.lean",
+    "remoteGit": "ecea8489bf2807455d7fc3fb47d3017e9fc06763",
+    "sha256": "e4e7c9dfa1b486f0480e1c024d593b1e4027a25868d52d0dbd84915d5a4e778a",
+    "repo": "xsh"
+  },
+  {
+    "local": "xsh/record-exactness.xsh",
+    "remotePath": "tests/xsh/record-exactness.xsh",
+    "remoteGit": "2c5f89e8fbb61ef4010dc983b25c92b589e62751",
+    "sha256": "2781e8c7d367c80c7be104ccd063ecc86d406cc3604048a781c1e610c1fafd75",
+    "repo": "xsh"
+  },
+  {
+    "local": "xsh/checker-records.xsh",
+    "remotePath": "tests/xsh/checker-records.xsh",
+    "remoteGit": "b9b567fbd15af0fe7080fc781cfa90c5194530ed",
+    "sha256": "0c35c7de81aaa3823cd8bee1742cc90f18a9692da669ee15018433c8da03e95f",
+    "repo": "xsh"
+  },
+  {
+    "local": "xsh/Update.lean",
+    "remotePath": "formal/Xsh/Records/Update.lean",
+    "remoteGit": "65bd43c66d0ef2806884f2d1b3573410764f0d0a",
+    "sha256": "125a27774b6238601a20101f2ea7f5d9c1a16920df130fa36c9c5bd8bd113701",
+    "repo": "xsh"
+  },
+  {
+    "local": "xsh/ArgumentOrder.lean",
+    "remotePath": "formal/Xsh/Calls/ArgumentOrder.lean",
+    "remoteGit": "c71d6d0d9d09ef4db9a2dc6465b20b8d20c75bdc",
+    "sha256": "8970f379032bc895e3064258c997992bf6faaad06d2e5801cdbec20387422d0e",
+    "repo": "xsh"
+  },
+  {
+    "local": "xsh/Types.lean",
+    "remotePath": "formal/Xsh/Typing/Connected/Types.lean",
+    "remoteGit": "b14219dfe65b7f5f5941cec2b72979b9de0ac405",
+    "sha256": "ac92684cf1bfb025c79b8779c6234f612fc426d67095843d6e893fedf87e2ddc",
+    "repo": "xsh"
+  },
+  {
+    "local": "lab/LAB-31-record-evaluation-effects.md",
+    "remotePath": "docs/research/LAB-31-record-evaluation-effects.md",
+    "remoteGit": "1167a10f0ab44cbc701e4c9f78fbf8797239c91d",
+    "sha256": "5f4682fa0a5d3b031e72c17fb81c039ce42ec98548a43efed3dc150a383d399a",
+    "repo": "lab"
+  },
+  {
+    "local": "lab/LAB-22-heterogeneous-record-layout.md",
+    "remotePath": "docs/research/LAB-22-heterogeneous-record-layout.md",
+    "remoteGit": "7c4140d9007f3d1f05dea3463e892059f3febfb0",
+    "sha256": "a00a73debfc10f700c4c9472b17cf10665bf67933a7c8a10ceab647deec8bc6e",
+    "repo": "lab"
+  },
+  {
+    "local": "lab/LAB-14-packed-record-collections.md",
+    "remotePath": "docs/research/LAB-14-packed-record-collections.md",
+    "remoteGit": "b11bf4a75c8cb87d24b77073a3766118b1127600",
+    "sha256": "a43092e21a263f5e70e4fa66028cd9ca2280a0a4a5fbb0a573ebed4551f1e42b",
+    "repo": "lab"
+  },
+  {
+    "local": "lab/LAB-103-collections-record.md",
+    "remotePath": "docs/research/LAB-103-collections-record.md",
+    "remoteGit": "dc58806f20852a8d64819144de0902af0cba4513",
+    "sha256": "b0f0ba17018cd0dcaf07aefaff866b0dc6b27ea6c5beb83a4e5c10f7edf3d6e3",
+    "repo": "lab"
+  },
+  {
+    "local": "lab/LAB-45-private-provenance.md",
+    "remotePath": "docs/research/LAB-45-private-provenance.md",
+    "remoteGit": "256b6119e3dfee1ca06a747ba8fcf979005f457e",
+    "sha256": "dc913c8c63963dc239b2462fc24836776421bb39938382008652f22e5f8f82d8",
+    "repo": "lab"
+  },
+  {
+    "local": "lab/LAB-197-row-partitions.md",
+    "remotePath": "docs/research/LAB-197-row-partitions.md",
+    "remoteGit": "9d7ee6f181fd87bfa2821d2cfbd8e63b510d83ba",
+    "sha256": "2cdf38b61458af675c57896c603ba925f37c1465bf36fb14e992e3ab8fdc5ce4",
+    "repo": "lab"
+  },
+  {
+    "local": "lab/lab127-outcome-row-algebra.md",
+    "remotePath": "docs/research/lab127-outcome-row-algebra.md",
+    "remoteGit": "601e59e3082aeb59a130b667d18036b23d5f9ef9",
+    "sha256": "392e67f606b0a3b3942cc2f60defa48cbaccf8b54dea31341dcb3d96c9f52c63",
+    "repo": "lab"
+  },
+  {
+    "local": "buildlib/tool_cache.xsh",
+    "remotePath": "src/buildlib/xsh/tool_cache.xsh",
+    "remoteGit": "a20afe5c7d344724558fee2f83bf32720ff55f24",
+    "sha256": "1baee231d4d0cd0375253519485e04d2ce0c096f424a91be1dc064e7b98c1ba9",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/lock_text.xsh",
+    "remotePath": "src/buildlib/xsh/lock_text.xsh",
+    "remoteGit": "e1e1f8e480c69045a29e20609e141d8dd52e9c81",
+    "sha256": "ca67a7c32b95ad633eaf47b904bb2e4e13abdf303ed443fedbecfd5394bfab62",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/python_json.xsh",
+    "remotePath": "src/buildlib/xsh/python_json.xsh",
+    "remoteGit": "830ed53fa4e5485bf15cd865ca84b0a604404361",
+    "sha256": "a809a780ff0fa3ad1221e2c14c0df699779de3eb03c4c37109c0d1cec0c9a15f",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/targets.xsh",
+    "remotePath": "src/buildlib/xsh/targets.xsh",
+    "remoteGit": "7c2ef634739914b83451b85cfdc4770bf59b95dd",
+    "sha256": "a42a306f1052fcc6462d94ffa886c84ad3361d2a5f940a59201a72327ed6ff40",
+    "repo": "buildlib"
+  },
+  {
+    "local": "buildlib/image_bytes.xsh",
+    "remotePath": "src/buildlib/xsh/image_bytes.xsh",
+    "remoteGit": "ccaf5b09ea1bd0148887c55ac68fcca798e7ed2c",
+    "sha256": "7ffaf090fbe8a39d5d6ea8c232794861b9a900da0243affb7e643b417d35352d",
+    "repo": "buildlib"
+  }
+]
