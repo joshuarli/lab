@@ -1,0 +1,101 @@
+type Edge={target:Text,lo:Int,hi:Int,optional:Bool};
+type Entry={pkg:Text,v:Int,deps:[Edge]};
+type Problem={id:Text,rootLo:Int,rootHi:Int,entries:[Entry]};
+type Assignment={a:Int,b:Int,c:Int};
+outcome Input.Bad {code:Text,pkg:Text,v:Int,target:Text,lo:Int,hi:Int};
+outcome Reject.Missing {pkg:Text,v:Int};
+outcome Reject.Root {v:Int,lo:Int,hi:Int};
+outcome Reject.Required {owner:Text,ownerVersion:Int,target:Text,lo:Int,hi:Int};
+outcome Reject.Range {owner:Text,ownerVersion:Int,target:Text,v:Int,lo:Int,hi:Int,optional:Bool};
+fn validRange(lo:Int,hi:Int){lo>=1 && hi<=2 && lo<=hi}
+fn malformed(code:Text,pkg:Text,v:Int,target:Text,lo:Int,hi:Int){raise Input.Bad(#{code:code,pkg:pkg,v:v,target:target,lo:lo,hi:hi})}
+fn validEdge(e:Entry,d:Edge){
+ let allowed=(e.pkg=="A" && (d.target=="B" || d.target=="C")) || (e.pkg=="B" && d.target=="C");
+ if !allowed {malformed("edge",e.pkg,e.v,d.target,d.lo,d.hi)} else {
+  if !validRange(d.lo,d.hi) {malformed("range",e.pkg,e.v,d.target,d.lo,d.hi)} else {unit}
+ }
+}
+fn validateEntry(q:Problem,e:Entry){
+ if e.pkg!="A" && e.pkg!="B" && e.pkg!="C" {malformed("package",e.pkg,e.v,"",0,0)} else {
+  if e.v!=1 && e.v!=2 {malformed("version",e.pkg,e.v,"",0,0)} else {
+   let matches=fold(q.entries,0,fun(n,x:Entry){if x.pkg==e.pkg && x.v==e.v {n+1} else {n}});
+   if matches>1 {malformed("duplicate",e.pkg,e.v,"",0,0)} else {fold(e.deps,unit,fun(ignored,d:Edge){validEdge(e,d)})}
+  }
+ }
+}
+fn validate(q:Problem){
+ if !validRange(q.rootLo,q.rootHi) {malformed("root","A",0,"",q.rootLo,q.rootHi)} else {
+  fold(q.entries,unit,fun(ignored,e:Entry){validateEntry(q,e)})
+ }
+}
+fn vt(v:Int){if v==2 {"2"} else {if v==1 {"1"} else {"0"}}}
+fn bt(v:Bool){if v {"true"} else {"false"}}
+fn absent(pkg:Text){#{pkg:pkg,v:0,deps:empty<Edge>}}
+fn select(q:Problem,pkg:Text,v:Int){
+ if v==0 {absent(pkg)} else {
+  let found=fold(q.entries,empty<Entry>,fun(items,e:Entry){if e.pkg==pkg && e.v==v {append(items,e)} else {items}});
+  if len(found)==0 {raise Reject.Missing(#{pkg:pkg,v:v})} else {fold(found,absent(pkg),fun(ignored,e){e})}
+ }
+}
+fn checkEdge(owner:Entry,target:Entry,d:Edge){
+ if d.target!=target.pkg {unit} else {
+  if target.v==0 {
+   if d.optional {note("omit:"+owner.pkg+":"+vt(owner.v)+":"+target.pkg)} else {
+    raise Reject.Required(#{owner:owner.pkg,ownerVersion:owner.v,target:target.pkg,lo:d.lo,hi:d.hi})
+   }
+  } else {
+   if target.v<d.lo || target.v>d.hi {raise Reject.Range(#{owner:owner.pkg,ownerVersion:owner.v,target:target.pkg,v:target.v,lo:d.lo,hi:d.hi,optional:d.optional})} else {unit}
+  }
+ }
+}
+fn checkEdges(owner:Entry,target:Entry){fold(owner.deps,unit,fun(ignored,d:Edge){checkEdge(owner,target,d)})}
+fn succeeded(c,pkg:Text,v:Int){
+ let prefix="reject:"+pkg+":"+vt(v)+":";
+ handle {let result=resume(c);true} with {
+  Reject.Missing(p)=>{let t=note(prefix+"Reject.Missing:"+p.pkg+":"+vt(p.v));false};
+  Reject.Root(p)=>{let t=note(prefix+"Reject.Root:"+vt(p.v)+":"+vt(p.lo)+":"+vt(p.hi));false};
+  Reject.Required(p)=>{let t=note(prefix+"Reject.Required:"+p.owner+":"+vt(p.ownerVersion)+":"+p.target+":"+vt(p.lo)+":"+vt(p.hi));false};
+  Reject.Range(p)=>{let t=note(prefix+"Reject.Range:"+p.owner+":"+vt(p.ownerVersion)+":"+p.target+":"+vt(p.v)+":"+vt(p.lo)+":"+vt(p.hi)+":"+bt(p.optional));false};
+ }
+}
+fn search(f,pkg:Text,rest:[Int]){
+ let first=capture(fun(){f(2)});
+ let initial=#{held:first,done:succeeded(first,pkg,2)};
+ let final=fold(rest,initial,fun(state,n){
+  if state.done {state} else {
+   let next=capture(fun(){f(n)});
+   if succeeded(next,pkg,n) {#{held:next,done:true}} else {state}
+  }
+ });
+ resume(final.held)
+}
+fn attemptC(q:Problem,a:Entry,b:Entry,v:Int){
+ let entered=note("enter:C:"+vt(v));
+ ensure {
+  let c=select(q,"C",v);
+  let ac=checkEdges(a,c);
+  let bc=checkEdges(b,c);
+  let accepted=note("accept:C:"+vt(v));
+  #{a:a.v,b:b.v,c:c.v}
+ } on Reject.Missing,Reject.Required,Reject.Range {note("rollback:C:"+vt(v))} always {note("close:C:"+vt(v))}
+}
+fn attemptB(q:Problem,a:Entry,v:Int){
+ let entered=note("enter:B:"+vt(v));
+ ensure {
+  let b=select(q,"B",v);
+  let ab=checkEdges(a,b);
+  let accepted=note("accept:B:"+vt(v));
+  search(fun(n:Int){attemptC(q,a,b,n)},"C",[1,0])
+ } on Reject.Missing,Reject.Required,Reject.Range {note("rollback:B:"+vt(v))} always {note("close:B:"+vt(v))}
+}
+fn checkRoot(q:Problem,v:Int){if v<q.rootLo || v>q.rootHi {raise Reject.Root(#{v:v,lo:q.rootLo,hi:q.rootHi})} else {unit}}
+fn attemptA(q:Problem,v:Int){
+ let entered=note("enter:A:"+vt(v));
+ ensure {
+  let a=select(q,"A",v);
+  let checked=checkRoot(q,v);
+  let accepted=note("accept:A:"+vt(v));
+  search(fun(n:Int){attemptB(q,a,n)},"B",[1,0])
+ } on Reject.Missing,Reject.Root,Reject.Required,Reject.Range {note("rollback:A:"+vt(v))} always {note("close:A:"+vt(v))}
+}
+fn resolve(q:Problem){let checked=validate(q);search(fun(v:Int){attemptA(q,v)},"A",[1])}

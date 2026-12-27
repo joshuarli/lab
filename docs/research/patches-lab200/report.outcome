@@ -1,0 +1,12 @@
+fn shown(kind:Text,label:Text,words:[Text],nums:[Int],flags:[Bool]){#{kind:kind,label:label,words:words,nums:nums,flags:flags}}
+fn report(q:Problem){
+ let saved=capture(fun(){resolve(q)});
+ let output=handle {let d=resume(saved);shown("ok","",empty<Text>,[d.a,d.b,d.c],empty<Bool>)} with {
+  Input.Bad(p)=>{shown("invalid","Input.Bad",[p.code,p.pkg,p.target],[p.v,p.lo,p.hi],empty<Bool>)};
+  Reject.Missing(p)=>{shown("unresolved","Reject.Missing",[p.pkg],[p.v],empty<Bool>)};
+  Reject.Root(p)=>{shown("unresolved","Reject.Root",empty<Text>,[p.v,p.lo,p.hi],empty<Bool>)};
+  Reject.Required(p)=>{shown("unresolved","Reject.Required",[p.owner,p.target],[p.ownerVersion,p.lo,p.hi],empty<Bool>)};
+  Reject.Range(p)=>{shown("unresolved","Reject.Range",[p.owner,p.target],[p.ownerVersion,p.v,p.lo,p.hi],[p.optional])};
+ };
+ #{stored:saved,report:output}
+}
