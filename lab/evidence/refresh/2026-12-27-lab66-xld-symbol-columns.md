@@ -71,3 +71,9 @@ thresholds are not shipping gates. If retained snapshots unavailable, report
 only actual allocation counters and unavailable retention, no inferred
 bytes as measured RSS. No native claims, speed claims, model/sealed/xinfer
 or core build. Isolated Lab only; no product edit or merge.
+
+## Prospective doc-only correction
+First C checker invocation refused the missing module/export documentation
+(required by this exact XSH pin), no semantic execution. Retain the full
+original receipt. Add module/export doc comments only; no oracle or
+representation change. Rerun unchanged full C and A/B acceptance.
