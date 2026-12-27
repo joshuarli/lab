@@ -1,5 +1,5 @@
 # LAB-32: Can exact error families already give complete caller coverage?
-Status: running
+Status: completed
 Priority: P0
 Effort: S
 
@@ -57,4 +57,16 @@ sources; whether a later proof could admit a narrow direct spelling
 without broader language or runtime changes.
 
 ## Decision
-Pending.
+Existing nested explicit family matching provides future-variant coverage
+for real XLD callers without language changes. All 14 fleet checks and
+eight exposed corpus checks confirm this boundary; the open service
+contracts still need residual Error coverage. Two distinct original
+synthetic controls and a three-control minimal replay reveal a separate
+Full verifier rejection of valid explicitly typed union capture (XSH
+[#1714](https://github.com/laputa-systems/xsh/issues/1714), unclaimed).
+Reject broader inference/coverage changes. Hold the verifier fix for
+ordinary qualification with physical error provenance and fail-closed
+budget/structure checks preserved; no product implementation here.
+The [receipt](../../lab/evidence/refresh/2026-12-27-lab32-closed-failure.md)
+preserves 40 original checks, invalid supplemental fixture syntax and
+corrected bounded replay, actual diagnostics, assets and source cause.

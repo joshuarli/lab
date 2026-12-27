@@ -1,0 +1,4 @@
+case	expected	actual
+minimal-union	0	2
+minimal-single	0	2
+minimal-broad	0	2

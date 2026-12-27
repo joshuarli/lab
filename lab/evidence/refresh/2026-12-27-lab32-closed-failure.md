@@ -171,3 +171,141 @@ invalid as the experimental control (recorded, not hidden). Before the
 only permitted replay, change exactly those calls to `First.A()` and
 `Second.B()` in the corrected copies. No expected status, contributor
 set, or other source change.
+
+## Results and disposition
+
+Actual exact published 4201 x86-64 Crabc xsht, release binary hash as
+registered. **40 original check-only arms**, plus three explicitly
+registered supplemental arms with an invalid first attempt and one
+constructor-only replay (6 further invocations). No program or service
+execution, candidate compiler, performance or author-throughput claim.
+No model calls and no source change in XSH or XLD.
+
+### Actual XLD: existing nesting already gives closed coverage
+
+All 14 preregistered checks agree with the prediction.
+
+| Arm | Checks | Status |
+| --- | ---: | --- |
+| Unmodified relocation vectors, ARM test, production diagnostic | 3 | 0 each |
+| Direct change to two explicit nested Err constructors | 2 | 2 each, missing Err |
+| Explicit inner family match (including production diagnostic alternative) | 3 | 0 each |
+| Hypothetical additional variant, unmodified catchalls | 3 | 0 each |
+| Hypothetical additional variant, explicit inner matches | 3 | 2 each, missing Future |
+
+The actual test helpers map every non-OutOfRange error to misaligned,
+while the declared EncodeError has Misaligned as the only other variant.
+The hypothetical addition is not a reported incorrect deployed result.
+Existing nesting can keep tests honest about future variants today.
+The production default diagnostic may be a deliberate residual policy:
+do not change it without the receiving owner's intent. No language change
+is necessary just to achieve closed-case matching.
+
+Direct `Err(Family.Variant {..})` arms do not provide compositional
+coverage of the outer Err under the current documented rule. A future
+proof for a single known visible nominal ErrorFamily would need exact
+unguarded whole-payload coverage, unchanged outer Ok coverage, no foreign
+or partial field matches, and preserved open Error rejection. No
+implementation is justified by the current ergonomic difference alone.
+
+### Synthetic checks: explicit capture exposes a separate verifier defect
+
+16/18 original controls agree with expected status. Inferred same-family
+capture, nested Result tail and exhaustive known-union nested type tests
+accept. Every preregistered narrow/foreign/assertion/cleanup and missing,
+guarded, literal/partial, open/union-direct negative rejects.
+
+Unexpected: `mixed-explicit` and `cleanup-union` (both expected legal)
+reject at the indexed Full verification stage, not with the ordinary
+type checker rejection:
+
+    compact.indexed-build
+    indexed IR could not encode full_ir_verification:
+    captured error producer disagrees with its nominal error contract
+
+The additional minimal controls first rejected all three because zero-field
+error constructors had been written without parentheses (invalid fixture
+run; exact inputs and diagnostics preserved). The sole permitted replay,
+with only the constructor spellings corrected, confirmed:
+
+| Control | Expected language status | Actual |
+| --- | ---: | ---: |
+| two unrelated nominal contributors, annotated union | 0 | 2, same Full error |
+| same nominal contributor twice, same annotated union | 0 | 0 |
+| two unrelated nominal contributors, explicit open Error | 0 | 0 |
+
+Ordinary explicit ? function propagation remains accepted in the original
+same-source positive controls. The failure is therefore not the ability
+to declare an error union. Exact current master
+`3aa4dcb9692136f1fd0b3797653a0c4a6fd69639`
+has the identical Git blob
+`5220800fd3ff9ac405669e21b84d26eee919a238` for
+`src/runtime/eval/indexed/full/verify_schemes/producers.rs` as release4201.
+At line 8075, Capture compares the join produced by
+`join_captured_errors` (8831) against the requested error contract.
+`Type::captured_error_type` in sema/types.rs:885 deliberately infers
+open Error for unrelated nominal contributors. The checker
+`end_error_boundary` in sema/check/types.rs:271 instead validates each
+contribution against an explicit expected contract independently.
+This mismatch accounts for the exact observed rejection; the provenance
+walk and the verification budget are not dispensable. A narrow source
+direction is per-contributor validation of the independently derived
+contracts when checking a declared capture, preserving all charging,
+structural and provenance checks. This is not a qualified patch:
+retain current Full and the current inferred join, require adversarial
+prepared-IR rejection and actual normal/forced/native typed failure and
+cleanup parity. Similar Retry source logic is not evidence of a Retry
+defect; no Retry experiment was registered or run.
+
+Filed one minimal unclaimed [XSH #1714](https://github.com/laputa-systems/xsh/issues/1714)
+after three duplicate issue/PR searches returned zero. No production
+change or automatic inference expansion.
+
+### Exposed corpus: open service contracts still need open coverage
+
+Four fixed accepted/submitted pairs reproduce the historical boundary:
+four accepted checker exit0, four submitted exit2. The submitted
+diagnostics are all `check.match-value-exhaustive`, with five reports
+across the four files (chunk-upload has two sites on this exact release).
+Every relevant source svc signature declares `Result[..., Error]`;
+specific ServiceError names cannot prove that open domain exhausted.
+A proposed closed-family-only proof cannot legitimately admit these
+submissions. No program was executed, so acceptance here is strictly
+checker status, not correctness or model success.
+
+### Reproduction and evidence
+
+[Assets](assets/lab32-closed-failure/) contain exact hand-written
+synthetic sources, both supplemental attempts, portable relative XLD
+patches, all status TSVs and all diagnostic stdout. Only the disposable
+absolute work directory prefix was normalized to `<WORKDIR>`; other
+diagnostic bytes are retained. The original artifact SHA-256 manifest
+includes raw stdout, stderr (which contains nondeterministic stage
+times), local patch bytes and status rows. Archive SHA256SUMS digest:
+`0afe9b254854ffddb0ad8312d5a4348a54aa26898daa3f57644329ea1ea3f82e`
+(82 entries). All corpus input and selected XLD source digests in the
+registration matched.
+
+Replay by verifying the registered xsht checksum. In a private workdir
+run `XSH_PREPARED_CACHE=off xsht check --format json FILE` (30s maximum)
+for each `synthetic/*.xsh` (not the common.inc textual source), using
+the exact filenames and the status TSV. Repeat in the supplemental
+directories using the three files in each, including the invalid initial
+constructor control only if reproducing that historical mistake.
+For XLD, verify the 260-input manifest at the registered source, copy
+`src`, `tests` and `xsht-config.ini` into private directories,
+one original and one per patch. Apply the relative patch only to each
+fresh copy (strip one leading path component); checker-only examine the
+absolute paths enumerated in fleet-status.tsv from the corresponding
+copy's root. For each corpus pair copy the registered submitted or
+accepted .txt verbatim to main.xsh and registered module to svc.xsh
+in its own directory; run checker from that directory with
+`XSH_MODULE_PATH` equal to that directory, cache off. Compare status and
+diagnostics, not timing. Never execute the model-authored programs.
+
+**Decision:** prefer existing explicit nested match for closed-family
+caller coverage, reject a broad language-widening change. Advance the
+specific explicit typed capture failure into ordinary XSH issue triage,
+but keep any compiler implementation held until independently qualified.
+Keep open service contracts broad. No speed or higher autonomous author
+throughput was shown.

@@ -1,0 +1,15 @@
+arm	file	status
+original	tests/reloc/vectors.xsh	0
+original	tests/reloc/arm64_test.xsh	0
+original	src/reloc/apply.xsh	0
+direct	tests/reloc/vectors.xsh	2
+direct	tests/reloc/arm64_test.xsh	2
+nested	tests/reloc/vectors.xsh	0
+nested	tests/reloc/arm64_test.xsh	0
+nested	src/reloc/apply.xsh	0
+future-original	tests/reloc/vectors.xsh	0
+future-original	tests/reloc/arm64_test.xsh	0
+future-original	src/reloc/apply.xsh	0
+future-nested	tests/reloc/vectors.xsh	2
+future-nested	tests/reloc/arm64_test.xsh	2
+future-nested	src/reloc/apply.xsh	2
