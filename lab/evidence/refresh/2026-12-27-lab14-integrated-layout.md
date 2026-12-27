@@ -147,3 +147,43 @@ SVH `1e1243f88d87c95ba736f295284234bb`. Require actual rustc dependency
 acceptance against the preserved B rlib; any mismatch, guard, timeout or
 missing explicit dep stops with no second attempt. This recovers only the
 original pre-LAB14 B artifact identity, not candidate qualification.
+
+### Metadata-only recovery result: output rejected, no retry
+
+Exact source restored and B+alias diff independently rehashed to
+`a59eccbfa142d3bfdb5dbfa6516e77f102ce131f337fd1980040aef41ffbe206`.
+All 45 explicit dependency files verified before/after. Original B library
+rehash unchanged. The one rustc metadata-only process exited0 at
+84,066,235,354 ns without triggering a guard; emitted full 21,345,592-byte
+metadata SHA256 `4b1db448dc60c49ff41ef2901afc0c5821de13b3ab819181cfff36e852346064`.
+However the actual full header SVH was
+`0cae0c65edd661f920b8939a12c1c7b6`, **not** the original B stub
+`8b51e5f09d7ad4e370fa1d673d084c66`. The check failed closed (controller
+exit1), no Rust consumer link was attempted, no second attempt or guessed
+flag change. The recovered metadata and separate candidate metadata are
+both rejected as companions to existing B rlib. No new working core.
+Receipt SHA256 `f6a1ac8b814e0bc5c29d3213bea599068aa9c1d68b1349bb80d9df2d7562c0cd`;
+actual argv JSON `06feaff0d91f52985fd23f51443b3261d43dedfb78306f99f192816cbc4b69a8`;
+external dependency SHA manifest
+`3ef69a96d9de5a6f07fb4575b4f658046e0359c97e9d7952afffa3a1ef1cd2e3`.
+A likely explanation is that metadata-only compilation produces different
+encoded metadata from the original codegen invocation; the cause is not
+established and matching crate metadata cannot be assumed from matching
+source/options alone. LAB23/LAB26 existing-artifact direct rustc links
+remain blocked. Preserve exact rlib **and its full matching rmeta** in a
+future authorized build; independently verify their Rust metadata SVH.
+
+Additional source follow-on, not tested or implemented: actual XLD
+`src/elf/object.xsh:397–412` appends packed `read_relocations` results to
+initial empty relocation lists. XSH `src/runtime/eval/lower.rs:11079–11088`
+List/SharedList-left plus DenseList-right unconditionally materializes
+`to_values()`; nested path storage
+`src/runtime/eval/lowered_run/indexed_run/assignments.rs:402–437`
+may repack via held-value freeze. A future separately reviewed
+empty-left append identity could preserve dense RHS after evaluating and
+validating both operands, retaining exact effect/error/COW order and
+avoiding reboxing/repacking. This is an unmeasured mechanism, not ownership
+inference or an authorized change to the frozen patch. Current XLD field
+names include non-preloaded `symbol`/`addend` (kind/offset/source are
+preloaded), so the cross-program name-owner hold is material rather than
+a generic theoretical concern.
