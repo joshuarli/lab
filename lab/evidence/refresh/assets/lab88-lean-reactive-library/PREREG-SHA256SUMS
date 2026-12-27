@@ -1,0 +1,11 @@
+70da17fce112f07ff61aacd8f62a98eadf78f70453efa19fd8d3643a8841835a  ./baseline/component.xsh
+984427d097aba966d07b9d2c1cc2497017fe3996e4e952e1ce58985ac6dc29ed  ./baseline/main.xsh
+32120593131a03bf21c00f584efd7ba2a64b5a4bf64ce6f8c1567df105f67c90  ./baseline/verify.xsh
+ab1f7af8cefdc60eb545f5fc314a11697fb8e277b329909b794c21047d3b78f5  ./candidate/component.xsh
+984427d097aba966d07b9d2c1cc2497017fe3996e4e952e1ce58985ac6dc29ed  ./candidate/main.xsh
+32120593131a03bf21c00f584efd7ba2a64b5a4bf64ce6f8c1567df105f67c90  ./candidate/verify.xsh
+a95f2328920ac37663f20ee03f8239e0a2cb61f20380a7cf1e54e4b160e65aa4  ./prepare.py
+52a58882ed281ec3dbcbe0a353f7c6357c87f6f5ae51f56c144b731d946ea5f0  ./root-scoped/component.xsh
+984427d097aba966d07b9d2c1cc2497017fe3996e4e952e1ce58985ac6dc29ed  ./root-scoped/main.xsh
+32120593131a03bf21c00f584efd7ba2a64b5a4bf64ce6f8c1567df105f67c90  ./root-scoped/verify.xsh
+491a29373c37d3ba43c6a2d8a420a31d7a3e0b4b32bf6308ebab2340df5a957b  ./source-transformations.json
