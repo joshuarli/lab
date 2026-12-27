@@ -1,0 +1,40 @@
+{
+  "xld": {
+    "commit": "c5e1364b0efd5db5d26d59e2f4a6115435abf0ae",
+    "files": {
+      "src": 123,
+      "tests": 96
+    },
+    "counts": {
+      "src": [
+        0,
+        0,
+        0
+      ],
+      "tests": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "xsqlite": {
+    "commit": "79433cc77e9df24cadca54796583e7631be46849",
+    "files": {
+      "src": 76,
+      "tests": 85
+    },
+    "counts": {
+      "src": [
+        43,
+        18,
+        0
+      ],
+      "tests": [
+        37,
+        22,
+        0
+      ]
+    }
+  }
+}
