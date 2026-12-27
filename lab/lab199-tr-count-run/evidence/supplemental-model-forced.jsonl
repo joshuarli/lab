@@ -1,0 +1,15 @@
+{"admitted":true,"checked":true,"count":2,"id":"flat-contextual-read","reason":"","result":"7"}
+{"admitted":false,"checked":false,"count":0,"id":"typed-local-annotation-alone","reason":"frontend:statement","result":""}
+{"admitted":true,"checked":true,"count":1,"id":"unannotated-local-control","reason":"","result":"3"}
+{"admitted":true,"checked":true,"count":2,"id":"flat-contextual-structural-eq","reason":"","result":"true"}
+{"admitted":true,"checked":true,"count":2,"id":"flat-contextual-structural-neq","reason":"","result":"false"}
+{"admitted":false,"checked":false,"count":0,"id":"same-shape-contextual-assign","reason":"argument-type","result":""}
+{"admitted":false,"checked":false,"count":0,"id":"nested-read-only","reason":"record-fields","result":""}
+{"admitted":false,"checked":false,"count":0,"id":"list-flat-record-only","reason":"frontend:header","result":""}
+{"admitted":true,"checked":true,"count":2,"id":"list-frame-known-int","reason":"","result":"3"}
+{"admitted":true,"checked":true,"count":2,"id":"negative-index-known-int","reason":"","result":"4"}
+{"admitted":true,"checked":true,"count":2,"id":"empty-index-known-int","reason":"","result":"not-executed"}
+{"admitted":false,"checked":false,"count":0,"id":"list-iteration-known-int","reason":"frontend:for-range","result":""}
+{"admitted":false,"checked":false,"count":0,"id":"actual-compare-alone","reason":"frontend:block-open","result":""}
+{"admitted":false,"checked":false,"count":0,"id":"actual-subtract-alone","reason":"frontend:statement","result":""}
+{"admitted":true,"checked":true,"count":2,"id":"actual-add-positive-control","reason":"","result":"{\"major\":6,\"minor\":8}"}

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "leaf-count",
+    "source": "type Count = {major: Int, minor: Int}\npure main() -> Int {\n  let c: Count = {major: 1, minor: 2}\n  c.major+c.minor\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "success"
+  },
+  {
+    "id": "nested-field",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let item: Run = {byte: 2, count: {major: 3, minor: 4}, character_class: \"alpha\"}\n  item.count.major+item.count.minor\n}\nprint main()\n",
+    "expected": 7,
+    "oracle": "success"
+  },
+  {
+    "id": "nested-pass-chain",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure get(item: Run) -> Count { item.count }\npure main() -> Int {\n  let item: Run = {byte: 2, count: {major: 3, minor: 4}, character_class: \"alpha\"}\n  get(item).minor\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "list-record-parameter",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure first(q: List[Run]) -> Int { q[0].count.minor }\npure main() -> Int {\n  let q: List[Run] = [{byte: 2, count: {major: 3, minor: 4}, character_class: \"\"}]\n  first(q)\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "list-record-empty",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let q: List[Run] = []\n  q.len()\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "record-constant",
+    "source": "type Count = {major: Int, minor: Int}\nconst ZERO = {major: 0, minor: 0}\npure main() -> Int {\n  ZERO.major+ZERO.minor\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "constant-ordinary",
+    "source": "const TWO = 2\npure main() -> Int {\n  TWO+1\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "success"
+  },
+  {
+    "id": "record-equality",
+    "source": "type Count = {major: Int, minor: Int}\npure main() -> Bool {\n  let a: Count = {major: 1, minor: 2}\n  let b: Count = {major: 1, minor: 2}\n  a==b\n}\nprint main()\n",
+    "expected": true,
+    "oracle": "success"
+  },
+  {
+    "id": "record-inequality",
+    "source": "type Count = {major: Int, minor: Int}\npure main() -> Bool {\n  let a: Count = {major: 1, minor: 2}\n  let b: Count = {major: 1, minor: 3}\n  a==b\n}\nprint main()\n",
+    "expected": false,
+    "oracle": "success"
+  },
+  {
+    "id": "int-if-expression",
+    "source": "pure main() -> Int {\n  let n = if true { 1 } else { 2 }\n  n\n}\nprint main()\n",
+    "expected": 1,
+    "oracle": "success"
+  },
+  {
+    "id": "int-if-expression-false",
+    "source": "pure main() -> Int {\n  let n = if false { 1 } else { 2 }\n  n\n}\nprint main()\n",
+    "expected": 2,
+    "oracle": "success"
+  },
+  {
+    "id": "typed-tail-if-else-if",
+    "source": "type Count = {major: Int, minor: Int}\npure main() -> Int {\n  if false { -1 } else if true { 0 } else { 1 }\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "list-iteration",
+    "source": "pure main() -> Int {\n  var n = 0\n  for i in [1, 2, 3] { n += i }\n  n\n}\nprint main()\n",
+    "expected": 6,
+    "oracle": "success"
+  },
+  {
+    "id": "list-negative-index",
+    "source": "pure main() -> Int {\n  let q: List[Int] = [1,2,3]\n  q[-1]\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "success"
+  },
+  {
+    "id": "record-list-iteration",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  var n = 0\n  let rs: List[Run] = [{byte: 1, count: {major: 0, minor: 3}, character_class: \"\"}, {byte: 2, count: {major: 0, minor: 4}, character_class: \"\"}]\n  for item in rs { n += item.count.minor }\n  n\n}\nprint main()\n",
+    "expected": 7,
+    "oracle": "success"
+  },
+  {
+    "id": "record-list-negative-index",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let rs: List[Run] = [{byte: 1, count: {major: 0, minor: 3}, character_class: \"\"}, {byte: 2, count: {major: 0, minor: 4}, character_class: \"\"}]\n  rs[-1].count.minor\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "nested-field-wrong-kind",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let item: Run = {byte: 2, count: {major: 3, minor: false}, character_class: \"\"}\n  item.count.major\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "nested-field-missing",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let item: Run = {byte: 2, count: {major: 3}, character_class: \"\"}\n  item.count.major\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "record-list-wrong-element",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let q: List[Run] = [{major: 0, minor: 2}]\n  q.len()\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "field-name-miss",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let item: Run = {byte: 2, count: {major: 3, minor: 4}, character_class: \"\"}\n  item.count.other\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "conditional-wrong-kind",
+    "source": "pure main() -> Int {\n  let n: Int = if true { 1 } else { \"bad\" }\n  n\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "constant-field-wrong",
+    "source": "type Count = {major: Int, minor: Int}\nconst ZERO = {major: 0, minor: 0}\npure main() -> Int {\n  ZERO.other\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "distinct-shape-nominal",
+    "source": "type Count = {major: Int, minor: Int}\ntype Other = {major: Int, other: Int}\npure get(a: Count) -> Int { a.minor }\npure main() -> Int {\n  let a: Other = {major: 3, other: 4}\n  get(a)\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "same-shape-alias-observe",
+    "source": "type Count = {major: Int, minor: Int}\ntype Other = {major: Int, minor: Int}\npure get(a: Count) -> Int { a.minor }\npure main() -> Int {\n  let a: Other = {major: 3, minor: 4}\n  get(a)\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "checker-observe"
+  },
+  {
+    "id": "empty-list-index",
+    "source": "pure main() -> Int {\n  let q: List[Int] = []\n  q[-1]\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "runtime"
+  },
+  {
+    "id": "record-empty-list-index",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure main() -> Int {\n  let q: List[Run] = []\n  q[-1].byte\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "runtime"
+  }
+]

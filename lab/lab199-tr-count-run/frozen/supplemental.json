@@ -1,0 +1,98 @@
+[
+  {
+    "id": "flat-contextual-read",
+    "source": "type Count = {major: Int, minor: Int}\npure sum(a: Count) -> Int {\n  a.major + a.minor\n}\npure main() -> Int {\n  sum({major: 3, minor: 4})\n}\nprint main()\n",
+    "expected": 7,
+    "oracle": "success"
+  },
+  {
+    "id": "typed-local-annotation-alone",
+    "source": "pure main() -> Int {\n  let n: Int = 3\n  n\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "success"
+  },
+  {
+    "id": "unannotated-local-control",
+    "source": "pure main() -> Int {\n  let n = 3\n  n\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "success"
+  },
+  {
+    "id": "flat-contextual-structural-eq",
+    "source": "type Count = {major: Int, minor: Int}\npure eq(a: Count, b: Count) -> Bool {\n  a == b\n}\npure main() -> Bool {\n  eq({major: 3, minor: 4}, {major: 3, minor: 4})\n}\nprint main()\n",
+    "expected": true,
+    "oracle": "success"
+  },
+  {
+    "id": "flat-contextual-structural-neq",
+    "source": "type Count = {major: Int, minor: Int}\npure eq(a: Count, b: Count) -> Bool {\n  a == b\n}\npure main() -> Bool {\n  eq({major: 3, minor: 4}, {major: 3, minor: 5})\n}\nprint main()\n",
+    "expected": false,
+    "oracle": "success"
+  },
+  {
+    "id": "same-shape-contextual-assign",
+    "source": "type Count = {major: Int, minor: Int}\ntype Other = {major: Int, minor: Int}\npure other(a: Other) -> Other {\n  a\n}\npure get(a: Count) -> Int {\n  a.minor\n}\npure main() -> Int {\n  get(other({major: 3, minor: 4}))\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "nested-read-only",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure get(item: Run) -> Int {\n  item.count.minor\n}\npure main() -> Int {\n  get({byte: 2, count: {major: 3, minor: 4}, character_class: \"\"})\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "list-flat-record-only",
+    "source": "type Count = {major: Int, minor: Int}\npure first(q: List[Count]) -> Int {\n  q[0].minor\n}\npure main() -> Int {\n  first([{major: 3, minor: 4}])\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "list-frame-known-int",
+    "source": "pure first(q: List[Int]) -> Int {\n  q[0]\n}\npure main() -> Int {\n  first([3,4])\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "success"
+  },
+  {
+    "id": "negative-index-known-int",
+    "source": "pure last(q: List[Int]) -> Int {\n  q[-1]\n}\npure main() -> Int {\n  last([3,4])\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success"
+  },
+  {
+    "id": "empty-index-known-int",
+    "source": "pure last(q: List[Int]) -> Int {\n  q[-1]\n}\npure main() -> Int {\n  last([])\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "runtime"
+  },
+  {
+    "id": "list-iteration-known-int",
+    "source": "pure sum(q: List[Int]) -> Int {\n  var n = 0\n  for i in q { n += i }\n  n\n}\npure main() -> Int {\n  sum([1,2,3])\n}\nprint main()\n",
+    "expected": 6,
+    "oracle": "success"
+  },
+  {
+    "id": "actual-compare-alone",
+    "source": "type Count = {major: Int, minor: Int}\npure compare(a: Count, b: Count) -> Int {\n  if a.major < b.major or (a.major == b.major and a.minor < b.minor) { -1 } else if a == b { 0 } else { 1 }\n}\npure main() -> Int {\n  compare({major: 3, minor: 4}, {major: 3, minor: 4})\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "actual-subtract-alone",
+    "source": "type Count = {major: Int, minor: Int}\npure subtract(a: Count, b: Count) -> Count {\n  let borrow = if a.minor < b.minor { 1 } else { 0 }\n  {major: a.major - b.major - borrow, minor: a.minor - b.minor + borrow * 1000000000}\n}\npure main() -> Count {\n  subtract({major: 1, minor: 0}, {major: 0, minor: 1})\n}\nprint (json.encode(main())?)\n",
+    "expected": {
+      "major": 0,
+      "minor": 999999999
+    },
+    "oracle": "success"
+  },
+  {
+    "id": "actual-add-positive-control",
+    "source": "type Count = {major: Int, minor: Int}\npure add(a: Count, b: Count) -> Count {\n  let minor = a.minor + b.minor\n  {major: a.major + b.major + minor / 1000000000, minor: minor % 1000000000}\n}\npure main() -> Count {\n  add({major: 3, minor: 4}, {major: 3, minor: 4})\n}\nprint (json.encode(main())?)\n",
+    "expected": {
+      "major": 6,
+      "minor": 8
+    },
+    "oracle": "success"
+  }
+]
