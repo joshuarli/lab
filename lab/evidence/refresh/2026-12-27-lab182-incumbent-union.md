@@ -9,3 +9,32 @@ Independent frozen candidate arms:
 4. Narrow independent static probes: exact explicit multi-family union exhaustive direct inner nominal patterns vs prior broad Error catchall; direct `?` propagation narrower subset/family assignment accept/refuse where actual; partial Missing recovery with return LabCatalog family (variant-specific subtraction not assumed) and closed composite leaf omission negative. Distinct real checker/verifier failures preserved; if nested direct variant patterns fail exhaustiveness, separately frozen per-family type-pattern/nested exhaustive alternate may be tested only as explicit comparison/correction, not hide original.
 
 No real trace claims from derived output, no unauthorized model. Freeze all source templates, generated literal fixtures, exact hash and static probes before invocation. Existing captured callback bug #1714 does not invalidate result parity; classify actual failure type and no unpublished substitution. Optional cheap actual TypeScript tagged union runtime with same fixture if practical, Node strip-only not static TS check. Compare actual authored algorithm/wrapper/signature/report costs and best viable XSH source vs V6 precisely, don't imply source size alone model advantage. Same independent expected outputs and complete trace, exact pinned runtime; record narrower precise static benefits/limitations. No production changes or new syntax.
+
+## Frozen executable incumbent candidates and separate probes
+
+Artifact commit6e5680f5d1f117da6a525046bba6a8ba2eb7abe5. Same exact LAB174 fixtures JSON46,781B SHA76f880c6… and independent expected14,762B SHA77fd006d… (55 batches/273 requests), no data/oracle change or author model invocation. Four XSH actual full programs frozen independently: union-observed uses direct nominal variant match on the explicit closed union, union-narrow uses explicit family type patterns and exact inner exhaustive matches (not broad), union-direct additionally invokes direct family→PrepareError three-family union→PipelineError four-family union checked `?` propagation and compares each Result exactly to actual observed union result before emitting observed trace; union-generic stores all direct Results in inferred generic batch, compares entire stored list exactly to actual traced stage-match Results, then reports. This deliberately performs pure operations twice for checking direct Result equivalence to the separate observed trace, not a timing comparison. Actual direct ? path's own trace not claimed. Four narrow probes frozen: direct propagation independent of report path (three actual assertions), captured immutable lexical catalog plus inferred generic callback list (actual published capture verifier may reject), optional Missing recovery leaving family type and deliberately omitting Missing match, narrow union omitting actual Read family propagation (expected rejection if checker precise). Type-pattern variant independently frozen pre-run, not post-result workaround. All exact nominal variants and payload fields; no broad composite Error in these XSH union candidates. Optional TypeScript precise tagged union runtime comparator frozen same data and reports, Node native erasure only/no tsc. No unpublished #1714 changes. Existing xsh3e030ded SHAad56956036c7d9edf0d4503a853c61e9802d31d6b5a0c08b519a71e051eaf847, Node SHA564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd. Existing LAB174 V6 exact scope source3647B and XSH broad/family comparators exact first successful receipts held unchanged. No candidate execution until this commit. If actual direct, captured or exhaustive union paths fail, preserve precise source and diagnostic; don't infer general impossibility. Generated XSH and TS exact full sources losslessly archived encoded; templates and authoring transform separate.
+
+```
+141701551814969abb21b28b8d9f6acd20fa74bc14801d305fe620ec415ad54b  generate.py
+76f880c613a0dbaefbaf851dd044fe23ed040296ec15e8c6b4778527f6a407b1  fixtures.json
+77fd006dece81c1df7098b31f2a49fb3ba7bfc4713546936c880d83a1c47735a  expected.txt
+d6414fb9568794a573a446a53c6735bfddd4497a5d8acfd8ed1af24ac54cb03f  compare.ts.in
+ab1505bd6170d303e7c30738309e26e02239aa36445f2fc2106a86c7b71c4903  union-direct.xsh.in
+d2796b525dbb84f9a436d42b16f48037d89d0983d0637710122e3d803cbeea32  union-generic.xsh.in
+fe6aefeb931f4e79faf2f4eac23b6fc3c914f296e2db2bb1ab4e1abfb5051d45  union-narrow.xsh.in
+480a7425be2f743383440dac6cb2eddf133290cec7302c4c7e00741df8fabe15  union-observed.xsh.in
+024ec5c649748732318df087115ac59a6e91417fa4a53612bdba62e5644eadc8  probe-capture.xsh
+5813bd4e0f4139ab4402fad2f7f9658f3325d4b74fe04632e15a6f0a40c17834  probe-direct.xsh
+ccc928a7fe1279871daabf7bb7fc454242a704c524c3b5becaeee8f72670d0d2  probe-narrow.xsh
+cf71d0b5498f005c4eb7b48e4005b96a7323fcf439ff770924a9d853f7220ff2  probe-optional.xsh
+462c14645b7ae0a3e8472420566fad8d9bf12466247527fa7db282bc1856ae53  union-direct.xsh
+1bfaf5fc0934d1859adc45cf255437ba0536ebf74bf3f7525b415250f0a624e7  union-generic.xsh
+d807de126ca5d0d9d8776944d6c5b791381ed21f41135b74dd9b4b8783750d19  union-narrow.xsh
+a8672356b4be11a4f61fc3b4ff99d5c2c3a99fe3f13192b1b90fc407cb59ca84  union-observed.xsh
+d9187e56792782be9a907c877a0cca05f51f2652ec0e3692f98aff24cc7ba416  compare.ts
+8730d61c9efcd436e2c59f86b2fda1e4f25fdca0482457b182b312b43166064b  compare.ts.gz.base64
+bdeaaaf08cedf5956f1264f68777ba83f423828285379fa2a043fd50a59d8dce  union-direct.xsh.gz.base64
+3d969de4caad96683e67e7cf53928114f2f452c1c1d602f263b16f933f61e0a0  union-generic.xsh.gz.base64
+34d3da8b289e3b2df418289ac9bce9ddee054c454a441e450234f6184142ca73  union-narrow.xsh.gz.base64
+9146d8266362a028784ffae52db0ba7e2ee5b06856c0ad5e57abcfcbcc29082a  union-observed.xsh.gz.base64
+``
