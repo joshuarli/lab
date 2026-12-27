@@ -1,0 +1,52 @@
+rows=25048 admitted=22617 refused=2431 tokens=57755 numeric_diagnostics=225 ordinary=20 mutation=26 edge=45 pair=22420 other=106
+quote_refused=1137 interpolation_refused=918 continuation_refused=14 unexpected_refused=5 numeric_contract_refused=0
+different=0 wrong_admission=0 false_refusal=0 bad_refusal=0 token_count_diff=0 tag_diff=0 keyword_diff=0 span_diff=0 lexeme_diff=0 diagnostic_diff=0 redirect_span=0
+raw_text=197 raw_regex=196 raw_env=199 raw_single=587 raw_triple=5 raw_backslash=3 raw_dollar=0 raw_newline_diagnostics=16 raw_eof_diagnostics=17 utf8_comment_controls=32 derived_newline=16 derived_eof=16 triple_control=0 newline_control=0
+ordinary_tokens=1164 ordinary_newline_diagnostics=17 ordinary_eof_diagnostics=11 checked_values=1164 unqualified_values=0 value_diff=0 dollar_control=0 unknown_control=0 ordinary_invalid_refused=25 ordinary_interpolation_refused=21 ordinary_block_refused=311
+covered_keywords=44
+covered_tag=2
+covered_tag=0
+covered_tag=34
+covered_tag=3
+covered_tag=15
+covered_tag=53
+covered_tag=6
+covered_tag=42
+covered_tag=23
+covered_tag=20
+covered_tag=18
+covered_tag=19
+covered_tag=21
+covered_tag=16
+covered_tag=22
+covered_tag=17
+covered_tag=25
+covered_tag=33
+covered_tag=32
+covered_tag=43
+covered_tag=26
+covered_tag=48
+covered_tag=1
+covered_tag=47
+covered_tag=44
+covered_tag=14
+covered_tag=27
+covered_tag=40
+covered_tag=37
+covered_tag=45
+covered_tag=4
+covered_tag=24
+covered_tag=28
+covered_tag=35
+covered_tag=36
+covered_tag=38
+covered_tag=39
+covered_tag=41
+covered_tag=46
+covered_tag=49
+covered_tag=50
+covered_tag=51
+covered_tag=52
+covered_tag=5
+covered_tag=9
+covered_tag=13

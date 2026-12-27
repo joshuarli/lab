@@ -1,0 +1,137 @@
+{
+  "artifact_full_rows": 44559,
+  "exact_prior_full_rows": 24918,
+  "exact_prior_derived": 64,
+  "all_unique_identities": 25048,
+  "ordinary_full_eligible_increase": 1133,
+  "derived": 130,
+  "groups": [
+    {
+      "group": "edge",
+      "rows": 122,
+      "eligible": 45,
+      "ineligible": 77,
+      "checked_values": 2
+    },
+    {
+      "group": "escaped-backslash",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_values": 8
+    },
+    {
+      "group": "escaped-dollar",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_values": 8
+    },
+    {
+      "group": "explicit-awk",
+      "rows": 1,
+      "eligible": 0,
+      "ineligible": 1,
+      "checked_values": 0
+    },
+    {
+      "group": "hex-high-byte",
+      "rows": 2,
+      "eligible": 2,
+      "ineligible": 0,
+      "checked_values": 2
+    },
+    {
+      "group": "interpolation-control",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_values": 0
+    },
+    {
+      "group": "invalid-utf8",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_values": 0
+    },
+    {
+      "group": "mutation",
+      "rows": 64,
+      "eligible": 26,
+      "ineligible": 38,
+      "checked_values": 11
+    },
+    {
+      "group": "nested",
+      "rows": 18,
+      "eligible": 0,
+      "ineligible": 18,
+      "checked_values": 0
+    },
+    {
+      "group": "ordinary",
+      "rows": 64,
+      "eligible": 20,
+      "ineligible": 44,
+      "checked_values": 20
+    },
+    {
+      "group": "ordinary-eof",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_values": 0
+    },
+    {
+      "group": "ordinary-newline",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_values": 0
+    },
+    {
+      "group": "pair",
+      "rows": 24649,
+      "eligible": 22420,
+      "ineligible": 2229,
+      "checked_values": 1105
+    },
+    {
+      "group": "raw-eof",
+      "rows": 16,
+      "eligible": 16,
+      "ineligible": 0,
+      "checked_values": 0
+    },
+    {
+      "group": "raw-newline",
+      "rows": 16,
+      "eligible": 16,
+      "ineligible": 0,
+      "checked_values": 0
+    },
+    {
+      "group": "unicode-scalar",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_values": 8
+    },
+    {
+      "group": "unknown-escape",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_values": 0
+    },
+    {
+      "group": "utf8-comment",
+      "rows": 32,
+      "eligible": 32,
+      "ineligible": 0,
+      "checked_values": 0
+    }
+  ],
+  "overlap": []
+}

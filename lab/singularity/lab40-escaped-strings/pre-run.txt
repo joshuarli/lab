@@ -1,0 +1,2 @@
+Pre-run source check/lint: xsht check/lint 2 files pass after replacing redundant tail return with implicit null in ordinary_escape. Mutant B replaces that bare null expression (semantically equivalent). Projector caches one text-value lookup map per row rather than repeating traversal; independent eligibility and fixed selection unchanged. No candidate has executed yet.
+Command wrapper /usr/bin/time missing before candidate launch (status127); no candidate executed. Use Bash time instead, same executable/timeout/resource scope.
