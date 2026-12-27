@@ -76,3 +76,10 @@ not all possible native builders. A real later boundary may need complete
 reboxing; do not extrapolate. If compiler/runtime refuses source harness,
 preserve exact adverse result and stop or prereg narrow syntax-only
 correction. No model, sealed tasks, xinfer, native/production/build.
+
+## Prospective syntax correction
+Initial complete C all64 ordinary passed. Independent malformed harness
+rejected removed Str.contains spelling (checker, before execution).
+Preserve both receipts. Replace with identical required membership operator
+per exact checker suggestion, no changes to asserted first error or
+candidate. Rerun complete C and all controls.

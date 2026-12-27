@@ -35,7 +35,7 @@ let original_error = reader.parse("two faults",bad,request.Limits())
 assert original_error is Err(_)
 assert direct.parse("two faults",bad,request.Limits()) == original_error
 match original_error {
-  Err(error) => { assert error.message.contains("symbol 1 names section 99") }
+  Err(error) => { assert "symbol 1 names section 99" in error.message }
   else => { assert false }
 }
 let group = replaced(sample,3,{...sample.sections[3], info: 999})
