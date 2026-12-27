@@ -1,0 +1,20 @@
+--- a/lab/singularity/convergence/lexer.xsh
++++ b/lab/singularity/convergence/lexer.xsh
+@@ -39,10 +39,13 @@
+ }
+ 
+ pure quote_at(source: Str, at: Int) -> Bool {
+-  for prefix in ["rx", "fp", "b", "p", "g", "e", "f", "r", ""] {
+-    return true when numeric.prefix_at(source, at, prefix) and numeric.peek(source, at + prefix.byte_len()) == 34
+-  }
+-  false
++  let first = numeric.peek(source, at)
++  return true when first == 34
++  return false unless first == 98 or first == 112 or first == 103 or first == 101 or first == 102 or first == 114
++  let second = numeric.peek(source, at + 1)
++  return true when second == 34
++  return false unless (first == 114 and second == 120) or (first == 102 and second == 112)
++  numeric.peek(source, at + 2) == 34
+ }
+ 
+ pure token(source: Str, tag: Int, start: Int, end: Int, keyword = -1) -> Token {
