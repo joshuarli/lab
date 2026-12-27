@@ -1,0 +1,1067 @@
+[
+  {
+    "id": "valid-ok",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 7,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": true,
+    "current_expected": true
+  },
+  {
+    "id": "valid-unicode-err",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [
+                195,
+                169
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": true,
+    "current_expected": true
+  },
+  {
+    "id": "valid-propagation-prefix",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 4,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                120
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-try"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "+"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": true,
+    "current_expected": true
+  },
+  {
+    "id": "wrong-ok-tag",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "wrong-err-tag",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "invalid-utf8",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [
+                195
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "invalid-byte",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [
+                256
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "wrong-inspection",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-is-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "wrong-try-tag",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-try"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "wrong-try-return",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-try"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "uninitialized-result",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-try"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "Result[Int]"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "branch-only-result",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 4,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "Result[Int]"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "loop-zero-result",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 5,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": -5,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "Result[Int]"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "valid-both-arms-result",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 5,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 4,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 0,
+              "data": [
+                120
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "Result[Int]"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": true,
+    "current_expected": true
+  },
+  {
+    "id": "wrong-main-result-arg",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [
+            "Result[Int]"
+          ],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "Result[Int]"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "wrong-entry-error-tag",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [
+                120
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "TarError.Invalid",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "wrong-error-parameter-abi",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-err"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "id",
+          "params": [
+            "TarError.Invalid"
+          ],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "TarError.Invalid"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [
+                120
+              ],
+              "op": "tar-invalid"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "wrong-result-call",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "id",
+          "params": [
+            "Result[Int]"
+          ],
+          "return_type": "Result[Int]",
+          "slot_types": [
+            "Result[Int]"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "unresolved-break-marker",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "break-placeholder"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "bad-break-target",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 2,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 99,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "unsupported-handler",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "handler"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "hidden-handler",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 2,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "handler"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "noncanonical-result-arg",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 9,
+              "data": [],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "noncanonical-result-payload",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                120
+              ],
+              "op": "result-ok"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Result[Int]",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  }
+]

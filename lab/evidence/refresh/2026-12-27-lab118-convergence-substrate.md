@@ -239,3 +239,114 @@ Next exact LAB114 and subsequent independently qualified schema
 integration should reuse this toolchain/VM, with new actual ABI
 certificate checks and same historical corpus. No unverified feature
 or production language claims.
+
+## Prospective preparation-once economics and scalar reboxing screen
+
+Separate from Result feature admission and original scalar-bank experiment.
+Keep exact integrated Result compiler/VM once its full 139+1285
+and independent audit gates pass. Refactor route construction into one
+private prepare(authenticated immutable Program, mode) producing
+private route or the same admission error; all existing code executes
+via that exact route and same typed instructions. Add only a
+source-bound batch adapter that compiles the same source once and,
+within one private invocation, either authenticates each call
+(incumbent behavior) or authenticates exactly once and runs each
+repetition with fresh frames/stack/init state and exact initial fuel.
+No externally constructible/deserializable prepared route, verifier
+flag, cross-source/path cache, mutation of complete Program, schema,
+instructions, constants, call identities or defaults. Reuse private
+proof/route only under unchanged immutable Program value and mode;
+all typed shape/CFG/inductive checks prior to preparation are preserved,
+not silently dropped. Every admitted repetition uses identical
+instruction semantics and remaining fuel. Preserve invalid source
+before unknown-mode precedence, no execution for refused source, zero/
+out-of-bound requested repeat refusal. Do not evaluate malformed IR
+even for a negative test. All invalid/forged metadata tests remain
+checker-only. Actual source with same structural shape but changed
+literal/Err payload must independently compile and return new output
+(no stale proof/cache reuse). Both ordinary/forced actual 35/25 prior
+CI source cases and real fleet input, all four arms, full ordered
+results/errors/fuel; full existing 1424 default cases if shared
+execute_mode refactor alters its source path. No observer/general
+cleanup/async claim: mini VM has no such opcode, instruction fuel
+unchanged. Owned actual outer-host process ready marker then OS
+interrupt control if feasible (own child only, same observed status
+and no completed marker); not proof identical external delivery
+timing/poll cadence or production native interruption.
+
+Economics matched preparation arms through actual frozen 531B
+four-file ten-chunk complete XTS source data using unchanged WC helper
+same outcome, same compile and slot counts; compare 1,3,8
+repetitions per program, all four mode selectors, both repeated
+per-call and prepared-once, no reuse across programs. Same adapter
+returns same full FuelResult values, actual ordinary
+xsht runtime-stats requests/peak for each exact arm; report
+auth amortization vs extra representation boxing, no noisy CPU claim.
+One-repeat actual effects are overhead control, not expected speedup.
+All bounded, MemAvailable≥1.5GiB, max180s per run. Preserve old
+bank loss and all controls; material requested-allocation reduction
+must be measured, not inferred from fewer checks.
+
+Independently screen actual complete allocation-site profile after
+preparation arm: source identity and scopes int_value, bool_value,
+slot_layout, prepare_mode, actual bank read path, verify/generate
+certificate and VM run. Compare exact result and profile completeness,
+do not attribute all scalar reconstruction to bank slot reads (it
+also serves arithmetic/comparison/literal results), nor sum overlapping
+inclusive attribution. If no authenticated meaningful isolated
+rebox opportunity, park without another speculative representation.
+If positive, prereg a genuinely independent source-bound next
+intervention; no fused/changed VM logical instructions or fuel,
+no production/native effect/interrupt claim.
+
+## Result/break integrated exact result
+
+Common tree continued from verified first merged #150 (merge3c715666).
+Clean three-way against exact LAB103 historical base and merged LAB114:
+port actual previous parser/function-parser/control-parser pinned hashes
+and actual one pipeline, not a second runtime. Exact integrated
+candidate commit ddeade17daaa5b74953b281d8b1d0ceefd6ef5c3 pipeline
+SHA fc8005fc1ed957af444d4bde68b804081431be456b2792dc99d825e964dd523b.
+Independent canonical source ABI and instruction arg/payload validator,
+actual reachability and inductive initialized facts; terminal Err
+return uses exact existing Result and does not execute later caller
+instruction within failed frame. Existing minimum fuel accounting
+and boxed fallback maintain aggregate snapshot; no new error handler.
+Actual current typecheck four modules green with same published pair.
+
+* Both ordinary and forced: all 24 CI121 check-only controls passed,
+  including nine incumbent unsafe malformed accepts newly rejected,
+  four valid accept and eleven prior rejects preserved, forged
+  reached=true hidden handler certificate rejected. Prior 11 check-only
+  controls exact as before. All malformed bytecode unexecuted.
+* Both routes exact independent 25 source fixtures, 16 complete
+  successes (including exact nominal UTF8 Err payload), 3 original
+  faults, 6 expected refusals, 57 complete mode value/error/fuel
+  comparisons each.
+* Full 139 actual merged LAB114 source cases (127 success, six
+  runtime fault, six refusals; 399 comparisons); full 1,285 prior
+  cases (1,084 successes,162 faults,2 budgets,37 refusals;3,744
+  comparisons). All 1,424 actual default cases, **4,143 exact**
+  complete mode value/error/fuel comparisons, zero discrepancies,
+  zero holds. Preserve actual source owners' pinned oracle, no
+  baseline or scope downgrade.
+* Actual exported 25 Program/certificate JSONL SHA
+  be78208561f9096b1ef62b6593b03794cd745994cfd70ff80fe30465902c07b3.
+  Independent LAB125 Result companion [#155](https://github.com/joshuarli/lab/pull/155)
+  head66c9eb80…6b28, merged244050a, all 19 admitted/6 refusals
+  structurally match previous actual IR/independent CFG and slot
+  placement. 50 functions,1700PCs,1805 continuation edges,40
+  backedges,10215 initialized bits,16 actual Err-terminal sites.
+  178 logical slots (145Int/33 aggregate), six Result slots
+  (8 stores/6 reads), no raw error slot; all445 loads/163 stores/77
+  argument placements/34 calls checked. Independent result SHA
+  1176fe61affe6c3e1fc334666adea500bdf791303dc004d5bedac115243b07dc.
+  The static study is not a native or runtime memory proof.
+
+Raw all receipts [result-integrated manifest](../../singularity/convergence/evidence/result-integrated/manifest.tsv).
+Source and new actual input SHA manifests frozen in common repo.
+Existing typed mini subset now executes real tar octal helper, WC
+UTF8 helper and shuf arithmetic through shared implementation;
+no claim generalized XSH schema/nominal error algebra or shipping
+performance. Proceed next prepared-once economics, then exact
+qualified LAB123 general schema observer-qualified merge.

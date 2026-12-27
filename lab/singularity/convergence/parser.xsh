@@ -24,8 +24,8 @@ pure ident(text: Str) -> Bool {
 }
 
 pure atom(t: lexer.Token) -> Bool {
-  return true when t.tag == 12
-  return ident(t.lexeme) when t.tag == 0
+  return true when t.tag == 12 or t.tag == 6
+  return ident(t.lexeme) or t.lexeme in ["Ok", "Err", "TarError", "Invalid"] when t.tag == 0
   if t.tag == 3 {
     for i in range(t.lexeme.byte_len()) {
       let b = t.lexeme.byte_at(i) ?? -1
@@ -76,13 +76,13 @@ pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
       segment += [0]
       if text == "(" and i > 0 and (atom(tokens[i - 1]) or tokens[i - 1].lexeme == ")") {
         let previous = tokens[i - 1]
-        return false unless previous.tag == 0 and ident(previous.lexeme) and previous.end == t.start
+        return false unless previous.tag == 0 and (ident(previous.lexeme) or previous.lexeme in ["Ok", "Err", "Invalid"]) and previous.end == t.start
       }
     } else if text in [")", "]", "}"] {
       if logical.len() > 1 { logical = logical[..logical.len() - 1]; segment = segment[..segment.len() - 1] }
     } else {
       if wide and text == "," { logical[logical.len() - 1] = 0; segment[segment.len() - 1] = 0 }
-      return false unless atom(t) or text in ["!", ","] or (wide and text in [".", ":"])
+      return false unless atom(t) or text in ["!", ","] or (wide and text in [".", ":", "?"])
     }
   }
   if wide { operators <= 24 and opens <= 16 } else { operators <= 5 and comparisons <= 1 and opens <= 5 }
@@ -91,7 +91,11 @@ pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
 pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
   return failed(at) when depth > 32 or at >= tokens.len()
   let t = tokens[at]
-  return Parsed(true, at + 1, [node(if t.tag == 12 { "bytes" } else { "atom" }, t.lexeme, t.start, t.end, 0)]) when atom(t)
+  if t.lexeme == "TarError" {
+    return failed(at) when at + 5 >= tokens.len() or [x.lexeme for x in tokens[at + 1..at + 4]] != [".", "Invalid", "("] or tokens[at + 4].tag != 6 or tokens[at + 5].lexeme != ")"
+    return Parsed(true, at + 6, [node("tar-invalid", tokens[at + 4].lexeme, t.start, tokens[at + 5].end, 0)])
+  }
+  return Parsed(true, at + 1, [node(if t.tag == 12 { "bytes" } else if t.tag == 6 { "text" } else { "atom" }, t.lexeme, t.start, t.end, 0)]) when atom(t)
   if t.lexeme in ["!", "-"] {
     let right = expression(tokens, at + 1, 9, depth + 1)
     return right unless right.ok
@@ -138,7 +142,7 @@ pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
 pure call_suffix(tokens: List[lexer.Token], left: Parsed, depth: Int, opening: Int, method = "") -> Parsed {
   let root = left.nodes[0]
   let open = tokens[opening]
-  return failed(left.next) when method == "" and !(root.kind == "atom" and ident(root.text) and root.end == open.start)
+  return failed(left.next) when method == "" and !(root.kind == "atom" and (ident(root.text) or root.text in ["Ok", "Err"]) and root.end == open.start)
   var at = opening + 1
   var children = left.nodes
   var arity = 1
@@ -191,6 +195,16 @@ pure expression(tokens: List[lexer.Token], at: Int, minimum: Int, depth: Int) ->
       return failed(suffix_at) unless left.nodes[0].end == t.start and t.end == tokens[suffix_at + 1].start and tokens[suffix_at + 1].end == tokens[suffix_at + 2].start
       left = call_suffix(tokens, left, depth, suffix_at + 2, tokens[suffix_at + 1].lexeme)
       return left unless left.ok
+      continue
+    }
+    if t.lexeme == "?" {
+      left = Parsed(true, left.next + 1, [node("result-try", "?", left.nodes[0].start, t.end, 1)] + left.nodes)
+      continue
+    }
+    if t.lexeme == "is" and minimum <= 4 {
+      let start = left.next
+      return failed(start) when start + 4 >= tokens.len() or tokens[start + 1].lexeme not in ["Ok", "Err"] or [x.lexeme for x in tokens[start + 2..start + 5]] != ["(", "_", ")"]
+      left = Parsed(true, start + 5, [node("result-status", tokens[start + 1].lexeme, left.nodes[0].start, tokens[start + 4].end, 1)] + left.nodes)
       continue
     }
     let precedence = power(t.lexeme)

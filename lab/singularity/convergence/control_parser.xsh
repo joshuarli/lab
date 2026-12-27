@@ -98,7 +98,7 @@ pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int) -> Block {
         if t.lexeme in [")", "]"] { groups -= 1 }
         return failed("statement-group", stop) when groups < 0
         if t.lexeme == "when" and groups == 0 {
-          return failed("guard-scope", stop) when first.lexeme != "return" or guard_at >= 0
+          return failed("guard-scope", stop) when first.lexeme not in ["return", "break"] or guard_at >= 0
           guard_at = stop
         }
         stop += 1
@@ -112,6 +112,15 @@ pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int) -> Block {
           at = stop
           continue
         }
+      }
+      if first.lexeme == "break" {
+        return failed("break-scope", at) unless guard_at >= 0 and part.len() == 1
+        let condition = parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])
+        return failed("break-condition:" + condition.reason, at) unless condition.admitted
+        let value = function_parser.Statement(kind: "break-when", target: "", op: "", start: first.start, end: tokens[stop - 1].end, tree: condition.nodes)
+        nodes += [Node(value:, first_count: 0, second_count: 0, has_else: false, index_tree: [])]
+        at = stop
+        continue
       }
       guard let value = function_parser.statement(part) else { return failed("statement", at) }
       if guard_at >= 0 {

@@ -9,7 +9,7 @@ export type Instruction = {op: Str, arg: Int, data: List[Int]}
 export type Compiled = {name: Str, params: List[Str], return_type: Str, slots: Int, slot_types: List[Str], code: List[Instruction]}
 ## Whole compile result; a refusal carries no executable instructions.
 export type Program = {admitted: Bool, reason: Str, functions: List[Compiled]}
-## Typed runtime value for the closed Int/Bool subset.
+## Typed runtime value for the closed subset, including nominal checked Result[Int].
 export type Value = {kind: Str, integer: Int, boolean: Bool, data: List[Int], present: Bool}
 ## Execution result with explicit semantic error class, no partial output.
 export type Execution = {ok: Bool, error: Str, value: Value}
@@ -30,6 +30,9 @@ pure bytes_value(data: List[Int]) -> Value { Value(kind: "Bytes", integer: 0, bo
 pure list_value(data: List[Int]) -> Value { Value(kind: "List[Int]", integer: 0, boolean: false, data:, present: false) }
 pure wide_value(data: List[Int], overflow: Bool) -> Value { Value(kind: "WideSum", integer: 0, boolean: overflow, data:, present: false) }
 pure optional_int(value: Int, present: Bool) -> Value { Value(kind: "OptionalInt", integer: value, boolean: false, data: [], present:) }
+pure tar_error(data: List[Int]) -> Value { Value(kind: "TarError.Invalid", integer: 0, boolean: false, data:, present: false) }
+pure result_ok(value: Int) -> Value { Value(kind: "Result[Int]", integer: value, boolean: false, data: [], present: true) }
+pure result_err(data: List[Int]) -> Value { Value(kind: "Result[Int]", integer: 0, boolean: false, data:, present: false) }
 pure success(value: Value) -> Execution { Execution(true, "", value) }
 pure failure(error: Str) -> Execution { Execution(false, error, int_value(0)) }
 
@@ -67,6 +70,14 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     return expr_fail("record-field-type", at) unless value.kind == "List[Int]" and overflow.kind == "Bool"
     return expr_ok(overflow.next, "WideSum", value.code + overflow.code + [instruction("wide-record")])
   }
+  if node.kind == "tar-invalid" {
+    let scanned = lexer.lex_flat(node.text)
+    return expr_fail("error-literal", at) unless scanned.admitted and scanned.diagnostics.is_empty() and scanned.decoded.len() == 1
+    let raw = bytes.from_text(scanned.decoded[0].text)
+    return expr_fail("error-literal-limit", at) when raw.len() > 1024
+    let data = [raw.byte_at(i) ?? 0 for i in range(raw.len())]
+    return expr_ok(at + 1, "TarError.Invalid", [instruction("tar-invalid", data:)])
+  }
   if node.kind == "bytes" {
     let scanned = lexer.lex_flat(node.text)
     return expr_fail("byte-literal", at) unless scanned.admitted and scanned.diagnostics.is_empty() and scanned.decoded_bytes.len() == 1
@@ -85,7 +96,15 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
   }
   if node.kind == "call" {
     return expr_fail("call-tree", at) when at + 1 >= nodes.len() or nodes[at + 1].kind != "atom"
-    let index = function_index(nodes[at + 1].text, functions)
+    let name = nodes[at + 1].text
+    if name in ["Ok", "Err"] {
+      return expr_fail("result-arity", at) unless node.arity == 2
+      let argument = expression(nodes, at + 2, locals, functions)
+      return argument unless argument.ok
+      return expr_fail("result-payload-type", at) unless argument.kind == (if name == "Ok" { "Int" } else { "TarError.Invalid" })
+      return expr_ok(argument.next, "Result[Int]", argument.code + [instruction(if name == "Ok" { "result-ok" } else { "result-err" })])
+    }
+    let index = function_index(name, functions)
     return expr_fail("unknown-or-forward-call", at) when index < 0
     let fn = functions[index]
     return expr_fail("arity", at) when node.arity != fn.params.len() + 1
@@ -103,6 +122,14 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
   let left = expression(nodes, at + 1, locals, functions)
   return left unless left.ok
   return left when node.kind == "group"
+  if node.kind == "result-try" {
+    return expr_fail("result-try-type", at) unless left.kind == "Result[Int]"
+    return expr_ok(left.next, "Int", left.code + [instruction("result-try")])
+  }
+  if node.kind == "result-status" {
+    return expr_fail("result-status-type", at) unless left.kind == "Result[Int]"
+    return expr_ok(left.next, "Bool", left.code + [instruction(if node.text == "Ok" { "result-is-ok" } else { "result-is-err" })])
+  }
   if node.kind == "index" {
     return expr_fail("list-receiver", at) unless left.kind == "List[Int]"
     let index = expression(nodes, left.next, locals, functions)
@@ -164,6 +191,11 @@ type LowerBlock = {ok: Bool, reason: Str, terminal: Bool, slot_types: List[Str],
 pure lower_fail(reason: Str) -> Lowered { Lowered(false, reason, null) }
 pure block_fail(reason: Str) -> LowerBlock { LowerBlock(ok: false, reason:, terminal: false, slot_types: [], code: []) }
 
+# Resolve only immediate loop body exits; nested loops resolve their own break markers.
+pure resolve_break(code: List[Instruction], suffix: Int) -> List[Instruction] {
+  [if code[i].op == "break-placeholder" { instruction("jump", code.len() + suffix - i) } else { code[i] } for i in range(code.len())]
+}
+
 pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], return_type: Str, top: Bool) -> LowerBlock {
   var locals = inherited
   var slot_types = initial_types
@@ -181,7 +213,10 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
     let value = expression(stmt.tree, 0, locals, functions)
     return block_fail(value.reason) unless value.ok
     return block_fail("partial-expression") unless value.next == stmt.tree.len()
-    if stmt.kind == "for" {
+    if stmt.kind == "break-when" {
+      return block_fail("break-type") unless value.kind == "Bool"
+      code += value.code + [instruction("jump-false-pop", 2), instruction("break-placeholder")]
+    } else if stmt.kind == "for" {
       return block_fail("range-type") unless value.kind == "Int"
       let bound = slot_types.len()
       let index = bound + 1
@@ -196,7 +231,7 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
       let step = if body.terminal { [] } else { [instruction("load", index), instruction("load", bound), instruction("range-step"), instruction("store", index)] }
       code += condition
       code += [instruction("jump-false-pop", body.code.len() + step.len() + (if body.terminal { 1 } else { 2 }))]
-      code += body.code
+      code += resolve_break(body.code, step.len() + (if body.terminal { 0 } else { 1 }))
       code += step
       if !body.terminal { code += [instruction("jump", 0 - condition.len() - body.code.len() - step.len() - 1)] }
     } else if stmt.kind in ["if", "while"] {
@@ -218,7 +253,7 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
       } else {
         code += value.code
         code += [instruction("jump-false-pop", yes.code.len() + (if yes.terminal { 1 } else { 2 }))]
-        code += yes.code
+        code += resolve_break(yes.code, if yes.terminal { 0 } else { 1 })
         if !yes.terminal { code += [instruction("jump", 0 - value.code.len() - yes.code.len() - 1)] }
       }
     } else if stmt.kind in ["let", "var"] {
@@ -268,11 +303,11 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
 pure lower(decl: control_parser.Function, functions: List[Compiled]) -> Lowered {
   let head = decl.header
   return lower_fail("declaration-kind") unless head.kind == "pure"
-  return lower_fail("return-type") unless head.return_type in ["Int", "Bool", "List[Int]", "WideSum"]
+  return lower_fail("return-type") unless head.return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
   return lower_fail("duplicate-function") when function_index(head.name, functions) >= 0
   var locals: List[Local] = []
   for p in head.params {
-    return lower_fail("parameter-type") unless p.type_name in ["Int", "Bool", "Bytes", "List[Int]", "WideSum"]
+    return lower_fail("parameter-type") unless p.type_name in ["Int", "Bool", "Bytes", "List[Int]", "WideSum", "Result[Int]"]
     return lower_fail("duplicate-parameter") when local_index(p.name, locals) >= 0
     locals += [Local(name: p.name, kind: p.type_name, mutable: false, slot: locals.len())]
   }
@@ -288,7 +323,7 @@ pure lower(decl: control_parser.Function, functions: List[Compiled]) -> Lowered 
 type Trace = {at: Int, stack: List[Str]}
 type Seen = {visited: Bool, stack: List[Str]}
 
-pure valid_type(kind: Str) -> Bool { kind in ["Int", "Bool", "Bytes", "OptionalInt", "List[Int]", "WideSum"] }
+pure valid_type(kind: Str) -> Bool { kind in ["Int", "Bool", "Bytes", "OptionalInt", "List[Int]", "WideSum", "Result[Int]", "TarError.Invalid"] }
 
 pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
   let limit = fn.code.len()
@@ -319,7 +354,20 @@ pure verify_function(fn: Compiled, earlier: List[Compiled]) -> Bool {
     seen[at] = Seen(true, stack)
     let row = fn.code[at]
     let op = row.op
-    if op == "list-build" {
+    if op == "tar-invalid" {
+      return false when row.data.len() > 1024
+      guard let raw = bytes.from_ints(row.data) else { return false }
+      return false when raw.utf8() is Err(_)
+      stack += ["TarError.Invalid"]
+    } else if op in ["result-ok", "result-err"] {
+      return false when n < 1 or stack[-1] != (if op == "result-ok" { "Int" } else { "TarError.Invalid" })
+      stack[n - 1] = "Result[Int]"
+    } else if op in ["result-is-ok", "result-is-err", "result-try"] {
+      return false when n < 1 or stack[-1] != "Result[Int]"
+      return false when op == "result-try" and fn.return_type != "Result[Int]"
+      # Error edge exits this frame with the same Result; continuation gets Int.
+      stack[n - 1] = if op == "result-try" { "Int" } else { "Bool" }
+    } else if op == "list-build" {
       return false when row.arg < 0 or row.arg > 1024 or row.arg > n
       return false unless stack[n - row.arg..] == ["Int" for _ in range(row.arg)]
       stack = [@stack[..n - row.arg], "List[Int]"]
@@ -420,6 +468,13 @@ export pure compile(source: Str) -> Program {
   let n = tokens.len()
   var at = 0
   var schema = false
+  var error_schema = false
+  if n > 0 and tokens[0].lexeme == "error" {
+    let expected = ["error", "TarError", "=", "Invalid"]
+    return refused("error-schema") when n <= expected.len() or [t.lexeme for t in tokens[..expected.len()]] != expected or tokens[expected.len()].tag != 15
+    error_schema = true
+    at = expected.len() + 1
+  }
   if n > 0 and tokens[0].lexeme == "type" {
     let expected = ["type", "WideSum", "=", "{", "value", ":", "List", "[", "Int", "]", ",", "overflow", ":", "Bool", "}"]
     return refused("record-schema") when n < expected.len() or [t.lexeme for t in tokens[..expected.len()]] != expected
@@ -447,6 +502,7 @@ export pure compile(source: Str) -> Program {
     let lowered = lower(decl, functions)
     guard let fn = lowered.function else { return refused(lowered.reason) }
     return refused("record-schema-required") when !schema and (fn.return_type == "WideSum" or "WideSum" in fn.params or "WideSum" in fn.slot_types or ![i for i in fn.code if i.op == "wide-record"].is_empty())
+    return refused("error-schema-required") when !error_schema and (fn.return_type == "Result[Int]" or "Result[Int]" in fn.params or "Result[Int]" in fn.slot_types or "TarError.Invalid" in fn.slot_types or ![i for i in fn.code if i.op in ["tar-invalid", "result-ok", "result-err", "result-try", "result-is-ok", "result-is-err"]].is_empty())
     functions += [fn]
     return refused("function-limit") when functions.len() > 16
     at = end + 1
@@ -454,9 +510,10 @@ export pure compile(source: Str) -> Program {
   return refused("entry") when functions.is_empty() or at + 3 >= n
   let entry = functions[-1]
   let aggregate = entry.return_type in ["List[Int]", "WideSum"]
-  let expected = if aggregate { ["print", "(", "json", ".", "encode", "(", "main", "(", ")", ")", "?", ")"] } else { ["print", "main", "(", ")"] }
+  let checked = entry.return_type == "Result[Int]"
+  let expected = if checked { ["match", "main", "(", ")", "{", "Ok", "(", "value", ")", "=>", "print", "(", "json", ".", "encode", "(", "{", "ok", ":", "true", ",", "value", ":", "value", "}", ")", "?", ")", ";", "Err", "(", "error", ")", "=>", "print", "(", "json", ".", "encode", "(", "{", "ok", ":", "false", ",", "nominal", ":", "error", "is", "TarError", ".", "Invalid", ",", "message", ":", "error", ".", "message", "}", ")", "?", ")", "}"] } else if aggregate { ["print", "(", "json", ".", "encode", "(", "main", "(", ")", ")", "?", ")"] } else { ["print", "main", "(", ")"] }
   return refused("entry") when at + expected.len() > n or [t.lexeme for t in tokens[at..at + expected.len()]] != expected
-  return refused("entry-glue") when !aggregate and tokens[at + 1].end != tokens[at + 2].start
+  return refused("entry-glue") when !aggregate and !checked and tokens[at + 1].end != tokens[at + 2].start
   at += expected.len()
   while at < n and tokens[at].tag in [14, 15] { at += 1 }
   return refused("trailing-source") unless at == n
@@ -515,6 +572,8 @@ export type InitCertificate = {functions: List[List[InitRow]]}
 pure successors(fn: Compiled, at: Int) -> List[Int] {
   let row = fn.code[at]
   return [] when row.op == "return"
+  # result-try has a checked success successor and a terminal Err return
+  # from this frame, not a hidden local handler. Only success continues.
   return [at + row.arg] when row.op == "jump"
   return [at + 1, at + row.arg] when row.op in ["jump-false-pop", "and-skip", "or-skip", "fallback-skip"]
   [at + 1]
@@ -566,22 +625,45 @@ pure derive_init(fn: Compiled) -> List[InitRow] {
 }
 
 pure entry_abi(program: Program) -> Bool {
-  program.admitted and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty()
+  program.admitted and program.reason == "" and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty() and program.functions[-1].return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+}
+
+# Source-expressible ABI and canonical instruction channels. The old
+# typed verifier remains unchanged; it deliberately does not authenticate
+# unused operands or the full source-level call boundary.
+pure authenticate_shape(program: Program) -> Bool {
+  return false unless entry_abi(program) and verify_program(program)
+  var names: List[Str] = []
+  for fn in program.functions {
+    return false when fn.name == "" or fn.name in names
+    names += [fn.name]
+    return false unless fn.return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+    for param in fn.params {
+      return false unless param in ["Int", "Bool", "Bytes", "List[Int]", "WideSum", "Result[Int]"]
+    }
+    return false unless all_reachable(fn)
+    for row in fn.code {
+      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip"] {
+        return false when row.arg != 0
+      }
+      if row.op not in ["bytes", "tar-invalid"] { return false unless row.data.is_empty() }
+    }
+  }
+  true
 }
 
 ## Construct facts, not authority: the consumer validates independently.
 export pure generate_init(program: Program) -> InitCertificate? {
-  return null unless entry_abi(program) and verify_program(program)
+  return null unless authenticate_shape(program)
   InitCertificate([derive_init(fn) for fn in program.functions])
 }
 
 ## Independent local inductive check of actual typed bytecode successors and loads.
 export pure verify_init(program: Program, certificate: InitCertificate) -> Bool {
-  return false unless entry_abi(program) and verify_program(program) and certificate.functions.len() == program.functions.len()
+  return false unless authenticate_shape(program) and certificate.functions.len() == program.functions.len()
   for fi in range(program.functions.len()) {
     let fn = program.functions[fi]
     let rows = certificate.functions[fi]
-    return false unless all_reachable(fn)
     return false unless rows.len() == fn.code.len()
     return false unless rows[0].reached and rows[0].initialized.len() == fn.slots
     for i in range(fn.slots) { return false when rows[0].initialized[i] and i >= fn.params.len() }
@@ -651,7 +733,19 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
     let inst = fn.code[ip]
     let op = inst.op
     let n = stack.len()
-    if op == "list-build" {
+    if op == "tar-invalid" {
+      stack += [tar_error(inst.data)]
+    } else if op == "result-ok" {
+      stack[n - 1] = result_ok(stack[n - 1].integer)
+    } else if op == "result-err" {
+      stack[n - 1] = result_err(stack[n - 1].data)
+    } else if op == "result-try" {
+      let result = stack[n - 1]
+      return FuelResult(success(result), remaining) unless result.present
+      stack[n - 1] = int_value(result.integer)
+    } else if op in ["result-is-ok", "result-is-err"] {
+      stack[n - 1] = bool_value(stack[n - 1].present == (op == "result-is-ok"))
+    } else if op == "list-build" {
       let start = n - inst.arg
       let data = [v.integer for v in stack[start..]]
       stack = stack[..start] + [list_value(data)]
@@ -763,8 +857,7 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
     guard let certificate = generate_init(program) else { return FuelResult(failure("invalid-certificate"), max_steps) }
     return FuelResult(failure("invalid-certificate"), max_steps) unless verify_init(program, certificate)
   } else {
-    return FuelResult(failure("invalid-ir"), max_steps) unless verify_program(program)
-    for fn in program.functions { return FuelResult(failure("invalid-ir"), max_steps) unless all_reachable(fn) }
+    return FuelResult(failure("invalid-ir"), max_steps) unless authenticate_shape(program)
   }
   let route = if mode == "cert" { boxed_route() } else {
     Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])
@@ -774,6 +867,11 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
 
 ## Render only scalar or fully typed aggregate entry results using a fixed adapter.
 export pure render(value: Value) -> Result[Str, Error] {
+  if value.kind == "Result[Int]" {
+    return json.encode({ok: true, value: value.integer}) when value.present
+    let message = bytes.from_ints(value.data)?.utf8()?
+    return json.encode({ok: false, nominal: true, message: message})
+  }
   return json.encode(value.data) when value.kind == "List[Int]"
   return json.encode({value: value.data, overflow: value.boolean}) when value.kind == "WideSum"
   Ok(if value.kind == "Bool" { f"{value.boolean}" } else { f"{value.integer}" })
