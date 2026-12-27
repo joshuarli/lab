@@ -1,0 +1,3 @@
+err: AssertionError.Failed: assertion failed: !pipeline.verify_program(program(wrong_type)): evaluated to false
+executable: ../../singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh
+at verifier_controls.xsh:19:8-19:53

@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "euclid",
+    "kind": "success",
+    "source": "pure gcd(a: Int, b: Int) -> Int {\n  var x = a\n  var y = b\n  while y != 0 {\n    let r = x % y\n    x = y\n    y = r\n  }\n  x\n}\npure main() -> Int { gcd(1071, 462) }\nprint main()\n",
+    "sha256": "7fea7a920e9faee3efc543ad6a2bd3ae623806f6a6acea298389050904ede113",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "21\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "21\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "21\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "euclid-zero",
+    "kind": "success",
+    "source": "pure gcd(a: Int, b: Int) -> Int {\n  var x = a\n  var y = b\n  while y != 0 {\n    let r = x % y\n    x = y\n    y = r\n  }\n  x\n}\npure main() -> Int { gcd(24, 0) }\nprint main()\n",
+    "sha256": "8026121a788e003298cabce18cfa24f5a063c1b76a6f63c4903dcca0447f05e0",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "24\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "24\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "24\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "sum-conditional",
+    "kind": "success",
+    "source": "pure tally(n: Int) -> Int {\n  var i = 0\n  var total = 0\n  while i < n {\n    if i % 2 == 0 { total += i } else { total += 1 }\n    i += 1\n  }\n  total\n}\npure main() -> Int { tally(8) }\nprint main()\n",
+    "sha256": "e383ba1d995fd7e2bac678424b0fa54a2b6351dbfcaadbb1d3b328cf7bf21ffb",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "16\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "16\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "16\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "nested-loops",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var i = 0\n  var count = 0\n  while i < 3 {\n    var j = 0\n    while j < 4 {\n      j += 1\n      count += 1\n    }\n    i += 1\n  }\n  count\n}\nprint main()\n",
+    "sha256": "c2fa6227993d9cd493630396e623bc617be7db60bb5d580360eccc3a3e2efb89",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "12\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "12\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "12\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "zero-loop",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var value = 17\n  while false { value = 1 }\n  value\n}\nprint main()\n",
+    "sha256": "c8f3670fc40bb950079b5e1e562223f28446b147c0329565a18acf0f27f5ae1b",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "17\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "17\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "17\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "no-else",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var value = 17\n  if true { value += 2 }\n  if false { value = 1 }\n  value\n}\nprint main()\n",
+    "sha256": "29939e1cfc4c21221947ab11c7f056156f1c04f6f1c34ba50d5d1a7c878d9ee4",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "19\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "19\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "19\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "nested-branch",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var value = 1\n  if true {\n    if false { value = 2 } else { value = 3 }\n  } else { value = 4 }\n  value\n}\nprint main()\n",
+    "sha256": "88dabb0b8a8a7bd4aa289a91941a376abb1035266783499a0a91b9df8cda0d11",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "3\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "shadow-branch",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var value = 4\n  var total = 0\n  if true {\n    var value = 10\n    value += 1\n    total += value\n  }\n  total + value\n}\nprint main()\n",
+    "sha256": "621d2beeb980be3c0578077d0746a0d122648f95b8c8aa1efb46306360890595",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "15\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "15\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "15\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "shadow-init",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  let value = 6\n  var total = 0\n  if true {\n    let value = value + 1\n    total = value\n  }\n  total + value\n}\nprint main()\n",
+    "sha256": "3c0eaee21cf6ce3b241494c0722fbea063fbafbbce15abf2ad3ec9294ce1a436",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "13\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "13\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "13\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "loop-shadow",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var value = 2\n  var i = 0\n  var total = 0\n  while i < 3 {\n    var value = i + 10\n    value += 1\n    total += value\n    i += 1\n  }\n  total + value\n}\nprint main()\n",
+    "sha256": "4fd89175686ad4ea5f37faf2774f632f7074a77ef57feef06eea3527d06a53a9",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "38\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "38\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "38\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "same-name-arms",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var total = 0\n  if false {\n    let step = 2\n    total = step\n  } else {\n    let step = 9\n    total = step\n  }\n  total\n}\nprint main()\n",
+    "sha256": "85240974b477e6fd1ee31df103f19954a8e1f576f85741ed710847ab6552338c",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "9\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "9\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "9\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "early-branch",
+    "kind": "success",
+    "source": "pure choose(flag: Bool) -> Int {\n  if flag { return 8 }\n  return 19\n}\npure main() -> Int { choose(true) + choose(false) }\nprint main()\n",
+    "sha256": "8941da067fa55b9345c3fe847080d719e7501eac01c0835449e841ed65878e2a",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "27\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "27\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "27\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "both-arms-return",
+    "kind": "success",
+    "source": "pure choose(flag: Bool) -> Int {\n  if flag { return 11 } else { return 7 }\n}\npure main() -> Int { choose(true) - choose(false) }\nprint main()\n",
+    "sha256": "e734ca6fabf2ad3a4bd24477b1b24793ffd90448f6ebab347e87c066b69315c5",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "4\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "early-loop",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  var i = 0\n  while i < 5 {\n    if i == 3 { return i }\n    i += 1\n  }\n  return -1\n}\nprint main()\n",
+    "sha256": "f5c7ad84f5b76d59d88805dcc4378d381efdfe610eecfe5ff09ba6e93715c774",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "3\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "return-from-body",
+    "kind": "success",
+    "source": "pure main() -> Int {\n  while true { return 42 }\n  return 0\n}\nprint main()\n",
+    "sha256": "3bba7ff24b08f73315170371743befe342d09cbdefe5948ea233a9c33b0c6276",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "42\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "42\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "42\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "condition-call",
+    "kind": "success",
+    "source": "pure small(x: Int) -> Bool { x < 5 }\npure main() -> Int {\n  var i = 0\n  while small(i) { i += 1 }\n  i\n}\nprint main()\n",
+    "sha256": "c66aeec79e25be3f2c9d40a69387aa4b232101f38aea9afb1dd8df9c8b92a970",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "5\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "dead-overflow",
+    "kind": "success",
+    "source": "pure over(x: Int) -> Int { x + 1 }\npure main() -> Int {\n  if false { return over(9223372036854775807) }\n  6\n}\nprint main()\n",
+    "sha256": "6340438e467d4dd5307a8183f40f77b90d0d31500fbef3a802e294adf04864b0",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "6\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "6\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "6\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "dead-loop-error",
+    "kind": "success",
+    "source": "pure divide(x: Int) -> Int { 7 / x }\npure main() -> Int {\n  while false { return divide(0) }\n  3\n}\nprint main()\n",
+    "sha256": "285786c4c63458e081e7cc0f2d93b8c426af03d4b41dbc5550c5c489acb021ae",
+    "oracle": "success",
+    "why": "",
+    "reference_status": 0,
+    "reference_stdout": "3\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "branch-chosen-error",
+    "kind": "runtime",
+    "source": "pure over(x: Int) -> Int { x + 1 }\npure main() -> Int {\n  if true { return over(9223372036854775807) } else { return 4 }\n}\nprint main()\n",
+    "sha256": "d22689dc7592f60ed6b433a28611515ef16f18eac8346817f0501e14d5839689",
+    "oracle": "runtime",
+    "why": "",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: integer overflow\n  branch-chosen-error.xsh:1:28\n  pure over(x: Int) -> Int { x + 1 }\n                             ^^^^^\nerr: integer-overflow: integer overflow\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat branch-chosen-error.xsh:1:28-1:33\n",
+        "class": "integer-overflow"
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: integer overflow\n  branch-chosen-error.xsh:1:28\n  pure over(x: Int) -> Int { x + 1 }\n                             ^^^^^\nerr: integer-overflow: integer overflow\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat branch-chosen-error.xsh:1:28-1:33\n",
+        "class": "integer-overflow"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "condition-first-error",
+    "kind": "runtime",
+    "source": "pure divide(z: Int) -> Int { 7 / z }\npure over(x: Int) -> Int { x + 1 }\npure main() -> Int {\n  while divide(0) > 1 { return over(9223372036854775807) }\n  1\n}\nprint main()\n",
+    "sha256": "76b3e011ad95f4a13f11b78e64eb00bb4ad6c4414f983cceae70520c1fb72c89",
+    "oracle": "runtime",
+    "why": "",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "division-by-zero",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: division by zero\n  condition-first-error.xsh:1:30\n  pure divide(z: Int) -> Int { 7 / z }\n                               ^^^^^\nerr: division-by-zero: division by zero\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat condition-first-error.xsh:1:30-1:35\n",
+        "class": "division-by-zero"
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: division by zero\n  condition-first-error.xsh:1:30\n  pure divide(z: Int) -> Int { 7 / z }\n                               ^^^^^\nerr: division-by-zero: division by zero\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat condition-first-error.xsh:1:30-1:35\n",
+        "class": "division-by-zero"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "loop-body-first-error",
+    "kind": "runtime",
+    "source": "pure divide(z: Int) -> Int { 7 / z }\npure over(x: Int) -> Int { x + 1 }\npure main() -> Int {\n  var i = 0\n  while i < 2 {\n    let bad = over(9223372036854775807)\n    i = bad + divide(0)\n  }\n  i\n}\nprint main()\n",
+    "sha256": "bc7088dc5b03ced843fb5c55fec6c0f5e587ab86e45c59d14d9e9a848d178e26",
+    "oracle": "runtime",
+    "why": "",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: integer overflow\n  loop-body-first-error.xsh:2:28\n  pure over(x: Int) -> Int { x + 1 }\n                             ^^^^^\nerr: integer-overflow: integer overflow\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat loop-body-first-error.xsh:2:28-2:33\n",
+        "class": "integer-overflow"
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: integer overflow\n  loop-body-first-error.xsh:2:28\n  pure over(x: Int) -> Int { x + 1 }\n                             ^^^^^\nerr: integer-overflow: integer overflow\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat loop-body-first-error.xsh:2:28-2:33\n",
+        "class": "integer-overflow"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "later-loop-failure",
+    "kind": "runtime",
+    "source": "pure divide(z: Int) -> Int { 7 / z }\npure main() -> Int {\n  var i = 0\n  var total = 0\n  while i < 3 {\n    total += divide(2 - i)\n    i += 1\n  }\n  total\n}\nprint main()\n",
+    "sha256": "2dc380153e235cf89591e5e430d8d56a3d3e07e8357822137891eb48996fe809",
+    "oracle": "runtime",
+    "why": "",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "division-by-zero",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: division by zero\n  later-loop-failure.xsh:1:30\n  pure divide(z: Int) -> Int { 7 / z }\n                               ^^^^^\nerr: division-by-zero: division by zero\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat later-loop-failure.xsh:1:30-1:35\n",
+        "class": "division-by-zero"
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[runtime.error]: division by zero\n  later-loop-failure.xsh:1:30\n  pure divide(z: Int) -> Int { 7 / z }\n                               ^^^^^\nerr: division-by-zero: division by zero\nexecutable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh\nat later-loop-failure.xsh:1:30-1:35\n",
+        "class": "division-by-zero"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "wrong-if-type",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  if 1 { return 1 }\n  return 2\n}\nprint main()\n",
+    "sha256": "090676db4558f5953146f543bdf5c7c434ca3b94bc25223526c56441d98940c3",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.if-condition]: condition must be Bool or Status\n  wrong-if-type.xsh:2:6\n    if 1 { return 1 }\n       ^ found Int\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.if-condition]: condition must be Bool or Status\n  wrong-if-type.xsh:2:6\n    if 1 { return 1 }\n       ^ found Int\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "wrong-while-type",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  while 1 { return 1 }\n  return 2\n}\nprint main()\n",
+    "sha256": "51db551af396243f03bf59ff5c91085868578e9dab917c6375855ea6baa8d50b",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.while-condition]: condition must be Bool or Status\n  wrong-while-type.xsh:2:9\n    while 1 { return 1 }\n          ^ found Int\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.while-condition]: condition must be Bool or Status\n  wrong-while-type.xsh:2:9\n    while 1 { return 1 }\n          ^ found Int\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "leaked-local",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  if true { let hidden = 1 }\n  hidden\n}\nprint main()\n",
+    "sha256": "65303af563874c4fd68a6fa2ccf46c455c419a78b0b918ca970cd1baef0216b7",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.unresolved-proc-command]: unresolved proc command `hidden`\n  leaked-local.xsh:3:3\n    hidden\n    ^^^^^^ unresolved proc command\nnote: XSH never looks up commands on PATH implicitly; run an external program with `run hidden ...`\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.unresolved-proc-command]: unresolved proc command `hidden`\n  leaked-local.xsh:3:3\n    hidden\n    ^^^^^^ unresolved proc command\nnote: XSH never looks up commands on PATH implicitly; run an external program with `run hidden ...`\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "immutable-shadow",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  var value = 4\n  if true {\n    let value = 9\n    value += 1\n  }\n  value\n}\nprint main()\n",
+    "sha256": "065b9e3904631dab9124c914fa420b45200e956ccec37fad44298a359b36c6ae",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.pure-assignment]: pure functions can assign only to local `var` bindings declared inside the same pure function\n  immutable-shadow.xsh:5:5\n      value += 1\n      ^^^^^^^^^^ pure functions can assign only to local `var` bindings declared inside the same pure function\n\nerr[check.assign-let]: cannot assign to `value`: it is not a `var`; declare with `var` to allow reassignment\n  immutable-shadow.xsh:5:5\n      value += 1\n      ^^^^^^^^^^ cannot assign to `value`: it is not a `var`; declare with `var` to allow reassignment\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.pure-assignment]: pure functions can assign only to local `var` bindings declared inside the same pure function\n  immutable-shadow.xsh:5:5\n      value += 1\n      ^^^^^^^^^^ pure functions can assign only to local `var` bindings declared inside the same pure function\n\nerr[check.assign-let]: cannot assign to `value`: it is not a `var`; declare with `var` to allow reassignment\n  immutable-shadow.xsh:5:5\n      value += 1\n      ^^^^^^^^^^ cannot assign to `value`: it is not a `var`; declare with `var` to allow reassignment\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "dead-unknown",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  if false { return unknown }\n  3\n}\nprint main()\n",
+    "sha256": "c16bc164034ec7dc4bbc85c2bde8d3991844a6b7407cfc09665a366edac8c227",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.unresolved-name]: unresolved name `unknown`\n  dead-unknown.xsh:2:21\n    if false { return unknown }\n                      ^^^^^^^ unresolved name\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.unresolved-name]: unresolved name `unknown`\n  dead-unknown.xsh:2:21\n    if false { return unknown }\n                      ^^^^^^^ unresolved name\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "wrong-nested-return",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  if true { return false }\n  7\n}\nprint main()\n",
+    "sha256": "d49ea48f80ebcb47075b11c5a98619ef8920036554a85e1592feb756b08660b4",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.type-mismatch]: type mismatch\n  wrong-nested-return.xsh:2:20\n    if true { return false }\n                     ^^^^^ expected Int, found Bool\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[check.type-mismatch]: type mismatch\n  wrong-nested-return.xsh:2:20\n    if true { return false }\n                     ^^^^^ expected Int, found Bool\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "malformed-else",
+    "kind": "static-refuse",
+    "source": "pure main() -> Int {\n  if true { return 1 } else return 2\n}\nprint main()\n",
+    "sha256": "a1f3110533ed04a02d4e98859ec77e15a479030938df873753ca2152363a85e4",
+    "oracle": "refuse",
+    "why": "actual-reference-rejected",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[parse.expected-token]: expected `{` to start block\n  malformed-else.xsh:2:29\n    if true { return 1 } else return 2\n                              ^^^^^^ expected `{` to start block\n",
+        "class": "other-error"
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "err[parse.expected-token]: expected `{` to start block\n  malformed-else.xsh:2:29\n    if true { return 1 } else return 2\n                              ^^^^^^ expected `{` to start block\n",
+        "class": "other-error"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "value-if",
+    "kind": "scope-refuse",
+    "source": "pure main() -> Int {\n  if true { 1 } else { 2 }\n}\nprint main()\n",
+    "sha256": "ce23d71982747a58428b9b1dab72ab228bdc3d559e502c077141b48aa4869312",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "reference_status": 0,
+    "reference_stdout": "1\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "break-scope",
+    "kind": "scope-refuse",
+    "source": "pure main() -> Int {\n  var i = 0\n  while i < 5 { i += 1; break }\n  i\n}\nprint main()\n",
+    "sha256": "799245dd9e6cefc4886f1ce1b973bd5fdb22de944293314a79b82af6a17e10eb",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "reference_status": 0,
+    "reference_stdout": "1\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "continue-scope",
+    "kind": "scope-refuse",
+    "source": "pure main() -> Int {\n  var i = 0\n  while i < 5 { i += 1; continue }\n  i\n}\nprint main()\n",
+    "sha256": "452e34f981416fd27af3e886715b680de8afaf302883f1112f2cbc4f77a19671",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "reference_status": 0,
+    "reference_stdout": "5\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "else-if-scope",
+    "kind": "scope-refuse",
+    "source": "pure main() -> Int {\n  if false { return 1 } else if true { return 2 }\n  return 3\n}\nprint main()\n",
+    "sha256": "d0d464fdc86954801421ba2746e21b947999e57cc52df5eb54b1e3a3b6f94d3b",
+    "oracle": "refuse",
+    "why": "explicit-scope",
+    "reference_status": 0,
+    "reference_stdout": "2\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "budget-loop",
+    "kind": "budget",
+    "source": "pure long(n: Int) -> Int {\n  var i = 0\n  while i < n { i += 1 }\n  i\n}\npure main() -> Int { long(1000) }\nprint main()\n",
+    "sha256": "645706bb387215d560d600f89c6aa244b71635e6869d1494ce1526285d5492f3",
+    "oracle": "budget",
+    "why": "explicit-resource-limit",
+    "reference_status": 0,
+    "reference_stdout": "1000\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1000\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1000\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  },
+  {
+    "id": "budget-across-calls",
+    "kind": "budget",
+    "source": "pure count(n: Int) -> Int {\n  var i = 0\n  while i < n { i += 1 }\n  i\n}\npure main() -> Int { count(300) + count(300) }\nprint main()\n",
+    "sha256": "b9eaa66b38deea1396c1f9f048e019d89bb444ddc4bfaa21eb98da561d608c59",
+    "oracle": "budget",
+    "why": "explicit-resource-limit",
+    "reference_status": 0,
+    "reference_stdout": "600\n",
+    "reference_error": "success",
+    "routes": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "600\n",
+        "stderr": "",
+        "class": "success"
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "600\n",
+        "stderr": "",
+        "class": "success"
+      }
+    ],
+    "raw_equal": true
+  }
+]

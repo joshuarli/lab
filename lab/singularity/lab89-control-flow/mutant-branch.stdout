@@ -1,0 +1,23 @@
+wrong value euclid 1071 error=
+wrong value euclid-zero 0 error=division-by-zero
+wrong value sum-conditional 0 error=
+wrong value nested-loops 0 error=
+wrong value zero-loop 0 error=step-limit
+wrong value no-else 1 error=
+wrong value nested-branch 4 error=
+wrong value shadow-branch 4 error=
+wrong value shadow-init 6 error=
+wrong value loop-shadow 2 error=
+wrong value same-name-arms 2 error=
+wrong value both-arms-return -4 error=
+wrong value early-loop -1 error=
+wrong value return-from-body 0 error=
+wrong value condition-call 0 error=
+wrong value dead-overflow 0 error=integer-overflow
+wrong value dead-loop-error 0 error=division-by-zero
+wrong runtime branch-chosen-error:expected=integer-overflow got=
+wrong runtime loop-body-first-error:expected=integer-overflow got=
+wrong runtime later-loop-failure:expected=division-by-zero got=
+wrong budget budget-loop:got=
+wrong budget budget-across-calls:got=
+cases=35 success=18 runtime_errors=4 budget=2 refusals=11 holds=0 functions=40 instructions=433 errors=22 partial=0
