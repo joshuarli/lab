@@ -27,3 +27,36 @@ Pending. No new runs prior to registration.
 Full fixture objects have not been recovered. Exact XLD pinned manifest hashes x86 f94a95a2d939863b21cf50eddd562b251d3b3587106b16fcb640f5ecce2352b0 and ARM 3fe693c4f32e23a331c904ed9937b65f331a015f9d5d9b6b608314ac5cdb84dc independently matched locally; prepare script requires unavailable pinned OCI image b95d844c…80f, XSH8f648bcc3551b26326f8e20861a6cd7dae66917b and Docker. No Docker/ctrs/podman/KVM or full object cache in available Dot environment. This does not modify the primary decision rule.
 
 Coordinator approved this prospective supplemental real input: actual already-built XSH dependency archive libxsh_net-9187bc184f23c453.rlib, x86-64 GNU verification dependency build from the shared exact XSH4201 worktree, 6,880,890 bytes SHA256 a0e0870039c61cde91053276a3debf48380d7e8c3c075984f07236cb812e85de. Select **all 64** .o members in original ar order (exclude only metadata lib.rmeta/lib.rmeta-link); validate member names are ordinary unique single-path names, extract to a private directory, record exact member name/size/SHA manifest before running. No new compiler build or musl-product claim. These are compiler-produced actual input objects, not synthetic row fixtures; GNU archive is not the frozen static musl link closure and no linking/performance generalization allowed. Parse with exact pinned unmodified XLD elf.object.parse, using exact published 4201 XSH/Xsht. Keep returned Object list live while consuming per-object counts; record actual Symbol/Relocation rows, list counts, SourceRelocation null/non-null, field occupancy and whole-cohort allocation/peak from xsht runtime-stats. Verify default/forced data equality, two same-product A/A runs with cache off and bounded timeout. Preserve all failures, no replacing an unsupported member; characterize accepted subset separately if necessary. Allocation/profiler accounting and logical row counts are **not direct retained physical memory**. If real parser supports only subset, or full retained type attribution is unavailable, say so; this screen cannot qualify packing or primary full-link target. Zero new spending, no heavy builds, read only existing archive, private extracted copies. Future patch requires a separately verified same-profile budget. Exact source/binary/harness digests and receipts to append after run.
+
+### Result A — parser-only census, not a layout result
+All 64 actual archive object members extracted in original order and retained through actual unmodified XLD parse/census. Member archive table SHA d2f2651725b5781c74f7596ae2bf1f3615e73efc596e92cc395fb794801ea1a8; .o selection SHA79fc961031423d3dab592df76f78d2be320399b3e25a778710883a1c81714dee; name/size/SHA manifest b725b7d16471a46f05b3d9f5f4674ed133bba9b359448d3f0b77a93d4338e762, 6,360,904 object bytes. [Replay driver](../../lab14-record-layout/run-census.sh), [census source](../../lab14-record-layout/census.xsh), [artifact manifest and raw results](../../lab14-record-layout/). Actual exact published XSH4201 binary hashes matched. Parser source unchanged (XLD a18d27b6). Exact full closure unavailable as noted in amendment; this cohort is real GNU compiler output, not matched product closure, and no link was attempted.
+
+Default, forced frames, A1 runtime-stats and A2 runtime-stats all status0, empty stderr and identical stdout SHA6ec142d71ec7f890e30799671da758ba767af207accbc6a17cdba1a57b9863fd (21,165 B; one canonical output saved). Independent GNU readelf counts matched sections, symbols and relocations for every input (64/64) using exact same bytes; TSV SHA af989560ee5ad4aa09e662f8f79570faf814c423765951aa604d2ab0d4e55b84. No refused inputs, no selected-subset bias. Direct census:
+
+| Actual measured logical count | Value |
+|---|---:|
+| Objects | 64 |
+| Sections / relocation list slots | 13,731 |
+| Nonempty lists | 4,928 |
+| Relocation rows | 45,828 |
+| Max rows per list | 436 |
+| Symbols | 19,850 |
+| Section data bytes | 5,447,949 |
+| Relocation source nonnull | 0 (initial parse only; relaxation is needed to populate it) |
+| Nonzero offsets / kinds / symbols / addends | 44,753 / 45,828 / 45,828 / 38,416 |
+| Symbol nonempty suffix / variant_pcs / discarded_from | 0 / 0 / 0 (this cohort only) |
+
+| A/A exact same published runtime | A1 | A2 |
+|---|---:|---:|
+| Execution tracked peak bytes | 45,376,211 | 45,376,083 |
+| Execution allocated bytes (traffic) | 302,984,821 | 302,984,557 |
+| Execution allocations | 1,900,512 | 1,900,501 |
+| Execution process CPU ns | 5,315,386,239 | 4,250,182,865 |
+| Execution wall ns | 5,338,796,975 | 4,256,892,843 |
+| Preparation tracked peak bytes | 11,732,479 | 11,732,479 |
+
+A1/A2 metric files SHA f2f0aadec712509e5028fef27aba42b181da6ed933717dc32a2e22bb7b5d5b2f /2448101f4f6cc2ca84c4d52d67bc6b33043dfa792478840113122aeee2127545. Tracking active, zero workers, all objects retained in the script list through census, then dropped before exit (execution live_bytes=0 at completion). This is saturating thread-local allocation accounting, not direct physical retained-by-type or process RSS; A/A CPU/wall scatter ~20% precludes a timing conclusion. No packing active, no paired prototype, and fixed primary full-link thresholds are untested. Logical row occupancy supports testing full-width tightly packed scalar row representation; source payload must remain representable after relaxation and not be omitted because parse cohort has nulls. 4,928 nonempty lists matter to allocation costs; preserve exact list identity/order and test COW and boundary retention. No guessed per-row physical savings or product memory claim.
+
+Current XTS prior profile byte checks: actual two instrumented Tinyspy profiles SHA2f3a14734af8472940b27fefc635b7acae69acfb4964136c272f84786d66ddee and 42437650040bcac4a6a9e215b09f181316839f0f38d5279e8865b3f768a47a76 match previous raw receipts (98 and 223 direct nonempty append observations). Exact 4201 unmodified seven-source profile SHA49b1e1001618dcebb3f39e4c7b830a0c8417d65e6de6726642554e72abb162d0 is complete, no dropped/omitted. Aggregating scanner function site records (91) gives 60,620 alloc requests /8,521,874 bytes, parser site records (576) 4,421,240/747,289,941 bytes; allocation attribution may be inclusive/overlapping and does not isolate retained Cursor/Context or physical RC. Treat these as site sums only, not process totals or cold grouping evidence. Current source already manually split Cursor11+Context57; no XTS layout change in this arm.
+
+**State:** bounded real parser sizing and correctness oracle established, representation experiment pending. Full product baseline requires exact 1217/1309 closure; candidate must implement one generic exact layout and witness its actual retained lifetime, with independent whole-product qualification. No primary decision threshold is met or tested yet. No production code/consumer modification. Next: narrow isolated implementation after shared build capacity and reliable layout attribution; defer if exact fallback and ownership cannot be maintained.
