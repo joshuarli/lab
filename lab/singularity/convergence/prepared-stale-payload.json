@@ -1,0 +1,12 @@
+[
+  {
+    "label": "old",
+    "source_sha256": "62aade69e193deb0c0255b95cc636f001f5e6ddfd2b6fc6d9df908957df86549",
+    "stdout": "{\"message\":\"é 雪\",\"nominal\":true,\"ok\":false}\n"
+  },
+  {
+    "label": "new",
+    "source_sha256": "78ee7f696e988e49b3b261664fb0d98d6912da51e06feb72d35792b88f321e1b",
+    "stdout": "{\"message\":\"ß 花\",\"nominal\":true,\"ok\":false}\n"
+  }
+]

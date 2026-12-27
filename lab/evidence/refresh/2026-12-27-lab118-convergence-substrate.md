@@ -350,3 +350,173 @@ UTF8 helper and shuf arithmetic through shared implementation;
 no claim generalized XSH schema/nominal error algebra or shipping
 performance. Proceed next prepared-once economics, then exact
 qualified LAB123 general schema observer-qualified merge.
+
+## Prospective finite general-schema integration after preparation economics
+
+Exact LAB123 merged51091a32 owner source fa2e5d8f627aca9e53605c7ba1757ca3e6a281a0.
+Remote current master verified immutable archived pipeline SHA
+803f4bbc6d75996a4d2a5af02c20f228bdd997ed2d75e0009acfa08d968533ec,
+schemas dffe3fb633caec3417c1ab7745bafd06085c61168876aa529f7143aaeee30b13,
+all exact other component manifests. Use three-way against exact
+merged LAB114 and fully qualified preparation baseline; one common
+interpreter, no parallel compiler or new language features. Actual
+LAB123 extends Instruction.kind, Program ordered schemas and
+observer; Value full typed fields, variant, payload_kind, observer.
+Keep exact donor schema parse and typed verifier; source-order record
+field evaluation then complete canonical field-order construction,
+record projection exact schema owner/index, variant-build schema
+and variant payload index. Result target inst.kind only constructor,
+Err terminal preserves concrete original error family+variant+all
+fields and rewraps declared result success type; normal successor
+gets exact source value type. Aggregate fallback unchanged, never
+turn a nominal payload into a guessed same-shape family. Scalar
+canonical typed read reconstructs exact donor scalar flat values
+only; no optimized field transfer/liveness arm until independently
+authenticated real schema roots.
+
+Independent convergence shape authentication must validate the whole
+schema owner table, source-expressible params/returns/zero-arg main
+and actual observer domain. Direct entry only Int/Bool/List[Int]
+or non-Bytes-leaf record; non-Result observer must empty. Result
+success domain is exact supported JSON leaf or record (no Bytes,
+enum or non-JSON success); every potentially returnable local error
+variant under specific family or broad Error must provide typed Str
+message. Observer exact existing error family.variant with Str
+message; observer may intentionally be a different nominal family
+for false nominal identity. Preserve nominal false, don't require a
+match with current payload family. Canonical instruction arg channels:
+existing int,bool,slot,call,list-build,branches + record-build,
+record-field,variant-build owner; data only bytes/text payload and
+those three typed schema positional channels; kind only Result
+constructors. Original typed verifier validates exact field types,
+permutation, index bounds, target Result and error compatibility.
+Complete CFG reachability/initialized facts and source-bound private
+prepared Program unchanged, no serialized proof authority. Both
+baseline and selected entry execution attach observer only on
+successful outermost execution exactly donor; actual execution failure
+preserves failure without fabricated observer.
+
+Independent LAB143 schema-native controls frozen before integration
+(44 valid/malformed check-only, exact Program fields; source positive
+true/false nominal observer and widening with prefix, external
+welltyped-changed schema binding controls distinct from type
+verification). Do not execute malformed IR. New Program type changes
+old fixed TarError opcode, so old check-only control archive remains
+unchanged and is covered by independent new equivalent schema-native
+init/ABI/hidden-handler/operand/payload controls; no silent synthetic
+schema remapping to weaker oracle. All exact 1424 prior source cases
+and 135 new primary source cases with explicit original holds plus
+8 additional typed payload cases; actual source-owned references and
+selected ordinary/forced mode comparisons. Independent emitted
+typed CFG/init and private bank mapping on exact source; no general
+schema observer closure claim beyond admitted finite flat schemas.
+Keep prepare-once authority exact under new full Program and
+schema/observer identity, independent repeated source check.
+No product/native/performance/recursion/module/effects expansion.
+
+## Preparation-once exact economics (source-bound mini-VM)
+
+Candidate aee63106fd9891a6175b19fcd8cd1d8175452e25, pipeline
+SHA 14a2efaad95d977ad059620977f061d3d0916cbf59c0ca561370009382b97591.
+Private PreparedMode is not an exported capability. Each source batch
+compiles once, passes the exact same immutable Program in both
+prepare_mode and run_prepared, returns ordered observations only;
+all typed proof checks preserved, no cross-source cache. Independent
+CI source review confirmed only actual same-value call sites, route
+authority private, execution function unchanged and every execution
+fresh at initial fuel4096. Legacy boxed execute_mode on arbitrary
+Program remains a trusted source-only path, not an external security
+boundary; no general hostile-IR or persisted cache claim.
+
+Actual both ordinary/forced 35+25+10 independent prior/new/fleet
+source cases each route, 840 complete ordered each-vs-once result/fuel
+comparisons per route, 696 valid executions and 48 mode-specific
+source refusals, zero holds or discrepancies. Authority checks both
+routes exact: prior source shape same-length literal 1/2/1,
+same-length Unicode Err payload changed é 雪→ß 花,
+repeat count0/9 refusal, source refusal before invalid mode,
+fresh state and budget/error ordering. Four direct actual reference
+runs independently return exact original/changed nominal message.
+Four actual owned child SIGTERM tests (both strategies, both routes,
+ready marker before compilation/admission/batch) all marker witnessed,
+signal sent to owned child group, exit3, stdout/stderr empty,
+no completed marker, no guard. This is outer process compatibility
+only, **not proof of identical internal host poll cadence or
+interruption timing**, and no production effect contract was changed.
+
+Matched 24 actual ordinary runtime-stats invocations, all outputs
+byte-identical per 1/3/8 repetition cohort and no guard/worker
+allocation in measured route (verify exact JSON per archive);
+complete same frozen 531B real XTS source stream, ten source-bound
+WC helper programs, 150 declared slots/110 scalar. Compile once per
+source and returned full outcome/fuel matched. Allocation requests
+not retained heap, tracked peak thread-local only. No noisy CPU
+claim. Exact summaries below as each→once, percentages are savings.
+
+| repeat | mode | requested bytes each | once | requested-byte delta | allocation event delta |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | baseline | 1,150,838,786 | 1,150,824,162 | −0.001% | −0.002% |
+| 1 | cert | 1,173,954,694 | 1,173,942,398 | −0.001% | −0.001% |
+| 1 | banked | 1,177,392,540 | 1,177,373,332 | −0.002% | −0.001% |
+| 1 | combined | 1,191,514,490 | 1,191,502,890 | −0.001% | −0.001% |
+| 3 | baseline | 1,199,203,341 | 1,199,163,717 | −0.003% | −0.007% |
+| 3 | cert | 1,268,463,713 | 1,222,282,433 | −3.641% | −11.385% |
+| 3 | banked | 1,278,826,087 | 1,264,820,295 | −1.095% | −4.228% |
+| 3 | combined | 1,321,132,493 | 1,274,814,901 | −3.506% | −10.953% |
+| 8 | baseline | 1,320,118,592 | 1,320,014,224 | −0.008% | −0.020% |
+| 8 | cert | 1,504,756,204 | 1,343,132,364 | −10.741% | −27.404% |
+| 8 | banked | 1,532,411,298 | 1,483,439,394 | −3.196% | −10.762% |
+| 8 | combined | 1,645,220,304 | 1,483,096,896 | −9.854% | −25.522% |
+
+One-repeat controls negligible, no universal performance inference.
+8-repeat cert requested saving 161,623,840B, combined 162,123,408B.
+Tracked peak near identical for same route (cert 765,412→763,348 B,
+combined 768,252→766,268 B at eight repeats), not a retained-memory
+claim. Actual preparation amortization is a meaningful independent
+mini-VM allocator-traffic result. Keep private source-bound API;
+candidate for further qualified XSH substrate work, not native merge.
+
+### Actual callsite causal screen
+
+Eight actual matched source attribution profiles (four modes × each/
+once at repeat3) complete, no dropped/omitted path calls; source SHA
+verified, exact per-site spans and original output. Reproduce with
+analyze_prepared.py; deterministic analysis SHA
+eb49bfcb6c834cbdd80ff3dc87e875399868cb128927ea03bfe52da73f5c8551.
+Inclusive profile facts (not additive across nested scopes):
+cert prepare_mode actual calls30→10, bytes69,349,796→23,175,700
+(−46,174,096B, matches overall allocation traffic effect), generate_init
+30→10, verify_init30→10, authenticate_shape60→20. VM run_prepared
+calls30 unchanged, bytes72,564,640→72,557,656. Combined preparation
+69,567,824→23,254,176B, same VM run calls30. This distinguishes
+actual removal of repeated authentication from execution optimization.
+Compile itself dominates observed source workload (~1.126GB inclusive
+root bytes); no complete product compile-cost claim.
+
+Independent actual scalar rebox source callsite capture (not broad
+int_value attribution): exact call-site span
+int_value(int_slots[address.column]) in both banked/combined,
+each/once, 12,804 calls, 38,412 allocation requests, 3,380,256B
+regardless of auth reuse. No Bool slot reads on this ASCII helper
+workload; do not infer general Bool. Whole banked once root
+1,264,770,534B, isolated direct rebox ~0.267% root. Banked VM
+run_prepared 131,257,756B versus boxed72,595,936B once; direct
+read reboxing alone cannot close 58,661,820B gap. Keep banked
+semantic mode as independent control, not economic improvement.
+Park narrowly optimizing this confirmed low-root-share callsite;
+seek genuine aggregate layout/ownership after schema integration,
+not speculative scalar micro-tuning. No overinterpretation of nested
+inclusive attribution or assumed native physical allocation.
+
+Final full refactor regression on exact prepared source:
+1,424 default prior cases, 1,211 success/168 actual expected faults/
+2 fuel budgets/43 refusals/0 holds, 4,143 exact mode result/error/fuel
+comparisons, zero mismatch. All 29 ordered batch summaries/stderr
+byte-identical to previously qualified Result receipts, all prior
+11 and Result24 check-only controls both ordinary/forced byte-identical
+to previous exact source. No malformed execution. Full exact raw
+[prepared-once manifest](../../singularity/convergence/evidence/prepared-once/manifest.tsv).
+Actual matched allocation improvement only for repeated auth of
+same immutable Program; no repeated absolute CPU or native speed
+claim, keep guarded source-only scope. Next finite generalized schema
+integration against this exact baseline.
