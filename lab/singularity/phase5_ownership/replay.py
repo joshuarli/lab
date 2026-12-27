@@ -137,8 +137,10 @@ def main():
             observed = capture(exe, a.script, mode, common_env(force, witness), interp, a.out, mode + "." + arm)
             err, calls = normalize(observed.stderr, exe, table, witness)
             assert observed.returncode == code and observed.stdout == anchor.stdout and err == want, (mode, arm, observed.returncode)
-            if witness:
+            if witness and not force:
                 assert REQUIRED[mode] in calls, (mode, arm, calls)
+            if force:
+                assert not calls, (mode, arm, calls)
             result["comparisons"].append({"mode": mode, "arm": arm, "status": code, "witnesses": calls})
     for arm, exe in [("interpreter", a.interpreter), ("baseline", a.baseline), ("candidate", a.candidate)]:
         result["interrupt"][arm] = signal_control(exe, a.script, arm == "interpreter", table, a.out, arm)
