@@ -1,0 +1,35 @@
+--- a/src/scanner/scanner.xsh
++++ b/src/scanner/scanner.xsh
+@@ -301,9 +301,10 @@
+ type HexEscape = { digits: Str, end: Int }
+ 
+ pure scan_hex_digits(text: Str, start: Int, width: Int) -> HexEscape {
++  let limit = text.byte_len()
+   var end = start
+   var significant = start
+-  while end < text.byte_len() and (width == 0 or end - start < width) {
++  while end < limit and (width == 0 or end - start < width) {
+     let c = scalar(text, end)
+     break unless rx"^[0-9A-Fa-f]$".matches(c)
+     if c == "0" and significant == end { significant += 1 }
+@@ -1093,9 +1094,10 @@
+   return state when state.text != "/"
+   var s = state
+   let text = s.source.text
++  let limit = text.byte_len()
+   var escaped = false
+   var in_class = false
+-  while s.end < text.byte_len() {
++  while s.end < limit {
+     let ch = scalar(text, s.end)
+     break when ch in ["\n", "\r"]
+     s.end += ch.byte_len()
+@@ -1108,7 +1110,7 @@
+     } else if ch == "]" {
+       in_class = false
+     } else if ch == "/" and ! in_class {
+-      while s.end < text.byte_len() {
++      while s.end < limit {
+         let flag = scalar(text, s.end)
+         break unless identifier_part(flag, false)
+         s.end += flag.byte_len()

@@ -1,0 +1,7 @@
+err[runtime.error]: division by zero
+  effect-controls.xsh:54:15
+    let first = a / b
+                ^^^^^
+err: division-by-zero: division by zero
+executable: <PINNED-XSH>
+at effect-controls.xsh:54:15-54:20
