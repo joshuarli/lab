@@ -16,7 +16,7 @@ Published runtime/control (distinct source revision):
 xsh SHA-256 67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d;
 xsht SHA-256 07bf3fba9a1a14a4ba398d06ae77c4a4a26284f6e99fe10d92cece77516520d9.
 
-Consumers contextual only: LAB42 XLD source 3c24a3806746e683fd7143967e9364ff6dd4b2e8,
+Consumers contextual only: LAB42 XLD source a18d27b6dd885f487a7a7d65623753e9f6183bae,
 LAB51 source contract. No new consumer execution or source edit. No timing.
 
 Frozen fixture `docs/research/patches-lab53/controls.xsh`: check once, run
