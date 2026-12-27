@@ -1,0 +1,15 @@
+diff --git a/src/sema/check/infer_return.rs b/src/sema/check/infer_return.rs
+index 1876d21a5308128229b0e885e11146ee80e9167a..4d418db02c94c9c712ad33312c8f5b63be69c9d2 100644
+--- a/src/sema/check/infer_return.rs
++++ b/src/sema/check/infer_return.rs
+@@ -722,7 +722,9 @@ impl Checker {
+         crate::runtime::process::preparation_checkpoint();
+         let visible_scopes = self.scopes.clone();
+         for name in visibility.hidden_names(decl.span) {
+-            self.current_scope_mut().remove(&name);
++            if self.current_scope().contains_key(&name) {
++                self.current_scope_mut().remove(&name);
++            }
+         }
+         match decl.kind().expect("a callable declaration owns its body") {
+             CallableKind::Pure => self.check_function_arena(program, source, def, true),

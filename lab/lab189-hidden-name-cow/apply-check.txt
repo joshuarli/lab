@@ -1,0 +1,10 @@
+SOURCE ONLY: no Rust build or runtime
+XSH a09c358dd9c87a8ce31ac478681fdbfe25d4b41c
+preimage: 1876d21a5308128229b0e885e11146ee80e9167a
+independent git apply --check: PASS
+postimage: 4d418db02c94c9c712ad33312c8f5b63be69c9d2
+postimage byte identity: PASS
+git diff --check: PASS
+ src/sema/check/infer_return.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+ac9bf2bffc7e76eca98ede767cb78854df2816b6273e06b90c2f74014f0a3fd4  hidden-name.patch
