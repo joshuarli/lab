@@ -37,7 +37,7 @@ A/B all six checker checks pass. Four independent typed edge executions A/B norm
 
 *lagonly P records empty placeholder lists for unused frames, not actual frame_indices execution; both real arms 0 frame_indices, no memo. Rows/aggregate call counts and actual profile identities separately verified. Inclusive requested allocation profile attribution, not physical bytes or timing. Source independent P and real production-equivalent A/B are separate; no fabricated hit detection. Exact step counts retained even mixeddesc reduction eliminated only empty aggregates and thus no actual step reduction.
 
-All 52 uninstrumented ordinary runtime-stats execution counter invocations on frozen source fixture A1 B1 A2 B2 (profile hooks not active) exit0 exact oracle outputs and empty stderr. Tracking active; both repeated counts/bytes/thread peak exact for each arm. Execution bytes includes narrow reference harness/native operator + owned SQLite oracle, not an isolated kernel or whole SQL application.
+All 52 ordinary runtime-stats allocation-tracked execution counter invocations on frozen source fixture A1 B1 A2 B2 (profile hooks not active) exit0 exact oracle outputs and empty stderr. Tracking active; both repeated counts/bytes/thread peak exact for each arm. Execution bytes includes narrow reference harness/native operator + owned SQLite oracle, not an isolated kernel or whole SQL application.
 
 | Case | Execution requested bytes A→B | Relative bytes | Requests A→B | Thread peak bytes A→B |
 |---|---:|---:|---:|---:|
