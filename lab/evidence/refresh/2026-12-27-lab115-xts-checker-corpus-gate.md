@@ -37,3 +37,45 @@ complete semantics before considering another independent experiment.
 No representation candidate in this admission-screen registration.
 Larger emit-only Stuff/Voxl archives are not checker qualification;
 do not repurpose them without independent current exact oracle.
+
+## Observed fail-closed artifact admission (no checker execution)
+
+Static eligible source screen on exact frozen revision: project 3 TS
+files/178B, multiple 4/531B; public dev oracle 9/1,036B and diagmore
+5/825B. Tinyspy 12 TS files/30,850B (largest actual entry test
+16,500B, with 7 src and prescribed stubs in the original check project).
+Mitt 3 TS files/10,724B. Larger Stuff/Voxl source has existing
+emit/bundle gates, not checker qualification. No actual high-cardinality
+retention verified. Synthetic bench groups and sealed/heldout inputs
+excluded.
+
+Exact repo `dev/corpus/climb:49,53–54`
+SHA cff2dab5cdc6d507021042700975f4ef94fab03e151e5f8bef765580e77aee62
+defines x86-64 7.1.2 archive pin. Scoped HEAD returned HTTP200
+(content-type application/octet-stream, etag
+524f2be99b3b9621ae777abb2efa15a0); bounded single direct retrieval
+within cap passed exact archive digest. Safe extraction accepted 118
+regular/directory members, 30,625,924B aggregate. The artifact's actual
+binary failed *the distinct* explicit executable digest:
+
+| item | observed |
+| --- | --- |
+| archive | 11,185,715B, aebf2043dea481bfe914e5c5243c3cd988ab3b390a412340de0f96583938e866 (matches) |
+| package/lib/tsc direct tar member | 26,755,232B, f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f |
+| extracted exact same member | 26,755,232B, f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f |
+| required linux-x64 executable | 0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502 (does not match) |
+
+`file` identifies extracted static x86-64 ELF. No invocation of that
+binary (not even --version) occurred; shell stopped at checksum gate.
+Direct tar member digest independently reproduced extracted digest,
+so no extraction-path hypothesis is needed. Both
+`dev/external/tinyspy-types.xsh:170–186`,
+`dev/external/mitt-types.xsh:119–135` and
+`dev/oracles/stratified.xsh:16` demand the other hash;
+`dev/external/README.md:134` explicitly labels it linux-x64.
+No inference of which pin is authoritative or wrong. Existing source
+owner may reconcile the exact artifact and record actual oracle gates;
+no hash weakening here. No checker runner, tamper, census, profile,
+performance or candidate execution. **Held on internally inconsistent
+artifact pins**. No substitution, no further downloads. Actual
+first source-qualification gate remains outstanding.

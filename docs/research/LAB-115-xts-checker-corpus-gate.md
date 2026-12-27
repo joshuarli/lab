@@ -1,5 +1,5 @@
 # LAB-115: Genuine retained checker project admission
-Status: registered
+Status: held
 Priority: P0
 Effort: M
 
@@ -17,4 +17,4 @@ substitute historical emit-only corpus or construct synthetic input.
 No product writes, native/core build or new network corpus fetch.
 
 ## Decision
-Pending artifact and real source qualification.
+Reject candidate admission at exact artifact checksum gate: pinned archive SHA matched, both direct member and extracted executable SHA f76823e3…176f disagree with required 0adaee78…2502. No binary or checker/census/profile execution. Source owner must reconcile immutable artifact pins and rerun original native oracle controls before any checker-layout investigation.
