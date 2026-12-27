@@ -1,0 +1,22 @@
+{"input":"","roundtrip":"","route":"ordinary","text":""}
+{"input":"6d61696e","roundtrip":"6d61696e","route":"ordinary","text":"6d61696e"}
+{"input":"636166c3a9","roundtrip":"636166c3a9","route":"ordinary","text":"636166c3a9"}
+{"input":"e282ac","roundtrip":"e282ac","route":"ordinary","text":"e282ac"}
+{"input":"f09fa680","roundtrip":"f09fa680","route":"ordinary","text":"f09fa680"}
+{"input":"612d625f39","roundtrip":"612d625f39","route":"ordinary","text":"612d625f39"}
+{"input":"ef9dbf","roundtrip":"ef9dbf","route":"fallback","text":"ef9dbf"}
+{"input":"efa080","roundtrip":"efa080","route":"fallback","text":"efa080"}
+{"input":"ef9e80","roundtrip":"ef9e80","route":"fallback","text":"ef9fafef9e9eef9e80"}
+{"input":"ef9fbf","roundtrip":"ef9fbf","route":"fallback","text":"ef9fafef9e9fef9ebf"}
+{"input":"61ef9fbf62","roundtrip":"61ef9fbf62","route":"fallback","text":"61ef9fafef9e9fef9ebf62"}
+{"input":"ff","roundtrip":"ff","route":"fallback","text":"ef9fbf"}
+{"input":"80","roundtrip":"80","route":"fallback","text":"ef9e80"}
+{"input":"61ff62","roundtrip":"61ff62","route":"fallback","text":"61ef9fbf62"}
+{"input":"c080","roundtrip":"c080","route":"fallback","text":"ef9f80ef9e80"}
+{"input":"eda080","roundtrip":"eda080","route":"fallback","text":"ef9fadef9ea0ef9e80"}
+{"input":"f4908080","roundtrip":"f4908080","route":"fallback","text":"ef9fb4ef9e90ef9e80ef9e80"}
+{"input":"e282","roundtrip":"e282","route":"fallback","text":"ef9fa2ef9e82"}
+{"input":"ef9e","roundtrip":"ef9e","route":"fallback","text":"ef9fafef9e9e"}
+{"input":"ef9fff","roundtrip":"ef9fff","route":"fallback","text":"ef9fafef9e9fef9fbf"}
+{"input":"ef9e80ff","roundtrip":"ef9e80ff","route":"fallback","text":"ef9fafef9e9eef9e80ef9fbf"}
+21 raw names, 4 suffix offsets, exact zero and 5 malformed controls
