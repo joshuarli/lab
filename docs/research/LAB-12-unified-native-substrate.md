@@ -11,7 +11,7 @@ Can a single unified native substrate — combining Isomer v2 locally justified 
 **Receiving projects:** `laputa-systems/xsh` (`native-lex` / native compilation captain), `laputa-systems/xts`, `laputa-systems/xld`.
 
 ## Motivation
-- `LAB-11` showed that dense scalar lists (`#1693`) reduced isolated kernel memory by `4×` (`32 → 8 B/int`) yet reduced XLD fixture RSS by only `0.7%`, proving that retained records (`Relocation`, `Symbol`, `Section`) and interpreter fallback boundaries dominate real systems workloads.
+- `LAB-11` showed that dense scalar lists (`#1693`) reduced isolated kernel memory by `4×` (`32 → 8 B/int`) yet reduced XLD fixture RSS by only `0.7%`, suggesting, but not proving, that retained records (`Relocation`, `Symbol`, `Section`) and interpreter fallback boundaries may matter more for the real workload.
 - Unmodified `xts@08f501b5` expanded `Cursor` from 48 to **67 fields**, runs `2,731×` slower than Bun `1.2.14` cold (`51.4 s` vs `18.82 ms`), and only `24.6%` of dynamic self-time was natively covered at `xsh@cbfcff1791` (`8.8%` for XLD).
 - Monolithic `compiled.rs` builds suffered two $O(K^2)$ `rustc` MIR drop-elaboration blowups (`>600 s` on XTS, `>323 s` on XLD) and `635 ms` `FullVerifier` startup overhead on standalone native executables.
 
@@ -35,7 +35,7 @@ Can a single unified native substrate — combining Isomer v2 locally justified 
 
 ## Open questions
 - Linux static-PIE musl/Crabc qualification remains with the `xsh` release captain (all measurements here are `x86_64-unknown-linux-gnu` `--profile verification`).
-- Raising XTS/XLD dynamic native coverage from `35.7%` / `31.7%` to `>85%` requires `ValidatedType` unwrapping and typed enum payload field inference (next tranche).
+- Target `>85%` dynamic coverage, not a predicted result: the six historical listed XTS uncovered functions sum to 34.4%, so their full coverage would reach at most 70.1% (35.7 + 34.4) on the old denominator. Evaluate `ValidatedType` and typed enum payload fields, then remeasure a complete current native inventory and fallback count on pinned XTS/XLD.
 
 ## Decision
 **Refine / hold (research archive, not production promotion).** Independent review in [PHASE-4-NATIVE-CONVERGENCE.md](PHASE-4-NATIVE-CONVERGENCE.md) records the limitations. Advance only disjoint, independently qualified bugfixes/compile improvements after the serialized native owner handoff; keep Full verification. Hold the Trust sidecar, real layouts/borrow inference, whole-program substrate and incremental compiler until the downstream gates are satisfied.

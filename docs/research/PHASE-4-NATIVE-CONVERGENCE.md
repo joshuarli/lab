@@ -60,6 +60,26 @@ execution, benchmark results, or Lean kernel verification.
   or interruption semantics. Full XSH product and independent semantic gates
   remain mandatory.
 
+### Current independent consumer check (December 27)
+
+The historical donor is stale relative to XSH `4201fdd5ccafb958839a81aa25558a671ed31d9c`
+(after #1677 and #1657 merged), and consumer checkouts have changed: XTS
+`296bb3346211fa91a6b28aeca644ea636430ac5c` and XLD
+`a18d27b6dd885f487a7a7d65623753e9f6183bae`.
+The independent reviewer ran the pinned XTS consumer interpreter entrypoint
+(`xsh dev/perf/consumers.xsh --mode all --rounds 1 --warmup 1 --no-instrumented --workload xts-transpile-tinyspy xts-check-project --json .work/tmp/native-qual.json`):
+4/4 interpreted output gates passed, including a promoted warm-cache hit;
+both precompiled variants were unavailable. Its separate complete seven-source
+Tinyspy profile had no dropped/omitted entries, 289 distinct pure/proc
+definitions and byte-identical emitted subset to the larger workload. This
+is an interpreter profile of candidate hot functions, not native coverage,
+qualification or a speed claim. A small independent two-object XLD control
+reproduced outputs and exit 43 against GNU ld, with undefined/truncated inputs
+refused; it is not the current full 1,217-object x86 runtime fixture. That full
+fixture and both native product compilations were not run; the transient
+independent raw reports are not archived here. Do not substitute these
+controls for matched native current-workload evidence.
+
 ---
 
 ## 0. Production Delivery Preservation & Owner Steering Alignment
@@ -125,7 +145,7 @@ Inspecting live `xsh@cbfcff1791` immediately exposed **two live defects** in `ex
 
 **Coverage & Amdahl Attribution (`xts/src/xts.xsh`):**
 - Native function coverage jumped from **`357 → 565` functions (`+58.3%`, `50.6%` of 1,117)**; dynamic self-time coverage jumped from **`24.6% → 35.7%`** (`992.2 / 2,779.2 ms`), now compiling **100% of unmodified 67-field `scanner.xsh`** plus recursive parser routines (`union_or_intersection`, `name_token`, `operator_text`, `expect`).
-- **Amdahl check:** Cold exec-only = `38.4 s`; `38.4 × (1 - 0.357) = 24.7 s`, while observed `22.18 s` native exec-only (`1.73×`) is faster than this coverage-only estimate; attribution is not established without matched profiles. Six large uncovered functions (not the entirety of the remaining `64.3%`) are (`parser.expression` `17.8%`, `emit/names.expression_names` `5.2%`, `parser.function_statement` `3.6%`, `parser.primary_type` `2.9%`, `emit/names.block_names` `2.6%`, `emit/printer.expression_code` `2.3%`). **Closing the `1,184×` gap to Bun requires (1) raising XTS dynamic native coverage from `35.7% → >95%` (typed enum field destructuring + validated-record unwrapping) AND (2) Isomer `BoxColdFields` + `#1663` native structs.**
+- **Amdahl check:** Cold exec-only = `38.4 s`; `38.4 × (1 - 0.357) = 24.7 s`, while observed `22.18 s` native exec-only (`1.73×`) is faster than this coverage-only estimate; attribution is not established without matched profiles. Six large uncovered functions (not the entirety of the remaining `64.3%`) are (`parser.expression` `17.8%`, `emit/names.expression_names` `5.2%`, `parser.function_statement` `3.6%`, `parser.primary_type` `2.9%`, `emit/names.block_names` `2.6%`, `emit/printer.expression_code` `2.3%`). **Hypothesis, not a forecast:** these six functions total 34.4%; compiling all would reach at most 70.1% (35.7 + 34.4) on that historical denominator. Aim for higher coverage using a fresh complete matched native-entry/fallback inventory, and separately measure typed enum fields, validated-record unwrapping and record layouts. Coverage alone does not predict the Bun gap.
 
 ### 3.2 Unpinned historical XLD snapshot — 41-Object ELF64 x86-64 Link (`203,016 B` `.o` → `108,408 B` ELF64)
 
@@ -252,7 +272,7 @@ Compiled `opti_suite.xsh` (`16 of 17` functions native; `eval_tree` cleanly refu
    - Port the two $O(K^2)$ → $O(K)$ `rustc` MIR drop-elaboration fixes (`Image::new` Vec init + `Expr::List` Vec push) for `>14–16×` faster native compilation.
 3. **Tranche B (Coverage + Unified Native Substrate — `LAB-12`):**
    - Land `TagPayload` + `TagFields`/`TagTest` + `LetRecord`/`ForRecord` + `Ty::Bytes` + `Int` bitwise methods + bounded recursion (`MAX_NATIVE_STACK_DEPTH=128`, `frame_machine_depth<=2`) + pure `call_interpreted` fallback.
-   - Next unlock for `>85%` XTS & XLD coverage: `ValidatedType` transparent unwrapping + typed enum payload field inference (eliminating `Any as Int` refusals) + `StmtMatch` + `Bytes` slicing/writing.
+   - Candidate next mechanisms toward the `>85%` target (not established sufficient): `ValidatedType` transparent unwrapping + typed enum payload field inference (eliminating `Any as Int` refusals) + `StmtMatch` + `Bytes` slicing/writing.
 4. **Tranche C (Isomer + Morphic Native Representation):**
    - Merge `#1663` general native record structs, then add locally justified Isomer `BoxColdFields` (for large records like XTS's 67-field `Cursor` and XLD's `Relocation`/`Symbol`) and `PackListOfStruct` / `SoA` for read-dominant XLD tables, or borrow inference only after independently qualified real layout and effect-safety contracts (the proof is a model).
 5. **Tranche D (Real incremental compiler qualification; microfixture only today):**
