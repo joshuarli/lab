@@ -70,7 +70,7 @@ def signal_control(exe, script, interpreter, table, directory, arm):
     deadline = time.monotonic() + 15
     try:
         while time.monotonic() < deadline:
-            if b"ready\n" in observed["out"] and (interpreter or re.search(rb"(?m)^xsh-native-dispatch\t[0-9]+\tshard_order\n", observed["err"])):
+            if (interpreter and b"ready\n" in observed["out"]) or (not interpreter and re.search(rb"(?m)^xsh-native-dispatch\t[0-9]+\tshard_order\n", observed["err"])):
                 break
             for key, _ in selector.select(timeout=.05):
                 chunk = os.read(key.fileobj.fileno(), 4096)
@@ -97,7 +97,12 @@ def signal_control(exe, script, interpreter, table, directory, arm):
     finally:
         selector.close()
         if process.poll() is None:
-            process.kill(); process.communicate()
+            process.kill()
+            stdout, stderr = process.communicate()
+            observed["out"].extend(stdout); observed["err"].extend(stderr)
+            (directory / (arm + ".signal.failed.stdout")).write_bytes(observed["out"])
+            (directory / (arm + ".signal.failed.stderr")).write_bytes(observed["err"])
+            (directory / (arm + ".signal.failed.status")).write_text(str(process.returncode) + "\n")
 
 
 def stats_fields(stderr):
@@ -117,12 +122,18 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("interpreter", "script", "baseline", "candidate", "compiled", "out"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--resume-controls", type=Path)
     a = parser.parse_args()
     a.out.mkdir(exist_ok=False)
     table = native_table(a.compiled)
     result = {"comparisons": [], "interrupt": {}, "allocator_census": []}
+    def recorded_or_run(exe, mode, env, interp, stem):
+        if a.resume_controls is None:
+            return capture(exe, a.script, mode, env, interp, a.out, stem)
+        path = a.resume_controls / stem
+        return subprocess.CompletedProcess([], int(Path(str(path) + ".status").read_text()), Path(str(path) + ".stdout").read_bytes(), Path(str(path) + ".stderr").read_bytes())
     for mode, code in MODES.items():
-        anchor = capture(a.interpreter, a.script, mode, common_env(), True, a.out, mode + ".interpreter")
+        anchor = recorded_or_run(a.interpreter, mode, common_env(), True, mode + ".interpreter")
         assert anchor.returncode == code
         want = normalize(anchor.stderr, a.interpreter, table, False)[0]
         for arm, exe, force, witness, interp in [
@@ -134,7 +145,7 @@ def main():
             ("candidate-observed", a.candidate, False, True, False),
             ("candidate-forced", a.candidate, True, True, False),
         ]:
-            observed = capture(exe, a.script, mode, common_env(force, witness), interp, a.out, mode + "." + arm)
+            observed = recorded_or_run(exe, mode, common_env(force, witness), interp, mode + "." + arm)
             err, calls = normalize(observed.stderr, exe, table, witness)
             assert observed.returncode == code and observed.stdout == anchor.stdout and err == want, (mode, arm, observed.returncode)
             if witness and not force:
@@ -142,9 +153,6 @@ def main():
             if force:
                 assert not calls, (mode, arm, calls)
             result["comparisons"].append({"mode": mode, "arm": arm, "status": code, "witnesses": calls})
-    for arm, exe in [("interpreter", a.interpreter), ("baseline", a.baseline), ("candidate", a.candidate)]:
-        result["interrupt"][arm] = signal_control(exe, a.script, arm == "interpreter", table, a.out, arm)
-    assert len({value["status"] for value in result["interrupt"].values()}) == 1
     for mode in ("measure-zero", "measure"):
         expected = b"0\n" if mode == "measure-zero" else b"120000\n"
         for repetition in range(3):
@@ -157,6 +165,16 @@ def main():
                 assert p.returncode == 0 and p.stdout == expected
                 result["allocator_census"].append({"mode": mode, "repetition": repetition, "arm": arm, "counts": stats_fields(p.stderr)})
     (a.out / "results.json").write_text(json.dumps(result, indent=2) + "\n")
+    # Preserve successful semantic/census receipt before separate signal control.
+    arms = [("baseline", a.baseline), ("candidate", a.candidate)]
+    if a.resume_controls is None:
+        arms.insert(0, ("interpreter", a.interpreter))
+    else:
+        result["interrupt_interpreter"] = "unqualified: readiness not observable through piped interpreter stdout"
+    for arm, exe in arms:
+        result["interrupt"][arm] = signal_control(exe, a.script, arm == "interpreter", table, a.out, arm)
+        (a.out / "results.json").write_text(json.dumps(result, indent=2) + "\n")
+    assert len({value["status"] for value in result["interrupt"].values()}) == 1
     print("comparisons", len(result["comparisons"]), "allocator_census", len(result["allocator_census"]), "interrupt", result["interrupt"])
 
 
