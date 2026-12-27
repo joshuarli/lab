@@ -113,3 +113,6 @@ equivalence, native speed or replacing Rust. Production qualification
 would require full frontend corpus, lexical diagnostic rendering, native
 execution, type/lowering semantics and the existing roadmap owner decision.
 
+
+## Execution deviations (append-only)
+- Initial candidate source check before reading any corpus rows rejected detached `else` on three disjoint counting branches. Corrected only these disjoint counters to independent `if` statements; second exact source check passed. No candidate scanner semantics, selection, oracle, thresholds or execution-attempt budget changed. Record the extra pre-run source check rather than treating the first as successful.
