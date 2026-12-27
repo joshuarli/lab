@@ -1,0 +1,24 @@
+{
+  "units": 188,
+  "livenessQueries": 8442,
+  "livenessFailures": 0,
+  "dynamicStates": 24029,
+  "dynamicTerminals": 1469,
+  "errEdges": 12,
+  "completeUnits": 171,
+  "cappedUnits": 17,
+  "cutRoutes": 717,
+  "eventVisits": 3868,
+  "distinctEventReach": 661,
+  "aliasAssertions": 388,
+  "escapeAssertions": 1861,
+  "dynamicFailures": 16
+}
+{"name":"add","source":{"source":"schema-count-0-0","corpus":"schema","function_index":0},"dynamic":{"type":"false-physical","pc":19,"event":"return-forward","root":"new:18","holders":["stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+{"name":"main","source":{"source":"shuf-alias-index","corpus":"shuf","function_index":4},"dynamic":{"type":"false-physical","pc":18,"event":"record-build","root":"new:3","holders":["slot:0","slot:1","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]}}
+{"name":"main","source":{"source":"shuf-append-alias","corpus":"shuf","function_index":4},"dynamic":{"type":"false-physical","pc":17,"event":"record-build","root":"new:2","holders":["slot:0","slot:1","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]}}
+{"name":"main","source":{"source":"shuf-index-rhs-first","corpus":"shuf","function_index":6},"dynamic":{"type":"false-physical","pc":8,"event":"list-set","root":"new:1","holders":["slot:0","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8]}}
+{"name":"main","source":{"source":"shuf-bounds-rhs-first","corpus":"shuf","function_index":6},"dynamic":{"type":"false-physical","pc":7,"event":"list-set","root":"new:1","holders":["slot:0","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7]}}
+{"name":"main","source":{"source":"owned-retained-list","corpus":"owned","function_index":0},"dynamic":{"type":"false-physical","pc":12,"event":"return-forward","root":"new:2","holders":["slot:0","slot:1","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9,10,11,12]}}
+{"name":"main","source":{"source":"owned-dead-list","corpus":"owned","function_index":0},"dynamic":{"type":"false-physical","pc":9,"event":"list-set","root":"new:2","holders":["slot:0","slot:1","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7,8,9]}}
+{"name":"main","source":{"source":"owned-fresh-list","corpus":"owned","function_index":0},"dynamic":{"type":"false-physical","pc":7,"event":"list-set","root":"new:2","holders":["slot:0","stack:0"],"alreadyEscaped":false,"trace":[0,1,2,3,4,5,6,7]}}

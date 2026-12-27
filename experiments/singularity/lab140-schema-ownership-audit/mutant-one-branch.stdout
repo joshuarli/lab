@@ -1,0 +1,24 @@
+{
+  "units": 188,
+  "livenessQueries": 8442,
+  "livenessFailures": 240,
+  "dynamicStates": 24029,
+  "dynamicTerminals": 1469,
+  "errEdges": 12,
+  "completeUnits": 171,
+  "cappedUnits": 17,
+  "cutRoutes": 717,
+  "eventVisits": 3868,
+  "distinctEventReach": 661,
+  "aliasAssertions": 372,
+  "escapeAssertions": 1861,
+  "dynamicFailures": 0
+}
+{"name":"produce","source":{"source":"schema-result-record","corpus":"schema","function_index":0},"liveness":{"pc":0,"slot":0,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[1,2,3,8]}}
+{"name":"make","source":{"source":"schema-corrected-first-error-full","corpus":"schema","function_index":0},"liveness":{"pc":9,"slot":0,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[10,11,12,17]}}
+{"name":"wide_less","source":{"source":"shuf-alias-index","corpus":"shuf","function_index":0},"liveness":{"pc":5,"slot":2,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[6,7,8,9,10,11,12,13,14,15,24,25]}}
+{"name":"wide_bit_length","source":{"source":"shuf-alias-index","corpus":"shuf","function_index":3},"liveness":{"pc":5,"slot":1,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[6,7,8,9,10,11,12,13,14,15,41,42]}}
+{"name":"octal_field","source":{"source":"tar-tandem-first-invalid","corpus":"tar","function_index":0},"liveness":{"pc":26,"slot":3,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[27,28,29,30,31,32,34,35,36,37,38,42,44,45,46,47,51,56,57,58,59,60,61,62,63,64,65,66,67,68,25,26]}}
+{"name":"failure","source":{"source":"tar-first-0-1","corpus":"tar","function_index":1},"liveness":{"pc":0,"slot":0,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[1,2,3,8]}}
+{"name":"main","source":{"source":"tar-guarded-nested-break","corpus":"tar","function_index":1},"liveness":{"pc":3,"slot":1,"actualIn":false,"actualOut":true,"certIn":false,"certOut":false,"futureUsePath":[4,5,6,7,33]}}
+{"name":"main","source":{"source":"control-nested-loops","corpus":"control","function_index":0},"liveness":{"pc":4,"slot":0,"actualIn":true,"actualOut":true,"certIn":true,"certOut":false,"futureUsePath":[5,6,7,8,9,10,11,12,13,23]}}

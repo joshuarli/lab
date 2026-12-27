@@ -1,0 +1,102 @@
+[
+  {
+    "id": "owned-retained-list",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[1,2]\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-dead-list",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[7,2]\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-fresh-list",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[7,2]\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-record-retained",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "{\"data\":[1,2],\"flag\":true}\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-record-projection",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "1\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-branch-live",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[9,2,1]\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-branch-dead",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[9]\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-loop-repeated",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[3]\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-checked-err",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "owned-call-escape",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "[1,2]\n",
+    "error": "success",
+    "raw_equal": true
+  }
+]

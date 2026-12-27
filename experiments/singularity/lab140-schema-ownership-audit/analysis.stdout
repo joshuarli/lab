@@ -1,0 +1,8 @@
+{
+  "programs": 150,
+  "functions": 397,
+  "instructions": 6609,
+  "uniqueFunctions": 188,
+  "uniqueInstructions": 2196,
+  "events": 661
+}

@@ -1,0 +1,17 @@
+{
+  "consideredRecordOrAggregateCallOccurrences": 98,
+  "shapeRejected": 12,
+  "originRejected": 1,
+  "boundedRejected": 0,
+  "suffixRejected": 0,
+  "qualifyingCallOccurrences": 85,
+  "qualifyingUniqueCallSites": 85,
+  "successfulQualifiedSourceOccurrences": 65,
+  "successfulStraightlineSourceOccurrences": 65,
+  "bySource": {
+    "schema/add": 83,
+    "schema/get_a": 1,
+    "schema/get_b": 1
+  },
+  "calleeIDs": 3
+}

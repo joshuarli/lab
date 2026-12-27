@@ -1,0 +1,82 @@
+[
+  {
+    "id": "owned-retained-list",
+    "kind": "success",
+    "cli": true,
+    "expected": "[1,2]\n",
+    "source": "pure main() -> List[Int] {\n  var a = [1, 2]\n  let kept = a\n  a[0] = 7\n  kept\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "1a8808b87d82d205220e5e6543904f758de481391f3fc5a3f88783982ed66170"
+  },
+  {
+    "id": "owned-dead-list",
+    "kind": "success",
+    "cli": true,
+    "expected": "[7,2]\n",
+    "source": "pure main() -> List[Int] {\n  var a = [1, 2]\n  let ignored = a\n  a[0] = 7\n  a\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "9f435ecc93ec966a4ecadc1918d30482abeb7a13a35c54f6be72c9e131fedc4f"
+  },
+  {
+    "id": "owned-fresh-list",
+    "kind": "success",
+    "cli": true,
+    "expected": "[7,2]\n",
+    "source": "pure main() -> List[Int] {\n  var a = [1, 2]\n  a[0] = 7\n  a\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "117d1afb566704164f30f77c418c3745b80e110d38f51ccd1c9915710570ac32"
+  },
+  {
+    "id": "owned-record-retained",
+    "kind": "success",
+    "cli": true,
+    "expected": "{\"data\":[1,2],\"flag\":true}\n",
+    "source": "type Pair = {data: List[Int], flag: Bool}\npure main() -> Pair {\n  let p = {data: [1, 2], flag: true}\n  var copy = p.data\n  copy[0] = 7\n  p\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "815a6e80569f224372271bf098d1a9d2071ef7b3a2f093ef1324306afa078de6"
+  },
+  {
+    "id": "owned-record-projection",
+    "kind": "success",
+    "cli": true,
+    "expected": "1\n",
+    "source": "type Pair = {data: List[Int], flag: Bool}\npure main() -> Int {\n  let p = {data: [1, 2], flag: true}\n  p.data[0]\n}\nprint main()\n",
+    "source_sha256": "61806b487df40582fde0508668f371005ae4179c976e8f8de74ed240bb9ba72f"
+  },
+  {
+    "id": "owned-branch-live",
+    "kind": "success",
+    "cli": true,
+    "expected": "[9,2,1]\n",
+    "source": "pure choose(flag: Bool) -> List[Int] {\n  var a = [1, 2]\n  let saved = a\n  if flag { a[0] = 9 } else { a = [3, 4] }\n  let x = saved[0]\n  a += [x]\n  a\n}\npure main() -> List[Int] {\n  choose(true)\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "c70e2c90a90195891a4eab339735fe84f3aed850c9396eefec8e530092f06fa1"
+  },
+  {
+    "id": "owned-branch-dead",
+    "kind": "success",
+    "cli": true,
+    "expected": "[9]\n",
+    "source": "pure choose(flag: Bool) -> List[Int] {\n  var left = [1]\n  var right = [2]\n  if flag { left = right }\n  left[0] = 9\n  left\n}\npure main() -> List[Int] {\n  choose(false)\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "4a7fcc59fe26813ac4f824a46796914e1e0a60e820a191da0a5e1b566a2e6b21"
+  },
+  {
+    "id": "owned-loop-repeated",
+    "kind": "success",
+    "cli": true,
+    "expected": "[3]\n",
+    "source": "pure main() -> List[Int] {\n  var a = [0]\n  var i = 0\n  while i < 3 {\n    let old = a\n    a = [i]\n    a[0] = i + 1\n    i += 1\n  }\n  a\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "65a7ba436a99e7968e2724cbd83784320ee583f60e89082e0cee7a0685f9b940"
+  },
+  {
+    "id": "owned-checked-err",
+    "kind": "success",
+    "cli": true,
+    "expected": "true\n",
+    "source": "error Fault = Bad(message: Str)\npure helper(flag: Bool) -> Result[List[Int], Fault] {\n  return Err(Fault.Bad(\"stop\")) when !flag\n  Ok([4])\n}\npure outer(flag: Bool) -> Result[List[Int], Fault] {\n  let saved = [1, 2]\n  var value = helper(flag)?\n  value += saved\n  Ok(value)\n}\npure main() -> Bool {\n  let result = outer(false)\n  result == Err(Fault.Bad(\"stop\"))\n}\nprint main()\n",
+    "source_sha256": "d1e52c025f6ba6aa0bf497dbf7f634af0ba8a751775be7e8e95a05069f479d3e"
+  },
+  {
+    "id": "owned-call-escape",
+    "kind": "success",
+    "cli": true,
+    "expected": "[1,2]\n",
+    "source": "pure identity(input: List[Int]) -> List[Int] { input }\npure main() -> List[Int] {\n  var a = [1, 2]\n  let old = identity(a)\n  a[0] = 7\n  old\n}\nprint (json.encode(main())?)\n",
+    "source_sha256": "23615104bb2ff2b8869af9ace0743872bca1414bd88a4f9abe17dc9f3ab89d04"
+  }
+]
