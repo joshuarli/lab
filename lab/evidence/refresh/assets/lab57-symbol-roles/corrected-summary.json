@@ -1,0 +1,461 @@
+{
+  "raw_result_sha": "b6fe82093953a9b36c0d8df1bea76813eae357b0620911037910d81054ce3880",
+  "synthetic": {
+    "first_last": true,
+    "preloaded": true,
+    "out_of_range": true,
+    "max": true,
+    "raw_collision_not_symbol": true,
+    "short": true,
+    "choice": true,
+    "bad_block": true,
+    "trailing": true,
+    "truncated_type": true
+  },
+  "xts": {
+    "B": {
+      "image_sha": "fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f",
+      "root_symbols": 93,
+      "identified": 93,
+      "unknown": [],
+      "roles": {
+        "ExprTag.type_name": 2475,
+        "PatternTagTest.type_name": 1014,
+        "PatternTag.type_name": 1362,
+        "ValueTag.type_name": 1,
+        "DriverUse.generic_callable.namespace": 482,
+        "checked_pattern_variants.tag.owner": 413,
+        "declared_pattern_variants.tag.owner": 413,
+        "Type.Validation.Nominal.name": 216,
+        "Type.Tag.name": 1175
+      },
+      "unique_word_positions": 7551,
+      "all_role_ref_counts": {
+        "ExprField.name": 10670,
+        "ExprTag.type_name": 2475,
+        "ExprRecord.field": 4384,
+        "StmtAssignField.field": 348,
+        "IntFieldSlot.field": 237,
+        "StmtAssignFieldInt.field": 158,
+        "PatternTagTest.type_name": 1014,
+        "PatternTagTest.variant": 1014,
+        "PatternTag.type_name": 1362,
+        "PatternTag.variant": 1362,
+        "ValueTag.type_name": 1,
+        "DriverUse.path_component": 201,
+        "DriverUse.namespace": 67,
+        "DriverUse.export.name": 514,
+        "DriverUse.generic_callable.namespace": 482,
+        "checked_pattern_variants.tag.owner": 413,
+        "checked_pattern_variants.tag.variant": 413,
+        "checked_pattern_variants.error.owner": 4,
+        "checked_pattern_variants.error.variant": 4,
+        "checked_pattern_variants.field_name": 8,
+        "declared_pattern_variants.tag.owner": 413,
+        "declared_pattern_variants.tag.variant": 413,
+        "declared_pattern_variants.error.owner": 4,
+        "declared_pattern_variants.error.variant": 4,
+        "declared_pattern_variants.field_name": 8,
+        "SchemaIdentity.declaration": 250,
+        "Type.Record.field": 11625,
+        "Type.Validation.Nominal.name": 216,
+        "Type.Tag.name": 1175
+      },
+      "decoded_rows": {
+        "tags:56": 10670,
+        "tags:52": 2475,
+        "tags:44": 1262,
+        "tags:121": 348,
+        "tags:161": 237,
+        "tags:122": 158,
+        "patterns:6": 1014,
+        "patterns:16": 1362,
+        "values:17": 1,
+        "driver_steps:1": 67,
+        "checked_pattern_variants": 417,
+        "declared_pattern_variants": 417,
+        "schema_identities": 250,
+        "scheme_schema_expectations": 147502,
+        "scheme_schema_definitions": 0
+      },
+      "fixture_roles": [],
+      "typed_hit_sha": "728483c184551769b69f4991c6717a20494f1951f4149d8aa182159852fe1a5b"
+    },
+    "A": {
+      "image_sha": "03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9",
+      "root_symbols": 93,
+      "identified": 93,
+      "unknown": [],
+      "roles": {
+        "ExprTag.type_name": 2475,
+        "PatternTagTest.type_name": 1014,
+        "PatternTag.type_name": 1362,
+        "ValueTag.type_name": 1,
+        "DriverUse.generic_callable.namespace": 482,
+        "checked_pattern_variants.tag.owner": 413,
+        "declared_pattern_variants.tag.owner": 413,
+        "Type.Validation.Nominal.name": 216,
+        "Type.Tag.name": 1175
+      },
+      "unique_word_positions": 7551,
+      "all_role_ref_counts": {
+        "ExprField.name": 10670,
+        "ExprTag.type_name": 2475,
+        "ExprRecord.field": 4384,
+        "StmtAssignField.field": 348,
+        "IntFieldSlot.field": 237,
+        "StmtAssignFieldInt.field": 158,
+        "PatternTagTest.type_name": 1014,
+        "PatternTagTest.variant": 1014,
+        "PatternTag.type_name": 1362,
+        "PatternTag.variant": 1362,
+        "ValueTag.type_name": 1,
+        "DriverUse.path_component": 201,
+        "DriverUse.namespace": 67,
+        "DriverUse.export.name": 514,
+        "DriverUse.generic_callable.namespace": 482,
+        "checked_pattern_variants.tag.owner": 413,
+        "checked_pattern_variants.tag.variant": 413,
+        "checked_pattern_variants.error.owner": 4,
+        "checked_pattern_variants.error.variant": 4,
+        "checked_pattern_variants.field_name": 8,
+        "declared_pattern_variants.tag.owner": 413,
+        "declared_pattern_variants.tag.variant": 413,
+        "declared_pattern_variants.error.owner": 4,
+        "declared_pattern_variants.error.variant": 4,
+        "declared_pattern_variants.field_name": 8,
+        "SchemaIdentity.declaration": 250,
+        "Type.Record.field": 11625,
+        "Type.Validation.Nominal.name": 216,
+        "Type.Tag.name": 1175
+      },
+      "decoded_rows": {
+        "tags:56": 10670,
+        "tags:52": 2475,
+        "tags:44": 1262,
+        "tags:121": 348,
+        "tags:161": 237,
+        "tags:122": 158,
+        "patterns:6": 1014,
+        "patterns:16": 1362,
+        "values:17": 1,
+        "driver_steps:1": 67,
+        "checked_pattern_variants": 417,
+        "declared_pattern_variants": 417,
+        "schema_identities": 250,
+        "scheme_schema_expectations": 147502,
+        "scheme_schema_definitions": 0
+      },
+      "fixture_roles": [],
+      "typed_hit_sha": "728483c184551769b69f4991c6717a20494f1951f4149d8aa182159852fe1a5b"
+    }
+  },
+  "xld": {
+    "B": {
+      "image_sha": "2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57",
+      "root_symbols": 161,
+      "identified": 161,
+      "unknown": [],
+      "roles": {
+        "ExprTag.type_name": 196,
+        "PatternErrorTest.family": 5,
+        "PatternTag.type_name": 585,
+        "PatternTagTest.type_name": 39,
+        "ValueTag.type_name": 7,
+        "DriverUse.generic_callable.namespace": 1650,
+        "checked_pattern_variants.tag.owner": 178,
+        "checked_pattern_variants.error.owner": 15,
+        "declared_pattern_variants.tag.owner": 178,
+        "declared_pattern_variants.error.owner": 15,
+        "Type.ErrorFamily.name": 1,
+        "Type.Tag.name": 166
+      },
+      "unique_word_positions": 3035,
+      "all_role_ref_counts": {
+        "ExprField.name": 7224,
+        "ExprRecord.field": 4896,
+        "ExprTag.type_name": 196,
+        "IntFieldSlot.field": 909,
+        "StmtAssignField.field": 96,
+        "StmtAssignFieldInt.field": 15,
+        "PatternErrorTest.family": 5,
+        "PatternErrorTest.variant": 5,
+        "PatternErrorTest.field": 1,
+        "PatternTag.type_name": 585,
+        "PatternTag.variant": 585,
+        "PatternTagTest.type_name": 39,
+        "PatternTagTest.variant": 39,
+        "ValueTag.type_name": 7,
+        "DriverUse.path_component": 1958,
+        "DriverUse.namespace": 653,
+        "DriverUse.export.name": 4545,
+        "DriverUse.generic_callable.namespace": 1650,
+        "DriverUse.alias": 80,
+        "checked_pattern_variants.tag.owner": 178,
+        "checked_pattern_variants.tag.variant": 178,
+        "checked_pattern_variants.error.owner": 19,
+        "checked_pattern_variants.error.variant": 19,
+        "checked_pattern_variants.field_name": 35,
+        "declared_pattern_variants.tag.owner": 178,
+        "declared_pattern_variants.tag.variant": 178,
+        "declared_pattern_variants.error.owner": 19,
+        "declared_pattern_variants.error.variant": 19,
+        "declared_pattern_variants.field_name": 35,
+        "SchemaIdentity.declaration": 312,
+        "Type.Record.field": 3648,
+        "Type.ErrorFamily.name": 1,
+        "Type.Tag.name": 166
+      },
+      "decoded_rows": {
+        "tags:56": 7224,
+        "tags:44": 1308,
+        "tags:52": 196,
+        "tags:161": 909,
+        "tags:121": 96,
+        "tags:122": 15,
+        "patterns:7": 5,
+        "patterns:16": 585,
+        "patterns:6": 39,
+        "values:17": 7,
+        "driver_steps:1": 653,
+        "checked_pattern_variants": 197,
+        "declared_pattern_variants": 197,
+        "schema_identities": 312,
+        "scheme_schema_expectations": 56969,
+        "scheme_schema_definitions": 0
+      },
+      "fixture_roles": [],
+      "typed_hit_sha": "862e2b44cc6edfba45c105f5a3b54d6749a377ab27b5f1c9dc2c074b508866fe"
+    },
+    "A": {
+      "image_sha": "127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b",
+      "root_symbols": 161,
+      "identified": 161,
+      "unknown": [],
+      "roles": {
+        "ExprTag.type_name": 196,
+        "PatternErrorTest.family": 5,
+        "PatternTag.type_name": 585,
+        "PatternTagTest.type_name": 39,
+        "ValueTag.type_name": 7,
+        "DriverUse.generic_callable.namespace": 1650,
+        "checked_pattern_variants.tag.owner": 178,
+        "checked_pattern_variants.error.owner": 15,
+        "declared_pattern_variants.tag.owner": 178,
+        "declared_pattern_variants.error.owner": 15,
+        "Type.ErrorFamily.name": 1,
+        "Type.Tag.name": 166
+      },
+      "unique_word_positions": 3035,
+      "all_role_ref_counts": {
+        "ExprField.name": 7224,
+        "ExprRecord.field": 4896,
+        "ExprTag.type_name": 196,
+        "IntFieldSlot.field": 909,
+        "StmtAssignField.field": 96,
+        "StmtAssignFieldInt.field": 15,
+        "PatternErrorTest.family": 5,
+        "PatternErrorTest.variant": 5,
+        "PatternErrorTest.field": 1,
+        "PatternTag.type_name": 585,
+        "PatternTag.variant": 585,
+        "PatternTagTest.type_name": 39,
+        "PatternTagTest.variant": 39,
+        "ValueTag.type_name": 7,
+        "DriverUse.path_component": 1958,
+        "DriverUse.namespace": 653,
+        "DriverUse.export.name": 4545,
+        "DriverUse.generic_callable.namespace": 1650,
+        "DriverUse.alias": 80,
+        "checked_pattern_variants.tag.owner": 178,
+        "checked_pattern_variants.tag.variant": 178,
+        "checked_pattern_variants.error.owner": 19,
+        "checked_pattern_variants.error.variant": 19,
+        "checked_pattern_variants.field_name": 35,
+        "declared_pattern_variants.tag.owner": 178,
+        "declared_pattern_variants.tag.variant": 178,
+        "declared_pattern_variants.error.owner": 19,
+        "declared_pattern_variants.error.variant": 19,
+        "declared_pattern_variants.field_name": 35,
+        "SchemaIdentity.declaration": 312,
+        "Type.Record.field": 3648,
+        "Type.ErrorFamily.name": 1,
+        "Type.Tag.name": 166
+      },
+      "decoded_rows": {
+        "tags:56": 7224,
+        "tags:44": 1308,
+        "tags:52": 196,
+        "tags:161": 909,
+        "tags:121": 96,
+        "tags:122": 15,
+        "patterns:7": 5,
+        "patterns:16": 585,
+        "patterns:6": 39,
+        "values:17": 7,
+        "driver_steps:1": 653,
+        "checked_pattern_variants": 197,
+        "declared_pattern_variants": 197,
+        "schema_identities": 312,
+        "scheme_schema_expectations": 56969,
+        "scheme_schema_definitions": 0
+      },
+      "fixture_roles": [],
+      "typed_hit_sha": "862e2b44cc6edfba45c105f5a3b54d6749a377ab27b5f1c9dc2c074b508866fe"
+    }
+  },
+  "fixture": {
+    "B": {
+      "image_sha": "4e6e1b0fea5e766d027bbb284105be66bb6215b4b7c100be1588dc49403e2034",
+      "root_symbols": 3,
+      "identified": 2,
+      "unknown": [
+        {
+          "index": 2,
+          "text": "<ROOT>/helper.xsh.Package"
+        }
+      ],
+      "roles": {
+        "DriverUse.generic_callable.namespace": 2,
+        "checked_pattern_variants.error.owner": 1,
+        "declared_pattern_variants.error.owner": 1
+      },
+      "unique_word_positions": 4,
+      "all_role_ref_counts": {
+        "ExprRecord.field": 3,
+        "ExprField.name": 3,
+        "DriverUse.path_component": 1,
+        "DriverUse.namespace": 1,
+        "DriverUse.export.name": 2,
+        "DriverUse.generic_callable.namespace": 2,
+        "checked_pattern_variants.error.owner": 1,
+        "checked_pattern_variants.error.variant": 1,
+        "checked_pattern_variants.field_name": 1,
+        "declared_pattern_variants.error.owner": 1,
+        "declared_pattern_variants.error.variant": 1,
+        "declared_pattern_variants.field_name": 1,
+        "SchemaIdentity.declaration": 2,
+        "Type.Record.field": 2
+      },
+      "decoded_rows": {
+        "tags:44": 2,
+        "tags:56": 3,
+        "driver_steps:1": 1,
+        "checked_pattern_variants": 1,
+        "declared_pattern_variants": 1,
+        "schema_identities": 2,
+        "scheme_schema_expectations": 5,
+        "scheme_schema_definitions": 0
+      },
+      "fixture_roles": [
+        [
+          "DriverUse.namespace",
+          2106,
+          7,
+          "helper"
+        ],
+        [
+          "DriverUse.export.name",
+          2108,
+          9,
+          "make"
+        ],
+        [
+          "DriverUse.generic_callable.namespace",
+          2099,
+          0,
+          "<ROOT>/helper.xsh"
+        ],
+        [
+          "DriverUse.export.name",
+          2109,
+          10,
+          "package"
+        ],
+        [
+          "DriverUse.generic_callable.namespace",
+          2099,
+          0,
+          "<ROOT>/helper.xsh"
+        ]
+      ],
+      "typed_hit_sha": "bba537619e42b53e26664c05a846da08eeab61b8fef653737585560bf4f1ee6d"
+    },
+    "A": {
+      "image_sha": "c718b76b4e192ac03a01680a366b33aed57a10fbfefcc0fcb5d394512fac96da",
+      "root_symbols": 3,
+      "identified": 2,
+      "unknown": [
+        {
+          "index": 2,
+          "text": "<ROOT>/helper.xsh.Package"
+        }
+      ],
+      "roles": {
+        "DriverUse.generic_callable.namespace": 2,
+        "checked_pattern_variants.error.owner": 1,
+        "declared_pattern_variants.error.owner": 1
+      },
+      "unique_word_positions": 4,
+      "all_role_ref_counts": {
+        "ExprRecord.field": 3,
+        "ExprField.name": 3,
+        "DriverUse.path_component": 1,
+        "DriverUse.namespace": 1,
+        "DriverUse.export.name": 2,
+        "DriverUse.generic_callable.namespace": 2,
+        "checked_pattern_variants.error.owner": 1,
+        "checked_pattern_variants.error.variant": 1,
+        "checked_pattern_variants.field_name": 1,
+        "declared_pattern_variants.error.owner": 1,
+        "declared_pattern_variants.error.variant": 1,
+        "declared_pattern_variants.field_name": 1,
+        "SchemaIdentity.declaration": 2,
+        "Type.Record.field": 2
+      },
+      "decoded_rows": {
+        "tags:44": 2,
+        "tags:56": 3,
+        "driver_steps:1": 1,
+        "checked_pattern_variants": 1,
+        "declared_pattern_variants": 1,
+        "schema_identities": 2,
+        "scheme_schema_expectations": 5,
+        "scheme_schema_definitions": 0
+      },
+      "fixture_roles": [
+        [
+          "DriverUse.namespace",
+          2106,
+          7,
+          "helper"
+        ],
+        [
+          "DriverUse.export.name",
+          2108,
+          9,
+          "make"
+        ],
+        [
+          "DriverUse.generic_callable.namespace",
+          2099,
+          0,
+          "<ROOT>/helper.xsh"
+        ],
+        [
+          "DriverUse.export.name",
+          2109,
+          10,
+          "package"
+        ],
+        [
+          "DriverUse.generic_callable.namespace",
+          2099,
+          0,
+          "<ROOT>/helper.xsh"
+        ]
+      ],
+      "typed_hit_sha": "bba537619e42b53e26664c05a846da08eeab61b8fef653737585560bf4f1ee6d"
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "B": {
+    "image_sha": "4e6e1b0fea5e766d027bbb284105be66bb6215b4b7c100be1588dc49403e2034",
+    "root_symbols": 3,
+    "identified": 2,
+    "unknown": [
+      {
+        "index": 2,
+        "text": "<ROOT>/helper.xsh.Package"
+      }
+    ],
+    "roles": {
+      "DriverUse.generic_callable.namespace": 2,
+      "checked_pattern_variants.error.owner": 1,
+      "declared_pattern_variants.error.owner": 1
+    },
+    "unique_word_positions": 4,
+    "all_role_ref_counts": {
+      "ExprRecord.field": 3,
+      "ExprField.name": 3,
+      "DriverUse.path_component": 1,
+      "DriverUse.namespace": 1,
+      "DriverUse.export.name": 2,
+      "DriverUse.generic_callable.namespace": 2,
+      "checked_pattern_variants.error.owner": 1,
+      "checked_pattern_variants.error.variant": 1,
+      "checked_pattern_variants.field_name": 1,
+      "declared_pattern_variants.error.owner": 1,
+      "declared_pattern_variants.error.variant": 1,
+      "declared_pattern_variants.field_name": 1,
+      "SchemaIdentity.declaration": 2,
+      "Type.Record.field": 2
+    },
+    "decoded_rows": {
+      "tags:44": 2,
+      "tags:56": 3,
+      "driver_steps:1": 1,
+      "checked_pattern_variants": 1,
+      "declared_pattern_variants": 1,
+      "schema_identities": 2,
+      "scheme_schema_expectations": 5,
+      "scheme_schema_definitions": 0
+    },
+    "fixture_roles": [
+      [
+        "DriverUse.namespace",
+        2106,
+        7,
+        "helper"
+      ],
+      [
+        "DriverUse.export.name",
+        2108,
+        9,
+        "make"
+      ],
+      [
+        "DriverUse.generic_callable.namespace",
+        2099,
+        0,
+        "<ROOT>/helper.xsh"
+      ],
+      [
+        "DriverUse.export.name",
+        2109,
+        10,
+        "package"
+      ],
+      [
+        "DriverUse.generic_callable.namespace",
+        2099,
+        0,
+        "<ROOT>/helper.xsh"
+      ]
+    ],
+    "hits": [
+      {
+        "index": 0,
+        "word": 2099,
+        "text": "<ROOT>/helper.xsh",
+        "offset": 988,
+        "role": "DriverUse.generic_callable.namespace",
+        "row": [
+          "driver_steps",
+          5,
+          1
+        ]
+      },
+      {
+        "index": 0,
+        "word": 2099,
+        "text": "<ROOT>/helper.xsh",
+        "offset": 1004,
+        "role": "DriverUse.generic_callable.namespace",
+        "row": [
+          "driver_steps",
+          5,
+          1
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "offset": 3167,
+        "role": "checked_pattern_variants.error.owner",
+        "row": [
+          "checked_pattern_variants",
+          0
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "offset": 3193,
+        "role": "declared_pattern_variants.error.owner",
+        "row": [
+          "declared_pattern_variants",
+          0
+        ]
+      }
+    ]
+  },
+  "A": {
+    "image_sha": "c718b76b4e192ac03a01680a366b33aed57a10fbfefcc0fcb5d394512fac96da",
+    "root_symbols": 3,
+    "identified": 2,
+    "unknown": [
+      {
+        "index": 2,
+        "text": "<ROOT>/helper.xsh.Package"
+      }
+    ],
+    "roles": {
+      "DriverUse.generic_callable.namespace": 2,
+      "checked_pattern_variants.error.owner": 1,
+      "declared_pattern_variants.error.owner": 1
+    },
+    "unique_word_positions": 4,
+    "all_role_ref_counts": {
+      "ExprRecord.field": 3,
+      "ExprField.name": 3,
+      "DriverUse.path_component": 1,
+      "DriverUse.namespace": 1,
+      "DriverUse.export.name": 2,
+      "DriverUse.generic_callable.namespace": 2,
+      "checked_pattern_variants.error.owner": 1,
+      "checked_pattern_variants.error.variant": 1,
+      "checked_pattern_variants.field_name": 1,
+      "declared_pattern_variants.error.owner": 1,
+      "declared_pattern_variants.error.variant": 1,
+      "declared_pattern_variants.field_name": 1,
+      "SchemaIdentity.declaration": 2,
+      "Type.Record.field": 2
+    },
+    "decoded_rows": {
+      "tags:44": 2,
+      "tags:56": 3,
+      "driver_steps:1": 1,
+      "checked_pattern_variants": 1,
+      "declared_pattern_variants": 1,
+      "schema_identities": 2,
+      "scheme_schema_expectations": 5,
+      "scheme_schema_definitions": 0
+    },
+    "fixture_roles": [
+      [
+        "DriverUse.namespace",
+        2106,
+        7,
+        "helper"
+      ],
+      [
+        "DriverUse.export.name",
+        2108,
+        9,
+        "make"
+      ],
+      [
+        "DriverUse.generic_callable.namespace",
+        2099,
+        0,
+        "<ROOT>/helper.xsh"
+      ],
+      [
+        "DriverUse.export.name",
+        2109,
+        10,
+        "package"
+      ],
+      [
+        "DriverUse.generic_callable.namespace",
+        2099,
+        0,
+        "<ROOT>/helper.xsh"
+      ]
+    ],
+    "hits": [
+      {
+        "index": 0,
+        "word": 2099,
+        "text": "<ROOT>/helper.xsh",
+        "offset": 988,
+        "role": "DriverUse.generic_callable.namespace",
+        "row": [
+          "driver_steps",
+          5,
+          1
+        ]
+      },
+      {
+        "index": 0,
+        "word": 2099,
+        "text": "<ROOT>/helper.xsh",
+        "offset": 1004,
+        "role": "DriverUse.generic_callable.namespace",
+        "row": [
+          "driver_steps",
+          5,
+          1
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "offset": 3167,
+        "role": "checked_pattern_variants.error.owner",
+        "row": [
+          "checked_pattern_variants",
+          0
+        ]
+      },
+      {
+        "index": 1,
+        "word": 2100,
+        "text": "<ROOT>/helper.xsh.Failure",
+        "offset": 3193,
+        "role": "declared_pattern_variants.error.owner",
+        "row": [
+          "declared_pattern_variants",
+          0
+        ]
+      }
+    ]
+  }
+}
