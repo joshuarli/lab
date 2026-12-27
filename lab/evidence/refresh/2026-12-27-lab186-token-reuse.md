@@ -1,0 +1,5 @@
+# LAB-186 authenticated function-token reuse
+
+[Result and qualification](../../../experiments/singularity/lab186-token-reuse/RESULTS.md), [preregistration](../../../experiments/singularity/lab186-token-reuse/PREREG.md), [reproduce](../../../experiments/singularity/lab186-token-reuse/REPRODUCE.md), and [raw receipts](../../../experiments/singularity/lab186-token-reuse/receipts.tar.gz).
+
+Canonical #171 source; prior private candidate/raw exact baseline not recovered. Reconstructed single factor with source-owned private bounded token views, not new parser, compiler or authority. All 1,567 prior source cases exact, 4,476 previous mode comparisons, 11 original holds; 4,668 actual syntax tree comparisons, 84 full Program/fuel rows per route incl seven explicit refusals. Plain whole-arm allocation traffic −44.98% WC10, −41.02% Count32, −38.84% schema35; tracked balance peak +3.44%/+1.06%/+0.52%. Twelve complete independent source profiles confirm actual compiler allocation decrease and removal of 50/64/128 redundant function lexer calls. No qualified native, product-level, CPU, wall-latency or RSS claim.

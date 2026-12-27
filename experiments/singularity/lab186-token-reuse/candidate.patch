@@ -1,0 +1,73 @@
+--- a/lab/singularity/convergence/control_parser.xsh
++++ b/lab/singularity/convergence/control_parser.xsh
+@@ -143,10 +143,17 @@
+   let scan = lexer.lex_flat(source)
+   return refused("lexical") unless scan.admitted and scan.diagnostics.is_empty()
+   let tokens = [t for t in scan.tokens if t.tag != 53]
++  parse_local_tokens(tokens, source.byte_len())
++}
++
++## Parse local-offset syntax tokens, not an authenticated source or Program.
++## The source-only compiler constructs its own bounded view of its fresh scan.
++export pure parse_local_tokens(tokens: List[lexer.Token], byte_len: Int) -> Parsed {
++  return refused("function-source-limit") when byte_len > 4096
+   return refused("function-token-limit") when tokens.len() > 512
+   guard let header = function_parser.head(tokens) else { return refused("header") }
+   let body = parse_block(tokens, header.body_at, 0)
+   return refused(body.reason) unless body.ok
+-  return refused("trailing-function-source") unless body.next == tokens.len() and tokens[0].start == 0 and tokens[-1].end == source.byte_len()
++  return refused("trailing-function-source") unless body.next == tokens.len() and tokens[0].start == 0 and tokens[-1].end == byte_len
+   Parsed(true, "", Function(header:, nodes: body.nodes))
+ }
+--- a/lab/singularity/convergence/pipeline.xsh
++++ b/lab/singularity/convergence/pipeline.xsh
+@@ -581,6 +581,39 @@
+   }
+   true
+ }
++# This view is private to one compile(source) invocation. Its input tokens are
++# exclusively the fresh lex_flat(source) output, never an exported authority.
++# Preserve the isolated parse's local offsets and complete byte coverage.
++pure source_token_view(source: Str, tokens: List[lexer.Token], first: Int, last: Int) -> List[lexer.Token]? {
++  return null when first < 0 or last < first or last >= tokens.len()
++  return null unless tokens[first].lexeme == "pure" and tokens[last].lexeme == "}"
++  let origin = tokens[first].start
++  let finish = tokens[last].end
++  return null when origin < 0 or finish < origin or finish > source.byte_len()
++  var previous = origin
++  var depth = 0
++  var opened = false
++  let view: List[lexer.Token] = collect {
++    for i in range(first, last + 1) {
++      let t = tokens[i]
++      return null when t.tag == 53 or t.start < previous or t.end <= t.start or t.end > finish
++      for gap in range(previous, t.start) {
++        return null when (source.byte_at(gap) ?? -1) not in [32, 9]
++      }
++      return null when source.byte_slice(t.start, t.end - t.start) != t.lexeme
++      if t.lexeme == "{" { depth += 1; opened = true }
++      if t.lexeme == "}" {
++        depth -= 1
++        return null when opened and depth == 0 and i != last
++      }
++      yield lexer.Token(tag: t.tag, keyword: t.keyword, start: t.start - origin, end: t.end - origin, lexeme: t.lexeme)
++      previous = t.end
++    }
++  }
++  return null unless opened and depth == 0 and previous == finish
++  view
++}
++
+ ## Compile the complete source program, including its fixed one-line scalar entry.
+ export pure compile(source: Str) -> Program {
+   return refused("source-limit") when source.byte_len() > 8192
+@@ -615,7 +648,8 @@
+       }
+     }
+     return refused("declaration-boundary") when end < at
+-    let parsed = control_parser.parse(source.byte_slice(start, tokens[end].end - start))
++    guard let view = source_token_view(source, tokens, at, end) else { return refused("frontend:token-view") }
++    let parsed = control_parser.parse_local_tokens(view, tokens[end].end - start)
+     guard let decl = parsed.declaration else { return refused("frontend:" + parsed.reason) }
+     let lowered = lower(decl, functions, all)
+     guard let fn = lowered.function else { return refused(lowered.reason) }

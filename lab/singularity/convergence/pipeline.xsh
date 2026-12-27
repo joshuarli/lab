@@ -581,6 +581,39 @@ export pure verify_program(program: Program) -> Bool {
   }
   true
 }
+# This view is private to one compile(source) invocation. Its input tokens are
+# exclusively the fresh lex_flat(source) output, never an exported authority.
+# Preserve the isolated parse's local offsets and complete byte coverage.
+pure source_token_view(source: Str, tokens: List[lexer.Token], first: Int, last: Int) -> List[lexer.Token]? {
+  return null when first < 0 or last < first or last >= tokens.len()
+  return null unless tokens[first].lexeme == "pure" and tokens[last].lexeme == "}"
+  let origin = tokens[first].start
+  let finish = tokens[last].end
+  return null when origin < 0 or finish < origin or finish > source.byte_len()
+  var previous = origin
+  var depth = 0
+  var opened = false
+  let view: List[lexer.Token] = collect {
+    for i in range(first, last + 1) {
+      let t = tokens[i]
+      return null when t.tag == 53 or t.start < previous or t.end <= t.start or t.end > finish
+      for gap in range(previous, t.start) {
+        return null when (source.byte_at(gap) ?? -1) not in [32, 9]
+      }
+      return null when source.byte_slice(t.start, t.end - t.start) != t.lexeme
+      if t.lexeme == "{" { depth += 1; opened = true }
+      if t.lexeme == "}" {
+        depth -= 1
+        return null when opened and depth == 0 and i != last
+      }
+      yield lexer.Token(tag: t.tag, keyword: t.keyword, start: t.start - origin, end: t.end - origin, lexeme: t.lexeme)
+      previous = t.end
+    }
+  }
+  return null unless opened and depth == 0 and previous == finish
+  view
+}
+
 ## Compile the complete source program, including its fixed one-line scalar entry.
 export pure compile(source: Str) -> Program {
   return refused("source-limit") when source.byte_len() > 8192
@@ -615,7 +648,8 @@ export pure compile(source: Str) -> Program {
       }
     }
     return refused("declaration-boundary") when end < at
-    let parsed = control_parser.parse(source.byte_slice(start, tokens[end].end - start))
+    guard let view = source_token_view(source, tokens, at, end) else { return refused("frontend:token-view") }
+    let parsed = control_parser.parse_local_tokens(view, tokens[end].end - start)
     guard let decl = parsed.declaration else { return refused("frontend:" + parsed.reason) }
     let lowered = lower(decl, functions, all)
     guard let fn = lowered.function else { return refused(lowered.reason) }
