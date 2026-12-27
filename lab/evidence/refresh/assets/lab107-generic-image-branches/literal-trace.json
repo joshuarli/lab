@@ -1,0 +1,62 @@
+{
+  "A": {
+    "image_sha": "b934bfacd64bf75856fab2592b115af0b9051cc0b8d8246628878d09749e2081",
+    "pool_index": 3,
+    "literal_sha": "d83ae270cc38f1b651f2655d2b1f1e0a8b69d96d4192d32c038b772b204001ba",
+    "literal_bytes": 56,
+    "typed_String_hits": [
+      {
+        "word_index": 490,
+        "raw": 4,
+        "path": [
+          "instruction",
+          "ExprFmtString",
+          102,
+          "parts",
+          "Vec",
+          "LoweredFmtPart",
+          "Text",
+          "value",
+          "word"
+        ],
+        "body_offset": 4880
+      }
+    ],
+    "prior_selected_literal_sites": 0,
+    "nominal_family_rows": [
+      1,
+      4,
+      7,
+      10,
+      13
+    ],
+    "matched_generated_roles": 484
+  },
+  "B": {
+    "image_sha": "e7efd9d9c911d22de5fb88b0af79aa721f59fcc69959b607e5a18aca98d3cc28",
+    "pool_index": 22,
+    "literal_sha": "d83ae270cc38f1b651f2655d2b1f1e0a8b69d96d4192d32c038b772b204001ba",
+    "literal_bytes": 56,
+    "typed_String_hits": [
+      {
+        "word_index": 490,
+        "raw": 23,
+        "path": [
+          "instruction",
+          "ExprFmtString",
+          102,
+          "parts",
+          "Vec",
+          "LoweredFmtPart",
+          "Text",
+          "value",
+          "word"
+        ],
+        "body_offset": 4880
+      }
+    ],
+    "prior_selected_literal_sites": 0,
+    "nominal_family_rows": [],
+    "matched_generated_roles": 484
+  }
+}
