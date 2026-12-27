@@ -82,6 +82,8 @@ Original LAB76 manifest digest
 actual verification exit1 in fresh checkout, exactly one missing
 untracked ignored Python import cache:
 
+    63f39257ba75b8cc8a8fbc8bb5c6bea8caf0d9a3ffcb29718229ba974820865c  ./__pycache__/reference.cpython-312.pyc
+
 Owner approved removing only that line from LAB76 SHA256SUMS.
 Corrected digest 31b49e6e5a908f2abede8fcdbd44b6a749d038fed2fb0b3fd47f5efe415abdb4, 199 entries,
 all corresponding tracked sources/receipts byte-exact and verified
