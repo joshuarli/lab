@@ -113,3 +113,189 @@ Initial C parser rejected quoted identifier field label "external" (no
 semantic execution). Keep exact checker receipt, use semantically
 identical bare external key per checker in both C and driver; preserve
 same nonempty imports map and all oracle/representation code.
+
+## Outcome: sustained column result materially better; whole-plan escape erases benefit
+
+Projected module generated SHA
+34cbd22425f5143c00b326f74870c841958c241d73040bbcacb5412309e496f5;
+compatibility adapter resolver SHA
+c53ffc90b26b6f94073ddb2af287ac293343d74d59ddf1ef410186cd3af7ce19.
+Actual source transform extracts original two resolver bodies with exact
+occurrence guards, replaces full row reads by typed indexed field
+projections, preserves actual ordered Site maps and exact same demangler
+calls and version key helper. Complete plan shell retains all original
+metadata/defaults; only object storage changes. No actual original
+version normalization or COMDAT rules rewritten.
+
+Independent C ordinary/forced passed full typed Object equality for all64,
+original strict/allow-multiple resolution Result equality after full
+restoration including maps/metadata/defaults and original ordered duplicate
+list, both demangling modes. Actual raw corpus has 19,850 Symbol rows,
+2,830 winning global sites, strict **success**, zero duplicate diagnostic
+lines. Thus duplicate failure is not actually exercised by this real
+unselected cohort; separate synthetic typed branch fixture verifies exact
+four ordered original diagnostics, same-Object Place/version-suffix winner,
+strong/weak replacement, distinct single-version suffix key, common/
+undefined/local exclusion, same-place identity, nonempty imports and
+retained snapshot after copied nested column update. Original and projected
+full Result equality plus independently fixed site indices/diagnostic lines.
+C stdout both routes SHA
+53a449e7834075df9fbb15e539350d4fa17cd51d16d5bead92936520542dc99a.
+All eight A/D/E/F ordinary/forced driver cases exact projected byte output
+with actual object names/row counts and whole sites/import map,
+SHA 5e04971f2d278b86feb637aa686f7c9b4c10505a2512ceba3d02c6ccd15a5796.
+Initial label syntax refusal retained, no semantic or oracle changes.
+
+Actual tiny link compatibility adapter (original public boxed API,
+projected resolve and duplicate routines via transposed full input and
+restored full output, also exact LAB72 parser restored at original parse
+boundary) passed all four exact pre-existing A/candidate normal/forced
+fixture arms. Full-link/emit-relocs/relink executable exit43, exact ELF
+and output hashes, undefined/truncated errors, RELA+CREL conversion and all
+five malformed CREL failures. Complete directories byte-identical; log SHA
+a5adc8e019bac83f32676bbce7bcaa8b41ea855759464e2baccf0d669999be86.
+This proves the original public escape API on smaller links, not sustained
+column storage through all link phases. The selection/COMDAT/group mutation
+path still needs verified representation-level integration.
+
+## Real measured retention and boundary effects
+
+All eight fresh A/D/E/F/F/E/D/A stage snapshots and eight independent
+runtime-stats arms completed exact byte output, status zero and both
+private stdin fences. Actual observed process KiB counters:
+
+| Arm | Before PSS | Retained PSS | PSS & private increase |
+|---|---:|---:|---:|
+| A0 | 56,744 | 76,036 | 19,292 |
+| D1 | 56,748 | 76,900 | 20,152 |
+| E2 | 56,736 | 69,940 | 13,204 |
+| F3 | 56,724 | 82,012 | 25,288 |
+| F4 | 56,748 | 81,532 | 24,784 |
+| E5 | 56,792 | 70,196 | 13,404 |
+| D6 | 56,684 | 76,536 | 19,852 |
+| A7 | 56,740 | 75,568 | 18,828 |
+
+All actual RSS and private increase match PSS increase. Source variants
+drop redundant source list refs before retained fence, and query result
+objects/sites/imports after fence. All fields live in retained value;
+query projects only map, names/counts, independently verified full plan
+roundtrip. Process snapshots include prep/allocator backing pages, all
+other fields, maps and retained values, **not** per-row physical heap
+attribution or exact liveness. F creates full rows while packed values
+still exist, explicitly releases redundant source list before retained
+fence; the elevated late RSS may reflect allocator-retained pages after
+restoration, not proof of duplicate logical retention. Actual observed
+track peak captures that overlap, not a theoretical layout model.
+
+Median incremental PSS/private A 19,060 KiB, D 20,002 KiB, E 13,304 KiB,
+F 25,036 KiB. E vs A -5,756 KiB/-30.20%; absolute retained PSS -5,734
+KiB/-7.56%. D vs A +942 KiB/+4.94% incremental; absolute +916 KiB/+1.21%.
+F vs A +5,976 KiB/+31.35% incremental, absolute +5,970 KiB/+7.88%.
+F vs E +11,732 KiB/+88.18% incremental, absolute +11,704 KiB/+16.70%.
+E vs D -6,698 KiB/-33.49% incremental. Small sample ranges separated,
+no larger population or CPU inference.
+
+Actual runtime-stats allocation tracking active all eight; same source and
+prep across A,D,E,F. Identical construction 651,818 events,
+152,210,459 requested bytes, peak 29,014,062, live 4,502,896. Execution:
+
+| Arm | Events | Requested bytes | Tracked peak bytes |
+|---|---:|---:|---:|
+| A0 | 1,702,068 | 279,938,425 | 45,938,294 |
+| D1 | 1,701,148 | 288,333,959 | 45,957,350 |
+| E2 | 1,622,072 | 276,702,181 | 41,133,998 |
+| F3 | 1,700,353 | 288,244,671 | 52,473,582 |
+| F4 | 1,700,385 | 288,245,439 | 52,473,654 |
+| E5 | 1,622,068 | 276,702,085 | 41,133,998 |
+| D6 | 1,701,164 | 288,334,343 | 45,957,366 |
+| A7 | 1,702,057 | 279,938,161 | 45,938,294 |
+
+E vs A medians -79,992.5 events/-4.70%, -3,236,160 requested
+bytes/-1.16%, -4,804,296 tracked peak bytes/-10.46%. Primary preregistered
+sustained gate passes (retention >10% and both allocation traffic and peak
+improve). D early reboxing vs A +8,395,858 requested bytes/+3.00%, count
+-906.5/-0.05%, peak +19,064/+0.04%. F late rebox vs A +8,306,762 requested
+bytes/+2.97%, count -1,693.5/-0.10%, peak +6,535,324/+14.23%.
+F vs E +78,299 events/+4.83%, +11,542,922 bytes/+4.17%, +11,339,620
+tracked peak/+27.57%. E vs D -79,086 events/-4.65%, -11,632,018
+bytes/-4.03%, -4,823,360 peak/-10.50%. Delaying an eventual single full
+conversion to after resolution thus does not by itself deliver a memory
+win: sustained E through the downstream owner/topology is necessary in
+this measured arm. No generalized conclusion for all layouts/boundaries.
+No timing sampled or inferred. No automatic lowering or physical dense
+layout evidence, no 1217/1309 full product or whole-link economics.
+
+## Larger-host implementation packet
+
+One common native substrate, not a parser-specific rewrite:
+1. Admit only exact homogeneous row collections with trusted producer
+   transaction. Equal column lengths, ordinal identity, explicit verified
+   row schema, complete original typed shape (including optional/version
+   and full Place values), no arbitrary malformed column input accepted.
+   Preserve original checked producer expression/fault order and cleanup,
+   atomically publish row only after all private lane appends.
+2. Keep version normalization, object selection/wrap and COMDAT mutations
+   in shared storage architecture. Use owned column mutation only if
+   exact alias/liveness proof, otherwise COW affected columns or decline
+   complete region. Preserve Site logical coordinates despite selection/
+   indices; preserve complete rows/variant and all defaults. Readonly
+   resolve and duplicates should use exact field projection without
+   arbitrary full-row materialization. Original symbol_key name/suffix
+   short-circuit/demangle and map/traversal order remain, specifically
+   same-object same-place version and duplicate rules; original errors/
+   check spans/resource/interrupt behavior must be independently qualified.
+3. Do not choose packed admission solely on producer success. Count
+   actual row/column retention and escaping full-row calls across the
+   producer -> normalized/COMDAT owner -> selection/resolve -> layout/
+   emission pipeline. LAB79 real D and F show early and late rebox penalties;
+   choose SoA only if enough downstream island remains typed/owned using
+   direct projected operations. Cost model includes column capacity,
+   alias/COW, estimated and measured rebox count, peak overlap during
+   escape; compare boxed and AoS, conservative fallback for small/dynamic
+   regions. Never stack LAB42/61 or infer additive gains.
+4. Larger host exact native gates: actual unchanged XLD consumer source
+   with native compiler and shared single-writer representation, exact
+   1217/1309 runtime closure (not available here), actual full executable/
+   relocatable/emit bytes, malformed/demangle/strict duplicate order and
+   cancellation/defer/cleanup, alias/width/optional/Place semantics, full
+   shipping Crabc and both architectures, matched build/code size/CPU/
+   allocation/RSS, actual representation and dispatch witnesses. Compare
+   whole link against original pinned product. An escape adapter only
+   proves compatibility, not sustainable physical layout or performance.
+5. XTS Cursor is not a retained homogeneous symbol table; actual
+   collection boundaries must qualify independently. Do not infer
+   ownership or representation of general value/record updates from this.
+
+Refine sustained column storage through real typed project boundaries.
+No further micro-improvement to this source probe, no production merge,
+release, native, core or speculative stack. Preserve adverse escape
+arm as primary architectural constraint.
+
+## Final actual existing gates and evidence
+
+Original 225 ELF/reloc/emit plus 108 independently prospectively frozen
+resolver/version test IDs, no overlap, exact 333 selected and completed;
+**333+333 passed** (original public escaped-row adapter, ordinary and
+forced), zero failure/skip/cancel/timeout, each actual case receipt checked.
+Actual underlying link/selection/resolve/version tests all retained, not
+merely a normed unit fixture. Not evidence of sustained storage across
+those public escapes.
+
+[Archive index](../../singularity/phase5_column_resolution/evidence/receipt-index.json)
+binds each compressed raw original. Separate exact complete tiny CLI
+manifests record every binary/text file across four identical directories;
+archive text witnesses, not redundant binaries. Generated projected
+module and adapter diff retained beside generator. Replay same exact
+verified source tar, original archive, binary directory, ordered
+extracted objects, tiny existing fixture in new isolated root:
+replay.py ROOT SOURCE_TAR ARCHIVE BINARY_DIRECTORY OBJECTS setup, then
+control, small (add tiny fixture-directory), measure. After small, existing
+333×2 via test_adapter.py ROOT BINARY_DIRECTORY. All raw archived contents
+SHA-256 checked after decompression.
+
+**Decision:** sustained source-column candidate passes material primary
+gate in actual global resolution. Early or late full-row escape erases
+gain in this experiment, and late escape materially worsens observed peak;
+require future native storage selection to own and cost the downstream
+representation. No speed/automatic compiler, native, full link closure,
+production or whole-product memory claim.
