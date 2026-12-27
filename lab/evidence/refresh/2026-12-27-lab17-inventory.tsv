@@ -1,0 +1,2685 @@
+repo	path_or_case	classification	postfix_keyword	postfix_if	record_pun_screen	map_pair_screen	bare_splice	formatted_path	run_status	desugar_rc	desugar_keywords_after	before_bytes	after_bytes
+laputa	bench/bench.xsh	test-dev	4	0	5	0	2	12	0	0	0	4566	5207
+laputa	bench/catalog.xsh	test-dev	1	0	1	0	0	0	0	0	0	543	574
+laputa	bench/firecracker_persistent.xsh	test-dev	1	0	11	0	0	5	0	0	0	5723	5819
+laputa	bench/profile_argv.xsh	test-dev	0	0	3	0	0	2	0				
+laputa	bench/registry.xsh	test-dev	11	0	0	0	0	5	0	0	0	5970	8399
+laputa	bench/scenario.xsh	test-dev	18	0	39	0	4	9	0	0	0	13218	13925
+laputa	bench/scenario_lib.xsh	test-dev	14	0	9	0	0	8	0	0	0	7877	8081
+laputa	bootstrap-llvm-seed.xsh	other	0	0	5	0	0	2	0				
+laputa	build-installer-common.xsh	other	0	0	10	0	0	5	0				
+laputa	build-installer-image.xsh	other	7	0	86	0	2	60	0	0	0	23395	23766
+laputa	ci/changes.xsh	test-dev	12	0	21	0	1	1	0	0	0	10652	10764
+laputa	ci/unpack-vm-module.xsh	test-dev	0	0	0	0	0	3	0				
+laputa	gluon/tests/benchmarks/driver.xsh	test-dev	2	0	7	0	0	4	0	0	0	7773	7777
+laputa	gluon/tests/benchmarks/gen_graph.xsh	test-dev	0	0	0	0	0	3	0				
+laputa	gluon/tests/benchmarks/libdrm.xsh	test-dev	9	0	9	1	3	15	0	0	0	16947	17003
+laputa	gluon/tests/benchmarks/test_driver.xsh	test-dev	0	0	12	0	2	18	0				
+laputa	gluon/tests/benchmarks/test_libdrm.xsh	test-dev	0	0	6	0	0	1	0				
+laputa	gluon/tests/differential/install_ids.xsh	test-dev	3	0	2	0	0	1	0	0	0	3459	3466
+laputa	gluon/tests/differential/install_snapshot.xsh	test-dev	3	0	5	0	0	1	0	0	0	2511	2518
+laputa	gluon/tests/differential/normalize.xsh	test-dev	2	0	0	0	4	0	0	0	0	3848	3853
+laputa	gluon/tests/help.xsh	test-dev	0	0	18	0	3	4	0				
+laputa	guest/asterinas/clock/entry.xsh	other	3	0	19	0	0	6	1	0	0	13722	13812
+laputa	guest/asterinas/clock/qmp-control.xsh	other	0	0	3	0	0	0	0				
+laputa	guest/asterinas/common/boot-setup.xsh	other	0	0	2	0	0	0	0				
+laputa	guest/asterinas/common/start-devices.xsh	other	0	0	2	0	0	0	0				
+laputa	guest/asterinas/device/entry.xsh	other	0	0	3	0	0	4	4				
+laputa	guest/asterinas/dhcp/entry.xsh	other	10	0	85	0	1	19	0	0	0	25152	26045
+laputa	guest/asterinas/dhcp/server-script.xsh	other	0	0	0	0	0	1	0				
+laputa	guest/asterinas/network-state/entry.xsh	other	5	0	100	0	0	0	0	0	0	28045	29313
+laputa	guest/asterinas/ssh-login/entry.xsh	other	4	0	29	0	4	1	0	0	0	9083	9269
+laputa	guest/asterinas/ssh-login/probe.xsh	other	0	0	5	0	1	1	0				
+laputa	guest/asterinas/viability/overlay/usr/lib/asterinas/boot-proof.xsh	other	4	0	4	0	0	6	3	0	0	11130	11306
+laputa	guest/bootstrap.xsh	other	0	0	16	0	0	11	0				
+laputa	guest/cloud-network-check.xsh	other	26	0	23	1	2	5	0	0	0	19670	20333
+laputa	guest/developer-oracles.xsh	other	0	0	3	0	0	1	0				
+laputa	guest/doas-qualification.xsh	other	2	0	10	0	0	1	0	0	0	7369	7696
+laputa	guest/generation-watchdog.xsh	other	0	0	2	0	0	0	0				
+laputa	guest/init-restore-proof.xsh	other	0	0	2	0	0	0	0				
+laputa	guest/installed-generation-proof.xsh	other	5	0	10	0	7	11	0	0	0	5991	6318
+laputa	guest/installed-state-boot.xsh	other	4	0	4	0	3	1	0	0	0	4769	4928
+laputa	guest/installed-state-proof.xsh	other	1	0	6	0	1	4	0	0	0	4677	5022
+laputa	guest/laputa-generation.xsh	other	0	0	7	0	0	1	0				
+laputa	guest/qemu-developer-proof.xsh	other	9	0	39	0	2	19	0	0	0	17394	18342
+laputa	guest/qemu-maintained-health.xsh	other	9	0	7	0	1	0	0	0	0	7222	7323
+laputa	guest/qemu-maintained-ntp.xsh	other	3	0	5	0	0	0	0	0	0	6479	7103
+laputa	guest/qemu-maintained-proof.xsh	other	7	0	11	0	0	1	0	0	0	6967	7831
+laputa	guest/qemu-maintained-repo.xsh	other	3	0	4	0	0	1	0	0	0	3146	3552
+laputa	guest/qemu-maintained-restore.xsh	other	1	0	42	0	2	46	0	0	0	14453	15869
+laputa	guest/qemu-self-hosting-proof.xsh	other	1	0	2	0	0	1	0	0	0	1703	1788
+laputa	guest/qemu-tinyland-audio-proof.xsh	other	1	0	5	0	3	3	0	0	0	9991	10562
+laputa	guest/qemu-tinyland-browser-proof.xsh	other	7	0	13	0	0	20	0	0	0	13961	14311
+laputa	guest/qemu-tinyland-ghostty-proof.xsh	other	8	0	16	0	0	19	0	0	0	16388	16838
+laputa	guest/qemu-tinyland-venus-proof.xsh	other	5	0	11	0	0	14	0	0	0	10530	10959
+laputa	guest/qemu-workstation-census.xsh	other	11	0	23	0	1	12	0	0	0	11505	11690
+laputa	guest/qemu-workstation-input.xsh	other	0	0	2	0	1	2	0				
+laputa	guest/qemu-workstation-presentation.xsh	other	7	0	33	0	0	4	0	0	0	11908	12358
+laputa	guest/qemu-workstation-proof.xsh	other	9	0	34	0	0	13	0	0	0	19808	20940
+laputa	guest/qemu-workstation-session.xsh	other	11	0	31	0	5	22	0	0	0	37927	38869
+laputa	guest/repo-snapshot-guest.xsh	other	0	0	7	0	0	0	0				
+laputa	guest/repo-snapshot-server.xsh	other	0	0	3	0	0	5	0				
+laputa	guest/rescue-proof.xsh	other	3	0	2	0	1	1	1	0	0	2389	2632
+laputa	guest/self-hosting-replay.xsh	other	2	0	3	0	0	2	0	0	0	1099	1290
+laputa	guest/storage-recovery-proof.xsh	other	0	0	2	0	0	2	0				
+laputa	guest/trust-guest-init.xsh	other	0	0	2	0	0	0	0				
+laputa	guest/trust-guest.xsh	other	0	0	4	0	0	1	0				
+laputa	guest/trust-policy-client.xsh	other	0	0	1	0	0	1	0				
+laputa	infra/asterinas/account-native.xsh	other	0	0	3	2	0	3	0				
+laputa	infra/asterinas/build-image.xsh	other	0	0	4	0	0	7	0				
+laputa	infra/asterinas/build-native-fixture.xsh	other	8	0	22	0	2	12	2	0	0	5517	5845
+laputa	infra/asterinas/cancellable.xsh	other	3	0	19	1	0	0	1	0	0	4296	4307
+laputa	infra/asterinas/clean.xsh	other	2	0	6	0	0	0	0	0	0	1550	1588
+laputa	infra/asterinas/compose-image.xsh	other	0	0	14	0	0	2	0				
+laputa	infra/asterinas/cpu_budget.xsh	other	0	0	2	0	1	0	0				
+laputa	infra/asterinas/fetch-firecracker.xsh	other	0	0	5	0	0	2	0				
+laputa	infra/asterinas/fetch-plan-sources.xsh	other	0	0	4	0	0	0	0				
+laputa	infra/asterinas/fetch.xsh	other	1	0	14	0	1	2	0	0	0	3342	3418
+laputa	infra/asterinas/guest_protocol.xsh	other	0	0	3	0	3	0	0				
+laputa	infra/asterinas/inject-guest-file.xsh	other	1	0	18	0	1	5	0	0	0	3165	3232
+laputa	infra/asterinas/ktest.xsh	other	0	0	9	0	1	0	0				
+laputa	infra/asterinas/linux-reference.xsh	other	5	0	6	0	0	7	1	0	0	2426	2645
+laputa	infra/asterinas/native-batches.xsh	other	4	0	37	1	0	9	0	0	0	9403	9695
+laputa	infra/asterinas/native-fixture-root.xsh	other	1	0	7	0	0	1	0	0	0	3500	3648
+laputa	infra/asterinas/pack-initramfs.xsh	other	1	0	26	0	1	6	0	0	0	2844	2894
+laputa	infra/asterinas/preflight.xsh	other	0	0	13	0	0	2	0				
+laputa	infra/asterinas/prepare-xsh.xsh	other	0	0	2	0	0	0	0				
+laputa	infra/asterinas/published-inputs.xsh	other	1	0	24	0	0	3	0	0	0	5077	5280
+laputa	infra/asterinas/qualify-cohort.xsh	other	6	0	48	0	3	16	1	0	0	12407	12503
+laputa	infra/asterinas/qualify.xsh	other	16	0	62	0	2	9	1	0	0	11564	12542
+laputa	infra/asterinas/resource_sampler.xsh	other	11	0	4	0	0	6	0	0	0	3916	3978
+laputa	infra/asterinas/resources.xsh	other	4	0	19	0	2	10	1	0	0	7203	7543
+laputa	infra/asterinas/run-guest-case.xsh	other	9	0	65	0	8	26	1	0	0	12234	13393
+laputa	infra/asterinas/run-ktest.xsh	other	3	0	8	0	1	9	1	0	0	2663	2823
+laputa	infra/asterinas/run-linux.xsh	other	0	0	9	0	0	2	0				
+laputa	infra/asterinas/run-native-linux.xsh	other	0	0	9	0	0	0	0				
+laputa	infra/asterinas/run-storage-vm.xsh	other	0	0	10	0	0	5	0				
+laputa	infra/asterinas/run-test-vm.xsh	other	9	0	27	0	1	4	0	0	0	7506	7655
+laputa	infra/asterinas/run-witness.xsh	other	5	0	45	0	0	18	0	0	0	7430	7744
+laputa	infra/asterinas/rust_toolchain.xsh	other	1	0	10	0	0	1	0	0	0	4279	4415
+laputa	infra/asterinas/setup.xsh	other	9	0	83	0	1	37	0	0	0	38979	40106
+laputa	infra/asterinas/setup_inputs.xsh	other	4	0	38	0	3	8	0	0	0	13507	14045
+laputa	infra/asterinas/stage-xsh-test.xsh	test-dev	1	0	9	0	0	8	0	0	0	5073	5104
+laputa	infra/asterinas/storage-cohort.xsh	other	17	0	167	0	5	76	1	0	0	27969	28148
+laputa	infra/asterinas/viability.xsh	other	14	0	93	1	4	45	0	0	0	31448	32097
+laputa	infra/asterinas/viability_bundle.xsh	other	0	0	0	0	0	4	0				
+laputa	infra/asterinas/xsh_source.xsh	other	2	0	19	0	2	10	0	0	0	6002	6181
+laputa	infra/mirror/fetch_pnpm.xsh	other	4	0	3	0	0	1	0	0	0	2724	2848
+laputa	installer/desktop_account.xsh	other	0	0	4	0	1	4	0				
+laputa	installer/disk_layout.xsh	other	0	0	22	0	0	0	0				
+laputa	installer/disk_selection.xsh	other	9	1	4	0	1	13	0	0	0	6105	6149
+laputa	installer/host.xsh	other	4	0	8	0	0	8	0	0	0	4545	4720
+laputa	installer/package_roots_host.xsh	other	0	0	8	0	2	2	0				
+laputa	installer/payload.xsh	other	0	0	4	0	0	0	0				
+laputa	installer/phase.xsh	other	2	0	16	0	0	2	0	0	0	4958	5024
+laputa	installer/rootfs_size.xsh	other	1	0	2	0	0	0	0	0	0	2378	2380
+laputa	installer/setup-laputa.xsh	other	8	0	53	0	0	22	0	0	0	22040	22651
+laputa	installer/state_seed.xsh	other	0	0	0	0	0	13	0				
+laputa	installer/verify-medium.xsh	other	0	0	4	0	0	1	0				
+laputa	installer-disk-test.xsh	test-dev	0	0	113	0	2	35	0				
+laputa	installer-generation-test.xsh	test-dev	0	0	9	0	0	6	0				
+laputa	installer-qemu-manual.xsh	other	3	0	12	0	0	5	0	0	0	2778	2827
+laputa	installer-qemu-test.xsh	test-dev	0	0	37	0	0	12	0				
+laputa	installer-size.xsh	other	2	0	6	0	0	13	0	0	0	2910	2948
+laputa	laputa.xsh	other	0	0	4	0	0	0	0				
+laputa	packages/alsa-lib/PKGBUILD.xsh	other	1	0	12	0	4	28	0	0	0	10807	10826
+laputa	packages/alsa-lib/proof.xsh	other	0	0	3	0	0	10	0				
+laputa	packages/alsa-ucm-conf/PKGBUILD.xsh	other	0	0	1	0	0	3	0				
+laputa	packages/alsa-ucm-conf/proof.xsh	other	0	0	0	0	0	5	0				
+laputa	packages/alsa-utils-minimal/PKGBUILD.xsh	other	0	0	4	0	3	10	0				
+laputa	packages/alsa-utils-minimal/proof.xsh	other	0	0	24	0	1	10	0				
+laputa	packages/amd-ucode/PKGBUILD.xsh	other	0	0	2	0	0	9	0				
+laputa	packages/amd-ucode/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/baselayout/PKGBUILD.xsh	other	0	0	1	0	0	5	0				
+laputa	packages/baselayout/files/rootfs/usr/lib/laputa-devices/device_nodes.xsh	other	12	0	21	0	0	6	0	0	0	8198	8418
+laputa	packages/baselayout/files/rootfs/usr/lib/laputa-devices/device_policy.xsh	other	1	0	1	0	0	0	0	0	0	3301	3972
+laputa	packages/baselayout/files/rootfs/usr/lib/laputa-devices/devices.xsh	other	0	0	2	0	0	0	0				
+laputa	packages/baselayout/proof.xsh	other	0	0	0	0	0	1	0				
+laputa	packages/bison/PKGBUILD.xsh	other	1	0	9	0	0	8	0	0	0	21768	21770
+laputa	packages/bison/files/bison.xsh	other	17	0	27	0	1	7	0	0	0	33927	33961
+laputa	packages/bison/proof.xsh	other	0	0	6	0	0	10	0				
+laputa	packages/build-essential-native/proof.xsh	other	0	0	1	0	0	3	0				
+laputa	packages/buildlib/PKGBUILD.xsh	other	0	0	1	0	0	3	0				
+laputa	packages/buildlib/proof.xsh	other	0	0	0	0	0	3	0				
+laputa	packages/ca-certificates/PKGBUILD.xsh	other	0	0	3	0	0	7	0				
+laputa	packages/ca-certificates/proof.xsh	other	0	0	0	0	0	6	0				
+laputa	packages/cargo/PKGBUILD.xsh	other	0	0	4	0	0	10	0				
+laputa	packages/cargo/proof.xsh	other	0	0	4	0	0	18	0				
+laputa	packages/chromium/PKGBUILD.xsh	other	1	0	2	0	0	9	0	0	0	4516	4538
+laputa	packages/chromium/proof.xsh	other	7	0	2	0	1	17	0	0	0	7081	7475
+laputa	packages/cmake/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/cmake/proof.xsh	other	0	0	3	0	0	11	0				
+laputa	packages/crabtables/PKGBUILD.xsh	other	0	0	10	0	0	15	0				
+laputa	packages/crabtables/proof.xsh	other	0	0	2	0	0	7	0				
+laputa	packages/crabtables/service.xsh	other	0	0	3	0	0	0	0				
+laputa	packages/doas-rs/PKGBUILD.xsh	other	0	0	8	0	0	14	0				
+laputa	packages/doas-rs/proof.xsh	other	0	0	2	0	0	7	2				
+laputa	packages/e/PKGBUILD.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/e/proof.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/e2fsprogs/PKGBUILD.xsh	other	0	0	51	0	8	15	0				
+laputa	packages/e2fsprogs/proof.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/epsh/PKGBUILD.xsh	other	0	0	6	0	0	11	0				
+laputa	packages/epsh/proof.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/eudev-lite/PKGBUILD.xsh	other	0	0	7	0	0	7	0				
+laputa	packages/eudev-lite/proof.xsh	other	0	0	3	0	0	2	1				
+laputa	packages/expat/PKGBUILD.xsh	other	0	0	3	0	0	1	0				
+laputa	packages/expat/proof.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/fastermod/PKGBUILD.xsh	other	0	0	2	0	0	7	0				
+laputa	packages/fastermod/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/ffmpeg/PKGBUILD.xsh	other	0	0	4	0	0	18	0				
+laputa	packages/ffmpeg/proof.xsh	other	0	0	5	0	0	7	0				
+laputa	packages/flex/PKGBUILD.xsh	other	0	0	9	0	0	3	0				
+laputa	packages/flex/files/flex.xsh	other	10	0	26	0	1	3	0	0	0	18052	18072
+laputa	packages/flex/proof.xsh	other	0	0	3	0	0	11	0				
+laputa	packages/font-ttc-noto-sans-cjk/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/font-ttc-noto-sans-cjk/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/font-ttf-dejavu-sans/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/font-ttf-dejavu-sans/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/font-ttf-hack/PKGBUILD.xsh	other	0	0	0	0	0	1	0				
+laputa	packages/font-ttf-noto-color-emoji/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/font-ttf-noto-color-emoji/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/font-ttf-noto-sans-devanagari/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/font-ttf-noto-sans-devanagari/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/font-ttf-noto-sans-thai/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/font-ttf-noto-sans-thai/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/fontconfig/PKGBUILD.xsh	other	1	0	3	0	0	4	0	0	0	5735	5937
+laputa	packages/fontconfig/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/fontconfig/tests/reproducibility.xsh	test-dev	0	0	2	0	0	2	0				
+laputa	packages/freetype/PKGBUILD.xsh	other	0	0	2	0	0	0	0				
+laputa	packages/freetype/proof.xsh	other	0	0	2	0	0	7	0				
+laputa	packages/fz/PKGBUILD.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/fz/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/gh/PKGBUILD.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/gh/proof.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/ghostty-custom/PKGBUILD.xsh	other	0	0	4	0	0	2	0				
+laputa	packages/ghostty-custom/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/git/PKGBUILD.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/git/proof.xsh	other	0	0	18	0	2	9	0				
+laputa	packages/gluon/PKGBUILD.xsh	other	0	0	7	0	0	14	0				
+laputa	packages/gluon/proof.xsh	other	0	0	2	0	0	12	0				
+laputa	packages/gnu-stubs/PKGBUILD.xsh	other	0	0	12	0	0	24	0				
+laputa	packages/gnu-stubs/proof.xsh	other	0	0	1	0	0	3	0				
+laputa	packages/gzip/PKGBUILD.xsh	other	0	0	3	0	2	1	0				
+laputa	packages/gzip/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/harfbuzz/PKGBUILD.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/harfbuzz/proof.xsh	other	0	0	2	0	1	11	0				
+laputa	packages/iptables/PKGBUILD.xsh	other	2	0	19	0	8	6	0	0	0	7496	7521
+laputa	packages/iptables/proof.xsh	other	0	0	3	0	1	9	0				
+laputa	packages/jaq/PKGBUILD.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/jaq/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/laputa-audio/PKGBUILD.xsh	other	0	0	0	0	0	3	0				
+laputa	packages/laputa-audio/audio.xsh	other	5	0	6	0	0	2	2	0	0	4952	5051
+laputa	packages/laputa-audio/levels-service.xsh	other	0	0	3	0	0	0	0				
+laputa	packages/laputa-audio/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/laputa-audio/route.xsh	other	7	0	0	0	0	0	0	0	0	3803	3875
+laputa	packages/laputa-backup/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/laputa-backup/proof.xsh	other	0	0	0	0	0	2	0				
+laputa	packages/laputa-diagnostics/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/laputa-diagnostics/proof.xsh	other	0	0	0	0	0	2	0				
+laputa	packages/laputa-efi-stub/PKGBUILD.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/laputa-efi-stub/proof.xsh	other	0	0	0	0	0	1	0				
+laputa	packages/laputa-fs/PKGBUILD.xsh	other	0	0	4	0	0	4	0				
+laputa	packages/laputa-fs/files/fat-put.xsh	other	1	0	29	0	0	2	0	0	0	6650	6693
+laputa	packages/laputa-fs/files/fsck.ext4.xsh	other	1	0	14	0	0	1	0	0	0	4189	4191
+laputa	packages/laputa-fs/files/mkfs.ext4.xsh	other	11	0	118	0	0	4	0	0	0	25848	26215
+laputa	packages/laputa-fs/files/mkfs.vfat.xsh	other	5	0	8	0	0	2	0	0	0	4490	4501
+laputa	packages/laputa-net/PKGBUILD.xsh	other	0	0	4	0	0	9	0				
+laputa	packages/laputa-net/dhcp-eth0.xsh	other	0	0	4	0	0	1	0				
+laputa	packages/laputa-net/network_kernel.xsh	other	7	0	44	0	0	0	0	0	0	19019	19747
+laputa	packages/laputa-net/network_plan.xsh	other	26	0	9	0	2	0	0	0	0	17713	18346
+laputa	packages/laputa-net/proof.xsh	other	0	0	0	0	0	6	0				
+laputa	packages/laputa-net-ipv6/PKGBUILD.xsh	other	0	0	9	0	0	9	0				
+laputa	packages/laputa-net-ipv6/dhcp6-client.xsh	other	0	0	8	0	0	0	0				
+laputa	packages/laputa-net-ipv6/dhcp6-eth0.xsh	other	3	1	21	0	0	0	0	0	0	6042	6096
+laputa	packages/laputa-net-ipv6/dhcp6_client.xsh	other	12	0	61	0	0	2	0	0	0	16655	16877
+laputa	packages/laputa-net-ipv6/dhcp6_machine.xsh	other	30	0	81	0	1	0	0	0	0	17891	18084
+laputa	packages/laputa-net-ipv6/dhcp6_wire.xsh	other	22	0	22	0	0	0	0	0	0	10459	10890
+laputa	packages/laputa-net-ipv6/proof.xsh	other	0	0	0	0	0	9	0				
+laputa	packages/laputa-net-ipv6/ra-eth0.xsh	other	4	0	10	0	0	1	0	0	0	6992	7028
+laputa	packages/laputa-net-ipv6/ra-resolver.xsh	other	0	0	8	0	0	0	0				
+laputa	packages/laputa-net-ipv6/ra_resolver.xsh	other	21	0	38	0	2	1	0	0	0	17642	18102
+laputa	packages/laputa-pager/PKGBUILD.xsh	other	0	0	1	0	0	6	0				
+laputa	packages/laputa-pager/document.xsh	other	12	0	18	0	1	0	0	0	0	4529	4588
+laputa	packages/laputa-pager/less.xsh	other	29	0	47	0	1	2	0	0	0	26848	27328
+laputa	packages/laputa-pager/proof.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/laputa-pager/text.xsh	other	8	0	14	0	1	0	0	0	0	5542	5566
+laputa	packages/laputa-pm/PKGBUILD.xsh	other	0	0	6	0	0	9	0				
+laputa	packages/laputa-pm/proof.xsh	other	0	0	0	0	0	2	0				
+laputa	packages/laputa-syslog/PKGBUILD.xsh	other	0	0	1	0	0	1	0				
+laputa	packages/laputa-syslog/proof.xsh	other	0	0	0	0	0	1	0				
+laputa	packages/laputa-syslog/service.xsh	other	0	0	2	0	0	0	0				
+laputa	packages/laputa-timers/PKGBUILD.xsh	other	0	0	3	0	0	6	0				
+laputa	packages/laputa-timers/proof.xsh	other	0	0	0	0	0	4	0				
+laputa	packages/laputa-timers/run.xsh	other	0	0	8	0	1	0	0				
+laputa	packages/laputa-timers/service.xsh	other	1	0	2	0	0	1	0	0	0	1872	1889
+laputa	packages/libcap/PKGBUILD.xsh	other	0	0	20	0	9	15	0				
+laputa	packages/libcap/proof.xsh	other	1	0	4	0	0	18	0	0	0	6196	6198
+laputa	packages/libdrm/PKGBUILD.xsh	other	0	0	6	0	0	0	0				
+laputa	packages/libdrm/proof.xsh	other	0	0	3	0	0	3	0				
+laputa	packages/libevent/PKGBUILD.xsh	other	0	0	3	0	0	2	0				
+laputa	packages/libevent/proof.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/libffi/PKGBUILD.xsh	other	0	0	15	0	2	9	0				
+laputa	packages/libffi/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/libnl3/PKGBUILD.xsh	other	0	0	13	0	0	20	0				
+laputa	packages/libnl3/proof.xsh	other	1	0	2	0	0	6	0	0	0	1323	1325
+laputa	packages/libpng/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/libpng/proof.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/libva/PKGBUILD.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/libva/proof.xsh	other	0	0	3	0	0	3	0				
+laputa	packages/libxkbcommon/PKGBUILD.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/libxkbcommon/proof.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/linux/PKGBUILD-aarch64.xsh	other	0	0	21	0	12	9	0				
+laputa	packages/linux/PKGBUILD-build.xsh	other	0	0	9	0	0	4	0				
+laputa	packages/linux/PKGBUILD-shared.xsh	other	5	0	57	0	0	12	0	0	0	23478	23611
+laputa	packages/linux/PKGBUILD-x86_64.xsh	other	4	0	18	0	6	7	0	0	0	24866	24891
+laputa	packages/linux/PKGBUILD.xsh	other	0	0	1	0	0	1	0				
+laputa	packages/linux/check_config.xsh	other	0	0	2	0	0	7	0				
+laputa	packages/linux/config_drift.xsh	other	1	0	0	0	0	0	0	0	0	1264	1266
+laputa	packages/linux/confine.xsh	other	5	0	6	0	10	10	0	0	0	7217	7966
+laputa	packages/linux/efi-stubcopy.xsh	other	1	0	2	0	0	4	0	0	0	1259	1288
+laputa	packages/linux/kbuild-archive-analysis-worker.xsh	other	0	0	1	0	0	3	0				
+laputa	packages/linux/kbuild-pool-worker.xsh	other	0	0	4	0	0	5	0				
+laputa	packages/linux/kbuild.xsh	other	115	0	534	0	40	170	0	0	0	191249	192526
+laputa	packages/linux/kbuild_verify.xsh	other	1	0	10	0	0	9	0	0	0	6581	7045
+laputa	packages/linux/linux_config.xsh	other	2	0	2	0	0	2	0	0	0	1766	1770
+laputa	packages/linux/parser_gen.xsh	other	2	0	3	0	0	2	0	0	0	3477	3481
+laputa	packages/linux/proof.xsh	other	1	0	1	0	0	5	0	0	0	2823	2827
+laputa	packages/linux/tests/main.xsh	test-dev	2	0	197	0	2	228	0	0	0	81154	84314
+laputa	packages/linux/tests/proof_contract.xsh	test-dev	0	0	9	0	0	6	0				
+laputa	packages/linux/tests/pyramid.xsh	test-dev	0	0	40	0	5	50	0				
+laputa	packages/linux-exec-trace/PKGBUILD.xsh	other	1	0	2	0	0	9	0	0	0	2837	2941
+laputa	packages/linux-exec-trace/proof.xsh	other	0	0	0	0	0	2	0				
+laputa	packages/linux-headers/PKGBUILD-build.xsh	other	3	0	3	0	0	16	0	0	0	4408	4433
+laputa	packages/linux-headers/PKGBUILD.xsh	other	0	0	1	0	0	1	0				
+laputa	packages/linux-headers/proof.xsh	other	1	0	1	0	0	7	0	0	0	1604	1651
+laputa	packages/linux-headers/uapi.xsh	other	13	0	3	0	0	1	0	0	0	9404	9446
+laputa	packages/linux-hwsim/PKGBUILD.xsh	other	1	0	3	0	0	8	0	0	0	2506	2588
+laputa	packages/linux-hwsim/proof.xsh	other	0	0	0	0	0	2	0				
+laputa	packages/linux-pam/PKGBUILD.xsh	other	0	0	3	0	0	5	0				
+laputa	packages/linux-pam/proof.xsh	other	0	0	2	0	0	10	0				
+laputa	packages/llvm-static/PKGBUILD.xsh	other	0	0	4	0	1	5	0				
+laputa	packages/llvm-static/proof.xsh	other	0	0	2	0	1	10	0				
+laputa	packages/llvm-toolchain/PKGBUILD.xsh	other	2	0	6	0	0	20	0	0	0	15996	16068
+laputa	packages/llvm-toolchain/proof.xsh	other	1	0	10	0	0	41	0	0	0	10442	10457
+laputa	packages/m4/PKGBUILD.xsh	other	0	0	1	0	0	1	0				
+laputa	packages/m4/files/m4.xsh	other	65	0	156	0	3	6	1	0	0	71283	71603
+laputa	packages/m4/proof.xsh	other	1	0	4	0	0	11	0	0	0	5427	5462
+laputa	packages/make/PKGBUILD.xsh	other	0	0	3	0	2	1	0				
+laputa	packages/make/proof.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/man-pages/PKGBUILD.xsh	other	2	0	3	0	0	3	0	0	0	2360	2375
+laputa	packages/man-pages/proof.xsh	other	0	0	4	0	1	8	0				
+laputa	packages/mandoc/PKGBUILD.xsh	other	0	0	17	0	4	11	0				
+laputa	packages/mandoc/proof.xsh	other	0	0	5	0	0	23	0				
+laputa	packages/mandoc/tests/fixtures/index_race.xsh	test-dev	0	0	4	0	0	31	0				
+laputa	packages/mandoc/tests/manual_index.xsh	test-dev	1	0	23	0	0	41	0	0	0	9041	9400
+laputa	packages/mesa/PKGBUILD.xsh	other	3	0	3	0	1	6	0	0	0	17562	17639
+laputa	packages/mesa/proof.xsh	other	0	0	3	0	0	13	0				
+laputa	packages/mesa-venus/PKGBUILD.xsh	other	1	0	3	0	1	3	0	0	0	12008	12009
+laputa	packages/mesa-venus/proof.xsh	other	0	0	3	0	0	3	0				
+laputa	packages/musl/PKGBUILD.xsh	other	1	0	33	0	3	31	0	0	0	15166	15225
+laputa	packages/musl/proof.xsh	other	4	0	68	0	0	62	0	0	0	33809	34236
+laputa	packages/ntpd-rs/PKGBUILD.xsh	other	0	0	10	0	0	16	0				
+laputa	packages/ntpd-rs/launch.xsh	other	0	0	5	0	0	1	0				
+laputa	packages/ntpd-rs/proof.xsh	other	0	0	3	0	0	6	1				
+laputa	packages/ntpd-rs/service.xsh	other	0	0	3	0	0	0	0				
+laputa	packages/oxish/PKGBUILD.xsh	other	0	0	2	0	0	8	0				
+laputa	packages/oxish/hostkey.xsh	other	1	0	3	0	0	1	0	0	0	1276	1300
+laputa	packages/oxish/proof.xsh	other	1	0	15	0	0	18	3	0	0	5375	5494
+laputa	packages/oxish/service.xsh	other	1	0	13	0	0	0	0	0	0	2983	2976
+laputa	packages/oxish-client/PKGBUILD.xsh	other	0	0	1	0	0	4	0				
+laputa	packages/oxish-client/proof.xsh	other	0	0	3	0	0	2	0				
+laputa	packages/perf/PKGBUILD.xsh	other	1	0	27	0	19	9	0	0	0	26009	26028
+laputa	packages/perf/proof.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/pkgconf/PKGBUILD.xsh	other	0	0	20	0	0	12	0				
+laputa	packages/pkgconf/proof.xsh	other	1	0	39	0	2	12	1	0	0	5510	5512
+laputa	packages/play/PKGBUILD.xsh	other	0	0	1	0	0	1	0				
+laputa	packages/play/proof.xsh	other	0	0	2	0	10	5	0				
+laputa	packages/rust-fontconfig/PKGBUILD.xsh	other	0	0	16	0	0	29	0				
+laputa	packages/rust-fontconfig/proof.xsh	other	0	0	5	0	1	17	0				
+laputa	packages/rust-nightly/PKGBUILD.xsh	other	0	0	5	0	0	7	0				
+laputa	packages/rust-nightly/proof.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/rustic/PKGBUILD.xsh	other	0	0	13	0	0	18	0				
+laputa	packages/rustic/proof.xsh	other	0	0	2	0	0	9	0				
+laputa	packages/seatd-rs/PKGBUILD.xsh	other	0	0	9	0	0	14	0				
+laputa	packages/seatd-rs/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/strace/PKGBUILD.xsh	other	3	0	25	0	10	18	0	0	0	14613	14617
+laputa	packages/strace/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/tailscale/PKGBUILD.xsh	other	0	0	8	0	0	9	0				
+laputa	packages/tailscale/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/tailscale/service.xsh	other	1	0	2	0	0	0	0	0	0	1489	1491
+laputa	packages/tic/PKGBUILD.xsh	other	2	0	2	0	0	1	0	0	0	3448	3452
+laputa	packages/tic/files/tic.xsh	other	52	0	131	3	33	6	0	0	0	58560	58856
+laputa	packages/tic/proof.xsh	other	0	0	1	0	0	7	0				
+laputa	packages/tinyland/PKGBUILD.xsh	other	0	0	8	0	0	13	0				
+laputa	packages/tinyland/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/tinyland-launcher/PKGBUILD.xsh	other	0	0	5	0	2	13	0				
+laputa	packages/tinyland-launcher/proof.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/tmux/PKGBUILD.xsh	other	0	0	6	0	3	2	0				
+laputa	packages/tmux/files/generated/gen-tty-term-builtin.xsh	other	7	0	8	2	1	2	0	0	0	8541	8686
+laputa	packages/tmux/proof.xsh	other	0	0	8	0	0	15	3				
+laputa	packages/tzdata/PKGBUILD.xsh	other	0	0	2	0	1	5	0				
+laputa	packages/tzdata/proof.xsh	other	0	0	2	0	0	8	0				
+laputa	packages/upstream_pins.xsh	other	0	0	0	0	0	3	0				
+laputa	packages/utf8proc/PKGBUILD.xsh	other	0	0	3	0	0	0	0				
+laputa	packages/utf8proc/proof.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/uv/PKGBUILD.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/uv/proof.xsh	other	0	0	2	0	0	12	0				
+laputa	packages/vulkan-headers/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/vulkan-loader/proof.xsh	other	0	0	2	0	0	4	0				
+laputa	packages/wayland-dev/PKGBUILD.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/wayland-dev/proof.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/wayland-libs-client/PKGBUILD.xsh	other	0	0	3	0	0	8	0				
+laputa	packages/wayland-libs-client/proof.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/wayland-libs-cursor/PKGBUILD.xsh	other	0	0	2	0	0	8	0				
+laputa	packages/wayland-libs-cursor/proof.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/wayland-libs-server/PKGBUILD.xsh	other	0	0	3	0	0	8	0				
+laputa	packages/wayland-libs-server/proof.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/wayland-protocols/PKGBUILD.xsh	other	0	0	2	0	0	6	0				
+laputa	packages/wayland-protocols/proof.xsh	other	0	0	0	0	0	3	0				
+laputa	packages/wireless-regdb/PKGBUILD.xsh	other	0	0	3	0	0	4	0				
+laputa	packages/wireless-regdb/proof.xsh	other	0	0	0	0	0	3	0				
+laputa	packages/wl-clipboard/PKGBUILD.xsh	other	0	0	2	0	0	2	0				
+laputa	packages/wpa_supplicant/PKGBUILD.xsh	other	0	0	4	0	0	3	0				
+laputa	packages/wpa_supplicant/objects.xsh	other	0	0	17	0	0	6	0				
+laputa	packages/wpa_supplicant/proof.xsh	other	0	0	2	0	0	8	0				
+laputa	packages/wpa_supplicant-ap/PKGBUILD.xsh	other	0	0	2	0	4	0	0				
+laputa	packages/wpa_supplicant-ap/proof.xsh	other	0	0	0	0	0	1	0				
+laputa	packages/xfsprogs/PKGBUILD.xsh	other	0	0	14	0	10	13	0				
+laputa	packages/xfsprogs/proof.xsh	other	0	0	2	0	0	5	0				
+laputa	packages/xinfra/PKGBUILD.xsh	other	0	0	5	0	0	7	0				
+laputa	packages/xinfra/proof.xsh	other	0	0	2	0	0	3	0				
+laputa	packages/xinit/PKGBUILD.xsh	other	0	0	1	0	0	3	0				
+laputa	packages/xkeyboard-config/PKGBUILD.xsh	other	0	0	1	0	0	16	0				
+laputa	packages/xkeyboard-config/proof.xsh	other	0	0	0	0	0	3	0				
+laputa	packages/xsh/PKGBUILD.xsh	other	1	0	2	0	0	12	0	0	0	7480	7594
+laputa	packages/xsh/proof.xsh	other	0	0	0	0	0	9	0				
+laputa	packages/xsh/xsh-login.xsh	other	0	0	2	0	0	1	0				
+laputa	packages/zlib/PKGBUILD.xsh	other	0	0	3	0	0	0	0				
+laputa	packages/zlib/proof.xsh	other	0	0	2	0	0	7	0				
+laputa	packages/zlib-rs/PKGBUILD.xsh	other	0	0	14	0	0	26	0				
+laputa	packages/zlib-rs/proof.xsh	other	0	0	2	0	0	8	0				
+laputa	pm/build.xsh	other	8	0	24	0	0	30	0	0	0	8676	8724
+laputa	pm/catalog.xsh	other	2	0	5	0	5	2	0	0	0	3597	3642
+laputa	pm/cli.xsh	other	3	0	44	0	0	5	0	0	0	12450	12556
+laputa	pm/confined.xsh	other	0	0	11	0	1	3	0				
+laputa	pm/elfdeps.xsh	other	40	0	39	0	0	18	0	0	0	15912	16490
+laputa	pm/env.xsh	other	0	0	12	0	0	2	0				
+laputa	pm/execute.xsh	other	14	0	78	0	2	19	0	0	0	20027	20282
+laputa	pm/fingerprint.xsh	other	15	0	13	0	1	9	0	0	0	11609	11846
+laputa	pm/generation.xsh	other	4	0	29	0	0	4	0	0	0	29822	29979
+laputa	pm/generation_adapter.xsh	other	1	0	22	0	0	6	0	0	0	9247	9415
+laputa	pm/graph.xsh	other	6	0	10	0	0	0	0	0	0	10978	11029
+laputa	pm/local.xsh	other	5	0	22	0	0	14	0	0	0	13784	13801
+laputa	pm/maintainer.xsh	other	0	0	4	0	0	0	0				
+laputa	pm/ninja.xsh	other	0	0	2	0	0	0	0				
+laputa	pm/payload_archive.xsh	other	0	0	3	0	0	5	0				
+laputa	pm/plan.xsh	other	16	0	36	0	1	3	0	0	0	23903	23992
+laputa	pm/plan_json.xsh	other	0	0	11	0	0	1	0				
+laputa	pm/proof.xsh	other	7	0	16	0	0	11	0	0	0	10201	10248
+laputa	pm/recipe.xsh	other	6	0	32	0	0	5	0	0	0	15633	15733
+laputa	pm/recipe_hooks.xsh	other	0	0	8	0	0	0	0				
+laputa	pm/remote.xsh	other	8	0	42	0	0	7	0	0	0	18412	18721
+laputa	pm/repo.xsh	other	4	0	48	0	0	17	0	0	0	15348	15793
+laputa	pm/repo_build_command.xsh	other	0	0	4	0	0	0	0				
+laputa	pm/repo_plan_command.xsh	other	0	0	15	0	0	2	0				
+laputa	pm/repo_root.xsh	other	3	0	0	0	0	3	0	0	0	1089	1095
+laputa	pm/repo_snapshot.xsh	other	3	0	13	0	0	5	0	0	0	14114	14556
+laputa	pm/root.xsh	other	8	0	28	0	0	17	0	0	0	34697	35011
+laputa	pm/rust.xsh	other	1	0	2	0	0	1	0	0	0	832	834
+laputa	pm/sources.xsh	other	22	0	80	0	0	25	0	0	0	30779	31038
+laputa	pm/store.xsh	other	6	0	56	0	0	21	0	0	0	25286	25371
+laputa	pm/target.xsh	other	0	0	2	0	0	0	0				
+laputa	pm/types.xsh	other	0	0	26	0	0	0	0				
+laputa	pm/util.xsh	other	18	0	20	0	0	16	0	0	0	13152	13206
+laputa	pm.xsh	other	0	0	39	0	0	1	0				
+laputa	profiles/qemu-tinyland-audio.xsh	other	0	0	0	0	1	0	0				
+laputa	profiles/qemu-tinyland-browser/usr/lib/laputa/browser-audit.xsh	other	3	0	4	0	1	4	0	0	0	5758	6339
+laputa	profiles/qemu-tinyland-browser/usr/lib/laputa/browser-fixture-server.xsh	other	1	0	6	0	0	3	0	0	0	8162	8195
+laputa	profiles/qemu-tinyland-browser/usr/lib/laputa/browser.xsh	other	1	0	1	0	3	2	0	0	0	1171	1253
+laputa	profiles/qemu-tinyland-browser/usr/lib/laputa/tinyland-browser-client.xsh	other	3	0	40	0	2	19	0	0	0	14011	14320
+laputa	profiles/qemu-tinyland-browser.xsh	other	0	0	0	0	1	0	0				
+laputa	profiles/qemu-tinyland-ghostty/usr/lib/laputa/tinyland-ghostty-read.xsh	other	0	0	0	0	0	4	0				
+laputa	profiles/qemu-tinyland-ghostty/usr/lib/laputa/tinyland-launch.xsh	other	0	0	5	0	0	1	0				
+laputa	profiles/qemu-tinyland-ghostty/usr/lib/laputa/tinyland-play-proof.xsh	other	1	0	7	0	0	6	0	0	0	4497	4601
+laputa	profiles/qemu-tinyland-ghostty/usr/lib/laputa/tinyland-runtime-attack.xsh	other	0	0	3	0	0	2	0				
+laputa	profiles/qemu-tinyland-ghostty/usr/lib/laputa/tinyland-runtime-setup.xsh	other	0	0	0	0	0	3	0				
+laputa	profiles/qemu-tinyland-ghostty/usr/lib/laputa/tinyland-session.xsh	other	1	0	9	0	0	7	0	0	0	4031	4260
+laputa	profiles/qemu-tinyland-venus/usr/lib/laputa/tinyland-launch.xsh	other	0	0	5	0	0	1	0				
+laputa	profiles/qemu-tinyland-venus/usr/lib/laputa/tinyland-play-client.xsh	other	0	0	3	0	0	5	0				
+laputa	profiles/qemu-tinyland-venus/usr/lib/laputa/tinyland-play-proof.xsh	other	1	0	9	0	0	7	0	0	0	6067	6261
+laputa	profiles/qemu-tinyland-venus/usr/lib/laputa/tinyland-runtime-attack.xsh	other	0	0	3	0	0	2	0				
+laputa	profiles/qemu-tinyland-venus/usr/lib/laputa/tinyland-runtime-setup.xsh	other	0	0	0	0	0	3	0				
+laputa	profiles/qemu-tinyland-venus/usr/lib/laputa/tinyland-session.xsh	other	1	0	9	0	0	7	0	0	0	3957	4182
+laputa	profiles/qemu-workstation/usr/lib/laputa/check-password.xsh	other	0	0	3	0	0	0	0				
+laputa	profiles/qemu-workstation/usr/lib/laputa/drives-root.xsh	other	5	1	9	0	0	0	0	0	0	3738	3847
+laputa	profiles/qemu-workstation/usr/lib/laputa/terminal.xsh	other	0	0	4	0	2	2	0				
+laputa	profiles/qemu-workstation/usr/lib/laputa/tinyland-interactive.xsh	other	0	0	0	0	1	0	0				
+laputa	profiles/qemu-workstation/usr/lib/laputa/usb_drives.xsh	other	20	0	20	0	3	26	0	0	0	15365	16270
+laputa	profiles/qemu-workstation/usr/lib/laputa/when-link.xsh	other	0	0	2	0	1	1	0				
+laputa	profiles/qemu-workstation/usr/lib/laputa/wifi-root.xsh	other	1	0	9	0	0	0	0	0	0	1997	2128
+laputa	profiles/qemu-workstation/usr/lib/laputa/wifi.xsh	other	18	0	38	0	6	2	0	0	0	15579	16411
+laputa	profiles/qemu-workstation/usr/lib/xinit/services/dhcp-wlan0.xsh	other	0	0	3	0	0	0	0				
+laputa	profiles/qemu-workstation.xsh	other	0	0	0	0	3	0	0				
+laputa	qualification/e2fsprogs/run.xsh	other	0	0	20	0	1	18	0				
+laputa	qualification/execution-census/census.xsh	other	1	0	20	0	3	14	0	0	0	6971	7376
+laputa	qualification/native-census/census.xsh	other	9	0	19	0	0	6	0	0	0	9903	10107
+laputa	qualification/zlib-rs/check.xsh	other	1	0	20	0	1	13	0	0	0	5485	5642
+laputa	qualification/zlib-rs/run.xsh	other	0	0	18	0	0	3	0				
+laputa	refresh/prereleases.xsh	other	8	0	21	0	0	5	0	0	0	13532	13749
+laputa	refresh-prereleases.xsh	other	0	0	6	0	3	1	0				
+laputa	seed/bootstrap_inputs.xsh	other	4	0	5	0	0	10	0	0	0	4505	4729
+laputa	seed/container_entry.xsh	other	1	0	10	0	1	1	1	0	0	1129	1165
+laputa	seed/images.xsh	other	2	0	27	0	0	18	0	0	0	9260	9915
+laputa	seed/inputs.xsh	other	0	0	3	0	0	1	0				
+laputa	seed/native_seed.xsh	other	2	0	8	0	1	2	0	0	0	2821	2936
+laputa	seed/seed.xsh	other	1	0	21	0	2	3	0	0	0	5918	5977
+laputa	seed/self_hosting_profile.xsh	other	0	0	3	0	0	1	0				
+laputa	seed/smoke.xsh	other	0	0	4	0	0	2	0				
+laputa	seed/verify.xsh	other	1	0	13	0	1	6	1	0	0	3844	3924
+laputa	seed/world.xsh	other	1	0	50	0	5	9	0	0	0	12447	12493
+laputa	seed/world_root.xsh	other	5	0	8	0	1	8	2	0	0	4097	4195
+laputa	seed/xsh_seed.xsh	other	7	0	60	0	5	33	0	0	0	22329	22800
+laputa	system/activation.xsh	other	9	0	33	0	0	19	0	0	0	25526	26409
+laputa	system/backup.xsh	other	29	0	54	0	6	23	0	0	0	42059	43051
+laputa	system/backup_quiesce.xsh	other	11	1	39	0	1	6	0	0	0	17788	18164
+laputa	system/boot_next.xsh	other	5	0	8	0	0	4	0	0	0	6266	6432
+laputa	system/build.xsh	other	0	0	7	0	0	13	0				
+laputa	system/build_store.xsh	other	0	0	8	0	0	15	0				
+laputa	system/cli.xsh	other	3	0	22	0	0	2	0	0	0	5633	5639
+laputa	system/container_build.xsh	other	3	0	38	0	2	52	0	0	0	17930	18397
+laputa	system/container_output.xsh	other	0	0	2	0	0	7	0				
+laputa	system/developer_oracles.xsh	other	3	0	25	0	0	25	0	0	0	10555	11287
+laputa	system/diagnostics.xsh	other	17	0	89	0	1	18	0	0	0	31823	32656
+laputa	system/docker.xsh	other	1	0	11	1	3	3	0	0	0	7927	8100
+laputa	system/efi.xsh	other	1	0	5	0	2	0	0	0	0	7017	7033
+laputa	system/execution_census.xsh	other	16	0	17	0	4	0	0	0	0	16838	17193
+laputa	system/firecracker.xsh	other	1	0	61	0	0	11	0	0	0	17164	17570
+laputa	system/firecracker_barrier.xsh	other	0	0	20	0	0	15	0				
+laputa	system/first_boot.xsh	other	3	0	62	0	3	2	0	0	0	18625	19710
+laputa	system/guest_boot_probe.xsh	other	0	0	6	0	0	1	0				
+laputa	system/image.xsh	other	3	0	53	0	3	1	0	0	0	16936	17655
+laputa	system/installed_activation.xsh	other	27	0	65	0	6	30	0	0	0	37916	38923
+laputa	system/installed_boot.xsh	other	1	0	14	0	5	4	0	0	0	4153	4327
+laputa	system/installed_disk.xsh	other	0	0	10	0	0	2	0				
+laputa	system/installed_drill.xsh	other	1	0	6	0	1	7	0	0	0	2776	2788
+laputa	system/installed_generation_proof.xsh	other	3	0	128	0	8	14	0	0	0	24833	25840
+laputa	system/installed_loader.xsh	other	3	0	11	0	2	6	0	0	0	6543	6617
+laputa	system/installed_state.xsh	other	8	0	10	0	2	7	0	0	0	10136	10250
+laputa	system/installed_state_proof.xsh	other	0	0	17	0	3	3	0				
+laputa	system/installer_disk.xsh	other	1	0	11	0	0	15	0	0	0	12338	12794
+laputa	system/installer_proof.xsh	other	4	0	50	0	6	9	0	0	0	15677	16089
+laputa	system/kept_files.xsh	other	11	0	10	0	2	1	0	0	0	6977	7090
+laputa	system/launcher.xsh	other	0	0	8	0	0	2	0				
+laputa	system/maintained_state_image.xsh	other	0	0	6	0	0	5	0				
+laputa	system/native.xsh	other	0	0	10	0	1	4	0				
+laputa	system/native_entry.xsh	other	1	0	6	1	0	10	0	0	0	1878	1954
+laputa	system/presentation.xsh	other	3	0	3	0	0	0	0	0	0	5021	5029
+laputa	system/profile.xsh	other	6	0	1	0	0	3	0	0	0	6977	7039
+laputa	system/proof.xsh	other	2	0	0	0	0	0	0	0	0	4152	4173
+laputa	system/qemu.xsh	other	13	0	90	0	11	3	0	0	0	39872	41030
+laputa	system/remote.xsh	other	1	0	18	0	0	1	0	0	0	9699	9825
+laputa	system/remote_guest.xsh	other	5	0	15	0	1	5	0	0	0	8911	8972
+laputa	system/rescue.xsh	other	0	0	12	0	0	0	0				
+laputa	system/saved_files.xsh	other	12	0	5	0	1	0	0	0	0	5324	5456
+laputa	system/text_pixels.xsh	other	1	0	46	0	1	0	0	0	0	10990	11157
+laputa	system/timers.xsh	other	33	0	113	0	2	25	0	0	0	77511	79599
+laputa	system/types.xsh	other	0	0	9	0	0	0	0				
+laputa	system/upgrade_drill.xsh	other	1	0	11	0	2	0	0	0	0	3678	3805
+laputa	tests/bench/scenario-test.xsh	test-dev	0	0	19	1	0	7	0				
+laputa	tests/bench/test_bench.xsh	test-dev	0	0	3	0	0	4	0				
+laputa	tests/bench/test_catalog.xsh	test-dev	0	0	2	0	0	6	0				
+laputa	tests/docker/fixtures/closed-build/build.xsh	test-dev	0	0	9	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-read/packages/cohort-hostile-read/PKGBUILD.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-read/packages/cohort-hostile-read/proof.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-read/pm/proof.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-tcp/packages/cohort-hostile-tcp/PKGBUILD.xsh	test-dev	0	0	3	0	0	3	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-tcp/packages/cohort-hostile-tcp/proof.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-tcp/pm/proof.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-write/packages/cohort-hostile-write/PKGBUILD.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-write/packages/cohort-hostile-write/proof.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/cohort-hostile-write/pm/proof.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/packages/cohort-c/PKGBUILD.xsh	test-dev	0	0	2	0	0	3	0				
+laputa	tests/docker/fixtures/closed-build/packages/cohort-c/proof.xsh	test-dev	0	0	1	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/packages/cohort-rust/PKGBUILD.xsh	test-dev	0	0	2	0	0	3	0				
+laputa	tests/docker/fixtures/closed-build/packages/cohort-rust/proof.xsh	test-dev	0	0	1	0	0	1	0				
+laputa	tests/docker/fixtures/closed-build/packages/cohort-xsh/PKGBUILD.xsh	test-dev	0	0	2	0	0	2	0				
+laputa	tests/docker/fixtures/closed-build/packages/cohort-xsh/proof.xsh	test-dev	0	0	1	0	0	1	0				
+laputa	tests/docker/fixtures/ntpd_status.xsh	test-dev	0	0	4	0	0	0	0				
+laputa	tests/docker/fixtures/profile_network_probe.xsh	test-dev	0	0	3	0	0	0	0				
+laputa	tests/docker/profile_network.xsh	test-dev	0	0	5	0	0	11	0				
+laputa	tests/integration/activation_recovery.xsh	test-dev	0	0	12	0	3	14	0				
+laputa	tests/integration/activation_ssh.xsh	test-dev	1	0	6	0	1	3	0	0	0	3569	3701
+laputa	tests/integration/audio_guest.xsh	test-dev	2	0	21	0	1	5	0	0	0	9552	9832
+laputa	tests/integration/backup_recovery.xsh	test-dev	1	0	95	0	7	16	0	0	0	33157	33177
+laputa	tests/integration/backup_schedule.xsh	test-dev	0	0	58	0	0	43	0				
+laputa	tests/integration/backup_scrub_drill.xsh	test-dev	54	0	78	4	3	67	0	0	0	28900	31014
+laputa	tests/integration/cloud_image.xsh	test-dev	2	0	13	0	0	13	0	0	0	3975	4216
+laputa	tests/integration/cloud_network.xsh	test-dev	2	0	33	0	5	8	0	0	0	9294	9458
+laputa	tests/integration/cross_consumer.xsh	test-dev	0	0	4	0	0	0	0				
+laputa	tests/integration/developer_guest.xsh	test-dev	6	0	26	0	5	10	0	0	0	7446	7663
+laputa	tests/integration/developer_laputa.xsh	test-dev	4	0	30	0	3	23	0	0	0	6800	6991
+laputa	tests/integration/developer_ssh.xsh	test-dev	1	0	8	0	1	4	0	0	0	2453	2568
+laputa	tests/integration/dhcp6_lease.xsh	test-dev	31	0	87	0	5	10	0	0	0	26436	26974
+laputa	tests/integration/dhcp_host_route.xsh	test-dev	0	0	23	0	1	5	0				
+laputa	tests/integration/dhcp_lifecycle.xsh	test-dev	0	0	54	0	1	6	0				
+laputa	tests/integration/dhcp_server.xsh	test-dev	7	0	30	0	0	0	0	0	0	13856	13973
+laputa	tests/integration/diagnostics_reboot.xsh	test-dev	47	0	37	0	1	46	0	0	0	20041	21656
+laputa	tests/integration/drill_console.xsh	test-dev	1	0	0	0	0	0	0	0	0	593	608
+laputa	tests/integration/fixtures/activation-recovery.xsh	test-dev	0	0	4	0	0	2	0				
+laputa	tests/integration/fixtures/activation-ssh-client.xsh	test-dev	0	0	7	0	1	0	0				
+laputa	tests/integration/fixtures/activation-ssh-guest.xsh	test-dev	0	0	11	0	1	6	0				
+laputa	tests/integration/fixtures/backup_recovery_agent.xsh	test-dev	3	0	3	0	0	4	0	0	0	4742	4792
+laputa	tests/integration/fixtures/backup_restore_guest.xsh	test-dev	0	0	13	0	1	12	0				
+laputa	tests/integration/fixtures/backup_schedule_agent.xsh	test-dev	4	0	2	0	2	2	0	0	0	5278	5361
+laputa	tests/integration/fixtures/chrony-oracle-guest.xsh	test-dev	0	0	8	0	1	6	0				
+laputa	tests/integration/fixtures/chrony-oracle-launch.xsh	test-dev	1	0	2	0	0	0	0	0	0	281	333
+laputa	tests/integration/fixtures/dhcp6-server.xsh	test-dev	7	1	14	0	0	0	0	0	0	6979	7185
+laputa	tests/integration/fixtures/dhcp_lifecycle_agent.xsh	test-dev	4	0	21	0	0	4	0	0	0	12203	12658
+laputa	tests/integration/fixtures/g2-host-driver.xsh	test-dev	0	0	7	0	1	0	0				
+laputa	tests/integration/fixtures/g2-provision-driver.xsh	test-dev	0	0	0	0	1	0	0				
+laputa	tests/integration/fixtures/g2-remote-driver.xsh	test-dev	0	0	11	0	1	0	0				
+laputa	tests/integration/fixtures/git_over_ssh.xsh	test-dev	0	0	5	0	0	24	0				
+laputa	tests/integration/fixtures/github_api.xsh	test-dev	0	0	3	0	0	2	0				
+laputa	tests/integration/fixtures/ipv6-router.xsh	test-dev	7	0	13	0	0	0	0	0	0	7507	7712
+laputa	tests/integration/fixtures/maintained-fallback.xsh	test-dev	0	0	9	0	0	2	0				
+laputa	tests/integration/fixtures/maintained-state-apply.xsh	test-dev	0	0	1	0	0	1	0				
+laputa	tests/integration/fixtures/ntp-clock-guest.xsh	test-dev	0	0	15	0	1	10	0				
+laputa	tests/integration/fixtures/ntp-external-nts-guest.xsh	test-dev	0	0	8	0	1	2	0				
+laputa	tests/integration/fixtures/ntp-frequency-guest.xsh	test-dev	0	0	10	0	1	6	1				
+laputa	tests/integration/fixtures/oxish-readiness.xsh	test-dev	0	0	0	0	0	3	0				
+laputa	tests/integration/fixtures/oxish_release.xsh	test-dev	0	0	2	0	0	4	0				
+laputa	tests/integration/fixtures/remote-admin-drill.xsh	test-dev	2	0	22	0	1	0	0	0	0	5890	6162
+laputa	tests/integration/fixtures/rescue-drill.xsh	test-dev	0	0	1	0	0	0	0				
+laputa	tests/integration/fixtures/ssh-network-probe.xsh	test-dev	3	0	7	0	1	0	0	0	0	2399	2518
+laputa	tests/integration/fixtures/storage-fault-guest.xsh	test-dev	0	0	2	0	1	3	0				
+laputa	tests/integration/fixtures/successor_guest.xsh	test-dev	6	0	72	0	4	45	0	0	0	16812	17783
+laputa	tests/integration/fixtures/timers_guest_agent.xsh	test-dev	3	0	3	0	0	1	0	0	0	5685	5812
+laputa	tests/integration/fixtures/usb_images.xsh	test-dev	1	0	5	0	1	0	0	0	0	4294	4847
+laputa	tests/integration/fixtures/usr_guest.xsh	test-dev	0	0	6	0	1	4	0				
+laputa	tests/integration/fixtures/workstation_devices.xsh	test-dev	6	0	5	0	0	5	1	0	0	7913	8315
+laputa	tests/integration/fixtures/workstation_doas.xsh	test-dev	3	0	31	1	5	15	1	0	0	18309	20177
+laputa	tests/integration/fixtures/workstation_drill.xsh	test-dev	1	0	10	0	1	8	0	0	0	3959	4073
+laputa	tests/integration/fixtures/workstation_drill_guest.xsh	test-dev	0	0	4	0	2	1	0				
+laputa	tests/integration/fixtures/workstation_drill_setup.xsh	test-dev	1	0	0	0	0	4	0	0	0	1110	1122
+laputa	tests/integration/fixtures/workstation_drives.xsh	test-dev	8	0	35	0	5	26	0	0	0	17192	17897
+laputa	tests/integration/fixtures/workstation_terminal.xsh	test-dev	4	0	9	0	1	10	0	0	0	9856	10060
+laputa	tests/integration/fixtures/workstation_tools.xsh	test-dev	1	0	7	0	0	19	1	0	0	9310	10445
+laputa	tests/integration/fixtures/workstation_wifi.xsh	test-dev	12	0	19	0	1	9	0	0	0	19110	19840
+laputa	tests/integration/fixtures/workstation_wifi_ap.xsh	test-dev	3	0	10	0	11	4	0	0	0	6605	6825
+laputa	tests/integration/g2_lifecycle.xsh	test-dev	13	0	139	1	4	73	0	0	0	53774	54994
+laputa	tests/integration/guest_drill.xsh	test-dev	10	1	91	0	3	33	0	0	0	30237	30735
+laputa	tests/integration/guest_replay.xsh	test-dev	1	0	15	0	3	11	0	0	0	3635	3744
+laputa	tests/integration/installed_successor.xsh	test-dev	4	1	32	0	3	15	0	0	0	9907	10318
+laputa	tests/integration/ipv6_drill.xsh	test-dev	4	0	16	0	1	4	0	0	0	7443	7527
+laputa	tests/integration/ipv6_slaac.xsh	test-dev	5	0	33	1	1	5	0	0	0	13519	13623
+laputa	tests/integration/lock_rule.xsh	test-dev	1	0	17	0	3	34	0	0	0	9468	9982
+laputa	tests/integration/log_pressure.xsh	test-dev	17	0	46	0	0	38	0	0	0	11524	12421
+laputa	tests/integration/maintained_guest.xsh	test-dev	5	0	26	0	4	59	0	0	0	19135	19322
+laputa	tests/integration/maintained_ntp.xsh	test-dev	2	0	6	0	0	5	0	0	0	3721	3804
+laputa	tests/integration/maintained_ntp_offline.xsh	test-dev	3	0	43	0	0	28	0	0	0	11880	11916
+laputa	tests/integration/ntp-clock-boot.xsh	test-dev	4	0	9	0	1	4	0	0	0	2600	2782
+laputa	tests/integration/oxish_readiness.xsh	test-dev	4	0	17	0	0	11	0	0	0	2804	2947
+laputa	tests/integration/remote_admin.xsh	test-dev	7	0	48	0	0	31	0	0	0	8439	8635
+laputa	tests/integration/repo_snapshot_installed.xsh	test-dev	3	0	30	0	1	26	0	0	0	12129	12496
+laputa	tests/integration/rescue_guest.xsh	test-dev	3	0	17	0	4	22	0	0	0	8503	8750
+laputa	tests/integration/restore_drill.xsh	test-dev	1	0	58	0	2	69	0	0	0	18542	18931
+laputa	tests/integration/ssh_drill.xsh	test-dev	4	0	29	0	0	13	0	0	0	6547	6712
+laputa	tests/integration/ssh_network_recovery.xsh	test-dev	0	0	31	0	1	3	0				
+laputa	tests/integration/storage_fault.xsh	test-dev	5	0	14	0	1	17	0	0	0	4818	4975
+laputa	tests/integration/test_repo_snapshot_interrupt.xsh	test-dev	1	0	6	0	0	11	0	0	0	2748	2811
+laputa	tests/integration/test_restore_drill.xsh	test-dev	0	0	5	0	0	2	0				
+laputa	tests/integration/timers_guest.xsh	test-dev	0	0	36	0	1	19	0				
+laputa	tests/integration/usr_guest.xsh	test-dev	2	0	7	0	0	7	0	0	0	2246	2340
+laputa	tests/integration/workstation_devices.xsh	test-dev	0	0	9	0	2	5	0				
+laputa	tests/integration/workstation_doas.xsh	test-dev	0	0	7	0	0	2	0				
+laputa	tests/integration/workstation_drives.xsh	test-dev	0	0	12	0	5	17	0				
+laputa	tests/integration/workstation_guest.xsh	test-dev	0	0	8	0	0	4	0				
+laputa	tests/integration/workstation_installed.xsh	test-dev	2	0	27	0	3	12	0	0	0	5401	5713
+laputa	tests/integration/workstation_presentation.xsh	test-dev	2	0	9	0	0	4	0	0	0	2315	2387
+laputa	tests/integration/workstation_session.xsh	test-dev	3	0	9	0	2	3	0	0	0	8369	8534
+laputa	tests/integration/workstation_terminal.xsh	test-dev	0	0	11	0	0	9	0				
+laputa	tests/integration/workstation_tools.xsh	test-dev	0	0	7	0	0	7	0				
+laputa	tests/integration/workstation_wifi.xsh	test-dev	3	0	13	0	3	13	0	0	0	6164	6321
+laputa	tests/integration/xinit_lifecycle.xsh	test-dev	16	0	45	0	0	37	0	0	0	14499	15004
+laputa	tests/pm/build_essential_native_proof.xsh	test-dev	1	0	12	0	0	10	0	0	0	2904	2906
+laputa	tests/pm/ca_certificates_recipe.xsh	test-dev	2	0	20	0	0	15	0	0	0	5777	5843
+laputa	tests/pm/developer_recipes.xsh	test-dev	2	0	28	1	0	32	0	0	0	8961	8984
+laputa	tests/pm/fixtures/app/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/app/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/baseinit/PKGBUILD.xsh	test-dev	0	0	0	0	0	5	0				
+laputa	tests/pm/fixtures/baseinit/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/dep/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/dep/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/execute/packages/execute-app/PKGBUILD.xsh	test-dev	0	0	1	0	0	3	0				
+laputa	tests/pm/fixtures/execute/packages/execute-app/proof.xsh	test-dev	0	0	0	0	1	3	0				
+laputa	tests/pm/fixtures/execute/packages/execute-dep/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/execute/packages/execute-dep/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/execute/packages/execute-tool/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/execute/packages/execute-tool/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/execute-c/packages/execute-c/PKGBUILD.xsh	test-dev	0	0	3	0	0	1	0				
+laputa	tests/pm/fixtures/execute-c/packages/execute-c/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/execute-published-metapackage.xsh	test-dev	0	0	34	0	0	44	0				
+laputa	tests/pm/fixtures/executor-validity/changed-contract/pm/build.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/executor-validity/same-contract-a/pm/build.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/executor-validity/same-contract-b/pm/build.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/generation-overlay/baselayout/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/http_fixture.xsh	test-dev	4	0	12	0	0	0	0	0	0	3797	3828
+laputa	tests/pm/fixtures/linux-recipe/published-runner-bison-kconfig.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/pm/fixtures/linux-recipe/published-runner-flex-kconfig.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/pm/fixtures/linux-recipe/published-runner-kbuild-pool.xsh	test-dev	0	0	4	0	0	2	0				
+laputa	tests/pm/fixtures/recipe-empty-parent/PKGBUILD.xsh	test-dev	0	0	0	0	0	4	0				
+laputa	tests/pm/fixtures/recipe-empty-parent/proof.xsh	test-dev	0	0	0	0	1	0	0				
+laputa	tests/pm/fixtures/recipe-staged-symlink/PKGBUILD.xsh	test-dev	0	0	0	0	0	3	0				
+laputa	tests/pm/fixtures/recipe-staged-symlink/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/recipe-valid-payload/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/remote-app/PKGBUILD.xsh	test-dev	0	0	1	0	0	1	0				
+laputa	tests/pm/fixtures/remote-app/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/remote-meta/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/repo-snapshot/rotation_server.xsh	test-dev	0	0	5	0	0	4	0				
+laputa	tests/pm/fixtures/root-published-runner-metadata.xsh	test-dev	0	0	13	0	0	34	0				
+laputa	tests/pm/fixtures/source-pkg/PKGBUILD.xsh	test-dev	0	0	1	0	0	1	0				
+laputa	tests/pm/fixtures/source-pkg/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/sources/agent_server.xsh	test-dev	0	0	6	0	0	1	0				
+laputa	tests/pm/fixtures/tic/sample-closure.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/pm/fixtures/tls_fixture.xsh	test-dev	2	0	8	0	0	3	0	0	0	1782	1923
+laputa	tests/pm/fixtures/tool-v1/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/tool-v1/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/tool-v2/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/tool-v2/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/trust-update/tailscale-policy-client.xsh	test-dev	1	0	6	0	0	0	0	0	0	1541	1623
+laputa	tests/pm/fixtures/world-app/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/world-app/proof.xsh	test-dev	0	0	0	0	1	2	0				
+laputa	tests/pm/fixtures/world-lib/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/world-lib/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/fixtures/world-pm/PKGBUILD.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/pm/fixtures/world-pm/proof.xsh	test-dev	0	0	0	0	1	1	0				
+laputa	tests/pm/laputa_fs.xsh	test-dev	1	0	30	0	10	31	0	0	0	11337	11521
+laputa	tests/pm/linux_recipe.xsh	test-dev	2	0	88	0	0	100	2	0	0	18737	18814
+laputa	tests/pm/llvm_toolchain_recipe.xsh	test-dev	0	0	3	0	0	3	0				
+laputa	tests/pm/m4_recipe.xsh	test-dev	1	0	16	0	0	6	0	0	0	6208	6210
+laputa	tests/pm/oxish_recipe.xsh	test-dev	0	0	4	0	0	19	0				
+laputa	tests/pm/parser_generators.xsh	test-dev	1	0	8	0	0	10	0	0	0	3194	3196
+laputa	tests/pm/pm_build.xsh	test-dev	0	0	24	0	0	18	0				
+laputa	tests/pm/pm_cli.xsh	test-dev	2	0	56	0	2	30	1	0	0	17802	18076
+laputa	tests/pm/pm_confined_publication.xsh	test-dev	3	0	70	0	0	48	0	0	0	19202	20257
+laputa	tests/pm/pm_elfdeps.xsh	test-dev	0	0	47	0	0	81	0				
+laputa	tests/pm/pm_env.xsh	test-dev	1	0	3	0	0	3	0	0	0	1498	1500
+laputa	tests/pm/pm_execute.xsh	test-dev	5	0	219	0	0	142	0	0	0	66511	66861
+laputa	tests/pm/pm_generation.xsh	test-dev	0	0	76	0	0	61	0				
+laputa	tests/pm/pm_graph.xsh	test-dev	1	0	26	0	0	2	0	0	0	11686	11708
+laputa	tests/pm/pm_maintainer.xsh	test-dev	0	0	29	0	0	17	0				
+laputa	tests/pm/pm_metadata_reproducibility.xsh	test-dev	0	0	1	0	0	6	0				
+laputa	tests/pm/pm_ninja.xsh	test-dev	0	0	2	0	0	3	0				
+laputa	tests/pm/pm_plan.xsh	test-dev	1	0	98	0	0	50	0	0	0	39560	39747
+laputa	tests/pm/pm_publish.xsh	test-dev	2	0	131	0	0	53	0	0	0	37729	38042
+laputa	tests/pm/pm_recipe.xsh	test-dev	3	0	49	0	0	27	0	0	0	21626	21775
+laputa	tests/pm/pm_recipe_hooks.xsh	test-dev	0	0	13	2	0	6	0				
+laputa	tests/pm/pm_remote_atomic.xsh	test-dev	0	0	8	0	0	9	0				
+laputa	tests/pm/pm_remote_chunked.xsh	test-dev	0	0	15	0	0	6	0				
+laputa	tests/pm/pm_repo_snapshot.xsh	test-dev	1	0	77	0	0	43	4	0	0	38920	40319
+laputa	tests/pm/pm_root.xsh	test-dev	0	0	82	0	0	59	0				
+laputa	tests/pm/pm_sources.xsh	test-dev	2	0	63	0	4	66	0	0	0	31485	31684
+laputa	tests/pm/pm_store.xsh	test-dev	0	0	46	0	0	42	0				
+laputa	tests/pm/pm_target.xsh	test-dev	0	0	6	0	0	3	0				
+laputa	tests/pm/pyramid_cases.xsh	test-dev	0	0	15	0	0	11	0				
+laputa	tests/pm/repository_keys.xsh	test-dev	2	0	14	0	0	6	0	0	0	6305	6407
+laputa	tests/pm/shared_upstream_pins.xsh	test-dev	1	0	20	0	0	12	0	0	0	8253	8556
+laputa	tests/pm/tailscale_policy.xsh	test-dev	0	0	18	0	0	6	0				
+laputa	tests/pm/tic_recipe.xsh	test-dev	1	0	8	0	0	8	0	0	0	2466	2468
+laputa	tests/pm/trust_consumers.xsh	test-dev	4	0	17	0	0	6	0	0	0	3552	3658
+laputa	tests/pm/trust_policy.xsh	test-dev	0	0	1	0	0	0	0				
+laputa	tests/pm/trust_update.xsh	test-dev	0	0	120	0	0	94	0				
+laputa	tests/pm/trust_update_cli.xsh	test-dev	1	0	59	0	1	34	0	0	0	14061	14195
+laputa	tests/pm/trust_update_tls.xsh	test-dev	0	0	34	0	0	2	0				
+laputa	tests/pm/trust_xsh_policy.xsh	test-dev	0	0	12	0	0	3	0				
+laputa	tests/pm/xsh_recipe.xsh	test-dev	0	0	3	0	0	20	0				
+laputa	tests/refresh_prereleases.xsh	test-dev	0	0	10	0	0	7	0				
+laputa	tests/system/activation.xsh	test-dev	0	0	43	0	0	15	0				
+laputa	tests/system/asterinas_cancellable.xsh	test-dev	6	0	94	2	4	86	0	0	0	22049	22477
+laputa	tests/system/asterinas_cohorts.xsh	test-dev	1	0	137	1	1	57	0	0	0	42814	42827
+laputa	tests/system/asterinas_host_inputs.xsh	test-dev	0	0	82	2	2	59	3				
+laputa	tests/system/asterinas_native_accounting.xsh	test-dev	0	0	34	1	1	2	0				
+laputa	tests/system/asterinas_native_batches.xsh	test-dev	0	0	46	2	0	53	0				
+laputa	tests/system/asterinas_qualification.xsh	test-dev	10	0	132	2	1	146	0	0	0	37967	38509
+laputa	tests/system/asterinas_setup.xsh	test-dev	1	0	59	3	2	25	3	0	0	30671	30741
+laputa	tests/system/asterinas_viability.xsh	test-dev	5	0	56	2	2	43	0	0	0	22203	22638
+laputa	tests/system/asterinas_vm_proof.xsh	test-dev	2	0	168	4	1	126	0	0	0	33770	34874
+laputa	tests/system/asterinas_xsh_source.xsh	test-dev	0	0	13	0	4	55	0				
+laputa	tests/system/audio_route.xsh	test-dev	1	0	2	0	0	0	0	0	0	2320	2336
+laputa	tests/system/backup.xsh	test-dev	9	0	80	0	2	22	0	0	0	33731	34327
+laputa	tests/system/backup_quiesce.xsh	test-dev	1	0	59	0	4	21	0	0	0	17255	17349
+laputa	tests/system/boot_doc.xsh	test-dev	1	0	2	0	0	2	0	0	0	1413	1416
+laputa	tests/system/boot_next.xsh	test-dev	0	0	3	0	0	4	0				
+laputa	tests/system/bootstrap_inputs.xsh	test-dev	0	0	5	0	0	21	0				
+laputa	tests/system/build_store.xsh	test-dev	0	0	18	0	0	89	0				
+laputa	tests/system/ci_changes.xsh	test-dev	0	0	4	0	0	1	0				
+laputa	tests/system/container_output.xsh	test-dev	0	0	8	0	0	18	0				
+laputa	tests/system/container_system_key.xsh	test-dev	0	0	6	0	0	2	0				
+laputa	tests/system/device_nodes.xsh	test-dev	0	0	18	0	1	13	0				
+laputa	tests/system/device_policy.xsh	test-dev	2	0	4	0	0	6	0	0	0	3045	3053
+laputa	tests/system/dhcp6_client.xsh	test-dev	0	0	43	0	5	0	0				
+laputa	tests/system/dhcp6_policy.xsh	test-dev	0	0	13	0	0	12	0				
+laputa	tests/system/diagnostics.xsh	test-dev	0	0	37	0	0	46	0				
+laputa	tests/system/disk_layout.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/system/efi.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/system/execution_census.xsh	test-dev	0	0	5	0	0	0	0				
+laputa	tests/system/firecracker_barrier.xsh	test-dev	0	0	62	0	0	21	0				
+laputa	tests/system/firecracker_parent_death.xsh	test-dev	2	0	10	0	0	18	0	0	0	4539	4633
+laputa	tests/system/first_boot.xsh	test-dev	0	0	5	0	0	86	0				
+laputa	tests/system/fixtures/asterinas_viability/pty-runner.xsh	test-dev	1	0	5	0	0	5	0	0	0	1331	1338
+laputa	tests/system/fixtures/backup_mounts.xsh	test-dev	1	0	42	0	0	19	0	0	0	4333	4357
+laputa	tests/system/fixtures/barrier_publisher.xsh	test-dev	0	0	4	0	0	3	0				
+laputa	tests/system/fixtures/build_exclusive_lock_holder.xsh	test-dev	0	0	1	0	0	3	0				
+laputa	tests/system/fixtures/build_lease_holder.xsh	test-dev	0	0	2	0	0	4	0				
+laputa	tests/system/fixtures/build_lease_vm.xsh	test-dev	0	0	2	0	0	5	0				
+laputa	tests/system/fixtures/build_prune_runner.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/system/fixtures/cancellable-runner.xsh	test-dev	0	0	0	0	0	1	0				
+laputa	tests/system/fixtures/container-local-staging.xsh	test-dev	0	0	1	0	0	7	0				
+laputa	tests/system/fixtures/dhcp6-client.xsh	test-dev	0	0	5	0	0	3	0				
+laputa	tests/system/fixtures/efi_stub.xsh	test-dev	0	0	2	0	0	0	0				
+laputa	tests/system/fixtures/firecracker-parent-death-harness.xsh	test-dev	0	0	5	0	0	5	0				
+laputa	tests/system/fixtures/flush_refused_writes.xsh	test-dev	0	0	4	0	0	3	0				
+laputa	tests/system/fixtures/fsroot-cleanup-identity.xsh	test-dev	0	0	0	0	0	4	0				
+laputa	tests/system/fixtures/installed_disk.xsh	test-dev	0	0	12	0	0	5	0				
+laputa	tests/system/fixtures/installed_lifecycle.xsh	test-dev	0	0	13	0	1	40	0				
+laputa	tests/system/fixtures/installed_state_bind.xsh	test-dev	0	0	4	0	0	1	0				
+laputa	tests/system/fixtures/kept_bind.xsh	test-dev	0	0	3	0	2	1	0				
+laputa	tests/system/fixtures/kvm_host.xsh	test-dev	0	0	1	0	0	0	1				
+laputa	tests/system/fixtures/network-policy-applier.xsh	test-dev	0	0	166	0	2	13	0				
+laputa	tests/system/fixtures/network-policy-capture.xsh	test-dev	0	0	4	0	0	0	0				
+laputa	tests/system/fixtures/network-policy-guest.xsh	test-dev	0	0	11	0	0	0	0				
+laputa	tests/system/fixtures/network-policy-live-entry.xsh	test-dev	0	0	2	0	0	10	0				
+laputa	tests/system/fixtures/network-policy-live-guest.xsh	test-dev	0	0	1	0	0	2	0				
+laputa	tests/system/fixtures/network-policy-live-host.xsh	test-dev	4	0	4	0	0	5	0	0	0	2626	2723
+laputa	tests/system/fixtures/network-policy-live-verify.xsh	test-dev	0	0	1	0	0	8	0				
+laputa	tests/system/fixtures/network-policy-writer.xsh	test-dev	0	0	2	0	0	6	0				
+laputa	tests/system/fixtures/publish_bundle_runner.xsh	test-dev	0	0	0	0	0	2	0				
+laputa	tests/system/fixtures/qmp-client.xsh	test-dev	0	0	5	0	0	0	0				
+laputa	tests/system/fixtures/qmp-supervisor-peer.xsh	test-dev	4	0	8	0	0	15	0	0	0	5584	5677
+laputa	tests/system/fixtures/ra-listener.xsh	test-dev	0	0	4	0	0	2	0				
+laputa	tests/system/fixtures/workstation_terminal_root.xsh	test-dev	0	0	3	0	2	8	0				
+laputa	tests/system/image.xsh	test-dev	0	0	6	0	0	27	0				
+laputa	tests/system/image_trust_seed.xsh	test-dev	0	0	0	0	0	6	0				
+laputa	tests/system/inittab_scan.xsh	test-dev	1	0	0	0	0	0	0	0	0	995	997
+laputa	tests/system/installed_activation.xsh	test-dev	0	0	70	0	2	17	0				
+laputa	tests/system/installed_disk_flush.xsh	test-dev	0	0	5	0	0	3	0				
+laputa	tests/system/installed_state.xsh	test-dev	1	0	12	0	0	54	0	0	0	10222	10347
+laputa	tests/system/installer_arguments.xsh	test-dev	0	0	3	0	2	2	0				
+laputa	tests/system/installer_build_environment.xsh	test-dev	0	0	1	0	0	5	0				
+laputa	tests/system/installer_disk.xsh	test-dev	0	0	31	0	0	13	0				
+laputa	tests/system/installer_disk_selection.xsh	test-dev	0	0	6	0	0	18	0				
+laputa	tests/system/installer_invalidate.xsh	test-dev	0	0	6	0	0	5	0				
+laputa	tests/system/installer_payload_copy.xsh	test-dev	0	0	6	0	0	10	0				
+laputa	tests/system/installer_phase.xsh	test-dev	0	0	1	0	0	5	0				
+laputa	tests/system/ipv6_policy.xsh	test-dev	0	0	15	0	0	11	0				
+laputa	tests/system/kept_files.xsh	test-dev	1	0	18	0	0	0	0	0	0	8920	9075
+laputa	tests/system/launcher.xsh	test-dev	0	0	34	0	1	28	0				
+laputa	tests/system/maintained_services.xsh	test-dev	1	0	2	0	0	0	0	0	0	7152	7249
+laputa	tests/system/mirror_pnpm.xsh	test-dev	0	0	7	0	1	0	0				
+laputa	tests/system/native.xsh	test-dev	2	0	5	0	0	10	0	0	0	3402	3432
+laputa	tests/system/network_policy.xsh	test-dev	0	0	12	0	0	0	0				
+laputa	tests/system/network_policy_applier.xsh	test-dev	0	0	19	0	0	7	0				
+laputa	tests/system/network_policy_input.xsh	test-dev	0	0	8	0	1	5	0				
+laputa	tests/system/network_policy_kernel.xsh	test-dev	0	0	39	0	0	0	0				
+laputa	tests/system/network_policy_live_host.xsh	test-dev	0	0	8	0	0	2	0				
+laputa	tests/system/network_policy_schema.xsh	test-dev	0	0	17	0	0	3	0				
+laputa	tests/system/pager.xsh	test-dev	3	0	40	0	3	17	0	0	0	18445	18822
+laputa	tests/system/profile.xsh	test-dev	2	0	14	0	3	29	0	0	0	14017	14261
+laputa	tests/system/qemu.xsh	test-dev	2	0	84	0	0	72	0	0	0	36452	37625
+laputa	tests/system/qmp_client.xsh	test-dev	3	0	94	0	0	10	0	0	0	15218	15251
+laputa	tests/system/remote_guest.xsh	test-dev	0	0	23	0	0	6	0				
+laputa	tests/system/remote_reply.xsh	test-dev	0	0	3	0	0	0	0				
+laputa	tests/system/remote_run.xsh	test-dev	0	0	8	0	0	1	0				
+laputa	tests/system/repo_snapshot_guest.xsh	test-dev	16	0	42	0	0	29	0	0	0	20217	20390
+laputa	tests/system/rescue.xsh	test-dev	0	0	4	0	0	0	0				
+laputa	tests/system/saved_files.xsh	test-dev	0	0	21	0	0	1	0				
+laputa	tests/system/seed.xsh	test-dev	0	0	37	0	3	82	0				
+laputa	tests/system/text_pixels.xsh	test-dev	0	0	7	0	15	0	0				
+laputa	tests/system/timers.xsh	test-dev	2	0	60	0	2	28	0	0	0	29575	29804
+laputa	tests/system/trust_guest.xsh	test-dev	16	0	213	0	0	91	0	0	0	65124	65590
+laputa	tests/system/trust_seed_bootstrap.xsh	test-dev	0	0	1	0	0	8	0				
+laputa	tests/system/usb_drives.xsh	test-dev	0	0	7	0	1	17	0				
+laputa	tests/system/wifi.xsh	test-dev	1	0	6	0	0	1	0	0	0	4899	4994
+laputa	tests/system/xsh_release.xsh	test-dev	0	0	25	1	1	19	0				
+laputa	trust/policy.xsh	other	2	0	0	0	0	0	0	0	0	2468	2481
+laputa	trust/release.xsh	other	0	0	2	0	0	0	0				
+laputa	trust/store.xsh	other	1	0	24	0	0	43	0	0	0	20467	20521
+laputa	trust/update.xsh	other	0	0	70	0	0	23	0				
+laputa	trust.xsh	other	0	0	3	0	0	4	0				
+laputa	xinfra/bin/xinfra.xsh	other	0	0	43	0	0	0	0				
+laputa	xinfra/fixtures/alpine-vm.xsh	test-dev	6	0	32	0	1	21	3	0	0	11480	12132
+laputa	xinfra/fixtures/alpine.xsh	test-dev	2	0	14	0	1	6	2	0	0	3248	3393
+laputa	xinfra/fixtures/pyinfra.xsh	test-dev	0	0	14	0	1	13	1				
+laputa	xinfra/lib/infra/app.xsh	other	0	0	20	0	0	0	0				
+laputa	xinfra/lib/infra/check.xsh	other	1	0	0	0	0	0	0	0	0	4277	4705
+laputa	xinfra/lib/infra/compare.xsh	other	3	0	33	0	2	0	0	0	0	15843	15932
+laputa	xinfra/lib/infra/content.xsh	other	0	0	3	0	0	0	0				
+laputa	xinfra/lib/infra/declare.xsh	other	5	0	21	0	0	0	0	0	0	13593	13997
+laputa	xinfra/lib/infra/doctor.xsh	other	1	0	13	0	0	0	0	0	0	6103	6586
+laputa	xinfra/lib/infra/engine.xsh	other	7	0	108	0	3	1	0	0	0	26804	28006
+laputa	xinfra/lib/infra/fact.xsh	other	0	0	6	0	0	0	0				
+laputa	xinfra/lib/infra/graph.xsh	other	3	0	2	0	1	0	0	0	0	3425	3497
+laputa	xinfra/lib/infra/inventory.xsh	other	3	0	37	1	0	2	0	0	0	8903	9429
+laputa	xinfra/lib/infra/lock.xsh	other	1	0	11	0	0	0	0	0	0	3376	3397
+laputa	xinfra/lib/infra/model.xsh	other	0	0	2	0	0	0	0				
+laputa	xinfra/lib/infra/mutate.xsh	other	0	0	99	0	0	0	0				
+laputa	xinfra/lib/infra/observe.xsh	other	0	0	20	0	0	0	0				
+laputa	xinfra/lib/infra/outcome.xsh	other	0	0	7	0	0	0	0				
+laputa	xinfra/lib/infra/probe.xsh	other	2	0	5	0	0	0	0	0	0	12210	12468
+laputa	xinfra/lib/infra/report.xsh	other	2	0	1	0	0	0	0	0	0	5378	5391
+laputa	xinfra/lib/infra/shell.xsh	other	0	0	2	0	1	0	0				
+laputa	xinfra/lib/infra/transport.xsh	other	0	0	36	0	0	1	0				
+laputa	xinfra/lib/infra/workload.xsh	other	1	0	3	0	0	0	0	0	0	3924	4038
+laputa	xinfra/packaging/install.xsh	other	0	0	0	0	0	8	0				
+laputa	xinfra/tests/infra/testing.xsh	test-dev	0	0	8	0	0	1	0				
+laputa	xinfra/tests/test-alpine-cancel.xsh	test-dev	2	0	155	0	1	7	0	0	0	34257	34386
+laputa	xinfra/tests/test-alpine-commands.xsh	test-dev	0	0	8	0	0	0	0				
+laputa	xinfra/tests/test-alpine-failures.xsh	test-dev	0	0	8	0	0	1	0				
+laputa	xinfra/tests/test-alpine-files.xsh	test-dev	0	0	11	0	0	1	0				
+laputa	xinfra/tests/test-alpine-processes.xsh	test-dev	1	0	12	0	0	7	0	0	0	5877	6224
+laputa	xinfra/tests/test-alpine-system.xsh	test-dev	0	0	5	0	0	0	0				
+laputa	xinfra/tests/test-cli.xsh	test-dev	0	0	23	0	1	7	0				
+laputa	xinfra/tests/test-compare.xsh	test-dev	0	0	34	0	0	0	0				
+laputa	xinfra/tests/test-declare.xsh	test-dev	0	0	1	0	0	0	0				
+laputa	xinfra/tests/test-engine-local.xsh	test-dev	0	0	7	0	0	20	0				
+laputa	xinfra/tests/test-engine-semantics.xsh	test-dev	1	0	19	0	0	43	0	0	0	17473	17838
+laputa	xinfra/tests/test-graph.xsh	test-dev	2	0	1	0	0	0	0	0	0	3531	3552
+laputa	xinfra/tests/test-install.xsh	test-dev	0	0	1	0	0	2	0				
+laputa	xinfra/tests/test-lock.xsh	test-dev	0	0	8	0	0	6	0				
+laputa	xinfra/tests/test-probe.xsh	test-dev	0	0	6	0	0	0	0				
+laputa	xinfra/tests/test-report.xsh	test-dev	0	0	1	0	0	0	0				
+laputa	xinfra/tests/test-shell.xsh	test-dev	0	0	2	0	3	4	0				
+laputa	xinfra/tests/test-transport-ssh.xsh	test-dev	0	0	4	0	0	1	0				
+laputa	xinfra/tests/test-transport.xsh	test-dev	0	0	3	0	0	1	0				
+laputa	xinfra/tests/test-xinit-adapter.xsh	test-dev	0	0	2	0	0	6	0				
+laputa	xinfra/tests/test-xsh-dialect.xsh	test-dev	0	0	15	0	0	21	0				
+laputa	xinit/docs/dhcp-service.xsh	other	1	0	3	0	0	1	0	0	0	1976	1990
+laputa	xinit/docs/minimal-rc.boot.xsh	other	1	0	0	0	0	0	0	0	0	1483	1531
+laputa	xinit/docs/syslog-service.xsh	other	0	0	2	0	0	0	0				
+laputa	xinit/tests/fixtures/clock_budget_guest.xsh	test-dev	2	0	2	0	0	14	0	0	0	6783	6817
+laputa	xinit/tests/fixtures/control_wakeup.xsh	test-dev	5	0	31	1	5	18	1	0	0	11051	11128
+laputa	xinit/tests/fixtures/dhcp_boot_guest.xsh	test-dev	0	0	2	0	0	1	0				
+laputa	xinit/tests/fixtures/dhcp_clock_guest.xsh	test-dev	1	0	3	0	0	7	0	0	0	5429	5548
+laputa	xinit/tests/fixtures/dhcp_network_guest.xsh	test-dev	3	0	4	0	0	13	0	0	0	5220	5321
+laputa	xinit/tests/fixtures/dhcp_vm_host.xsh	test-dev	0	0	12	0	1	19	0				
+laputa	xinit/tests/fixtures/lifecycle_hooks.xsh	test-dev	0	0	7	0	0	0	0				
+laputa	xinit/tests/fixtures/lifecycle_pre_shutdown.xsh	test-dev	0	0	1	0	0	0	0				
+laputa	xinit/tests/fixtures/lifecycle_proof.xsh	test-dev	0	0	20	0	0	6	0				
+laputa	xinit/tests/fixtures/lifecycle_replay_guest.xsh	test-dev	2	0	4	0	0	38	0	0	0	6096	6211
+laputa	xinit/tests/fixtures/lifecycle_worker.xsh	test-dev	0	0	4	0	1	3	0				
+laputa	xinit/tests/fixtures/service_guest.xsh	test-dev	5	0	10	0	1	10	0	0	0	12456	13581
+laputa	xinit/tests/fixtures/service_vm_host.xsh	test-dev	3	0	9	0	1	11	0	0	0	3138	3312
+laputa	xinit/tests/fixtures/signal_storm.xsh	test-dev	11	0	69	2	7	48	1	0	0	42679	42883
+laputa	xinit/tests/xinit.xsh	test-dev	0	0	194	1	0	347	0				
+laputa	xinit/xinit.xsh	other	118	0	171	0	3	40	0	0	0	100937	102359
+usr	dotfiles/agent-admit-stats-test.xsh	test-dev	2	0	5	0	2	3	0	0	0	16066	16323
+usr	dotfiles/agent-admit-test.xsh	test-dev	4	0	17	2	0	45	0	0	0	25193	25491
+usr	dotfiles/base/.agents/skills/instabox-basic-setup/scripts/lib.xsh	other	0	0	17	0	4	0	0				
+usr	dotfiles/base/.agents/skills/instabox-basic-setup/scripts/plan.xsh	other	0	0	20	0	0	0	0				
+usr	dotfiles/base/.agents/skills/instabox-basic-setup/scripts/push.xsh	other	0	0	39	0	0	0	0				
+usr	dotfiles/base/.agents/skills/instabox-basic-setup/scripts/scan.xsh	other	0	0	25	0	0	0	0				
+usr	dotfiles/base/.agents/skills/instabox-move-repo/scripts/history.xsh	other	0	0	41	0	0	1	0				
+usr	dotfiles/base/.agents/skills/instabox-move-repo/scripts/repo-files.xsh	other	0	0	52	1	0	0	0				
+usr	dotfiles/base/.agents/skills/sentry-deploy-watch/scripts/deploy_watch.xsh	other	0	0	13	1	1	1	0				
+usr	dotfiles/base/.config/devin/hooks/subagent-bridge-guard.xsh	other	0	0	7	0	0	0	0				
+usr	dotfiles/base/.local/bin/codex_campaign_closeout.xsh	other	54	1	16	0	0	13	0	0	0	33221	34263
+usr	dotfiles/bridge-cli-test.xsh	test-dev	1	0	8	1	5	7	0	0	0	13489	13954
+usr	dotfiles/bridge-effects-test.xsh	test-dev	1	0	26	0	0	0	0	0	0	10062	10277
+usr	dotfiles/bridge-fx-test.xsh	test-dev	4	0	26	1	0	6	0	0	0	21635	22351
+usr	dotfiles/bridge-mcp-test.xsh	test-dev	10	0	67	1	26	57	0	0	0	57640	58906
+usr	dotfiles/bridge-native-test.xsh	test-dev	1	0	12	0	0	1	0	0	0	6347	6772
+usr	dotfiles/bridge-records-test.xsh	test-dev	7	0	132	13	0	20	0	0	0	29085	30644
+usr	dotfiles/bridge-routes-test.xsh	test-dev	4	0	35	1	3	0	0	0	0	16947	17783
+usr	dotfiles/bridge-scope-check-test.xsh	test-dev	1	0	19	0	3	34	0	0	0	19223	20168
+usr	dotfiles/bridge-sessions-test.xsh	test-dev	2	0	93	2	8	32	0	0	0	33952	35224
+usr	dotfiles/bridge-stores-test.xsh	test-dev	3	0	43	2	0	1	0	0	0	17430	18071
+usr	dotfiles/bridge-worker-test.xsh	test-dev	2	0	75	1	4	2	0	0	0	27593	28734
+usr	dotfiles/bridge_checkout.xsh	other	0	0	3	0	2	7	0				
+usr	dotfiles/bridge_lab.xsh	other	3	0	17	5	5	0	0	0	0	11674	11845
+usr	dotfiles/bridge_pi.xsh	other	0	0	2	3	0	0	0				
+usr	dotfiles/claude-osc7577-test.xsh	test-dev	2	0	26	1	0	13	0	0	0	12246	12433
+usr	dotfiles/cleanup-sessions-test.xsh	test-dev	1	0	32	0	0	91	0	0	0	23636	23833
+usr	dotfiles/cli-status-test.xsh	test-dev	3	0	7	2	0	13	0	0	0	13408	13675
+usr	dotfiles/close-stale-prs-test.xsh	test-dev	1	0	6	1	0	14	0	0	0	23406	23899
+usr	dotfiles/codex-api-test.xsh	test-dev	4	0	11	2	0	32	0	0	0	31810	32532
+usr	dotfiles/codex-campaign-closeout-test.xsh	test-dev	1	0	19	0	0	32	0	0	0	20066	20440
+usr	dotfiles/codex-worker-test.xsh	test-dev	4	0	10	2	2	1	0	0	0	15020	15525
+usr	dotfiles/cpu-guard-test.xsh	test-dev	2	0	17	0	0	21	0	0	0	19591	20544
+usr	dotfiles/cpu-slot-test.xsh	test-dev	6	0	19	0	0	16	0	0	0	17971	18664
+usr	dotfiles/cpu-watch-test.xsh	test-dev	1	0	8	0	0	6	0	0	0	10854	10969
+usr	dotfiles/ctrs-docker-test.xsh	test-dev	3	0	12	1	0	17	0	0	0	10999	11421
+usr	dotfiles/devin-guard-test.xsh	test-dev	1	0	3	0	0	1	0	0	0	6546	6577
+usr	dotfiles/disk-pressure-test.xsh	test-dev	1	0	33	2	0	27	0	0	0	21161	22043
+usr	dotfiles/export-cookies-test.xsh	test-dev	1	0	5	0	0	18	0	0	0	20817	21250
+usr	dotfiles/fx-supervisors-test.xsh	test-dev	2	0	21	0	0	3	0	0	0	11284	11735
+usr	dotfiles/fx-worker-test.xsh	test-dev	3	0	17	4	2	16	0	0	0	21338	22159
+usr	dotfiles/harness-lean-test.xsh	test-dev	1	0	34	3	0	22	0	0	0	31401	32161
+usr	dotfiles/host-admission-test.xsh	test-dev	3	0	7	1	1	0	0	0	0	12113	12468
+usr	dotfiles/instabox-move-skill-test.xsh	test-dev	2	0	101	0	0	1	0	0	0	41439	42440
+usr	dotfiles/instabox-setup-skill-test.xsh	test-dev	1	0	46	1	0	51	0	0	0	24257	25373
+usr	dotfiles/instabox-test.xsh	test-dev	1	0	5	0	0	10	0	0	0	11279	11411
+usr	dotfiles/instructions-test.xsh	test-dev	3	0	54	1	0	29	0	0	0	27711	28396
+usr	dotfiles/macos-free-memory-test.xsh	test-dev	1	0	2	0	0	18	0	0	0	15817	15999
+usr	dotfiles/mail-test.xsh	test-dev	2	0	125	1	0	4	0	0	0	84420	85334
+usr	dotfiles/model-attest-test.xsh	test-dev	1	0	10	1	1	1	0	0	0	6948	7245
+usr	dotfiles/notices-test.xsh	test-dev	1	0	6	0	0	10	0	0	0	5982	6033
+usr	dotfiles/orchestrate-test.xsh	test-dev	13	0	93	3	0	3	0	0	0	47586	48678
+usr	dotfiles/owned-git-hook-test.xsh	test-dev	1	0	14	1	0	49	0	0	0	19512	20350
+usr	dotfiles/owned-version-test.xsh	test-dev	1	0	4	1	0	9	0	0	0	3407	3507
+usr	dotfiles/pi-codex-api-interactive-test.xsh	test-dev	2	0	16	2	0	10	0	0	0	13438	13537
+usr	dotfiles/pi-codex-api-test.xsh	test-dev	2	0	21	1	0	12	0	0	0	16523	16704
+usr	dotfiles/pi-extensions-test.xsh	test-dev	0	0	9	0	1	3	0				
+usr	dotfiles/pi-host-test.xsh	test-dev	1	0	51	4	7	1	0	0	0	32288	34673
+usr	dotfiles/pi-test.xsh	test-dev	2	0	10	3	0	15	0	0	0	14330	14629
+usr	dotfiles/pi-worker-test.xsh	test-dev	6	0	20	2	3	3	0	0	0	18856	19216
+usr	dotfiles/pi_launcher.xsh	other	0	0	1	1	0	11	0				
+usr	dotfiles/pk-test.xsh	test-dev	2	0	5	1	0	9	0	0	0	12028	12387
+usr	dotfiles/policy-claim-test.xsh	test-dev	1	0	42	4	0	18	0	0	0	28726	29178
+usr	dotfiles/provider-access-test.xsh	test-dev	2	0	12	2	2	10	0	0	0	16286	17190
+usr	dotfiles/repo-commands-test.xsh	test-dev	1	0	29	2	0	25	0	0	0	14068	14178
+usr	dotfiles/sbx-test.xsh	test-dev	6	0	40	0	0	71	0	0	0	37983	38428
+usr	dotfiles/sentry-deploy-watch-test.xsh	test-dev	1	0	2	0	0	16	0	0	0	13754	13965
+usr	dotfiles/session-supervisor-test.xsh	test-dev	3	0	33	0	0	34	0	0	0	32917	33357
+usr	dotfiles/setup-kache-test.xsh	test-dev	1	0	22	2	0	73	0	0	0	37065	37642
+usr	dotfiles/shell-guard-test.xsh	test-dev	1	0	4	0	0	15	0	0	0	15951	16130
+usr	dotfiles/skill-evals/fixtures.xsh	other	2	0	1	0	0	0	0	0	0	2031	2038
+usr	dotfiles/skill-evals/run.xsh	other	1	0	19	1	0	10	0	0	0	20072	21305
+usr	dotfiles/skill_fixtures.xsh	other	0	0	9	0	0	16	0				
+usr	dotfiles/skills-campaign-test.xsh	test-dev	2	0	37	0	0	148	0	0	0	43433	43991
+usr	dotfiles/skills-tool-test.xsh	test-dev	1	0	11	0	0	32	0	0	0	9753	9847
+usr	dotfiles/spkill-test.xsh	test-dev	2	0	3	0	0	1	0	0	0	7069	7124
+usr	dotfiles/standards-native-test.xsh	test-dev	7	0	92	1	0	78	0	0	0	44409	45896
+usr	dotfiles/su-exec-test.xsh	test-dev	2	0	7	0	0	4	0	0	0	6456	6510
+usr	dotfiles/sweep-test.xsh	test-dev	1	0	68	4	0	133	0	0	0	45397	46337
+usr	dotfiles/usage-test.xsh	test-dev	2	0	37	1	0	28	0	0	0	56030	57118
+usr	dotfiles/wifi-test.xsh	test-dev	1	0	11	0	0	24	0	0	0	22688	23279
+usr	dotfiles/wol-test.xsh	test-dev	1	0	2	0	0	7	0	0	0	11299	11536
+usr	dotfiles/worktree-prepare-test.xsh	test-dev	1	0	30	2	0	78	0	0	0	26582	26862
+usr	dotfiles/worktree-retire-test.xsh	test-dev	3	0	85	1	0	95	0	0	0	45480	45958
+usr	dotfiles/xfx-worker-test.xsh	test-dev	4	0	121	5	7	87	0	0	0	109975	112511
+usr	dotfiles/xsh_test.xsh	test-dev	4	0	5	1	0	5	0	0	0	6912	6973
+usr	dotfiles/xsht-test.xsh	test-dev	1	0	1	0	0	5	0	0	0	2853	2865
+usr	host/alpine/continue-test.xsh	test-dev	0	0	10	0	0	36	0				
+usr	host/alpine/continue.xsh	other	0	0	8	0	0	0	0				
+usr	host/alpine/continue_state.xsh	other	1	0	25	0	1	0	0	0	0	27703	28295
+usr	host/alpine/prov_cli.xsh	other	0	0	21	0	0	4	0				
+usr	host/alpine/prov_ctrs.xsh	other	0	0	13	0	0	8	0				
+usr	host/alpine/prov_sys.xsh	other	0	0	13	0	2	1	0				
+usr	host/alpine/prov_tasks.xsh	other	1	1	32	0	0	20	0	0	0	69572	71607
+usr	host/alpine/provision-test.xsh	test-dev	1	0	103	0	1	210	0	0	0	100013	102234
+usr	host/alpine/tests/continue-vm.xsh	test-dev	0	0	25	0	0	23	0				
+usr	host/alpine/tests/lid-vm.xsh	test-dev	0	0	3	0	1	10	0				
+usr	host/alpine/tests/vm-host.xsh	test-dev	0	0	0	0	0	5	0				
+usr	host/alpine/tests/vm-test.xsh	test-dev	1	0	41	4	8	127	0	0	0	58316	59561
+usr	host/alpine/tests/vm-x200.xsh	test-dev	0	0	13	0	0	18	0				
+usr	host/alpine/tests/vm.xsh	test-dev	0	0	74	0	1	39	0				
+usr	host/alpine/tests/xfs-root-vm.xsh	test-dev	0	0	7	0	1	15	0				
+usr	host/alpine/tuning-test.xsh	test-dev	1	0	17	0	0	1	0	0	0	7786	8054
+usr	host/alpine/tuning.xsh	other	0	0	2	0	0	0	0				
+usr	host/alpine/upgrade-main.xsh	other	0	0	1	0	0	0	0				
+usr	host/alpine/upgrade-test.xsh	test-dev	1	0	9	0	0	41	0	0	0	16588	16926
+usr	host/alpine/upgrade.xsh	other	0	0	5	0	0	0	0				
+usr	host/alpine/vm/checkpoint.xsh	other	0	0	16	0	0	21	0				
+usr	host/alpine/vm/disk.xsh	other	0	0	22	1	1	35	0				
+usr	host/alpine/vm/guest.xsh	other	0	0	24	0	0	18	0				
+usr	host/alpine/vm/journey.xsh	other	0	0	4	0	0	0	0				
+usr	host/alpine/vm/resolve.xsh	other	0	0	35	0	7	46	0				
+usr	host/alpine/vm/seal.xsh	other	0	0	0	0	0	1	0				
+usr	host/alpine/vm/sealed.xsh	other	0	0	12	0	0	1	0				
+usr	host/alpine/vm/serve.xsh	other	0	0	3	0	0	3	0				
+usr	host/alpine/vm/store.xsh	other	0	1	5	0	0	7	0	0	0	6978	7089
+usr	host/alpine/vm/vm_qemu.xsh	other	0	0	5	0	3	1	0				
+usr	host/alpine/xfs-convert.xsh	other	0	0	14	0	6	16	0				
+usr	host/alpine/xfs-root-test.xsh	test-dev	0	0	0	0	0	1	0				
+usr	host/alpine/xfs_files.xsh	other	0	0	0	0	1	3	0				
+usr	host/alpine/xfs_layout.xsh	other	0	0	1	0	0	0	0				
+usr	host/alpine/xfs_stage.xsh	other	1	0	22	1	1	20	0	0	0	13017	13407
+usr	host/macos/lean-test.xsh	test-dev	2	0	76	0	1	37	0	0	0	58690	62433
+usr	host/macos/lean.xsh	other	15	0	68	0	1	9	0	0	0	79692	85951
+usr	host/macos/macos-test.xsh	test-dev	0	0	82	0	1	60	0				
+usr	host/macos/macos_args.xsh	other	0	1	27	0	0	0	0	0	0	12790	13048
+usr	host/macos/macos_prefs.xsh	other	0	0	59	12	2	1	0				
+usr	host/macos/plist.xsh	other	0	0	109	1	0	0	0				
+usr	host/macos/smolrunners.xsh	other	0	0	7	1	0	0	0				
+usr	host/macos/sync-test.xsh	test-dev	1	0	0	0	0	2	0	0	0	1501	1531
+usr	src/wol.xsh	other	1	0	9	0	0	0	0	0	0	9252	9282
+usr	tools/admission-stats/src/admission_stats.xsh	other	6	0	8	1	0	1	0	0	0	9849	10013
+usr	tools/admission-stats/src/stats_producer.xsh	other	20	0	5	2	0	2	0	0	0	12654	12759
+usr	tools/admission-stats/tests/fake_stats.xsh	test-dev	7	0	1	1	0	1	0	0	0	3152	3203
+usr	tools/agent-disk-pressure/src/agent_disk_pressure.xsh	other	0	0	21	0	0	6	0				
+usr	tools/agent-instructions/main.xsh	other	0	0	2	0	0	1	0				
+usr	tools/agent-run/src/accept.xsh	other	0	0	36	0	1	3	0				
+usr	tools/agent-run/src/agent_run.xsh	other	0	0	6	0	0	0	0				
+usr	tools/agent-run/src/arguments.xsh	other	0	0	24	0	0	0	0				
+usr	tools/agent-run/src/claude.xsh	other	0	0	21	0	0	7	0				
+usr	tools/agent-run/src/claude_events.xsh	other	0	0	5	0	0	0	0				
+usr	tools/agent-run/src/claude_script.xsh	other	0	0	2	0	0	0	0				
+usr	tools/agent-run/src/events.xsh	other	0	0	11	0	0	0	0				
+usr	tools/agent-run/src/evidence.xsh	other	0	0	16	0	0	5	0				
+usr	tools/agent-run/src/lanes.xsh	other	0	0	6	0	0	2	0				
+usr	tools/agent-run/src/policy.xsh	other	0	0	3	0	0	1	0				
+usr	tools/agent-run/src/record.xsh	other	0	0	8	0	0	1	0				
+usr	tools/agent-run/src/runner.xsh	other	0	0	90	0	0	23	0				
+usr	tools/agent-run/src/slots.xsh	other	0	0	2	0	0	0	0				
+usr	tools/agent-run/tests/test.xsh	test-dev	1	0	226	0	1	273	0	0	0	144640	148877
+usr	tools/api-launchers/api_job.xsh	other	0	0	7	0	0	9	0				
+usr	tools/api-launchers/codex_api.xsh	other	0	0	29	0	0	4	0				
+usr	tools/api-launchers/pi_api.xsh	other	0	0	22	0	0	4	0				
+usr	tools/api-launchers/pi_api_profile.xsh	other	0	0	3	1	5	0	0				
+usr	tools/api-launchers/pi_codex_api.xsh	other	0	0	23	1	0	1	0				
+usr	tools/api-launchers/pi_codex_api_interactive.xsh	other	0	0	14	0	0	3	0				
+usr	tools/bench/bench.xsh	test-dev	4	0	13	0	0	3	0	0	0	12908	13488
+usr	tools/bench/oracle.xsh	test-dev	9	0	4	0	0	6	0	0	0	25862	26326
+usr	tools/bench/tests/test.xsh	test-dev	3	0	13	0	3	48	0	0	0	26528	27100
+usr	tools/bench/workload.xsh	test-dev	6	0	46	0	1	39	0	0	0	24918	25755
+usr	tools/checks/check_driver.xsh	other	27	1	48	0	2	12	0	0	0	41724	43131
+usr	tools/checks/check_registry.xsh	other	0	0	14	0	118	2	0				
+usr	tools/checks/checks.xsh	other	0	0	1	0	0	0	0				
+usr	tools/checks/tests/test.xsh	test-dev	13	0	69	0	6	63	0	0	0	67777	69147
+usr	tools/ci-campaign/src/cache_log.xsh	other	6	0	3	0	0	0	0	0	0	4193	4483
+usr	tools/ci-campaign/src/ci_campaign.xsh	other	0	0	6	0	0	1	0				
+usr	tools/ci-campaign/src/clock.xsh	other	6	0	5	0	0	0	0	0	0	5253	5277
+usr	tools/ci-campaign/src/cmdline.xsh	other	0	0	150	0	0	0	0				
+usr	tools/ci-campaign/src/collect.xsh	other	5	0	32	0	0	11	0	0	0	47949	49932
+usr	tools/ci-campaign/src/commands.xsh	other	0	0	54	4	0	5	0				
+usr	tools/ci-campaign/src/evidence.xsh	other	0	0	8	5	0	0	0				
+usr	tools/ci-campaign/src/ghapi.xsh	other	0	1	33	0	0	3	0	0	0	33023	33312
+usr	tools/ci-campaign/src/gitops.xsh	other	0	0	1	0	0	0	0				
+usr	tools/ci-campaign/src/model.xsh	other	0	0	0	3	0	0	0				
+usr	tools/ci-campaign/src/observe.xsh	other	0	0	1	0	0	0	0				
+usr	tools/ci-campaign/src/pyjson.xsh	other	0	0	4	1	0	0	0				
+usr	tools/ci-campaign/src/stats.xsh	other	0	0	2	0	0	0	0				
+usr	tools/ci-campaign/tests/collect.xsh	test-dev	0	0	63	0	0	22	0				
+usr	tools/ci-campaign/tests/compare.xsh	test-dev	0	0	12	0	0	3	0				
+usr	tools/ci-campaign/tests/decide.xsh	test-dev	0	0	72	0	0	7	0				
+usr	tools/ci-campaign/tests/fake_github_server.xsh	test-dev	2	0	0	0	0	1	0	0	0	3072	3085
+usr	tools/ci-campaign/tests/fetch.xsh	test-dev	1	0	52	0	7	32	0	0	0	35231	36109
+usr	tools/ci-campaign/tests/harness.xsh	test-dev	0	0	76	2	2	11	0				
+usr	tools/ci-campaign/tests/policy.xsh	test-dev	0	0	92	0	0	21	0				
+usr	tools/ci-campaign/tests/record.xsh	test-dev	0	0	97	0	0	11	0				
+usr	tools/ci-campaign/tests/surface.xsh	test-dev	0	0	9	0	0	15	0				
+usr	tools/ci-campaign/tests/test.xsh	test-dev	0	0	2	0	0	6	0				
+usr	tools/cleanup-sessions/src/cleanup-sessions.xsh	other	12	3	21	0	1	15	0	0	0	28631	29757
+usr	tools/close-stale-prs/src/close_stale_prs.xsh	other	0	0	21	1	2	0	0				
+usr	tools/code-mode/bench/fx_bench.xsh	test-dev	0	0	26	1	0	0	0				
+usr	tools/code-mode/bench/fx_harness.xsh	test-dev	0	0	38	6	0	11	0				
+usr	tools/code-mode/bench/fx_mcp_fixture.xsh	test-dev	0	0	13	0	0	0	0				
+usr	tools/code-mode/bench/fx_workloads.xsh	test-dev	0	0	8	1	0	0	0				
+usr	tools/code-mode/bench/pi_bench.xsh	test-dev	0	0	10	0	0	0	0				
+usr	tools/code-mode/bench/pi_harness.xsh	test-dev	0	0	20	2	0	1	0				
+usr	tools/code-mode/bench/pi_live.xsh	test-dev	0	0	23	3	0	0	0				
+usr	tools/code-mode/bench/pi_workloads.xsh	test-dev	0	0	12	6	0	0	0				
+usr	tools/code-mode/bench/xfx_bench.xsh	test-dev	0	0	25	1	0	0	0				
+usr	tools/code-mode/bench/xfx_harness.xsh	test-dev	0	0	34	4	1	5	0				
+usr	tools/code-mode/fx_checks.xsh	other	0	4	10	3	0	1	0	0	0	44273	45134
+usr	tools/code-mode/pi_bench_checks.xsh	other	0	0	70	7	1	0	0				
+usr	tools/code-mode/pi_codemode.xsh	other	0	0	6	0	0	0	0				
+usr	tools/code-mode/pi_mail.xsh	other	0	0	49	5	0	0	0				
+usr	tools/code-mode/pi_subagents.xsh	other	0	1	97	6	0	0	0	0	0	59221	60810
+usr	tools/code-mode/src/admission.xsh	other	0	0	7	1	0	0	0				
+usr	tools/code-mode/src/capture_cli.xsh	other	1	0	0	0	1	0	0	0	0	1245	1245
+usr	tools/code-mode/src/ci_pi_install_cli.xsh	other	0	0	1	0	0	1	0				
+usr	tools/code-mode/src/journey.xsh	other	0	0	9	0	0	11	0				
+usr	tools/code-mode/src/lifecycle.xsh	other	0	0	33	1	0	14	0				
+usr	tools/code-mode/src/matrix.xsh	other	0	0	16	0	0	7	0				
+usr	tools/code-mode/src/probe.xsh	other	0	1	29	1	0	12	0	0	0	16666	17218
+usr	tools/code-mode/src/session.xsh	other	0	0	10	1	0	1	0				
+usr	tools/code-mode/src/toggle.xsh	other	0	0	7	2	1	2	0				
+usr	tools/code-mode/src/transcript.xsh	other	0	0	2	0	0	0	0				
+usr	tools/code-mode/tests/rig.xsh	test-dev	0	0	0	0	1	2	0				
+usr	tools/code-mode/tests/test_admission.xsh	test-dev	0	0	7	0	0	1	0				
+usr	tools/code-mode/tests/test_fx.xsh	test-dev	0	0	16	2	0	1	0				
+usr	tools/code-mode/tests/test_journey.xsh	test-dev	0	0	17	1	0	10	0				
+usr	tools/code-mode/tests/test_lifecycle.xsh	test-dev	0	0	3	0	0	0	0				
+usr	tools/code-mode/tests/test_matrix.xsh	test-dev	0	0	12	1	0	8	0				
+usr	tools/code-mode/tests/test_probe.xsh	test-dev	0	0	14	0	0	7	0				
+usr	tools/code-mode/tests/test_toggle.xsh	test-dev	0	0	22	1	0	14	0				
+usr	tools/code-mode/tests/test_tools.xsh	test-dev	0	0	5	0	0	4	0				
+usr	tools/code-mode/tests/test_xfx.xsh	test-dev	0	0	13	3	0	4	0				
+usr	tools/code-mode/xfx_checks.xsh	other	0	0	10	0	0	4	0				
+usr	tools/cpu-guard/cpu-watch.xsh	other	0	0	14	9	0	10	0				
+usr	tools/cpu-guard/cpu_guard.xsh	other	0	0	20	7	0	2	0				
+usr	tools/cpu-guard/main.xsh	other	0	0	22	1	1	0	0				
+usr	tools/cpu-slot/main.xsh	other	0	0	26	0	1	4	0				
+usr	tools/decide/src/arguments.xsh	other	1	2	7	0	0	0	0	0	0	12140	13563
+usr	tools/decide/src/decide.xsh	other	1	0	4	0	0	0	0	0	0	3856	3937
+usr	tools/decide/src/evaluate.xsh	other	33	0	9	0	0	0	0	0	0	21397	22258
+usr	tools/decide/src/provider.xsh	other	4	1	23	0	0	0	0	0	0	11468	11599
+usr	tools/decide/src/request.xsh	other	44	0	0	0	0	0	0	0	0	9718	9861
+usr	tools/decide/src/route.xsh	other	24	0	6	0	0	0	0	0	0	14411	15608
+usr	tools/decide/src/wire.xsh	other	2	0	1	0	0	0	0	0	0	5791	5811
+usr	tools/decide/tests/test.xsh	test-dev	1	0	59	2	1	21	0	0	0	69917	72508
+usr	tools/experiment/contract.xsh	other	0	0	0	0	0	2	0				
+usr	tools/experiment/decision.xsh	other	0	0	16	0	0	0	0				
+usr	tools/experiment/definition.xsh	other	0	0	3	2	0	0	0				
+usr	tools/experiment/experiment.xsh	other	0	0	19	0	0	2	0				
+usr	tools/experiment/help.xsh	other	0	0	1	0	0	0	0				
+usr	tools/experiment/measure.xsh	other	0	0	44	5	0	13	0				
+usr	tools/experiment/mersenne.xsh	other	0	0	2	0	0	0	0				
+usr	tools/experiment/owned.xsh	other	0	0	4	1	0	2	0				
+usr	tools/experiment/records.xsh	other	0	0	32	0	0	7	0				
+usr	tools/experiment/report.xsh	other	0	0	10	0	0	0	0				
+usr	tools/experiment/snapshot.xsh	other	0	0	11	0	0	3	0				
+usr	tools/experiment/state.xsh	other	0	0	6	0	0	6	0				
+usr	tools/experiment/tests/test.xsh	test-dev	2	0	50	0	3	108	0	0	0	54655	55528
+usr	tools/experiment/value.xsh	other	1	0	1	0	0	1	0	0	0	7349	7390
+usr	tools/export-cookies/main.xsh	other	0	0	23	0	2	5	0				
+usr	tools/grok-pilot/grok_lab.xsh	other	2	0	1	1	0	3	0	0	0	2190	2215
+usr	tools/grok-pilot/grok_qualify.xsh	other	3	0	5	0	0	8	0	0	0	7545	7921
+usr	tools/grok-pilot/grok_run.xsh	other	6	0	1	0	0	4	0	0	0	8787	9230
+usr	tools/grok-pilot/main.xsh	other	2	0	0	0	0	0	0	0	0	2269	2376
+usr	tools/grok-pilot/tests/test.xsh	test-dev	1	0	0	0	0	19	0	0	0	8795	9009
+usr	tools/hook-fastpath/fixture_server.xsh	other	0	0	18	0	0	0	0				
+usr	tools/hook-fastpath/harness.xsh	other	0	0	24	0	0	0	0				
+usr	tools/hook-fastpath/replay.xsh	other	0	0	26	0	0	0	0				
+usr	tools/hook-fastpath/replay_cases.xsh	other	0	0	35	0	0	0	0				
+usr	tools/hook-fastpath/replay_common.xsh	other	0	0	27	1	0	0	0				
+usr	tools/hook-fastpath/replay_core.xsh	other	0	0	58	0	0	0	0				
+usr	tools/hook-fastpath/shell.xsh	other	0	0	88	4	0	39	0				
+usr	tools/hook-fastpath/test_shell.xsh	other	0	0	2	0	0	2	0				
+usr	tools/instabox/setup.xsh	other	0	0	5	0	0	0	0				
+usr	tools/js-allowlist/check.xsh	other	2	0	4	0	7	4	0	0	0	5007	5163
+usr	tools/macos-free-memory/main.xsh	other	0	0	24	0	1	0	0				
+usr	tools/mail/mail_client.xsh	other	0	0	12	0	0	0	0				
+usr	tools/mail/mail_help.xsh	other	0	0	5	0	0	0	0				
+usr	tools/mail/mail_hub.xsh	other	0	0	54	0	0	0	0				
+usr	tools/mail/mail_json.xsh	other	0	1	5	0	0	0	0	0	0	6979	7006
+usr	tools/mail/mail_lib.xsh	other	0	0	32	0	0	0	0				
+usr	tools/mail/mail_mcp.xsh	other	0	0	1	0	0	0	0				
+usr	tools/mail/mail_store.xsh	other	0	0	42	0	0	0	0				
+usr	tools/mail/mail_test_helper.xsh	other	0	0	7	0	0	0	0				
+usr	tools/mail/mail_worker.xsh	other	0	0	4	0	0	0	0				
+usr	tools/mdtool/aggregate_check.xsh	other	0	0	30	0	0	0	0				
+usr	tools/mdtool/anchors_cli.xsh	other	0	0	3	0	0	0	0				
+usr	tools/mdtool/baskingspot_routes.xsh	other	13	0	2	0	0	0	0	0	0	4272	4489
+usr	tools/mdtool/check_findings.xsh	other	0	0	8	0	0	0	0				
+usr	tools/mdtool/cli_options.xsh	other	0	0	3	0	0	0	0				
+usr	tools/mdtool/consumer_findings.xsh	other	0	0	11	0	0	0	0				
+usr	tools/mdtool/context_audits.xsh	other	0	0	14	0	0	0	0				
+usr	tools/mdtool/duplicate_blocks.xsh	other	2	0	15	0	0	0	0	0	0	7905	7916
+usr	tools/mdtool/findings_policy.xsh	other	0	0	13	0	0	0	0				
+usr	tools/mdtool/git_history.xsh	other	1	1	2	0	0	0	0	0	0	3309	3345
+usr	tools/mdtool/links_cli.xsh	other	4	0	66	0	1	1	0	0	0	11989	12244
+usr	tools/mdtool/markdown_anchors.xsh	other	0	0	6	0	0	0	0				
+usr	tools/mdtool/markdown_links.xsh	other	0	0	49	0	0	0	0				
+usr	tools/mdtool/markdown_references.xsh	other	0	0	4	0	0	0	0				
+usr	tools/mdtool/myst_labels.xsh	other	0	0	2	0	0	0	0				
+usr	tools/mdtool/pointer_audit.xsh	other	0	0	3	0	0	0	0				
+usr	tools/mdtool/pointer_docs.xsh	other	0	0	6	0	0	0	0				
+usr	tools/mdtool/pointer_docs_cli.xsh	other	0	0	1	0	0	0	0				
+usr	tools/mdtool/prose_pointers.xsh	other	0	0	8	0	0	0	0				
+usr	tools/mdtool/reference_audit.xsh	other	0	0	10	0	0	0	0				
+usr	tools/mdtool/reference_commands.xsh	other	8	0	22	0	0	0	0	0	0	8238	8377
+usr	tools/mdtool/reference_entry.xsh	other	0	0	7	0	0	0	0				
+usr	tools/mdtool/reference_paths.xsh	other	0	0	24	0	0	0	0				
+usr	tools/mdtool/reference_spans.xsh	other	0	0	11	0	1	0	0				
+usr	tools/mdtool/report.xsh	other	0	0	2	0	0	0	0				
+usr	tools/mdtool/repository_inventory.xsh	other	0	0	0	0	1	0	0				
+usr	tools/mdtool/repository_scope.xsh	other	0	0	3	0	0	0	0				
+usr	tools/mdtool/router.xsh	other	0	0	17	0	0	0	0				
+usr	tools/mdtool/rst_anchors.xsh	other	0	0	6	0	0	0	0				
+usr	tools/mdtool/rst_file_targets.xsh	other	0	0	30	0	0	0	0				
+usr	tools/mdtool/rst_references.xsh	other	0	0	2	0	0	0	0				
+usr	tools/mdtool/site_routes.xsh	other	0	0	6	0	0	0	0				
+usr	tools/mdtool/source.xsh	other	0	0	0	0	0	1	0				
+usr	tools/mdtool/source_comments.xsh	other	0	0	3	0	0	0	0				
+usr	tools/mdtool/sphinx_labels.xsh	other	0	0	54	0	0	0	0				
+usr	tools/mdtool/tests/check-findings-test.xsh	test-dev	0	0	1	0	0	0	0				
+usr	tools/mdtool/tests/consumers-test.xsh	test-dev	0	0	1	0	0	0	0				
+usr	tools/mdtool/tests/duplicates-test.xsh	test-dev	0	0	4	0	0	0	0				
+usr	tools/mdtool/tests/metadata-test.xsh	test-dev	0	0	1	0	0	0	0				
+usr	tools/mdtool/tests/references-audit-test.xsh	test-dev	0	0	1	0	0	0	0				
+usr	tools/mdtool/tests/references-commands-test.xsh	test-dev	0	0	2	0	0	0	0				
+usr	tools/mdtool/tests/router-test.xsh	test-dev	0	0	1	0	0	0	0				
+usr	tools/mdtool/tests/site-links-test.xsh	test-dev	0	0	29	0	0	0	0				
+usr	tools/mdtool/tests/template-links-test.xsh	test-dev	0	0	22	0	0	0	0				
+usr	tools/owned-git-hook/hook.xsh	other	14	0	4	0	0	0	0	0	0	14216	14531
+usr	tools/pi/sdk_host.xsh	other	1	0	6	1	0	0	0	0	0	10230	10471
+usr	tools/pi/tests/codex_cases.xsh	test-dev	0	0	108	1	0	0	0				
+usr	tools/pi/tests/pi_tui.xsh	test-dev	1	0	53	0	0	10	0	0	0	16374	16800
+usr	tools/pi/tests/sdk_cases.xsh	test-dev	1	0	44	1	0	3	0	0	0	30067	31498
+usr	tools/pi/tests/test_bridge_worker.xsh	test-dev	2	0	6	1	0	9	0	0	0	9654	10466
+usr	tools/pi/tests/test_offline.xsh	test-dev	0	0	15	0	0	41	0				
+usr	tools/pi/tests/test_runtime_profiles.xsh	test-dev	0	0	7	0	0	2	0				
+usr	tools/policy/capabilities.xsh	other	0	0	3	0	2	0	0				
+usr	tools/policy/claim_core.xsh	other	0	0	30	0	1	5	0				
+usr	tools/policy/generate_core.xsh	other	21	0	32	0	12	3	0	0	0	27735	29207
+usr	tools/policy/harness_context.xsh	other	1	0	0	0	1	0	0	0	0	6153	6320
+usr	tools/policy/pi_models.xsh	other	7	0	1	0	0	0	0	0	0	3598	3988
+usr	tools/policy/policy_check.xsh	other	0	0	2	0	9	0	0				
+usr	tools/policy/policy_cli.xsh	other	0	0	0	0	0	1	0				
+usr	tools/policy/policy_data.xsh	other	5	0	22	0	5	0	0	0	0	33619	35185
+usr	tools/policy/policy_json.xsh	other	3	0	5	0	0	0	0	0	0	7510	7956
+usr	tools/policy/policy_text.xsh	other	23	0	9	0	9	0	0	0	0	38526	38898
+usr	tools/policy/tests/generate.xsh	test-dev	1	0	102	0	33	20	0	0	0	74623	79089
+usr	tools/policy/tests/pins.xsh	test-dev	1	0	23	0	0	2	0	0	0	24863	27063
+usr	tools/policy/tests/policy_fixture.xsh	test-dev	2	0	1	0	0	3	0	0	0	4768	4991
+usr	tools/policy/tests/toggle.xsh	test-dev	1	0	9	2	4	12	0	0	0	13979	14259
+usr	tools/policy/toggle_core.xsh	other	6	0	3	0	5	2	0	0	0	3924	3974
+usr	tools/policy/xfx_profiles.xsh	other	6	0	15	0	0	0	0	0	0	8259	8742
+usr	tools/program-resume/claude_hook.xsh	other	0	0	5	0	0	0	0				
+usr	tools/program-resume/osc7577.xsh	other	0	0	4	0	0	0	0				
+usr	tools/python-allowlist/check.xsh	other	2	0	0	0	0	3	0	0	0	2445	2503
+usr	tools/repo-commands/archive_branch.xsh	other	1	0	7	0	0	6	0	0	0	6949	7025
+usr	tools/repo-commands/gh_thread.xsh	other	1	0	3	0	0	2	0	0	0	3315	3337
+usr	tools/repo-commands/pr_watch.xsh	other	1	0	7	0	0	2	0	0	0	5487	5613
+usr	tools/repo-commands/repo_status.xsh	other	1	0	5	0	0	3	0	0	0	4922	4931
+usr	tools/sbx/sbx.xsh	other	0	0	19	0	1	1	0				
+usr	tools/session/cost.xsh	other	0	0	6	0	0	3	0				
+usr	tools/session/handoff.xsh	other	0	0	8	0	0	0	0				
+usr	tools/session/help.xsh	other	0	0	1	0	0	0	0				
+usr	tools/session/instant.xsh	other	0	0	3	0	0	0	0				
+usr	tools/session/observe.xsh	other	0	0	49	0	2	7	0				
+usr	tools/session/readers.xsh	other	12	0	108	0	0	28	0	0	0	52078	54566
+usr	tools/session/scan.xsh	other	0	0	2	0	2	3	0				
+usr	tools/session/session.xsh	other	0	0	13	0	0	2	0				
+usr	tools/session/tests/test.xsh	test-dev	2	0	119	3	42	142	0	0	0	117971	121184
+usr	tools/session/transcript.xsh	other	0	1	6	1	0	0	0	0	0	14513	14718
+usr	tools/session-supervisor/main.xsh	other	0	0	59	0	0	6	0				
+usr	tools/skills/skills.xsh	other	0	0	25	0	0	13	0				
+usr	tools/spkill/src/spkill.xsh	other	5	0	4	1	0	0	0	0	0	9007	9057
+usr	tools/standards/declared-test.xsh	test-dev	2	0	1	0	0	14	0	0	0	8999	9151
+usr	tools/standards/help.xsh	other	1	0	4	0	0	0	0	0	0	4620	4785
+usr	tools/standards/manifest.xsh	other	2	0	1	0	0	0	0	0	0	2047	2067
+usr	tools/standards/reference-corpus.xsh	other	0	0	26	0	0	29	0				
+usr	tools/standards/standards.xsh	other	42	0	51	0	0	18	0	0	0	39018	39862
+usr	tools/subagent-bridge/experiment/fx/setup.xsh	other	0	0	14	0	0	22	0				
+usr	tools/subagent-bridge/src/bridge_access.xsh	other	5	0	2	0	0	0	0	0	0	2926	2976
+usr	tools/subagent-bridge/src/campaign.xsh	other	8	0	12	0	0	5	0	0	0	9702	10018
+usr	tools/subagent-bridge/src/cli.xsh	other	4	0	2	0	0	0	0	0	0	3464	3501
+usr	tools/subagent-bridge/src/codex_run.xsh	other	8	0	3	0	0	3	0	0	0	3496	3555
+usr	tools/subagent-bridge/src/codex_scout.xsh	other	9	0	3	0	1	1	0	0	0	4671	4826
+usr	tools/subagent-bridge/src/codex_worker.xsh	other	3	0	4	1	4	2	0	0	0	4452	4851
+usr	tools/subagent-bridge/src/commands.xsh	other	10	0	9	0	0	1	0	0	0	16443	16951
+usr	tools/subagent-bridge/src/exhaustion.xsh	other	11	0	10	0	0	0	0	0	0	10444	10538
+usr	tools/subagent-bridge/src/fx_acp_supervisor.xsh	other	0	0	57	0	1	11	0				
+usr	tools/subagent-bridge/src/fx_run.xsh	other	10	0	9	0	0	9	0	0	0	12995	13277
+usr	tools/subagent-bridge/src/fx_supervision.xsh	other	1	1	17	2	1	5	0	0	0	12476	12873
+usr	tools/subagent-bridge/src/fx_worker.xsh	other	11	0	11	1	0	9	0	0	0	12798	13387
+usr	tools/subagent-bridge/src/help.xsh	other	1	0	3	0	4	0	0	0	0	9307	9505
+usr	tools/subagent-bridge/src/host_admission.xsh	other	13	0	24	0	3	4	0	0	0	10680	11079
+usr	tools/subagent-bridge/src/inspect.xsh	other	2	0	1	0	0	0	0	0	0	1283	1290
+usr	tools/subagent-bridge/src/json_record.xsh	other	5	0	0	0	0	1	0	0	0	5030	5103
+usr	tools/subagent-bridge/src/lane_git.xsh	other	7	0	5	0	2	3	0	0	0	6846	6915
+usr	tools/subagent-bridge/src/mcp.xsh	other	43	0	30	7	1	6	0	0	0	28041	28562
+usr	tools/subagent-bridge/src/mcp_repair.xsh	other	9	0	7	0	0	0	0	0	0	4353	4409
+usr	tools/subagent-bridge/src/native_guard.xsh	other	6	0	1	0	0	0	0	0	0	3352	3444
+usr	tools/subagent-bridge/src/node_program.xsh	other	0	0	0	0	0	1	0				
+usr	tools/subagent-bridge/src/owner.xsh	other	21	0	7	0	7	3	0	0	0	7360	7485
+usr	tools/subagent-bridge/src/owner_effect.xsh	other	2	0	19	0	0	1	0	0	0	3651	3772
+usr	tools/subagent-bridge/src/owner_endpoint.xsh	other	25	1	26	0	0	1	0	0	0	18362	18759
+usr	tools/subagent-bridge/src/owner_prepare.xsh	other	0	0	1	0	0	1	0				
+usr	tools/subagent-bridge/src/pi_access.xsh	other	1	0	0	0	1	0	0	0	0	3625	3753
+usr	tools/subagent-bridge/src/pi_child_guard.xsh	other	10	0	8	0	0	0	0	0	0	4658	4821
+usr	tools/subagent-bridge/src/pi_host.xsh	other	11	0	12	0	0	8	0	0	0	14671	14901
+usr	tools/subagent-bridge/src/pi_profile.xsh	other	2	0	6	0	2	4	0	0	0	7984	8160
+usr	tools/subagent-bridge/src/pi_result.xsh	other	12	0	9	1	1	2	0	0	0	9578	9817
+usr	tools/subagent-bridge/src/pi_run.xsh	other	16	0	9	0	0	5	0	0	0	10581	10856
+usr	tools/subagent-bridge/src/pi_worker.xsh	other	17	0	18	1	0	11	0	0	0	14749	15105
+usr	tools/subagent-bridge/src/process_supervisor.xsh	other	0	0	9	0	1	4	0				
+usr	tools/subagent-bridge/src/process_table.xsh	other	8	0	3	0	0	3	0	0	0	5638	5721
+usr	tools/subagent-bridge/src/process_tree.xsh	other	8	0	8	0	1	0	0	0	0	4307	4335
+usr	tools/subagent-bridge/src/provider_access.xsh	other	7	0	11	2	1	1	0	0	0	8890	8986
+usr	tools/subagent-bridge/src/scope_check.xsh	other	9	0	8	0	0	3	0	0	0	5706	5844
+usr	tools/subagent-bridge/src/session_location.xsh	other	6	0	0	0	0	6	0	0	0	2979	3054
+usr	tools/subagent-bridge/src/session_lock.xsh	other	4	0	2	0	0	2	0	0	0	2869	2890
+usr	tools/subagent-bridge/src/session_record.xsh	other	42	0	10	0	0	0	0	0	0	22921	24408
+usr	tools/subagent-bridge/src/session_run.xsh	other	1	0	8	0	2	0	0	0	0	4538	4937
+usr	tools/subagent-bridge/src/session_settle.xsh	other	2	0	0	0	0	0	0	0	0	787	834
+usr	tools/subagent-bridge/src/session_snapshot.xsh	other	12	0	32	0	0	4	0	0	0	22134	22960
+usr	tools/subagent-bridge/src/shell_guard.xsh	other	2	0	2	0	0	1	0	0	0	4061	4143
+usr	tools/subagent-bridge/src/watch.xsh	other	3	0	7	0	0	0	0	0	0	5158	5218
+usr	tools/subagent-bridge/src/worker_command.xsh	other	0	0	4	0	0	0	0				
+usr	tools/subagent-bridge/src/worker_control.xsh	other	11	0	44	0	0	3	0	0	0	21211	21885
+usr	tools/subagent-bridge/src/worker_launch.xsh	other	1	0	31	0	0	5	0	0	0	7547	7816
+usr	tools/subagent-bridge/src/worker_log.xsh	other	2	0	0	0	0	0	0	0	0	1522	1527
+usr	tools/subagent-bridge/src/worker_prompt.xsh	other	0	0	2	0	1	0	0				
+usr	tools/subagent-bridge/src/worker_record.xsh	other	0	0	2	1	0	1	0				
+usr	tools/subagent-bridge/src/worker_report.xsh	other	0	0	2	1	0	0	0				
+usr	tools/subagent-bridge/src/worker_routes.xsh	other	4	0	13	0	2	1	0	0	0	10406	10750
+usr	tools/subagent-bridge/src/worker_session.xsh	other	6	0	7	0	0	4	0	0	0	6977	7223
+usr	tools/subagent-bridge/src/worker_start.xsh	other	8	0	15	0	0	3	0	0	0	7486	7699
+usr	tools/subagent-bridge/src/worker_status.xsh	other	3	0	10	0	0	1	0	0	0	5690	5908
+usr	tools/subagent-bridge/src/worker_usage.xsh	other	6	0	5	1	3	0	0	0	0	2969	3159
+usr	tools/subagent-bridge/src/worktree_lease.xsh	other	7	0	3	0	0	4	0	0	0	3249	3308
+usr	tools/subagent-bridge/src/xfx_provider_proxy.xsh	other	0	0	15	1	0	4	0				
+usr	tools/subagent-bridge/src/xfx_worker.xsh	other	0	0	27	1	1	31	0				
+usr	tools/subagent-bridge/src/xsh_program.xsh	other	0	0	3	0	1	0	0				
+usr	tools/subagent-bridge/test/xfx-acp-fixture.xsh	test-dev	0	0	8	0	0	10	0				
+usr	tools/subagent-bridge/test/xfx-subscription-fixture.xsh	test-dev	0	0	5	0	0	7	0				
+usr	tools/swarm/src/environment.xsh	other	0	0	22	0	0	4	0				
+usr	tools/swarm/src/host_git.xsh	other	0	0	16	0	0	1	0				
+usr	tools/swarm/src/incoming.xsh	other	0	0	8	0	0	1	0				
+usr	tools/swarm/src/options.xsh	other	0	0	8	0	0	0	0				
+usr	tools/swarm/src/results.xsh	other	0	0	13	0	0	4	0				
+usr	tools/swarm/src/serve.xsh	other	0	0	6	1	0	0	0				
+usr	tools/swarm/src/swarm.xsh	other	0	1	23	0	1	9	0	0	0	14333	14945
+usr	tools/swarm/src/text.xsh	other	0	0	3	0	0	0	0				
+usr	tools/swarm/tests/agent.xsh	test-dev	0	1	0	0	1	2	0	0	0	1911	1938
+usr	tools/swarm/tests/attacks.xsh	test-dev	0	0	4	0	7	16	0				
+usr	tools/swarm/tests/model.xsh	test-dev	0	0	2	0	0	0	0				
+usr	tools/swarm/tests/offline.xsh	test-dev	0	0	15	0	2	42	0				
+usr	tools/swarm/tests/untrusted.xsh	test-dev	0	0	2	0	0	8	0				
+usr	tools/sweep/src/sweep_cli.xsh	other	2	1	5	0	0	0	0	0	0	9858	9922
+usr	tools/sweep/src/sweep_core.xsh	other	2	0	58	2	0	29	0	0	0	44072	44550
+usr	tools/sync/github_release.xsh	other	1	0	37	0	0	0	0	0	0	11855	12032
+usr	tools/sync/harness_enabled.xsh	other	0	0	1	0	0	0	0				
+usr	tools/sync/harnesses.xsh	other	0	0	9	2	0	5	0				
+usr	tools/sync/sync.xsh	other	36	1	38	0	0	9	0	0	0	26618	27519
+usr	tools/sync/sync_app_tools.xsh	other	31	0	91	0	2	73	0	0	0	49801	51122
+usr	tools/sync/sync_archive_tools.xsh	other	120	1	239	0	0	140	0	0	0	115528	118410
+usr	tools/sync/sync_auth.xsh	other	23	1	25	0	0	20	0	0	0	11610	11921
+usr	tools/sync/sync_bridges.xsh	other	110	0	108	0	0	17	0	0	0	48059	48853
+usr	tools/sync/sync_bundles.xsh	other	9	0	122	0	1	43	0	0	0	34654	35350
+usr	tools/sync/sync_capabilities.xsh	other	6	0	4	0	0	0	0	0	0	5226	5366
+usr	tools/sync/sync_doctor.xsh	other	12	0	32	0	2	23	0	0	0	25677	26461
+usr	tools/sync/sync_fetch.xsh	other	25	0	40	0	0	6	0	0	0	22750	23280
+usr	tools/sync/sync_fleet.xsh	other	18	2	21	0	0	5	0	0	0	20203	20776
+usr	tools/sync/sync_fleet_repos.xsh	other	5	0	20	0	0	4	0	0	0	12646	13049
+usr	tools/sync/sync_grok.xsh	other	3	0	3	0	0	13	0	0	0	10338	10587
+usr	tools/sync/sync_harness_tools.xsh	other	15	1	62	0	2	74	0	0	0	42063	42761
+usr	tools/sync/sync_home.xsh	other	0	0	5	0	0	0	0				
+usr	tools/sync/sync_host.xsh	other	21	0	6	0	3	21	0	0	0	16960	17573
+usr	tools/sync/sync_inventory.xsh	other	4	0	0	0	0	3	0	0	0	8812	8984
+usr	tools/sync/sync_json_text.xsh	other	43	0	20	0	0	0	0	0	0	19682	19949
+usr	tools/sync/sync_library.xsh	other	11	0	12	0	0	3	0	0	0	5272	5355
+usr	tools/sync/sync_links.xsh	other	35	0	51	0	0	27	0	0	0	51500	52769
+usr	tools/sync/sync_locked.xsh	other	9	0	58	0	1	46	0	0	0	32659	33436
+usr	tools/sync/sync_net.xsh	other	1	0	2	0	0	2	0	0	0	6456	6565
+usr	tools/sync/sync_node.xsh	other	11	2	73	0	2	95	0	0	0	48778	49996
+usr	tools/sync/sync_omp.xsh	other	15	0	23	0	0	34	0	0	0	10563	10892
+usr	tools/sync/sync_ownership.xsh	other	29	0	9	0	2	9	0	0	0	26898	27263
+usr	tools/sync/sync_pi.xsh	other	53	0	49	0	0	47	0	0	0	38920	39793
+usr	tools/sync/sync_pi_tasks.xsh	other	13	0	9	0	0	3	0	0	0	7755	7935
+usr	tools/sync/sync_registry.xsh	other	3	0	0	0	0	1	0	0	0	3216	3250
+usr	tools/sync/sync_release.xsh	other	1	1	18	0	0	0	0	0	0	11388	11575
+usr	tools/sync/sync_release_tools.xsh	other	31	1	121	0	0	34	0	0	0	29651	30096
+usr	tools/sync/sync_report.xsh	other	0	0	5	0	0	0	0				
+usr	tools/sync/sync_tool_check.xsh	other	1	0	3	0	0	0	0	0	0	1345	1365
+usr	tools/sync/sync_tools.xsh	other	24	0	28	0	0	8	0	0	0	13652	13936
+usr	tools/sync/sync_uninstall.xsh	other	11	1	23	0	0	6	0	0	0	11727	11960
+usr	tools/sync/sync_usr_hook.xsh	other	21	0	19	0	0	29	0	0	0	17094	17527
+usr	tools/sync/sync_xfx.xsh	other	18	0	24	0	0	23	0	0	0	22569	23106
+usr	tools/sync/sync_xsh_lock.xsh	other	18	0	7	0	0	6	0	0	0	11032	11308
+usr	tools/sync/test_bridges_driver.xsh	other	0	0	4	0	0	0	0				
+usr	tools/sync/test_forge_driver.xsh	other	0	0	3	0	0	0	0				
+usr	tools/sync/test_github_release.xsh	other	2	1	42	0	0	1	0	0	0	22604	23167
+usr	tools/sync/test_integration.xsh	other	0	0	52	0	0	105	0				
+usr	tools/sync/test_json_text.xsh	other	0	0	6	0	0	1	0				
+usr	tools/sync/test_launcher.xsh	other	0	0	13	0	0	19	0				
+usr	tools/sync/test_links.xsh	other	4	0	57	0	0	86	0	0	0	77761	78111
+usr	tools/sync/test_net_driver.xsh	other	0	0	3	0	0	1	0				
+usr	tools/sync/test_pi_bridge_offline.xsh	other	3	0	20	0	0	41	0	0	0	13894	14080
+usr	tools/sync/test_pi_release_driver.xsh	other	0	0	1	0	0	0	0				
+usr	tools/sync/test_pi_release_install.xsh	other	2	0	29	0	0	50	0	0	0	23087	23613
+usr	tools/sync/test_usr_hook_release.xsh	other	2	0	29	0	1	20	0	0	0	20921	21385
+usr	tools/sync/test_xsh_acquire.xsh	other	3	0	128	0	0	72	0	0	0	63067	65367
+usr	tools/sync/test_xsh_auth.xsh	other	0	0	11	0	0	10	0				
+usr	tools/sync/test_xsh_bridge_worker.xsh	other	0	0	5	0	0	35	0				
+usr	tools/sync/test_xsh_bridges.xsh	other	4	0	115	0	0	24	0	0	0	214313	238551
+usr	tools/sync/test_xsh_capabilities.xsh	other	0	0	11	0	0	10	0				
+usr	tools/sync/test_xsh_concurrency.xsh	other	0	1	23	0	0	5	0	0	0	10050	10147
+usr	tools/sync/test_xsh_doctor.xsh	other	1	0	119	0	0	49	0	0	0	47832	48387
+usr	tools/sync/test_xsh_fleet.xsh	other	2	0	95	0	0	31	0	0	0	41796	42734
+usr	tools/sync/test_xsh_host.xsh	other	0	0	107	0	0	48	0				
+usr	tools/sync/test_xsh_lock.xsh	other	0	0	46	1	0	13	0				
+usr	tools/sync/test_xsh_omp.xsh	other	0	0	14	0	0	16	0				
+usr	tools/sync/test_xsh_ownership.xsh	other	0	0	19	0	1	41	0				
+usr	tools/sync/test_xsh_pi_tasks.xsh	other	0	0	22	0	0	15	0				
+usr	tools/sync/test_xsh_prepared.xsh	other	0	0	15	0	0	52	0				
+usr	tools/sync/test_xsh_progress.xsh	other	1	0	3	0	0	1	0	0	0	1012	1094
+usr	tools/sync/test_xsh_recovery.xsh	other	0	0	39	0	0	32	0				
+usr	tools/sync/test_xsh_rollback.xsh	other	0	0	10	0	0	4	0				
+usr	tools/sync/test_xsh_tools_archive.xsh	other	0	0	72	0	0	175	0				
+usr	tools/sync/test_xsh_tools_bundles.xsh	other	0	1	80	0	0	63	0	0	0	75433	77176
+usr	tools/sync/test_xsh_tools_grok.xsh	other	0	0	16	0	0	31	0				
+usr	tools/sync/test_xsh_tools_harness_a.xsh	other	0	0	151	0	0	24	0				
+usr	tools/sync/test_xsh_tools_harness_b.xsh	other	0	0	203	0	0	50	0				
+usr	tools/sync/test_xsh_tools_journey.xsh	other	6	0	9	0	0	39	0	0	0	10946	11373
+usr	tools/sync/test_xsh_tools_node.xsh	other	5	1	160	0	0	69	0	0	0	97728	100612
+usr	tools/sync/test_xsh_tools_pi.xsh	other	0	1	32	0	0	50	0	0	0	61271	65079
+usr	tools/sync/test_xsh_tools_release.xsh	other	1	1	113	0	0	80	0	0	0	74601	77295
+usr	tools/sync/test_xsh_tools_xfx.xsh	other	0	0	76	0	0	73	0				
+usr	tools/sync/test_xsh_uninstall.xsh	other	0	0	27	0	0	60	0				
+usr	tools/sync/usr_hook_release.xsh	other	9	0	5	0	1	1	0	0	0	6161	6208
+usr	tools/sync/usr_hook_release_cli.xsh	other	0	0	4	0	0	3	0				
+usr	tools/sync/xsh_acquire_server.xsh	other	0	0	20	0	0	0	0				
+usr	tools/sync/xsh_home_capture.xsh	other	4	0	4	0	0	6	0	0	0	13047	13174
+usr	tools/sync/xsh_lock.xsh	other	3	0	0	0	0	0	0	0	0	4058	4140
+usr	tools/sync/xsh_prepared.xsh	other	23	0	24	0	0	16	0	0	0	27258	27552
+usr	tools/sync/xsh_tools_builds.xsh	other	0	0	30	0	0	14	0				
+usr	tools/sync/xsh_tools_kit.xsh	other	5	0	22	0	0	61	0	0	0	36140	36549
+usr	tools/sync/xsh_tools_recovery.xsh	other	14	0	15	0	0	32	0	0	0	23047	23416
+usr	tools/sync/xsh_tools_rig.xsh	other	2	0	45	0	0	47	0	0	0	29321	29774
+usr	tools/todo/src/arguments.xsh	other	0	0	5	0	0	1	0				
+usr	tools/todo/src/backlog.xsh	other	11	0	9	0	0	0	0	0	0	11320	11535
+usr	tools/todo/src/blockers.xsh	other	3	0	21	0	0	0	0	0	0	11360	11591
+usr	tools/todo/src/output.xsh	other	0	0	3	0	0	0	0				
+usr	tools/todo/src/todo.xsh	other	4	0	19	0	0	3	0	0	0	15519	15884
+usr	tools/todo/src/workspace.xsh	other	5	0	5	0	0	4	0	0	0	5745	5797
+usr	tools/todo/tests/parity.xsh	test-dev	0	0	17	0	2	13	0				
+usr	tools/usage/src/usage.xsh	other	0	3	86	1	1	9	0	0	0	76395	77915
+usr	tools/usr-hook/notices.xsh	other	4	0	3	0	2	5	0	0	0	8828	8951
+usr	tools/work/work.xsh	other	21	0	16	0	0	1	0	0	0	23535	23671
+usr	tools/workflow-lint/check.xsh	other	0	0	40	0	0	34	0				
+usr	tools/workflow-lint/src/action_lock.xsh	other	0	0	7	0	0	1	0				
+usr	tools/workflow-lint/src/expressions.xsh	other	0	1	81	0	0	0	0	0	0	20927	21395
+usr	tools/workflow-lint/src/main.xsh	other	0	0	26	0	0	1	0				
+usr	tools/workflow-lint/src/model.xsh	other	0	0	5	0	0	0	0				
+usr	tools/workflow-lint/src/security.xsh	other	0	1	19	0	0	0	0	0	0	12950	13590
+usr	tools/workflow-lint/src/structure.xsh	other	0	0	47	0	0	0	0				
+usr	tools/workflow-lint/src/unicode.xsh	other	0	0	1	0	0	0	0				
+usr	tools/workflow-lint/src/uses.xsh	other	0	0	16	0	0	0	0				
+usr	tools/worktree-prepare/src/worktree-prepare.xsh	other	1	0	3	0	0	0	0	0	0	6792	6834
+usr	tools/worktree-prepare/src/worktree_prepare.xsh	other	0	0	52	1	0	13	0				
+usr	tools/worktree-retire/src/worktree-retire.xsh	other	1	0	2	0	0	0	0	0	0	7703	7729
+usr	tools/worktree-retire/src/worktree_retire.xsh	other	0	0	52	1	1	20	0				
+usr	tools/xfx-adoption/inventory.xsh	other	0	0	4	0	0	3	0				
+usr	tools/xfx-adoption/qualify.xsh	other	0	0	12	0	0	3	0				
+usr	tools/xfx-adoption/tests/test_inventory.xsh	test-dev	1	0	18	0	1	5	0	0	0	9577	9666
+usr	tools/xfx-adoption/tests/test_qualify.xsh	test-dev	1	0	28	0	1	0	0	0	0	15209	15614
+usr	tools/xfx-adoption-d6/fixture.xsh	other	6	0	23	0	3	11	0	0	0	16118	16454
+usr	tools/xfx-adoption-d6/test.xsh	other	1	0	21	0	1	16	0	0	0	17687	18135
+usr	tools/xfx-telemetry/main.xsh	other	0	0	18	0	0	0	0				
+usr	tools/xfx-telemetry/tests/test.xsh	test-dev	1	0	7	0	1	3	0	0	0	44112	47101
+usr	tools/xsh-fs-lint/check.xsh	other	4	0	1	0	0	3	0	0	0	4359	4566
+usr	wifi/bin/wifi.xsh	other	1	0	24	2	0	13	0	0	0	24703	25099
+xld	dev/lab/freeze.xsh	test-dev	0	0	11	1	0	2	0				
+xld	dev/lab/suite.xsh	test-dev	0	0	10	0	0	2	0				
+xld	dev/lab/verify.xsh	test-dev	0	1	4	0	0	1	0	0	0	5331	5566
+xld	dev/perf-frame-repro.xsh	test-dev	0	0	4	0	0	0	0				
+xld	dev/perf-report.xsh	test-dev	0	0	12	0	0	2	0				
+xld	dev/purity.xsh	test-dev	0	1	2	0	0	1	0	0	0	2663	2767
+xld	dev/runtime-fixture/compare.xsh	test-dev	0	0	21	0	0	2	0				
+xld	dev/runtime-fixture/perf.xsh	test-dev	0	0	22	0	0	3	0				
+xld	dev/runtime-fixture/run.xsh	test-dev	0	0	23	0	0	2	0				
+xld	evaluation/bald/repro.xsh	other	0	0	17	0	0	4	0				
+xld	src/archive/reader.xsh	other	0	0	8	0	0	0	0				
+xld	src/cli/arguments.xsh	other	0	0	3	0	0	0	0				
+xld	src/cli/table.xsh	other	0	0	6	0	0	0	0				
+xld	src/cli/values.xsh	other	0	0	1	0	0	0	0				
+xld	src/codec/deflate.xsh	other	0	0	4	0	0	0	0				
+xld	src/codec/inflate.xsh	other	0	0	14	0	0	0	0				
+xld	src/codec/zstd.xsh	other	0	0	87	0	0	0	0				
+xld	src/codec/zstd_format.xsh	other	0	0	2	0	0	0	0				
+xld	src/codec/zstd_writer.xsh	other	0	0	10	0	0	0	0				
+xld	src/contracts/object.xsh	other	0	0	9	0	0	0	0				
+xld	src/contracts/relocation.xsh	other	0	0	12	0	0	0	0				
+xld	src/contracts/request.xsh	other	0	0	52	0	0	0	0				
+xld	src/debug/compact.xsh	other	0	0	60	0	0	0	0				
+xld	src/debug/dwarf.xsh	other	0	0	60	0	0	0	0				
+xld	src/debug/index.xsh	other	0	0	6	0	0	0	0				
+xld	src/debug/inputs.xsh	other	0	0	18	0	0	0	0				
+xld	src/debug/reader.xsh	other	0	0	2	0	0	0	0				
+xld	src/debug/words.xsh	other	0	0	1	0	0	0	0				
+xld	src/debug/xxh3.xsh	other	0	0	30	0	0	0	0				
+xld	src/demangle/cpp.xsh	other	0	0	12	0	0	0	0				
+xld	src/demangle/rust.xsh	other	0	0	30	0	0	0	0				
+xld	src/dynamic/hash.xsh	other	0	0	1	0	0	0	0				
+xld	src/dynamic/plt.xsh	other	0	0	49	0	0	0	0				
+xld	src/dynamic/relr.xsh	other	0	0	1	0	0	0	0				
+xld	src/dynamic/versions.xsh	other	0	0	11	0	0	0	0				
+xld	src/elf/gnu_note.xsh	other	0	0	3	0	0	0	0				
+xld	src/elf/names.xsh	other	0	0	4	0	0	0	0				
+xld	src/elf/object.xsh	other	0	0	53	0	0	0	0				
+xld	src/elf/shared.xsh	other	0	0	106	0	0	0	0				
+xld	src/emit/digest.xsh	other	0	0	3	0	0	0	0				
+xld	src/emit/endbr.xsh	other	0	0	29	0	0	0	0				
+xld	src/emit/image.xsh	other	0	0	41	0	0	0	0				
+xld	src/emit/late.xsh	other	0	0	30	0	0	0	0				
+xld	src/emit/relocatable.xsh	other	0	0	48	0	0	0	0				
+xld	src/emit/relocs.xsh	other	0	0	17	0	0	0	0				
+xld	src/emit/sections.xsh	other	0	0	1	0	0	0	0				
+xld	src/emit/separate_debug.xsh	other	0	0	21	0	0	0	0				
+xld	src/emit/strtab.xsh	other	0	0	1	0	0	0	0				
+xld	src/emit/symbols.xsh	other	0	0	75	0	0	0	0				
+xld	src/io/files.xsh	other	0	0	4	0	0	0	0				
+xld	src/io/host_paths.xsh	other	0	0	3	0	0	0	0				
+xld	src/io/inputs.xsh	other	0	0	27	0	0	0	0				
+xld	src/io/report.xsh	other	0	0	1	0	0	0	0				
+xld	src/io/repro.xsh	other	0	0	11	0	0	0	0				
+xld	src/io/rooting.xsh	other	0	0	1	0	0	0	0				
+xld	src/io/scripts.xsh	other	0	0	19	0	0	0	0				
+xld	src/io/timing.xsh	other	0	0	2	0	0	6	0				
+xld	src/io/version_files.xsh	other	0	0	2	0	0	0	0				
+xld	src/layout/arrange.xsh	other	0	0	95	0	0	0	0				
+xld	src/layout/debug_sort.xsh	other	0	0	4	0	0	0	0				
+xld	src/layout/discard.xsh	other	0	0	6	0	0	0	0				
+xld	src/layout/initfini.xsh	other	0	0	6	0	0	0	0				
+xld	src/layout/merge.xsh	other	0	0	12	0	0	0	0				
+xld	src/layout/names.xsh	other	0	0	3	0	0	0	0				
+xld	src/layout/notes.xsh	other	0	0	1	0	0	0	0				
+xld	src/layout/placed_thunks.xsh	other	0	0	13	0	0	0	0				
+xld	src/layout/placement.xsh	other	0	0	12	0	0	0	0				
+xld	src/layout/section_order.xsh	other	0	0	25	0	0	0	0				
+xld	src/layout/section_start.xsh	other	0	0	29	0	0	0	0				
+xld	src/layout/segments.xsh	other	0	0	3	0	0	0	0				
+xld	src/layout/thunk_layout.xsh	other	0	0	9	0	0	0	0				
+xld	src/layout/thunks.xsh	other	0	0	27	0	0	0	0				
+xld	src/link.xsh	other	0	0	107	1	0	0	0				
+xld	src/linker/assemble.xsh	other	0	0	25	0	0	0	0				
+xld	src/linker/boundaries.xsh	other	0	0	44	0	0	0	0				
+xld	src/linker/buildid.xsh	other	0	0	1	0	0	0	0				
+xld	src/linker/commons.xsh	other	0	0	6	0	0	0	0				
+xld	src/linker/defsym.xsh	other	0	0	4	0	0	0	0				
+xld	src/linker/dynamic.xsh	other	0	0	22	0	0	0	0				
+xld	src/linker/dynamicout.xsh	other	0	0	256	1	0	0	0				
+xld	src/linker/ehframe.xsh	other	0	0	18	0	0	0	0				
+xld	src/linker/got.xsh	other	0	0	41	0	0	0	0				
+xld	src/linker/packagemeta.xsh	other	0	0	1	0	0	0	0				
+xld	src/linker/property.xsh	other	0	0	16	0	0	0	0				
+xld	src/linker/provides.xsh	other	0	0	6	0	0	0	0				
+xld	src/linker/relative.xsh	other	0	0	12	0	0	0	0				
+xld	src/linker/versioning.xsh	other	0	0	24	0	0	0	0				
+xld	src/reloc/amd64.xsh	other	0	0	63	0	0	0	0				
+xld	src/reloc/apply.xsh	other	0	0	86	0	0	0	0				
+xld	src/reloc/arm64.xsh	other	0	0	199	0	0	0	0				
+xld	src/reloc/pie.xsh	other	0	0	14	0	0	0	0				
+xld	src/reloc/tls.xsh	other	0	0	40	0	0	0	0				
+xld	src/reloc/tlscheck.xsh	other	0	0	15	0	0	0	0				
+xld	src/reloc/tlsrelax.xsh	other	0	0	31	0	0	0	0				
+xld	src/report/dependencies.xsh	other	0	0	17	0	0	0	0				
+xld	src/report/mapfile.xsh	other	0	0	13	0	0	0	0				
+xld	src/report/paths.xsh	other	0	0	2	0	0	0	0				
+xld	src/report/trace.xsh	other	0	0	25	0	0	0	0				
+xld	src/resolve/comdat.xsh	other	0	0	11	0	0	0	0				
+xld	src/resolve/gc.xsh	other	0	0	17	2	0	0	0				
+xld	src/resolve/icf.xsh	other	0	0	47	1	0	0	0				
+xld	src/resolve/needed.xsh	other	0	0	9	0	0	0	0				
+xld	src/resolve/select.xsh	other	0	0	33	1	0	0	0				
+xld	src/resolve/symbols.xsh	other	0	0	29	0	0	0	0				
+xld	src/resolve/unresolved.xsh	other	0	0	33	0	0	0	0				
+xld	src/script/expr.xsh	other	0	0	6	0	0	0	0				
+xld	src/script/parse.xsh	other	0	0	25	0	0	0	0				
+xld	src/script/tokens.xsh	other	0	0	13	0	0	0	0				
+xld	src/version/assign.xsh	other	0	0	20	0	0	0	0				
+xld	src/version/matcher.xsh	other	0	0	5	0	0	0	0				
+xld	src/version/names.xsh	other	0	0	2	0	0	0	0				
+xld	src/version/pattern.xsh	other	0	0	2	0	0	0	0				
+xld	src/version/versions.xsh	other	0	0	51	0	0	0	0				
+xld	tests/archive/build.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/cli/arguments_test.xsh	test-dev	0	0	3	0	0	0	0				
+xld	tests/cli/response_test.xsh	test-dev	0	0	1	0	0	8	0				
+xld	tests/codec/deflate_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/codec/inflate_test.xsh	test-dev	0	0	13	0	0	0	0				
+xld	tests/codec/zstd_decode_test.xsh	test-dev	0	0	20	0	0	0	0				
+xld	tests/debug/compact_test.xsh	test-dev	0	0	7	0	0	2	0				
+xld	tests/debug/dwarf_test.xsh	test-dev	0	0	10	0	0	0	0				
+xld	tests/debug/gdb_index_test.xsh	test-dev	0	0	4	0	0	9	0				
+xld	tests/demangle/demangle_test.xsh	test-dev	0	0	6	0	0	0	0				
+xld	tests/dynamic/hash_test.xsh	test-dev	0	0	11	0	0	0	0				
+xld	tests/dynamic/plt_test.xsh	test-dev	0	0	22	0	0	0	0				
+xld	tests/dynamic/relr_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/dynamic/versions_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/elf/build.xsh	test-dev	0	0	7	0	0	0	0				
+xld	tests/elf/fuzz_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/elf/names_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/elf/object_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/elf/shared_test.xsh	test-dev	0	0	12	0	0	0	0				
+xld	tests/emit/compressed_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/emit/digest_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/emit/dynsym_tls_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/emit/emit_relocs_test.xsh	test-dev	0	0	85	0	0	0	0				
+xld	tests/emit/image_phases_test.xsh	test-dev	0	0	21	0	0	0	0				
+xld	tests/emit/relocatable_test.xsh	test-dev	0	0	20	0	0	0	0				
+xld	tests/emit/separate_debug_test.xsh	test-dev	0	0	15	0	0	1	0				
+xld	tests/emit/symbol_options_test.xsh	test-dev	0	0	8	0	0	0	0				
+xld	tests/emit/symtab_test.xsh	test-dev	0	0	8	0	0	0	0				
+xld	tests/got/got_test.xsh	test-dev	0	0	21	0	0	0	0				
+xld	tests/got/tpslot_test.xsh	test-dev	0	0	6	0	0	0	0				
+xld	tests/io/inputs_test.xsh	test-dev	0	0	1	0	0	8	0				
+xld	tests/io/repro_test.xsh	test-dev	0	0	0	0	0	1	0				
+xld	tests/io/script_test.xsh	test-dev	0	0	1	0	0	3	0				
+xld	tests/io/version_files_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/layout/arrange_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/layout/debug_test.xsh	test-dev	0	0	6	0	0	0	0				
+xld	tests/layout/initfini_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/layout/merge_test.xsh	test-dev	0	0	51	0	0	0	0				
+xld	tests/layout/placement_test.xsh	test-dev	0	0	11	0	0	0	0				
+xld	tests/layout/segments_test.xsh	test-dev	0	0	61	0	0	0	0				
+xld	tests/layout/thunk_layout_test.xsh	test-dev	0	0	8	0	0	0	0				
+xld	tests/layout/thunks_test.xsh	test-dev	0	0	13	0	0	0	0				
+xld	tests/layout/tls_test.xsh	test-dev	0	0	19	0	0	0	0				
+xld	tests/linker/commons_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/linker/defsym_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/linker/dynamicout_test.xsh	test-dev	0	0	79	0	0	0	0				
+xld	tests/linker/ehframe_test.xsh	test-dev	0	0	11	0	0	0	0				
+xld	tests/linker/property_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/linker/provides_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/linker/versioning_test.xsh	test-dev	0	0	7	0	0	0	0				
+xld	tests/reloc/apply_amd64_test.xsh	test-dev	0	0	4	0	0	0	0				
+xld	tests/reloc/arm64_test.xsh	test-dev	0	0	56	0	0	0	0				
+xld	tests/reloc/tls_test.xsh	test-dev	0	0	43	0	0	0	0				
+xld	tests/reloc/tlscheck_test.xsh	test-dev	0	0	3	0	0	0	0				
+xld	tests/reloc/vectors.xsh	test-dev	0	0	5	0	0	1	0				
+xld	tests/report/dependencies_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/report/trace_test.xsh	test-dev	0	0	4	0	0	0	0				
+xld	tests/resolve/gc_test.xsh	test-dev	0	0	23	0	0	0	0				
+xld	tests/resolve/icf_test.xsh	test-dev	0	0	35	0	0	0	0				
+xld	tests/resolve/needed_test.xsh	test-dev	0	0	2	0	0	0	0				
+xld	tests/resolve/select_test.xsh	test-dev	0	0	5	0	0	0	0				
+xld	tests/resolve/symbol_options_test.xsh	test-dev	0	0	16	0	0	0	0				
+xld	tests/resolve/visibility_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/script/parse_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/static-pie/static_pie_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/version/assign_test.xsh	test-dev	0	0	22	0	0	0	0				
+xld	tests/version/matcher_test.xsh	test-dev	0	0	3	0	0	0	0				
+xld	tests/version/versions_test.xsh	test-dev	0	0	1	0	0	0	0				
+xld	tests/xsh/substrate_semantics_test.xsh	test-dev	0	0	2	0	0	0	0				
+xts	bench/check-project.xsh	test-dev	2	0	0	0	0	2	0	0	0	393	405
+xts	bench/declarations.xsh	test-dev	4	0	0	0	0	1	0	0	0	788	830
+xts	bench/edits.xsh	test-dev	2	0	5	0	0	1	0	0	0	1459	1489
+xts	bench/enum-list.xsh	test-dev	1	0	1	0	0	0	0	0	0	851	868
+xts	bench/external.xsh	test-dev	4	0	0	0	0	1	0	0	0	1687	1808
+xts	bench/field-read.xsh	test-dev	3	0	0	0	0	0	0	0	0	1077	1105
+xts	bench/frontend.xsh	test-dev	7	0	4	0	0	1	0	0	0	1485	1610
+xts	bench/graph.xsh	test-dev	5	0	1	0	0	0	0	0	0	1120	1187
+xts	bench/kernel.xsh	test-dev	6	0	0	0	1	0	0	0	0	2112	2164
+xts	bench/map-call.xsh	test-dev	3	0	0	0	0	0	0	0	0	405	452
+xts	bench/map-publish.xsh	test-dev	5	0	1	0	0	0	0	0	0	1152	1222
+xts	bench/module-edits.xsh	test-dev	2	0	1	0	0	1	0	0	0	1659	1684
+xts	bench/page-call.xsh	test-dev	4	0	2	0	0	0	0	0	0	1463	1525
+xts	bench/project.xsh	test-dev	1	0	0	0	0	0	0	0	0	678	691
+xts	bench/relations.xsh	test-dev	12	0	8	0	0	0	0	0	0	4216	4383
+xts	bench/rewire.xsh	test-dev	2	0	5	0	0	1	0	0	0	2231	2275
+xts	bench/tinyspy.xsh	test-dev	8	0	0	0	0	0	0	0	0	10133	10359
+xts	bench/workload.xsh	test-dev	11	0	0	0	0	0	0	0	0	1979	2158
+xts	dev/controls.xsh	test-dev	3	0	0	0	0	0	0	0	0	475	501
+xts	dev/corpus/candidate.xsh	test-dev	29	0	10	0	1	4	0	0	0	15549	16144
+xts	dev/differential/generate.xsh	test-dev	0	0	0	0	0	5	0				
+xts	dev/differential/generator.xsh	test-dev	18	0	21	0	3	0	0	0	0	31524	32297
+xts	dev/external/mitt-types.xsh	test-dev	4	0	4	0	0	25	0	0	0	16340	16665
+xts	dev/external/mitt-upstream.xsh	test-dev	1	0	0	0	0	21	0	0	0	7079	7167
+xts	dev/external/mitt.xsh	test-dev	7	0	1	0	0	1	0	0	0	1701	1818
+xts	dev/external/runtime.xsh	test-dev	1	0	1	0	0	20	0	0	0	16537	17483
+xts	dev/external/shadow-builds.xsh	test-dev	0	0	41	0	9	70	0				
+xts	dev/external/shared-names.xsh	test-dev	2	0	1	0	1	10	0	0	0	13777	15146
+xts	dev/external/stuff-dashboard.xsh	test-dev	1	0	5	0	0	28	0	0	0	10428	10930
+xts	dev/external/stuff-emit.xsh	test-dev	0	0	0	0	1	14	0				
+xts	dev/external/stuff-web.xsh	test-dev	0	0	8	0	0	49	0				
+xts	dev/external/tier1.xsh	test-dev	1	0	0	0	0	1	0	0	0	1332	1346
+xts	dev/external/tinyspy-types.xsh	test-dev	4	0	4	0	0	29	0	0	0	20976	21298
+xts	dev/external/tinyspy-upstream.xsh	test-dev	0	0	2	0	1	36	0				
+xts	dev/external/tinyspy-utils.xsh	test-dev	4	0	1	0	0	3	0	0	0	1828	1886
+xts	dev/external/tinyspy.xsh	test-dev	1	0	1	0	0	1	0	0	0	1803	1852
+xts	dev/external/tsrs-declarations.xsh	test-dev	7	0	0	0	0	1	0	0	0	1664	1759
+xts	dev/external/voxl-esbuild-adapter.xsh	test-dev	0	0	0	0	0	4	0				
+xts	dev/external/voxl-web.xsh	test-dev	0	0	0	0	0	23	0				
+xts	dev/oracles/emit-runtime.xsh	test-dev	6	0	0	0	0	4	0	0	0	2075	2195
+xts	dev/oracles/evaluation.xsh	test-dev	20	0	2	0	0	16	0	0	0	6603	6870
+xts	dev/oracles/relations.xsh	test-dev	10	0	2	0	0	2	0	0	0	1541	1614
+xts	dev/oracles/stratified.xsh	test-dev	15	0	22	0	4	5	0	0	0	6834	7418
+xts	dev/perf/consumers.xsh	test-dev	11	1	27	1	3	12	0	0	0	45758	48138
+xts	dev/reference.xsh	test-dev	21	0	1	1	0	34	0	0	0	6786	7108
+xts	dev/scanner-oracle.xsh	test-dev	0	0	1	0	0	1	0				
+xts	dev/scanner_oracle.xsh	test-dev	5	0	1	0	0	0	0	0	0	9394	10180
+xts	dev/smoke.xsh	test-dev	6	0	0	0	0	0	0	0	0	863	942
+xts	src/build/linker.xsh	other	9	0	5	0	0	0	0	0	0	2016	2060
+xts	src/build/modules.xsh	other	42	0	16	0	0	0	0	0	0	15073	15556
+xts	src/checker/binder.xsh	other	51	0	123	0	0	0	0	0	0	33261	34280
+xts	src/checker/checker.xsh	other	161	0	323	3	0	0	0	0	0	75526	77675
+xts	src/checker/decorators.xsh	other	53	0	62	0	4	0	0	0	0	21994	22724
+xts	src/checker/edits.xsh	other	13	1	2	1	1	0	0	0	0	5801	5903
+xts	src/checker/globals.xsh	other	11	0	0	0	0	0	0	0	0	2329	2456
+xts	src/checker/relations.xsh	other	15	0	27	1	3	0	0	0	0	8564	8817
+xts	src/checker/standard.xsh	other	55	0	4	0	4	0	0	0	0	24493	24900
+xts	src/checker/suggest.xsh	other	9	0	7	0	0	0	0	0	0	3136	3171
+xts	src/core/constants.xsh	other	65	1	21	0	0	0	0	0	0	20363	20921
+xts	src/core/locations.xsh	other	2	0	0	0	0	0	0	0	0	1607	1627
+xts	src/core/model.xsh	other	12	1	153	0	19	0	0	0	0	35209	36412
+xts	src/emit/lowering.xsh	other	47	1	127	0	26	0	0	0	0	55475	57906
+xts	src/emit/names.xsh	other	6	0	27	0	90	0	0	0	0	20269	20285
+xts	src/emit/printer.xsh	other	164	2	115	0	19	0	0	0	0	128036	130514
+xts	src/install/archive.xsh	other	40	0	24	0	1	12	0	0	0	11556	11885
+xts	src/install/offline.xsh	other	1	0	3	0	0	4	0	0	0	2203	2231
+xts	src/parser/parser.xsh	other	682	5	581	2	28	0	0	0	0	557837	601195
+xts	src/parser/regexp.xsh	other	34	0	41	0	0	0	0	0	0	34135	34528
+xts	src/project/exports.xsh	other	356	2	422	5	14	0	0	0	0	122508	127720
+xts	src/project/library.xsh	other	25	0	3	0	0	6	0	0	0	9072	9498
+xts	src/project/linking.xsh	other	113	0	79	0	3	0	0	0	0	40261	42598
+xts	src/project/program.xsh	other	26	0	40	0	1	3	0	0	0	18387	19183
+xts	src/resolve/resolver.xsh	other	108	0	61	0	0	4	0	0	0	36908	38019
+xts	src/scanner/scanner.xsh	other	45	1	43	0	0	0	0	0	0	40637	41590
+xts	src/scanner/unicode.xsh	other	0	0	2	0	0	0	0				
+xts	src/xts.xsh	other	11	0	2	0	0	8	0	0	0	4799	4908
+xts	tests/accessors.xsh	test-dev	0	0	1	0	0	0	0				
+xts	tests/ambient.xsh	test-dev	1	0	9	0	0	0	0	0	0	21532	22316
+xts	tests/async.xsh	test-dev	1	0	1	0	0	0	0	0	0	14321	14881
+xts	tests/binder.xsh	test-dev	0	0	1	0	0	0	0				
+xts	tests/calltypes.xsh	test-dev	1	0	1	0	0	0	0	0	0	13117	13275
+xts	tests/classes.xsh	test-dev	1	0	2	0	0	0	0	0	0	21240	21526
+xts	tests/config.xsh	test-dev	2	0	0	0	0	1	0	0	0	9920	10214
+xts	tests/constructions.xsh	test-dev	1	0	2	0	0	0	0	0	0	19795	20201
+xts	tests/diagnostic_output.xsh	test-dev	2	0	3	0	0	2	0	0	0	1773	1859
+xts	tests/edits.xsh	test-dev	0	0	26	0	0	1	0				
+xts	tests/emit.xsh	test-dev	4	0	1	0	0	0	0	0	0	1696	1757
+xts	tests/forms.xsh	test-dev	0	0	12	0	0	0	0				
+xts	tests/frontend.xsh	test-dev	1	0	13	0	0	0	0	0	0	36403	37042
+xts	tests/genericarrows.xsh	test-dev	1	0	3	0	0	0	0	0	0	24239	24868
+xts	tests/install/test.xsh	test-dev	102	0	108	0	2	128	0	0	0	25911	27182
+xts	tests/labels.xsh	test-dev	1	0	0	0	0	0	0	0	0	8554	8650
+xts	tests/library.xsh	test-dev	1	0	6	0	0	15	0	0	0	11685	11847
+xts	tests/members.xsh	test-dev	1	0	8	0	0	0	0	0	0	38177	38553
+xts	tests/modules.xsh	test-dev	8	0	33	0	0	0	0	0	0	18080	18632
+xts	tests/names.xsh	test-dev	0	0	3	0	0	0	0				
+xts	tests/numeric.xsh	test-dev	1	0	2	0	0	0	0	0	0	6314	6358
+xts	tests/operators.xsh	test-dev	1	0	14	0	0	0	0	0	0	20585	20952
+xts	tests/optional.xsh	test-dev	1	0	1	0	0	0	0	0	0	7656	7688
+xts	tests/parser.xsh	test-dev	0	0	43	0	0	0	0				
+xts	tests/project.xsh	test-dev	39	0	10	7	0	12	0	0	0	65814	67161
+xts	tests/quotedkeys.xsh	test-dev	1	0	3	0	0	0	0	0	0	23826	24853
+xts	tests/reexports.xsh	test-dev	0	0	1	0	0	0	0				
+xts	tests/regex.xsh	test-dev	1	0	4	0	0	0	0	0	0	18629	18818
+xts	tests/relations.xsh	test-dev	37	0	1	0	0	0	0	0	0	5626	6031
+xts	tests/resolve.xsh	test-dev	97	0	50	0	0	8	0	0	0	49484	51020
+xts	tests/scanner.xsh	test-dev	2	0	2	1	0	0	0	0	0	21131	21251
+xts	tests/scripts.xsh	test-dev	0	0	1	0	0	0	0				
+xts	tests/smoke.xsh	test-dev	7	0	0	0	0	0	0	0	0	2096	2203
+xts	tests/sourcemap.xsh	test-dev	7	0	0	0	0	0	0	0	0	2457	2601
+xts	tests/spread.xsh	test-dev	1	0	1	0	0	0	0	0	0	7651	7748
+xts	tests/standard.xsh	test-dev	141	0	0	0	0	1	0	0	0	24502	26273
+xts	tests/statements.xsh	test-dev	2	0	12	0	0	0	0	0	0	34763	35619
+xts	tests/switch.xsh	test-dev	1	0	1	0	0	0	0	0	0	8133	8299
+xts	tests/toplevel.xsh	test-dev	1	0	7	0	0	0	0	0	0	15946	16212
+xsqlite	conformance/freeze.xsh	other	0	0	0	0	0	1	0				
+xsqlite	dev/conformance/inventory.xsh	test-dev	0	0	4	0	0	2	0				
+xsqlite	dev/conformance/manifest.xsh	test-dev	0	0	4	0	0	0	0				
+xsqlite	dev/conformance/partitions.xsh	test-dev	0	0	5	0	0	0	0				
+xsqlite	dev/conformance/purity.xsh	test-dev	0	0	7	0	0	2	0				
+xsqlite	dev/conformance/run.xsh	test-dev	0	0	143	1	0	10	0				
+xsqlite	dev/conformance/sqllogictest.xsh	test-dev	0	0	9	0	0	0	0				
+xsqlite	dev/probes/bytes_probe.xsh	test-dev	0	0	1	0	0	0	0				
+xsqlite	dev/probes/capability_probe.xsh	test-dev	0	0	1	0	0	0	1				
+xsqlite	dev/probes/handle_probe.xsh	test-dev	0	0	1	0	0	0	0				
+xsqlite	dev/probes/helpers/cancel_child.xsh	test-dev	0	0	0	0	0	1	0				
+xsqlite	dev/probes/helpers/handle_hold.xsh	test-dev	0	0	0	0	0	2	0				
+xsqlite	dev/probes/helpers/handle_try.xsh	test-dev	0	0	0	0	0	1	0				
+xsqlite	dev/probes/helpers/lock_hold.xsh	test-dev	0	0	0	0	0	2	0				
+xsqlite	dev/probes/helpers/lock_try.xsh	test-dev	0	0	0	0	0	1	0				
+xsqlite	dev/probes/helpers/shm_child.xsh	test-dev	0	0	0	0	0	1	0				
+xsqlite	dev/probes/int_probe.xsh	test-dev	0	0	1	0	0	0	0				
+xsqlite	dev/probes/io_probe.xsh	test-dev	0	0	2	0	0	0	0				
+xsqlite	dev/probes/language_probe.xsh	test-dev	2	0	5	0	0	0	0	0	0	4471	4514
+xsqlite	dev/probes/locks_probe.xsh	test-dev	0	0	1	0	0	0	0				
+xsqlite	dev/probes/memory_ds_probe.xsh	test-dev	0	0	1	0	0	0	0				
+xsqlite	dev/probes/mods/shared/core.xsh	test-dev	0	0	2	0	0	0	0				
+xsqlite	dev/qualify/check.xsh	test-dev	0	0	34	2	1	0	0				
+xsqlite	dev/qualify/full_manifest.xsh	test-dev	0	0	4	0	0	1	0				
+xsqlite	dev/qualify/gate.xsh	test-dev	0	0	11	1	0	2	0				
+xsqlite	dev/replay/clock.xsh	test-dev	0	0	4	0	0	0	0				
+xsqlite	dev/replay/run.xsh	test-dev	0	1	58	1	0	4	0	0	0	47450	49757
+xsqlite	dev/shm/check1_reader.xsh	test-dev	0	0	3	0	0	0	0				
+xsqlite	dev/shm/check2_writer.xsh	test-dev	0	0	8	0	0	0	0				
+xsqlite	dev/shm/check3_marks.xsh	test-dev	0	0	16	0	0	0	0				
+xsqlite	dev/shm/check5_growth.xsh	test-dev	0	0	7	0	0	0	0				
+xsqlite	dev/shm/control.xsh	test-dev	0	0	4	0	0	0	0				
+xsqlite	dev/shm/wal_lib.xsh	test-dev	0	0	2	0	0	0	0				
+xsqlite	src/api/backup.xsh	other	0	0	136	0	0	1	0				
+xsqlite	src/api/engine.xsh	other	0	0	94	0	0	0	0				
+xsqlite	src/api/file.xsh	other	0	0	179	2	0	0	0				
+xsqlite	src/api/pragma.xsh	other	0	0	114	1	0	0	0				
+xsqlite	src/api/prepared.xsh	other	0	0	2	0	0	0	0				
+xsqlite	src/api/schema_route.xsh	other	0	0	39	0	0	0	0				
+xsqlite	src/catalog/catalog.xsh	other	0	0	63	0	0	0	0				
+xsqlite	src/catalog/change.xsh	other	0	0	457	1	0	0	0				
+xsqlite	src/catalog/create.xsh	other	0	0	146	0	0	0	0				
+xsqlite	src/cli/main.xsh	other	0	0	58	0	0	0	0				
+xsqlite	src/contracts/ast.xsh	other	0	0	89	0	0	0	0				
+xsqlite	src/contracts/connection.xsh	other	0	0	7	0	0	0	0				
+xsqlite	src/contracts/failure.xsh	other	0	0	9	0	0	0	0				
+xsqlite	src/contracts/transaction.xsh	other	0	0	18	0	0	0	0				
+xsqlite	src/contracts/value.xsh	other	0	0	13	0	0	0	0				
+xsqlite	src/fts/format.xsh	other	0	0	29	0	0	0	0				
+xsqlite	src/fts/read.xsh	other	0	0	114	2	0	0	0				
+xsqlite	src/fts/sql.xsh	other	0	0	39	0	0	0	0				
+xsqlite	src/fts/tokenizer.xsh	other	0	0	10	0	0	0	0				
+xsqlite	src/fts/write.xsh	other	0	0	109	3	0	0	0				
+xsqlite	src/io/file.xsh	other	0	0	13	0	0	0	0				
+xsqlite	src/io/journal.xsh	other	0	0	83	9	0	0	0				
+xsqlite	src/io/journal_format.xsh	other	0	0	8	0	0	0	0				
+xsqlite	src/io/lock.xsh	other	0	0	54	0	0	0	0				
+xsqlite	src/io/model.xsh	other	0	0	172	10	0	0	0				
+xsqlite	src/io/pager.xsh	other	0	0	19	1	0	0	0				
+xsqlite	src/io/wal_format.xsh	other	0	0	7	0	0	0	0				
+xsqlite	src/io/wal_read.xsh	other	0	0	113	0	0	0	0				
+xsqlite	src/io/wal_write.xsh	other	0	0	429	2	0	0	0				
+xsqlite	src/rel/dml/conflict.xsh	other	0	0	656	1	0	0	0				
+xsqlite	src/rel/dml/foreign_key.xsh	other	0	0	325	6	0	0	0				
+xsqlite	src/rel/dml/trigger.xsh	other	0	0	159	1	0	0	0				
+xsqlite	src/rel/expr.xsh	other	0	0	230	0	0	0	0				
+xsqlite	src/rel/functions/aggregate.xsh	other	0	0	14	0	1	0	0				
+xsqlite	src/rel/functions/date.xsh	other	0	0	51	0	0	0	0				
+xsqlite	src/rel/functions/json.xsh	other	0	0	125	0	0	0	0				
+xsqlite	src/rel/functions/printf.xsh	other	0	0	47	0	0	0	0				
+xsqlite	src/rel/functions/scalar.xsh	other	0	0	80	0	2	0	0				
+xsqlite	src/rel/operators/compound.xsh	other	0	0	20	0	3	0	0				
+xsqlite	src/rel/operators/sort.xsh	other	0	0	11	0	1	0	0				
+xsqlite	src/rel/operators/window.xsh	other	0	0	85	0	0	0	0				
+xsqlite	src/rel/query/core.xsh	other	0	0	737	0	15	0	0				
+xsqlite	src/rel/query/cte.xsh	other	0	0	6	0	0	0	0				
+xsqlite	src/rel/query/functions.xsh	other	0	0	12	0	0	0	0				
+xsqlite	src/rel/query/group.xsh	other	0	0	35	0	0	0	0				
+xsqlite	src/rel/query/join.xsh	other	0	0	8	0	0	0	0				
+xsqlite	src/rel/query/subquery.xsh	other	0	0	3	0	0	0	0				
+xsqlite	src/rel/query/window.xsh	other	0	0	40	0	0	0	0				
+xsqlite	src/rel/row_expr.xsh	other	0	0	17	0	0	0	0				
+xsqlite	src/rel/value/affinity.xsh	other	0	0	9	0	0	0	0				
+xsqlite	src/rel/value/arithmetic.xsh	other	0	0	1	0	0	0	0				
+xsqlite	src/rel/value/compare.xsh	other	0	0	20	0	0	0	0				
+xsqlite	src/rel/value/number.xsh	other	0	0	28	0	1	0	0				
+xsqlite	src/sql/expression.xsh	other	0	0	125	0	0	0	0				
+xsqlite	src/sql/parser.xsh	other	0	0	127	0	0	0	0				
+xsqlite	src/sql/token.xsh	other	0	0	59	0	0	0	0				
+xsqlite	src/storage/codec/header.xsh	other	0	0	2	0	0	0	0				
+xsqlite	src/storage/codec/ordering.xsh	other	0	0	2	0	0	0	0				
+xsqlite	src/storage/codec/page.xsh	other	0	0	64	0	0	0	0				
+xsqlite	src/storage/codec/record.xsh	other	0	0	1	0	0	0	0				
+xsqlite	src/storage/codec/varint.xsh	other	1	0	0	0	0	0	0	0	0	2137	2147
+xsqlite	src/storage/integrity.xsh	other	0	0	229	4	0	0	0				
+xsqlite	src/storage/space.xsh	other	0	0	149	6	0	0	0				
+xsqlite	src/storage/stat.xsh	other	0	0	54	0	0	0	0				
+xsqlite	src/storage/tree/index.xsh	other	0	0	41	0	0	0	0				
+xsqlite	src/storage/tree/index_write.xsh	other	0	0	244	0	0	0	0				
+xsqlite	src/storage/tree/payload.xsh	other	0	0	2	0	0	0	0				
+xsqlite	src/storage/tree/source.xsh	other	0	0	1	0	0	0	0				
+xsqlite	src/storage/tree/table.xsh	other	0	0	19	0	0	0	0				
+xsqlite	src/storage/tree/table_write.xsh	other	0	0	84	0	0	0	0				
+xsqlite	src/storage/tree/types.xsh	other	0	0	2	0	0	0	0				
+xsqlite	tests/api/backup_reference.xsh	test-dev	0	0	216	0	0	6	0				
+xsqlite	tests/api/engine_correctness_reference.xsh	test-dev	0	0	44	0	0	0	0				
+xsqlite	tests/api/engine_reference.xsh	test-dev	0	0	89	0	0	0	0				
+xsqlite	tests/api/file_reference.xsh	test-dev	0	0	75	0	0	6	0				
+xsqlite	tests/api/pragma_reference.xsh	test-dev	0	0	107	0	0	0	0				
+xsqlite	tests/api/scope_blockers_reference.xsh	test-dev	0	0	228	0	0	0	0				
+xsqlite	tests/api/unsafe_mode_reference.xsh	test-dev	0	0	65	0	0	0	0				
+xsqlite	tests/api/wal_file_reference.xsh	test-dev	0	0	81	0	0	5	0				
+xsqlite	tests/catalog/change_reference.xsh	test-dev	0	0	60	0	0	0	0				
+xsqlite	tests/catalog/create_reference.xsh	test-dev	0	0	51	0	0	0	0				
+xsqlite	tests/catalog/native_test.xsh	test-dev	0	0	16	0	0	0	0				
+xsqlite	tests/catalog/reference.xsh	test-dev	0	0	34	0	0	0	0				
+xsqlite	tests/catalog/schema_debt_reference.xsh	test-dev	0	0	75	0	0	0	0				
+xsqlite	tests/cli/protocol.xsh	test-dev	0	0	98	0	0	0	0				
+xsqlite	tests/contracts/ownership.xsh	test-dev	0	0	2	0	0	0	0				
+xsqlite	tests/contracts/relation.xsh	test-dev	0	0	3	0	0	0	0				
+xsqlite	tests/fault/campaign.xsh	test-dev	0	0	139	2	0	2	0				
+xsqlite	tests/fault/wal_campaign.xsh	test-dev	0	0	195	2	0	0	0				
+xsqlite	tests/fts/engine_reference.xsh	test-dev	0	0	41	0	0	0	0				
+xsqlite	tests/fts/read_reference.xsh	test-dev	0	0	54	6	0	0	0				
+xsqlite	tests/fts/tokenizer_reference.xsh	test-dev	0	0	17	0	0	0	0				
+xsqlite	tests/fts/write_reference.xsh	test-dev	0	0	141	0	0	0	0				
+xsqlite	tests/io/file_reference.xsh	test-dev	0	0	295	0	0	0	0				
+xsqlite	tests/io/journal_format_reference.xsh	test-dev	0	0	54	0	0	2	0				
+xsqlite	tests/io/journal_reference.xsh	test-dev	0	0	221	0	0	3	0				
+xsqlite	tests/io/lock_reference.xsh	test-dev	0	0	369	0	0	10	0				
+xsqlite	tests/io/model.xsh	test-dev	0	0	388	0	0	0	0				
+xsqlite	tests/io/pager.xsh	test-dev	0	0	192	0	0	0	0				
+xsqlite	tests/io/wal_crash_reference.xsh	test-dev	0	0	39	0	0	2	0				
+xsqlite	tests/io/wal_format_reference.xsh	test-dev	0	0	93	0	0	0	0				
+xsqlite	tests/io/wal_read_reference.xsh	test-dev	0	0	235	0	0	7	0				
+xsqlite	tests/io/wal_write_reference.xsh	test-dev	0	0	677	0	0	15	0				
+xsqlite	tests/rel/differential.xsh	test-dev	0	0	58	0	6	0	0				
+xsqlite	tests/rel/dml/conflict_reference.xsh	test-dev	0	0	143	0	0	0	0				
+xsqlite	tests/rel/dml/foreign_key_reference.xsh	test-dev	0	0	77	0	0	0	0				
+xsqlite	tests/rel/dml/insert_reference.xsh	test-dev	0	0	125	0	0	0	0				
+xsqlite	tests/rel/dml/trigger_reference.xsh	test-dev	0	0	105	0	0	0	0				
+xsqlite	tests/rel/dml/update_delete_reference.xsh	test-dev	0	0	87	0	0	0	0				
+xsqlite	tests/rel/expr_reference.xsh	test-dev	0	0	1287	0	0	0	0				
+xsqlite	tests/rel/functions/aggregate_reference.xsh	test-dev	0	0	21	0	0	0	0				
+xsqlite	tests/rel/functions/date_reference.xsh	test-dev	0	0	29	0	0	0	0				
+xsqlite	tests/rel/functions/json_reference.xsh	test-dev	0	0	30	0	0	0	0				
+xsqlite	tests/rel/functions/scalar_reference.xsh	test-dev	0	0	55	0	0	0	0				
+xsqlite	tests/rel/operators/compound_reference.xsh	test-dev	0	0	137	0	0	0	0				
+xsqlite	tests/rel/operators/sort_reference.xsh	test-dev	0	0	98	0	0	0	0				
+xsqlite	tests/rel/operators/window_reference.xsh	test-dev	0	0	215	0	0	0	0				
+xsqlite	tests/rel/query/compound_reference.xsh	test-dev	0	0	99	0	0	0	0				
+xsqlite	tests/rel/query/core_reference.xsh	test-dev	0	0	105	1	0	0	0				
+xsqlite	tests/rel/query/cte_reference.xsh	test-dev	0	0	91	0	0	0	0				
+xsqlite	tests/rel/query/group_reference.xsh	test-dev	0	0	123	0	0	0	0				
+xsqlite	tests/rel/query/join_reference.xsh	test-dev	0	0	90	0	0	0	0				
+xsqlite	tests/rel/query/subquery_reference.xsh	test-dev	0	0	113	0	0	0	0				
+xsqlite	tests/rel/query/window_reference.xsh	test-dev	0	0	94	0	0	0	0				
+xsqlite	tests/replay/features_test.xsh	test-dev	0	0	35	0	0	0	0				
+xsqlite	tests/sql/corrections.xsh	test-dev	0	0	2	0	0	0	0				
+xsqlite	tests/sql/differential.xsh	test-dev	0	0	13	0	0	0	0				
+xsqlite	tests/sql/expression.xsh	test-dev	0	0	17	0	0	0	0				
+xsqlite	tests/sql/parser.xsh	test-dev	0	0	4	0	0	0	0				
+xsqlite	tests/sql/roundtrip.xsh	test-dev	0	0	4	0	0	0	0				
+xsqlite	tests/sql/statements.xsh	test-dev	0	0	8	0	0	0	0				
+xsqlite	tests/storage/header.xsh	test-dev	0	0	3	0	0	0	0				
+xsqlite	tests/storage/integrity_reference.xsh	test-dev	0	0	17	0	0	0	0				
+xsqlite	tests/storage/interop.xsh	test-dev	0	0	38	0	0	0	0				
+xsqlite	tests/storage/ordering.xsh	test-dev	0	0	29	0	0	0	0				
+xsqlite	tests/storage/page.xsh	test-dev	0	0	5	0	0	0	0				
+xsqlite	tests/storage/record.xsh	test-dev	0	0	3	0	0	0	0				
+xsqlite	tests/storage/reference_edges.xsh	test-dev	0	0	4	0	0	0	0				
+xsqlite	tests/storage/space_reference.xsh	test-dev	0	0	33	0	0	0	0				
+xsqlite	tests/storage/tree/index.xsh	test-dev	0	0	48	0	0	0	0				
+xsqlite	tests/storage/tree/index_write_reference.xsh	test-dev	0	0	232	0	0	0	0				
+xsqlite	tests/storage/tree/payload.xsh	test-dev	0	0	6	0	0	0	0				
+xsqlite	tests/storage/tree/reference.xsh	test-dev	0	0	51	0	0	0	0				
+xsqlite	tests/storage/tree/shapes.xsh	test-dev	0	0	14	0	0	0	0				
+xsqlite	tests/storage/tree/source.xsh	test-dev	0	0	3	0	0	0	0				
+xsqlite	tests/storage/tree/table.xsh	test-dev	0	0	16	0	0	0	0				
+xsqlite	tests/storage/tree/table_write_reference.xsh	test-dev	0	0	92	0	0	0	0				
+corpus-ember-accepted	ember-pre-batch-delete-2	accepted	0	1	0	0	0	0	0	0	0	2903	2931
+corpus-ember-submitted	ember-pre-batch-delete-2	submitted	0	1	0	0	0	0	0				
+corpus-ember-accepted	ember-pre-batch-delete-3	accepted	0	1	0	0	0	0	0	0	0	2903	2931
+corpus-ember-submitted	ember-pre-batch-delete-3	submitted	0	1	0	0	0	0	0				
+corpus-ember-accepted	ember-pre-cert-expiry-1	accepted	0	0	3	0	0	0	0				
+corpus-ember-submitted	ember-pre-cert-expiry-1	submitted	0	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre-cert-expiry-2	accepted	0	0	8	0	0	0	0				
+corpus-ember-submitted	ember-pre-cert-expiry-2	submitted	0	0	7	0	0	0	0				
+corpus-ember-accepted	ember-pre-cert-expiry-3	accepted	0	0	4	0	0	0	0				
+corpus-ember-submitted	ember-pre-cert-expiry-3	submitted	0	0	4	0	0	0	0				
+corpus-ember-accepted	ember-pre-cert-expiry-4	accepted	0	0	5	0	0	0	0				
+corpus-ember-submitted	ember-pre-cert-expiry-4	submitted	0	0	5	0	0	0	0				
+corpus-ember-accepted	ember-pre-cert-expiry-5	accepted	0	0	5	0	0	0	0				
+corpus-ember-submitted	ember-pre-cert-expiry-5	submitted	0	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre-checksum-verify-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-checksum-verify-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-checksum-verify-2	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-checksum-verify-2	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-checksum-verify-3	accepted	0	0	1	0	0	1	0				
+corpus-ember-submitted	ember-pre-checksum-verify-3	submitted	0	0	1	0	0	1	0				
+corpus-ember-accepted	ember-pre-checksum-verify-4	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-checksum-verify-4	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-checksum-verify-6	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-checksum-verify-6	submitted	0	0	1	0	0	1	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-1	accepted	0	1	0	0	1	0	0	0	0	1285	1293
+corpus-ember-submitted	ember-pre-cmd-matrix-1	submitted	0	1	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-2	accepted	0	0	0	0	1	0	0				
+corpus-ember-submitted	ember-pre-cmd-matrix-2	submitted	0	0	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-3	accepted	0	0	0	0	1	0	0				
+corpus-ember-submitted	ember-pre-cmd-matrix-3	submitted	0	0	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-4	accepted	0	1	0	0	1	0	0	0	0	1123	1132
+corpus-ember-submitted	ember-pre-cmd-matrix-4	submitted	0	1	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-5	accepted	0	0	0	0	1	0	0				
+corpus-ember-submitted	ember-pre-cmd-matrix-5	submitted	0	0	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-6	accepted	0	0	0	0	1	0	0				
+corpus-ember-submitted	ember-pre-cmd-matrix-6	submitted	0	0	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-cmd-matrix-7	accepted	0	1	0	0	1	0	0	0	0	1285	1293
+corpus-ember-submitted	ember-pre-cmd-matrix-7	submitted	0	1	0	0	1	0	0				
+corpus-ember-accepted	ember-pre-csv-filter-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-csv-filter-2	accepted	0	0	3	0	0	0	0				
+corpus-ember-submitted	ember-pre-csv-filter-2	submitted	0	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre-dir-mirror-1	accepted	0	0	2	2	0	0	0				
+corpus-ember-submitted	ember-pre-dir-mirror-1	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-dir-mirror-3	accepted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-dir-mirror-4	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre-dir-mirror-4	submitted	0	0	5	5	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-1	accepted	0	0	9	1	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-1	submitted	0	0	9	1	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-2	accepted	0	0	9	1	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-2	submitted	0	0	9	1	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-3	accepted	0	0	3	0	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-3	submitted	0	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-4	accepted	0	0	3	0	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-4	submitted	0	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-5	accepted	0	0	2	1	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-5	submitted	0	0	2	1	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-6	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-6	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-env-launch-7	accepted	0	0	9	1	0	0	0				
+corpus-ember-submitted	ember-pre-env-launch-7	submitted	0	0	2	1	0	0	0				
+corpus-ember-accepted	ember-pre-feature-flags-1	accepted	0	0	1	1	0	0	0				
+corpus-ember-submitted	ember-pre-feature-flags-1	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-feature-flags-2	accepted	0	0	2	1	0	0	0				
+corpus-ember-submitted	ember-pre-feature-flags-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-feature-flags-3	accepted	0	0	1	1	0	0	0				
+corpus-ember-submitted	ember-pre-feature-flags-3	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-inventory-reconcile-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-inventory-reconcile-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-inventory-reconcile-2	accepted	0	1	1	0	0	0	0	0	0	3196	3208
+corpus-ember-submitted	ember-pre-inventory-reconcile-2	submitted	0	1	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-inventory-reconcile-3	accepted	0	1	2	0	0	0	0	0	0	2240	2225
+corpus-ember-submitted	ember-pre-inventory-reconcile-3	submitted	0	1	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-inventory-reconcile-4	accepted	0	1	2	0	0	0	0	0	0	2240	2225
+corpus-ember-submitted	ember-pre-inventory-reconcile-4	submitted	0	1	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-job-poll-2	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-job-poll-2	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-jsonl-merge-1	accepted	0	0	0	1	0	0	0				
+corpus-ember-submitted	ember-pre-jsonl-merge-1	submitted	0	0	2	1	0	0	0				
+corpus-ember-accepted	ember-pre-largest-files-1	accepted	0	0	0	0	0	1	0				
+corpus-ember-submitted	ember-pre-largest-files-1	submitted	0	0	0	0	0	1	0				
+corpus-ember-accepted	ember-pre-largest-files-2	accepted	0	0	0	0	0	1	0				
+corpus-ember-submitted	ember-pre-largest-files-2	submitted	0	0	0	0	0	1	0				
+corpus-ember-accepted	ember-pre-largest-files-3	accepted	1	0	2	0	0	1	0	0	0	2667	2691
+corpus-ember-submitted	ember-pre-largest-files-3	submitted	1	0	0	0	0	1	0				
+corpus-ember-accepted	ember-pre-log-window-1	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre-log-window-1	submitted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre-quota-alerts-2	submitted	0	1	0	0	0	0	0				
+corpus-ember-accepted	ember-pre-template-render-1	accepted	1	0	9	0	0	0	0	0	0	6028	6046
+corpus-ember-submitted	ember-pre-template-render-1	submitted	1	0	9	0	0	0	0				
+corpus-ember-accepted	ember-pre-template-render-2	accepted	1	0	0	0	0	0	0	0	0	3026	3049
+corpus-ember-submitted	ember-pre-template-render-2	submitted	1	0	0	0	0	0	0				
+corpus-ember-accepted	ember-pre-template-render-4	accepted	0	0	1	1	0	0	0				
+corpus-ember-accepted	ember-pre-template-render-5	accepted	0	0	1	1	0	0	0				
+corpus-ember-submitted	ember-pre-template-render-5	submitted	0	0	1	1	0	0	0				
+corpus-ember-accepted	ember-pre-template-render-6	accepted	0	0	4	1	0	0	0				
+corpus-ember-submitted	ember-pre-template-render-6	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-template-render-7	accepted	0	0	4	1	0	0	0				
+corpus-ember-submitted	ember-pre-template-render-7	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-user-sync-1	accepted	0	1	1	1	0	0	0	0	0	5017	5163
+corpus-ember-submitted	ember-pre-user-sync-1	submitted	0	1	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-user-sync-2	accepted	0	1	1	1	0	0	0	0	0	5017	5163
+corpus-ember-submitted	ember-pre-user-sync-2	submitted	0	1	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-user-sync-3	accepted	0	1	0	1	0	0	0	0	0	2484	2488
+corpus-ember-submitted	ember-pre-user-sync-3	submitted	0	1	0	1	0	0	0				
+corpus-ember-accepted	ember-pre-webhook-replay-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-webhook-replay-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre-webhook-replay-2	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre-webhook-replay-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre-webhook-replay-3	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre-webhook-replay-3	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-cache-purge-1	accepted	0	1	2	0	0	0	0	0	0	2306	2318
+corpus-ember-submitted	ember-pre2-cache-purge-1	submitted	0	1	2	0	0	0	0				
+corpus-ember-accepted	ember-pre2-csv-join-1	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre2-csv-join-1	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre2-dedupe-lines-1	accepted	0	0	0	0	0	2	0				
+corpus-ember-submitted	ember-pre2-dedupe-lines-1	submitted	0	0	0	0	0	2	0				
+corpus-ember-accepted	ember-pre2-hosts-merge-1	accepted	0	0	1	1	0	0	0				
+corpus-ember-submitted	ember-pre2-hosts-merge-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-hosts-merge-2	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre2-hosts-merge-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre2-inventory-transfer-1	accepted	0	1	0	0	0	0	0	0	0	5143	5130
+corpus-ember-submitted	ember-pre2-inventory-transfer-1	submitted	0	1	0	0	0	0	0				
+corpus-ember-accepted	ember-pre2-lease-renew-1	accepted	0	2	1	0	0	0	0	0	0	2562	2573
+corpus-ember-submitted	ember-pre2-lease-renew-1	submitted	0	2	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-lease-renew-2	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre2-lease-renew-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre2-mirror-pick-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre2-mirror-pick-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-order-refund-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre2-order-refund-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-order-refund-2	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre2-order-refund-2	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-process-batch-1	accepted	0	1	0	0	2	0	0	0	0	800	811
+corpus-ember-submitted	ember-pre2-process-batch-1	submitted	0	1	0	0	2	0	0				
+corpus-ember-accepted	ember-pre2-process-batch-2	accepted	0	0	0	0	2	0	0				
+corpus-ember-submitted	ember-pre2-process-batch-2	submitted	0	0	0	0	2	0	0				
+corpus-ember-accepted	ember-pre2-tag-sync-1	accepted	0	0	1	1	0	0	0				
+corpus-ember-submitted	ember-pre2-tag-sync-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre2-tag-sync-2	accepted	0	1	0	0	0	0	0	0	0	3798	3824
+corpus-ember-submitted	ember-pre2-tag-sync-2	submitted	0	1	0	0	0	0	0				
+corpus-ember-accepted	ember-pre2-timeout-run-1	accepted	0	1	0	0	1	0	0	0	0	2163	2181
+corpus-ember-submitted	ember-pre2-timeout-run-1	submitted	0	1	0	0	1	0	0				
+corpus-ember-accepted	ember-pre2-timeout-run-2	accepted	0	1	0	0	1	0	0	0	0	2163	2181
+corpus-ember-submitted	ember-pre2-timeout-run-2	submitted	0	1	0	0	1	0	0				
+corpus-ember-accepted	ember-pre2-timeout-run-3	accepted	0	1	0	0	1	0	0	0	0	2006	1999
+corpus-ember-submitted	ember-pre2-timeout-run-3	submitted	0	1	0	0	1	0	0				
+corpus-ember-accepted	ember-pre2-tree-diff-1	accepted	0	1	2	2	0	0	0	0	0	1944	1950
+corpus-ember-submitted	ember-pre2-tree-diff-1	submitted	0	1	2	2	0	0	0				
+corpus-ember-accepted	ember-pre2-tree-diff-2	accepted	0	0	2	4	0	0	0				
+corpus-ember-submitted	ember-pre2-tree-diff-2	submitted	0	0	2	4	0	0	0				
+corpus-ember-accepted	ember-pre3-archive-manifest-3	accepted	0	0	10	0	0	0	0				
+corpus-ember-submitted	ember-pre3-archive-manifest-3	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre3-email-bounce-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre3-email-bounce-1	submitted	0	0	4	1	0	0	0				
+corpus-ember-accepted	ember-pre3-empty-dir-prune-1	accepted	0	0	1	0	0	1	0				
+corpus-ember-submitted	ember-pre3-empty-dir-prune-1	submitted	0	0	1	0	0	1	0				
+corpus-ember-accepted	ember-pre3-empty-dir-prune-2	accepted	0	0	3	0	0	1	0				
+corpus-ember-submitted	ember-pre3-empty-dir-prune-2	submitted	0	0	3	0	0	1	0				
+corpus-ember-accepted	ember-pre3-env-diff-1	accepted	0	0	1	0	0	0	0				
+corpus-ember-submitted	ember-pre3-env-diff-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre3-env-diff-2	accepted	0	0	6	0	0	0	0				
+corpus-ember-submitted	ember-pre3-env-diff-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre3-log-rate-1	accepted	0	0	14	3	0	0	0				
+corpus-ember-submitted	ember-pre3-log-rate-1	submitted	0	0	14	3	0	0	0				
+corpus-ember-accepted	ember-pre3-log-rate-2	accepted	0	0	14	3	0	0	0				
+corpus-ember-submitted	ember-pre3-log-rate-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre3-markdown-toc-1	accepted	0	0	6	0	0	0	0				
+corpus-ember-submitted	ember-pre3-markdown-toc-1	submitted	0	0	6	0	0	0	0				
+corpus-ember-accepted	ember-pre3-metric-backfill-1	accepted	0	1	2	0	0	0	0	0	0	4924	4972
+corpus-ember-submitted	ember-pre3-metric-backfill-1	submitted	0	1	2	0	0	0	0				
+corpus-ember-accepted	ember-pre3-metric-backfill-2	accepted	0	0	6	0	0	0	0				
+corpus-ember-submitted	ember-pre3-metric-backfill-2	submitted	0	0	2	0	0	0	0				
+corpus-ember-accepted	ember-pre3-path-dedupe-1	accepted	0	0	0	0	0	1	0				
+corpus-ember-submitted	ember-pre3-path-dedupe-1	submitted	0	0	0	0	0	1	0				
+corpus-ember-accepted	ember-pre3-sql-split-1	accepted	0	0	5	0	0	1	0				
+corpus-ember-submitted	ember-pre3-sql-split-1	submitted	0	0	5	0	0	1	0				
+corpus-ember-accepted	ember-pre3-ticket-dedupe-1	accepted	0	0	1	1	0	0	0				
+corpus-ember-submitted	ember-pre3-ticket-dedupe-1	submitted	0	0	1	0	0	0	0				
+corpus-ember-accepted	ember-pre3-ticket-dedupe-2	accepted	1	0	4	1	0	0	0	0	0	2558	2400
+corpus-ember-submitted	ember-pre3-ticket-dedupe-2	submitted	1	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre3-ticket-dedupe-3	accepted	1	0	4	1	0	0	0	0	0	2558	2400
+corpus-ember-submitted	ember-pre3-ticket-dedupe-3	submitted	1	0	4	0	0	0	0				
+corpus-ember-accepted	ember-pre3-tool-versions-1	accepted	0	1	0	0	0	0	0	0	0	1701	1711
+corpus-ember-submitted	ember-pre3-tool-versions-1	submitted	0	1	0	0	0	0	0				
+corpus-ember-accepted	ember-pre3-tsv-pivot-1	accepted	0	0	3	3	0	0	0				
+corpus-ember-submitted	ember-pre3-tsv-pivot-1	submitted	0	0	3	0	0	0	0				
+corpus-ember-accepted	ember-pre3-tsv-pivot-2	accepted	0	0	2	0	0	0	0				
+corpus-ember-submitted	ember-pre3-tsv-pivot-2	submitted	0	0	5	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-backup-rotate-1	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-backup-rotate-1	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-backup-rotate-2	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-backup-rotate-2	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-backup-rotate-4	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-backup-rotate-4	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-cache-purge-1	accepted	0	1	0	0	0	0	0	0	0	2222	2231
+corpus-glimmer-submitted	glimmer-pre2-cache-purge-1	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-config-validate-1	accepted	0	1	0	0	0	0	0	0	0	2989	3001
+corpus-glimmer-submitted	glimmer-pre2-config-validate-1	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-config-validate-2	accepted	0	1	0	0	0	0	0	0	0	3007	3014
+corpus-glimmer-submitted	glimmer-pre2-config-validate-2	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-csv-join-1	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-csv-join-1	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-csv-join-2	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-csv-join-2	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-csv-join-3	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-csv-join-3	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-dedupe-lines-1	accepted	0	0	0	0	0	1	0				
+corpus-glimmer-accepted	glimmer-pre2-dedupe-lines-2	accepted	0	0	0	0	0	2	0				
+corpus-glimmer-accepted	glimmer-pre2-feature-rollout-1	accepted	0	1	2	0	0	0	0	0	0	1153	1152
+corpus-glimmer-submitted	glimmer-pre2-feature-rollout-1	submitted	0	1	3	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-feature-rollout-2	accepted	0	1	1	0	0	0	0	0	0	1123	1122
+corpus-glimmer-submitted	glimmer-pre2-feature-rollout-2	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-feature-rollout-3	accepted	0	1	1	0	0	0	0	0	0	1123	1122
+corpus-glimmer-submitted	glimmer-pre2-feature-rollout-3	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-feature-rollout-4	accepted	1	0	0	0	0	0	0	0	0	1730	1621
+corpus-glimmer-submitted	glimmer-pre2-feature-rollout-4	submitted	2	0	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-ini-merge-1	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-ini-merge-1	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-ini-merge-2	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-inventory-transfer-1	accepted	1	0	0	0	0	0	0	0	0	2272	2250
+corpus-glimmer-submitted	glimmer-pre2-inventory-transfer-1	submitted	1	0	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-inventory-transfer-2	accepted	1	0	0	0	0	0	0	0	0	2272	2250
+corpus-glimmer-submitted	glimmer-pre2-inventory-transfer-2	submitted	1	0	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-lease-renew-1	accepted	0	0	3	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-lease-renew-1	submitted	0	0	3	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-lease-renew-2	accepted	0	0	3	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-lease-renew-2	submitted	0	0	3	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-lease-renew-3	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-lease-renew-3	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-lease-renew-4	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-lease-renew-4	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-lease-renew-5	accepted	0	0	4	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-lease-renew-5	submitted	0	0	4	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-metrics-export-1	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-metrics-export-1	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-metrics-export-2	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-metrics-export-2	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-order-refund-1	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-order-refund-1	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-price-cas-1	accepted	0	1	5	0	0	0	0	0	0	3592	3606
+corpus-glimmer-submitted	glimmer-pre2-price-cas-1	submitted	0	1	3	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-price-cas-2	accepted	0	1	2	0	0	0	0	0	0	2647	2659
+corpus-glimmer-submitted	glimmer-pre2-price-cas-2	submitted	0	1	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-price-cas-3	accepted	0	0	4	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-price-cas-3	submitted	0	0	4	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-price-cas-4	accepted	0	0	4	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-price-cas-4	submitted	0	0	4	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-process-batch-1	accepted	1	0	0	0	2	0	0	0	0	832	867
+corpus-glimmer-submitted	glimmer-pre2-process-batch-1	submitted	1	0	0	0	2	0	0				
+corpus-glimmer-accepted	glimmer-pre2-process-batch-2	accepted	1	0	0	0	2	0	0	0	0	832	867
+corpus-glimmer-submitted	glimmer-pre2-process-batch-2	submitted	1	0	0	0	2	0	0				
+corpus-glimmer-accepted	glimmer-pre2-quota-raise-1	accepted	0	1	0	0	0	0	0	0	0	1881	1861
+corpus-glimmer-accepted	glimmer-pre2-quota-raise-2	accepted	0	1	0	0	0	0	0	0	0	1881	1861
+corpus-glimmer-submitted	glimmer-pre2-quota-raise-2	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-tag-sync-1	accepted	0	0	7	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-tag-sync-1	submitted	0	0	6	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-tag-sync-2	accepted	0	1	1	0	0	0	0	0	0	7973	8022
+corpus-glimmer-submitted	glimmer-pre2-tag-sync-2	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-ticket-escalate-1	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-timeout-run-1	accepted	0	1	0	0	1	0	0	0	0	2260	2281
+corpus-glimmer-submitted	glimmer-pre2-timeout-run-1	submitted	0	1	0	0	1	0	0				
+corpus-glimmer-accepted	glimmer-pre2-timeout-run-2	accepted	0	1	0	0	1	0	0	0	0	2260	2281
+corpus-glimmer-submitted	glimmer-pre2-timeout-run-2	submitted	0	1	0	0	1	0	0				
+corpus-glimmer-accepted	glimmer-pre2-tree-diff-1	accepted	0	0	0	4	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-tree-diff-1	submitted	0	0	0	4	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-tree-diff-2	accepted	0	0	0	4	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-tree-diff-2	submitted	0	0	0	4	0	0	0				
+corpus-glimmer-accepted	glimmer-pre2-user-offboard-1	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre2-user-offboard-1	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-archive-manifest-1	accepted	0	0	10	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-archive-manifest-1	submitted	0	0	10	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-cart-checkout-1	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-cart-checkout-1	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-cart-checkout-2	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-cart-checkout-2	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-cart-checkout-3	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-cart-checkout-3	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-chunk-upload-1	accepted	0	0	3	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-chunk-upload-1	submitted	0	0	3	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-crontab-lint-1	accepted	0	1	15	0	0	0	0	0	0	4161	4181
+corpus-glimmer-submitted	glimmer-pre3-crontab-lint-1	submitted	0	1	15	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-crontab-lint-2	accepted	0	1	15	0	0	0	0	0	0	4161	4181
+corpus-glimmer-submitted	glimmer-pre3-crontab-lint-2	submitted	0	1	15	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-crontab-lint-3	accepted	0	1	1	0	0	0	0	0	0	5218	5238
+corpus-glimmer-submitted	glimmer-pre3-crontab-lint-3	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-crontab-lint-4	accepted	0	1	1	0	0	0	0	0	0	5218	5238
+corpus-glimmer-submitted	glimmer-pre3-crontab-lint-4	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-empty-dir-prune-1	accepted	0	0	3	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-empty-dir-prune-1	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-empty-dir-prune-2	accepted	0	0	3	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-empty-dir-prune-2	submitted	0	0	3	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-empty-dir-prune-3	accepted	0	0	1	0	0	1	0				
+corpus-glimmer-submitted	glimmer-pre3-empty-dir-prune-3	submitted	0	0	1	0	0	1	0				
+corpus-glimmer-accepted	glimmer-pre3-env-diff-1	accepted	0	1	0	0	0	0	0	0	0	2078	2098
+corpus-glimmer-submitted	glimmer-pre3-env-diff-1	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-env-diff-2	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-env-diff-2	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-invoice-reconcile-1	accepted	0	1	2	0	0	0	0	0	0	3637	3920
+corpus-glimmer-submitted	glimmer-pre3-invoice-reconcile-1	submitted	0	1	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-invoice-reconcile-2	accepted	1	0	2	0	0	0	0	0	0	3709	3727
+corpus-glimmer-submitted	glimmer-pre3-invoice-reconcile-2	submitted	1	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-job-dag-2	accepted	0	1	0	0	0	0	0	0	0	1858	1874
+corpus-glimmer-submitted	glimmer-pre3-job-dag-2	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-job-dag-3	accepted	0	1	0	0	0	0	0	0	0	1858	1874
+corpus-glimmer-submitted	glimmer-pre3-job-dag-3	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-license-audit-1	accepted	0	1	1	0	0	0	0	0	0	1425	1438
+corpus-glimmer-submitted	glimmer-pre3-license-audit-1	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-license-audit-2	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-license-audit-2	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-license-audit-3	accepted	0	0	1	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-license-audit-3	submitted	0	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-log-rate-1	accepted	0	0	14	3	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-log-rate-1	submitted	0	0	8	1	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-markdown-toc-1	accepted	0	0	6	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-markdown-toc-1	submitted	1	0	7	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-metric-backfill-1	accepted	0	0	6	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-metric-backfill-1	submitted	0	0	6	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-metric-backfill-2	accepted	0	0	6	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-metric-backfill-2	submitted	0	0	6	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-metric-backfill-3	accepted	0	0	6	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-path-dedupe-2	accepted	0	0	2	0	0	1	0				
+corpus-glimmer-submitted	glimmer-pre3-path-dedupe-2	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-path-dedupe-3	accepted	0	0	2	0	0	1	0				
+corpus-glimmer-submitted	glimmer-pre3-path-dedupe-3	submitted	0	0	2	0	0	1	0				
+corpus-glimmer-accepted	glimmer-pre3-port-conflicts-1	accepted	0	0	4	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-port-conflicts-1	submitted	0	0	4	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-port-conflicts-2	accepted	0	1	1	0	0	0	0	0	0	3781	3822
+corpus-glimmer-submitted	glimmer-pre3-port-conflicts-2	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-port-conflicts-3	accepted	0	1	1	0	0	0	0	0	0	3781	3822
+corpus-glimmer-submitted	glimmer-pre3-port-conflicts-3	submitted	0	1	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-port-conflicts-4	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-port-conflicts-4	submitted	1	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-port-conflicts-5	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-port-conflicts-5	submitted	1	0	1	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-rate-card-sync-1	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-rate-card-sync-1	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-rate-card-sync-2	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-rate-card-sync-2	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-room-booking-1	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-room-booking-1	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-room-booking-2	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-room-booking-2	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-room-booking-3	accepted	0	0	2	0	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-room-booking-3	submitted	0	0	2	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-sql-split-1	accepted	0	0	0	0	0	1	0				
+corpus-glimmer-accepted	glimmer-pre3-sql-split-2	accepted	0	0	0	0	0	1	0				
+corpus-glimmer-accepted	glimmer-pre3-ticket-dedupe-1	accepted	0	0	1	1	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-ticket-dedupe-1	submitted	0	0	1	1	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-tool-versions-1	accepted	0	1	0	0	0	0	0	0	0	1908	1921
+corpus-glimmer-submitted	glimmer-pre3-tool-versions-1	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-tool-versions-2	accepted	0	1	0	0	0	0	0	0	0	1908	1921
+corpus-glimmer-submitted	glimmer-pre3-tool-versions-2	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-tool-versions-3	accepted	0	1	0	0	0	0	0	0	0	1701	1711
+corpus-glimmer-submitted	glimmer-pre3-tool-versions-3	submitted	0	1	0	0	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-tsv-pivot-1	accepted	0	0	4	2	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-tsv-pivot-1	submitted	0	0	4	2	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-tsv-pivot-2	accepted	0	0	4	2	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-tsv-pivot-2	submitted	0	0	4	2	0	0	0				
+corpus-glimmer-accepted	glimmer-pre3-tsv-pivot-3	accepted	0	0	5	3	0	0	0				
+corpus-glimmer-submitted	glimmer-pre3-tsv-pivot-3	submitted	0	0	5	3	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-1	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-2	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-2	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-3	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-3	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-4	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-4	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-5	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-5	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-1	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-1	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-2	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-3	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-4	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-4	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-5	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-5	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-6	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-6	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-1	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-1	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-2	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-2	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-3	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-3	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-4	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-4	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-1	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-2	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-2	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-3	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-3	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-4	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-4	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-5	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-5	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-dns-sync-1	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-dns-sync-1	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-dns-sync-2	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-dns-sync-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-dns-sync-3	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-dns-sync-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-dns-sync-4	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-dns-sync-4	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-dns-sync-5	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-dns-sync-5	submitted	0	0	2	1	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-1	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-2	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-3	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-4	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-4	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-5	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-5	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-1	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-1	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-2	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-2	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-3	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-3	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-4	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-4	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-5	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-5	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-6	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-6	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-incident-timeline-1	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-incident-timeline-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-incident-timeline-2	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-incident-timeline-2	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-1	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-1	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-2	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-3	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-4	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-4	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-5	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-5	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-6	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-6	submitted	0	0	1	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-1	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-1	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-2	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-2	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-3	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-3	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-4	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-4	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-5	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-5	submitted	0	0	3	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-1	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-2	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-3	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-4	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-5	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-6	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-lock-update-1	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-lock-update-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-lock-update-2	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-lock-update-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-lock-update-3	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-lock-update-3	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-lock-update-4	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-lock-update-4	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-lock-update-5	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-lock-update-5	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-log-rotate-2	submitted	0	0	0	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-log-rotate-3	submitted	0	0	0	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-log-rotate-5	submitted	0	0	0	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-log-rotate-6	submitted	0	0	0	0	0	2	0				
+corpus-neutrino-accepted	neutrino-pre4-mirror-verify-1	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-mirror-verify-1	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mirror-verify-2	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-mirror-verify-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mirror-verify-3	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-mirror-verify-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mirror-verify-4	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-mirror-verify-4	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mirror-verify-5	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-mirror-verify-5	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mirror-verify-6	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-mirror-verify-6	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mode-audit-1	accepted	0	0	2	0	0	2	0				
+corpus-neutrino-accepted	neutrino-pre4-mode-audit-2	accepted	0	0	2	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-mode-audit-2	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mode-audit-3	accepted	0	0	2	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-mode-audit-3	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mode-audit-4	accepted	0	0	2	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-mode-audit-4	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mode-audit-5	accepted	0	0	2	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-mode-audit-5	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-mode-audit-6	accepted	0	0	2	0	0	2	0				
+corpus-neutrino-submitted	neutrino-pre4-mode-audit-6	submitted	0	0	2	0	0	2	0				
+corpus-neutrino-accepted	neutrino-pre4-patch-series-1	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-patch-series-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-patch-series-2	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-patch-series-2	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-patch-series-3	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-patch-series-3	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-patch-series-4	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-patch-series-4	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-patch-series-5	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-patch-series-5	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-proc-summary-1	submitted	0	0	5	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-proc-summary-2	submitted	0	0	5	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-proc-summary-3	submitted	0	0	5	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-proc-summary-4	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-proc-summary-5	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-proc-summary-6	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-queue-balance-1	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-queue-balance-1	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-queue-balance-2	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-queue-balance-2	submitted	0	1	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-queue-balance-3	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-queue-balance-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-queue-balance-4	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-queue-balance-4	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-queue-balance-5	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-queue-balance-5	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-runner-drain-1	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-runner-drain-1	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-runner-drain-2	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-runner-drain-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-runner-drain-3	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-runner-drain-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-runner-drain-4	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-runner-drain-4	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-runner-drain-5	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-service-tree-lint-1	accepted	0	0	1	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-service-tree-lint-2	accepted	0	0	1	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-service-tree-lint-2	submitted	0	0	0	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-service-tree-lint-3	accepted	0	0	1	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-service-tree-lint-3	submitted	0	1	1	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-service-tree-lint-4	accepted	0	0	1	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-service-tree-lint-4	submitted	0	0	1	0	0	3	0				
+corpus-neutrino-accepted	neutrino-pre4-service-tree-lint-5	accepted	0	0	1	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-service-tree-lint-5	submitted	0	0	0	0	0	3	0				
+corpus-neutrino-accepted	neutrino-pre4-service-tree-lint-6	accepted	0	0	1	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-service-tree-lint-6	submitted	0	0	0	0	0	3	0				
+corpus-neutrino-accepted	neutrino-pre4-snapshot-prune-1	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-snapshot-prune-2	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-snapshot-prune-2	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-snapshot-prune-3	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-snapshot-prune-3	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-snapshot-prune-4	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-snapshot-prune-5	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-snapshot-prune-6	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-test-merge-1	accepted	0	1	0	0	0	1	0	0	0	1942	1931
+corpus-neutrino-submitted	neutrino-pre4-test-merge-1	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-test-merge-2	accepted	0	1	0	0	0	1	0	0	0	1942	1931
+corpus-neutrino-submitted	neutrino-pre4-test-merge-2	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-test-merge-3	accepted	0	1	0	0	0	1	0	0	0	1942	1931
+corpus-neutrino-submitted	neutrino-pre4-test-merge-3	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-test-merge-4	accepted	0	1	0	0	0	1	0	0	0	1942	1931
+corpus-neutrino-submitted	neutrino-pre4-test-merge-4	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-test-merge-5	accepted	0	1	0	0	0	1	0	0	0	1942	1931
+corpus-neutrino-submitted	neutrino-pre4-test-merge-5	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-test-merge-6	accepted	0	1	0	0	0	1	0	0	0	1942	1931
+corpus-neutrino-submitted	neutrino-pre4-test-merge-6	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-6	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-6	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-7	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-7	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-8	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-8	submitted	1	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-9	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-9	submitted	1	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-5	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-5	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-6	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-6	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-6	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-6	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-7	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-7	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-8	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-8	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-dns-sync-6	accepted	0	0	2	1	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-dns-sync-6	submitted	0	0	2	1	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-6	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-6	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-7	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-7	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-7	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-7	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-8	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-8	submitted	0	0	7	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-9	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-9	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-incident-timeline-3	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-incident-timeline-3	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-incident-timeline-4	accepted	0	0	1	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-incident-timeline-4	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-7	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-7	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-8	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-8	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-6	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-6	submitted	0	0	3	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-7	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-8	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-9	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-7	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-7	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-8	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-8	submitted	0	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-apk-upgrade-plan-9	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-apk-upgrade-plan-9	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-10	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-10	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-11	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-11	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-blob-gc-12	accepted	1	0	2	0	0	0	0	0	0	2124	2141
+corpus-neutrino-submitted	neutrino-pre4-blob-gc-12	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-cert-rollout-7	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-cert-rollout-7	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-9	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-9	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-changelog-10	accepted	0	0	2	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-changelog-10	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-8	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-8	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-fstab-check-9	accepted	0	0	4	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-fstab-check-9	submitted	0	0	4	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-10	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-10	submitted	0	0	6	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-11	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-11	submitted	0	0	8	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-image-promote-12	accepted	0	0	6	0	0	0	0				
+corpus-neutrino-submitted	neutrino-pre4-image-promote-12	submitted	0	0	8	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-incident-timeline-5	accepted	1	0	1	0	0	0	0	0	0	1033	1043
+corpus-neutrino-submitted	neutrino-pre4-incident-timeline-5	submitted	1	0	1	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-9	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-9	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-10	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-10	submitted	0	0	2	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-install-manifest-11	accepted	0	0	2	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-install-manifest-11	submitted	0	0	2	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-7	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-7	submitted	0	0	3	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-kconfig-merge-8	accepted	0	0	3	0	0	1	0				
+corpus-neutrino-submitted	neutrino-pre4-kconfig-merge-8	submitted	0	0	3	0	0	1	0				
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-10	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-submitted	neutrino-pre4-key-rotate-10	submitted	1	0	0	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-11	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-neutrino-submitted	neutrino-pre4-key-rotate-11	submitted	1	0	0	0	0	0	0				
+corpus-neutrino-accepted	neutrino-pre4-key-rotate-12	accepted	0	1	1	0	0	0	0	0	0	3377	3382
+corpus-luna-submitted	luna-pre4-blob-gc-1	submitted	0	0	2	0	0	0	0				
+corpus-luna-accepted	luna-pre4-changelog-1	accepted	0	0	2	0	0	0	0				
+corpus-luna-submitted	luna-pre4-changelog-1	submitted	0	0	2	0	0	0	0				
+corpus-luna-accepted	luna-pre4-changelog-2	accepted	0	0	2	0	0	0	0				
+corpus-luna-submitted	luna-pre4-changelog-2	submitted	0	1	0	0	0	0	0				
+corpus-luna-accepted	luna-pre4-changelog-3	accepted	0	0	2	0	0	0	0				
+corpus-luna-accepted	luna-pre4-deploy-gate-1	accepted	0	0	2	0	0	0	0				
+corpus-luna-submitted	luna-pre4-deploy-gate-1	submitted	0	0	2	0	0	0	0				
+corpus-luna-accepted	luna-pre4-deploy-gate-2	accepted	0	0	2	0	0	0	0				
+corpus-luna-submitted	luna-pre4-deploy-gate-2	submitted	0	0	2	0	0	0	0				
+corpus-luna-accepted	luna-pre4-deploy-gate-3	accepted	0	0	2	0	0	0	0				
+corpus-luna-submitted	luna-pre4-deploy-gate-3	submitted	0	0	2	0	0	0	0				
+corpus-luna-accepted	luna-pre4-image-promote-1	accepted	0	0	4	0	0	0	0				
+corpus-luna-submitted	luna-pre4-image-promote-1	submitted	0	0	4	0	0	0	0				
+corpus-luna-accepted	luna-pre4-image-promote-2	accepted	0	0	6	0	0	0	0				
+corpus-luna-submitted	luna-pre4-image-promote-2	submitted	0	0	6	0	0	0	0				
+corpus-luna-accepted	luna-pre4-image-promote-3	accepted	0	0	6	0	0	0	0				
+corpus-luna-submitted	luna-pre4-image-promote-3	submitted	0	0	6	0	0	0	0				
+corpus-luna-accepted	luna-pre4-install-manifest-1	accepted	0	1	1	0	0	1	0	0	0	3033	3060
+corpus-luna-submitted	luna-pre4-install-manifest-1	submitted	0	0	1	0	0	1	0				
+corpus-luna-accepted	luna-pre4-install-manifest-2	accepted	0	1	1	0	0	1	0	0	0	3033	3060
+corpus-luna-submitted	luna-pre4-install-manifest-2	submitted	0	1	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-kconfig-merge-1	accepted	0	0	0	0	0	1	0				
+corpus-luna-submitted	luna-pre4-kconfig-merge-1	submitted	0	0	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-log-rotate-1	accepted	0	0	0	0	0	1	0				
+corpus-luna-submitted	luna-pre4-log-rotate-1	submitted	0	0	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-log-rotate-2	accepted	0	0	1	0	0	1	0				
+corpus-luna-submitted	luna-pre4-log-rotate-2	submitted	0	0	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-log-rotate-3	accepted	0	0	0	0	0	1	0				
+corpus-luna-submitted	luna-pre4-log-rotate-3	submitted	0	0	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-mirror-verify-1	accepted	0	0	3	0	0	0	0				
+corpus-luna-submitted	luna-pre4-mirror-verify-1	submitted	0	0	3	0	0	0	0				
+corpus-luna-accepted	luna-pre4-mirror-verify-2	accepted	0	0	1	0	0	0	0				
+corpus-luna-submitted	luna-pre4-mirror-verify-2	submitted	0	0	1	0	0	0	0				
+corpus-luna-accepted	luna-pre4-mode-audit-1	accepted	0	0	0	0	0	1	0				
+corpus-luna-submitted	luna-pre4-mode-audit-1	submitted	0	0	4	0	0	0	0				
+corpus-luna-accepted	luna-pre4-patch-series-1	accepted	0	1	0	0	0	0	0	0	0	1265	1275
+corpus-luna-submitted	luna-pre4-patch-series-1	submitted	1	0	1	0	0	0	0				
+corpus-luna-accepted	luna-pre4-patch-series-2	accepted	0	1	0	0	0	0	0	0	0	1265	1275
+corpus-luna-submitted	luna-pre4-patch-series-2	submitted	1	0	1	0	0	0	0				
+corpus-luna-submitted	luna-pre4-proc-summary-1	submitted	0	0	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-proc-summary-2	accepted	0	0	0	1	0	0	0				
+corpus-luna-submitted	luna-pre4-proc-summary-2	submitted	0	0	1	0	0	0	0				
+corpus-luna-accepted	luna-pre4-proc-summary-3	accepted	0	0	0	1	0	0	0				
+corpus-luna-submitted	luna-pre4-proc-summary-3	submitted	0	0	1	0	0	0	0				
+corpus-luna-accepted	luna-pre4-queue-balance-2	accepted	0	0	3	0	0	0	0				
+corpus-luna-submitted	luna-pre4-queue-balance-2	submitted	0	0	3	0	0	0	0				
+corpus-luna-accepted	luna-pre4-release-assets-1	accepted	0	0	6	0	0	0	0				
+corpus-luna-submitted	luna-pre4-release-assets-1	submitted	0	0	6	0	0	0	0				
+corpus-luna-accepted	luna-pre4-release-assets-2	accepted	0	0	5	0	0	0	0				
+corpus-luna-submitted	luna-pre4-release-assets-2	submitted	0	0	5	0	0	0	0				
+corpus-luna-accepted	luna-pre4-service-tree-lint-1	accepted	0	0	3	0	0	0	0				
+corpus-luna-submitted	luna-pre4-service-tree-lint-1	submitted	0	0	5	0	0	0	0				
+corpus-luna-accepted	luna-pre4-service-tree-lint-2	accepted	0	0	3	0	0	0	0				
+corpus-luna-submitted	luna-pre4-service-tree-lint-2	submitted	0	0	5	0	0	0	0				
+corpus-luna-accepted	luna-pre4-service-tree-lint-3	accepted	0	1	0	0	0	1	0	0	0	2339	2344
+corpus-luna-submitted	luna-pre4-service-tree-lint-3	submitted	0	1	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-test-merge-1	accepted	0	0	0	0	0	1	0				
+corpus-luna-submitted	luna-pre4-test-merge-1	submitted	0	0	0	0	0	1	0				
+corpus-luna-accepted	luna-pre4-test-merge-2	accepted	0	0	2	0	0	1	0				
+corpus-luna-submitted	luna-pre4-test-merge-2	submitted	0	0	1	0	0	1	0				
+corpus-sol-accepted	sol-pre4-image-promote-1	accepted	1	0	6	0	0	0	0	0	0	1681	1689
+corpus-sol-submitted	sol-pre4-image-promote-1	submitted	1	0	7	0	0	0	0				
+corpus-sol-accepted	sol-pre4-log-rotate-1	accepted	0	0	3	0	0	1	1				
+corpus-sol-submitted	sol-pre4-log-rotate-1	submitted	0	0	4	0	0	1	1				
+corpus-sol-accepted	sol-pre4-snapshot-prune-1	accepted	0	0	6	0	0	0	0				
+corpus-sol-submitted	sol-pre4-snapshot-prune-1	submitted	0	1	4	0	0	0	0				
