@@ -1,0 +1,20 @@
+[
+  {
+    "file": "valid-alternative.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Two total family-qualified variant alternatives contribute distinct exact pairs."
+  },
+  {
+    "file": "incompatible-alternative-bindings.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Different binding set in alternatives remains an actual checker error, despite all pair names covered."
+  },
+  {
+    "file": "duplicate-payload-binding.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Two valid distinct payload fields bind one duplicate local symbol; existing checker error cannot be suppressed by coverage."
+  }
+]
