@@ -298,3 +298,55 @@ rebox opportunity, park without another speculative representation.
 If positive, prereg a genuinely independent source-bound next
 intervention; no fused/changed VM logical instructions or fuel,
 no production/native effect/interrupt claim.
+
+## Result/break integrated exact result
+
+Common tree continued from verified first merged #150 (merge3c715666).
+Clean three-way against exact LAB103 historical base and merged LAB114:
+port actual previous parser/function-parser/control-parser pinned hashes
+and actual one pipeline, not a second runtime. Exact integrated
+candidate commit ddeade17daaa5b74953b281d8b1d0ceefd6ef5c3 pipeline
+SHA fc8005fc1ed957af444d4bde68b804081431be456b2792dc99d825e964dd523b.
+Independent canonical source ABI and instruction arg/payload validator,
+actual reachability and inductive initialized facts; terminal Err
+return uses exact existing Result and does not execute later caller
+instruction within failed frame. Existing minimum fuel accounting
+and boxed fallback maintain aggregate snapshot; no new error handler.
+Actual current typecheck four modules green with same published pair.
+
+* Both ordinary and forced: all 24 CI121 check-only controls passed,
+  including nine incumbent unsafe malformed accepts newly rejected,
+  four valid accept and eleven prior rejects preserved, forged
+  reached=true hidden handler certificate rejected. Prior 11 check-only
+  controls exact as before. All malformed bytecode unexecuted.
+* Both routes exact independent 25 source fixtures, 16 complete
+  successes (including exact nominal UTF8 Err payload), 3 original
+  faults, 6 expected refusals, 57 complete mode value/error/fuel
+  comparisons each.
+* Full 139 actual merged LAB114 source cases (127 success, six
+  runtime fault, six refusals; 399 comparisons); full 1,285 prior
+  cases (1,084 successes,162 faults,2 budgets,37 refusals;3,744
+  comparisons). All 1,424 actual default cases, **4,143 exact**
+  complete mode value/error/fuel comparisons, zero discrepancies,
+  zero holds. Preserve actual source owners' pinned oracle, no
+  baseline or scope downgrade.
+* Actual exported 25 Program/certificate JSONL SHA
+  be78208561f9096b1ef62b6593b03794cd745994cfd70ff80fe30465902c07b3.
+  Independent LAB125 Result companion [#155](https://github.com/joshuarli/lab/pull/155)
+  head66c9eb80…6b28, merged244050a, all 19 admitted/6 refusals
+  structurally match previous actual IR/independent CFG and slot
+  placement. 50 functions,1700PCs,1805 continuation edges,40
+  backedges,10215 initialized bits,16 actual Err-terminal sites.
+  178 logical slots (145Int/33 aggregate), six Result slots
+  (8 stores/6 reads), no raw error slot; all445 loads/163 stores/77
+  argument placements/34 calls checked. Independent result SHA
+  1176fe61affe6c3e1fc334666adea500bdf791303dc004d5bedac115243b07dc.
+  The static study is not a native or runtime memory proof.
+
+Raw all receipts [result-integrated manifest](../../singularity/convergence/evidence/result-integrated/manifest.tsv).
+Source and new actual input SHA manifests frozen in common repo.
+Existing typed mini subset now executes real tar octal helper, WC
+UTF8 helper and shuf arithmetic through shared implementation;
+no claim generalized XSH schema/nominal error algebra or shipping
+performance. Proceed next prepared-once economics, then exact
+qualified LAB123 general schema observer-qualified merge.
