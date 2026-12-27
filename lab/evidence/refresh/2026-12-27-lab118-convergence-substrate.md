@@ -350,3 +350,66 @@ UTF8 helper and shuf arithmetic through shared implementation;
 no claim generalized XSH schema/nominal error algebra or shipping
 performance. Proceed next prepared-once economics, then exact
 qualified LAB123 general schema observer-qualified merge.
+
+## Prospective finite general-schema integration after preparation economics
+
+Exact LAB123 merged51091a32 owner source fa2e5d8f627aca9e53605c7ba1757ca3e6a281a0.
+Remote current master verified immutable archived pipeline SHA
+803f4bbc6d75996a4d2a5af02c20f228bdd997ed2d75e0009acfa08d968533ec,
+schemas dffe3fb633caec3417c1ab7745bafd06085c61168876aa529f7143aaeee30b13,
+all exact other component manifests. Use three-way against exact
+merged LAB114 and fully qualified preparation baseline; one common
+interpreter, no parallel compiler or new language features. Actual
+LAB123 extends Instruction.kind, Program ordered schemas and
+observer; Value full typed fields, variant, payload_kind, observer.
+Keep exact donor schema parse and typed verifier; source-order record
+field evaluation then complete canonical field-order construction,
+record projection exact schema owner/index, variant-build schema
+and variant payload index. Result target inst.kind only constructor,
+Err terminal preserves concrete original error family+variant+all
+fields and rewraps declared result success type; normal successor
+gets exact source value type. Aggregate fallback unchanged, never
+turn a nominal payload into a guessed same-shape family. Scalar
+canonical typed read reconstructs exact donor scalar flat values
+only; no optimized field transfer/liveness arm until independently
+authenticated real schema roots.
+
+Independent convergence shape authentication must validate the whole
+schema owner table, source-expressible params/returns/zero-arg main
+and actual observer domain. Direct entry only Int/Bool/List[Int]
+or non-Bytes-leaf record; non-Result observer must empty. Result
+success domain is exact supported JSON leaf or record (no Bytes,
+enum or non-JSON success); every potentially returnable local error
+variant under specific family or broad Error must provide typed Str
+message. Observer exact existing error family.variant with Str
+message; observer may intentionally be a different nominal family
+for false nominal identity. Preserve nominal false, don't require a
+match with current payload family. Canonical instruction arg channels:
+existing int,bool,slot,call,list-build,branches + record-build,
+record-field,variant-build owner; data only bytes/text payload and
+those three typed schema positional channels; kind only Result
+constructors. Original typed verifier validates exact field types,
+permutation, index bounds, target Result and error compatibility.
+Complete CFG reachability/initialized facts and source-bound private
+prepared Program unchanged, no serialized proof authority. Both
+baseline and selected entry execution attach observer only on
+successful outermost execution exactly donor; actual execution failure
+preserves failure without fabricated observer.
+
+Independent LAB143 schema-native controls frozen before integration
+(44 valid/malformed check-only, exact Program fields; source positive
+true/false nominal observer and widening with prefix, external
+welltyped-changed schema binding controls distinct from type
+verification). Do not execute malformed IR. New Program type changes
+old fixed TarError opcode, so old check-only control archive remains
+unchanged and is covered by independent new equivalent schema-native
+init/ABI/hidden-handler/operand/payload controls; no silent synthetic
+schema remapping to weaker oracle. All exact 1424 prior source cases
+and 135 new primary source cases with explicit original holds plus
+8 additional typed payload cases; actual source-owned references and
+selected ordinary/forced mode comparisons. Independent emitted
+typed CFG/init and private bank mapping on exact source; no general
+schema observer closure claim beyond admitted finite flat schemas.
+Keep prepare-once authority exact under new full Program and
+schema/observer identity, independent repeated source check.
+No product/native/performance/recursion/module/effects expansion.
