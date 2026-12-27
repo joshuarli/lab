@@ -1,5 +1,5 @@
 # LAB-24: Can a real XSH lexer component be bootstrapped in XSH?
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -53,4 +53,4 @@ qualification require separate real work. No full native performance or
 bootstrap closure is claimed by this task.
 
 ## Decision
-Pending.
+**Refine.** The actual official Rust/Lean corpus projection compared 4,158 numeric tokens over 1,696 selected exposed rows, including 169 numeric diagnostic instances and 1,506 starts after a non-ASCII byte, with zero tag/span/lexeme/diagnostic differences or refusals. Both preregistered mutations were detected (262 mismatches). The typed XSH candidate passes actual source check/lint and runs under exact published static Crabc4201, with no compiler build. [Results, selected ordinal/token manifest and reproducible source](../../lab/evidence/refresh/2026-12-27-lab24-numeric-lexer.md#results--completed). Preserve this as a bounded feasibility component; reopen to compose independent source-start/identifier/operator subroutines and subsequently qualify full actual lexer, rendering, native execution and roadmap bootstrap closure. No production change or full self-host claim.
