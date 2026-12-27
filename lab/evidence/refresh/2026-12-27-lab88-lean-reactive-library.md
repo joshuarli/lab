@@ -88,3 +88,16 @@ not one universal recommendation. Production-shaped typed library
 is still a deterministic isolated component, not actual Stats
 equivalence, real browser/UI or general framework. No speed/timing
 claim from diagnostic clocks.
+
+## Mechanical export packaging correction — prereg before recheck
+
+Original exact source freeze a14c97e3dbc69cbb6562f40066821ffe9604c4d5;
+actual all nine check invocations exit2. Each has precisely ten
+`check.missing-public-doc` and one `check.public-result-error`;
+checker explicitly says spell existing broad Error result and
+suggests addition `, Error`. No source algorithm or oracle defect.
+Coordinator approved only factual preceding public doc comments
+on those ten generated declarations and explicit `Result[Advance,
+Error]` (existing broad error semantics). Keep original sources,
+all nine raw failures and separate corrected source tree. No
+driver/body/representation/oracle change or execution before recheck.
