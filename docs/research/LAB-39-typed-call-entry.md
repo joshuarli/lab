@@ -1,5 +1,5 @@
 # LAB-39: Does general typed call-entry overhead explain hot tag and Cursor predicates?
-Status: accepted
+Status: completed
 Priority: P0
 Effort: M
 
@@ -57,4 +57,4 @@ winner is already implied.
   integer-tag change. Stop after registered controls and record limitations.
 
 ## Decision
-Pending.
+**Refine general typed entry hypothesis; defer an implementation and isolated frame attribution.** [Actual result](../../lab/evidence/refresh/2026-12-27-lab39-typed-call-entry.md#actual-result--2026-12-27-utc): all 25 fieldless tag transitions and actual retained/current Cursor controls matched, both requested evaluator modes. Fourteen tracking-active ordinary allocation runs matched output; both repeat baseline counts/bytes were exactly identical. Call-minus-inline requested byte slopes +422.08 enum, +2240 mixed Cursor, +2648 projected Kind+Str; request-count slopes -2.8, 0, +5. This supports a no-wide-argument cost while refuting attribution of all historical profile overhead to Cursor copy; different source/evaluator paths prevent exclusive frame attribution. No timing or product improvement claim. Preserve nominal identity and eager arguments, exact failure/observer/poll/cleanup and ownership contracts. Require exact route attribution and real measured admission/economics before compiler implementation.
