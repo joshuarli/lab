@@ -1,6 +1,6 @@
 # LAB-86: resolve the opaque mixed-role relocation differences
 
-Status: preregistered; no new result.
+Status: completed bounded offline role closure; portable activation held. The original preregistration follows unchanged.
 
 ## Question
 
@@ -37,3 +37,7 @@ Freeze selected codecs, all rows in each observed tag/section:
 ### Correction before retry
 
 First selected decoder exited1 before any fixture pair result: its own binary `frozen` reader was overwritten by imported LAB73 text helper; while opening the first compressed capsule, Python refused UTF-8 byte 0x9c at position1. First original A scan reached residual stage; no pair accepted. Root approved one narrow alias `frozen_bytes` and explicit accounting separation: count all selected raw ordinal changes, and separately exactly ten **newly typed** shifts corresponding to the prior opaque mismatch (prior-typed changes are not unexplained residual); require the same old/new partition membership per logical site, preserve identities/equality/shape gates. Corrected controller SHA `c4288f45d41c10da1a25a7ecec08bbf52ddc7354bec3ccc3b02fa04976e68e29`. No codec or runtime changes; original controller retained.
+
+## Result and handoff
+
+[Exact source-bound result and implementation contract](../../lab/evidence/refresh/2026-12-27-lab86-opaque-string-roles.md): all ten previous opaque mixed-fixture shifts are known typed String references (one structured-error field, one variant, two method names, two names each in driver slot/sync/binding metadata), separate from one already-typed family-identity shift. All five original A/B pairs have zero selected semantic mismatches and exact remaining opaque body stream equality. 12/12 controls; 10,882 selected reference sites/combined arm, 8,813 newly typed words/combined arm. This is not exhaustive typed codec coverage, not an executable portable image, and no production activation or speed claim. Require complete source-derived field visitation and destination proof regeneration before any reuse.
