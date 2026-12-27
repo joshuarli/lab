@@ -139,3 +139,190 @@ actual native linked tests pass. If candidate cannot be built/linked
 within its separately owned queue, report **reference-qualified /
 candidate held**, not accepted/native-active. Refuse exact invalid
 shapes or unverified ownership. Keep LAB-23's decision separate.
+
+## Reference result (2026-12-27 UTC): qualified; candidate held
+
+The frozen reference source
+[nested-store-effects.xsh](assets/lab23-effect-contract/nested-store-effects.xsh)
+has SHA-256 `fa8916c6c0403b1d70679c402da675e93e52db80a67624aab01bc9b9318fe529`.
+All 18 invocation arms ran on the exact released x86-64 Crabc XSH and
+matched normal/forced full status, stdout and stderr. Six succeeded, twelve
+were expected runtime failures. Actual independent fresh-output replay
+also passed all 18. Initial fixture authoring attempt was rejected only
+because a bare identifier map key had been quoted; the exact source and
+parse diagnostic remain in attempts/. The syntax repair did not change
+any predicate or oracle. All subsequent controls executed.
+
+Reproduce with exact pinned inputs and two new output directories:
+
+```sh
+sh lab/evidence/refresh/assets/lab23-effect-contract/verify-reference.sh \
+  /path/to/release-4201fdd5/xsh /path/to/new-reference-output
+sh lab/evidence/refresh/assets/lab23-effect-contract/verify-baseline-package.sh \
+  /path/to/exact-b-emitter /path/to/new-package-output
+```
+
+The committed status table records original output digests. Diagnostics
+are stored after substituting only physical executable/fixture paths.
+The complete compact evidence and checksums live in
+[assets/lab23-effect-contract](assets/lab23-effect-contract/).
+
+| Selector / condition | Status | Actual observation, both routes |
+| --- | ---: | --- |
+| ordinary, alias, loop, all valid refusal shapes | 0 | nested update for negative/zero/positive increment; old root, separately retained leaf and alternate leaf all unchanged, 3 loop increments |
+| MAX + 1 | 3 | integer-overflow at 17:3–18:1; outer defer sees MAX/MAX/42 |
+| MIN + (-1) | 3 | integer-overflow at 17:3–18:1; outer defer sees MIN/MIN/42 |
+| MAX, RHS 1 / 0 | 3 | division-by-zero at 17:21–17:36, not assignment overflow; outer defer sees MAX/MAX/42 |
+| UInt leaf 1 += -2 | 3 | constraint violation at 48:3–49:1; retained leaf 1, sibling 42 |
+| RHS changes current target | 0 | rhs marker, new leaf 21 (20+1), sibling 99, old alias leaf 5/sibling42 |
+| RHS changes target/sibling, then overflow | 3 | rhs marker, defer sees MAX/99 and old alias 5/42, error at 72:3–78:1 |
+| invalid index, RHS division faults | 3 | selector, rhs, cleanup=5, then division-by-zero at 85:5–85:10 |
+| within 100ms, billion-iteration pure nested-store loop | 0 | Timeout caught; cleanup=5,other=42, retained root intact, no completed-body marker |
+
+No wall time comparison. The deadline control tests that the original
+interpreter accepts a real cancellation/cleanup sequence; it is not
+evidence that any new native loop checks the same checkpoint.
+
+The successful mode also exercises empty and nonempty blobs using
+runtime-derived `StatsLike` record values and then a narrower structural
+`{code:Int}` inner type; both exact full and narrower views update code
+correctly and preserve original fields/alias. Source confirms the
+compact Stats/StatsBlob representation is possible on that four-field
+shape; this screen does not instrument actual runtime layout shape.
+
+### Existing native admission baseline (actual, not speculative)
+
+The exact existing corrected GNU B emitter `f26a7dcd…` returned exit 1
+and no package image or generated source for the reference fixture because
+all eleven function roots refused. Independent replay produced byte-equal
+inventory and exact same no-compilable-function error after path
+normalization.
+
+| Refusal | Roots |
+| --- | --- |
+| a checked or compound store | nested_add, nested_loop, deeper_add, indexed_add, nested_sub, nested_str, nested_stats, nested_narrow_stats |
+| a UInt result | nested_uint |
+| StmtDefer, StmtPrint | rhs_mutates, indexed_rhs_fault |
+
+This is zero existing admission for these functions, not a claim about
+the prior XTS coverage denominator. A future candidate must admit only
+the intended ordinary typed nested_add and nested_loop (and the actual
+scanner slice), preserving all other refusals. Candidate proof requires
+actual linked execution witnesses on the newly admitted roots.
+
+### Independent source review: newly caught representation gap
+
+Original LAB-23 two-file patch
+`c5cf33b035960661325c4d04ba7e9657a139266a6d9e0f29fdcc5fb5f8492d56`
+correctly ordered RHS, immutable path reads, checked add then mutable
+publication. However, a structurally verified Record is not necessarily
+a borrowable RecordVec. In exact source:
+- [eval.rs:2998](https://github.com/laputa-systems/xsh/blob/4201fdd5ccafb958839a81aa25558a671ed31d9c/src/runtime/eval.rs#L2998)
+  recognizes the four-field Stats shape and produces specialized
+  Stats/StatsBlob. Width-subtyped records may still be those values.
+- [assignments.rs:245](https://github.com/laputa-systems/xsh/blob/4201fdd5ccafb958839a81aa25558a671ed31d9c/src/runtime/eval/lowered_run/indexed_run/assignments.rs#L245)
+  explicitly reads a synthesized Stats leaf through
+  lowered_record_field_value before checked arithmetic.
+- Native Shape.field uses
+  [lower.rs:10931](https://github.com/laputa-systems/xsh/blob/4201fdd5ccafb958839a81aa25558a671ed31d9c/src/runtime/eval/lower.rs#L10931),
+  whose ordinary borrowed field lookup returns None for specialized
+  Stats. Thus the original candidate may introduce erroneous
+  missing-field on a valid previously interpreted call. This is a
+  source-derived defect, not a measured candidate failure.
+- The implementation owner revised to require a statically declared
+  non-Stats key at both record levels (not merely exclude the exact
+  four-field type). Reviewed guarded two-file patch SHA
+  `90b8cf24bd53440962e9a5e2ecc379719a7249953e17146cdb858bed1cc8473f`;
+  alternate translator-only clone-probe patch SHA
+  `7c2031906d522c3078ec8efe0c8931034e868fc76f1bf4bc5cb03ae77e193ebe`.
+  These are owned and preserved by LAB-23's writer on its isolated
+  branch, not edits made by this independent lane. The guard addresses
+  width-subtyped Stats too. Exact fixture verifies both are legal
+  interpreter inputs; amended candidate refusal has not yet executed.
+- Full type matching also recognizes FsEntry, but its actual synthesized
+  fields are Path/Str/Bytes only, never the required nested Record or
+  Int leaf, so it cannot satisfy this typed two-path shape. Module is
+  not a Record value for that check.
+- Interpreter dynamic assignment storage check uses a requirement pack
+  only for FullCallableContract::Scheme. The native reader obtains
+  verified_callable_type, which refuses every function requiring
+  invocation (Scheme), so that separate instantiated constraint cannot
+  be silently lost for these accepted Ground functions. The raw
+  check=None and exact Int guards remain necessary; do not unwrap
+  validators or admit generic/UInt forms.
+
+For ordinary records, the amended clone-probe source first evaluates
+RHS, reads both immutable field positions, computes rt.add using original
+assignment span, then clones and updates inner and publishes outer. It
+can establish admission cheaply if built but is deliberately **not**
+an allocation improvement. The guarded helper similarly does checked
+arithmetic before mutable descent, using existing COW record operations.
+Neither is native-qualified from source review alone.
+
+### Phase B: precise transfer effect contract, source inspection only
+
+At pinned parser.xsh lines 187–207, consider path-sensitive terminal
+transfer for actual functions:
+
+| Function | Source exits and independent obligation |
+| --- | --- |
+| expect | diagnostic guard returns identity; text mismatch returns reject; length match returns scan; non-Word guard returns reject; otherwise escaped_keyword then scan. Each successful exit could transfer exactly once if both terminal callees are proven; the preceding checked subtraction `state.end - state.start` is not necessarily total for arbitrary typed Cursor. Leave its exact evaluation and fault span before transfer. |
+| expect_token | identity on preexisting diagnostic; fail_token with formatted message on mismatch; scan on match. Preserve argument evaluation order, included formatted message, and call entry/checkpoint. |
+| expect_syntax | identity or fail_token with selected conditional message, otherwise forwards to expect. Do not make branch-specific message expressions eager. |
+| name_token | identity or reject, but final `reserved_use(scanner.scan(state), state)` **reads original state twice**; caller must retain old token for classification and postponed diagnostic spans. Do not infer consumption through that path. |
+| reserved_expression_start / arrow_statement_word | Bool lookahead, including real later reads/repeated scanner calls; not Cursor terminal forwarding. Refuse as consuming-forwarder summaries. |
+
+The current translator's `taken(function)` recognizes a direct
+copy-update at a local declaration and only permits specifically tracked
+reads; existing `used_once` counts expression source uses and excludes
+some repeated-loop contexts but is not a general continuation-liveness
+proof. Do not use it alone for this extension. A small summary could
+identify one exact typed definition and transfer count on each reachable
+successful exit (zero is allowed only as an explicit unreachable or
+nontransfer disposition, identity return counts as transfer), and
+require a conservative fixed point of proven direct callee summaries.
+Terminal nested chains compose once only if each edge is proven.
+
+Separate caller and callee obligations: transfer of the parameter on
+every normal exit does not prove an owned caller can physically give up
+its original slot. Require no other argument reads or captured alias
+that need the original, and no normal/fault/cancellation continuation,
+handler, defer/errdefer or resource observer that can inspect the old
+slot. Check exact typed identity and whether destructuring/projections
+retain backing; value-semantic independent retained aliases must still
+be preserved by COW. Preserve original evaluation and entry/checkpoint
+order, and delay physical transfer until required preceding argument
+evaluations and the relevant checkpoint are complete. Do not equate
+ordinary pure capability with totality; preserve checked failures and
+source identity. Unknown or recursive summary without established
+fixed-point proof defaults to retained. Preserve current borrowed or
+retained dispatch for every uncertain edge, and never weaken Full.
+
+This is a source-level legality recommendation, not a demonstrated
+consuming native path. No new allocation or performance result.
+
+### Disposition and exact resumption
+
+**Reference-qualified / candidate held.** The shared compiler owner
+confirmed the prior exact B core was built with embedded metadata
+disabled and its matching standalone metadata had been removed during
+an earlier rejected build. A mismatched candidate rmeta is not an
+acceptable substitute. The translator-only candidate link failed before
+an executable was produced. The exact existing B executable remained
+available for the independently verified baseline refusal above.
+No new core build, no substitute metadata, no candidate or production
+artifact was executed by this lane.
+
+Resume only when the shared owner provides a verified exact matching core
+and metadata or authorizes the normal pinned rebuild. Reconstitute the
+guarded/helper or the explicitly separate clone probe from the exact B
+source preimage and digest above, register actual final patch/emitter/
+package/binary hashes before candidate execution, and run these unchanged
+independent selectors. Require exact admission/refusal inventory and
+actual native-entry witnesses (including fault and interruption paths;
+forced frames must have no native dispatch), full status/stdout/stderr
+parity and exact original source spans. Repackage actual unmodified XTS
+in the implementation lane; a new transitive refusal is a finding to
+record, not license to widen scope. Only the ordinary guarded helper
+could later earn measured allocation gains, not this clone probe.
+No shipping product gate or production change has passed.

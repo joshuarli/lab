@@ -1,0 +1,11 @@
+interpreted: nested_add: a checked or compound store
+interpreted: nested_loop: a checked or compound store
+interpreted: deeper_add: a checked or compound store
+interpreted: indexed_add: a checked or compound store
+interpreted: nested_sub: a checked or compound store
+interpreted: nested_uint: a UInt result
+interpreted: nested_str: a checked or compound store
+interpreted: nested_stats: a checked or compound store
+interpreted: nested_narrow_stats: a checked or compound store
+interpreted: rhs_mutates: StmtDefer, StmtPrint
+interpreted: indexed_rhs_fault: StmtDefer, StmtPrint

@@ -1,0 +1,7 @@
+err[runtime.error]: integer overflow
+  nested-store-effects.xsh:17:3
+    out.leaf.value += delta / divisor
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+err: integer-overflow: integer overflow
+executable: <PINNED-XSH>
+at nested-store-effects.xsh:17:3-18:1

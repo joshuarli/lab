@@ -1,0 +1,7 @@
+err[runtime.error]: division by zero
+  nested-store-effects.xsh:85:5
+      a / b
+      ^^^^^
+err: division-by-zero: division by zero
+executable: <PINNED-XSH>
+at nested-store-effects.xsh:85:5-85:10

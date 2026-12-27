@@ -1,0 +1,7 @@
+err[runtime.error]: integer overflow
+  nested-store-effects.xsh:72:3
+    out.leaf.value += if true {
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+err: integer-overflow: integer overflow
+executable: <PINNED-XSH>
+at nested-store-effects.xsh:72:3-78:1
