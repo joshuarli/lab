@@ -13,6 +13,10 @@ No external downloads, production changes, or current proof reads/reuse. Envelop
 4. Independent finite malformed/bounds controls on decoder **in memory only**, not passed to xsh: wrong magic/short/truncated header and vector; invalid span option/tag/bounds, invalid role ref or pool range/count; synthetic minimal valid pool with same string referenced by metadata and literal; fail on out-of-order/overlap/truncation/invalid UTF8/duplicate strings, role unknown/mixed cannot be marked exclusive. No mutation, reseal, execution or loading of prior artifacts. Controls separate from actual artifacts. 
 5. Budget first run 6min wall bounded, <=60s per subprocess, single CPU-only Python process, no compiler. No speed claim. Archive controller, actual digest/offset/reference inventory and controls. If actual prefix or pool decoding partially fails, hold unclassified rather than invent. Decision REFINE only if concrete confirmed role references and relocation collision gate justify narrow next prototype; unknown roles remain hold. Whole-entry integration owner remains separate.
 
+### Amendment A — decoder rejection diagnostics
+
+First frozen invocation exited1 on XTS A after all ten synthetic controls accepted/rejected as designed and exact image header/prefix decode completed: candidate pool count0. No real role classification or collision runtime executed. Preserve this failure. Prospectively add diagnostic-only per-filter counts for structural pool discovery, decoded typed reference max/index count and prefix anchors, and capture structurally decoded pool candidate rejection reason (bounds/UTF8/adjacent pool/role-source identity) without changing any acceptance criterion. Rerun once in new scratch. If this exposes an exact source-code/decoder bug, stop and only correct with a separately recorded scoped amendment; do not lower validation based on matching artifact spellings. Any structurally valid pool without source/role verification stays descriptive/unqualified.
+
 ## Results
 
 Pending.
