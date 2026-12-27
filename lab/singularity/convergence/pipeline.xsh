@@ -527,9 +527,9 @@ pure after_init(fn: Compiled, at: Int, before: List[Bool]) -> List[Bool] {
 }
 
 pure derive_init(fn: Compiled) -> List[InitRow] {
-  var rows = [InitRow(false, []) for _ in range(fn.code.len())]
+  var rows: List[InitRow] = [InitRow(false, []) for _ in range(fn.code.len())]
   rows[0] = InitRow(true, [i < fn.params.len() for i in range(fn.slots)])
-  var queue = [0]
+  var queue: List[Int] = [0]
   var cursor = 0
   while cursor < queue.len() {
     let at = queue[cursor]
@@ -537,7 +537,7 @@ pure derive_init(fn: Compiled) -> List[InitRow] {
     let post = after_init(fn, at, rows[at].initialized)
     for target in successors(fn, at) {
       let old = rows[target]
-      let next = if old.reached { [old.initialized[i] and post[i] for i in range(fn.slots)] } else { post }
+      let next: List[Bool] = if old.reached { [old.initialized[i] and post[i] for i in range(fn.slots)] } else { post }
       if !old.reached or next != old.initialized {
         rows[target] = InitRow(true, next)
         queue += [target]
@@ -601,12 +601,13 @@ pure slot_layout(fn: Compiled) -> SlotLayout {
 ## Every arm has the same logical instructions and fuel; only frame storage differs.
 export type FuelResult = {result: Execution, remaining: Int}
 type Route = {banked: Bool, checked_loads: Bool, layouts: List[SlotLayout]}
-const boxed_route = Route(banked: false, checked_loads: false, layouts: [])
+pure boxed_route() -> Route { Route(banked: false, checked_loads: false, layouts: []) }
 
 
 pure execute_function(functions: List[Compiled], index: Int, args: List[Value], fuel: Int, route: Route) -> FuelResult {
   let fn = functions[index]
-  var slots = if route.banked { [] } else { args + [int_value(0) for _ in range(fn.slots - args.len())] }
+  var slots: List[Value] = []
+  if !route.banked { slots = args + [int_value(0) for _ in range(fn.slots - args.len())] }
   var int_slots: List[Int] = []
   var bool_slots: List[Bool] = []
   var aggregates: List[Value] = []
@@ -729,7 +730,7 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
 ## Execute only program IR produced and checked by the compiler, under a total step budget.
 export pure execute(program: Program) -> Execution {
   return failure("not-compiled") unless program.admitted
-  execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route).result
+  execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route()).result
 }
 
 ## Independently selectable source-bound arms. No external unverifiable route or certificate accepted.
@@ -737,7 +738,7 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
   return FuelResult(failure("not-compiled"), max_steps) unless entry_abi(program)
   return FuelResult(failure("unknown-mode"), max_steps) unless mode in ["baseline", "cert", "banked", "combined"]
   if mode == "baseline" {
-    return execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route)
+    return execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route())
   }
   if mode in ["cert", "combined"] {
     guard let certificate = generate_init(program) else { return FuelResult(failure("invalid-certificate"), max_steps) }
@@ -745,7 +746,7 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
   } else {
     return FuelResult(failure("invalid-ir"), max_steps) unless verify_program(program)
   }
-  let route = if mode == "cert" { boxed_route } else {
+  let route = if mode == "cert" { boxed_route() } else {
     Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])
   }
   execute_function(program.functions, program.functions.len() - 1, [], max_steps, route)
