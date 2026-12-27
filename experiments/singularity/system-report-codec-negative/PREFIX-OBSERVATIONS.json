@@ -1,0 +1,341 @@
+{
+  "complete_rows": 25,
+  "incomplete_tail_bytes": 45989,
+  "raw_observations": [
+    {
+      "id": "fixture",
+      "baseline_ok": true,
+      "direct_ok": true,
+      "raw_semantic_byte": [
+        false,
+        false
+      ],
+      "probe_semantic_byte": [
+        true,
+        true
+      ],
+      "raw_difference_paths": [
+        [
+          "storage",
+          "mounts",
+          0,
+          "mount_options",
+          2
+        ],
+        [
+          "storage",
+          "mounts",
+          0,
+          "optional_fields",
+          1
+        ],
+        [
+          "storage",
+          "mounts",
+          0,
+          "super_options",
+          2
+        ],
+        [
+          "storage",
+          "mounts",
+          0,
+          "super_options",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "scope-null-payload",
+      "baseline_ok": true,
+      "direct_ok": true,
+      "raw_semantic_byte": [
+        false,
+        false
+      ],
+      "probe_semantic_byte": [
+        true,
+        true
+      ],
+      "raw_difference_paths": [
+        [
+          "storage",
+          "mounts",
+          0,
+          "mount_options",
+          2
+        ],
+        [
+          "storage",
+          "mounts",
+          0,
+          "optional_fields",
+          1
+        ],
+        [
+          "storage",
+          "mounts",
+          0,
+          "super_options",
+          2
+        ],
+        [
+          "storage",
+          "mounts",
+          0,
+          "super_options",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "scope-unknown-state",
+      "baseline_ok": false,
+      "direct_ok": false,
+      "raw_semantic_byte": [
+        false,
+        false
+      ],
+      "baseline_kind": "SystemReportError.InvalidJson",
+      "direct_kind": null,
+      "same_message": false
+    },
+    {
+      "id": "scope-two-unknown",
+      "baseline_ok": false,
+      "direct_ok": false,
+      "raw_semantic_byte": [
+        false,
+        false
+      ],
+      "baseline_kind": "SystemReportError.InvalidJson",
+      "direct_kind": null,
+      "same_message": false
+    },
+    {
+      "id": "cgroup-two-unknown",
+      "baseline_ok": false,
+      "direct_ok": false,
+      "raw_semantic_byte": [
+        false,
+        false
+      ],
+      "baseline_kind": "SystemReportError.InvalidJson",
+      "direct_kind": null,
+      "same_message": false
+    },
+    {
+      "id": "network-two-unknown",
+      "baseline_ok": false,
+      "direct_ok": false,
+      "raw_semantic_byte": [
+        false,
+        false
+      ],
+      "baseline_kind": "SystemReportError.InvalidJson",
+      "direct_kind": null,
+      "same_message": false
+    },
+    {
+      "id": "scope-legacy-absence",
+      "baseline_ok": true,
+      "direct_ok": false,
+      "raw_semantic_byte": [
+        false,
+        false
+      ]
+    }
+  ],
+  "canonical_pairs": [
+    {
+      "id": "fixture",
+      "sensitive": true,
+      "pretty": false,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "fixture",
+      "sensitive": true,
+      "pretty": true,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "fixture",
+      "sensitive": false,
+      "pretty": false,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "fixture",
+      "sensitive": false,
+      "pretty": true,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "scope-null-payload",
+      "sensitive": true,
+      "pretty": false,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "scope-null-payload",
+      "sensitive": true,
+      "pretty": true,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "scope-null-payload",
+      "sensitive": false,
+      "pretty": false,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "scope-null-payload",
+      "sensitive": false,
+      "pretty": true,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "scope-legacy-absence",
+      "sensitive": true,
+      "pretty": false,
+      "encode": [
+        true,
+        true
+      ],
+      "canonical": [
+        true,
+        true
+      ],
+      "baseline_reencode": [
+        true,
+        true
+      ],
+      "direct_reencode": [
+        true,
+        true
+      ]
+    }
+  ],
+  "disposition": "runtime-held; no exhaustive or cross-route parity"
+}

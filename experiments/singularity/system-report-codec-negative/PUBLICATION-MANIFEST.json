@@ -1,0 +1,128 @@
+[
+  {
+    "path": "ARCHIVES.json",
+    "bytes": 344,
+    "sha256": "ca89247720c1ecb0a45b7b007f5075e9d7050a4da680925d9dbb542ba50c786f",
+    "git_blob": "623be6fec9e98ef89614ca3fa4452033de303d12"
+  },
+  {
+    "path": "FROZEN-ARCHIVE.sha256",
+    "bytes": 2202,
+    "sha256": "276a6b07e91cf2aad231a1d77a8f171cd0365c3b47a4e62317f2b609d77b4d1d",
+    "git_blob": "ca71006c343f6f44d817506af5aa57a061de1000"
+  },
+  {
+    "path": "NORMALIZED-RAW.sha256",
+    "bytes": 2761,
+    "sha256": "d225e45ff3db891afdcb737dd4de81f032b1f85bc7a743234c6ab4656c3c4fe5",
+    "git_blob": "9530da99ea456fc898118850bc0b571c8fa7a683"
+  },
+  {
+    "path": "ORIGINAL-RAW.sha256",
+    "bytes": 2761,
+    "sha256": "42b7b8643913cbb93ddd05c08c5fbb745a359df0771f42ee78933eaa1156980f",
+    "git_blob": "479a2a5fb6aef7a695709755007939c7d5b8ded6"
+  },
+  {
+    "path": "PATH-NORMALIZATION.json",
+    "bytes": 947,
+    "sha256": "8041afcb4bdac91c79a68992c0999955fc06abdc23b07fb2630031960e6f1283",
+    "git_blob": "e96afd9f34a166e4c6b3dc4622bf5bf5b6956119"
+  },
+  {
+    "path": "PREFIX-OBSERVATIONS.json",
+    "bytes": 5874,
+    "sha256": "f4dc8023325ee6a41773eb7abacac5e17fda34cd507ccd2fc664d5b5f0ae9d3d",
+    "git_blob": "c124f94599ade84e3589bff40fe346ab65cbe6bb"
+  },
+  {
+    "path": "README.md",
+    "bytes": 2380,
+    "sha256": "50a6df5aa9b99e33241a2bcbac6f7ea7f163a81bc55ee4dc05b78e76187fd5cf",
+    "git_blob": "de242734b7b2947b0661e479c317e7f7cf2d6b39"
+  },
+  {
+    "path": "RESULT.md",
+    "bytes": 3907,
+    "sha256": "27f7b91d99f33cb7a630966dfd96d0766603cb17ce709831c9320996a61dde34",
+    "git_blob": "0596d4646310c0fee57532c11415f3f782038369"
+  },
+  {
+    "path": "frozen-inputs.tar.gz.base64.part-000",
+    "bytes": 16001,
+    "sha256": "d584a85a88daea17da23d1477ce871255ad070238dd30fb9ec0e3ef4d32c1679",
+    "git_blob": "7cff15c9ee6a6c76d8b5454f5ee0a54e076f82a4"
+  },
+  {
+    "path": "frozen-inputs.tar.gz.base64.part-001",
+    "bytes": 16001,
+    "sha256": "588bbdc8a85dd8c5496e34bc9730bdf09e914247e01ecfabdf6e84efd7f622b6",
+    "git_blob": "746ee2a10796cd43c1be13c920df6832d68a12ab"
+  },
+  {
+    "path": "frozen-inputs.tar.gz.base64.part-002",
+    "bytes": 16001,
+    "sha256": "2551e0801f8b9164313aea1356170cc299bf4e3dcf9589e9e95782438223bec9",
+    "git_blob": "aba9c93b072fd3fdd32cb0c08c596446e02f6617"
+  },
+  {
+    "path": "frozen-inputs.tar.gz.base64.part-003",
+    "bytes": 16001,
+    "sha256": "1c2751b2296b7867bb1a550d46fb148b107a764c00876b8d97630b56e248ebce",
+    "git_blob": "1c9350ebe8898aa9e9e06c1c6c97850b5e97b8f5"
+  },
+  {
+    "path": "frozen-inputs.tar.gz.base64.part-004",
+    "bytes": 16001,
+    "sha256": "c5bddbf91acc99fa0d6561003e55e2e723e9499cda69457b686de60e9de45e95",
+    "git_blob": "fca600790c1d5a76eeeac003ecbb8fd5447dfec9"
+  },
+  {
+    "path": "frozen-inputs.tar.gz.base64.part-005",
+    "bytes": 2777,
+    "sha256": "7f2ee1e3e95fe688b77b402f49f697d649700409a60a2b01e0d07d14dd8eb95a",
+    "git_blob": "3f6210699ffcb92056b3e9dbc65440f2fbcec94f"
+  },
+  {
+    "path": "normalized-held-receipts.tar.gz.base64.part-000",
+    "bytes": 16001,
+    "sha256": "83bae534b08c0f8faaa1d7ce4041675928307ca059986ed80b2e231fcc6d24e3",
+    "git_blob": "4aa07c9c4791ae425e610e5e222b453bdf6e9b48"
+  },
+  {
+    "path": "normalized-held-receipts.tar.gz.base64.part-001",
+    "bytes": 16001,
+    "sha256": "7470a20ac928c6fef1abc10aab1292baca1ca7cf5d6814b419ec322407d0885b",
+    "git_blob": "2aa428fed1f2edb71f985a2464234f5d949b0ca5"
+  },
+  {
+    "path": "normalized-held-receipts.tar.gz.base64.part-002",
+    "bytes": 16001,
+    "sha256": "0472a3fa89c0e0c395d4f6d685c8e3e43649fb0a304e0509e9072e94a525b6e0",
+    "git_blob": "77ab989614f4352d17c587e69d3a862385bf277a"
+  },
+  {
+    "path": "normalized-held-receipts.tar.gz.base64.part-003",
+    "bytes": 16001,
+    "sha256": "f7ec1ed744638d384b21782f8fb6a5c2ba3e33a03d4ab8a526a6978b1fc1c786",
+    "git_blob": "a78e3a497ff07d807cb9de725567868db8c433da"
+  },
+  {
+    "path": "normalized-held-receipts.tar.gz.base64.part-004",
+    "bytes": 16001,
+    "sha256": "784b3ecaf783bd7c935ac34d1776eaf56cea9f37fecc1cc1d63cf59e3d69aae0",
+    "git_blob": "8f5f99fd2d1e0fedac57d487780aa5a0e4dc53bc"
+  },
+  {
+    "path": "normalized-held-receipts.tar.gz.base64.part-005",
+    "bytes": 10709,
+    "sha256": "f13a86f5341d4997d35c27dbf54cd3d3c5b4d3e79235fe628d37b597f9f38289",
+    "git_blob": "3bc430780f72a7d803704c81437fe16aea4ace85"
+  },
+  {
+    "path": "verify.py",
+    "bytes": 9115,
+    "sha256": "7d047c4af3d251307a5a1212d5a8b0559ea1f626f39fd375bfbe8512c2fe28b2",
+    "git_blob": "16bd361e41fd26e23df1b038a0d4f2b75fd987a8"
+  }
+]

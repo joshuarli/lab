@@ -1,0 +1,21 @@
+{
+  "scope": "Only exact original private work-root prefix in two textual receipts; replaced by equal-length neutral alias. Original digest retained; no raw truncation or tail reconstruction. Original controller log hashes refer to original raw.",
+  "alias": "<neutral-private-work-root-000>",
+  "prefix_length": 31,
+  "records": [
+    {
+      "file": "amendment/evidence/checker.stdout",
+      "original_sha256": "5c285d71e359da10bd76f292fab6b2401e7599526b325afe45cd6ab4cd5dd2cc",
+      "normalized_sha256": "0cd741448e170ed89198a03dbebf0af8d724555bdc48692c6d7ed93ac42d9e90",
+      "bytes": 1218,
+      "path_substitutions": 4
+    },
+    {
+      "file": "derivative/evidence/default.stdout",
+      "original_sha256": "95408d3a47c005eef5afad1ed9879e032c2cce5238b6050fbacf61d2fb0e9e90",
+      "normalized_sha256": "2c698d53b281d6f85de08a34291b569e65eebcb4d095f0100d35c61b594ce3e9",
+      "bytes": 1048576,
+      "path_substitutions": 4
+    }
+  ]
+}
