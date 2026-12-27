@@ -1,0 +1,740 @@
+{
+  "synthetic": {
+    "numeric_collision_not_string": true,
+    "one_based_first_last": true,
+    "none_optional_only": true,
+    "zero": true,
+    "beyond": true,
+    "truncation": true,
+    "method_count": true,
+    "unknown_tag": true,
+    "error_choice": true,
+    "invalid_block_kind": true,
+    "invalid_block_extent": true,
+    "numeric_expr_outside": true
+  },
+  "pairs": {
+    "lab73-fixture": {
+      "A": {
+        "image_sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+        "body_sha": "948b545e60135831053e17a210e672ef1d328826cdd4b2c2a33a3609851f71c4",
+        "bounds": {
+          "prefix_end": 4889,
+          "pool_start": 5921,
+          "strings": 24,
+          "body_end": 7150
+        },
+        "counts": {
+          "ExprError.family": 1,
+          "ExprError.family_identity": 1,
+          "ExprError.variant": 1,
+          "ExprError.field_name": 1,
+          "ExprMethod.name": 2,
+          "DriverSlot.name": 9,
+          "DriverSync.name": 9,
+          "BindingIdentity.name": 7,
+          "BindingIdentity.owner": 7
+        },
+        "selected_rows": {
+          "tags:106": 1,
+          "tags:60": 2,
+          "driver_slots": 9,
+          "driver_sync": 9,
+          "binding_identities": 7
+        },
+        "physical_selected": 38,
+        "newly_typed_words": 37,
+        "new_residual_bytes": 6262,
+        "new_residual_sha": "6190728bdf7efc3522a7b80661179c1a68f98789e486162bb4eea667763f40be",
+        "semantic_selected_sha": "d2ad67dd32e46180e4b54a95d97ca5815981b2e7218a8ce254b8ee49f86752c4",
+        "ten_sites": [
+          {
+            "role": "ExprError.field_name",
+            "site": [
+              "tags",
+              17,
+              0
+            ],
+            "offset": 1680,
+            "raw": 21,
+            "value": {
+              "sha": "9c0211c51d04574fdaee6d51f53f41952570b0bf68a7219aaae01ce00fa6b8dd",
+              "bytes": 6
+            },
+            "identity": [
+              "fixed",
+              "9c0211c51d04574fdaee6d51f53f41952570b0bf68a7219aaae01ce00fa6b8dd",
+              6
+            ]
+          },
+          {
+            "role": "ExprError.variant",
+            "site": [
+              "tags",
+              17
+            ],
+            "offset": 1704,
+            "raw": 20,
+            "value": {
+              "sha": "6fe7d7112caaba1b1bc7bfa656974ac4016cc525a7286117494f5b29dfec1f77",
+              "bytes": 3
+            },
+            "identity": [
+              "fixed",
+              "6fe7d7112caaba1b1bc7bfa656974ac4016cc525a7286117494f5b29dfec1f77",
+              3
+            ]
+          },
+          {
+            "role": "ExprMethod.name",
+            "site": [
+              "tags",
+              39
+            ],
+            "offset": 2200,
+            "raw": 24,
+            "value": {
+              "sha": "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              "bytes": 7
+            },
+            "identity": [
+              "fixed",
+              "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              7
+            ]
+          },
+          {
+            "role": "ExprMethod.name",
+            "site": [
+              "tags",
+              42
+            ],
+            "offset": 2256,
+            "raw": 24,
+            "value": {
+              "sha": "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              "bytes": 7
+            },
+            "identity": [
+              "fixed",
+              "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              7
+            ]
+          },
+          {
+            "role": "DriverSlot.name",
+            "site": [
+              "driver_slots",
+              7
+            ],
+            "offset": 3952,
+            "raw": 22,
+            "value": {
+              "sha": "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              "bytes": 4
+            },
+            "identity": [
+              "fixed",
+              "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              4
+            ]
+          },
+          {
+            "role": "DriverSlot.name",
+            "site": [
+              "driver_slots",
+              8
+            ],
+            "offset": 3972,
+            "raw": 23,
+            "value": {
+              "sha": "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              "bytes": 5
+            },
+            "identity": [
+              "fixed",
+              "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              5
+            ]
+          },
+          {
+            "role": "DriverSync.name",
+            "site": [
+              "driver_sync",
+              7
+            ],
+            "offset": 4132,
+            "raw": 22,
+            "value": {
+              "sha": "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              "bytes": 4
+            },
+            "identity": [
+              "fixed",
+              "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              4
+            ]
+          },
+          {
+            "role": "DriverSync.name",
+            "site": [
+              "driver_sync",
+              8
+            ],
+            "offset": 4144,
+            "raw": 23,
+            "value": {
+              "sha": "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              "bytes": 5
+            },
+            "identity": [
+              "fixed",
+              "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              5
+            ]
+          },
+          {
+            "role": "BindingIdentity.name",
+            "site": [
+              "binding_identities",
+              5
+            ],
+            "offset": 4556,
+            "raw": 22,
+            "value": {
+              "sha": "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              "bytes": 4
+            },
+            "identity": [
+              "fixed",
+              "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              4
+            ]
+          },
+          {
+            "role": "BindingIdentity.name",
+            "site": [
+              "binding_identities",
+              6
+            ],
+            "offset": 4572,
+            "raw": 23,
+            "value": {
+              "sha": "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              "bytes": 5
+            },
+            "identity": [
+              "fixed",
+              "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              5
+            ]
+          }
+        ]
+      },
+      "B": {
+        "image_sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+        "body_sha": "e80f2f1914e96ab75fa21fb1b619f93d525ec8baedafda793175938a65210d12",
+        "bounds": {
+          "prefix_end": 4889,
+          "pool_start": 5997,
+          "strings": 25,
+          "body_end": 7377
+        },
+        "counts": {
+          "ExprError.family": 1,
+          "ExprError.family_identity": 1,
+          "ExprError.variant": 1,
+          "ExprError.field_name": 1,
+          "ExprMethod.name": 2,
+          "DriverSlot.name": 9,
+          "DriverSync.name": 9,
+          "BindingIdentity.name": 7,
+          "BindingIdentity.owner": 7
+        },
+        "selected_rows": {
+          "tags:106": 1,
+          "tags:60": 2,
+          "driver_slots": 9,
+          "driver_sync": 9,
+          "binding_identities": 7
+        },
+        "physical_selected": 38,
+        "newly_typed_words": 37,
+        "new_residual_bytes": 6262,
+        "new_residual_sha": "6190728bdf7efc3522a7b80661179c1a68f98789e486162bb4eea667763f40be",
+        "semantic_selected_sha": "d2ad67dd32e46180e4b54a95d97ca5815981b2e7218a8ce254b8ee49f86752c4",
+        "ten_sites": [
+          {
+            "role": "ExprError.field_name",
+            "site": [
+              "tags",
+              17,
+              0
+            ],
+            "offset": 1680,
+            "raw": 22,
+            "value": {
+              "sha": "9c0211c51d04574fdaee6d51f53f41952570b0bf68a7219aaae01ce00fa6b8dd",
+              "bytes": 6
+            },
+            "identity": [
+              "fixed",
+              "9c0211c51d04574fdaee6d51f53f41952570b0bf68a7219aaae01ce00fa6b8dd",
+              6
+            ]
+          },
+          {
+            "role": "ExprError.variant",
+            "site": [
+              "tags",
+              17
+            ],
+            "offset": 1704,
+            "raw": 21,
+            "value": {
+              "sha": "6fe7d7112caaba1b1bc7bfa656974ac4016cc525a7286117494f5b29dfec1f77",
+              "bytes": 3
+            },
+            "identity": [
+              "fixed",
+              "6fe7d7112caaba1b1bc7bfa656974ac4016cc525a7286117494f5b29dfec1f77",
+              3
+            ]
+          },
+          {
+            "role": "ExprMethod.name",
+            "site": [
+              "tags",
+              39
+            ],
+            "offset": 2200,
+            "raw": 25,
+            "value": {
+              "sha": "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              "bytes": 7
+            },
+            "identity": [
+              "fixed",
+              "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              7
+            ]
+          },
+          {
+            "role": "ExprMethod.name",
+            "site": [
+              "tags",
+              42
+            ],
+            "offset": 2256,
+            "raw": 25,
+            "value": {
+              "sha": "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              "bytes": 7
+            },
+            "identity": [
+              "fixed",
+              "dfbb889cf19bda82ed8deadf82de232979aa4ecc83238625c6453dc4c597b43a",
+              7
+            ]
+          },
+          {
+            "role": "DriverSlot.name",
+            "site": [
+              "driver_slots",
+              7
+            ],
+            "offset": 3952,
+            "raw": 23,
+            "value": {
+              "sha": "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              "bytes": 4
+            },
+            "identity": [
+              "fixed",
+              "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              4
+            ]
+          },
+          {
+            "role": "DriverSlot.name",
+            "site": [
+              "driver_slots",
+              8
+            ],
+            "offset": 3972,
+            "raw": 24,
+            "value": {
+              "sha": "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              "bytes": 5
+            },
+            "identity": [
+              "fixed",
+              "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              5
+            ]
+          },
+          {
+            "role": "DriverSync.name",
+            "site": [
+              "driver_sync",
+              7
+            ],
+            "offset": 4132,
+            "raw": 23,
+            "value": {
+              "sha": "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              "bytes": 4
+            },
+            "identity": [
+              "fixed",
+              "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              4
+            ]
+          },
+          {
+            "role": "DriverSync.name",
+            "site": [
+              "driver_sync",
+              8
+            ],
+            "offset": 4144,
+            "raw": 24,
+            "value": {
+              "sha": "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              "bytes": 5
+            },
+            "identity": [
+              "fixed",
+              "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              5
+            ]
+          },
+          {
+            "role": "BindingIdentity.name",
+            "site": [
+              "binding_identities",
+              5
+            ],
+            "offset": 4556,
+            "raw": 23,
+            "value": {
+              "sha": "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              "bytes": 4
+            },
+            "identity": [
+              "fixed",
+              "fcec91509759ad995c2cd14bcb26b2720993faf61c29d379b270d442d92290eb",
+              4
+            ]
+          },
+          {
+            "role": "BindingIdentity.name",
+            "site": [
+              "binding_identities",
+              6
+            ],
+            "offset": 4572,
+            "raw": 24,
+            "value": {
+              "sha": "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              "bytes": 5
+            },
+            "identity": [
+              "fixed",
+              "4c1029697ee358715d3a14a2add817c4b01651440de808371f78165ac90dc581",
+              5
+            ]
+          }
+        ]
+      },
+      "role_identity_mismatches": [],
+      "raw_ordinal_changes": 11,
+      "newly_typed_raw_ordinal_changes": 10,
+      "new_residual_equal": true,
+      "new_residual_common_differences": 0,
+      "new_residual_unpaired_bytes": 0
+    },
+    "lab73-lookup": {
+      "A": {
+        "image_sha": "ece8165623c566dcb69d76ba517676fb9b1831793a63d4db054c091f661d9794",
+        "body_sha": "f98a88cd7347de9c0c2b2401c6d3f730d1c76820290394cbf64a94bf0a2be2a4",
+        "bounds": {
+          "prefix_end": 889,
+          "pool_start": 1240,
+          "strings": 4,
+          "body_end": 1594
+        },
+        "counts": {
+          "DriverSlot.name": 1,
+          "DriverSync.name": 1,
+          "BindingIdentity.name": 2,
+          "BindingIdentity.owner": 2
+        },
+        "selected_rows": {
+          "driver_slots": 1,
+          "driver_sync": 1,
+          "binding_identities": 2
+        },
+        "physical_selected": 6,
+        "newly_typed_words": 6,
+        "new_residual_bytes": 1426,
+        "new_residual_sha": "d007b709c38633ac64badbdf859f1108c44f5825e9f952257565b32294b974f3",
+        "semantic_selected_sha": "892ba2dd415d08d26338e1401179da27207a055a96e59efd3155a32ed660ae78"
+      },
+      "B": {
+        "image_sha": "8be83b7455db164132b7e4e271f54a124e325ea7e10d1d45f6716da965255a7c",
+        "body_sha": "3954c6f7ccc66dcadba77ae11a9c91b002976f83110f94839eb3b7dc4f20e751",
+        "bounds": {
+          "prefix_end": 889,
+          "pool_start": 1240,
+          "strings": 4,
+          "body_end": 1632
+        },
+        "counts": {
+          "DriverSlot.name": 1,
+          "DriverSync.name": 1,
+          "BindingIdentity.name": 2,
+          "BindingIdentity.owner": 2
+        },
+        "selected_rows": {
+          "driver_slots": 1,
+          "driver_sync": 1,
+          "binding_identities": 2
+        },
+        "physical_selected": 6,
+        "newly_typed_words": 6,
+        "new_residual_bytes": 1426,
+        "new_residual_sha": "d007b709c38633ac64badbdf859f1108c44f5825e9f952257565b32294b974f3",
+        "semantic_selected_sha": "892ba2dd415d08d26338e1401179da27207a055a96e59efd3155a32ed660ae78"
+      },
+      "role_identity_mismatches": [],
+      "raw_ordinal_changes": 0,
+      "newly_typed_raw_ordinal_changes": 0,
+      "new_residual_equal": true,
+      "new_residual_common_differences": 0,
+      "new_residual_unpaired_bytes": 0
+    },
+    "lab73-xts": {
+      "A": {
+        "image_sha": "00715dfb4b296897422863f00d605bb4b6a8de48d9837592819792b2e88ba8e9",
+        "body_sha": "86002c1657a272a938b78345329e102698a21133e61e36ac3ff7fdb77224e155",
+        "bounds": {
+          "prefix_end": 4097261,
+          "pool_start": 12023017,
+          "strings": 3138,
+          "body_end": 12631403
+        },
+        "counts": {
+          "ExprMethod.name": 986,
+          "ExprError.family": 4,
+          "ExprError.family_identity": 4,
+          "ExprError.variant": 4,
+          "ExprError.field_name": 8,
+          "DriverSlot.name": 287,
+          "DriverSync.name": 207,
+          "BindingIdentity.name": 167,
+          "BindingIdentity.owner": 167
+        },
+        "selected_rows": {
+          "tags:60": 986,
+          "tags:106": 4,
+          "driver_slots": 287,
+          "driver_sync": 207,
+          "binding_identities": 167
+        },
+        "physical_selected": 1834,
+        "newly_typed_words": 1741,
+        "new_residual_bytes": 12514182,
+        "new_residual_sha": "2b10fb3afbe9afbaf5834cb8652db6da610227885ccdec2ebf0eed713afbaab8",
+        "semantic_selected_sha": "3f7c3f981e2ed9e66140d660a2e6b3a2177078256cb1d1049f69f3e5c9d53ed7"
+      },
+      "B": {
+        "image_sha": "43e8344852b943b71f92d27b44c95a1168b3dcc3e842dcf002fdde75c7b19e1a",
+        "body_sha": "560a4a809c6b92ece7bf515c576cb782ad7212afa5bb7308d65a4225eb8f0673",
+        "bounds": {
+          "prefix_end": 4097261,
+          "pool_start": 12028261,
+          "strings": 3138,
+          "body_end": 12636989
+        },
+        "counts": {
+          "ExprMethod.name": 986,
+          "ExprError.family": 4,
+          "ExprError.family_identity": 4,
+          "ExprError.variant": 4,
+          "ExprError.field_name": 8,
+          "DriverSlot.name": 287,
+          "DriverSync.name": 207,
+          "BindingIdentity.name": 167,
+          "BindingIdentity.owner": 167
+        },
+        "selected_rows": {
+          "tags:60": 986,
+          "tags:106": 4,
+          "driver_slots": 287,
+          "driver_sync": 207,
+          "binding_identities": 167
+        },
+        "physical_selected": 1834,
+        "newly_typed_words": 1741,
+        "new_residual_bytes": 12514182,
+        "new_residual_sha": "2b10fb3afbe9afbaf5834cb8652db6da610227885ccdec2ebf0eed713afbaab8",
+        "semantic_selected_sha": "3f7c3f981e2ed9e66140d660a2e6b3a2177078256cb1d1049f69f3e5c9d53ed7"
+      },
+      "role_identity_mismatches": [],
+      "raw_ordinal_changes": 0,
+      "newly_typed_raw_ordinal_changes": 0,
+      "new_residual_equal": true,
+      "new_residual_common_differences": 0,
+      "new_residual_unpaired_bytes": 0
+    },
+    "lab65-xts": {
+      "A": {
+        "image_sha": "03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9",
+        "body_sha": "9bb74aa81223a06c7b3cc951089dbd70f7bba309a7b700af31d96b12cb1bcf17",
+        "bounds": {
+          "prefix_end": 6764293,
+          "pool_start": 15798506,
+          "strings": 4237,
+          "body_end": 16695812
+        },
+        "counts": {
+          "ExprMethod.name": 1801,
+          "ExprError.family": 4,
+          "ExprError.family_identity": 4,
+          "ExprError.variant": 4,
+          "ExprError.field_name": 8,
+          "DriverSlot.name": 64,
+          "DriverSync.name": 31,
+          "BindingIdentity.name": 201,
+          "BindingIdentity.owner": 201
+        },
+        "selected_rows": {
+          "tags:60": 1801,
+          "tags:106": 4,
+          "driver_slots": 64,
+          "driver_sync": 31,
+          "binding_identities": 201
+        },
+        "physical_selected": 2318,
+        "newly_typed_words": 2130,
+        "new_residual_bytes": 16525211,
+        "new_residual_sha": "ff5d44b40d1710bbc67ca2ea37ac39f2db5dc5f81ee9ba1e2051a5a4034baf73",
+        "semantic_selected_sha": "be83eef7daea658f367b474cfc35a9e84c7c691561857584e9582f9112f33b31"
+      },
+      "B": {
+        "image_sha": "fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f",
+        "body_sha": "ed5c9cf0ced2dbdd411657711ae8ccac79c2d7089f6708faf98cd06582b46c62",
+        "bounds": {
+          "prefix_end": 6764293,
+          "pool_start": 15798506,
+          "strings": 4237,
+          "body_end": 16695812
+        },
+        "counts": {
+          "ExprMethod.name": 1801,
+          "ExprError.family": 4,
+          "ExprError.family_identity": 4,
+          "ExprError.variant": 4,
+          "ExprError.field_name": 8,
+          "DriverSlot.name": 64,
+          "DriverSync.name": 31,
+          "BindingIdentity.name": 201,
+          "BindingIdentity.owner": 201
+        },
+        "selected_rows": {
+          "tags:60": 1801,
+          "tags:106": 4,
+          "driver_slots": 64,
+          "driver_sync": 31,
+          "binding_identities": 201
+        },
+        "physical_selected": 2318,
+        "newly_typed_words": 2130,
+        "new_residual_bytes": 16525211,
+        "new_residual_sha": "ff5d44b40d1710bbc67ca2ea37ac39f2db5dc5f81ee9ba1e2051a5a4034baf73",
+        "semantic_selected_sha": "be83eef7daea658f367b474cfc35a9e84c7c691561857584e9582f9112f33b31"
+      },
+      "role_identity_mismatches": [],
+      "raw_ordinal_changes": 0,
+      "newly_typed_raw_ordinal_changes": 0,
+      "new_residual_equal": true,
+      "new_residual_common_differences": 0,
+      "new_residual_unpaired_bytes": 0
+    },
+    "lab65-xld": {
+      "A": {
+        "image_sha": "127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b",
+        "body_sha": "51cb1e09ef9d0c281896e0c81c8b27480d72fe94d058feee3e6e0b92222fb30c",
+        "bounds": {
+          "prefix_end": 5905613,
+          "pool_start": 9440391,
+          "strings": 5054,
+          "body_end": 10282333
+        },
+        "counts": {
+          "ExprMethod.name": 2404,
+          "ExprError.family": 197,
+          "ExprError.family_identity": 197,
+          "ExprError.variant": 197,
+          "ExprError.field_name": 319,
+          "DriverSlot.name": 101,
+          "DriverSync.name": 69,
+          "BindingIdentity.name": 1601,
+          "BindingIdentity.owner": 1601
+        },
+        "selected_rows": {
+          "tags:60": 2404,
+          "tags:106": 197,
+          "driver_slots": 101,
+          "driver_sync": 69,
+          "binding_identities": 1601
+        },
+        "physical_selected": 6686,
+        "newly_typed_words": 4899,
+        "new_residual_bytes": 10092731,
+        "new_residual_sha": "f9a37e0e935a274b8087910a0a88362c4e9e3df904442daf8e2e3da0190a5e1d",
+        "semantic_selected_sha": "59906a8644171d06a60994f2913bbddec19e479ab267bb8e7a1927c0d246a678"
+      },
+      "B": {
+        "image_sha": "2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57",
+        "body_sha": "0cdbc2480ee3a74f780f000196e3211600d799643598f40dbbffcefeaefaa046",
+        "bounds": {
+          "prefix_end": 5905613,
+          "pool_start": 9440391,
+          "strings": 5054,
+          "body_end": 10282333
+        },
+        "counts": {
+          "ExprMethod.name": 2404,
+          "ExprError.family": 197,
+          "ExprError.family_identity": 197,
+          "ExprError.variant": 197,
+          "ExprError.field_name": 319,
+          "DriverSlot.name": 101,
+          "DriverSync.name": 69,
+          "BindingIdentity.name": 1601,
+          "BindingIdentity.owner": 1601
+        },
+        "selected_rows": {
+          "tags:60": 2404,
+          "tags:106": 197,
+          "driver_slots": 101,
+          "driver_sync": 69,
+          "binding_identities": 1601
+        },
+        "physical_selected": 6686,
+        "newly_typed_words": 4899,
+        "new_residual_bytes": 10092731,
+        "new_residual_sha": "f9a37e0e935a274b8087910a0a88362c4e9e3df904442daf8e2e3da0190a5e1d",
+        "semantic_selected_sha": "59906a8644171d06a60994f2913bbddec19e479ab267bb8e7a1927c0d246a678"
+      },
+      "role_identity_mismatches": [],
+      "raw_ordinal_changes": 0,
+      "newly_typed_raw_ordinal_changes": 0,
+      "new_residual_equal": true,
+      "new_residual_common_differences": 0,
+      "new_residual_unpaired_bytes": 0
+    }
+  }
+}
