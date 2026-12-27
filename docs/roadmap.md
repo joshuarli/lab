@@ -264,7 +264,7 @@ effects, may change the language and the compiler together.
 | Native representations | What do unboxed values, compact unions, allocation-free records and typed collections save? | P0 | [LAB-11](research/LAB-11-xld-dense-arrays.md), [LAB-12](research/LAB-12-unified-native-substrate.md) |
 | Zero-cost abstractions | Can fusion, specialization, escape analysis and monomorphization reduce a pipeline to one loop? | P0 | [LAB-7](research/LAB-7-stream-fusion.md) |
 | Compiler effect algebra | Which fine-grained inferred effects make aggressive transformations sound? | P0 | [LAB-5](research/LAB-5-optimization-discovery.md) |
-| Incremental compilation | Can fine-grained invalidation and persistent artifacts make edit-to-run nearly instant? | P1 | [LAB-8](research/LAB-8-preparation-cost-reattribution.md) |
+| Incremental compilation | Can fine-grained invalidation and persistent artifacts make edit-to-run nearly instant? | P1 | [LAB-20](research/LAB-20-native-package-invalidation.md) (actual package invalidation), then [LAB-8](research/LAB-8-preparation-cost-reattribution.md) |
 | Self-hosting | Can the lexer, parser and compiler components be written in XSH? | P1 | [LAB-3](research/LAB-3-native-backend-lexer-slice.md) |
 
 **Language track:** what XSH means and how much of it there is.
