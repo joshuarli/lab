@@ -1,5 +1,5 @@
 # LAB-48: Decode remaining source identity and canonical-default roles in real prepared images
-Status: running
+Status: completed
 Priority: P1 (assumed)
 Effort: M
 
@@ -21,4 +21,6 @@ Disallow string prefix rewriting, claiming canonical family identity from spelli
 Whether exact variable-middle wire decode reaches independently anchored string pool; whether all 15 outside positions are tagged canonical default semantics; whether all five pooled unknowns have verified error expression roles, and actual literal collisions.
 
 ## Decision
-Pending.
+**REFINE, implementation HOLD.** Exact four immutable LAB28 A/B images independently decode variable-middle to prior strings vector anchor, 250 XTS schema rows and312 XLD. All observed body root occurrences accounted for: XTS244 SchemaIdentity.module +24 prior typed pool; XLD305 SchemaIdentity.module +15 canonical_defaults.nominal_family +122 prior pool +5 typed ExprError.family_identity pool entries (193 actual references). The 15 outside and five pool holds from LAB41 are resolved for these exact images, A/B full role maps and typed section anchors equal. All16 independent synthetic+eight memory boundary rejects passed. First runtime fixture invalid field print syntax retained, single fixture-only correction actual6/6 parity. Actual A retained nominal schema and content schema move to B physical label, ordinary schema default literal A fully qualified Failure unchanged; A interned index5 simultaneously ordinary literal and nominal ExprError.family_identity, in B unchanged literal index5 and new B error identity index18. Typed role split before canonicalization or refusal mandatory. Exact [evidence and controllers](../../lab/evidence/refresh/2026-12-27-lab48-schema-path-roles.md).
+
+Whole-entry design can now specify concrete schema/default/error roles on these observed real bodies, but path-bearing canonical symbol reference inventory and arbitrary source/corruption/role-exclusivity proofs still held. No candidate or portable execution, no compiler/core/build, no proof reuse, no production source or timing claim. Owner-approved exact codec, all required physical source/definition/typed roles, actual independent resolver, full verification+activation and unchanged real XTS/XLD shipping gate mandatory.
