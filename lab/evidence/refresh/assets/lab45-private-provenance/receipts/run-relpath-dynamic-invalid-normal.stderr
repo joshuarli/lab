@@ -1,0 +1,7 @@
+err[runtime.error]: lowered call expected RelPath, found Path
+  relpath-dynamic-invalid.xsh:3:3
+    handle.call(argument).require(Str)
+    ^^^^^^^^^^^^^^^^^^^^^
+err: type-error: lowered call expected RelPath, found Path
+executable: <PINNED_XSH>
+at relpath-dynamic-invalid.xsh:3:3-3:24

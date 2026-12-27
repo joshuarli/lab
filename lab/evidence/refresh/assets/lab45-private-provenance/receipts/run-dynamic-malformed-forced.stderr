@@ -1,0 +1,7 @@
+err[runtime.error]: lowered call expected Hidden, found Record
+  dynamic-malformed.xsh:3:3
+    handle.call(argument).require(Str)
+    ^^^^^^^^^^^^^^^^^^^^^
+err: type-error: lowered call expected Hidden, found Record
+executable: <PINNED_XSH>
+at dynamic-malformed.xsh:3:3-3:24
