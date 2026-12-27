@@ -97,3 +97,45 @@ malformed bytecode. Repeat exact 11 mutant, 35 actual 4-mode default/
 forced and full 1,285 cases under final source. Previous evidence
 remains distinct. Same semantics/slot layout; no optimization gate
 relaxation.
+
+## Prospective next integration milestone (after first arm qualification)
+
+Exact independently green LAB114 merged a0d258ea98ed6b2ad7941612a97c4c15e88ee7d0,
+source pipeline SHA6122031b36f8755993d185933934a80c17a5babf605d8eb684b3e74644891d1f,
+parser 203bebb91ac52088cc2c399c8848152aa92a97e99751ed5cb7b65e1c0ae9773c,
+function parser 33253ea0d00619c7b5c52529e22012f3609e447322e8b25d68ed3068be1e0c5d,
+control parser 4c365eb9ecc94d11367fb3ddb40b18d77207046098d414fb9f5fef6876bc730f;
+lexer, numeric unchanged. Port exact changes by three-way against
+LAB103 base; preserve first common candidate immutable commit
+e12ffad (pipeline SHA06508290…972c). No separate VM; no source
+changes while first replay active. New opcodes exactly tar-invalid,
+result-ok/err/is-ok/is-err/result-try, break placeholder resolved to
+ordinary jump. On result-try success the checked typed successor
+contains Int and same init facts; Err returns same Result from current
+frame (terminal, no escaping handler) and prior stack prefix abandoned.
+All other aggregate values use original immutable fallback storage,
+no columns/ownership shift on Result payload. Keep full actual payload
+bytes/UTF8 validation and result render. Preserve actual nearest-loop
+guarded break target, fuel and all errors; no arbitrary nominal/error
+effects or defer support.
+
+Harden shape authentication for all candidate routes: validate exact
+closed source ABI (allowed function params, return, zero-arg final
+main), original typed verifier and canonical arg/data channels
+(opcode arg only int/bool/list-build/load/store/call/branches; payload
+only bytes/tar-invalid). Complete independent CFG reachable rows and
+typed init checker unchanged; dynamic banked guard retains separately
+selected path. This addresses actual CI LAB121 24 malformed/valid
+check-only cases incl 9 old accepts (uninitialized result, one branch,
+zero loop, wrong main arity/error return/error parameter, hidden
+handler, noncanonical result arg/payload), no executed malformed.
+Do not change baseline typed verifier semantics; baseline only actual
+compiler-produced source. Use exact 139 original LAB114 real/owned
+oracle cases and 1285 prior frozen cases; include independent CI121
+19 admitted/6 refusal and every exact 24 check-only control, ordinary/
+forced selected first and complete default cohort. Run actual exported
+initialized facts and layout mapping against independent auditor (no
+self-signed claim). Preserve current raw records and adverse runs.
+No speculative optimizer correctness from typed Result alone; further
+ownership/fusion remains blocked until actual IR authenticates
+all effects/roots. Larger host packet defines actual source owner.
