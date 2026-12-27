@@ -1,0 +1,59 @@
+token mismatch 19805:pair:LParen:ErrorGtGt expected=3 actual=4
+token mismatch 19806:pair:LParen:Keyword expected=3 actual=3
+token mismatch 19962:pair:RParen:ErrorGtGt expected=3 actual=4
+token mismatch 19963:pair:RParen:Keyword expected=3 actual=3
+token mismatch 20119:pair:LBrace:ErrorGtGt expected=3 actual=4
+token mismatch 20120:pair:LBrace:Keyword expected=3 actual=3
+token mismatch 20276:pair:RBrace:ErrorGtGt expected=3 actual=4
+token mismatch 20277:pair:RBrace:Keyword expected=3 actual=3
+token mismatch 20433:pair:LBracket:ErrorGtGt expected=3 actual=4
+token mismatch 20434:pair:LBracket:Keyword expected=3 actual=3
+token mismatch 20590:pair:RBracket:ErrorGtGt expected=3 actual=4
+token mismatch 20591:pair:RBracket:Keyword expected=3 actual=3
+rows=24918 admitted=20807 refused=4111 tokens=51907 numeric_diagnostics=152 ordinary=9 mutation=11 edge=38 pair=20749 other=0
+quote_refused=3191 interpolation_refused=904 continuation_refused=11 unexpected_refused=5 numeric_contract_refused=0
+different=259 wrong_admission=0 false_refusal=0 bad_refusal=0 token_count_diff=182 tag_diff=589 keyword_diff=160 span_diff=517 lexeme_diff=516 diagnostic_diff=0 redirect_span=188
+covered_keywords=44
+covered_tag=2
+covered_tag=0
+covered_tag=34
+covered_tag=3
+covered_tag=15
+covered_tag=53
+covered_tag=23
+covered_tag=20
+covered_tag=18
+covered_tag=19
+covered_tag=21
+covered_tag=16
+covered_tag=17
+covered_tag=32
+covered_tag=25
+covered_tag=22
+covered_tag=48
+covered_tag=1
+covered_tag=47
+covered_tag=44
+covered_tag=45
+covered_tag=4
+covered_tag=43
+covered_tag=24
+covered_tag=26
+covered_tag=27
+covered_tag=28
+covered_tag=33
+covered_tag=35
+covered_tag=36
+covered_tag=37
+covered_tag=38
+covered_tag=39
+covered_tag=40
+covered_tag=41
+covered_tag=42
+covered_tag=46
+covered_tag=49
+covered_tag=50
+covered_tag=51
+covered_tag=52
+covered_tag=5
+covered_tag=14
