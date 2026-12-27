@@ -54,7 +54,7 @@ export pure head(tokens: List[lexer.Token]) -> Head? {
 }
 
 ## Parse one previously qualified source-framed simple statement.
-export pure statement(tokens: List[lexer.Token]) -> Statement? {
+export pure statement(tokens: List[lexer.Token], allow_record_lists = false) -> Statement? {
   let n = tokens.len()
   return null when n == 0
   let first = tokens[0]
@@ -84,7 +84,7 @@ export pure statement(tokens: List[lexer.Token]) -> Statement? {
   }
   var tree: List[parser.Node] = []
   if at < n {
-    let parsed = parser.parse_tokens(tokens[at..])
+    let parsed = parser.parse_tokens(tokens[at..],allow_record_lists)
     return null unless parsed.admitted
     tree = parsed.nodes
   } else {

@@ -52,9 +52,14 @@ export pure type_at(tokens: List[lexer.Token], at: Int) -> TypePart? {
   return null when at >= tokens.len() or tokens[at].tag != 0 or !type_name(tokens[at].lexeme)
   let name = tokens[at].lexeme
   if name == "List" {
-    return null when at + 3 >= tokens.len() or [t.lexeme for t in tokens[at + 1..at + 4]] != ["[", "Int", "]"]
-    if at + 4 < tokens.len() and tokens[at + 4].lexeme == "?" { return TypePart("List[Int]?", at + 5) }
-    return TypePart("List[Int]", at + 4)
+    return null when at + 3 >= tokens.len() or tokens[at + 1].lexeme != "[" or tokens[at + 3].lexeme != "]"
+    let element = tokens[at + 2].lexeme
+    if element == "Int" {
+      if at + 4 < tokens.len() and tokens[at + 4].lexeme == "?" { return TypePart("List[Int]?", at + 5) }
+      return TypePart("List[Int]", at + 4)
+    }
+    return null when tokens[at + 2].tag != 0 or !type_name(element) or element in ["Bool", "Bytes", "Str", "List", "Result", "Error", "OptionalInt", "ParsedInt", "Ok", "Err"]
+    return TypePart(record_list_type(element), at + 4)
   }
   if name == "Result" {
     return null when at + 3 >= tokens.len() or tokens[at + 1].lexeme != "[" or tokens[at + 2].lexeme == "Result"
@@ -82,9 +87,19 @@ export pure variant_at(schema: Schema, name: Str) -> Int {
   for i in range(schema.variants.len()) { return i when schema.variants[i].name == name }
   -1
 }
+## Construct the finite internal list type; element identity remains nominal.
+export pure record_list_type(element: Str) -> Str { "List[" + element + "]" }
+## Resolve only a homogeneous list of one known record, never a leaf kind.
+export pure record_list_owner(all: List[Schema], kind: Str) -> Int {
+  return -1 unless kind.starts_with("List[") and kind.ends_with("]")
+  let element = kind.byte_slice(5, kind.byte_len() - 6)
+  let i = find(all, element)
+  if i >= 0 and all[i].kind == "record" and kind == record_list_type(element) { i } else { -1 }
+}
+
 ## Finite schema parser/checker helper.
 export pure value_type(all: List[Schema], kind: Str) -> Bool {
-  return true when leaf(kind) or kind in ["OptionalInt", "ParsedInt", "List[Int]?"]
+  return true when leaf(kind) or kind in ["OptionalInt", "ParsedInt", "List[Int]?"] or record_list_owner(all, kind) >= 0
   let i = find(all, kind)
   i >= 0 and all[i].kind in ["record", "enum", "error"]
 }
@@ -198,37 +213,52 @@ export pure declaration(tokens: List[lexer.Token], at: Int, prior: List[Schema] 
   bad(p,"unterminated-schema")
 }
 
+# One fixed-row recurrence for validation and typed record-list strides.
+type RecordShape = {depth: Int, rows: Int}
+pure record_shape(all: List[Schema], index: Int, prior: List[RecordShape]) -> RecordShape? {
+  let schema = all[index]
+  return RecordShape(depth:0, rows:0) when schema.kind != "record"
+  return null when schema.fields.is_empty() or schema.fields.len() > 16 or !schema.variants.is_empty()
+  var depth = 1
+  var rows = 0
+  for j in range(schema.fields.len()) {
+    let f = schema.fields[j]
+    return null unless field_name(f.name) and field_at(schema.fields[..j], f.name) < 0
+    rows += 1
+    if !leaf(f.kind) {
+      let child = find(all[..index], f.kind)
+      return null when child < 0 or all[child].kind != "record"
+      let child_depth = prior[child].depth + 1
+      if child_depth > depth { depth = child_depth }
+      rows += prior[child].rows
+    }
+    return null when depth > 4 or rows > 256
+  }
+  RecordShape(depth:, rows:)
+}
+
+## Exact canonical Stage1 field-row stride for a known validated record.
+export pure record_rows(all: List[Schema], index: Int) -> Int? {
+  return null when index < 0 or index >= all.len() or all[index].kind != "record"
+  var shapes: List[RecordShape] = []
+  for i in range(index + 1) {
+    guard let shape = record_shape(all, i, shapes) else { return null }
+    shapes += [shape]
+  }
+  shapes[index].rows
+}
+
 ## Finite schema parser/checker helper.
 export pure valid(all: List[Schema]) -> Bool {
   return false when all.len()>16
   var enum_names = []
-  var depths: List[Int] = []
-  var row_counts: List[Int] = []
+  var shapes: List[RecordShape] = []
   for i in range(all.len()) {
     let s=all[i]
     return false unless type_name(s.name) and find(all[..i],s.name)<0 and s.kind in ["record","enum","error"] and s.name not in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","ParsedInt","Ok","Err"]
-    if s.kind=="record" {
-      return false when s.fields.is_empty() or s.fields.len()>16 or !s.variants.is_empty()
-      var depth = 1
-      var rows = 0
-      for j in range(s.fields.len()) {
-        let f = s.fields[j]
-        return false unless field_name(f.name) and field_at(s.fields[..j], f.name) < 0
-        rows += 1
-        if !leaf(f.kind) {
-          let child = find(all[..i], f.kind)
-          return false when child < 0 or all[child].kind != "record"
-          let child_depth = depths[child] + 1
-          if child_depth > depth { depth = child_depth }
-          rows += row_counts[child]
-        }
-        return false when depth > 4 or rows > 256
-      }
-      depths += [depth]
-      row_counts += [rows]
-    } else {
-      depths += [0]
-      row_counts += [0]
+    guard let shape = record_shape(all, i, shapes) else { return false }
+    shapes += [shape]
+    if s.kind != "record" {
       return false when !s.fields.is_empty() or s.variants.is_empty() or s.variants.len()>32
       for j in range(s.variants.len()) {
         let v=s.variants[j]

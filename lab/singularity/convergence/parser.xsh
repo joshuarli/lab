@@ -48,7 +48,7 @@ pure power(op: Str) -> Int {
   -1
 }
 
-pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
+pure supported(tokens: List[lexer.Token], wide = false, max_opens = 16) -> Bool {
   var operators = 0
   var comparisons = 0
   var segment: List[Int] = [0]
@@ -87,7 +87,7 @@ pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
       return false unless atom(t) or text in ["!", ","] or (wide and text in [".", ":", "?"])
     }
   }
-  if wide { operators <= 24 and opens <= 16 } else { operators <= 5 and comparisons <= 1 and opens <= 5 }
+  if wide { operators <= 24 and opens <= max_opens } else { operators <= 5 and comparisons <= 1 and opens <= 5 }
 }
 
 pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
@@ -273,11 +273,61 @@ export pure parse_expression(source: Str) -> ParseResult {
   ParseResult(true, "", parsed.nodes)
 }
 
+# Only one widened list literal may account for the extra preframed syntax.
+# Each element and the envelope with that list replaced by an atom retain
+# the original syntax budget. Its AST marker requires typed record-list
+# lowering; the ordinary exported parser defaults to the original bounds.
+pure ordinary_slice(tokens: List[lexer.Token]) -> Bool {
+  tokens.len() <= 96 and supported(tokens, wide: true)
+}
+pure list_elements_ordinary(tokens: List[lexer.Token], first: Int, last: Int) -> Bool {
+  var start = first + 1
+  var depth = 0
+  for i in range(start, last) {
+    let t = tokens[i].lexeme
+    if t in ["(", "[", "{"] { depth += 1 }
+    if t in [")", "]", "}"] { depth -= 1 }
+    return false when depth < 0
+    if t == "," and depth == 0 {
+      return false when i == start or !ordinary_slice(tokens[start..i])
+      start = i + 1
+    }
+  }
+  depth == 0 and (start == last or ordinary_slice(tokens[start..last]))
+}
+pure widened_list(tokens: List[lexer.Token], nodes: List[Node]) -> Int {
+  for i in range(nodes.len()) {
+    let n = nodes[i]
+    continue when n.kind != "list"
+    var first = -1
+    var last = -1
+    for j in range(tokens.len()) {
+      let t = tokens[j]
+      if t.start == n.start and t.lexeme == "[" { first = j }
+      if t.end == n.end and t.lexeme == "]" { last = j }
+    }
+    continue when first < 0 or last <= first
+    let marker = lexer.Token(tag:3, keyword:0, start:n.start, end:n.end, lexeme:"0")
+    let envelope = tokens[..first] + [marker] + tokens[last + 1..]
+    return i when ordinary_slice(envelope) and list_elements_ordinary(tokens, first, last)
+  }
+  -1
+}
+
 ## Parse a complete preframed expression token slice retaining original source offsets.
-export pure parse_tokens(tokens: List[lexer.Token]) -> ParseResult {
-  return refuse("token-limit") when tokens.len() > 96
-  return refuse("unsupported-scope") unless supported(tokens, wide: true)
+export pure parse_tokens(tokens: List[lexer.Token], allow_record_lists = false) -> ParseResult {
+  if ordinary_slice(tokens) {
+    let parsed = expression(tokens, 0, 0, 0)
+    return refuse("syntax") unless parsed.ok and parsed.next == tokens.len()
+    return ParseResult(true, "", parsed.nodes)
+  }
+  let reason = if tokens.len() > 96 { "token-limit" } else { "unsupported-scope" }
+  return refuse(reason) unless allow_record_lists and tokens.len() <= 512 and supported(tokens, wide:true, max_opens:64)
   let parsed = expression(tokens, 0, 0, 0)
-  return refuse("syntax") unless parsed.ok and parsed.next == tokens.len()
-  ParseResult(true, "", parsed.nodes)
+  return refuse(reason) unless parsed.ok and parsed.next == tokens.len()
+  let index = widened_list(tokens, parsed.nodes)
+  return refuse(reason) when index < 0
+  var nodes = parsed.nodes
+  nodes[index] = {...nodes[index], kind:"wide-list"}
+  ParseResult(true, "", nodes)
 }
