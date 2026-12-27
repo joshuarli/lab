@@ -143,10 +143,17 @@ export pure parse(source: Str) -> Parsed {
   let scan = lexer.lex_flat(source)
   return refused("lexical") unless scan.admitted and scan.diagnostics.is_empty()
   let tokens = [t for t in scan.tokens if t.tag != 53]
+  parse_local_tokens(tokens, source.byte_len())
+}
+
+## Parse local-offset syntax tokens, not an authenticated source or Program.
+## The source-only compiler constructs its own bounded view of its fresh scan.
+export pure parse_local_tokens(tokens: List[lexer.Token], byte_len: Int) -> Parsed {
+  return refused("function-source-limit") when byte_len > 4096
   return refused("function-token-limit") when tokens.len() > 512
   guard let header = function_parser.head(tokens) else { return refused("header") }
   let body = parse_block(tokens, header.body_at, 0)
   return refused(body.reason) unless body.ok
-  return refused("trailing-function-source") unless body.next == tokens.len() and tokens[0].start == 0 and tokens[-1].end == source.byte_len()
+  return refused("trailing-function-source") unless body.next == tokens.len() and tokens[0].start == 0 and tokens[-1].end == byte_len
   Parsed(true, "", Function(header:, nodes: body.nodes))
 }
