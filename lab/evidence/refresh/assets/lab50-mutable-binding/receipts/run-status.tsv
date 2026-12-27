@@ -1,0 +1,17 @@
+case	arm	status
+callable-let	normal	0
+callable-let	forced	0
+compound-order	normal	0
+compound-order	forced	0
+local-var	normal	0
+local-var	forced	0
+proc-captured-var	normal	0
+proc-captured-var	forced	0
+pure-local-copy	normal	0
+pure-local-copy	forced	0
+record-var	normal	0
+record-var	forced	0
+scoped-shadow	normal	0
+scoped-shadow	forced	0
+typed-callable-var	normal	0
+typed-callable-var	forced	0

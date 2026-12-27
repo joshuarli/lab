@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"callable-var.xsh","start_line":4,"start_column":24,"end_line":4,"end_column":30,"labels":[{"style":"primary","file":"callable-var.xsh","start_line":4,"start_column":24,"end_line":4,"end_column":30,"text":"expected Int, found Str"}],"notes":[],"helps":[],"fixes":[]}
