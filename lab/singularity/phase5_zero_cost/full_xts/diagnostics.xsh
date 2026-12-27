@@ -3,20 +3,20 @@ use src.parser.parser
 
 pure category(value: model.Category) -> Str {
   match value {
-    .Syntax => "Syntax"
-    .Semantic => "Semantic"
-    .Unsupported => "Unsupported"
-    .Internal => "Internal"
+    model.Syntax => "Syntax"
+    model.Semantic => "Semantic"
+    model.Unsupported => "Unsupported"
+    model.Internal => "Internal"
   }
 }
 
 proc report(label: Str, diagnostics: List[model.Diagnostic]) [io, error] {
-  print (json.encode({label:, items: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.span.end} for d in diagnostics]})?)
+  print (json.encode({label: label, items: [{category: category(d.category), code: d.code, message: d.message, file: d.file.index, start: d.span.start, end: d.span.end} for d in diagnostics]})?)
 }
 
 proc parse_one(name: Str, text: Str) [io, error] {
   let parsed = parser.parse(model.Source(id: model.FileId(7), name:, text:))
-  print (json.encode({name:, statements: parsed.statements.len(), escaped: parsed.escaped_keywords, module_await: parsed.module_await, template_breaks: parsed.template_breaks})?)
+  print (json.encode({name: name, statements: parsed.statements.len(), escaped: parsed.escaped_keywords, module_await: parsed.module_await, template_breaks: parsed.template_breaks})?)
   report("diagnostics", parsed.diagnostics)
   report("withheld", parsed.withheld)
   report("checks", parsed.checks)

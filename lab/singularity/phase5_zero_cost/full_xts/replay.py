@@ -69,10 +69,12 @@ if phase=='setup':
     raw_a=(trees['A']/'src/parser/parser.xsh').read_bytes()
     raw_b=(trees['B']/'src/parser/parser.xsh').read_bytes()
     assert raw_a != raw_b
-elif phase=='correctness':
+elif phase in ('correctness','correctness-retry'):
     for name,args in [('parser',['tests/parser.xsh']),('forms',['tests/forms.xsh']),('diagnostics',['lab16-diagnostics.xsh']),('transpile',command)]:
+        if phase=='correctness-retry' and name in ('parser','forms'): continue
+        if phase=='correctness-retry': name+='-retry'
         a=run('A',name+'-A',args);b=run('B',name+'-B',args);parity(a,b)
-        if name=='transpile': assert len(a['outputs'])==7
+        if name.startswith('transpile'): assert len(a['outputs'])==7
 elif phase=='profile':
     for workload,args in [('transpile',command),('diagnostics',['lab16-diagnostics.xsh'])]:
         rows=[]
