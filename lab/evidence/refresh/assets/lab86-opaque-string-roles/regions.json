@@ -1,0 +1,292 @@
+{
+  "A": {
+    "image_sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+    "body_size": 7150,
+    "body_sha": "948b545e60135831053e17a210e672ef1d328826cdd4b2c2a33a3609851f71c4",
+    "prefix_end": 4889,
+    "pool_start": 5921,
+    "byte_pool_end": 6404,
+    "suffix_end": 7150,
+    "owners": [
+      {
+        "at": 1680,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 100,
+        "frames": [
+          [
+            "blocks",
+            11,
+            0,
+            99,
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "at": 1704,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 106,
+        "frames": [
+          [
+            "tags",
+            17,
+            106,
+            103,
+            6,
+            3
+          ]
+        ]
+      },
+      {
+        "at": 2200,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 230,
+        "frames": [
+          [
+            "tags",
+            39,
+            60,
+            229,
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "at": 2256,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 244,
+        "frames": [
+          [
+            "tags",
+            42,
+            60,
+            243,
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "at": 3952,
+        "section": "driver_slots",
+        "bounds": [
+          3808,
+          9,
+          3992
+        ]
+      },
+      {
+        "at": 3972,
+        "section": "driver_slots",
+        "bounds": [
+          3808,
+          9,
+          3992
+        ]
+      },
+      {
+        "at": 4132,
+        "section": "driver_sync",
+        "bounds": [
+          4044,
+          9,
+          4156
+        ]
+      },
+      {
+        "at": 4144,
+        "section": "driver_sync",
+        "bounds": [
+          4044,
+          9,
+          4156
+        ]
+      },
+      {
+        "at": 4556,
+        "section": "binding_identities",
+        "bounds": [
+          4472,
+          7,
+          4588
+        ]
+      },
+      {
+        "at": 4572,
+        "section": "binding_identities",
+        "bounds": [
+          4472,
+          7,
+          4588
+        ]
+      }
+    ]
+  },
+  "B": {
+    "image_sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+    "body_size": 7377,
+    "body_sha": "e80f2f1914e96ab75fa21fb1b619f93d525ec8baedafda793175938a65210d12",
+    "prefix_end": 4889,
+    "pool_start": 5997,
+    "byte_pool_end": 6631,
+    "suffix_end": 7377,
+    "owners": [
+      {
+        "at": 1680,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 100,
+        "frames": [
+          [
+            "blocks",
+            11,
+            0,
+            99,
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "at": 1704,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 106,
+        "frames": [
+          [
+            "tags",
+            17,
+            106,
+            103,
+            6,
+            3
+          ]
+        ]
+      },
+      {
+        "at": 2200,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 230,
+        "frames": [
+          [
+            "tags",
+            39,
+            60,
+            229,
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "at": 2256,
+        "section": "extra",
+        "bounds": [
+          1276,
+          255,
+          2300
+        ],
+        "word_index": 244,
+        "frames": [
+          [
+            "tags",
+            42,
+            60,
+            243,
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "at": 3952,
+        "section": "driver_slots",
+        "bounds": [
+          3808,
+          9,
+          3992
+        ]
+      },
+      {
+        "at": 3972,
+        "section": "driver_slots",
+        "bounds": [
+          3808,
+          9,
+          3992
+        ]
+      },
+      {
+        "at": 4132,
+        "section": "driver_sync",
+        "bounds": [
+          4044,
+          9,
+          4156
+        ]
+      },
+      {
+        "at": 4144,
+        "section": "driver_sync",
+        "bounds": [
+          4044,
+          9,
+          4156
+        ]
+      },
+      {
+        "at": 4556,
+        "section": "binding_identities",
+        "bounds": [
+          4472,
+          7,
+          4588
+        ]
+      },
+      {
+        "at": 4572,
+        "section": "binding_identities",
+        "bounds": [
+          4472,
+          7,
+          4588
+        ]
+      }
+    ]
+  }
+}
