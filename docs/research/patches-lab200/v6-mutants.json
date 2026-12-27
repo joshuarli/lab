@@ -1,0 +1,1093 @@
+{
+  "last-conflict": {
+    "id": "matrix-0-0-0-0-2",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Required:A:1:C:1:1",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    }
+  },
+  "reverse-order": {
+    "id": "matrix-0-0-0-0-0",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "2",
+          "c": "2"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "accept:C:2",
+        "close:C:2",
+        "close:B:2",
+        "close:A:2"
+      ]
+    }
+  },
+  "optional-required": {
+    "id": "matrix-0-0-0-0-2",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "outcome",
+        "label": "Reject.Root",
+        "payload": {
+          "hi": "1",
+          "lo": "1",
+          "v": "2"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "rollback:B:0",
+        "close:B:0",
+        "reject:B:0:Reject.Required:A:1:B:1:1",
+        "rollback:A:1",
+        "close:A:1",
+        "reject:A:1:Reject.Range:A:1:B:2:1:1:true"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    }
+  },
+  "skip-rollback": {
+    "id": "matrix-0-0-0-0-2",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    }
+  },
+  "duplicate-branch": {
+    "id": "matrix-0-0-0-0-2",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    }
+  },
+  "payload-corruption": {
+    "id": "matrix-0-0-0-3-0",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Missing:C:2",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:false",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:B:2:C:2:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Missing:C:2",
+        "enter:B:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Missing:B:1",
+        "enter:B:0",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Missing:C:2",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:2"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Missing:C:2",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:2:C:1:2:2:false",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:B:2:C:2:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Missing:C:2",
+        "enter:B:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Missing:B:1",
+        "enter:B:0",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Missing:C:2",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:2"
+      ]
+    }
+  },
+  "reorder-parents": {
+    "id": "matrix-0-0-0-0-2",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "omit:B:1:C",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "1",
+          "b": "0",
+          "c": "1"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "rollback:A:2",
+        "close:A:2",
+        "reject:A:2:Reject.Root:2:1:1",
+        "enter:A:1",
+        "accept:A:1",
+        "enter:B:2",
+        "rollback:B:2",
+        "close:B:2",
+        "reject:B:2:Reject.Range:A:1:B:2:1:1:true",
+        "enter:B:1",
+        "accept:B:1",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "rollback:C:1",
+        "close:C:1",
+        "reject:C:1:Reject.Range:B:1:C:1:2:2:true",
+        "enter:C:0",
+        "rollback:C:0",
+        "close:C:0",
+        "reject:C:0:Reject.Required:A:1:C:1:1",
+        "rollback:B:1",
+        "close:B:1",
+        "reject:B:1:Reject.Range:A:1:C:2:1:1:false",
+        "enter:B:0",
+        "omit:A:1:B",
+        "accept:B:0",
+        "enter:C:2",
+        "rollback:C:2",
+        "close:C:2",
+        "reject:C:2:Reject.Range:A:1:C:2:1:1:false",
+        "enter:C:1",
+        "accept:C:1",
+        "close:C:1",
+        "close:B:0",
+        "close:A:1"
+      ]
+    }
+  },
+  "skip-input-validation": {
+    "id": "matrix-0-0-0-0-0",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "2",
+          "c": "2"
+        }
+      },
+      "row": {
+        "labels": [
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "accept:C:2",
+        "close:C:2",
+        "close:B:2",
+        "close:A:2"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "2",
+          "c": "2"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "accept:C:2",
+        "close:C:2",
+        "close:B:2",
+        "close:A:2"
+      ]
+    }
+  },
+  "skip-close": {
+    "id": "matrix-0-0-0-0-0",
+    "actual": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "2",
+          "c": "2"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "accept:C:2",
+        "close:C:2",
+        "close:A:2"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": {
+          "a": "2",
+          "b": "2",
+          "c": "2"
+        }
+      },
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "enter:A:2",
+        "accept:A:2",
+        "enter:B:2",
+        "accept:B:2",
+        "enter:C:2",
+        "accept:C:2",
+        "close:C:2",
+        "close:B:2",
+        "close:A:2"
+      ]
+    }
+  }
+}

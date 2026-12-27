@@ -1,0 +1,311 @@
+{
+  "ok": true,
+  "signatures": {
+    "validRange": {
+      "params": [
+        "Int",
+        "Int"
+      ],
+      "result": "Bool",
+      "quantified": [],
+      "row": {
+        "labels": [],
+        "tails": []
+      }
+    },
+    "malformed": {
+      "params": [
+        "Text",
+        "Text",
+        "Int",
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "'a",
+      "quantified": [
+        "'a"
+      ],
+      "row": {
+        "labels": [
+          "Input.Bad"
+        ],
+        "tails": []
+      }
+    },
+    "validEdge": {
+      "params": [
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "{hi:Int,lo:Int,optional:Bool,target:Text}"
+      ],
+      "result": "Unit",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Input.Bad"
+        ],
+        "tails": []
+      }
+    },
+    "validateEntry": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}",
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}"
+      ],
+      "result": "Unit",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Input.Bad"
+        ],
+        "tails": []
+      }
+    },
+    "validate": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}"
+      ],
+      "result": "Unit",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Input.Bad"
+        ],
+        "tails": []
+      }
+    },
+    "vt": {
+      "params": [
+        "Int"
+      ],
+      "result": "Text",
+      "quantified": [],
+      "row": {
+        "labels": [],
+        "tails": []
+      }
+    },
+    "bt": {
+      "params": [
+        "Bool"
+      ],
+      "result": "Text",
+      "quantified": [],
+      "row": {
+        "labels": [],
+        "tails": []
+      }
+    },
+    "absent": {
+      "params": [
+        "Text"
+      ],
+      "result": "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+      "quantified": [],
+      "row": {
+        "labels": [],
+        "tails": []
+      }
+    },
+    "select": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}",
+        "Text",
+        "Int"
+      ],
+      "result": "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Missing"
+        ],
+        "tails": []
+      }
+    },
+    "checkEdge": {
+      "params": [
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "{hi:Int,lo:Int,optional:Bool,target:Text}"
+      ],
+      "result": "Unit",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Range",
+          "Reject.Required"
+        ],
+        "tails": []
+      }
+    },
+    "checkEdges": {
+      "params": [
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}"
+      ],
+      "result": "Unit",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Range",
+          "Reject.Required"
+        ],
+        "tails": []
+      }
+    },
+    "succeeded": {
+      "params": [
+        "Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"succeeded/r1\",\"except\":[]}]}]",
+        "Text",
+        "Int"
+      ],
+      "result": "Bool",
+      "quantified": [
+        "'a"
+      ],
+      "row": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "succeeded/r1",
+            "except": [
+              "Reject.Missing",
+              "Reject.Range",
+              "Reject.Required",
+              "Reject.Root"
+            ]
+          }
+        ]
+      }
+    },
+    "search": {
+      "params": [
+        "(Int)->'a!{\"labels\":[],\"tails\":[{\"variable\":\"search/r1\",\"except\":[]}]}",
+        "Text",
+        "[Int]"
+      ],
+      "result": "'a",
+      "quantified": [
+        "'a"
+      ],
+      "row": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "search/r1",
+            "except": []
+          }
+        ]
+      }
+    },
+    "attemptC": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}",
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "Int"
+      ],
+      "result": "{a:Int,b:Int,c:Int}",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required"
+        ],
+        "tails": []
+      }
+    },
+    "attemptB": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}",
+        "{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}",
+        "Int"
+      ],
+      "result": "{a:Int,b:Int,c:Int}",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required"
+        ],
+        "tails": []
+      }
+    },
+    "checkRoot": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}",
+        "Int"
+      ],
+      "result": "Unit",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Root"
+        ],
+        "tails": []
+      }
+    },
+    "attemptA": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}",
+        "Int"
+      ],
+      "result": "{a:Int,b:Int,c:Int}",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      }
+    },
+    "resolve": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}"
+      ],
+      "result": "{a:Int,b:Int,c:Int}",
+      "quantified": [],
+      "row": {
+        "labels": [
+          "Input.Bad",
+          "Reject.Missing",
+          "Reject.Range",
+          "Reject.Required",
+          "Reject.Root"
+        ],
+        "tails": []
+      }
+    },
+    "shown": {
+      "params": [
+        "Text",
+        "Text",
+        "[Text]",
+        "[Int]",
+        "[Bool]"
+      ],
+      "result": "{flags:[Bool],kind:Text,label:Text,nums:[Int],words:[Text]}",
+      "quantified": [],
+      "row": {
+        "labels": [],
+        "tails": []
+      }
+    },
+    "report": {
+      "params": [
+        "{entries:[{deps:[{hi:Int,lo:Int,optional:Bool,target:Text}],pkg:Text,v:Int}],id:Text,rootHi:Int,rootLo:Int}"
+      ],
+      "result": "{report:{flags:[Bool],kind:Text,label:Text,nums:[Int],words:[Text]},stored:Captured[{a:Int,b:Int,c:Int},!{\"labels\":[\"Input.Bad\",\"Reject.Missing\",\"Reject.Range\",\"Reject.Required\",\"Reject.Root\"],\"tails\":[]}]}",
+      "quantified": [],
+      "row": {
+        "labels": [],
+        "tails": []
+      }
+    }
+  }
+}

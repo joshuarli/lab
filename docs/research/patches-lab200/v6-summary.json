@@ -1,0 +1,44 @@
+{
+  "fixtures": 452,
+  "checks": 919,
+  "fail": 0,
+  "counts": {
+    "raw": {
+      "total": 452,
+      "passed": 452
+    },
+    "report": {
+      "total": 452,
+      "passed": 452
+    },
+    "wire": {
+      "total": 1,
+      "passed": 1
+    },
+    "static": {
+      "total": 5,
+      "passed": 5
+    },
+    "mutant": {
+      "total": 9,
+      "passed": 9
+    }
+  },
+  "mutants": {
+    "last-conflict": 14,
+    "reverse-order": 22,
+    "optional-required": 6,
+    "skip-rollback": 10,
+    "duplicate-branch": 18,
+    "payload-corruption": 8,
+    "reorder-parents": 5,
+    "skip-input-validation": 32,
+    "skip-close": 21
+  },
+  "sizes": {
+    "core": 4828,
+    "adapter": 850,
+    "full": 5678
+  },
+  "firstFailures": {}
+}

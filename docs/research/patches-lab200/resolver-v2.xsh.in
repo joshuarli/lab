@@ -1,0 +1,136 @@
+# Pure fictional version-choice problem. No actual package manager or external action.
+type Edge = {target: Str, lo: Int, hi: Int, optional: Bool}
+type Entry = {pkg: Str, v: Int, deps: List[Edge]}
+type Problem = {id: Str, rootLo: Int, rootHi: Int, entries: List[Entry]}
+type Assignment = {a: Int, b: Int, c: Int}
+error InputFault = Bad(code: Str, pkg: Str, v: Int, target: Str, lo: Int, hi: Int)
+error Reject = Missing(pkg: Str, v: Int) | Root(v: Int, lo: Int, hi: Int) | Required(owner: Str, ownerVersion: Int, target: Str, lo: Int, hi: Int) | Range(owner: Str, ownerVersion: Int, target: Str, v: Int, lo: Int, hi: Int, optional: Bool)
+type SolveError = Union[InputFault, Reject]
+type Checked = {result: Result[Entry,Reject], trace: List[Str]}
+type Observed = {result: Result[Assignment,Reject], trace: List[Str]}
+type Resolved = {result: Result[Assignment,SolveError], trace: List[Str]}
+pure validRange(lo: Int, hi: Int) -> Bool { lo >= 1 and hi <= 2 and lo <= hi }
+pure malformed(code: Str, pkg: Str, v: Int, target: Str, lo: Int, hi: Int) -> InputFault {
+  InputFault.Bad(code:code,pkg:pkg,v:v,target:target,lo:lo,hi:hi)
+}
+pure validate(q: Problem) -> Result[Unit,InputFault] {
+  if !validRange(q.rootLo,q.rootHi) { return Err(malformed("root","A",0,"",q.rootLo,q.rootHi)) }
+  for e in q.entries {
+    if e.pkg != "A" and e.pkg != "B" and e.pkg != "C" { return Err(malformed("package",e.pkg,e.v,"",0,0)) }
+    if e.v != 1 and e.v != 2 { return Err(malformed("version",e.pkg,e.v,"",0,0)) }
+    let duplicates = [x for x in q.entries if x.pkg == e.pkg and x.v == e.v]
+    if duplicates.len() > 1 { return Err(malformed("duplicate",e.pkg,e.v,"",0,0)) }
+    for d in e.deps {
+      let allowed = (e.pkg == "A" and (d.target == "B" or d.target == "C")) or (e.pkg == "B" and d.target == "C")
+      if !allowed { return Err(malformed("edge",e.pkg,e.v,d.target,d.lo,d.hi)) }
+      if !validRange(d.lo,d.hi) { return Err(malformed("range",e.pkg,e.v,d.target,d.lo,d.hi)) }
+    }
+  }
+  Ok()
+}
+pure absent(pkg: Str) -> Entry { Entry(pkg:pkg,v:0,deps:[]) }
+pure select(q: Problem, pkg: Str, v: Int) -> Result[Entry,Reject] {
+  if v == 0 { return Ok(absent(pkg)) }
+  for e in q.entries { if e.pkg == pkg and e.v == v { return Ok(e) } }
+  Err(Reject.Missing(pkg:pkg,v:v))
+}
+pure checkBranch(q: Problem, pkg: Str, v: Int, parents: List[Entry]) -> Checked {
+  let chosen = match select(q,pkg,v) {
+    Ok(e) => e
+    Err(problem) => { return Checked(result:Err(problem),trace:[]) }
+  }
+  if pkg == "A" and (v < q.rootLo or v > q.rootHi) {
+    return Checked(result:Err(Reject.Root(v:v,lo:q.rootLo,hi:q.rootHi)),trace:[])
+  }
+  var trace: List[Str] = []
+  for p in parents {
+    for d in p.deps {
+      if d.target == pkg {
+        if v == 0 {
+          if d.optional { trace += [f"omit:{p.pkg}:{p.v}:{pkg}"] } else { return Checked(result:Err(Reject.Required(owner:p.pkg,ownerVersion:p.v,target:pkg,lo:d.lo,hi:d.hi)),trace:trace) }
+        } else if v < d.lo or v > d.hi {
+          return Checked(result:Err(Reject.Range(owner:p.pkg,ownerVersion:p.v,target:pkg,v:v,lo:d.lo,hi:d.hi,optional:d.optional)),trace:trace)
+        }
+      }
+    }
+  }
+  Checked(result:Ok(chosen),trace:trace)
+}
+pure rejection(pkg: Str, v: Int, e: Reject) -> Str {
+  let prefix = f"reject:{pkg}:{v}:"
+  match e {
+    Reject.Missing {pkg,v} => f"{prefix}Reject.Missing:{pkg}:{v}"
+    Reject.Root {v,lo,hi} => f"{prefix}Reject.Root:{v}:{lo}:{hi}"
+    Reject.Required {owner,ownerVersion,target,lo,hi} => f"{prefix}Reject.Required:{owner}:{ownerVersion}:{target}:{lo}:{hi}"
+    Reject.Range {owner,ownerVersion,target,v,lo,hi,optional} => f"{prefix}Reject.Range:{owner}:{ownerVersion}:{target}:{v}:{lo}:{hi}:{optional}"
+  }
+}
+pure finish(pkg: Str, v: Int, result: Result[Assignment,Reject], notes: List[Str]) -> Observed {
+  var trace = notes
+  if result is Err(_) { trace += [f"rollback:{pkg}:{v}"] }
+  trace += [f"close:{pkg}:{v}"]
+  Observed(result:result,trace:trace)
+}
+pure search(f,q: Problem,a: Entry,b: Entry,pkg: Str,rest: List[Int]) -> Observed {
+  let first: Observed = f(q,a,b,2)
+  var trace = first.trace
+  match first.result {
+    Ok(_) => { return first }
+    Err(e) => { trace += [rejection(pkg,2,e)] }
+  }
+  for v in rest {
+    let next: Observed = f(q,a,b,v)
+    trace += next.trace
+    match next.result {
+      Ok(_) => { return Observed(result:next.result,trace:trace) }
+      Err(e) => { trace += [rejection(pkg,v,e)] }
+    }
+  }
+  Observed(result:first.result,trace:trace)
+}
+pure attemptC(q: Problem,a: Entry,b: Entry,v: Int) -> Observed {
+  let checked = checkBranch(q,"C",v,[a,b])
+  var trace = [f"enter:C:{v}"] + checked.trace
+  match checked.result {
+    Err(e) => finish("C",v,Err(e),trace)
+    Ok(c) => {
+      trace += [f"accept:C:{v}"]
+      finish("C",v,Ok(Assignment(a:a.v,b:b.v,c:c.v)),trace)
+    }
+  }
+}
+pure attemptB(q: Problem,a: Entry,unusedB: Entry,v: Int) -> Observed {
+  let checked = checkBranch(q,"B",v,[a])
+  var trace = [f"enter:B:{v}"] + checked.trace
+  match checked.result {
+    Err(e) => finish("B",v,Err(e),trace)
+    Ok(b) => {
+      trace += [f"accept:B:{v}"]
+      let deeper = search(attemptC,q,a,b,"C",[1,0])
+      finish("B",v,deeper.result,trace + deeper.trace)
+    }
+  }
+}
+pure attemptA(q: Problem,unusedA: Entry,unusedB: Entry,v: Int) -> Observed {
+  let checked = checkBranch(q,"A",v,[])
+  var trace = [f"enter:A:{v}"] + checked.trace
+  match checked.result {
+    Err(e) => finish("A",v,Err(e),trace)
+    Ok(a) => {
+      trace += [f"accept:A:{v}"]
+      let deeper = search(attemptB,q,a,absent("B"),"B",[1,0])
+      finish("A",v,deeper.result,trace + deeper.trace)
+    }
+  }
+}
+pure resolve(q: Problem) -> Resolved {
+  match validate(q) {
+    Err(e) => { return Resolved(result:Err(e),trace:[]) }
+    Ok(_) => {}
+  }
+  let o = search(attemptA,q,absent("A"),absent("B"),"A",[1])
+  match o.result {
+    Ok(d) => Resolved(result:Ok(d),trace:o.trace)
+    Err(e) => Resolved(result:Err(e),trace:o.trace)
+  }
+}
