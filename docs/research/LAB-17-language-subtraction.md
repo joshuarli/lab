@@ -1,5 +1,5 @@
 # LAB-17: Subtract language mechanisms, not explanations
-Status: accepted
+Status: completed
 Priority: P0
 Effort: L
 
@@ -24,4 +24,23 @@ Guide compression alone does not remove a language mechanism. Accepting addition
 Exact current-master executable availability and guide generation; contained judge availability; broad fleet inventory beyond the six pinned initial repos. Do not access sealed tasks or start xinfer.
 
 ## Decision
-Pending.
+**Refine** only postfix control guard removal into a separate, preregistered
+experimental toolchain, not a production change. All 757 guard-screened fleet
+files parse-roundtrip with incumbent `xsht desugar`; all 97 affected exposed
+accepted files parse-roundtrip and pass the incumbent checker with their exact
+module fixtures. Compiler expansion eliminates all 7,226 fleet when/unless
+keyword tokens, but formatting and other sugar also change; no behavioral or
+author benefit measured. A matched guide edit removes 134 bytes/24 whitespace
+words while actual all-sugar expanded fleet source grows 3%. Preserve Status
+truth, guard evaluation order, return-if expressions, match guards, command
+argv literals, failure/cleanup, and explicit migration diagnostics.
+
+Defer bare command splice pending parser-backed command-only inventory; its
+separate field-path restriction can potentially disappear, but many lexical
+hits are list/yield splices. Reject/defer puns, map pair iteration, formatted
+paths (RelPath checker counterexample), and run.status (statement/value
+semantics and context costs). The [registered evidence](../../lab/evidence/refresh/2026-12-27-lab17-language-subtraction.md)
+and [per-file screen](../../lab/evidence/refresh/2026-12-27-lab17-inventory.tsv)
+record exact pins, corpus and guide identities, controls, counts and limits.
+No generated program execution, no model calls, no production change. Owner
+review and separate candidate qualification remain mandatory.
