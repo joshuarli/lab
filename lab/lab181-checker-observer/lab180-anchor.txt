@@ -1,0 +1,5 @@
+LAB180 source and results merged3f6f712f, exact PR #182 head71009c9b3f2a695d601350a47b0c8eac2bbab04a.
+experiments/singularity/lab180-scope-width/
+manifest SHA256 3f83463ff7247948dbf4baaef30ad605c59803216b264470a44f518bf27bc925
+summary SHA256 a5e6267174d104fa1b8f75d608947f55320d4e1acfe87ece045797c26aa47c37
+raw242 decoded SHA256 4d009029c1df09fde13df9f56ff30e51a3413c64607b
