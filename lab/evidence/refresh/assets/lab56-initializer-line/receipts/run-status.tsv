@@ -1,0 +1,15 @@
+case	arm	status
+conditional-same	normal	0
+conditional-same	forced	0
+effect-joined-expr	normal	0
+effect-joined-expr	forced	0
+grouped	normal	0
+grouped	forced	0
+guard-same	normal	0
+guard-same	forced	0
+operator-continuation	normal	0
+operator-continuation	forced	0
+scalar-same	normal	0
+scalar-same	forced	0
+type-family-newline	normal	0
+type-family-newline	forced	0
