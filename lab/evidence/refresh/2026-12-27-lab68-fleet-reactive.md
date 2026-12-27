@@ -133,3 +133,13 @@ patches: patches in the output record only. The original candidate
 and diagnostic are retained; every input, oracle, stage, patch, mutant
 and counter is unchanged. Check exactly this corrected source before
 any runtime. If a new error occurs, stop affected run and preserve it.
+
+Second check rejects the reserved patch standard-module shadow and
+two places where Map.get yields Result rather than Optional (and the
+consequent nested Result mismatch). Parent approves the exact intended
+missing-key recoveries: index.get(id) ?? null and
+prior.entries.get(i.key) ?? null, preserving branches already checking
+absence, and rename the owned helper patch to diff_nodes at declaration
+and its single call site. No changes to the frozen oracle, fixtures,
+keys, stage graph, candidate arithmetic, mode, ordering or counters.
+Both earlier failures preserved; check corrected-2 prospectively.
