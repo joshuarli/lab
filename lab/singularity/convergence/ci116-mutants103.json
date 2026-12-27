@@ -1,0 +1,511 @@
+[
+  {
+    "id": "uninitialized-bool",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "not"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "branch-only",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "loop-zero",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 4,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": -4,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "both-arms",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 4,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": true,
+    "current_expected": true
+  },
+  {
+    "id": "dominating-store",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "store"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": true,
+    "current_expected": true
+  },
+  {
+    "id": "wrong-main-arity",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [
+            "Bool"
+          ],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "target-outside",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 99,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "join-type",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "op": "jump-false-pop"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 2,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "wrong-call",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "id",
+          "params": [
+            "Bool"
+          ],
+          "return_type": "Bool",
+          "slot_types": [
+            "Bool"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  },
+  {
+    "id": "unknown-dead",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 2,
+              "data": [],
+              "op": "jump"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "unknown"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Bool",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": true
+  },
+  {
+    "id": "invalid-bytes",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [
+                256
+              ],
+              "op": "bytes"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "byte-len"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "reason": ""
+    },
+    "want": false,
+    "current_expected": false
+  }
+]
