@@ -15,3 +15,17 @@ Question and thresholds follow [LAB-13](../../../docs/research/LAB-13-typed-fail
 ## Results
 
 Pending.
+
+### Coverage first-pass and inference sample registration
+
+The published P1–P5 results reproduce the reported outcomes; actual P3 reaches a late match failure. The direct checker files `pattern.rs`, `stmt.rs`, `expr.rs`, `infer_return.rs`, `callable_application.rs` and SPEC are byte-identical in pinned master and the published 4201 source. A native-highlight-assisted lexical screen shortlisted 8 possible missing-fallback groups across 6,165 screened match groups, 2,116 regular .xsh files, with 18 unresolved files and no typed exhaustive-coverage proof. The shortlist includes 4 complete XSQLite success-enum matches, two actual whole-result binding catchalls, one false match head, and one deliberate Laputa test trap. This does not establish a production failure. Detailed follow-up classifications and limitations below.
+
+Preselected five explicit broad Error functions (distinct programs, before reading their failure sets) by source path order among production code or actual release automation with a caller/host chain, three Laputa/two usr; bridge labs/test helpers excluded. Identities frozen here before call-chain examination:
+
+1. Laputa `build-installer-common.xsh:4 arch_envs`.
+2. Laputa `build-installer-image.xsh:495 profile_bundle`.
+3. Laputa `ci/changes.xsh:204 passed_on`.
+4. usr `host/alpine/continue.xsh:40 unmount_below`.
+5. usr `host/alpine/continue_state.xsh:106 read_state`.
+
+If a chosen case lacks a second in-repo call level, follow the actual intrinsic/host leaf and record depth limitation instead of silently replacing it after seeing the result.
