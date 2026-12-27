@@ -1,0 +1,138 @@
+{
+  "initial": [
+    {
+      "mode": "interrupt-list",
+      "forced": false,
+      "code": null,
+      "signal": "SIGKILL",
+      "sent": false,
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "mode": "interrupt-all",
+      "forced": false,
+      "code": null,
+      "signal": "SIGKILL",
+      "sent": false,
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "mode": "interrupt-short",
+      "forced": false,
+      "code": 0,
+      "signal": null,
+      "sent": false,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nok:true\nouter\n",
+      "stderr": ""
+    },
+    {
+      "mode": "interrupt-list",
+      "forced": true,
+      "code": null,
+      "signal": "SIGKILL",
+      "sent": false,
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "mode": "interrupt-all",
+      "forced": true,
+      "code": null,
+      "signal": "SIGKILL",
+      "sent": false,
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "mode": "interrupt-short",
+      "forced": true,
+      "code": 0,
+      "signal": null,
+      "sent": false,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nok:true\nouter\n",
+      "stderr": ""
+    }
+  ],
+  "corrected": [
+    {
+      "mode": "interrupt-list",
+      "forced": false,
+      "code": 3,
+      "signal": null,
+      "sent": true,
+      "witness": true,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nvisit:2\nready\ncleanup:2\nouter\n",
+      "stderr": "",
+      "marker": true
+    },
+    {
+      "mode": "interrupt-all",
+      "forced": false,
+      "code": 3,
+      "signal": null,
+      "sent": true,
+      "witness": true,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nvisit:2\nready\ncleanup:2\nouter\n",
+      "stderr": "",
+      "marker": true
+    },
+    {
+      "mode": "interrupt-short",
+      "forced": false,
+      "code": 0,
+      "signal": null,
+      "sent": false,
+      "witness": false,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nok:true\nouter\n",
+      "stderr": "",
+      "marker": false
+    },
+    {
+      "mode": "interrupt-list",
+      "forced": true,
+      "code": 3,
+      "signal": null,
+      "sent": true,
+      "witness": true,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nvisit:2\nready\ncleanup:2\nouter\n",
+      "stderr": "",
+      "marker": true
+    },
+    {
+      "mode": "interrupt-all",
+      "forced": true,
+      "code": 3,
+      "signal": null,
+      "sent": true,
+      "witness": true,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nvisit:2\nready\ncleanup:2\nouter\n",
+      "stderr": "",
+      "marker": true
+    },
+    {
+      "mode": "interrupt-short",
+      "forced": true,
+      "code": 0,
+      "signal": null,
+      "sent": false,
+      "witness": false,
+      "timeout": false,
+      "stdout": "visit:1\ncleanup:1\nok:true\nouter\n",
+      "stderr": "",
+      "marker": false
+    }
+  ]
+}
