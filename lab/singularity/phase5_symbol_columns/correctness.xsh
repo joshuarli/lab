@@ -62,4 +62,4 @@ for arg in args {
   print path.name()
 }
 assert args.len() == 64
-print "64 complete Objects, exact rank/name projection and {total} symbol rows"
+print f"64 complete Objects, exact rank/name projection and {total} symbol rows"

@@ -15,8 +15,7 @@ var packed: List[columns.Packed] = []
 for arg in args[1..] {
   let path = Path(arg)
   let unit = reader.parse(path.name(),path.read_bytes()?,request.Limits())?
-  if mode == "A" { boxed += [unit] }
-  else { packed += [columns.transpose(unit)] }
+  if mode == "A" { boxed += [unit] } else { packed += [columns.transpose(unit)] }
 }
 io.write_stderr("retained\n")
 io.flush_stderr()?

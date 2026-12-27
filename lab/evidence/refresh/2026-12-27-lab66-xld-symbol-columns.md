@@ -77,3 +77,9 @@ First C checker invocation refused the missing module/export documentation
 (required by this exact XSH pin), no semantic execution. Retain the full
 original receipt. Add module/export doc comments only; no oracle or
 representation change. Rerun unchanged full C and A/B acceptance.
+
+Initial corrected C passed complete exact controls and all64 default; its
+summary accidentally printed a literal total placeholder. The first A
+driver was refused for a detached else (no semantic execution). Preserve
+both receipts and change only the summary interpolation and else newline;
+rerun the same full C/A/B controls, no change to candidate or gates.
