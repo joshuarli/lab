@@ -1,0 +1,140 @@
+[
+  {
+    "name": "p2-complete",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-guard",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-literal",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-missing-variant",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-missing-ok",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-facet",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-residual-binder",
+    "expected": 0,
+    "required": "",
+    "mode": "value"
+  },
+  {
+    "name": "p2-nested",
+    "expected": 0,
+    "required": "",
+    "mode": "value"
+  },
+  {
+    "name": "p2-foreign",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "value"
+  },
+  {
+    "name": "p2-record-wild",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-record-pattern",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p2-alias",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p4-complete",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "value"
+  },
+  {
+    "name": "p4-sibling-duplicate",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "value"
+  },
+  {
+    "name": "p4-missing-family",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "value"
+  },
+  {
+    "name": "p4-missing-variant",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "value"
+  },
+  {
+    "name": "p4-open",
+    "expected": 2,
+    "required": "check.match-value-exhaustive",
+    "mode": "value"
+  },
+  {
+    "name": "p4-nested",
+    "expected": 0,
+    "required": "",
+    "mode": "value"
+  },
+  {
+    "name": "p4-bad-field",
+    "expected": 2,
+    "required": "check.pattern-field",
+    "mode": "value"
+  },
+  {
+    "name": "p4-no-inferred",
+    "expected": 2,
+    "required": "check.inferred-variant",
+    "mode": "value"
+  },
+  {
+    "name": "p4-foreign-family",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "value"
+  },
+  {
+    "name": "statement-p2-partial",
+    "expected": 0,
+    "required": "",
+    "mode": "statement"
+  },
+  {
+    "name": "statement-p4-reject",
+    "expected": 2,
+    "required": "check.pattern-type",
+    "mode": "statement"
+  }
+]

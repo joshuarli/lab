@@ -1,0 +1,40 @@
+--- a/src/cli/main.xsh
++++ b/src/cli/main.xsh
+@@ -294,9 +294,7 @@
+ 
+ proc run_memory(connection: conn.Connection, parsed: ast.Parsed, bindings: List[value.Value]) -> HandleOutcome {
+   match engine.step(connection, parsed, bindings) {
+-    Err(failed) => match failed {
+-      engine.StatementFailure.Failed {connection: next, cause: cause} => HandleOutcome(handle: Memory(next), lines: [columns_line([]), error_line(cause)], failed: true)
+-    },
++    Err(engine.StatementFailure.Failed {connection: next, cause: cause}) => HandleOutcome(handle: Memory(next), lines: [columns_line([]), error_line(cause)], failed: true),
+     Ok(execution) => {
+       let encoded = execution_lines(execution)
+       HandleOutcome(handle: Memory(execution.connection), lines: encoded.lines, failed: encoded.failed)
+--- a/src/api/engine.xsh
++++ b/src/api/engine.xsh
+@@ -1887,8 +1887,6 @@
+ export proc execute(connection: conn.Connection, parsed: ast.Parsed, parameters: List[value.Value]) -> Result[conn.Execution, failure.DbError] {
+   match step(connection, parsed, parameters) {
+     Ok(execution) => Ok(execution),
+-    Err(failed) => match failed {
+-      StatementFailure.Failed {connection: _, cause: cause} => Err(cause)
+-    }
+-  }
+-}
++    Err(StatementFailure.Failed {connection: _, cause: cause}) => Err(cause)
++  }
++}
+--- a/src/api/file.xsh
++++ b/src/api/file.xsh
+@@ -1298,9 +1298,7 @@
+   let before = database.connection
+   let stepped = engine.step(before, parsed, parameters)
+   match stepped {
+-    Err(failed) => match failed {
+-      engine.StatementFailure.Failed {connection: next, cause} => fail_call(database, next, cause)
+-    },
++    Err(engine.StatementFailure.Failed {connection: next, cause}) => fail_call(database, next, cause),
+     Ok(execution) => {
+       match materialize_execution(execution) {
+         Err(error) => fail_call(database, before, error),

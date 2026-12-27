@@ -1,0 +1,12 @@
+source.patch check/apply/postimages/reverse-check PASS 611c1667934fdb213bd994b7f6f73e3007d86b659ae830f87d47d176c59e594e
+guide-correction.patch check/apply/postimages/reverse-check PASS 83098306f722d2b00e0368fc61c470ea89737727234689366eeb600d54735479
+guide-experiment-after-correction.patch check/apply/postimages/reverse-check PASS 6d36eeab8fb5e74884377af4368c02e280149c18b9c4348656d6a9cbcb2cb9d6
+xsqlite-three-callsites.patch check/apply/postimages/reverse-check PASS cca0c7e621c06c18ae549f6ba83181c690618012fee9e797a422e6f96556cdfe
+src/sema/check/expr.rs untouched outside exact value route PASS
+src/sema/check/stmt.rs untouched outside exact value route PASS
+src/sema/check/pattern.rs isolated helper insertion; canonical identity fail-closed guard PASS
+spec and generic resolver untouched PASS
+caller src/api/engine.xsh exact two-line subtraction PASS
+caller src/cli/main.xsh exact two-line subtraction PASS
+caller src/api/file.xsh exact two-line subtraction PASS
+all detached diffs and source identity manifest independently reproduced PASS
