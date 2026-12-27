@@ -38,4 +38,8 @@ The guide source is `docs/agent-context.md` SHA-256 `e3539b2e7662167e71f37ba92b4
 
 ## Results
 
-Pending.
+### Published-checker baseline
+
+`xsh lab/mistakes/replay.xsh XSHT replay4201.jsonl --against lab/mistakes/release-ba7e3f2c.jsonl --jobs 2` completed exit 0 using exactly the published binaries/digests above. All 450 accepted controls passed checker admission; the 450 submitted-case output is byte-identical to the prior replay, SHA-256 `66a696436362ff922cbdda9b76c5b1912e864445280a2b2710bbc1c970c0c8dc`; no changed cases printed. Actual author-group counts (submitted accepted / accepted after exact repair / bare first error): Ember 26/17/7 of 122; Glimmer 19/20/8 of 112; Neutrino 11/0/87 of 175; Luna 2/8/4 of 38; Sol 0/0/2 of 3. These are checker outcomes, not judge or author-success claims. No generated code executed.
+
+Paper inventory of six frozen candidates pending.
