@@ -139,3 +139,92 @@ negative mutants detect intended errors. Report explicit gaps.
 Append pre-run source-check deviations only. Refine this scope only,
 no product/native/full parser/frontend/self-host/performance or actual
 evaluated filesystem Path claim.
+
+## Outcome (2026-12-27 UTC): refine narrowly
+Actual source check and lint both passing (2 files each), no
+source corrections. Exact prior derived selectors unchanged, only
+full projection wrappers and separate new-path selectors expanded.
+ZIP SHA unchanged before/after. Three actual interpreter runs exit
+0/1/1, all stderr empty. Wall11.492s/13.579s/12.727s are
+qualification observations, not benchmark.
+
+### Selection and semantics
+Streamed all44,559 full official rows; exact same24,918 full
+ordinal/name/group/source/oracle token identities and all330 prior
+derived fixtures, exact old eligible lexical/parser-diagnostic
+metadata and decoded text/byte values. Full eligible23,010 ->
+23,212 (+202 without narrowing). 25,365 unique selection identities;
+447 derived rows,330 prior and117 additional actual new controls
+(107 distinct source spellings,8 repeated source digests across
+groups, not independent extra programs). Actual new derived class
+counts: 8 each absolute, relative, dot, dotdot, repeated separator,
+trailing slash, space, Unicode and literal dollar; 2 escaped dollar,
+5 escaped backslash,5 triple. Single malformed newline8, EOF8.
+Invalid lexical escape8/UTF8 1, actual parser interpolation
+diagnostic4 and separate conservative marker-mask4 (valid parser
+text, no parser diagnostic). No high-byte hexadecimal path escape,
+structural-style triple path layout or triple EOF positive in admitted
+full or selected-derived sample, explicitly unqualified; no invented
+replacements. No raw path prefix exists.
+**23,574 admitted and1,791 explicit no-output refused; 60,439 token
+records, 267 admitted lexical diagnostics, 1,540 independently
+exposed ordinary text values, 277 byte arrays and 288 path payload
+text values =1,484 exact path bytes, all exact.** Path metrics include
+28 absolute,260 relative,8 dot,8 dotdot,11 repeated-separator,14
+trailing-slash,23 space,8 Unicode,6 triple values. No unqualified
+admitted values, all48 token tags and44 keyword IDs in composition.
+Zero token count/tag/keyword/span/lexeme/diagnostic/text/bytes/path
+value discrepancies; zero false refusal, wrong admission or partial
+refusal. Actual path lexical diag8 newline,8 EOF,0 triple EOF.
+9 path-invalid escape/UTF8 refusal and10 path interpolation refusals.
+The representation keeps tag7 and a separate path-payload record;
+independent oracle covers decoded spelling, not evaluated Path
+normalization, filesystem semantics or full parser. Conservative
+marker refusal deliberately excludes some parser-valid text.
+
+Both actual negative controls exit1. Mutant A strips one trailing
+slash only from decoded path payload, yielding exactly14 value
+mismatches including all8 derived trailing-slash controls, zero
+other discrepancies. Mutant B removes only unescaped path-marker
+refusal, yielding9 wrong admissions including4 actual
+parser-diagnostic controls and4 conservative-marker controls.
+No span/lexeme/diagnostic errors on admitted comparisons. These
+prove sensitivity to inappropriate path spelling normalization and
+to the lexical/semantic admission boundary; we do not infer that
+every conservative marker refusal is a parser error.
+
+### Replay and exact source-bound hashes
+Use exact pinned published Crabc4201 interpreter/xsht, Node and
+official exposed corpus as above. In isolated scratch:
+```sh
+unzip -p "$official_zip" | node select.mjs > selection.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection.ndjson > cases.json
+XSH_MODULE_PATH="$PWD" "$xsht" check path-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" "$xsht" lint path-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off "$xsh" path-lexer.xsh cases.json
+sed '/value: token(source, 7,/s/decoded:, diagnostics/decoded: if decoded.ends_with("\/") { decoded.byte_slice(0, decoded.byte_len() - 1) } else { decoded }, diagnostics/' path-lexer.xsh > mutant-trailing.xsh
+sed '/return path_refuse(start, "path-interpolation") when/d' path-lexer.xsh > mutant-interpolation.xsh
+# Run each mutant in identical env/cases; both must exit1.
+```
+Exact sources, selector, 117-new-controls source/payload digest
+manifest, full selection summary, original and mutant stdout checked
+into `lab/singularity/lab59-path-literals/`. Full projected cases regenerated, not duplicated.
+SHA256:
+- path-lexer.xsh af5e316c2a7985608e95c70140c680527830e08735d4c7dae4b480434dfcbc58
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- select.mjs 6650c75473c941d4d91804ade832132e6f36d44f896abb92991446d598af5ef1
+- cases.json d07735f679df2a77267af0c7e40ba58d24778f18951b5b956423e365b7d03436
+- selection.ndjson a799a038df0bca2e9a3c90aff9a73a2a7fa80d27a62a4fc7fa35dad1485acbcb
+- derived-manifest.jsonl 0a58ff63a0dc057b48905835b3b3ea3cac99973b13f6cdc873bd61a3e30f5998
+- selection-summary.json 2f8cb35cb1260c9a02adf585bd4759d07b713df619c517c438f63e4b2f683a03
+- positive.stdout 3d7f4659808e2eb63630107049fa500d529cb931b88e8e7d281ca8364f61e447
+- mutant-trailing.xsh 33cd453ae3bc441b801ef9edee25269c4b6a39912aa5bccd8982dbcc7f450186
+- mutant-trailing.stdout 17783c49e7941c6e067630ee9260772e843beb8a7d61b8400120deb653960826
+- mutant-interpolation.xsh 57d197049115255f120fd28e5560665b1f1230b0ac4caf7db5782a16faf0a053
+- mutant-interpolation.stdout de965c0153e54f33ab432b8a0dce48a1d85a2bb3ef35687d93e176ff184278a7
+
+Refine narrowly, no production promotion. Actual high-byte hex and
+structural triple path gaps, full interpolation/command semantics,
+formatted paths/globs, Path evaluation, parser diagnostics, complete
+frontend and native backend remain separate open gates. No general
+self-hosting or performance claim.

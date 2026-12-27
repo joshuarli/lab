@@ -1,5 +1,5 @@
 # LAB-59: Compose plain path literals into the XSH lexer
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -21,4 +21,11 @@ from ordinary Str, not claiming evaluated Path semantics. No
 production/native/full frontend qualification.
 
 ## Decision
-Pending.
+**Refine this narrow component.** Actual25,365 rows,23,574 admitted,
+1,791 explicit refusals,60,439 exact tokens,267 lexical diagnostics,
+1,540 text,277 bytes and288 separate path values (6 triples), all exact.
+Prior full and330 derived identities preserved. Trailing slash mutant
+14 exact value diffs; interpolation mutant9 wrong admissions including
+actual parser-error and conservative-mask controls. High-byte hex,
+structural triple and triple EOF positives absent. Not runtime Path,
+full frontend/native or production approval. Exact evidence linked above.
