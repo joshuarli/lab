@@ -8,8 +8,8 @@ P=identities['preimages']; Q=identities['postimage_sha256']
 def digest(s):return hashlib.sha256(s).hexdigest()
 def apply(work,name):
     patch=p/name
-    subprocess.run(['git','apply','--check',str(patch)],cwd=work,check=True)
-    subprocess.run(['git','apply',str(patch)],cwd=work,check=True)
+    subprocess.run(['git','apply','--check','--whitespace=error',str(patch)],cwd=work,check=True)
+    subprocess.run(['git','apply','--whitespace=error',str(patch)],cwd=work,check=True)
     for path,h in Q[name].items():assert digest((work/path).read_bytes())==h,(path,name)
     subprocess.run(['git','apply','--reverse','--check',str(patch)],cwd=work,check=True)
     print(name,'check/apply/postimages/reverse-check PASS',digest(patch.read_bytes()))

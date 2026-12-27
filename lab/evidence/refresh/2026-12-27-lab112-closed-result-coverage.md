@@ -148,6 +148,10 @@ check_tail_match_arena changed, and pattern.rs only its isolated helper
 insertion. Actual three XSQLite transformed files each removed exactly
 two physical lines; branch body and payload capture names unchanged.
 No product branch, repository source, compiler or runtime edited/run.
+Raw unified diffs need their blank context line marker (a single space);
+Lab outer git diff --check flags two such literal patch lines. Strict
+source git apply --whitespace=error validates actual added source lines;
+keep exact diff bytes rather than strip mandatory patch context.
 
 ### Canonical identity and actual flow boundaries
 

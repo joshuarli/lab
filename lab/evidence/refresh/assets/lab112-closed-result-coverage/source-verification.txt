@@ -6,7 +6,7 @@ src/sema/check/expr.rs untouched outside exact value route PASS
 src/sema/check/stmt.rs untouched outside exact value route PASS
 src/sema/check/pattern.rs isolated helper insertion; canonical identity fail-closed guard PASS
 spec and generic resolver untouched PASS
-caller src/api/file.xsh exact two-line subtraction PASS
-caller src/cli/main.xsh exact two-line subtraction PASS
 caller src/api/engine.xsh exact two-line subtraction PASS
+caller src/cli/main.xsh exact two-line subtraction PASS
+caller src/api/file.xsh exact two-line subtraction PASS
 all detached diffs and source identity manifest independently reproduced PASS
