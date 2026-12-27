@@ -1,6 +1,7 @@
 ##! Callable bounded function declaration parser over source-start lexer and Pratt parser.
 use lexer
 use parser
+use schemas
 
 ## Source-syntax parameter, not a resolved type.
 export type Parameter = {name: Str, type_name: Str, start: Int, end: Int}
@@ -24,31 +25,6 @@ pure name_token(t: lexer.Token) -> Bool {
   true
 }
 
-pure type_token(t: lexer.Token) -> Bool {
-  return false when t.tag != 0 or t.lexeme.is_empty()
-  let first = t.lexeme.byte_at(0) ?? -1
-  return false when first < 65 or first > 90
-  for i in range(1, t.lexeme.byte_len()) {
-    let b = t.lexeme.byte_at(i) ?? -1
-    return false unless (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or (b >= 48 and b <= 57) or b == 95
-  }
-  true
-}
-
-type TypePart = {name: Str, next: Int}
-pure type_at(tokens: List[lexer.Token], at: Int) -> TypePart? {
-  return null when at >= tokens.len() or !type_token(tokens[at])
-  if tokens[at].lexeme == "Result" {
-    return null when at + 3 >= tokens.len() or [t.lexeme for t in tokens[at + 1..at + 4]] != ["[", "Int", "]"]
-    return TypePart("Result[Int]", at + 4)
-  }
-  if tokens[at].lexeme == "List" {
-    return null when at + 3 >= tokens.len() or [t.lexeme for t in tokens[at + 1..at + 4]] != ["[", "Int", "]"]
-    return TypePart("List[Int]", at + 4)
-  }
-  TypePart(tokens[at].lexeme, at + 1)
-}
-
 ## Parse the previously qualified simple header at source start.
 export pure head(tokens: List[lexer.Token]) -> Head? {
   let n = tokens.len()
@@ -57,7 +33,7 @@ export pure head(tokens: List[lexer.Token]) -> Head? {
   let params: List[Parameter] = collect {
     while at < n and tokens[at].lexeme != ")" {
       return null when at + 2 >= n or !name_token(tokens[at]) or tokens[at + 1].lexeme != ":"
-      guard let kind = type_at(tokens, at + 2) else { return null }
+      guard let kind = schemas.type_at(tokens, at + 2) else { return null }
       yield Parameter(name: tokens[at].lexeme, type_name: kind.name, start: tokens[at].start, end: tokens[kind.next - 1].end)
       at = kind.next
       if at < n and tokens[at].lexeme == "," { at += 1; continue }
@@ -69,7 +45,7 @@ export pure head(tokens: List[lexer.Token]) -> Head? {
   at += 1
   var return_type = ""
   if at < n and tokens[at].lexeme == "->" {
-    guard let kind = type_at(tokens, at + 1) else { return null }
+    guard let kind = schemas.type_at(tokens, at + 1) else { return null }
     return_type = kind.name
     at = kind.next
   }

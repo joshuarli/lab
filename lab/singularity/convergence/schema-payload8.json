@@ -1,0 +1,66 @@
+[
+  {
+    "id": "payload-enum-bytes-list-match",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = Wire(b\"\\x00\\xff\", [1, 2])\n  a == Wire(b\"\\x00\\xff\", [1, 2])\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-enum-bytes-list-miss",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = Wire(b\"\\x00\\xff\", [1, 2])\n  a == Wire(b\"\\x00\\xff\", [2, 1])\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-error-bytes-list-match",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = fail_value()\n  a == Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-error-bytes-list-miss",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = fail_value()\n  a == Err(PayloadFault.Bad(b\"\\xff\\x00\", [1, 2], false))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-result-enum-try",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = enum_use()\n  a == Ok(true)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-result-bytes-try",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = bytes_use()\n  a == Ok(255)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-result-list-try",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = list_use()\n  a == Ok(8)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "payload-result-list-covariance-error",
+    "source": "enum WireKind { Wire(Bytes, List[Int]), Empty }\nerror PayloadFault = Bad(data: Bytes, counts: List[Int], active: Bool)\npure fail_value() -> Result[Int, PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure make_enum() -> Result[WireKind, PayloadFault] { Ok(Wire(b\"\\x00\\xff\", [1, 2])) }\npure enum_use() -> Result[Bool, PayloadFault] {\n  let item = make_enum()?\n  Ok(item == Wire(b\"\\x00\\xff\", [1, 2]))\n}\npure make_bytes() -> Result[Bytes, PayloadFault] { Ok(b\"\\x00\\xff\") }\npure bytes_use() -> Result[Int, PayloadFault] {\n  let value = make_bytes()?\n  Ok(value.byte_at(1) ?? 0)\n}\npure make_list() -> Result[List[Int], PayloadFault] { Ok([8, 9]) }\npure list_use() -> Result[Int, PayloadFault] {\n  let value = make_list()?\n  Ok(value[0])\n}\npure list_failure() -> Result[List[Int], PayloadFault] { Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false)) }\npure list_failure_use() -> Result[Int, PayloadFault] {\n  let value = list_failure()?\n  Ok(value[0])\n}\npure main() -> Bool {\n  let a = list_failure_use()\n  a == Err(PayloadFault.Bad(b\"\\x00\\xff\", [1, 2], false))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  }
+]

@@ -1,5 +1,6 @@
 ##! Bounded source-start expression parser over isolated LAB63 lexer.
 use lexer
+use schemas
 
 ## A preorder tree node with exact lexical extent and child arity.
 export type Node = {kind: Str, text: Str, start: Int, end: Int, group_start: Int, group_end: Int, arity: Int}
@@ -25,7 +26,7 @@ pure ident(text: Str) -> Bool {
 
 pure atom(t: lexer.Token) -> Bool {
   return true when t.tag == 12 or t.tag == 6
-  return ident(t.lexeme) or t.lexeme in ["Ok", "Err", "TarError", "Invalid"] when t.tag == 0
+  return ident(t.lexeme) or schemas.type_name(t.lexeme) when t.tag == 0
   if t.tag == 3 {
     for i in range(t.lexeme.byte_len()) {
       let b = t.lexeme.byte_at(i) ?? -1
@@ -76,7 +77,7 @@ pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
       segment += [0]
       if text == "(" and i > 0 and (atom(tokens[i - 1]) or tokens[i - 1].lexeme == ")") {
         let previous = tokens[i - 1]
-        return false unless previous.tag == 0 and (ident(previous.lexeme) or previous.lexeme in ["Ok", "Err", "Invalid"]) and previous.end == t.start
+        return false unless previous.tag == 0 and (ident(previous.lexeme) or schemas.type_name(previous.lexeme)) and previous.end == t.start
       }
     } else if text in [")", "]", "}"] {
       if logical.len() > 1 { logical = logical[..logical.len() - 1]; segment = segment[..segment.len() - 1] }
@@ -91,9 +92,27 @@ pure supported(tokens: List[lexer.Token], wide = false) -> Bool {
 pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
   return failed(at) when depth > 32 or at >= tokens.len()
   let t = tokens[at]
-  if t.lexeme == "TarError" {
-    return failed(at) when at + 5 >= tokens.len() or [x.lexeme for x in tokens[at + 1..at + 4]] != [".", "Invalid", "("] or tokens[at + 4].tag != 6 or tokens[at + 5].lexeme != ")"
-    return Parsed(true, at + 6, [node("tar-invalid", tokens[at + 4].lexeme, t.start, tokens[at + 5].end, 0)])
+  if schemas.type_name(t.lexeme) and at + 2 < tokens.len() and tokens[at + 1].lexeme == "." and schemas.type_name(tokens[at + 2].lexeme) {
+    let name = t.lexeme + "." + tokens[at+2].lexeme
+    var next = at + 3
+    var arity = 0
+    let args: List[Node] = collect {
+      if next < tokens.len() and tokens[next].lexeme == "(" {
+        next += 1
+        while next < tokens.len() and tokens[next].lexeme != ")" {
+          let arg = expression(tokens, next, 0, depth+1)
+          return arg unless arg.ok
+          yield @arg.nodes
+          arity += 1
+          next = arg.next
+          if next < tokens.len() and tokens[next].lexeme == "," { next += 1; continue }
+          break
+        }
+        return failed(next) when next >= tokens.len() or tokens[next].lexeme != ")"
+        next += 1
+      }
+    }
+    return Parsed(true,next,[node("qualified",name,t.start,tokens[next - 1].end,arity)] + args)
   }
   return Parsed(true, at + 1, [node(if t.tag == 12 { "bytes" } else if t.tag == 6 { "text" } else { "atom" }, t.lexeme, t.start, t.end, 0)]) when atom(t)
   if t.lexeme in ["!", "-"] {
@@ -119,15 +138,27 @@ pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
     return Parsed(true, stop + 1, [node("list", "[]", t.start, tokens[stop].end, count)] + children)
   }
   if t.lexeme == "{" {
-    return failed(at) when at + 2 >= tokens.len() or tokens[at + 1].lexeme != "value" or tokens[at + 2].lexeme != ":"
-    let value = expression(tokens, at + 3, 0, depth + 1)
-    return value unless value.ok
-    let comma = value.next
-    return failed(comma) when comma + 2 >= tokens.len() or [x.lexeme for x in tokens[comma..comma + 3]] != [",", "overflow", ":"]
-    let flag = expression(tokens, comma + 3, 0, depth + 1)
-    return flag unless flag.ok
-    return failed(flag.next) when flag.next >= tokens.len() or tokens[flag.next].lexeme != "}"
-    return Parsed(true, flag.next + 1, [node("wide-record", "WideSum", t.start, tokens[flag.next].end, 2)] + value.nodes + flag.nodes)
+    var next = at+1
+    var count = 0
+    let fields: List[Node] = collect {
+      while next < tokens.len() and tokens[next].lexeme != "}" {
+        return failed(next) when next + 2 >= tokens.len() or ! schemas.field_name(tokens[next].lexeme) or tokens[next + 1].lexeme != ":"
+        let name = tokens[next]
+        let value = expression(tokens, next + 2, 0, depth + 1)
+        return value unless value.ok
+        yield @[node("record-field", name.lexeme, name.start, value.nodes[0].end, 1)] + value.nodes
+        count += 1
+        next = value.next
+        if next < tokens.len() and tokens[next].lexeme == "," {
+          next += 1
+          continue
+        }
+
+        break
+      }
+    }
+    return failed(next) when next>=tokens.len() or tokens[next].lexeme!="}" or count==0
+    return Parsed(true,next+1,[node("record","{}",t.start,tokens[next].end,count)] + fields)
   }
   if t.lexeme == "(" {
     let inner = expression(tokens, at + 1, 0, depth + 1)
@@ -142,7 +173,7 @@ pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
 pure call_suffix(tokens: List[lexer.Token], left: Parsed, depth: Int, opening: Int, method = "") -> Parsed {
   let root = left.nodes[0]
   let open = tokens[opening]
-  return failed(left.next) when method == "" and !(root.kind == "atom" and (ident(root.text) or root.text in ["Ok", "Err"]) and root.end == open.start)
+  return failed(left.next) when method == "" and !(root.kind == "atom" and (ident(root.text) or schemas.type_name(root.text)) and root.end == open.start)
   var at = opening + 1
   var children = left.nodes
   var arity = 1
@@ -186,7 +217,7 @@ pure expression(tokens: List[lexer.Token], at: Int, minimum: Int, depth: Int) ->
     }
     if t.lexeme == "." {
       let suffix_at = left.next
-      if suffix_at + 1 < tokens.len() and tokens[suffix_at + 1].lexeme in ["value", "overflow"] {
+      if suffix_at + 1 < tokens.len() and schemas.field_name(tokens[suffix_at + 1].lexeme) and (suffix_at + 2 >= tokens.len() or tokens[suffix_at + 2].lexeme != "(") {
         let field = tokens[suffix_at + 1]
         left = Parsed(true, suffix_at + 2, [node("field", field.lexeme, left.nodes[0].start, field.end, 1)] + left.nodes)
         continue
