@@ -1,5 +1,5 @@
 # LAB-15: Can last-use ownership transfer eliminate copy-on-write in real native consumers?
-Status: running
+Status: completed
 Priority: P0
 Effort: M
 
@@ -23,4 +23,4 @@ LAB-4's Arc weak-reference optimization is rejected; a bespoke ownership runtime
 Can the exact current native compiler and its shared link environment expose the transfer without a heavy second compiler build? Does the full 1217-object corpus become accessible? No claim of complete product performance from tiny existing object controls.
 
 ## Decision
-Pending registered experiment.
+**Refine.** [Actual matched result](../../lab/evidence/refresh/2026-12-27-lab15-inferred-ownership.md#outcome-refine-not-production-adopt): 42/42 semantic comparisons and three exact matched allocator pairs on the real XLD donor chain, 11,000 fewer allocator events (0.3847%) and 4,224,000 fewer class-rounded requested bytes (1.2946%). Native SIGTERM pair retained cleanup; interpreter async readiness remains unqualified. No product speed or second-consumer evidence. The source-bound consuming wrapper is a research proof-of-concept, not general ownership inference: propose further work after full consumer attribution and CFG proof, no merge authority.

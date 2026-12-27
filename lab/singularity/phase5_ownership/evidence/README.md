@@ -1,0 +1,7 @@
+# LAB-15 exact donor ownership transfer receipt
+
+See [registered experiment](../../../evidence/refresh/2026-12-27-lab15-inferred-ownership.md). `results.json` records all completed comparisons, allocator census and native signal witnesses. `raw-replay.tar.gz` contains raw stdout/stderr/status files from the initial (wrong forced witness classification), corrected (all semantic passes, interpreter readiness not observed) and resumed (native pair + allocator census) runs, plus package admission. The two readiness/route failures are not successful comparisons. `transfer.diff` is the exact generated Rust difference between the matched arms; the identical allocator observer is present on both and is produced by `transfer.py`.
+
+The executable pair is not committed. Rebuild serially from the published `4201fdd5` source with the exact reviewed admission emitter, same existing source-core library and pinned GNU verification toolchain. Original script SHA and source donor pin are in the frozen design. Emitter-native package raw image and sources were byte-identical between arms; source paths affect image/source bytes, so reproduce the exact source identity and relative diagnostics rather than using an unrelated package. Use the recorded `transfer.py` and `replay.py` with explicit paths.
+
+Build logs report only `rustc --crate-name native_program` for each pair link (13.31 and 12.68 s under shared load, not compile-performance evidence). Core hash `0ae606653a718df23f8d1666346411fe65d12925d0a0ae3a987554952370dbd0` verified before and after each link.
