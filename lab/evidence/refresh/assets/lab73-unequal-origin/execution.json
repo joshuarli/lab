@@ -1,0 +1,4038 @@
+{
+  "root_leaf_lengths": {
+    "A": 1,
+    "B": 39
+  },
+  "source": {
+    "fixture": {
+      "entry_sha": "656f9d1cb53137f6dbad6c71e37d166e354a3abc1e9b113c0aebfe7db84fc34f",
+      "helper_sha": "71cd40898b8684909e4e1c5e2c9a5bb3fcc5eeb4dd034c5e3e23160fe0c7b7c2",
+      "literal_sha": "22c5f78262db69c9f2a0933e40b260727583d02a617dfd2d31b3e09051d44898",
+      "literal_len": 67,
+      "root_lengths": {
+        "A": 48,
+        "B": 86
+      }
+    },
+    "lookup": {
+      "entry_sha": "8c9a79dc1c55b4e84107b36aa9b1d4dec0ccc45f6c15465390f50e1d2eda1da8",
+      "sources": {
+        "11": "f81395f78d425f385344ac1cf77679580cfe5671ee4f60e8bbc004b13146df4d",
+        "22": "7cd1dc39c9bfc5660c6bea30bfaf4cc6ff077b240b01a5c3a9e91c946b693b02",
+        "33": "24cd633240cdd555f18b996074a0072711d2a0efdec3ab12c054afaa88f86575"
+      }
+    },
+    "xts": {
+      "files": 572,
+      "manifest_sha": "62ea3b18c4dfd415d8220d3e7b0628e0e00f965eff93ebea14d1849d0f72631b",
+      "script_sha": "d53c5ca2082de5367e6f1cdc0618dc3de3c74bad155d5c2e159915e2e755a3ae",
+      "root_lengths": {
+        "A": 44,
+        "B": 82
+      }
+    }
+  },
+  "runs": [
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "check",
+      "step": "off",
+      "tool": "xsht",
+      "status": 0,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "stdout": "",
+      "stderr": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\n",
+      "receipt": []
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "original",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "d7548093cc2b7b9329acb3903a4ca82c86c1c908996b01d4645073055f9be225",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/A/entry.xsh\n<scratch>/fixture/A/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 8,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "original",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "d7548093cc2b7b9329acb3903a4ca82c86c1c908996b01d4645073055f9be225",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/A/entry.xsh\n<scratch>/fixture/A/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 11,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "original",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "d7548093cc2b7b9329acb3903a4ca82c86c1c908996b01d4645073055f9be225",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/A/entry.xsh\n<scratch>/fixture/A/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 14,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 2143983
+            },
+            "structure": {
+              "count": 1,
+              "ns": 12684
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 1022372
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "invalid-utf8",
+      "step": "off",
+      "tool": "xsh",
+      "status": 2,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "b1d8ee0d1f54bbfe0c789ecc94638f59fd61f1eac26a8dfef51e2fc963a14a7b",
+      "stdout": "",
+      "stderr": "err[source.invalid-utf8]: source file is not valid UTF-8\n  <scratch>/fixture/A/helper.xsh:14:1\n  \ufffd\n  ^ invalid UTF-8 starts here\n",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 17,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "invalid-utf8",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 2,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "b1d8ee0d1f54bbfe0c789ecc94638f59fd61f1eac26a8dfef51e2fc963a14a7b",
+      "stdout": "",
+      "stderr": "err[source.invalid-utf8]: source file is not valid UTF-8\n  <scratch>/fixture/A/helper.xsh:14:1\n  \ufffd\n  ^ invalid UTF-8 starts here\n",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 18,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "store_declined",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "invalid-utf8",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 2,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "b1d8ee0d1f54bbfe0c789ecc94638f59fd61f1eac26a8dfef51e2fc963a14a7b",
+      "stdout": "",
+      "stderr": "err[source.invalid-utf8]: source file is not valid UTF-8\n  <scratch>/fixture/A/helper.xsh:14:1\n  \ufffd\n  ^ invalid UTF-8 starts here\n",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 19,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "store_declined",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "restored",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "d7548093cc2b7b9329acb3903a4ca82c86c1c908996b01d4645073055f9be225",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/A/entry.xsh\n<scratch>/fixture/A/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 20,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "restored",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "d7548093cc2b7b9329acb3903a4ca82c86c1c908996b01d4645073055f9be225",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/A/entry.xsh\n<scratch>/fixture/A/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 23,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 1489046
+            },
+            "structure": {
+              "count": 1,
+              "ns": 11332
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 848297
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "restored",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "d7548093cc2b7b9329acb3903a4ca82c86c1c908996b01d4645073055f9be225",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/A/entry.xsh\n<scratch>/fixture/A/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 26,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 1964873
+            },
+            "structure": {
+              "count": 1,
+              "ns": 11879
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 1181136
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "check",
+      "step": "off",
+      "tool": "xsht",
+      "status": 0,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605",
+      "stdout": "",
+      "stderr": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.01s, check 0.00s, lower 0.00s)\n",
+      "receipt": []
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "original",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "5cbb2bee4d5e39585771d4ae182ec2ed62741afa470a45d1be119e5e99ec5507",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 32,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "original",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "5cbb2bee4d5e39585771d4ae182ec2ed62741afa470a45d1be119e5e99ec5507",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 35,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "original",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "5cbb2bee4d5e39585771d4ae182ec2ed62741afa470a45d1be119e5e99ec5507",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 38,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 1469968
+            },
+            "structure": {
+              "count": 1,
+              "ns": 11789
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 766423
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "invalid-utf8",
+      "step": "off",
+      "tool": "xsh",
+      "status": 2,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "77a3d020812e5726041a6b2ff33277f3c0787e9792f5cb5fab8d9343bd2d3014",
+      "stdout": "",
+      "stderr": "err[source.invalid-utf8]: source file is not valid UTF-8\n  <scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh:14:1\n  \ufffd\n  ^ invalid UTF-8 starts here\n",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 41,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "invalid-utf8",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 2,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "77a3d020812e5726041a6b2ff33277f3c0787e9792f5cb5fab8d9343bd2d3014",
+      "stdout": "",
+      "stderr": "err[source.invalid-utf8]: source file is not valid UTF-8\n  <scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh:14:1\n  \ufffd\n  ^ invalid UTF-8 starts here\n",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 42,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "store_declined",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "invalid-utf8",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 2,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "77a3d020812e5726041a6b2ff33277f3c0787e9792f5cb5fab8d9343bd2d3014",
+      "stdout": "",
+      "stderr": "err[source.invalid-utf8]: source file is not valid UTF-8\n  <scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh:14:1\n  \ufffd\n  ^ invalid UTF-8 starts here\n",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 43,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "store_declined",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "restored",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "5cbb2bee4d5e39585771d4ae182ec2ed62741afa470a45d1be119e5e99ec5507",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 44,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "restored",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "5cbb2bee4d5e39585771d4ae182ec2ed62741afa470a45d1be119e5e99ec5507",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 47,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 1925198
+            },
+            "structure": {
+              "count": 1,
+              "ns": 11669
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 831426
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "restored",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "5cbb2bee4d5e39585771d4ae182ec2ed62741afa470a45d1be119e5e99ec5507",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "<scratch>/fixture/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/fixture/A/helper.xsh.Failure\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh\n<scratch>/fixture/B-unequal-origin-abcdefghijklmnopqrstuv/helper.xsh\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 50,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 1542705
+            },
+            "structure": {
+              "count": 1,
+              "ns": 11506
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 839901
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "initial-negative",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 53,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "initial-negative",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 56,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "initial-negative",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 59,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 93132
+            },
+            "structure": {
+              "count": 1,
+              "ns": 7252
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 169904
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "local-shadow",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "22\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 62,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "local-shadow",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "22\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 65,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "local-shadow",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "22\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 68,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 103991
+            },
+            "structure": {
+              "count": 1,
+              "ns": 8086
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 180014
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "negative-restored",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 71,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "negative-restored",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 74,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "negative-restored",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 77,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 75248
+            },
+            "structure": {
+              "count": 1,
+              "ns": 6821
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 193954
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-other",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "19b8d5c59e421f037fe563007c7254eb8d98bc221b278c3db3e5fdbbfd52e273",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "33\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 80,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-other",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "19b8d5c59e421f037fe563007c7254eb8d98bc221b278c3db3e5fdbbfd52e273",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "33\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 83,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-other",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "19b8d5c59e421f037fe563007c7254eb8d98bc221b278c3db3e5fdbbfd52e273",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "33\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 86,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 105377
+            },
+            "structure": {
+              "count": 1,
+              "ns": 6889
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 169653
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-retarget",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 89,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-retarget",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 92,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-retarget",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 95,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 74315
+            },
+            "structure": {
+              "count": 1,
+              "ns": 7238
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 177079
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-removed",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 98,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-removed",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 101,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-removed",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 104,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 79257
+            },
+            "structure": {
+              "count": 1,
+              "ns": 6984
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 167396
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "initial-negative",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 107,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "initial-negative",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 110,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "initial-negative",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 113,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 76616
+            },
+            "structure": {
+              "count": 1,
+              "ns": 7232
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 427410
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "local-shadow",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "22\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 116,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "local-shadow",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "22\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 119,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "local-shadow",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "22\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 122,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 78697
+            },
+            "structure": {
+              "count": 1,
+              "ns": 7826
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 272724
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "negative-restored",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 125,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "negative-restored",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 128,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "negative-restored",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 131,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 72887
+            },
+            "structure": {
+              "count": 1,
+              "ns": 6850
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 163780
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-other",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "19b8d5c59e421f037fe563007c7254eb8d98bc221b278c3db3e5fdbbfd52e273",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "33\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 134,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-other",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "19b8d5c59e421f037fe563007c7254eb8d98bc221b278c3db3e5fdbbfd52e273",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "33\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 137,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-other",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "19b8d5c59e421f037fe563007c7254eb8d98bc221b278c3db3e5fdbbfd52e273",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "33\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 140,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 77928
+            },
+            "structure": {
+              "count": 1,
+              "ns": 7329
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 276329
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-retarget",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 143,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-retarget",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 146,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-retarget",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 149,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 181317
+            },
+            "structure": {
+              "count": 1,
+              "ns": 6914
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 138561
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-removed",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 152,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-removed",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 155,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-removed",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "25d4f2a86deb5e2574bb3210b67bb24fcc4afb19f93a7b65a057daa874a9d18e",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "11\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 158,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 77603
+            },
+            "structure": {
+              "count": 1,
+              "ns": 7273
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 389516
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "A",
+      "label": "check",
+      "step": "off",
+      "tool": "xsht",
+      "status": 0,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "5f4552fdebbcfdfaf45024bcd7a613d7190bf61c9b49b06fb9227491d071c469",
+      "stdout": "",
+      "stderr": "xsht check: 1 file in 6.47s (thread time by stage: discover 0.00s, load 0.11s, check 5.41s, lower 0.90s)\n",
+      "receipt": []
+    },
+    {
+      "case": "xts",
+      "arm": "A",
+      "label": "scanner",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "c5818e70e19d1ce105b4c49c705e60b9c2b414d99efa018c350e8a05c359e07d",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "scanner tests passed\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 164,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "A",
+      "label": "scanner",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "c5818e70e19d1ce105b4c49c705e60b9c2b414d99efa018c350e8a05c359e07d",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "scanner tests passed\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 167,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "A",
+      "label": "scanner",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "c5818e70e19d1ce105b4c49c705e60b9c2b414d99efa018c350e8a05c359e07d",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "scanner tests passed\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 170,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 33861443
+            },
+            "structure": {
+              "count": 1,
+              "ns": 3107659
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 220737911
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "B",
+      "label": "check",
+      "step": "off",
+      "tool": "xsht",
+      "status": 0,
+      "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha": "406386a0e2d94606562eef616249d91c31dadcf9d4b3da31847af7a6b047a55d",
+      "stdout": "",
+      "stderr": "xsht check: 1 file in 4.40s (thread time by stage: discover 0.00s, load 0.07s, check 3.39s, lower 0.88s)\n",
+      "receipt": []
+    },
+    {
+      "case": "xts",
+      "arm": "B",
+      "label": "scanner",
+      "step": "off",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "c5818e70e19d1ce105b4c49c705e60b9c2b414d99efa018c350e8a05c359e07d",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "scanner tests passed\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 176,
+          "policy": "off",
+          "entry": {
+            "lookup": "disabled",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "B",
+      "label": "scanner",
+      "step": "enabled",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "c5818e70e19d1ce105b4c49c705e60b9c2b414d99efa018c350e8a05c359e07d",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "scanner tests passed\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 179,
+          "policy": "directory",
+          "entry": {
+            "lookup": "miss",
+            "store": "stored",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 0,
+              "ns": 0
+            },
+            "structure": {
+              "count": 0,
+              "ns": 0
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 0,
+              "ns": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "B",
+      "label": "scanner",
+      "step": "repeat",
+      "tool": "xsh",
+      "status": 0,
+      "stdout_sha": "c5818e70e19d1ce105b4c49c705e60b9c2b414d99efa018c350e8a05c359e07d",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "scanner tests passed\n",
+      "stderr": "",
+      "receipt": [
+        {
+          "receipt": "xsh-prepared-cache",
+          "version": 1,
+          "pid": 182,
+          "policy": "directory",
+          "entry": {
+            "lookup": "hit",
+            "store": "none",
+            "proof": "none"
+          },
+          "modules": {
+            "disabled": 0,
+            "hit": 0,
+            "hit_checked": 0,
+            "miss": 0,
+            "rejected": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "units": {
+            "shared": 0,
+            "hit": 0,
+            "built": 0,
+            "none": 0,
+            "stored": 0,
+            "store_failed": 0,
+            "store_declined": 0
+          },
+          "phases": {
+            "decode": {
+              "count": 1,
+              "ns": 89664922
+            },
+            "structure": {
+              "count": 1,
+              "ns": 3526954
+            },
+            "proof": {
+              "count": 0,
+              "ns": 0
+            },
+            "full": {
+              "count": 1,
+              "ns": 486831282
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "original",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+          "bytes": 7808
+        }
+      ],
+      "manifests": [
+        {
+          "file": "manifests-0.xshprep",
+          "sha": "aaf550606399ed5fb981887e6619540839b65958e6544d189db163bdbfeb6f69",
+          "bytes": 291
+        }
+      ]
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "original",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+          "bytes": 8225
+        }
+      ],
+      "manifests": [
+        {
+          "file": "manifests-0.xshprep",
+          "sha": "9e701af3e090fdf79fca5706cc804abfe60eacecdfc92b1a2e2b8adb5e43ccc1",
+          "bytes": 367
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "initial-negative",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "ece8165623c566dcb69d76ba517676fb9b1831793a63d4db054c091f661d9794",
+          "bytes": 2017
+        }
+      ],
+      "manifests": [
+        {
+          "file": "manifests-0.xshprep",
+          "sha": "0f908732dc169751926fb81e1cf09673ea5c13b233b365056a4eeef36f7879b0",
+          "bytes": 315
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-other",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "5b69802ca95fc74312b6df10b6871203075ed329662388099d10362ecbbdda6c",
+          "bytes": 2008
+        }
+      ],
+      "manifests": []
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-retarget",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "0367cb9260de3ad0ec7a4437bc9d2f27b10d17ce8a817b4f8aea18444e208eaa",
+          "bytes": 2010
+        }
+      ],
+      "manifests": []
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "initial-negative",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "8be83b7455db164132b7e4e271f54a124e325ea7e10d1d45f6716da965255a7c",
+          "bytes": 2169
+        }
+      ],
+      "manifests": [
+        {
+          "file": "manifests-0.xshprep",
+          "sha": "9b8ec622efb3828074f2ca40541a16408689bd05de1ef0dc64857c091acac0ff",
+          "bytes": 391
+        }
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-other",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "6793c94e7d022cda6a54d4b01243eae9a9a704e040f65f52854ca919229f4b5c",
+          "bytes": 2160
+        }
+      ],
+      "manifests": []
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-retarget",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "36a7bee9725d3419f20783daef1aa20dea8aa6b725c5e2b5a1a656e4a8357556",
+          "bytes": 2162
+        }
+      ],
+      "manifests": []
+    },
+    {
+      "case": "xts",
+      "arm": "A",
+      "label": "scanner",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "00715dfb4b296897422863f00d605bb4b6a8de48d9837592819792b2e88ba8e9",
+          "bytes": 12650663
+        }
+      ],
+      "manifests": [
+        {
+          "file": "manifests-0.xshprep",
+          "sha": "2d952259b207bb1e64982f2a53c56d08cfeaa92cdb6609139c2986ed0742ac34",
+          "bytes": 2659
+        }
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "B",
+      "label": "scanner",
+      "images": [
+        {
+          "file": "images-0.xshprep",
+          "sha": "43e8344852b943b71f92d27b44c95a1168b3dcc3e842dcf002fdde75c7b19e1a",
+          "bytes": 12658681
+        }
+      ],
+      "manifests": [
+        {
+          "file": "manifests-0.xshprep",
+          "sha": "1fde837b98889feaf5aaec698660b738548483b64a64c7fbaaa3d7f04f4d6613",
+          "bytes": 3495
+        }
+      ]
+    }
+  ],
+  "complete": true
+}
