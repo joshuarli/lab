@@ -1,0 +1,2325 @@
+{
+  "passed": 69,
+  "total": 69,
+  "killed": 5,
+  "mutants": 5,
+  "results": [
+    {
+      "name": "scheduler mixed changes",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "action": "current",
+              "id": "1",
+              "revision": "4"
+            },
+            {
+              "action": "changed",
+              "id": "2",
+              "revision": "3"
+            },
+            {
+              "action": "changed",
+              "id": "3",
+              "revision": "8"
+            },
+            {
+              "action": "current",
+              "id": "4",
+              "revision": "0"
+            },
+            {
+              "action": "changed",
+              "id": "5",
+              "revision": "3"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "id": "1",
+              "action": "current",
+              "revision": "4"
+            },
+            {
+              "id": "2",
+              "action": "changed",
+              "revision": "3"
+            },
+            {
+              "id": "3",
+              "action": "changed",
+              "revision": "8"
+            },
+            {
+              "id": "4",
+              "action": "current",
+              "revision": "0"
+            },
+            {
+              "id": "5",
+              "action": "changed",
+              "revision": "3"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "scheduler first invalid and no partial list",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Plan.Invalid",
+          "classification": "fail",
+          "payload": {
+            "id": "3",
+            "target": "-1"
+          }
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Plan.Invalid",
+          "classification": "fail",
+          "payload": {
+            "id": "3",
+            "target": "-1"
+          }
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "scheduler explicit failure classification",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "action": "invalid",
+              "id": "3",
+              "revision": "-1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "id": "3",
+              "action": "invalid",
+              "revision": "-1"
+            }
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "scheduler empty",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": []
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": []
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "scheduler inferred choice",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Plan.Current",
+          "Plan.Invalid"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Plan.Current",
+          "Plan.Invalid"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "scheduler polymorphic subtraction",
+      "passed": true,
+      "actual": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "recoverCurrent/r",
+            "except": [
+              "Plan.Current"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "recoverCurrent/r",
+            "except": [
+              "Plan.Current"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reconciliation ordered duplicates",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "edits": [
+              {
+                "desired": "4",
+                "expected": "3",
+                "key": "b",
+                "seen": "3"
+              },
+              {
+                "desired": "7",
+                "expected": "2",
+                "key": "c",
+                "seen": "2"
+              }
+            ],
+            "unchanged": "2"
+          }
+        },
+        "row": {
+          "labels": [
+            "Diff.Conflict"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "unchanged": "2",
+            "edits": [
+              {
+                "key": "b",
+                "expected": "3",
+                "seen": "3",
+                "desired": "4"
+              },
+              {
+                "key": "c",
+                "expected": "2",
+                "seen": "2",
+                "desired": "7"
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [
+            "Diff.Conflict"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "reconciliation first conflict, no partial report",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Diff.Conflict",
+          "classification": "fail",
+          "payload": {
+            "expected": "9",
+            "key": "c",
+            "seen": "2"
+          }
+        },
+        "row": {
+          "labels": [
+            "Diff.Conflict"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Diff.Conflict",
+          "classification": "fail",
+          "payload": {
+            "key": "c",
+            "expected": "9",
+            "seen": "2"
+          }
+        },
+        "row": {
+          "labels": [
+            "Diff.Conflict"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "reconciliation empty",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "edits": [],
+            "unchanged": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Diff.Conflict"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "unchanged": "0",
+            "edits": []
+          }
+        },
+        "row": {
+          "labels": [
+            "Diff.Conflict"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "reconciliation callback row",
+      "passed": true,
+      "actual": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "reconcile/r",
+            "except": [
+              "Diff.Same"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "reconcile/r",
+            "except": [
+              "Diff.Same"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ordered first outcome",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First",
+            "Flow.Second"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First",
+            "Flow.Second"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "failure cleanup ordering",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "body",
+          "onfail",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "body",
+          "onfail",
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "alternative not failure",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.Current",
+          "classification": "alt",
+          "payload": "7"
+        },
+        "row": {
+          "labels": [
+            "Flow.Current"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.Current",
+          "classification": "alt",
+          "payload": "7"
+        },
+        "row": {
+          "labels": [
+            "Flow.Current"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "simulated cancel not failure",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.Stop",
+          "classification": "cancel",
+          "payload": "9"
+        },
+        "row": {
+          "labels": [
+            "Flow.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.Stop",
+          "classification": "cancel",
+          "payload": "9"
+        },
+        "row": {
+          "labels": [
+            "Flow.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "success cleanup",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "nested cleanup before recovery",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "7"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "inner-fail",
+          "inner-always",
+          "handle"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "7"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "inner-fail",
+          "inner-always",
+          "handle"
+        ]
+      }
+    },
+    {
+      "name": "exact matching not wildcard",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "handler rethrow escapes",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "8"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "8"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "polymorphic shared row",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "polymorphic caught alternative",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "0"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "0"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "polymorphic uncaught error",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "R.B",
+          "classification": "fail",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "R.B",
+          "classification": "fail",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "polymorphic nested subtraction",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "0"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "0"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "closed row upper bound",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "1"
+        },
+        "row": {
+          "labels": [
+            "R.A",
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "1"
+        },
+        "row": {
+          "labels": [
+            "R.A",
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "shared inferred symbolic row",
+      "passed": true,
+      "actual": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "shared/r",
+            "except": [
+              "R.A"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "shared/r",
+            "except": [
+              "R.A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested symbolic row",
+      "passed": true,
+      "actual": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "handleTwice/q",
+            "except": [
+              "R.A"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "handleTwice/q",
+            "except": [
+              "R.A"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "arbitrary nested typed payload",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "6"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "6"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "mask intersection",
+      "passed": true,
+      "actual": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "mergeMasks/r",
+            "except": []
+          }
+        ]
+      },
+      "expected": {
+        "labels": [],
+        "tails": [
+          {
+            "variable": "mergeMasks/r",
+            "except": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "mask intersection substitution",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.A",
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.A",
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 0,0",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 0,1",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 0,2",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 0,3",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 1,0",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 1,1",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 1,2",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 1,3",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 2,0",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 2,1",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 2,2",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 2,3",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 3,0",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 3,1",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 3,2",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "row combination 3,3",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "4"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "refuse duplicate label",
+      "passed": true,
+      "actual": {
+        "code": "T_DUP_LABEL",
+        "located": true
+      },
+      "expected": {
+        "code": "T_DUP_LABEL",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_DUP_LABEL",
+        "message": "duplicate outcome A.B",
+        "line": 1,
+        "column": 22
+      }
+    },
+    {
+      "name": "refuse unqualified label",
+      "passed": true,
+      "actual": {
+        "code": "P_LABEL",
+        "located": true
+      },
+      "expected": {
+        "code": "P_LABEL",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "P_LABEL",
+        "message": "outcome label must be qualified",
+        "line": 1,
+        "column": 9
+      }
+    },
+    {
+      "name": "refuse wrong payload",
+      "passed": true,
+      "actual": {
+        "code": "T_TYPE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_TYPE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_TYPE",
+        "message": "expected Int, got Text",
+        "line": 1,
+        "column": 48
+      }
+    },
+    {
+      "name": "refuse absent closed arm",
+      "passed": true,
+      "actual": {
+        "code": "T_UNUSED_ARM",
+        "located": true
+      },
+      "expected": {
+        "code": "T_UNUSED_ARM",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_UNUSED_ARM",
+        "message": "outcome absent A.B",
+        "line": 1,
+        "column": 37
+      }
+    },
+    {
+      "name": "refuse duplicate arm",
+      "passed": true,
+      "actual": {
+        "code": "T_DUP_ARM",
+        "located": true
+      },
+      "expected": {
+        "code": "T_DUP_ARM",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_DUP_ARM",
+        "message": "duplicate name",
+        "line": 1,
+        "column": 37
+      }
+    },
+    {
+      "name": "refuse arm result mismatch",
+      "passed": true,
+      "actual": {
+        "code": "T_TYPE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_TYPE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_TYPE",
+        "message": "expected Int, got Text",
+        "line": 1,
+        "column": 92
+      }
+    },
+    {
+      "name": "refuse closed callback wrong outcome",
+      "passed": true,
+      "actual": {
+        "code": "T_CALLBACK_ROW",
+        "located": true
+      },
+      "expected": {
+        "code": "T_CALLBACK_ROW",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_CALLBACK_ROW",
+        "message": "callback outcome row not admitted",
+        "line": 1,
+        "column": 128
+      }
+    },
+    {
+      "name": "refuse unbound row",
+      "passed": true,
+      "actual": {
+        "code": "T_ROW_VAR",
+        "located": true
+      },
+      "expected": {
+        "code": "T_ROW_VAR",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_ROW_VAR",
+        "message": "unbound row variable r",
+        "line": 1,
+        "column": 8
+      }
+    },
+    {
+      "name": "refuse generic value unsupported",
+      "passed": true,
+      "actual": {
+        "code": "T_POLYMORPHIC_VALUE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_POLYMORPHIC_VALUE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_POLYMORPHIC_VALUE",
+        "message": "generic function needs direct call",
+        "line": 1,
+        "column": 64
+      }
+    },
+    {
+      "name": "refuse wrong ordinary callback type",
+      "passed": true,
+      "actual": {
+        "code": "T_CALLBACK_TYPE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_CALLBACK_TYPE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_CALLBACK_TYPE",
+        "message": "callback ordinary type mismatch",
+        "line": 1,
+        "column": 73
+      }
+    },
+    {
+      "name": "refuse mixed row annotation",
+      "passed": true,
+      "actual": {
+        "code": "T_ROW_SHAPE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_ROW_SHAPE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_ROW_SHAPE",
+        "message": "callback row must be closed or a bare variable",
+        "line": 1,
+        "column": 32
+      }
+    },
+    {
+      "name": "refuse undetermined row",
+      "passed": true,
+      "actual": {
+        "code": "T_ROW_UNBOUND",
+        "located": true
+      },
+      "expected": {
+        "code": "T_ROW_UNBOUND",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_ROW_UNBOUND",
+        "message": "row variable not determined by callback g/r",
+        "line": 1,
+        "column": 1
+      }
+    },
+    {
+      "name": "refuse cleanup cannot raise",
+      "passed": true,
+      "actual": {
+        "code": "T_CLEANUP_ROW",
+        "located": true
+      },
+      "expected": {
+        "code": "T_CLEANUP_ROW",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_CLEANUP_ROW",
+        "message": "cleanup must have empty outcome row",
+        "line": 1,
+        "column": 56
+      }
+    },
+    {
+      "name": "refuse cleanup must return unit",
+      "passed": true,
+      "actual": {
+        "code": "T_TYPE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_TYPE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_TYPE",
+        "message": "expected Unit, got Int",
+        "line": 1,
+        "column": 34
+      }
+    },
+    {
+      "name": "refuse undefined function",
+      "passed": true,
+      "actual": {
+        "code": "T_NAME",
+        "located": true
+      },
+      "expected": {
+        "code": "T_NAME",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_NAME",
+        "message": "unknown name magic",
+        "line": 1,
+        "column": 16
+      }
+    },
+    {
+      "name": "refuse ambiguous empty list",
+      "passed": true,
+      "actual": {
+        "code": "T_EMPTY_LIST",
+        "located": true
+      },
+      "expected": {
+        "code": "T_EMPTY_LIST",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_EMPTY_LIST",
+        "message": "use empty<Type>",
+        "line": 1,
+        "column": 18
+      }
+    },
+    {
+      "name": "refuse duplicate record fields",
+      "passed": true,
+      "actual": {
+        "code": "T_DUPLICATE",
+        "located": true
+      },
+      "expected": {
+        "code": "T_DUPLICATE",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "T_DUPLICATE",
+        "message": "duplicate name",
+        "line": 1,
+        "column": 20
+      }
+    },
+    {
+      "name": "refuse reserved function name",
+      "passed": true,
+      "actual": {
+        "code": "P_NAME",
+        "located": true
+      },
+      "expected": {
+        "code": "P_NAME",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "P_NAME",
+        "message": "reserved name cancel",
+        "line": 1,
+        "column": 4
+      }
+    },
+    {
+      "name": "refuse malformed syntax",
+      "passed": true,
+      "actual": {
+        "code": "P_EXPECT",
+        "located": true
+      },
+      "expected": {
+        "code": "P_EXPECT",
+        "located": true
+      },
+      "diagnostic": {
+        "code": "P_EXPECT",
+        "message": "expected )",
+        "line": 1,
+        "column": 20
+      }
+    },
+    {
+      "name": "guide example",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "0"
+        },
+        "row": {
+          "labels": [
+            "Work.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "0"
+        },
+        "row": {
+          "labels": [
+            "Work.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "repeat after other executions",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "body",
+          "onfail",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "body",
+          "onfail",
+          "always"
+        ]
+      }
+    },
+    {
+      "name": "trace isolated after prior runs",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "action": "current",
+              "id": "1",
+              "revision": "4"
+            },
+            {
+              "action": "changed",
+              "id": "2",
+              "revision": "3"
+            },
+            {
+              "action": "changed",
+              "id": "3",
+              "revision": "8"
+            },
+            {
+              "action": "current",
+              "id": "4",
+              "revision": "0"
+            },
+            {
+              "action": "changed",
+              "id": "5",
+              "revision": "3"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "id": "1",
+              "action": "current",
+              "revision": "4"
+            },
+            {
+              "id": "2",
+              "action": "changed",
+              "revision": "3"
+            },
+            {
+              "id": "3",
+              "action": "changed",
+              "revision": "8"
+            },
+            {
+              "id": "4",
+              "action": "current",
+              "revision": "0"
+            },
+            {
+              "id": "5",
+              "action": "changed",
+              "revision": "3"
+            }
+          ]
+        },
+        "row": {
+          "labels": [
+            "Plan.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "map first failure stops later visits",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Do.Stop",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Do.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit",
+          "visit"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Do.Stop",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Do.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit",
+          "visit"
+        ]
+      }
+    },
+    {
+      "name": "record field order and first failure",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Do.Stop",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Do.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Do.Stop",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Do.Stop"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit"
+        ]
+      }
+    },
+    {
+      "name": "boolean short-circuit preserves dormant row",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": false
+        },
+        "row": {
+          "labels": [
+            "Do.Stop"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": false
+        },
+        "row": {
+          "labels": [
+            "Do.Stop"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    }
+  ],
+  "mutations": [
+    {
+      "mode": "dropTail",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "R.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "swallowAll",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "2"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "eagerLater",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First",
+            "Flow.Second"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "later"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First",
+            "Flow.Second"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "cleanupAlt",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.Current",
+          "classification": "alt",
+          "payload": "7"
+        },
+        "row": {
+          "labels": [
+            "Flow.Current"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "onfail",
+          "always"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.Current",
+          "classification": "alt",
+          "payload": "7"
+        },
+        "row": {
+          "labels": [
+            "Flow.Current"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "always"
+        ]
+      }
+    },
+    {
+      "mode": "cleanupOrder",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "body",
+          "always",
+          "onfail"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Flow.First",
+          "classification": "fail",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "Flow.First"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "body",
+          "onfail",
+          "always"
+        ]
+      }
+    }
+  ]
+}
