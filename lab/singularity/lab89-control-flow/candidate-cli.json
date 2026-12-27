@@ -1,0 +1,842 @@
+[
+  {
+    "id": "euclid",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "21\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "21\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "euclid-zero",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "24\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "24\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "sum-conditional",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "16\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "16\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "nested-loops",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "12\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "12\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "zero-loop",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "17\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "17\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "no-else",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "19\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "19\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "nested-branch",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-branch",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "15\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "15\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "shadow-init",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "13\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "13\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "loop-shadow",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "38\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "38\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "same-name-arms",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "9\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "9\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "early-branch",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "27\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "27\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "both-arms-return",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "early-loop",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "return-from-body",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "42\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "42\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "condition-call",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "dead-overflow",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "6\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "6\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "dead-loop-error",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "branch-chosen-error",
+    "oracle": "runtime",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:integer-overflow\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:integer-overflow\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "condition-first-error",
+    "oracle": "runtime",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:division-by-zero\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:division-by-zero\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "loop-body-first-error",
+    "oracle": "runtime",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:integer-overflow\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:integer-overflow\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "later-loop-failure",
+    "oracle": "runtime",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:division-by-zero\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:division-by-zero\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-if-type",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:condition-type\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:condition-type\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-while-type",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:condition-type\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:condition-type\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "leaked-local",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:unknown-name\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:unknown-name\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "immutable-shadow",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:immutable-assignment\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:immutable-assignment\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "dead-unknown",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:unknown-name\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:unknown-name\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-nested-return",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:return-type\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:return-type\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "malformed-else",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:block-open\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:block-open\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "value-if",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:nonterminal-expression\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:nonterminal-expression\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "break-scope",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:statement\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:statement\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "continue-scope",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:statement\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:statement\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "else-if-scope",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:block-open\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:block-open\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "budget-loop",
+    "oracle": "budget",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:step-limit\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:step-limit\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "budget-across-calls",
+    "oracle": "budget",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:step-limit\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:step-limit\n",
+        "ok": true
+      }
+    ]
+  }
+]
