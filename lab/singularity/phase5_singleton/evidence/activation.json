@@ -1,0 +1,14 @@
+{
+  "diagnostics": {
+    "leading": 15,
+    "multiple": 63,
+    "pending_expect": 49,
+    "singleton": 883
+  },
+  "transpile": {
+    "leading": 0,
+    "multiple": 40,
+    "pending_expect": 25,
+    "singleton": 791
+  }
+}
