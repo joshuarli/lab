@@ -1,0 +1,14 @@
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:426 expected tag=5 end=430 actual tag=5 end=429 diagnostics=false text=true
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:432 expected tag=5 end=436 actual tag=5 end=435 diagnostics=false text=true
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:568 expected tag=5 end=572 actual tag=5 end=571 diagnostics=false text=true
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:574 expected tag=5 end=578 actual tag=5 end=577 diagnostics=false text=true
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:686 expected tag=5 end=690 actual tag=5 end=689 diagnostics=false text=true
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:692 expected tag=5 end=696 actual tag=5 end=695 diagnostics=false text=true
+mismatch 3:bench/codemode/contexts/checks/candidate/cleanup.xsh:768 expected tag=5 end=772 actual tag=5 end=771 diagnostics=false text=true
+mismatch 18:bench/codemode/contexts/checks/candidate/processes.xsh:613 expected tag=5 end=618 actual tag=5 end=617 diagnostics=false text=true
+mismatch 28:bench/codemode/contexts/checks/candidate/values.xsh:363 expected tag=5 end=368 actual tag=5 end=367 diagnostics=false text=true
+mismatch 32:bench/codemode/contexts/checks/luna/cleanup.xsh:426 expected tag=5 end=430 actual tag=5 end=429 diagnostics=false text=true
+mismatch 32:bench/codemode/contexts/checks/luna/cleanup.xsh:432 expected tag=5 end=436 actual tag=5 end=435 diagnostics=false text=true
+mismatch 32:bench/codemode/contexts/checks/luna/cleanup.xsh:568 expected tag=5 end=572 actual tag=5 end=571 diagnostics=false text=true
+rows=1696 numeric_tokens=4158 int=3019 float=634 duration=505 octal_errors=131 float_errors=38 after_nonascii=1506 unpaired_numeric_diagnostics=0
+different=262 refused=0 tag_mismatch=0 span_mismatch=257 diagnostic_mismatch=5 lexeme_mismatch=257 octal_control=5 duration_control=257

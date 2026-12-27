@@ -1,0 +1,2 @@
+rows=1696 numeric_tokens=4158 int=3019 float=634 duration=505 octal_errors=131 float_errors=38 after_nonascii=1506 unpaired_numeric_diagnostics=0
+different=0 refused=0 tag_mismatch=0 span_mismatch=0 diagnostic_mismatch=0 lexeme_mismatch=0 octal_control=0 duration_control=0
