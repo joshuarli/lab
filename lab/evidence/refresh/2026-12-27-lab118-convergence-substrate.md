@@ -239,3 +239,62 @@ Next exact LAB114 and subsequent independently qualified schema
 integration should reuse this toolchain/VM, with new actual ABI
 certificate checks and same historical corpus. No unverified feature
 or production language claims.
+
+## Prospective preparation-once economics and scalar reboxing screen
+
+Separate from Result feature admission and original scalar-bank experiment.
+Keep exact integrated Result compiler/VM once its full 139+1285
+and independent audit gates pass. Refactor route construction into one
+private prepare(authenticated immutable Program, mode) producing
+private route or the same admission error; all existing code executes
+via that exact route and same typed instructions. Add only a
+source-bound batch adapter that compiles the same source once and,
+within one private invocation, either authenticates each call
+(incumbent behavior) or authenticates exactly once and runs each
+repetition with fresh frames/stack/init state and exact initial fuel.
+No externally constructible/deserializable prepared route, verifier
+flag, cross-source/path cache, mutation of complete Program, schema,
+instructions, constants, call identities or defaults. Reuse private
+proof/route only under unchanged immutable Program value and mode;
+all typed shape/CFG/inductive checks prior to preparation are preserved,
+not silently dropped. Every admitted repetition uses identical
+instruction semantics and remaining fuel. Preserve invalid source
+before unknown-mode precedence, no execution for refused source, zero/
+out-of-bound requested repeat refusal. Do not evaluate malformed IR
+even for a negative test. All invalid/forged metadata tests remain
+checker-only. Actual source with same structural shape but changed
+literal/Err payload must independently compile and return new output
+(no stale proof/cache reuse). Both ordinary/forced actual 35/25 prior
+CI source cases and real fleet input, all four arms, full ordered
+results/errors/fuel; full existing 1424 default cases if shared
+execute_mode refactor alters its source path. No observer/general
+cleanup/async claim: mini VM has no such opcode, instruction fuel
+unchanged. Owned actual outer-host process ready marker then OS
+interrupt control if feasible (own child only, same observed status
+and no completed marker); not proof identical external delivery
+timing/poll cadence or production native interruption.
+
+Economics matched preparation arms through actual frozen 531B
+four-file ten-chunk complete XTS source data using unchanged WC helper
+same outcome, same compile and slot counts; compare 1,3,8
+repetitions per program, all four mode selectors, both repeated
+per-call and prepared-once, no reuse across programs. Same adapter
+returns same full FuelResult values, actual ordinary
+xsht runtime-stats requests/peak for each exact arm; report
+auth amortization vs extra representation boxing, no noisy CPU claim.
+One-repeat actual effects are overhead control, not expected speedup.
+All bounded, MemAvailable≥1.5GiB, max180s per run. Preserve old
+bank loss and all controls; material requested-allocation reduction
+must be measured, not inferred from fewer checks.
+
+Independently screen actual complete allocation-site profile after
+preparation arm: source identity and scopes int_value, bool_value,
+slot_layout, prepare_mode, actual bank read path, verify/generate
+certificate and VM run. Compare exact result and profile completeness,
+do not attribute all scalar reconstruction to bank slot reads (it
+also serves arithmetic/comparison/literal results), nor sum overlapping
+inclusive attribution. If no authenticated meaningful isolated
+rebox opportunity, park without another speculative representation.
+If positive, prereg a genuinely independent source-bound next
+intervention; no fused/changed VM logical instructions or fuel,
+no production/native effect/interrupt claim.
