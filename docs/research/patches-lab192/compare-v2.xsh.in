@@ -1,0 +1,92 @@
+# Fictional immutable snapshot data only. No host lookup/retry/sleep/actions.
+type Snap = {id: Str, seen: Int, quota: Int, valid: Bool, stop: Bool}
+type Request = {key: Str, target: Int, strict: Bool, snapshots: List[Snap]}
+type Decision = {key: Str, id: Str, seen: Int, target: Int}
+error Route = Current(key: Str, id: Str, seen: Int, target: Int) | Ahead(key: Str, id: Str, seen: Int, target: Int) | Busy(key: Str, id: Str, quota: Int) | Empty(key: Str, target: Int)
+error Fault = Invalid(key: Str, id: Str, seen: Int)
+error Control = Stop(key: Str, id: Str)
+type All = Union[Route, Fault, Control]
+type Observed = {saved: Result[Decision, All], trace: List[Str]}
+type Report = {status: Str, key: Str, id: Str, seen: Int, target: Int, quota: Int}
+
+pure probe(q: Request, s: Snap) -> Result[Decision, All] {
+  if s.stop { return Err(Control.Stop(key: q.key, id: s.id)) }
+  if !s.valid or s.seen < 0 { return Err(Fault.Invalid(key: q.key, id: s.id, seen: s.seen)) }
+  if s.seen == q.target { return Err(Route.Current(key: q.key, id: s.id, seen: s.seen, target: q.target)) }
+  if s.seen > q.target { return Err(Route.Ahead(key: q.key, id: s.id, seen: s.seen, target: q.target)) }
+  if s.quota < 1 { return Err(Route.Busy(key: q.key, id: s.id, quota: s.quota)) }
+  Ok(Decision(key: q.key, id: s.id, seen: s.seen, target: q.target))
+}
+pure reverts(r: Result[Decision, All]) -> Bool {
+  match r {
+    Ok(d) => false
+    Err(e) => match e {
+      v is Route => false
+      v is Fault => true
+      v is Control => true
+    }
+  }
+}
+pure busy(r: Result[Decision, All]) -> Bool {
+  match r {
+    Ok(d) => false
+    Err(e) => match e {
+      v is Route => match v { Route.Busy {..} => true; else => false }
+      v is Fault => false
+      v is Control => false
+    }
+  }
+}
+pure attempt(q: Request, s: Snap) -> Observed {
+  var trace = [f"inspect:{q.key}:{s.id}"]
+  let r = probe(q, s)
+  if r is Ok(_) { trace += [f"plan:{q.key}:{s.id}"] }
+  if reverts(r) { trace += [f"attempt-revert:{q.key}:{s.id}"] }
+  trace += [f"attempt-close:{q.key}:{s.id}"]
+  Observed(saved: r, trace: trace)
+}
+pure attempts(q: Request) -> Observed {
+  var trace: List[Str] = []
+  var r: Result[Decision, All] = Err(Route.Empty(key: q.key, target: q.target))
+  var attempted = false
+  for s in q.snapshots {
+    if attempted { trace += [f"retry:{q.key}"] }
+    let next = attempt(q, s)
+    trace += next.trace
+    r = next.saved
+    if !busy(r) { break }
+    attempted = true
+  }
+  Observed(saved: r, trace: trace)
+}
+pure reconcile(q: Request) -> Observed {
+  let next = attempts(q)
+  var trace = next.trace
+  if reverts(next.saved) or (q.strict and busy(next.saved)) { trace += [f"outer-revert:{q.key}"] }
+  trace += [f"outer-close:{q.key}"]
+  Observed(saved: next.saved, trace: trace)
+}
+pure shown(status: Str, key: Str, id: Str, seen: Int, target: Int, quota: Int) -> Report {
+  Report(status: status, key: key, id: id, seen: seen, target: target, quota: quota)
+}
+pure classify(q: Request, r: Result[Decision, All]) -> Report {
+  match r {
+    Ok(d) => shown("change", d.key, d.id, d.seen, d.target, 0)
+    Err(e) => match e {
+      v is Route => match v {
+        Route.Current {key,id,seen,target} => shown("current", key, id, seen, target, 0)
+        Route.Ahead {key,id,seen,target} => shown("ahead", key, id, seen, target, 0)
+        Route.Busy {key,id,quota} => shown(if q.strict { "busy-failure" } else { "busy-defer" }, key, id, 0, 0, quota)
+        Route.Empty {key,target} => shown("empty", key, "", 0, target, 0)
+      }
+      v is Fault => match v { Fault.Invalid {key,id,seen} => shown("invalid", key, id, seen, 0, 0) }
+      v is Control => match v { Control.Stop {key,id} => shown("stop", key, id, 0, 0, 0) }
+    }
+  }
+}
+let fixtures: List[Request] = __FIXTURES__
+for q in fixtures {
+  let outcome = reconcile(q)
+  let r = classify(q, outcome.saved)
+  print f"{q.key}|{r.status}|{r.key}|{r.id}|{r.seen}|{r.target}|{r.quota}|{outcome.trace.join(",")}"
+}
