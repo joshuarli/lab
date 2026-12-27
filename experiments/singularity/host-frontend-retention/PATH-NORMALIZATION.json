@@ -1,0 +1,79 @@
+{
+  "scope": "Only exact local experiment and pinned executable directory prefixes in command/cwd/HOME/TMPDIR of eight receipt JSON files; nonpath values and all raw tool stdout/stderr unchanged. Original receipt hashes retained.",
+  "experiment_root_alias": "<experiment-root>",
+  "pinned_product_alias": "<pinned-product>",
+  "records": [
+    {
+      "file": "evidence/S1-S2.A1.receipt.json",
+      "original_sha256": "efd0d55bfb417fcc4be52422600c8ab5415b45eebe653e0019d9afb6a3800abf",
+      "normalized_sha256": "b94ecbe9a2352a25833b3761faf5d5056641c01cb4ccd92e2448d3b1a3a1cbe4",
+      "original_bytes": 1414,
+      "normalized_bytes": 1213,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S1-S2.A2.receipt.json",
+      "original_sha256": "2aeabcfdc76baa2f9c12812ce6bd7fede88a029a08bec3cf6efb7242c0f15a7e",
+      "normalized_sha256": "c7e114197344670429631bcbe4c4bee5e528c5c5f29d30870e5168b682baf33f",
+      "original_bytes": 1401,
+      "normalized_bytes": 1200,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S1-S2.B1.receipt.json",
+      "original_sha256": "29f30a0b45782a53104430acb91097c0aab5f824c67f575eed11bb5c2ad70962",
+      "normalized_sha256": "ce947e2d02370b0d504bf6aba2cc57de02d30bec93eda2378999b224d3513fbd",
+      "original_bytes": 1428,
+      "normalized_bytes": 1227,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S1-S2.B2.receipt.json",
+      "original_sha256": "43c8ce3d3b1453de3891f05fc535b6cdd745a155d54f5d88713eba767ad98a19",
+      "normalized_sha256": "ab436c2e1fc033e34bc5b39885b8d6fb9c97b8f617128fa9ae3aa293a92c2ed5",
+      "original_bytes": 1415,
+      "normalized_bytes": 1214,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S2-S3.A1.receipt.json",
+      "original_sha256": "ee788977fc2e70188ed114e6e1c0e9966a975939f4aaaa45e1e5b208956aa4cf",
+      "normalized_sha256": "5bab5fe3875d212af4a238574f9fe04314338974d8be4d74927496b249016ee1",
+      "original_bytes": 1426,
+      "normalized_bytes": 1225,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S2-S3.A2.receipt.json",
+      "original_sha256": "cfc2e3c4aa9309ad978a9f28617f5edd8e3a5accfe950470848685a18e092abd",
+      "normalized_sha256": "94949e740fada5c15d724014849c97b0b70b830897f9b2fcec7daee3f3943424",
+      "original_bytes": 1418,
+      "normalized_bytes": 1217,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S2-S3.B1.receipt.json",
+      "original_sha256": "afb1c090ade7daad688d4e041deed01c088e63be81d9bb44c067be1f4ae5599b",
+      "normalized_sha256": "b4d62e6b6c5080b9647b2f97f78b326c49f5d35a751e5b821440db3db823bfc3",
+      "original_bytes": 1427,
+      "normalized_bytes": 1226,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    },
+    {
+      "file": "evidence/S2-S3.B2.receipt.json",
+      "original_sha256": "70b8e19d7e2720be190c1efa882eb415b06a6d94c35ceb5644f7db0a11405d04",
+      "normalized_sha256": "73fec35f787e63d4e4bc701b1bcbe1f0e0c3d9daa4a130201f005b347d05a726",
+      "original_bytes": 1425,
+      "normalized_bytes": 1224,
+      "experiment_root_substitutions": 3,
+      "pinned_product_substitutions": 1
+    }
+  ]
+}
