@@ -1,0 +1,1634 @@
+[
+  {
+    "id": "lead-0",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "lead-127",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "lead-128",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "lead-255",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "two-low",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "two-high",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "two-bad-low",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "two-bad-high",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-e0-low",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-e0-overlong",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-e0-max",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-e1",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-ec",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-ed-low",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-ed-max",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-ed-surrogate",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-ee",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-ef",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-bom",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-bad-third",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "three-truncated",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f0-low",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f0-overlong",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f1",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f3",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f4-max",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f4-too-high",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-f5",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-bad-fourth",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-truncated",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "four-emoji",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "overlong-two",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "overlong-two-2",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "raw-nul",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "raw-invalid",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-two",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "2\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-four",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "4\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-continuation",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-negative",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-end",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-far",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-empty",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "continuation-low",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "continuation-high",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "continuation-below",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "continuation-above",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "continuation-absent",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "range-min",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "range-max",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "range-out",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "range-absent-zero",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "true\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "range-absent-nonzero",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "false\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "whole-scan",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "5\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "alias-rebind",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "20\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "20\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "present-zero-lazy",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "0\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "absent-lazy-overflow",
+    "oracle": "runtime",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:integer-overflow\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 3,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "vm:integer-overflow\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "negative-index-fallback",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "7\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "7\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "end-index-fallback",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "9\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "9\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "byte-last",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "255\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "255\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "byte-len",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "3\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "offset-overflow-dead",
+    "oracle": "success",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "stdout": "1\n",
+        "stderr": "",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-byte-index",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:byte-index-type\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:byte-index-type\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-receiver",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:byte-receiver\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:byte-receiver\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-byte-arity",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:method-arity\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:method-arity\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-fallback",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:fallback-type\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:fallback-type\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "wrong-bytes-arg",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:argument-type\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:argument-type\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "malformed-byte",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:lexical\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:lexical\n",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "id": "unsupported-bytes-slice",
+    "oracle": "refuse",
+    "rows": [
+      {
+        "route": "normal",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:statement\n",
+        "ok": true
+      },
+      {
+        "route": "forced",
+        "status": 2,
+        "signal": null,
+        "error": null,
+        "stdout": "",
+        "stderr": "refused:frontend:statement\n",
+        "ok": true
+      }
+    ]
+  }
+]
