@@ -118,3 +118,7 @@ real Cargo/Forge full executable build/run, including signature and
 dependency invalidation, with exact shipping static product and Full
 verification. Shard cache remains deferred absent stable per-unit identity
 and cross-unit semantic verification.
+
+
+## Execution deviations (append-only)
+- First launch precondition failed before any emitter invocation: Dot Cloud lacks external `/usr/bin/time` (exit 127 from timeout; exact anchor output empty). No package or candidate result was produced. Preserve failed log; use Bash built-in elapsed/user/sys timing instead (no max RSS report) in a fresh isolated workspace. Same preregistered package/oracle/byte/mtime controls and call budget; no eligibility or decision change.
