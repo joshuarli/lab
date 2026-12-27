@@ -1,5 +1,5 @@
 # LAB-21: Postfix guard removal, isolated toolchain qualification
-Status: accepted
+Status: running
 Priority: P0
 Effort: M
 
@@ -21,4 +21,9 @@ LAB-17 found 757/757 fleet parse roundtrips, 97/97 exposed accepted fixture expa
 Registered evidence, common migration patch, candidate-only patch including guide source/generated page and negative controls, exact hashes and build instructions. Separate candidate artifacts not promoted. Source-only receipt clearly distinguished from actual build/execution.
 
 ## Decision
-Pending.
+Pending. Source-only stack prepared in [patches-lab21](patches-lab21/README.md)
+and [registered evidence](../../lab/evidence/refresh/2026-12-27-lab21-guard-subtraction.md).
+Both patches check-apply; incumbent admits 8 old + 8 migrated + 1 invariant
+control. Candidate is unbuilt: shared build slot after LAB14, actual exporter
+regeneration, no source-built parity or author screen yet. Keep held; no product
+change.
