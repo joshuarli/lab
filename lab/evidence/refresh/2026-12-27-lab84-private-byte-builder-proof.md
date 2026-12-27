@@ -102,3 +102,17 @@ model do not authenticate proof or physical allocation. Future compiler must
 derive original reserve/failure/cancel/observer/source-region ownership
 evidence from verified typed IR and preserve actual behavior; otherwise
 fall back before effects. No compiler/product changes or shipping claims.
+
+## Supplemental certificate schema hardening (before rerun)
+
+V1 actual finite model and actual runtime witnesses passed. Final prototype
+interface review found extra descriptor keys ignored by the internal model:
+not an appropriate typed verifier boundary. Freeze V2 closed-schema check:
+only plain descriptor records with exact required fields, exact Boolean
+premise record, actual descriptor list, exact byte list and typed field.
+Seven independent malformed controls (extra descriptor field, missing
+required field, null descriptor, nonlist, nonbyte data, noninteger byte,
+nonrecord premises) must refuse. Original arithmetic, interval/case,
+fact/identity and schedule enumeration unchanged; compare every original
+model output field exactly; no new actual runtime run. These toy schemas
+remain internal and not authenticated XSH IR.
