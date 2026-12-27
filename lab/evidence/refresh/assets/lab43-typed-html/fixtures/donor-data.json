@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Beta_crate",
+    "source": "native",
+    "latest": "1.0.0-rc.1"
+  },
+  {
+    "name": "a",
+    "source": "native",
+    "latest": "2.0.0+build.5"
+  },
+  {
+    "name": "ab",
+    "source": "native",
+    "latest": "0.0.1"
+  },
+  {
+    "name": "abc",
+    "source": "native",
+    "latest": "1.0.0"
+  },
+  {
+    "name": "alpha",
+    "source": "native",
+    "latest": "0.2.0"
+  },
+  {
+    "name": "gamma",
+    "source": "native",
+    "latest": "0.1.0"
+  },
+  {
+    "name": "serde",
+    "source": "upstream",
+    "latest": "1.0.0"
+  },
+  {
+    "name": "serde_json",
+    "source": "upstream",
+    "latest": "1.0.9"
+  }
+]
