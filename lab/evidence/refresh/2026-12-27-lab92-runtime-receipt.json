@@ -1,0 +1,1431 @@
+{
+  "controls": [
+    {
+      "side": "A",
+      "mode": "normal",
+      "status": 0,
+      "stdout": "edge comparisons=105 mismatches=0 late_published=0\n",
+      "stderr": "",
+      "stdout_sha256": "70f433ad38f98566a34267c58abcf0468f8e71f25dc6c696be42f3a45279052c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "mode": "forced",
+      "status": 0,
+      "stdout": "edge comparisons=105 mismatches=0 late_published=0\n",
+      "stderr": "",
+      "stdout_sha256": "70f433ad38f98566a34267c58abcf0468f8e71f25dc6c696be42f3a45279052c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "mode": "normal",
+      "status": 0,
+      "stdout": "edge comparisons=105 mismatches=0 late_published=0\n",
+      "stderr": "",
+      "stdout_sha256": "70f433ad38f98566a34267c58abcf0468f8e71f25dc6c696be42f3a45279052c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "mode": "forced",
+      "status": 0,
+      "stdout": "edge comparisons=105 mismatches=0 late_published=0\n",
+      "stderr": "",
+      "stdout_sha256": "70f433ad38f98566a34267c58abcf0468f8e71f25dc6c696be42f3a45279052c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reference": [
+    {
+      "side": "A",
+      "mode": "normal",
+      "status": 0,
+      "stdout": "sqlite_version=3.54.1\nMISMATCH negative_control: row 0 column 2 native=INT:1 sqlite=INT:2\nMISMATCH negative_control: row 1 column 2 native=INT:2 sqlite=INT:1\nnegative_control: comparisons=17 mismatches=2\nfixed_cases=32 random_frames=520\ncomparisons=26657 mismatches=0\nWINDOW REFERENCE PASSED\n",
+      "stderr": "",
+      "stdout_sha256": "dcfa99bc64a2bcaa4b52a8d4bd03eca18bae74a9caba3d6cc0d75ca229b710a6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "mode": "forced",
+      "status": 0,
+      "stdout": "sqlite_version=3.54.1\nMISMATCH negative_control: row 0 column 2 native=INT:1 sqlite=INT:2\nMISMATCH negative_control: row 1 column 2 native=INT:2 sqlite=INT:1\nnegative_control: comparisons=17 mismatches=2\nfixed_cases=32 random_frames=520\ncomparisons=26657 mismatches=0\nWINDOW REFERENCE PASSED\n",
+      "stderr": "",
+      "stdout_sha256": "dcfa99bc64a2bcaa4b52a8d4bd03eca18bae74a9caba3d6cc0d75ca229b710a6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "mode": "normal",
+      "status": 0,
+      "stdout": "sqlite_version=3.54.1\nMISMATCH negative_control: row 0 column 2 native=INT:1 sqlite=INT:2\nMISMATCH negative_control: row 1 column 2 native=INT:2 sqlite=INT:1\nnegative_control: comparisons=17 mismatches=2\nfixed_cases=32 random_frames=520\ncomparisons=26657 mismatches=0\nWINDOW REFERENCE PASSED\n",
+      "stderr": "",
+      "stdout_sha256": "dcfa99bc64a2bcaa4b52a8d4bd03eca18bae74a9caba3d6cc0d75ca229b710a6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "mode": "forced",
+      "status": 0,
+      "stdout": "sqlite_version=3.54.1\nMISMATCH negative_control: row 0 column 2 native=INT:1 sqlite=INT:2\nMISMATCH negative_control: row 1 column 2 native=INT:2 sqlite=INT:1\nnegative_control: comparisons=17 mismatches=2\nfixed_cases=32 random_frames=520\ncomparisons=26657 mismatches=0\nWINDOW REFERENCE PASSED\n",
+      "stderr": "",
+      "stdout_sha256": "dcfa99bc64a2bcaa4b52a8d4bd03eca18bae74a9caba3d6cc0d75ca229b710a6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "profiles": [
+    {
+      "side": "A",
+      "case": "default",
+      "profile_sha256": "ad1d926e10e8cd03160d143e9fbeeecf9d248afadf66eb26714f0d0fbb4a4cfa",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 192,
+          "name": "compute_partition",
+          "line": 785,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25461,
+            "end": 26362
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 27700,
+            "end": 27738
+          },
+          "calls": 1,
+          "alloc_count": 209736,
+          "alloc_bytes": 19634860,
+          "step_edges": []
+        },
+        {
+          "index": 203,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26098,
+            "end": 26143
+          },
+          "calls": 12,
+          "alloc_count": 4585,
+          "alloc_bytes": 306276,
+          "step_edges": []
+        },
+        {
+          "index": 208,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26249,
+            "end": 26296
+          },
+          "calls": 144,
+          "alloc_count": 177693,
+          "alloc_bytes": 17557888,
+          "step_edges": []
+        },
+        {
+          "index": 213,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 84,
+          "alloc_count": 163332,
+          "alloc_bytes": 16379472,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 213,
+                "callee": 217,
+                "calls": 623
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 623,
+                "alloc_count": 44595,
+                "alloc_bytes": 8740316
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "default comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "32d477f41b656cd89f4df64e46adee7ebd02570b1d989746a8e53379840a5756",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "case": "whole",
+      "profile_sha256": "a1e3cf073c8ee9174caf6fc8b92d7852ceefb4ea613d3f1f46f0652094d77c12",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 171,
+          "name": "compute_partition",
+          "line": 785,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25461,
+            "end": 26362
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 27700,
+            "end": 27738
+          },
+          "calls": 1,
+          "alloc_count": 609325,
+          "alloc_bytes": 56304440,
+          "step_edges": []
+        },
+        {
+          "index": 181,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26098,
+            "end": 26143
+          },
+          "calls": 12,
+          "alloc_count": 1040,
+          "alloc_bytes": 95628,
+          "step_edges": []
+        },
+        {
+          "index": 186,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26249,
+            "end": 26296
+          },
+          "calls": 144,
+          "alloc_count": 577739,
+          "alloc_bytes": 54321212,
+          "step_edges": []
+        },
+        {
+          "index": 187,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 144,
+          "alloc_count": 551148,
+          "alloc_bytes": 52425532,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 187,
+                "callee": 191,
+                "calls": 1728
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 1728,
+                "alloc_count": 180696,
+                "alloc_bytes": 29027672
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "whole comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "9b177f37a86d79c8365b62973e57c5c35288a1172d4b5e6c1da4adc3d0db25ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "case": "collation",
+      "profile_sha256": "4e36eff9ba9f20111c6c4cddc95bcb89b1c7328e2232f9599c83f0572e8e52db",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 161,
+          "name": "compute_partition",
+          "line": 785,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25461,
+            "end": 26362
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 27700,
+            "end": 27738
+          },
+          "calls": 1,
+          "alloc_count": 236862,
+          "alloc_bytes": 27596024,
+          "step_edges": []
+        },
+        {
+          "index": 172,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26098,
+            "end": 26143
+          },
+          "calls": 12,
+          "alloc_count": 1040,
+          "alloc_bytes": 95628,
+          "step_edges": []
+        },
+        {
+          "index": 177,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26249,
+            "end": 26296
+          },
+          "calls": 72,
+          "alloc_count": 222026,
+          "alloc_bytes": 26535028,
+          "step_edges": []
+        },
+        {
+          "index": 178,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 72,
+          "alloc_count": 212070,
+          "alloc_bytes": 25779828,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 178,
+                "callee": 182,
+                "calls": 864
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 864,
+                "alloc_count": 74301,
+                "alloc_bytes": 17052968
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "collation comparisons=97 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "e9b3b192bfc667c0603aa5fbb4316907db263960fb0e626a50fdbf7427182bb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "case": "nth",
+      "profile_sha256": "e90c99297e398cfaeec978fe056728aa36521508ec0ce9714c2b65c7d80fff13",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 184,
+          "name": "compute_partition",
+          "line": 785,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25461,
+            "end": 26362
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 27700,
+            "end": 27738
+          },
+          "calls": 1,
+          "alloc_count": 36144,
+          "alloc_bytes": 2947344,
+          "step_edges": []
+        },
+        {
+          "index": 195,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26098,
+            "end": 26143
+          },
+          "calls": 12,
+          "alloc_count": 1040,
+          "alloc_bytes": 95628,
+          "step_edges": []
+        },
+        {
+          "index": 200,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26249,
+            "end": 26296
+          },
+          "calls": 84,
+          "alloc_count": 9854,
+          "alloc_bytes": 1197588,
+          "step_edges": []
+        }
+      ],
+      "status": 0,
+      "stdout": "nth comparisons=109 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "4105f15f92edf4c50a19eba7798cf7e07b466115a1352023d2a2d0f58ea1b6a7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "case": "ties",
+      "profile_sha256": "e286d42c94cd977ceb93c98c83b5c4166a5f8d62752393e13a2c31c6eac2d717",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 193,
+          "name": "compute_partition",
+          "line": 785,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25461,
+            "end": 26362
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 27700,
+            "end": 27738
+          },
+          "calls": 1,
+          "alloc_count": 117907,
+          "alloc_bytes": 10800130,
+          "step_edges": []
+        },
+        {
+          "index": 204,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26098,
+            "end": 26143
+          },
+          "calls": 12,
+          "alloc_count": 5176,
+          "alloc_bytes": 527124,
+          "step_edges": []
+        },
+        {
+          "index": 209,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 26249,
+            "end": 26296
+          },
+          "calls": 132,
+          "alloc_count": 87211,
+          "alloc_bytes": 8624166,
+          "step_edges": []
+        },
+        {
+          "index": 214,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 48,
+          "alloc_count": 75630,
+          "alloc_bytes": 7579150,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 214,
+                "callee": 218,
+                "calls": 268
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/A/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 268,
+                "alloc_count": 23552,
+                "alloc_bytes": 4220656
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "ties comparisons=157 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "0009a367617d30998b2abc355a31b5101f62c76cfa44a0281e2c6120500fbf45",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "case": "default",
+      "profile_sha256": "08d9fee1bdc4c61ef0bac4ddce703e49fbb6097c9a3fc03b3e3d9f674182ee57",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 192,
+          "name": "compute_partition",
+          "line": 799,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25864,
+            "end": 27253
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 28591,
+            "end": 28629
+          },
+          "calls": 1,
+          "alloc_count": 210762,
+          "alloc_bytes": 19942664,
+          "step_edges": []
+        },
+        {
+          "index": 204,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 26625,
+            "end": 26670
+          },
+          "calls": 12,
+          "alloc_count": 4584,
+          "alloc_bytes": 306252,
+          "step_edges": []
+        },
+        {
+          "index": 209,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 27012,
+            "end": 27059
+          },
+          "calls": 144,
+          "alloc_count": 177693,
+          "alloc_bytes": 17557256,
+          "step_edges": []
+        },
+        {
+          "index": 214,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 84,
+          "alloc_count": 163333,
+          "alloc_bytes": 16379496,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 214,
+                "callee": 218,
+                "calls": 623
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 623,
+                "alloc_count": 44597,
+                "alloc_bytes": 8777732
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "default comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "32d477f41b656cd89f4df64e46adee7ebd02570b1d989746a8e53379840a5756",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "case": "whole",
+      "profile_sha256": "8f1e0190331f2b34cb5243b6251c0a622f9cde0f39a4fddbbf05d602a34014b1",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 171,
+          "name": "compute_partition",
+          "line": 799,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25864,
+            "end": 27253
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 28591,
+            "end": 28629
+          },
+          "calls": 1,
+          "alloc_count": 60342,
+          "alloc_bytes": 6079107,
+          "step_edges": []
+        },
+        {
+          "index": 182,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 26625,
+            "end": 26670
+          },
+          "calls": 12,
+          "alloc_count": 1038,
+          "alloc_bytes": 95572,
+          "step_edges": []
+        },
+        {
+          "index": 187,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 27012,
+            "end": 27059
+          },
+          "calls": 12,
+          "alloc_count": 50272,
+          "alloc_bytes": 4942555,
+          "step_edges": []
+        },
+        {
+          "index": 188,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 12,
+          "alloc_count": 47837,
+          "alloc_bytes": 4756539,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 188,
+                "callee": 192,
+                "calls": 144
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 144,
+                "alloc_count": 16767,
+                "alloc_bytes": 2743041
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "whole comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "9b177f37a86d79c8365b62973e57c5c35288a1172d4b5e6c1da4adc3d0db25ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "case": "collation",
+      "profile_sha256": "0c0d2caf7c881aa61b56ea99060857c07db5c72280ee174f838ee3d8e1c3314f",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 161,
+          "name": "compute_partition",
+          "line": 799,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25864,
+            "end": 27253
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 28591,
+            "end": 28629
+          },
+          "calls": 1,
+          "alloc_count": 26321,
+          "alloc_bytes": 3112828,
+          "step_edges": []
+        },
+        {
+          "index": 173,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 26625,
+            "end": 26670
+          },
+          "calls": 12,
+          "alloc_count": 1038,
+          "alloc_bytes": 95572,
+          "step_edges": []
+        },
+        {
+          "index": 178,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 27012,
+            "end": 27059
+          },
+          "calls": 6,
+          "alloc_count": 19065,
+          "alloc_bytes": 2283196,
+          "step_edges": []
+        },
+        {
+          "index": 179,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 6,
+          "alloc_count": 18019,
+          "alloc_bytes": 2192748,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 179,
+                "callee": 183,
+                "calls": 72
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 72,
+                "alloc_count": 6475,
+                "alloc_bytes": 1457432
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "collation comparisons=97 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "e9b3b192bfc667c0603aa5fbb4316907db263960fb0e626a50fdbf7427182bb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "case": "nth",
+      "profile_sha256": "3225f26ddb0fec05a9b1f1e2d6d320a98a34247d5aff5992fa6f2c726ae89180",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 184,
+          "name": "compute_partition",
+          "line": 799,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25864,
+            "end": 27253
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 28591,
+            "end": 28629
+          },
+          "calls": 1,
+          "alloc_count": 37052,
+          "alloc_bytes": 3276860,
+          "step_edges": []
+        },
+        {
+          "index": 196,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 26625,
+            "end": 26670
+          },
+          "calls": 12,
+          "alloc_count": 1038,
+          "alloc_bytes": 95572,
+          "step_edges": []
+        },
+        {
+          "index": 201,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 27012,
+            "end": 27059
+          },
+          "calls": 7,
+          "alloc_count": 1515,
+          "alloc_bytes": 254020,
+          "step_edges": []
+        },
+        {
+          "index": 303,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 26929,
+            "end": 26976
+          },
+          "calls": 77,
+          "alloc_count": 8339,
+          "alloc_bytes": 943568,
+          "step_edges": []
+        }
+      ],
+      "status": 0,
+      "stdout": "nth comparisons=109 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "4105f15f92edf4c50a19eba7798cf7e07b466115a1352023d2a2d0f58ea1b6a7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "case": "ties",
+      "profile_sha256": "d39ece7869d00f703518272e991213979948e9058f2822d8e227268615ddb4c1",
+      "complete": true,
+      "drops": 0,
+      "omitted_path_calls": 0,
+      "execution_status": 0,
+      "sites": [
+        {
+          "index": 193,
+          "name": "compute_partition",
+          "line": 799,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25864,
+            "end": 27253
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 28591,
+            "end": 28629
+          },
+          "calls": 1,
+          "alloc_count": 118845,
+          "alloc_bytes": 11082374,
+          "step_edges": []
+        },
+        {
+          "index": 205,
+          "name": "frame_indices",
+          "line": 646,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 20910,
+            "end": 21351
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 26625,
+            "end": 26670
+          },
+          "calls": 12,
+          "alloc_count": 5175,
+          "alloc_bytes": 527100,
+          "step_edges": []
+        },
+        {
+          "index": 210,
+          "name": "call_value",
+          "line": 729,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 23526,
+            "end": 25459
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 27012,
+            "end": 27059
+          },
+          "calls": 132,
+          "alloc_count": 87210,
+          "alloc_bytes": 8623510,
+          "step_edges": []
+        },
+        {
+          "index": 215,
+          "name": "evaluate_aggregate",
+          "line": 704,
+          "definition_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 22668,
+            "end": 23524
+          },
+          "call_site_span": {
+            "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+            "start": 25409,
+            "end": 25452
+          },
+          "calls": 48,
+          "alloc_count": 75630,
+          "alloc_bytes": 7579150,
+          "step_edges": [
+            {
+              "edge": {
+                "caller": 215,
+                "callee": 219,
+                "calls": 268
+              },
+              "callee": {
+                "name": "step",
+                "line": 1011,
+                "definition_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/functions/aggregate.xsh",
+                  "start": 33469,
+                  "end": 34759
+                },
+                "call_site_span": {
+                  "file": "/tmp/lab92-window/B/src/rel/operators/window.xsh",
+                  "start": 23439,
+                  "end": 23470
+                },
+                "calls": 268,
+                "alloc_count": 23552,
+                "alloc_bytes": 4220656
+              }
+            }
+          ]
+        }
+      ],
+      "status": 0,
+      "stdout": "ties comparisons=157 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "0009a367617d30998b2abc355a31b5101f62c76cfa44a0281e2c6120500fbf45",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "stats": [
+    {
+      "side": "A",
+      "step": "A1",
+      "case": "whole",
+      "stats_sha256": "2c4c3c02665c2a1b623e9564a43c74684bfd8d4300f3e0cfa51235cfa2696ea4",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 804836,
+        "alloc_count": 664382,
+        "alloc_bytes": 61360550
+      },
+      "construction": {
+        "live_bytes": 3549577,
+        "peak_bytes": 17587368,
+        "alloc_count": 471650,
+        "alloc_bytes": 114201233
+      },
+      "controller": {
+        "live_bytes": 3358469,
+        "peak_bytes": 3552233,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "whole comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "9b177f37a86d79c8365b62973e57c5c35288a1172d4b5e6c1da4adc3d0db25ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "step": "A2",
+      "case": "whole",
+      "stats_sha256": "9a17cae5f1a17a9fe11fe65c210dc7794d0c0715a22e97f88a1d456e947f64a0",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 804836,
+        "alloc_count": 664382,
+        "alloc_bytes": 61360550
+      },
+      "construction": {
+        "live_bytes": 3549577,
+        "peak_bytes": 17587368,
+        "alloc_count": 471650,
+        "alloc_bytes": 114201233
+      },
+      "controller": {
+        "live_bytes": 3358469,
+        "peak_bytes": 3552233,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "whole comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "9b177f37a86d79c8365b62973e57c5c35288a1172d4b5e6c1da4adc3d0db25ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "step": "A1",
+      "case": "collation",
+      "stats_sha256": "63e449aa3eecbf91880bca15df50dcbe737b55315cc905af9986b5f1afa17bfd",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 562632,
+        "alloc_count": 274487,
+        "alloc_bytes": 31259235
+      },
+      "construction": {
+        "live_bytes": 3549585,
+        "peak_bytes": 17587376,
+        "alloc_count": 471650,
+        "alloc_bytes": 114201253
+      },
+      "controller": {
+        "live_bytes": 3358477,
+        "peak_bytes": 3552241,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "collation comparisons=97 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "e9b3b192bfc667c0603aa5fbb4316907db263960fb0e626a50fdbf7427182bb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "A",
+      "step": "A2",
+      "case": "collation",
+      "stats_sha256": "e4b53c0712590d83e7094244caef69473b53b28af0c782532e12db545b05aa73",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 562632,
+        "alloc_count": 274487,
+        "alloc_bytes": 31259235
+      },
+      "construction": {
+        "live_bytes": 3549585,
+        "peak_bytes": 17587376,
+        "alloc_count": 471650,
+        "alloc_bytes": 114201253
+      },
+      "controller": {
+        "live_bytes": 3358477,
+        "peak_bytes": 3552241,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "collation comparisons=97 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "e9b3b192bfc667c0603aa5fbb4316907db263960fb0e626a50fdbf7427182bb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "step": "B1",
+      "case": "whole",
+      "stats_sha256": "f2d861898dba3447ab829a25a79e4875ea92c1e9a19a9600f02dedb1e0143c17",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 802192,
+        "alloc_count": 115401,
+        "alloc_bytes": 11137061
+      },
+      "construction": {
+        "live_bytes": 3556223,
+        "peak_bytes": 17649990,
+        "alloc_count": 474107,
+        "alloc_bytes": 114862904
+      },
+      "controller": {
+        "live_bytes": 3364224,
+        "peak_bytes": 3558879,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "whole comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "9b177f37a86d79c8365b62973e57c5c35288a1172d4b5e6c1da4adc3d0db25ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "step": "B2",
+      "case": "whole",
+      "stats_sha256": "c324ad500a6cc2334526ea7f7983fda6c94e8558b7731d7a76041ded80d2f6ad",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 802192,
+        "alloc_count": 115401,
+        "alloc_bytes": 11137061
+      },
+      "construction": {
+        "live_bytes": 3556223,
+        "peak_bytes": 17649990,
+        "alloc_count": 474107,
+        "alloc_bytes": 114862904
+      },
+      "controller": {
+        "live_bytes": 3364224,
+        "peak_bytes": 3558879,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "whole comparisons=169 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "9b177f37a86d79c8365b62973e57c5c35288a1172d4b5e6c1da4adc3d0db25ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "step": "B1",
+      "case": "collation",
+      "stats_sha256": "4633451a874fa41276251676b70dcbd1cd5844bb76497e6d9e7b3c6157a866b7",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 565764,
+        "alloc_count": 63949,
+        "alloc_bytes": 6777947
+      },
+      "construction": {
+        "live_bytes": 3556231,
+        "peak_bytes": 17649998,
+        "alloc_count": 474107,
+        "alloc_bytes": 114862924
+      },
+      "controller": {
+        "live_bytes": 3364232,
+        "peak_bytes": 3558887,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "collation comparisons=97 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "e9b3b192bfc667c0603aa5fbb4316907db263960fb0e626a50fdbf7427182bb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "side": "B",
+      "step": "B2",
+      "case": "collation",
+      "stats_sha256": "f2ceeb558863cc13571cf60aa877a0c6e23afc83b43b5120dd6b5271b238fca3",
+      "tracking_active": true,
+      "runtime_status": 0,
+      "execution": {
+        "live_bytes": 0,
+        "peak_bytes": 565764,
+        "alloc_count": 63949,
+        "alloc_bytes": 6777947
+      },
+      "construction": {
+        "live_bytes": 3556231,
+        "peak_bytes": 17649998,
+        "alloc_count": 474107,
+        "alloc_bytes": 114862924
+      },
+      "controller": {
+        "live_bytes": 3364232,
+        "peak_bytes": 3558887,
+        "alloc_count": 4,
+        "alloc_bytes": 2656
+      },
+      "status": 0,
+      "stdout": "collation comparisons=97 mismatches=0\n",
+      "stderr": "",
+      "stdout_sha256": "e9b3b192bfc667c0603aa5fbb4316907db263960fb0e626a50fdbf7427182bb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
