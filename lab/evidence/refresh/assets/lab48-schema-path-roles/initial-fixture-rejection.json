@@ -1,0 +1,60 @@
+[
+  {
+    "tree": "A",
+    "step": "off",
+    "status": 2,
+    "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha": "54e3cb21d1dede5a4099f559d3fa65b9115bfdcd16b24f53fe294863be140880",
+    "stdout": "",
+    "stderr": "err[check.bare-print-ident]: field access and indexing in print require `$`; use `$ident.field` or `${expr}`\n  <scratch>/trees/A/entry.xsh:7:7\n  print failure.message\n        ^^^^^^^^^^^^^^^ field access and indexing in print require `$`; use `$ident.field` or `${expr}`\nhelp: use `$` shorthand -> $failure.message\n",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 6,
+      "policy": "off",
+      "entry": {
+        "lookup": "disabled",
+        "store": "none",
+        "proof": "none"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 0,
+          "ns": 0
+        },
+        "structure": {
+          "count": 0,
+          "ns": 0
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 0,
+          "ns": 0
+        }
+      }
+    }
+  }
+]

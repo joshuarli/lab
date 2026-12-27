@@ -1,0 +1,350 @@
+[
+  {
+    "tree": "A",
+    "step": "off",
+    "status": 0,
+    "stdout_sha": "9349e0d7c5e0fbdf21b90447ff7cee6744e53d2da5590f57d62df7d1d7155ee3",
+    "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "<scratch>/trees/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/trees/A/helper.xsh.Failure\n",
+    "stderr": "",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 6,
+      "policy": "off",
+      "entry": {
+        "lookup": "disabled",
+        "store": "none",
+        "proof": "none"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 0,
+          "ns": 0
+        },
+        "structure": {
+          "count": 0,
+          "ns": 0
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 0,
+          "ns": 0
+        }
+      }
+    }
+  },
+  {
+    "tree": "A",
+    "step": "enabled",
+    "status": 0,
+    "stdout_sha": "9349e0d7c5e0fbdf21b90447ff7cee6744e53d2da5590f57d62df7d1d7155ee3",
+    "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "<scratch>/trees/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/trees/A/helper.xsh.Failure\n",
+    "stderr": "",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 9,
+      "policy": "directory",
+      "entry": {
+        "lookup": "miss",
+        "store": "stored",
+        "proof": "none"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 0,
+          "ns": 0
+        },
+        "structure": {
+          "count": 0,
+          "ns": 0
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 0,
+          "ns": 0
+        }
+      }
+    }
+  },
+  {
+    "tree": "A",
+    "step": "repeat",
+    "status": 0,
+    "stdout_sha": "9349e0d7c5e0fbdf21b90447ff7cee6744e53d2da5590f57d62df7d1d7155ee3",
+    "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "<scratch>/trees/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/trees/A/helper.xsh.Failure\n",
+    "stderr": "",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 12,
+      "policy": "directory",
+      "entry": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "promoted"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 1,
+          "ns": 133490
+        },
+        "structure": {
+          "count": 1,
+          "ns": 9474
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 1,
+          "ns": 692568
+        }
+      }
+    }
+  },
+  {
+    "tree": "B",
+    "step": "off",
+    "status": 0,
+    "stdout_sha": "9349e0d7c5e0fbdf21b90447ff7cee6744e53d2da5590f57d62df7d1d7155ee3",
+    "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "<scratch>/trees/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/trees/A/helper.xsh.Failure\n",
+    "stderr": "",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 15,
+      "policy": "off",
+      "entry": {
+        "lookup": "disabled",
+        "store": "none",
+        "proof": "none"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 0,
+          "ns": 0
+        },
+        "structure": {
+          "count": 0,
+          "ns": 0
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 0,
+          "ns": 0
+        }
+      }
+    }
+  },
+  {
+    "tree": "B",
+    "step": "enabled",
+    "status": 0,
+    "stdout_sha": "9349e0d7c5e0fbdf21b90447ff7cee6744e53d2da5590f57d62df7d1d7155ee3",
+    "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "<scratch>/trees/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/trees/A/helper.xsh.Failure\n",
+    "stderr": "",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 18,
+      "policy": "directory",
+      "entry": {
+        "lookup": "miss",
+        "store": "stored",
+        "proof": "none"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 0,
+          "ns": 0
+        },
+        "structure": {
+          "count": 0,
+          "ns": 0
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 0,
+          "ns": 0
+        }
+      }
+    }
+  },
+  {
+    "tree": "B",
+    "step": "repeat",
+    "status": 0,
+    "stdout_sha": "9349e0d7c5e0fbdf21b90447ff7cee6744e53d2da5590f57d62df7d1d7155ee3",
+    "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "<scratch>/trees/A/helper.xsh.Failure\nok\nFailure.Bad\n<scratch>/trees/A/helper.xsh.Failure\n",
+    "stderr": "",
+    "receipt": {
+      "receipt": "xsh-prepared-cache",
+      "version": 1,
+      "pid": 21,
+      "policy": "directory",
+      "entry": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "promoted"
+      },
+      "modules": {
+        "disabled": 0,
+        "hit": 0,
+        "hit_checked": 0,
+        "miss": 0,
+        "rejected": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "units": {
+        "shared": 0,
+        "hit": 0,
+        "built": 0,
+        "none": 0,
+        "stored": 0,
+        "store_failed": 0,
+        "store_declined": 0
+      },
+      "phases": {
+        "decode": {
+          "count": 1,
+          "ns": 142424
+        },
+        "structure": {
+          "count": 1,
+          "ns": 9468
+        },
+        "proof": {
+          "count": 0,
+          "ns": 0
+        },
+        "full": {
+          "count": 1,
+          "ns": 760945
+        }
+      }
+    }
+  }
+]
