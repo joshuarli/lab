@@ -1,0 +1,9 @@
+warn[lint.redundant-close]: `root.close()` is redundant at scope exit
+  <FIXTURE>/plain-safe.xsh:3:1
+    let root = fs.open_root(dir)?
+    ----------------------------- this root is registered for scope cleanup
+    defer root.close()
+  ^^^^^^^^^^^^^^^^^^^^ scope cleanup closes this local root after its deferred actions
+note: Scope cleanup skips a root that was already explicitly closed.
+help: remove the explicit close and let scope cleanup release the root
+xsht lint: 1 file <TIMING-OMITTED>

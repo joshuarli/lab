@@ -1,0 +1,4 @@
+cleanup error [fs-root] at <FIXTURE>/capability-controls.xsh:53:3: could not remove temporary root: temporary root was moved or replaced; its directory was left in place
+err: validation: body-first
+executable: <PINNED-XSH>
+at <FIXTURE>/capability-controls.xsh:155:11-155:19

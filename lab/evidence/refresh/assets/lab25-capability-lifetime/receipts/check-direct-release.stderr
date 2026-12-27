@@ -1,0 +1,7 @@
+err[check.use-after-release]: `root` is used after it was released
+  <FIXTURE>/direct-release.xsh:4:3
+    root.close()
+    ------------ resource released here
+    root.exists(p".")
+    ^^^^ released local used here
+xsht check: 1 file <TIMING-OMITTED>

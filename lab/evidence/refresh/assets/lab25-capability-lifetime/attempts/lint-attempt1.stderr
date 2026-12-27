@@ -1,0 +1,4 @@
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/temporary-defer.xsh:19:39
+    Err(problem) => print "result=Err(${problem.kind})"
+                                        ^^^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead

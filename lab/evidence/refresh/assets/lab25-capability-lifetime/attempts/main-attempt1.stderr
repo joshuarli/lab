@@ -1,0 +1,50 @@
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:92:31
+          Err(second) => assert second.kind == first.kind and second.message == first.message
+                                ^^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:92:46
+          Err(second) => assert second.kind == first.kind and second.message == first.message
+                                               ^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:96:30
+          Err(third) => assert third.kind == first.kind and third.message == first.message
+                               ^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:96:44
+          Err(third) => assert third.kind == first.kind and third.message == first.message
+                                             ^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:98:33
+        print "all body errors: ${first.kind}"
+                                  ^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:132:45
+      Err(failure) => print "alias invalid: ${failure.kind}"
+                                              ^^^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.error-removed]: error `.kind` was removed; match exact variants or facets instead
+  <FIXTURE>/capability-controls.xsh:146:41
+      Err(problem) => print "result=Err(${problem.kind});body-first=${"body-first" in problem.message}"
+                                          ^^^^^^^^^^^^ error `.kind` was removed; match exact variants or facets instead
+
+err[check.ambiguous-grouping]: group a `??` that a comparison applies to
+  <FIXTURE>/capability-controls.xsh:151:18
+    let old_good = original.read_text() ?? "" == "original"
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ add parentheses around this operand
+note: the rule: `??` binds looser than a comparison, so without parentheses the fallback for this Str is the comparison's Bool
+help: add parentheses -> (original.read_text() ?? "")
+help: the line becomes: `let old_good = (original.read_text() ?? "") == "original"`
+
+err[check.ambiguous-grouping]: group a `??` that a comparison applies to
+  <FIXTURE>/capability-controls.xsh:152:23
+    let sentinel_good = sentinel.read_text() ?? "" == "replacement"
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^ add parentheses around this operand
+note: the rule: `??` binds looser than a comparison, so without parentheses the fallback for this Str is the comparison's Bool
+help: add parentheses -> (sentinel.read_text() ?? "")
+help: the line becomes: `let sentinel_good = (sentinel.read_text() ?? "") == "replacement"`

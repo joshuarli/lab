@@ -1,0 +1,11 @@
+temporary-defer 1
+temporary-defer fix=0 check=0
+temporary-bare 1
+temporary-bare fix=0 check=0
+temporary-block 0
+temporary-block fix=0 check=0
+plain-safe 1
+plain-safe fix=0 check=0
+negative 0
+negative fix=0 check=0
+direct-release check=2
