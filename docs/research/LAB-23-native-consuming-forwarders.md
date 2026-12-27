@@ -1,0 +1,25 @@
+# LAB-23: Can consuming-forwarder inference remove native XTS cursor copy/update traffic?
+Status: running
+Priority: P0
+Effort: M
+
+## Summary
+Extend LAB-15's result toward a higher-value actual XTS path. Study native cursor wrapper ownership separately from the admission blocker in `scanner.scan_word`. Receiving owner: XSH native compiler. This is research only, not a new product integration lane.
+
+## Motivation
+On the frozen actual XTS Tinyspy source7 interpreter profile, `scanner.scan` 3,913 calls/88.904 ms exclusive and `parser.expect` 1,780 calls/9.845 ms are meaningful paths. The native compiler already has Record `taken()` for direct copy/update, but not transitive consumption through forwarding wrappers. `expect`, `expect_token`, `expect_syntax` can return the original cursor or forward it once after scalar/borrowed field reads. Actual `name_token` requires the old token (`reserved_use(scanner.scan(state), state)`); this is a non-negotiable retained-state negative. Native scan still refuses from `scan_word`'s checked nested compound integer update.
+
+## Design
+- **Hypothesis and disproof:** a narrow two-field typed `Int += Int` store admits the actual blocking scanner root while preserving checked arithmetic and nested COW; then a separate forwarding-summary analysis identifies sound consuming branches without dropping snapshots or confounding admission gains. Refuse unsupported paths, invalid shape or uncertain ownership; reject any semantic divergence or no actual improvement.
+- **Scope:** first, admission only (`s.context.escaped_keywords += 1`, no generic path/checked constraints, no ownership edits); second, investigate consuming-forwarder summary and real call-edge last-use on pinned fresh full XTS. No production edits, no new runtime allocator/record layout, no heavy competing builds.
+- **Inputs/method:** [registered design](../../lab/evidence/refresh/2026-12-27-lab23-native-consuming-forwarders.md). Profile actual current unmodified consumer when resource queue allows; explicitly distinguish frozen old evidence from current source. Independent negative controls cover original snapshot, old token, lookahead, branch crossing, fault and interrupt/poll/cleanup. Native proof only with actual linked witness, not emitted coverage alone.
+- **Budget/decision:** bounded source/fixture/analysis now, no shared core build while LAB-14 integrated qualification active. Admit only if tests and actual unchanged package confirm; ownership benefit requires separate matched allocation evidence on real consumers. Defer or reject when exact block remains, not a speculative promotion.
+
+## Alternatives considered
+Generic assignment-path rewrite and new record representation are out of scope; LAB-14 and LAB-19 own related work. Existing record `taken` and verified COW are the starting point, not targets to replace. Interpreter Bytes handover already handles its intended exact shapes; do not count its work as new.
+
+## Open questions
+Fresh XTS source/profile and shared compiler availability must be resolved before a compiled experiment. Full scanner admission may expose additional refusal after nested store; stop and record it if so rather than broadening the patch.
+
+## Decision
+Pending.
