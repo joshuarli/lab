@@ -1,0 +1,82 @@
+--- original/versioning.xsh
++++ adapter/versioning.xsh
+@@ -14,6 +14,8 @@
+ use src.version.matcher
+ use src.version.names as symnames
+ use src.version.versions
++use lab66_layout as columns
++use lab87_g as selective
+ 
+ ## The parsed version scripts and dynamic lists of a request.
+ export type Sources = {scripts: List[assign.Script], lists: List[assign.Listing]}
+@@ -349,69 +351,5 @@
+ ## Decides versions and exports for the definitions of objects that won resolution. Anything the scripts decide is
+ ## checked here: an invalid pattern or a `.symver` name whose version is undefined fails the link.
+ export pure apply(objects: List[object.Object], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], wanted: request.Request, sources: Sources) -> Result[Applied, failure.LinkError] {
+-  if sources.scripts.is_empty() and sources.lists.is_empty() and !wanted.default_symver and wanted.exclude_libs.is_empty() and (wanted.output_kind is request.Shared or wanted.output_kind is request.Pie or wanted.output_kind is request.Exec) {
+-    let plain = plain_exports(objects, sites, libraries, wanted, wanted.output_kind is request.Shared)
+-    if plain != null { return Ok(plain ?? Applied(definitions: [], exported: {}, version: {}, hidden: {}, localized: {}, listed: {}, warnings: [])) }
+-  }
+-  let collected = collect(objects, sites, libraries, wanted.exclude_libs)
+-  let symbols = collected.symbols
+-  let shared = wanted.output_kind is request.Shared
+-  let created = if wanted.default_symver { [default_name(wanted)] } else { [] }
+-  let options = assign.Options(
+-    shared: shared,
+-    export_dynamic: wanted.export_dynamic,
+-    dynamic_list_data: wanted.dynamic_list_data,
+-    versions: created,
+-    foreign: foreign_names(libraries),
+-  )
+-  let done = assign.assign(sources.scripts, sources.lists, symbols, options)?
+-  let dynamic = wanted.output_kind is request.Pie or wanted.output_kind is request.Shared
+-  if dynamic and !wanted.allow_multiple_definition { refused_conflict(symbols, collected.weak, done.symbols)? }
+-  var patterns: List[versions.Pattern] = []
+-  for listing in sources.lists { patterns += listing.patterns }
+-  let compiled = matcher.build_list(patterns)?
+-  var exported: Map[Bool] = {}
+-  var version: Map[Str] = {}
+-  var hidden: Map[Bool] = {}
+-  var localized: Map[Bool] = {}
+-  var listed: Map[Bool] = {}
+-  for index, symbol in symbols {
+-    let placed = done.symbols[index]
+-    let key = symnames.key(symbol.name)
+-    exported[key] = placed.exported
+-    match placed.slot {
+-      assign.Local => localized[key] = true
+-      assign.Global => {
+-        if placed.exported and wanted.default_symver { version[key] = default_name(wanted) }
+-      }
+-      assign.Versioned(which, hidden_bit) => {
+-        if placed.exported {
+-          version[key] = definition_name(done.definitions, which)
+-          hidden[key] = hidden_bit
+-        }
+-      }
+-    }
+-    let base = name_base(symbol.name)
+-    let hit = if has_suffix(symbol.name) {
+-      matcher.listed_wild(compiled, base, symbol.demangled)
+-    } else {
+-      matcher.listed(compiled, base, symbol.demangled)
+-    }
+-    if hit { listed[key] = true }
+-  }
+-  var warnings: List[Str] = []
+-  if !wanted.undefined_version {
+-    for item in done.unmatched {
+-      warnings += [f"{item.source}: cannot assign version `{item.version}` to symbol `{item.name}`: symbol not found"]
+-    }
+-  }
+-  Ok(Applied(
+-    definitions: [definition.name for definition in done.definitions],
+-    exported: exported,
+-    version: version,
+-    hidden: hidden,
+-    localized: localized,
+-    listed: listed,
+-    warnings: warnings,
+-  ))
++  selective.apply([columns.transpose(unit) for unit in objects], sites, libraries, wanted, sources)
+ }
