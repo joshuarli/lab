@@ -1,0 +1,38 @@
+err[parse.expected-ident]: expected pure function name, found reserved word `run`
+  entry.xsh:38:6
+  pure run(seed: Int) -> Int {
+       ^^^ `run` is reserved and cannot be used as a name; rename it, for example `run_value`
+
+err[parse.command-call-expr]: command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+  entry.xsh:44:31
+  print (json.encode([run(-31), run(0), run(1), run(17), run(1000)])?)
+                                ^^^ command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+help: use `$` shorthand -> $run(0)
+
+err[parse.command-call-expr]: command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+  entry.xsh:44:39
+  print (json.encode([run(-31), run(0), run(1), run(17), run(1000)])?)
+                                        ^^^ command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+help: use `$` shorthand -> $run(1)
+
+err[parse.command-call-expr]: command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+  entry.xsh:44:47
+  print (json.encode([run(-31), run(0), run(1), run(17), run(1000)])?)
+                                                ^^^ command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+help: use `$` shorthand -> $run(17)
+
+err[parse.command-call-expr]: command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+  entry.xsh:44:56
+  print (json.encode([run(-31), run(0), run(1), run(17), run(1000)])?)
+                                                         ^^^ command args cannot contain call expressions; try `$run()` or wrap in `(run ...)`
+help: use `$` shorthand -> $run(1000)
+
+err[parse.expected-token]: expected `]` after list
+  entry.xsh:44:68
+  print (json.encode([run(-31), run(0), run(1), run(17), run(1000)])?)
+                                                                     ^ expected `]` after list
+
+err[parse.expected-token]: expected `)` after typed command argument
+  entry.xsh:44:69
+  print (json.encode([run(-31), run(0), run(1), run(17), run(1000)])?)
+                                                                      ^ expected `)` after typed command argument

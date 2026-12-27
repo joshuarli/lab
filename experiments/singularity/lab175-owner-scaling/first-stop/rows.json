@@ -1,0 +1,23 @@
+[
+  {
+    "tag": "P32-plain",
+    "variant": "P32",
+    "kind": "plain",
+    "argv": [
+      "/workspace/scratch/6e35abd95a32/lab34-release35e375-preflight/x86_64/xsh",
+      "entry.xsh"
+    ],
+    "rc": 2,
+    "stdout_bytes": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 2206,
+    "stderr_sha256": "6485e7cbdec8940000805e51934c8ab84b3e990719f97f893d4d41bace1c4c65",
+    "guard": {
+      "start_kib": 4676220,
+      "minimum_kib": 4676220,
+      "end_kib": 4676220,
+      "threshold_kib": 1572864,
+      "abort": null
+    }
+  }
+]
