@@ -1,0 +1,228 @@
+{"args":["ast","--format","json","000.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","001.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","002.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `]` after list\",\"start\":15,\"end\":15}]}\n","stderr":""}
+{"args":["ast","--format","json","003.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","004.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","005.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","006.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","007.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","008.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","oracle_script((case))","008.xsh"],"status":0,"signal":null,"error":null,"stdout":"008.xsh:1:let _lab70 = oracle_script(case)\n1 match\n","stderr":""}
+{"args":["ast","--at","26","--format","json","008.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":26,\"end\":32}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","009.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","block()","009.xsh"],"status":0,"signal":null,"error":null,"stdout":"009.xsh:1:let _lab70 = block()\n1 match\n","stderr":""}
+{"args":["ast","--at","18","--format","json","009.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":18,\"end\":20}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","010.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","expected_output((tool))","010.xsh"],"status":0,"signal":null,"error":null,"stdout":"010.xsh:1:let _lab70 = expected_output(tool)\n1 match\n","stderr":""}
+{"args":["ast","--at","28","--format","json","010.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":28,\"end\":34}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","011.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","nums((1), (40))","011.xsh"],"status":0,"signal":null,"error":null,"stdout":"011.xsh:1:let _lab70 = nums(1, 40)\n1 match\n","stderr":""}
+{"args":["ast","--at","17","--format","json","011.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":17,\"end\":24}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","012.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","nums((1), (5))","012.xsh"],"status":0,"signal":null,"error":null,"stdout":"012.xsh:1:let _lab70 = nums(1, 5)\n1 match\n","stderr":""}
+{"args":["ast","--at","17","--format","json","012.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":17,\"end\":23}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","013.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(first_pid) + (index)","013.xsh"],"status":0,"signal":null,"error":null,"stdout":"013.xsh:1:let _lab70 = first_pid + index\n1 match\n","stderr":""}
+{"args":["ast","--format","json","014.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","earliest_at((world))","014.xsh"],"status":0,"signal":null,"error":null,"stdout":"014.xsh:1:let _lab70 = earliest_at(world)\n1 match\n","stderr":""}
+{"args":["ast","--at","24","--format","json","014.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":24,\"end\":31}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","015.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","pending((world))","015.xsh"],"status":0,"signal":null,"error":null,"stdout":"015.xsh:1:let _lab70 = pending(world)\n1 match\n","stderr":""}
+{"args":["ast","--at","20","--format","json","015.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":20,\"end\":27}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","016.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","arp_target((frame))","016.xsh"],"status":0,"signal":null,"error":null,"stdout":"016.xsh:1:let _lab70 = arp_target(frame)\n1 match\n","stderr":""}
+{"args":["ast","--at","23","--format","json","016.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":23,\"end\":30}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","017.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(14) + (ihl)","017.xsh"],"status":0,"signal":null,"error":null,"stdout":"017.xsh:1:let _lab70 = 14 + ihl\n1 match\n","stderr":""}
+{"args":["ast","--format","json","018.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","log_line((request), (occurrence), (at))","018.xsh"],"status":0,"signal":null,"error":null,"stdout":"018.xsh:1:let _lab70 = log_line(request, occurrence, at)\n1 match\n","stderr":""}
+{"args":["ast","--at","21","--format","json","018.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":21,\"end\":46}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","019.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(address) - ((address) % (((4294967296) - (mask))))","019.xsh"],"status":0,"signal":null,"error":null,"stdout":"019.xsh:1:let _lab70 = address - address % (4294967296 - mask)\n1 match\n","stderr":""}
+{"args":["grep","((address) - (address)) % (((4294967296) - (mask)))","019.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["ast","--at","33","--format","json","019.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":33,\"end\":52}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","020.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","sender_argv((ctx), (args))","020.xsh"],"status":0,"signal":null,"error":null,"stdout":"020.xsh:1:let _lab70 = sender_argv(ctx, args)\n1 match\n","stderr":""}
+{"args":["ast","--at","24","--format","json","020.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":24,\"end\":35}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","021.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":22,\"end\":22}]}\n","stderr":""}
+{"args":["ast","--format","json","022.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(shard) * (8)","022.xsh"],"status":0,"signal":null,"error":null,"stdout":"022.xsh:1:let _lab70 = shard * 8\n1 match\n","stderr":""}
+{"args":["ast","--format","json","023.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(size) / (76)","023.xsh"],"status":0,"signal":null,"error":null,"stdout":"023.xsh:1:let _lab70 = size / 76\n1 match\n","stderr":""}
+{"args":["ast","--format","json","024.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(((blocks) * ((10) + (2047)))) / (2048)","024.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((((blocks) * (10)) + (2047))) / (2048)","024.xsh"],"status":0,"signal":null,"error":null,"stdout":"024.xsh:1:let _lab70 = (blocks * 10 + 2047) / 2048\n1 match\n","stderr":""}
+{"args":["ast","--at","13","--format","json","024.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":13,\"end\":33}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","025.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(first) / (4)","025.xsh"],"status":0,"signal":null,"error":null,"stdout":"025.xsh:1:let _lab70 = first / 4\n1 match\n","stderr":""}
+{"args":["ast","--format","json","026.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","frame((first_root), (100), (200), (7), (31))","026.xsh"],"status":0,"signal":null,"error":null,"stdout":"026.xsh:1:let _lab70 = frame(first_root, 100, 200, 7, 31)\n1 match\n","stderr":""}
+{"args":["ast","--at","18","--format","json","026.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":18,\"end\":47}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","027.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","frame((second_root), (104), (205), (2), (31))","027.xsh"],"status":0,"signal":null,"error":null,"stdout":"027.xsh:1:let _lab70 = frame(second_root, 104, 205, 2, 31)\n1 match\n","stderr":""}
+{"args":["ast","--at","18","--format","json","027.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":18,\"end\":48}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","028.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","frame((first_root), (100), (200), (1), (31))","028.xsh"],"status":0,"signal":null,"error":null,"stdout":"028.xsh:1:let _lab70 = frame(first_root, 100, 200, 1, 31)\n1 match\n","stderr":""}
+{"args":["ast","--at","18","--format","json","028.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":18,\"end\":47}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","029.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","frame((replacement_root), (500), (600), (3), (32))","029.xsh"],"status":0,"signal":null,"error":null,"stdout":"029.xsh:1:let _lab70 = frame(replacement_root, 500, 600, 3, 32)\n1 match\n","stderr":""}
+{"args":["ast","--at","18","--format","json","029.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":18,\"end\":53}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","030.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(10) + (index)","030.xsh"],"status":0,"signal":null,"error":null,"stdout":"030.xsh:1:let _lab70 = 10 + index\n1 match\n","stderr":""}
+{"args":["ast","--format","json","031.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(index) == ((2) and (replace))","031.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((index) == (2)) and (replace)","031.xsh"],"status":0,"signal":null,"error":null,"stdout":"031.xsh:1:let _lab70 = index == 2 and replace\n1 match\n","stderr":""}
+{"args":["ast","--format","json","032.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","-(1)","032.xsh"],"status":2,"signal":null,"error":null,"stdout":"","stderr":"xsht: unknown `xsht grep` option '-(1)'\n"}
+{"args":["ast","--format","json","033.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(used) + (available)","033.xsh"],"status":0,"signal":null,"error":null,"stdout":"033.xsh:1:let _lab70 = used + available\n1 match\n","stderr":""}
+{"args":["ast","--format","json","034.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(((blocks) - (blocks_free))) * (fragment_size)","034.xsh"],"status":0,"signal":null,"error":null,"stdout":"034.xsh:1:let _lab70 = (blocks - blocks_free) * fragment_size\n1 match\n","stderr":""}
+{"args":["ast","--at","13","--format","json","034.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":13,\"end\":35}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","035.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(1) + ((state) / ((65536) % (4)))","035.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((state) / (65536)) % (4))","035.xsh"],"status":0,"signal":null,"error":null,"stdout":"035.xsh:1:let _lab70 = 1 + state / 65536 % 4\n1 match\n","stderr":""}
+{"args":["grep","((1) + (state)) / ((65536) % (4))","035.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((state) / (65536))) % (4)","035.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (state)) / (65536)) % (4)","035.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["ast","--format","json","036.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(state) / ((256) % (300))","036.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((state) / (256)) % (300)","036.xsh"],"status":0,"signal":null,"error":null,"stdout":"036.xsh:1:let _lab70 = state / 256 % 300\n1 match\n","stderr":""}
+{"args":["ast","--format","json","037.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(1) + ((2) + ((32) + ((64) + ((128) + (8192)))))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((2) + ((32) + (((64) + (128)) + (8192))))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((2) + (((32) + (64)) + ((128) + (8192))))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((2) + (((32) + ((64) + (128))) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((2) + ((((32) + (64)) + (128)) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + (32)) + ((64) + ((128) + (8192))))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + (32)) + (((64) + (128)) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + ((32) + (64))) + ((128) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((((2) + (32)) + (64)) + ((128) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + ((32) + ((64) + (128)))) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + (((32) + (64)) + (128))) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((((2) + (32)) + ((64) + (128))) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((((2) + ((32) + (64))) + (128)) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((((2) + (32)) + (64)) + (128)) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + ((32) + ((64) + ((128) + (8192))))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + ((32) + (((64) + (128)) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + (((32) + (64)) + ((128) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + (((32) + ((64) + (128))) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + ((((32) + (64)) + (128)) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + (32))) + ((64) + ((128) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + (32))) + (((64) + (128)) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + (32)) + ((64) + ((128) + (8192)))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + (32)) + (((64) + (128)) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + ((32) + (64)))) + ((128) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (((2) + (32)) + (64))) + ((128) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + ((32) + (64))) + ((128) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + ((2) + (32))) + (64)) + ((128) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((((1) + (2)) + (32)) + (64)) + ((128) + (8192))","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + ((32) + ((64) + (128))))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + (((32) + (64)) + (128)))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (((2) + (32)) + ((64) + (128)))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (((2) + ((32) + (64))) + (128))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((((2) + (32)) + (64)) + (128))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + ((32) + ((64) + (128)))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + (((32) + (64)) + (128))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + ((2) + (32))) + ((64) + (128))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((((1) + (2)) + (32)) + ((64) + (128))) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + ((2) + ((32) + (64)))) + (128)) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (((2) + (32)) + (64))) + (128)) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((((1) + (2)) + ((32) + (64))) + (128)) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((((1) + ((2) + (32))) + (64)) + (128)) + (8192)","037.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((((1) + (2)) + (32)) + (64)) + (128)) + (8192)","037.xsh"],"status":0,"signal":null,"error":null,"stdout":"037.xsh:1:let _lab70 = 1 + 2 + 32 + 64 + 128 + 8192\n1 match\n","stderr":""}
+{"args":["ast","--format","json","038.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(1) + ((2) + ((32) + ((64) + (8192))))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((2) + (((32) + (64)) + (8192)))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + (32)) + ((64) + (8192)))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + (((2) + ((32) + (64))) + (8192))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(1) + ((((2) + (32)) + (64)) + (8192))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + ((32) + ((64) + (8192)))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (2)) + (((32) + (64)) + (8192))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + (32))) + ((64) + (8192))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + (32)) + ((64) + (8192))","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + ((2) + ((32) + (64)))) + (8192)","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) + (((2) + (32)) + (64))) + (8192)","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + (2)) + ((32) + (64))) + (8192)","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","(((1) + ((2) + (32))) + (64)) + (8192)","038.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((((1) + (2)) + (32)) + (64)) + (8192)","038.xsh"],"status":0,"signal":null,"error":null,"stdout":"038.xsh:1:let _lab70 = 1 + 2 + 32 + 64 + 8192\n1 match\n","stderr":""}
+{"args":["ast","--format","json","039.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(8) + ((64) + (8192))","039.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((8) + (64)) + (8192)","039.xsh"],"status":0,"signal":null,"error":null,"stdout":"039.xsh:1:let _lab70 = 8 + 64 + 8192\n1 match\n","stderr":""}
+{"args":["ast","--format","json","040.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":27,\"end\":27}]}\n","stderr":""}
+{"args":["ast","--format","json","041.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(owner) + ((separator) + (member))","041.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((owner) + (separator)) + (member)","041.xsh"],"status":0,"signal":null,"error":null,"stdout":"041.xsh:1:let _lab70 = owner + separator + member\n1 match\n","stderr":""}
+{"args":["ast","--format","json","042.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(((shard) - (11))) * (17)","042.xsh"],"status":0,"signal":null,"error":null,"stdout":"042.xsh:1:let _lab70 = (shard - 11) * 17\n1 match\n","stderr":""}
+{"args":["ast","--at","13","--format","json","042.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":13,\"end\":25}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","043.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(upper) - ((1000) * (((step) + (1))))","043.xsh"],"status":0,"signal":null,"error":null,"stdout":"043.xsh:1:let _lab70 = upper - 1000 * (step + 1)\n1 match\n","stderr":""}
+{"args":["grep","((upper) - (1000)) * (((step) + (1)))","043.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["ast","--at","28","--format","json","043.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":28,\"end\":38}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","044.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(((low) + (high))) / (2)","044.xsh"],"status":0,"signal":null,"error":null,"stdout":"044.xsh:1:let _lab70 = (low + high) / 2\n1 match\n","stderr":""}
+{"args":["ast","--at","13","--format","json","044.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":13,\"end\":25}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","045.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","-(876543211)","045.xsh"],"status":2,"signal":null,"error":null,"stdout":"","stderr":"xsht: unknown `xsht grep` option '-(876543211)'\n"}
+{"args":["ast","--format","json","046.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(9223372036854775807) / ((block_size) + (1))","046.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((9223372036854775807) / (block_size)) + (1)","046.xsh"],"status":0,"signal":null,"error":null,"stdout":"046.xsh:1:let _lab70 = 9223372036854775807 / block_size + 1\n1 match\n","stderr":""}
+{"args":["ast","--format","json","047.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":19,\"end\":19}]}\n","stderr":""}
+{"args":["ast","--format","json","048.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":23,\"end\":23}]}\n","stderr":""}
+{"args":["ast","--format","json","049.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":20,\"end\":20}]}\n","stderr":""}
+{"args":["ast","--format","json","050.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(((read_started_ms) - (1000))) * (1000000)","050.xsh"],"status":0,"signal":null,"error":null,"stdout":"050.xsh:1:let _lab70 = (read_started_ms - 1000) * 1000000\n1 match\n","stderr":""}
+{"args":["ast","--at","13","--format","json","050.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":13,\"end\":37}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","051.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(((read_finished_ms) + (1000))) * (1000000)","051.xsh"],"status":0,"signal":null,"error":null,"stdout":"051.xsh:1:let _lab70 = (read_finished_ms + 1000) * 1000000\n1 match\n","stderr":""}
+{"args":["ast","--at","13","--format","json","051.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":13,\"end\":38}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","052.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":20,\"end\":20}]}\n","stderr":""}
+{"args":["ast","--format","json","053.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":25,\"end\":25}]}\n","stderr":""}
+{"args":["ast","--format","json","054.xsh"],"status":2,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[{\"severity\":\"error\",\"code\":\"parse.expected-token\",\"message\":\"expected `)` after call arguments\",\"start\":24,\"end\":24}]}\n","stderr":""}
+{"args":["ast","--format","json","055.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(done) == (null)","055.xsh"],"status":0,"signal":null,"error":null,"stdout":"055.xsh:1:let _lab70 = done == null\n1 match\n","stderr":""}
+{"args":["ast","--format","json","056.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(size8k) == (8200)","056.xsh"],"status":0,"signal":null,"error":null,"stdout":"056.xsh:1:let _lab70 = size8k == 8200\n1 match\n","stderr":""}
+{"args":["ast","--format","json","057.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(writer) ?? (-(1))","057.xsh"],"status":0,"signal":null,"error":null,"stdout":"057.xsh:1:let _lab70 = writer ?? -1\n1 match\n","stderr":""}
+{"args":["ast","--format","json","058.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(maybe) != (null)","058.xsh"],"status":0,"signal":null,"error":null,"stdout":"058.xsh:1:let _lab70 = maybe != null\n1 match\n","stderr":""}
+{"args":["ast","--format","json","059.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(constant_positive_zero) == (constant_negative_zero)","059.xsh"],"status":0,"signal":null,"error":null,"stdout":"059.xsh:1:let _lab70 = constant_positive_zero == constant_negative_zero\n1 match\n","stderr":""}
+{"args":["ast","--format","json","060.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(constant_same_nan) != (constant_same_nan)","060.xsh"],"status":0,"signal":null,"error":null,"stdout":"060.xsh:1:let _lab70 = constant_same_nan != constant_same_nan\n1 match\n","stderr":""}
+{"args":["ast","--format","json","061.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(false) or (true)","061.xsh"],"status":0,"signal":null,"error":null,"stdout":"061.xsh:1:let _lab70 = false or true\n1 match\n","stderr":""}
+{"args":["ast","--format","json","062.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(true) and (false)","062.xsh"],"status":0,"signal":null,"error":null,"stdout":"062.xsh:1:let _lab70 = true and false\n1 match\n","stderr":""}
+{"args":["ast","--format","json","063.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(after) != (start)","063.xsh"],"status":0,"signal":null,"error":null,"stdout":"063.xsh:1:let _lab70 = after != start\n1 match\n","stderr":""}
+{"args":["ast","--format","json","064.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(available) and (available)","064.xsh"],"status":0,"signal":null,"error":null,"stdout":"064.xsh:1:let _lab70 = available and available\n1 match\n","stderr":""}
+{"args":["ast","--format","json","065.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(value) != (null)","065.xsh"],"status":0,"signal":null,"error":null,"stdout":"065.xsh:1:let _lab70 = value != null\n1 match\n","stderr":""}
+{"args":["ast","--format","json","066.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","millis((-(5)))","066.xsh"],"status":0,"signal":null,"error":null,"stdout":"066.xsh:1:let _lab70 = millis(-5)\n1 match\n","stderr":""}
+{"args":["ast","--at","19","--format","json","066.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":19,\"end\":23}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","067.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(refused()) ?? ((ready()) ?? (unexpected()))","067.xsh"],"status":0,"signal":null,"error":null,"stdout":"067.xsh:1:let _lab70 = refused() ?? ready() ?? unexpected()\n1 match\n","stderr":""}
+{"args":["grep","((refused()) ?? (ready())) ?? (unexpected())","067.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["ast","--at","20","--format","json","067.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":20,\"end\":22}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--at","31","--format","json","067.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":31,\"end\":33}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--at","47","--format","json","067.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":47,\"end\":49}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","068.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(refused()) ?? ((missing()) ?? (replacement()))","068.xsh"],"status":0,"signal":null,"error":null,"stdout":"068.xsh:1:let _lab70 = refused() ?? missing() ?? replacement()\n1 match\n","stderr":""}
+{"args":["grep","((refused()) ?? (missing())) ?? (replacement())","068.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["ast","--at","20","--format","json","068.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":20,\"end\":22}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--at","33","--format","json","068.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":33,\"end\":35}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--at","50","--format","json","068.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":50,\"end\":52}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","069.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","-((9223372036854775807) - (1))","069.xsh"],"status":2,"signal":null,"error":null,"stdout":"","stderr":"xsht: unknown `xsht grep` option '-((9223372036854775807) - (1))'\n"}
+{"args":["grep","(-(9223372036854775807)) - (1)","069.xsh"],"status":0,"signal":null,"error":null,"stdout":"069.xsh:1:let _lab70 = -9223372036854775807 - 1\n1 match\n","stderr":""}
+{"args":["ast","--format","json","070.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(total_annotated((slot))) ?? (-(1))","070.xsh"],"status":0,"signal":null,"error":null,"stdout":"070.xsh:1:let _lab70 = total_annotated(slot) ?? -1\n1 match\n","stderr":""}
+{"args":["ast","--at","28","--format","json","070.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[{\"kind\":\"paren\",\"name\":null,\"import_binding\":null,\"start\":28,\"end\":34}],\"diagnostics\":[]}\n","stderr":""}
+{"args":["ast","--format","json","071.xsh"],"status":0,"signal":null,"error":null,"stdout":"{\"findings\":[],\"diagnostics\":[]}\n","stderr":""}
+{"args":["grep","(1) == ((1) and (2))","071.xsh"],"status":1,"signal":null,"error":null,"stdout":"0 matches\n","stderr":""}
+{"args":["grep","((1) == (1)) and (2)","071.xsh"],"status":0,"signal":null,"error":null,"stdout":"071.xsh:1:let _lab70 = 1 == 1 and 2\n1 match\n","stderr":""}

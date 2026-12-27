@@ -1,5 +1,5 @@
 # LAB-70: An independently queried XSH expression frontend slice
-Status: running
+Status: completed
 Priority: P1
 Effort: L
 
@@ -21,4 +21,13 @@ full-shape query match required for a qualified structural case.
 No source evaluation or compiler/native/product integration.
 
 ## Decision
-Pending.
+**Refine narrow callable parser slice.** Fixed72 actual expression
+fragments,228 actual published Rust parser/grep queries,126 precedence-
+free alternatives.53 unique complete structural matches,254 source-
+extent nodes and30 actual CST group spans matched exactly by callable
+XSH parser;8 genuine Rust-wrapper malformed diagnostics and8 scope
+refusals, no partial AST;3 CLI leading-dash oracle holds. Both exact
+precedence/associativity mutants fail as intended (3/6 tree diffs).
+Ordering and unary ! positives absent; no raw AST span/full frontend,
+semantics/native or production claim. Code and full actual query
+receipts, replay and precise boundaries archived above.

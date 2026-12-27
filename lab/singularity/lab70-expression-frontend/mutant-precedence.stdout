@@ -1,0 +1,4 @@
+tree mismatch 19
+tree mismatch 35
+tree mismatch 43
+cases=72 qualified=53 refusals=16 held=3 held_accepted=3 nodes=231 group_spans=28 errors=3 token_diff=0 shape_diff=3 false_refusal=0 wrong_admission=0 partial=0 mixed_controls=3 left_controls=2

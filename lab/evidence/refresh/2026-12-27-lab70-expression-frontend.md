@@ -201,3 +201,129 @@ where exposed; absent classes explicit hold. Correctness of narrow
 component only, zero differences on qualified cases; no full parser,
 actual raw AST export, language semantics, compiled/native frontend,
 performance or production promotion.
+
+## Outcome (2026-12-27 UTC): refine callable narrow parser slice
+No production source change, build or actual expression evaluation.
+Exact LAB63 lexer code transplanted into reusable module: remove
+bottom fixture runner and unused runner types, export/document
+Token/Lexed and payload types and lex_flat, change interior doc
+comments to ordinary comments. Independently verified normalized
+noncomment/non-export/non-runner code exactly equal to LAB63 source.
+Pre-run corrections recorded append-only in pre-run.txt: byte-zero
+Buffer lastIndexOf selector fix before parser queries (initial
+and corrected exact selection SHA identical); check-required module
+docs, result type name, tokenization whitespace, idiomatic lint-only
+constructors/default and guard spellings. Source check and lint
+all4 files green before candidate execution. Frozen oracle unaltered.
+
+### Actual external query results
+Byte-streamed all44,559 exposed rows, screened 7,554 eligible
+nonsealed test source rows, 58,685 actual lexical RHS fragments.
+72 fixed distinct expressions in 13 overlapping classes, not
+invented synthetic expressions. Exact original source provenance
+(index, name, byte start, source SHA) in selection-summary.json.
+The selection is **standalone RHS fragment**, some malformed examples
+are truncated at original line boundary in multiline contexts; do not
+infer that their originating source program is malformed.
+**228 actual calls to published xsht, 126 complete precedence-free
+alternatives, 53 uniquely accepted structural query trees, 254 typed
+source-extent nodes, 30 independently observed actual Rust CST
+paren group spans.** Alternative query patterns use completely
+parenthesized structures and original atom text; only one actual
+Rust grep result matches the complete shape, all other alternatives
+zero. We did not use candidate to produce alternatives or choose
+matching structure. Group/call spans separately confirmed by actual
+published xsht ast --at, node extents derive from official token
+spans and Rust-selected structure; not a raw arena AST or proof of
+internal Rust node span identity.
+8 in-scope actual parser diagnostic refusals (all actual
+parse.expected-token from wrapper ast), plus 8 explicit scope refusals
+(7 parser-accepted, 1 parser-rejected). 3 explicit oracle holds, IDs32,
+45,69: leading '-' pattern rejected by xsht grep CLI option parsing
+(status2, exact diagnostic captured). Even ID69 has one positive
+alternative but another query refused by CLI, so **not uniquely
+qualified**. No adaptive repair or alternative substitution; candidate
+accepts all three but these successes do not count. Direct raw AST
+export remains unavailable. Preserve actual raw stdout/stderr/status
+and each query in raw-oracle.jsonl.
+
+### Callable XSH parser result
+`parse_expression(source:Str)->ParseResult` imports exact callable
+lexer. Bounded typed preorder AST with arities and lexical source
+extent, explicit group/call delimiters, source-complete Pratt parser,
+unsupported/malformed explicit empty AST. No feature evaluation.
+**All53 qualified accepted exact: 254 nodes (155 atoms, 66 binary,
+22 calls, 8 groups, 3 unary), 30 actual parenthesis span records;
+16 explicit no-partial refusals; 3 oracle holds separate. Zero
+token mismatches, shape/extent discrepancies, wrong admissions,
+false refusals, partial refusals.**
+Observed unique-query classes (overlap) include mixed arithmetic8,
+left chain8, right fallback2, fallback mix2, groups8, call8,
+multiargs8, comparison8, logical5, simple binary7, unary3 (other3
+held). Operators in qualified tree: +23, -6, %3, *7, /7,
+and4, or1, ==5, !=4, ??6, unary -3. Neither ordering < <= > >= nor
+unary ! had positive unique coverage in this selection; explicit
+unqualified axes, no invented fixtures, no broad complete grammar
+claim. Actual source IDs67,68 both uniquely selected right-assoc
+fallback call-chain structure, independent oracle.
+Mutant A additive power 5->6: exit1, exactly3 shape/extent errors
+(IDs19/35/43 all mixed-precedence controls), no other diff.
+Mutant B arithmetic right-operand min=power instead of power+1:
+exit1, exactly6 shape errors (IDs35/36/37/38/39/41 all left-chain
+controls), no other diff. Both mutations one-site, fixed actual
+oracle unchanged; no alternative based on candidate output.
+Wall times0.303s/0.362s/0.309s are qualification observations only.
+
+### Reproduction and exact hashes
+Use pinned 4201 xsht/xsh, host Node and actual exposed ZIP above;
+same commands on isolated scratch (only reading source fragments).
+The checked-in reusable modules, selector and actual oracle runner,
+compact query cases and raw receipts are under `lab/singularity/lab70-expression-frontend/`.
+Replay all actual queries:
+```sh
+unzip -p "$official_zip" | node select.mjs > selection.json
+node oracle.mjs "$PWD" "$xsht"
+jq '[.[]|{id,source,groups,tokens,oracle,why,tree}]' oracle-cases.json > runner-cases.json
+XSH_MODULE_PATH="$PWD" "$xsht" check lexer.xsh numeric.xsh parser.xsh runner.xsh
+XSH_MODULE_PATH="$PWD" "$xsht" lint lexer.xsh numeric.xsh parser.xsh runner.xsh
+XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off "$xsh" runner.xsh runner-cases.json
+```
+For offline repeat without parser queries, `oracle-compact.json`
+has identical actual query case JSON data; same jq projection produced
+byte-identical runner-cases.json, separately verified. Full selection
+JSON, generated wrapper files and duplicate formatted oracle output
+regenerated, not checked in. Mutants: create separate directories
+with exact lexer.xsh/numeric.xsh/runner.xsh, copy parser.xsh with one
+of these replacements; XSH_MODULE_PATH set to each directory, same
+runner-cases:
+```sh
+sed 's/return 5 when op in \["+", "-"\]/return 6 when op in ["+", "-"]/' parser.xsh
+sed 's/let right_minimum = if t.lexeme == "??" { precedence } else { precedence + 1 }/let right_minimum = if t.lexeme in ["??", "+", "-", "*", "\/", "%"] { precedence } else { precedence + 1 }/' parser.xsh
+```
+Hashes:
+- select.mjs bb396239a3f45a576a1f2d6773db2fc0dd57ad040386e277135a8a087bd28e9a
+- selection.json ab64d01cf1b74db8a36d9dd2842fca198cb27cef5c3bc9eef419e610a2a40eea
+- selection-summary.json 399a662cbed4d71ef3c448dde7cf23d641b9f81803b40ab0459fe8e4dc441f55
+- oracle.mjs f8a55fd0875237a43971d33020e9bf00ed3a11ea7ac9a678eda7ccd8a60b4a3a
+- oracle-cases.json e5842ff5ce0748cd392fba75a53442b8a1024cbef325dbfb05f94ec72507c07d
+- oracle-compact.json 29a16980780e354f83cec187e4bbc8ce9df7c93d52549dfb3d6526d92cdd0c18
+- raw-oracle.jsonl 9d035239771713ac15b6fe531737d4d35fd4c65448384227fed3190ddf424ab3
+- runner-cases.json 3846bd8b4489172a7dfd39ce711e8fb2dc5556d0fbda975fd815874f44379c5e
+- lexer.xsh 921ade11e774b353dbc5f324604aa7d8204d09418e5b5b910d8bf2662b3a16c0
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- parser.xsh 3958f572e64d8ae9d29ddfa6beec43914e24ba7823578046d344625b4f68b737
+- runner.xsh 831e65e3ccaa88dc4667754625dfe60e815baf2263d1a7a34bc18ad12c2178e8
+- positive.stdout 480338f33aec45109d37b00339764457f3a05e6fec110e85aa13e1872d4a8de2
+- mutant-precedence/parser.xsh 42e4619a9173b1ace96aed8804fcb58aefed83777e3cc36280d077cc84f8fea9
+- mutant-precedence.stdout cb2331141b49617657351069e7aa72ac4f6f75ea97798b1c1d0a50260387db10
+- mutant-associativity/parser.xsh 45f422255c274e018ccc9e96dba3b0d488486b15bcef4694c8a77ed6227053
+- mutant-associativity.stdout f9fc3915f69674ff5d49f2a7c59b51e847e8b249174cfe49a6d3c552ea26af61
+- pre-run.txt 201ad95e790fb2e3a8549c13972962568ec1aa7a4b99d9c2c0ab3cf3ea812f5b
+
+Refine independently qualified callable expression slice. The actual
+query-based structural oracle works well but raw expression AST/arena
+span export still missing and leading-dash query CLI transport
+produced actual holds. Need stronger parser grammar/fixture coverage
+(e.g. entire statement bodies, ordering, unary !, nested computed
+calls, richer expressions and real AST export) before full frontend/
+native/self-host conclusion. No production change or promotion.
