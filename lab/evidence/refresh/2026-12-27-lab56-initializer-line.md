@@ -131,3 +131,141 @@ Budget 2 checker-only exposed source invocations +22 handwritten
 checker controls and at most 24 accepted non-run runtime arms (12×2),
 30s each, five CPU minutes. No author program execution, sealed or raw
 pre5 reconstruction, model, build, product changes or parser candidate.
+
+## Results
+
+Exact preregistration 5fb06be0aadc92370cc74a21bf4437b4c039b58e pushed
+before all checking/runtime arms. **24 checker invocations** (two exact
+exposed inputs, 22 owned controls), **14 runtime arms** (seven accepted
+owned non-run controls, normal plus forced frames). No author/consumer
+execution, run-form execution, parser/grammar patch, model or sealed task
+read, host-side action from fixtures. No fixture repair.
+
+### Actual Luna evidence (not individual pre5 programs)
+
+The existing pre5 report found three of 25 rejected first programs with
+a first error from RHS on the following line. Those source examples are
+unavailable in the committed exposed corpus used here, so we cannot
+check their exact shape or infer that three share one particular grammar
+production. The one older exact exposed Luna source pair is informative
+but not a replacement for that cohort. Actual luna-pre4-test-merge-1
+submitted check exit2; six diagnostics exactly, five already-studied
+parse.not-prefix (lines 31,45,54,89 twice) and one
+parse.expected-expression at line88:16, generic "expected expression",
+no fix. Accepted counterpart check exit0. Its original block places
+verdict initializer = at line88 then starts if not history.pass ...
+on the following line; the accepted counterpart instead initializes
+var verdict: Str = "" and assigns within a separate if chain, plus
+negation changes. This is not a successful one-edit newline repair
+witness. No original/accepted program was modified or executed.
+
+### Incumbent grammar behavior
+
+Eight of the 22 owned checks accept; one of those is run-same (checker
+only). The remaining 14 reject as follows.
+
+| Control | Status / observed distinction |
+| --- | --- |
+| bare scalar, conditional, const, typed-list and commented initializer newline | each 2, parse.expected-expression |
+| ordinary assignment, assignment + postfix guard newline | each 2, same generic diagnostic |
+| run initializer newline | 2, same; same-line run form check0, neither form executed |
+| incomplete EOF, following declaration and following print | each 2, same |
+| following effectful call after missing initializer | 2, same |
+| backslash-continuation | 2, parse.line-continuation: outside a command |
+| independent Int-returning effectful call statement | 2, check.ignored-result |
+
+The generic parse.expected-expression occurred in 12 owned controls,
+at the unresolved separator/newline position, without a structured fix.
+It does not tell whether the next line is an intended initializer or a
+different statement. The error-family newline is already valid as a
+separate production. The source parser and formal rule protect which
+construct is allowed to continue, not a universal token rule.
+
+All 14 actually executed non-run control arms exit0 and agree in stdout
+and stderr across default and forced frames (empty stderr). Expected
+semantic outputs:
+
+| Accepted control | Exact stdout (escaped newlines) |
+| --- | --- |
+| scalar-same | 4\n |
+| conditional-same | yes 1\n |
+| grouped | 3\n |
+| operator-continuation | 3\n |
+| guard-same | 1\n |
+| effect-joined-expr | side effect\nafter\n |
+| type-family-newline | x\n |
+
+The checked hand-written conditional is the same semantic intent as the
+invalid newline variant, with immediately following if expression and
+exactly the selected branch's local side effect. Opening parentheses
+on the separator line allows a multiline expression, and binary
+operator continuation also works. Grouped and operator continuation
+both hash 1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2;
+the conditional output hash is
+a3cc2e7fd9e51df8e4963c844bd1e2c5ce7489aa2e5bffc9eb0d25f690861a80.
+This establishes concrete existing formatting alternatives, not candidate
+parser parity.
+
+### Why not blindly join all initializer newlines?
+
+The incomplete-control sources after = all fail even though the next
+line may be EOF, another declaration, a print command, or an ordinary
+expression. The effect-next-expr fixture (missing initializer, followed
+by mark()) rejects at parse stage. The explicit same-line
+let x = mark() checks and really invokes mark exactly once, producing
+side effect\nafter\n (SHA
+e442edc7cae55d143caf82fc4c09f62422aa2535fe2752ea3a2bc9eb8bf4b431).
+The independent mark() statement on its own rejects because its Int
+value is ignored. Thus blind join could hide an otherwise meaningful
+result-use decision and bind a value the author may not have intended.
+No candidate parser was implemented or actually shown to absorb code;
+this is a source-design counterexample to an unconditional automatic
+whitespace repair, not a regression claim about a prospective
+language. Similarly the separate guarded assignment and run-form
+production should not be conflated with binding boundaries.
+
+The only exact Luna source example has other simultaneous errors, and
+the new-guide pre5 aggregate has only three first errors in this
+category. The explicit guide already describes the rule. A narrowly
+contextual message when a mandatory binding separator sees NEWLINE
+could identify that the initializer must currently begin on the same
+line, suggesting same-line if or opening parenthesis. Such a message
+must not auto-join, excuse missing expressions, or silently introduce
+a new binding meaning. This generic parse failure is not a wrong
+diagnostic, and with this limited source evidence we filed no issue.
+
+## Decision
+
+**Keep existing initializer formatting** and prefer targeted
+explanation/diagnostic if future actual author data justifies it.
+This is a plausible candidate to simplify one guide exception but
+not an independently qualified grammar change. A real candidate
+would need exact Rust/formal grammar and error-recovery parity,
+including split type-close equals, comments/CRLF, missing initializer,
+next declaration/expression/command, guard, operator and existing
+error-family continuation; prove old valid code and effects unchanged.
+Until those and stronger fresh author evidence exist, hold this
+experiment at the demonstrated incumbent behavior. No global lexer
+continuation change, no automatic repair of author programs, no
+grammar patch, no model quality or speed claim.
+
+## Evidence and replay
+
+[Assets](assets/lab56-initializer-line/) hold all 22 exact owned
+sources, both exposed checker status/diagnostics, every checker status
+and diagnostic stdout, 14 runtime output pairs, original raw
+SHA ledger (checker timing stderr hashes only). Disposable scratch
+prefix only normalized; prereg manifest validates unchanged.
+Final SHA256SUMS 18697c731f72c310192d1fdcbe6326d5a912ef3a5f33845a39bb3e77c78752aa
+(79 entries; verified). No duplicate author files stored.
+
+Verify the registered xsht/xsh digests and original selected source
+checksums. Copy the two exact corpus files to separate private cwd
+as main.xsh; execute only xsht check --format json main.xsh,
+XSH_PREPARED_CACHE=off and XSH_MODULE_PATH set to private cwd,
+30s bound. Then copy fixed controls and check each with same arguments.
+Execute only the seven accepted non-run controls enumerated in
+run-status.tsv with exact xsh default/forced frames
+(XSH_INTERNAL_TEST_FORCE_FRAMES=1), cache off private cwd. Never
+execute run forms, rejected fixtures or author sources. Compare status,
+diagnostics and emitted bytes, not timing.

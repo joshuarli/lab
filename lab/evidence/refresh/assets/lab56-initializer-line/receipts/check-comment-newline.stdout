@@ -1,0 +1,1 @@
+{"code":"parse.expected-expression","severity":"error","message":"expected expression","file":"comment-newline.xsh","start_line":1,"start_column":9,"end_line":1,"end_column":56,"labels":[{"style":"primary","file":"comment-newline.xsh","start_line":1,"start_column":9,"end_line":1,"end_column":56,"text":"expected expression"}],"notes":[],"helps":[],"fixes":[]}
