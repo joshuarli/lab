@@ -6,6 +6,10 @@ This is the single plan for this repository: all current and future work, and th
 
 **Resume at the [agent handoff](#agent-handoff), updated 2026-12-25. Start with [resume here](#resume-here).**
 
+**2026-12-27.** XSH has lifted its general feature freeze. Follow
+[breakthrough research](#breakthrough-research) for the current priorities
+and the path from an experiment to a production proposal.
+
 **Joshua changed the lab's direction on 2026-12-23.** The lab now improves how
 well agents program in XSH, not how fast this Mac serves a model. The active
 campaign is [agent-first XSH](#agent-first-xsh).
@@ -186,7 +190,8 @@ systems work stays on the XSH and Stuff roadmaps.
 
 This repository owns the task contracts, independent judges, study designs,
 qualification evidence and pins. XSH owns the language, its tools and its
-guide, and a study's prototype merges there only on Joshua's decision.
+guide, and decides whether a prototype meets its
+[promotion criteria](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#continuous-qualified-evolution).
 Models, hosts and agents can change independently. Changing the author never changes how its work is judged.
 
 Follow [refresh](../.agents/skills/refresh/SKILL.md), [procedure](refresh.md) and [upstream contribution adaptation](../.agents/skills/upstream-pr-omlx/SKILL.md). Parity before optimization. Parallel read-only research/disjoint CPU preparation, serial GPU measurements, separate worktrees and caches. Within actual execution grant proceed without repetitive approval; park missing authority or hardware. Full manual-only. Conventional commits scoped to workstream, item ID in body. Fix reachable correctness/rollback defects separately; preserve evidence. No bespoke engine/scheduler/CLI outside the explicitly scoped xinfer experiment; no new metered inference routes. Ember on Joshua's included Muse subscription is the approved hosted author: send it Code Mode tasks and code from joshuarli and laputa-systems repositories only. Maintaining a small accepted fork delta and original improvements is expressly in scope.
@@ -237,15 +242,19 @@ not wait for that decision, or for publication and adoption.
 
 ### Breakthrough research
 
-Joshua's direction, 2026-12-26: stabilization freezes speculative merges, not
-research. Research may run several generations ahead of production.
+XSH completed stabilization on 2026-12-25. On 2026-12-27 Joshua lifted the
+general feature freeze. Research can run several generations ahead of production.
+Start a language study when it has a testable question, even if no consumer is blocked.
 
 - **XSH mainline** owns stability, correctness, compatibility, predictable
   performance and downstream adoption.
 - **The lab** owns competing designs, executable prototypes and differential
   testing, including deliberately breaking changes.
-- **Graduation** needs a compelling advantage against acceptance criteria fixed
-  before the run, and Joshua's decision to merge.
+- **Promotion** starts with independent evidence against criteria fixed before
+  the run. Send the candidate, controls, negative results and remaining limits
+  through [XSH's production gates](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#continuous-qualified-evolution).
+  Keep experiments, qualified implementations, releases and downstream adoption
+  distinct. Breaking changes require Joshua's explicit approval and a tested fleet migration.
 
 Spend about 80% of this research capacity on exploration and 20% on reproducing
 and qualifying promising results. Do not interrupt production delivery, and do
@@ -264,7 +273,7 @@ effects, may change the language and the compiler together.
 | Native representations | What do unboxed values, compact unions, allocation-free records and typed collections save? | P0 | [LAB-11](research/LAB-11-xld-dense-arrays.md), [LAB-12](research/LAB-12-unified-native-substrate.md) |
 | Zero-cost abstractions | Can fusion, specialization, escape analysis and monomorphization reduce a pipeline to one loop? | P0 | [LAB-7](research/LAB-7-stream-fusion.md) |
 | Compiler effect algebra | Which fine-grained inferred effects make aggressive transformations sound? | P0 | [LAB-5](research/LAB-5-optimization-discovery.md) |
-| Incremental compilation | Can fine-grained invalidation and persistent artifacts make edit-to-run nearly instant? | P1 | [LAB-20](research/LAB-20-native-package-invalidation.md) (actual package invalidation), then [LAB-8](research/LAB-8-preparation-cost-reattribution.md) |
+| Incremental compilation | Which prepared artifacts can move across worktrees while preserving invalidation? | P0 | [LAB-28](research/LAB-28-worktree-cache.md), [LAB-20](research/LAB-20-native-package-invalidation.md), [LAB-8](research/LAB-8-preparation-cost-reattribution.md) |
 | Self-hosting | Can the lexer, parser and compiler components be written in XSH? | P1 | [LAB-3](research/LAB-3-native-backend-lexer-slice.md) |
 
 **Language track:** what XSH means and how much of it there is.
@@ -285,16 +294,26 @@ first programs right.
 | --- | --- | --- |
 | Measured by | Compile time, run time and memory on real workloads | Luna's correct first programs and tokens per solved task |
 | Must hold | Same results as production XSH, by differential runs, and by proof where a model exists | Exact meaning written down; every effect on the mistake corpus and fleet programs listed |
-| To enter production | Qualified gain with no loss of correctness | Gain over production XSH on fresh tasks, an XSH RFC and an approved migration |
+| To enter production | Differential and performance qualification on real workloads | Gain over production XSH on fresh tasks, an XSH RFC, formal semantics and compatibility checks. Test migration for breaking changes. |
 
 Trying a language idea needs little: start [on paper](studies.md#order-of-work).
 Shipping one needs more than a substrate change, because the whole fleet
 has to follow.
 
-**Order.** In the substrate track, start with ownership, representations and
-zero-cost abstractions. In the language track, start with
-[LAB-13](research/LAB-13-typed-failure-sets.md), which asks whether XSH should infer
-and check the errors a function can return, and with subtraction beside it.
+**Order.** Test inferred ownership, compact representations and effect-aware
+optimization together in native code. On XLD, use [packed records](research/LAB-14-packed-record-collections.md)
+and [specialized ELF reads](research/LAB-42-validated-elf-header-load.md) to check
+when storage can be reused while preserving evaluation order and failures.
+Compare with [frame reuse](https://github.com/joshuarli/lab/pull/120) on XSQLite.
+In parallel, qualify portable preparation on XTS, including edits that must invalidate
+cached work. Keep whole-program timings separate from allocation measurements.
+
+Take [typed failures](research/LAB-13-typed-failure-sets.md) and captured effects
+to RFCs and consumer trials. Keep radical approaches to composing errors and
+control flow in Lab until independently qualified. Self-hosting proceeds
+independently of production compiler replacement. Revisit syntax subtraction
+selectively when new evidence warrants it.
+
 Measure each idea alone before combining it, so that a gain can be traced to its
 cause. Where two only make sense together,
 measure each alone, then both. Neon periodically runs such combinations of
@@ -303,7 +322,8 @@ XGit as workloads; xinfer runs on the m1-max host. XSH's
 [design questions](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#design-questions)
 give the background.
 
-**Current checkpoint (2026-12-27 UTC).** Work on independent experimental arms; never treat an admitted native function as executed or a measured allocation slice as a product speedup. Production promotion remains Joshua's decision.
+**Current checkpoint (2026-12-27 UTC).** Work on independent experimental arms.
+Verify actual native execution and measure the product before claiming a speedup.
 
 - **Representations:** [LAB-14](research/LAB-14-packed-record-collections.md) has an exhaustive 64-object GNU parser cohort with 45,828 real relocation rows. The isolated packed-layout mirror saves 69.8% retained requested bytes and 83.0% allocation requests; the integrated opt-in interpreter candidate stopped twice at the cloud memory guard and has no runtime result. [Larger-host handoff](../lab/lab14-integrated-layout/LARGER-HOST.md) preserves exact baseline/candidate patches, independent gates, input manifest and the required matching full compiler metadata. Do not retry on the constrained cloud or stack experiments. The [full-cohort relocatable link refusal](../lab/evidence/refresh/2026-12-27-lab14-relocatable-link.md) is a separate linker defect. [LAB-18](research/LAB-18-native-workload-provenance.md) found the original full-workload artifacts missing; current pinned regeneration is documented. [LAB-22](https://github.com/joshuarli/lab/pull/37) has actual typed reference controls but its physical observation build remains held. [LAB-29](research/LAB-29-xsqlite-representation.md) reproduced exact cold construction allocation traffic 6.24 GB versus execution 615 MB on a strictly matched XSQLite replay, no physical layout attribution or product tuning. [LAB-34](research/LAB-34-preparation-allocation-attribution.md) holds phase-specific attribution pending a published runtime containing already-merged telemetry. [Supplementary release gate](../lab/evidence/refresh/2026-12-27-lab34-phase-93645.md) found the workflow's displayed revision was not the actual shipped revision; no substituted measurement. Concrete future checker fact publication and effect summary observers remain held.
 - **Ownership and abstractions:** [LAB-15 and LAB-16](https://github.com/joshuarli/lab/pull/26) are distinct arms. Narrow ownership transfer saved 1.3% requested allocation bytes in a real donor loop; eager count-sink elimination removed measured list allocation events in two isolated typed donor loops, not full surrounding functions. [LAB-23](research/LAB-23-native-consuming-forwarders.md) records guarded source-only forwarder alternatives and 18 reference controls; matching B metadata must be rebuilt before emitted candidate execution, no native or performance claim. The [full XTS eager filter study](https://github.com/joshuarli/lab/pull/43) measured only ~0.01% root traffic saving; park that target. [LAB-30](research/LAB-30-dominated-operator-recognition.md) removes two dominated calls on an isolated real XTS source twin: −1.54% observed root allocation events and −2.44% requested bytes, timing inconclusive, checkpoint legality held. [LAB-37](research/LAB-37-union-singleton-reconstruction.md) separately observed −2.61% allocation events, −0.272% bytes on actual XTS; timing inconclusive. [LAB-42](research/LAB-42-validated-elf-header-load.md) is a larger real allocation opportunity: guarded repeated ELF header reads, entire 64-object typed result parity, all 450 smaller test executions; −16.61% execution requests, −6.96% requested bytes, unchanged peak, no native/whole-link or speed claim. Independent symbol/relocation screen LAB-51 finds existing direct scalar reads already allocation-free; do not duplicate them.
