@@ -58,3 +58,9 @@ on one line, otherwise exact same source and expectations. No execution yet.
 V3 check also rejected direct `.size` access on narrowed error (exit 2). V4
 uses the documented exact error payload pattern `Err(RowError.Partial {size})`
 and the same payload assertion. No runtime trial yet; no altered prediction.
+
+V4 checker accepted; first ten execution attempts confirmed predicted output
+and exit, but source audit detected prereg force-marker typo. `src/runtime/eval.rs:312`
+requires XSH_INTERNAL_TEST_FORCE_FRAMES=1, not XSH_FORCE_FRAMES. First mislabeled
+forced attempts do NOT count as forced-route evidence. Repeat only using
+canonical marker plus witness in actual observer output. No changed fixture.
