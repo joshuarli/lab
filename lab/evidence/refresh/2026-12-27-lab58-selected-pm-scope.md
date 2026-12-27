@@ -25,3 +25,36 @@ For read-only manifest observation, parse actual cache manifest file envelope st
 ## Preflight correction before any PM invocation
 
 The catalog source SHA line above dropped four hex digits in transcription. The actual source read before prereg from the already fixed archive and independently freshly extracted bytes both SHA-256 b4889e9bb57f268150163c45180ecd66c136d24816d2bdda83ea8ec7295b5760. Initial preflight stopped at malformed checksum syntax, before any PM command. Fixed full digest only; archive/entry/module/fixture inputs and seven-command gate unchanged. Exact vmlib staged bytes verified against all three lock component SHA256. No workload run consumed.
+
+
+## Result — actual selected scope works, both command closures identical
+
+Exact prereg 8cca56490b74428451d66497b16227cd473e3faa and preflight correction 01dc2a7598a424a7ddc1346f539f7d69aa084381 written before first actual invocation. Exact source archive, binary, locked vmlib component and fixture SHA all matched. Source+fixture 53-file manifest SHA208c6d832fb2a1483bba721648ca7b631c2500b559388515b8e08724b34fd476 identical before and after, no symlinks or writes, private empty store remained empty. All seven fixed actual invocations rc0/empty stderr, exact A stdout SHA98aeaa73e3a07eadbdf1c6e6d454728c7bbcaeb12ea8f8b3da4b1004c2ca4049 and B stdout SHA1e0accd5a54df7cdb1dccfc0e584bfabbd34d10ef8ee21e70f2ba0529d5b4494, cached exact independent off outputs. 14 start/end memory guard samples min5,070,004KiB versus threshold1,572,864, no guard abort, no timing measured. Actual source projection receipts:
+
+| Fixed actual invocation | interface lookup/store/proof | command lookup/store/proof | dynamic module events |
+|---|---|---|---|
+| A off store verify | disabled / none / none | disabled / none / none | zero |
+| B off repo check | disabled / none / none | disabled / none / none | disabled4, store-none4 |
+| A cold | miss / stored / none | miss / stored / none | zero |
+| A repeat | hit / none / promoted | hit / none / promoted | zero |
+| B cold | miss / stored / none | miss / stored / none | miss4, stored4 |
+| B repeat | hit / none / promoted | hit / none / promoted | hit4, store-none4 |
+| A return | hit / none / trusted | hit / none / trusted | zero |
+
+All actual receipts are version1 and exactly two preparations interface then command, no canceled; unit receipt fields all zero. B cold's additional interface miss agrees with known selected-signature argv-image behavior, not proof full interface data recomputed at high cost.
+
+### Actual manifest topology and prior-image stability
+
+Read-only [manifest shape decoder](../../lab58-selected-pm-scope/manifest-shapes.pl) applies source envelope structure described in prereg (magic/header/length/key/tag/bounds/path rows). It does not recompute BLAKE3 seal or validate actual code; actual XSH receipt/verifier remains trust authority. Seven actual manifests decoded, raw normalized shapes SHA f88af96617cfe47d3a00d389a1d05b9d2f2f3daf8e4d01a64948cd3e34155475. Synthetic scratch prefix normalized to <scratch>; no cache payload bytes uploaded.
+
+- One projected interface manifest key698c4f5e8b6319566eedaa4e96f835fbfd4dae3864c54ab6296b8ab826cc27d7, 170B, zero f/a/c/-/s/l rows. Direct evidence of interface projection not loading module sources, per actual source.
+- Two actual projected command manifests key db558518a30a610e643516c0feb721e36c7588fea2a700badd7d6f569e83bd32 (A), 9d3f5ff2d4af573cb4f408a3f6e93b374488310d6dbb4fa5122a9226d8e9643f (B), each 13,766B. Each has **33 canonical static source rows (f)**, 7 embedded stdlib rows (hash/json/process/sqlite/template/tui/unix), 107 alias rows (a), 5 missing-path observations (-), zero c/l. Entire normalized rows (including order, alias/missing probes), f arrays and layout digest aecaffbea40de60427a7226c6873a78a14090a40fb56623c47d931292792bfad exact equal across A/B. Distinct selected command images and command manifest keys, identical static closure includes e.g. pm/execute.xsh, build.xsh, remote.xsh, generation.xsh and exact vmlib/c_build.xsh although only safe store verification/catalog checking executed. This is concrete closure-level overlap, not a per-function checker count, proof of all unrelated code checked, or measured duplication cost.
+- Four unprojected module manifests, 170B each with no dependent rows, correspond to B's four dynamic meta package fixture loads; observed B cold misses/stores4 and B repeat hits4 independently. No dynamic unit cache hit claim (unit counters zero).
+
+A cold 6 nonproof files/529,429B; A repeat exact same nonproof snapshot. B cold 18 nonproof files/1,170,468B (distinct command/cache images plus four dynamic fixture module images and manifests). Shared interface key45206a8e09992aa38e83bc383de5bfa78319c4d0aed51bd33c3fa19b1d83ac22 gained command-5 image (21,131B), prior command-17 image (21,112B) unchanged. Its .cli.xshprep index at same key/file/14,365B was rewritten, SHA8a5ff973e2030decf116125dc52501d494bf0e8330eb9157955f5a38aed11dbe→44e75c741d8e7f65d790c1f307619b6aa4beec6b87fbd34bc95861627c05311a. Old bytes not retained beyond hash, do not infer changed internal index fields. All earlier actual command body images and manifests retained byte-identical (compare snapshots); index rewrite explicitly separate. A actual command scope key042e51b9... command-17 image465,651B and B scope key5991b54a... command-5 image580,201B, distinct. B-repeat and A-return all18 nonproof identities and hashes exact B-cold unchanged, earlier A reused. Ordinary proof sidecars/fingerprint recorded separately. File sizes are observed storage, not runtime RSS/cost.
+
+### Decision and held next step
+
+Existing selected interface/command separation and repeat/return reuse confirmed in genuine PM. Interface projection actually excludes all module-source rows. Cold distinct commands both independently miss despite identical recorded static closure; dynamic recipe-module cache already reuses on repeated B. This establishes useful source-closure overlap for real scoped commands, not measured static checker calls, savings or a failing correctness gate. Worth a *later* scoped observation of command-independent checked module/fact sharing under a portable typed owner/source/argument-domain/dependency validity contract, only after actual phase-allocation telemetry identifies material cost. Preserve source/owner identity, selected-body/error diagnostics and span mapping, type/effect and resource facts, manifest negative/alias observations and exact Full verifier. Do not relax key or verification, do not share arbitrary declaration tables or claim entire modules were separately checked from f row equality. No production edits; no new research build. Original LAB34 actual release gate remains separately held.
+
+[Raw lossless receipt archive](../../lab58-selected-pm-scope/raw-receipts.json) blob d6b83ffff2e9988e6300d92dcd963acdc0b6efcf independently fetched back byte-identical. 47 exact UTF8 files /73,132 raw bytes (46 original raw receipts and manifest SHA acec3a7c56e56ccb316660d6cee9e0a3c6e9b6fb09f03e5819fb8eb961035c2b), each path/size/hash and exact text. Includes normalized manifest rows, source-before/after, cache snapshots, all status/stdout/stderr/guard/receipts and digest preflight correction. No binaries, generated source or real package data.
