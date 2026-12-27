@@ -1,0 +1,4 @@
+err[check.try-error]: incompatible propagated error
+  probe-narrow.xsh:40:18
+    let observed = lab_read(e,q)?
+                   ^^^^^^^^^^^^^^ cannot propagate LabRead from function returning Union[LabCatalog, LabVerify]

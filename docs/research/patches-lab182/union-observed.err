@@ -1,0 +1,39 @@
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:68:9
+          LabCatalog.Missing {key} => lab_report_value("missing",key,0,0,"","")
+          ^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:69:9
+          LabCatalog.Ambiguous {key,count} => lab_report_value("duplicate",key,count,0,"","")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:70:9
+          LabRead.Unavailable {key,attempt,readyAfter} => {
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:73:9
+          LabRead.Stale {key,requested,actual} => lab_report_value("stale",key,requested,actual,"","")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:74:9
+          LabVerify.Size {key,expected,actual} => lab_report_value("size",key,expected,actual,"","")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:75:9
+          LabVerify.Digest {key,expected,actual} => lab_report_value("digest",key,0,0,expected,actual)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.pattern-type]: error variant pattern does not match value type
+  union-observed.xsh:76:9
+          LabPlan.Conflict {key,current,target} => lab_report_value("conflict",key,current,target,"","")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ error variant pattern does not match value type
+
+err[check.match-value-exhaustive]: value-producing match must be exhaustive: missing member(s) `LabCatalog, LabRead, LabVerify, LabPlan`
+  union-observed.xsh:67:13
+        match e {
+              ^ value-producing match must be exhaustive: missing member(s) `LabCatalog, LabRead, LabVerify, LabPlan`

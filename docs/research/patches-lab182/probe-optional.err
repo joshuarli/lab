@@ -1,0 +1,4 @@
+err[check.match-value-exhaustive]: value-producing match must be exhaustive: missing variant(s) `Missing`
+  probe-optional.xsh:53:13
+        match e {
+              ^ value-producing match must be exhaustive: missing variant(s) `Missing`

@@ -1,0 +1,60 @@
+type Entry={key:string,revision:number,size:number,digest:string,readyAfter:number};
+type Request={key:string,revision:number,size:number,digest:string,attempt:number,current:number};
+type Fixture={id:string,catalog:Entry[],requests:Request[]};
+type Decision={status:"change"|"current",key:string,current:number,target:number};
+type CatalogError={tag:"missing",key:string}|{tag:"duplicate",key:string,count:number};
+type ReadError={tag:"unavailable",key:string,attempt:number,readyAfter:number}|{tag:"stale",key:string,requested:number,actual:number};
+type VerifyError={tag:"size",key:string,expected:number,actual:number}|{tag:"digest",key:string,expected:string,actual:string};
+type PlanError={tag:"conflict",key:string,current:number,target:number};
+type PipelineError=CatalogError|ReadError|VerifyError|PlanError;
+type Result<T,E>={ok:true,value:T}|{ok:false,error:E};
+type Observed={result:Result<Decision,PipelineError>,trace:string[]};
+function lookup(catalog:Entry[],key:string):Result<Entry,CatalogError>{
+ const hits=catalog.filter(e=>e.key===key);
+ if(!hits.length)return {ok:false,error:{tag:"missing",key}};
+ if(hits.length!==1)return {ok:false,error:{tag:"duplicate",key,count:hits.length}};
+ return {ok:true,value:hits[0]};
+}
+function read(e:Entry,q:Request):Result<Entry,ReadError>{
+ if(q.attempt<e.readyAfter)return {ok:false,error:{tag:"unavailable",key:q.key,attempt:q.attempt,readyAfter:e.readyAfter}};
+ if(q.revision!==e.revision)return {ok:false,error:{tag:"stale",key:q.key,requested:q.revision,actual:e.revision}};
+ return {ok:true,value:e};
+}
+function verify(e:Entry,q:Request):Result<Entry,VerifyError>{
+ if(q.size!==e.size)return {ok:false,error:{tag:"size",key:q.key,expected:q.size,actual:e.size}};
+ if(q.digest!==e.digest)return {ok:false,error:{tag:"digest",key:q.key,expected:q.digest,actual:e.digest}};
+ return {ok:true,value:e};
+}
+function plan(e:Entry,q:Request):Result<Decision,PlanError>{
+ if(q.current>e.revision)return {ok:false,error:{tag:"conflict",key:q.key,current:q.current,target:e.revision}};
+ return {ok:true,value:{status:q.current===e.revision?"current":"change",key:q.key,current:q.current,target:e.revision}};
+}
+function pipeline(catalog:Entry[],q:Request):Observed{
+ const trace=["lookup:"+q.key];const e=lookup(catalog,q.key);
+ if(!e.ok)return {result:e,trace};
+ trace.push("read:"+q.key);const observed=read(e.value,q);
+ if(!observed.ok)return {result:observed,trace};
+ trace.push("verify:"+q.key);const verified=verify(observed.value,q);
+ if(!verified.ok)return {result:verified,trace};
+ trace.push("plan:"+q.key);return {result:plan(verified.value,q),trace};
+}
+function batch<A,B>(f:(x:A)=>B,xs:A[]):B[]{return xs.map(f);}
+function show(r:Result<Decision,PipelineError>):string{
+ const t=(status:string,key:string,n=0,m=0,s="",v="")=>[status,key,n,m,s,v].join(":");
+ if(r.ok)return t(r.value.status,r.value.key,r.value.current,r.value.target);
+ const e=r.error;
+ switch(e.tag){
+  case "missing":return t("missing",e.key);
+  case "duplicate":return t("duplicate",e.key,e.count);
+  case "unavailable":return e.attempt<2?t("retry",e.key,e.attempt+1,e.readyAfter):t("defer",e.key,e.attempt,e.readyAfter);
+  case "stale":return t("stale",e.key,e.requested,e.actual);
+  case "size":return t("size",e.key,e.expected,e.actual);
+  case "digest":return t("digest",e.key,0,0,e.expected,e.actual);
+  case "conflict":return t("conflict",e.key,e.current,e.target);
+ }
+}
+const fixtures:Fixture[]=__FIXTURES__;
+for(const f of fixtures){
+ const saved=batch(q=>pipeline(f.catalog,q),f.requests);
+ console.log(f.id+"|"+saved.map(v=>show(v.result)).join(",")+"|"+saved.flatMap(v=>v.trace).join(","));
+}
