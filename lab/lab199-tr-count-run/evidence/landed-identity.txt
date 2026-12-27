@@ -1,0 +1,1 @@
+Lab merged f840fb3a365832fa7fa7ee90a02b44f02199291b PR206 head a16506a3 exact seven module Git blobs match baseline preview (GitHub connector remote fetched at immutable merge ref); no need to rerun same source.
