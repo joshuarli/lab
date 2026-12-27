@@ -88,7 +88,7 @@ proc checked_staged(z_ok: Bool, a_ok: Bool) -> Result[Pair] {
 proc report(value: Result[Pair]) {
   match value {
     Ok(row) => print f"{row.z},{row.a}"
-    Err(e) => print e.message
+    Err(e) => print $e.message
   }
   print trace.join(",")
 }
@@ -169,14 +169,14 @@ if mode == "total" {
   let base = Pair(z: 99, a: 2)
   let zero = args[1].parse_int() ?? 0
   let row = {z: 1 / zero, ...base}
-  print row.z
+  print $row.z
 } else if mode == "overwrite-fatal-elided" {
   print 99
 } else if mode == "overwrite-fatal-staged" {
   let base = Pair(z: 99, a: 2)
   let zero = args[1].parse_int() ?? 0
   let _ = 1 / zero
-  print base.z
+  print $base.z
 } else if mode == "update-original" {
   let result = try {
     saved = {...saved, outer.z: mark("z", 1), outer.a: checked("a", false)?}
