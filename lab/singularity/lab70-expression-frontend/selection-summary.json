@@ -1,0 +1,1035 @@
+{
+  "artifact_full_rows": 44559,
+  "eligible_test_rows": 7554,
+  "scanned_fragments": 58685,
+  "selected": 72,
+  "selection_groups": [
+    {
+      "group": "mixed-arithmetic",
+      "count": 8
+    },
+    {
+      "group": "left-chain",
+      "count": 8
+    },
+    {
+      "group": "right-fallback",
+      "count": 2
+    },
+    {
+      "group": "fallback-mix",
+      "count": 2
+    },
+    {
+      "group": "unary",
+      "count": 6
+    },
+    {
+      "group": "groups",
+      "count": 8
+    },
+    {
+      "group": "call",
+      "count": 8
+    },
+    {
+      "group": "multi-args",
+      "count": 8
+    },
+    {
+      "group": "comparison",
+      "count": 8
+    },
+    {
+      "group": "logical",
+      "count": 5
+    },
+    {
+      "group": "simple-binary",
+      "count": 8
+    },
+    {
+      "group": "malformed",
+      "count": 8
+    },
+    {
+      "group": "scope-unsupported",
+      "count": 8
+    }
+  ],
+  "qualified_groups": {
+    "scope-unsupported": {
+      "accepted": 0,
+      "refused": 8,
+      "held": 0
+    },
+    "call": {
+      "accepted": 8,
+      "refused": 0,
+      "held": 0
+    },
+    "multi-args": {
+      "accepted": 8,
+      "refused": 0,
+      "held": 0
+    },
+    "simple-binary": {
+      "accepted": 7,
+      "refused": 0,
+      "held": 1
+    },
+    "mixed-arithmetic": {
+      "accepted": 8,
+      "refused": 0,
+      "held": 0
+    },
+    "left-chain": {
+      "accepted": 8,
+      "refused": 0,
+      "held": 0
+    },
+    "groups": {
+      "accepted": 8,
+      "refused": 0,
+      "held": 0
+    },
+    "malformed": {
+      "accepted": 0,
+      "refused": 8,
+      "held": 0
+    },
+    "comparison": {
+      "accepted": 8,
+      "refused": 0,
+      "held": 0
+    },
+    "logical": {
+      "accepted": 5,
+      "refused": 0,
+      "held": 0
+    },
+    "unary": {
+      "accepted": 3,
+      "refused": 0,
+      "held": 3
+    },
+    "fallback-mix": {
+      "accepted": 2,
+      "refused": 0,
+      "held": 0
+    },
+    "right-fallback": {
+      "accepted": 2,
+      "refused": 0,
+      "held": 0
+    }
+  },
+  "qualified_node_kinds": {
+    "call": 22,
+    "atom": 155,
+    "binary": 66,
+    "group": 8,
+    "unary": 3
+  },
+  "qualified_operators": {
+    "binary:+": 23,
+    "binary:-": 6,
+    "binary:%": 3,
+    "binary:*": 7,
+    "binary:/": 7,
+    "binary:and": 4,
+    "binary:==": 5,
+    "binary:??": 6,
+    "unary:-": 3,
+    "binary:!=": 4,
+    "binary:or": 1
+  },
+  "scope_rust_status": {
+    "0": 7,
+    "2": 1
+  },
+  "actual_parser_refusal_codes": {
+    "parse.expected-token": 8
+  },
+  "manifest": [
+    {
+      "id": 0,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 1706,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 35,
+      "source_sha256": "c72b23b9ab2f35b34e76c7d599e3b55c823e9cad430f363e9c34e9b15be05b0f",
+      "tokens": 11
+    },
+    {
+      "id": 1,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 1754,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 31,
+      "source_sha256": "b87d1ecf8c0b9f62bbdf421974baacfc01c71470494f4d6dea3db25dc9312940",
+      "tokens": 11
+    },
+    {
+      "id": 2,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 2123,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 1,
+      "source_sha256": "245843abef9e72e7efac30138a994bf6301e7e1d7d7042a33d42e863d2638811",
+      "tokens": 1
+    },
+    {
+      "id": 3,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 19294,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 63,
+      "source_sha256": "7364f25de29c53577bd48c158f1855d23861d65e62b32fd5fad72c39d0029805",
+      "tokens": 18
+    },
+    {
+      "id": 4,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 20143,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 37,
+      "source_sha256": "c7cd861f590b9f50c489dc14de373641fdebe8a3c78525013c1c4cabddae9163",
+      "tokens": 12
+    },
+    {
+      "id": 5,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 20291,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 33,
+      "source_sha256": "30b9f6fcf9f61403cab9411b8ffae79dab2e8440e7252b814985fe96b54fb795",
+      "tokens": 10
+    },
+    {
+      "id": 6,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 106348,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 23,
+      "source_sha256": "2eddb25b491713803788853213de367dab385e60bfff4f0b3baa5e26718b1aa2",
+      "tokens": 11
+    },
+    {
+      "id": 7,
+      "ordinal": 1561,
+      "name": "core/tests/data/awk/cases.xsh",
+      "origin_start": 209569,
+      "groups": [
+        "scope-unsupported"
+      ],
+      "source_bytes": 42,
+      "source_sha256": "1bc38a0adae4397ee416218cce2a96634a10cce55d533bdce67d624acbcd4e56",
+      "tokens": 13
+    },
+    {
+      "id": 8,
+      "ordinal": 1563,
+      "name": "core/tests/data/awk/regenerate.xsh",
+      "origin_start": 7361,
+      "groups": [
+        "call"
+      ],
+      "source_bytes": 19,
+      "source_sha256": "2bbcd4b3e7ea2e69d4b14473111818efc90b8d59359bedb6e0e156a70d224a52",
+      "tokens": 4
+    },
+    {
+      "id": 9,
+      "ordinal": 1564,
+      "name": "core/tests/data/checksum/generate.xsh",
+      "origin_start": 1469,
+      "groups": [
+        "call"
+      ],
+      "source_bytes": 7,
+      "source_sha256": "f63f4c65e63b790ea5a6ef10396287f0087f58fcf72e2bf85a6465cf7506b3f4",
+      "tokens": 3
+    },
+    {
+      "id": 10,
+      "ordinal": 1564,
+      "name": "core/tests/data/checksum/generate.xsh",
+      "origin_start": 3201,
+      "groups": [
+        "call"
+      ],
+      "source_bytes": 21,
+      "source_sha256": "6b1a86aa0655bd1276a9e919544462c46a2873ce60cd229a8cdac1ae1be32dd5",
+      "tokens": 4
+    },
+    {
+      "id": 11,
+      "ordinal": 1571,
+      "name": "core/tests/data/patch/cases.xsh",
+      "origin_start": 19594,
+      "groups": [
+        "call",
+        "multi-args"
+      ],
+      "source_bytes": 11,
+      "source_sha256": "2759d46a23d504f79b04aa752d126115746c6e067861d7db27b4958a8b949959",
+      "tokens": 6
+    },
+    {
+      "id": 12,
+      "ordinal": 1571,
+      "name": "core/tests/data/patch/cases.xsh",
+      "origin_start": 60043,
+      "groups": [
+        "call",
+        "multi-args"
+      ],
+      "source_bytes": 10,
+      "source_sha256": "f09d183e6086779b860ba8dbd8ae16deb5e0019ce7ca40cacf0840b60f271e5a",
+      "tokens": 6
+    },
+    {
+      "id": 13,
+      "ordinal": 1584,
+      "name": "core/tests/support/btop_process_fixture.xsh",
+      "origin_start": 581,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 17,
+      "source_sha256": "dca62afbee547e77eaad5418eaaff2c872a0925651a3e0426096708e58adb418",
+      "tokens": 3
+    },
+    {
+      "id": 14,
+      "ordinal": 1592,
+      "name": "core/tests/support/dhcp_fake.xsh",
+      "origin_start": 6973,
+      "groups": [
+        "call"
+      ],
+      "source_bytes": 18,
+      "source_sha256": "7cc21fef7ca623d0f9e6b8f02a62d44944cd5f4833f1d110bf48954b04908b69",
+      "tokens": 4
+    },
+    {
+      "id": 15,
+      "ordinal": 1592,
+      "name": "core/tests/support/dhcp_fake.xsh",
+      "origin_start": 7821,
+      "groups": [
+        "call"
+      ],
+      "source_bytes": 14,
+      "source_sha256": "b3108b13a52718ecb7e996cea69be127aed5ff5541433e1fc370d1c6499aa3f7",
+      "tokens": 4
+    },
+    {
+      "id": 16,
+      "ordinal": 1592,
+      "name": "core/tests/support/dhcp_fake.xsh",
+      "origin_start": 11663,
+      "groups": [
+        "call"
+      ],
+      "source_bytes": 17,
+      "source_sha256": "244eea05771c85b2e7e6b48e88b7549ffc258f9a82d28cba8026516d550cc4fa",
+      "tokens": 4
+    },
+    {
+      "id": 17,
+      "ordinal": 1595,
+      "name": "core/tests/support/dhcp_pcap.xsh",
+      "origin_start": 3949,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 8,
+      "source_sha256": "25030a539b8227f09c000964b675383319d05c435b061b36e553f8dc94a7583d",
+      "tokens": 3
+    },
+    {
+      "id": 18,
+      "ordinal": 1602,
+      "name": "core/tests/support/dhcp_server.xsh",
+      "origin_start": 2510,
+      "groups": [
+        "multi-args"
+      ],
+      "source_bytes": 33,
+      "source_sha256": "a0ae4ffd9d420135209e1a27c3e6f1f442d367d3ae03b57672f7b04dde077c1f",
+      "tokens": 8
+    },
+    {
+      "id": 19,
+      "ordinal": 1603,
+      "name": "core/tests/support/dhcp_server_link.xsh",
+      "origin_start": 382,
+      "groups": [
+        "mixed-arithmetic",
+        "left-chain",
+        "groups"
+      ],
+      "source_bytes": 39,
+      "source_sha256": "27eaee548e18e25b4c038be3d1af9ff708540bbaf64c0d055f1eedc2fc1605bc",
+      "tokens": 9
+    },
+    {
+      "id": 20,
+      "ordinal": 1615,
+      "name": "core/tests/support/syslog_service.xsh",
+      "origin_start": 7034,
+      "groups": [
+        "multi-args"
+      ],
+      "source_bytes": 22,
+      "source_sha256": "9be917791abc8dfaf3d71b502597b68ecf678bf6344c5320cd70ae20b6d473fa",
+      "tokens": 6
+    },
+    {
+      "id": 21,
+      "ordinal": 1623,
+      "name": "core/tests/test-arp.xsh",
+      "origin_start": 7232,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 8,
+      "source_sha256": "e1d980a8634688c4f102f1612a7845c4e629202afbec803d577c4895d9291f56",
+      "tokens": 2
+    },
+    {
+      "id": 22,
+      "ordinal": 1624,
+      "name": "core/tests/test-awk.xsh",
+      "origin_start": 25477,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 9,
+      "source_sha256": "abba75ef0c718bd2b5d3dd26262faf7665557333f4e5167b6ecfc8c1dbe37d66",
+      "tokens": 3
+    },
+    {
+      "id": 23,
+      "ordinal": 1629,
+      "name": "core/tests/test-basenc.xsh",
+      "origin_start": 5654,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 9,
+      "source_sha256": "9944dd4b0c9c0ad5fa9d23ac50d18970eea2c1ad395167222303eba817460203",
+      "tokens": 3
+    },
+    {
+      "id": 24,
+      "ordinal": 1643,
+      "name": "core/tests/test-bb-du.xsh",
+      "origin_start": 1219,
+      "groups": [
+        "mixed-arithmetic",
+        "left-chain",
+        "groups"
+      ],
+      "source_bytes": 27,
+      "source_sha256": "a972f98647dd46a1500d7cdce149298e1ac1b065c102e5e2fbf0ae1972ac422f",
+      "tokens": 9
+    },
+    {
+      "id": 25,
+      "ordinal": 1686,
+      "name": "core/tests/test-bb-taskset.xsh",
+      "origin_start": 1323,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 9,
+      "source_sha256": "006ff3588020a71f92145f9715cb2b5bda2d7e1f7a237199cf78150cdd2037fb",
+      "tokens": 3
+    },
+    {
+      "id": 26,
+      "ordinal": 1704,
+      "name": "core/tests/test-btop-disks.xsh",
+      "origin_start": 1785,
+      "groups": [
+        "multi-args"
+      ],
+      "source_bytes": 34,
+      "source_sha256": "0133392ee295e8a96274a48d522b83503a50f41500d9ffe6e299866bc7f51319",
+      "tokens": 12
+    },
+    {
+      "id": 27,
+      "ordinal": 1704,
+      "name": "core/tests/test-btop-disks.xsh",
+      "origin_start": 2232,
+      "groups": [
+        "multi-args"
+      ],
+      "source_bytes": 35,
+      "source_sha256": "295077e3b803b4292b8eb0afabf6115b507a9f6926c54b5124d0e7cc3e1b2da6",
+      "tokens": 12
+    },
+    {
+      "id": 28,
+      "ordinal": 1704,
+      "name": "core/tests/test-btop-disks.xsh",
+      "origin_start": 2877,
+      "groups": [
+        "multi-args"
+      ],
+      "source_bytes": 34,
+      "source_sha256": "7492a57692c091b39eef9c46463aa27e0fd8e91606d2ecc294ef3427972f991c",
+      "tokens": 12
+    },
+    {
+      "id": 29,
+      "ordinal": 1704,
+      "name": "core/tests/test-btop-disks.xsh",
+      "origin_start": 3005,
+      "groups": [
+        "multi-args"
+      ],
+      "source_bytes": 40,
+      "source_sha256": "990f923be2f0efd1ff1373f041aa2ee7474a5fb644b9dfe3947723bee860d013",
+      "tokens": 12
+    },
+    {
+      "id": 30,
+      "ordinal": 1709,
+      "name": "core/tests/test-btop-model.xsh",
+      "origin_start": 11318,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 10,
+      "source_sha256": "8bc58b13b2442da44709d98f14e7b4d16a4154cdaaafda1e2218e99fea8d2f56",
+      "tokens": 3
+    },
+    {
+      "id": 31,
+      "ordinal": 1735,
+      "name": "core/tests/test-cpio.xsh",
+      "origin_start": 35765,
+      "groups": [
+        "comparison",
+        "logical"
+      ],
+      "source_bytes": 22,
+      "source_sha256": "e5c9e532da8481dce64f3c0bafde699268cbdc940b57d9777c99140ac64d63c8",
+      "tokens": 5
+    },
+    {
+      "id": 32,
+      "ordinal": 1743,
+      "name": "core/tests/test-df.xsh",
+      "origin_start": 2647,
+      "groups": [
+        "unary",
+        "simple-binary"
+      ],
+      "source_bytes": 2,
+      "source_sha256": "1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464",
+      "tokens": 2
+    },
+    {
+      "id": 33,
+      "ordinal": 1743,
+      "name": "core/tests/test-df.xsh",
+      "origin_start": 6254,
+      "groups": [
+        "simple-binary"
+      ],
+      "source_bytes": 16,
+      "source_sha256": "726af550cc72d887a2b5b34715ba3c1615a592faf80a70da072723c6a76d5cbb",
+      "tokens": 3
+    },
+    {
+      "id": 34,
+      "ordinal": 1743,
+      "name": "core/tests/test-df.xsh",
+      "origin_start": 9702,
+      "groups": [
+        "mixed-arithmetic",
+        "groups"
+      ],
+      "source_bytes": 38,
+      "source_sha256": "19e1ec8def2f793242fdb2383f96a751cd0e6758924aec93669171563c825731",
+      "tokens": 7
+    },
+    {
+      "id": 35,
+      "ordinal": 1755,
+      "name": "core/tests/test-dhcp-wire.xsh",
+      "origin_start": 18322,
+      "groups": [
+        "mixed-arithmetic",
+        "left-chain"
+      ],
+      "source_bytes": 21,
+      "source_sha256": "c723292fa6977c72b349ef4284fcb37859ebcd016ccada0767865b114b31ef06",
+      "tokens": 7
+    },
+    {
+      "id": 36,
+      "ordinal": 1755,
+      "name": "core/tests/test-dhcp-wire.xsh",
+      "origin_start": 18424,
+      "groups": [
+        "left-chain"
+      ],
+      "source_bytes": 17,
+      "source_sha256": "d42f1a761ebac58a74653e92d928c73eae8b492b35f070a8d65c86e2dd3efa1c",
+      "tokens": 5
+    },
+    {
+      "id": 37,
+      "ordinal": 1769,
+      "name": "core/tests/test-ethtool.xsh",
+      "origin_start": 22747,
+      "groups": [
+        "left-chain"
+      ],
+      "source_bytes": 28,
+      "source_sha256": "afccc2758842fc9eee8f39f90a37b42866a6a4b5d8b34fc884e71a0e5daf910e",
+      "tokens": 11
+    },
+    {
+      "id": 38,
+      "ordinal": 1769,
+      "name": "core/tests/test-ethtool.xsh",
+      "origin_start": 22796,
+      "groups": [
+        "left-chain"
+      ],
+      "source_bytes": 22,
+      "source_sha256": "7002076c61062d0ffd17f8e571aa63225fce75df835b5e4c60778b064aed5905",
+      "tokens": 9
+    },
+    {
+      "id": 39,
+      "ordinal": 1769,
+      "name": "core/tests/test-ethtool.xsh",
+      "origin_start": 22835,
+      "groups": [
+        "left-chain"
+      ],
+      "source_bytes": 13,
+      "source_sha256": "dcc542a23f4a8fd7d49c6d4b6608962c30b1cd6c1858133b325bd24be5e97994",
+      "tokens": 5
+    },
+    {
+      "id": 40,
+      "ordinal": 1771,
+      "name": "core/tests/test-expr.xsh",
+      "origin_start": 2124,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 13,
+      "source_sha256": "e3cf5ffabfe44af7b08bb9e3080de70bdcc8c69a650be230bd42c7b3adbbf080",
+      "tokens": 2
+    },
+    {
+      "id": 41,
+      "ordinal": 1794,
+      "name": "core/tests/test-gnu-chown.xsh",
+      "origin_start": 3257,
+      "groups": [
+        "left-chain"
+      ],
+      "source_bytes": 26,
+      "source_sha256": "fd2e225e4079066c1d710e7a84111d71275a44144d18ba06d68e1764477b002e",
+      "tokens": 5
+    },
+    {
+      "id": 42,
+      "ordinal": 1799,
+      "name": "core/tests/test-gnu-cut.xsh",
+      "origin_start": 17313,
+      "groups": [
+        "mixed-arithmetic",
+        "groups"
+      ],
+      "source_bytes": 17,
+      "source_sha256": "68aefbc08cfe061f4fbf763808e2d57fbeec9f4e6a86e89f20629c7fae52105e",
+      "tokens": 7
+    },
+    {
+      "id": 43,
+      "ordinal": 1836,
+      "name": "core/tests/test-gnu-shuf.xsh",
+      "origin_start": 1847,
+      "groups": [
+        "mixed-arithmetic",
+        "groups"
+      ],
+      "source_bytes": 25,
+      "source_sha256": "9cedfa08880c2b4d86b9509cf5bc9603cc4affc9c5de734e8b559959b9b6a6e1",
+      "tokens": 9
+    },
+    {
+      "id": 44,
+      "ordinal": 1838,
+      "name": "core/tests/test-gnu-split.xsh",
+      "origin_start": 12729,
+      "groups": [
+        "mixed-arithmetic",
+        "groups"
+      ],
+      "source_bytes": 16,
+      "source_sha256": "95a0abf3d5c1225e2eeeb177107984c57e0ebead4a3bab4ed0a412c45de62257",
+      "tokens": 7
+    },
+    {
+      "id": 45,
+      "ordinal": 1839,
+      "name": "core/tests/test-gnu-stat.xsh",
+      "origin_start": 6440,
+      "groups": [
+        "unary"
+      ],
+      "source_bytes": 10,
+      "source_sha256": "eb81b5d60f2cf9224ae87d26e6e2f3899b74382332e13680c8f65216b20fd609",
+      "tokens": 2
+    },
+    {
+      "id": 46,
+      "ordinal": 1847,
+      "name": "core/tests/test-gnu-truncate.xsh",
+      "origin_start": 2504,
+      "groups": [
+        "mixed-arithmetic"
+      ],
+      "source_bytes": 36,
+      "source_sha256": "02ea93295de64e1e406a1bd2620dbbfd7e1b7138aea279ee77fe3737d8900343",
+      "tokens": 5
+    },
+    {
+      "id": 47,
+      "ordinal": 1870,
+      "name": "core/tests/test-iw.xsh",
+      "origin_start": 2206,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 5,
+      "source_sha256": "e3f3ae596e6f82aaad11fa08e23855fa6adb0f221ff2270fdaa49f462b6b911b",
+      "tokens": 2
+    },
+    {
+      "id": 48,
+      "ordinal": 1870,
+      "name": "core/tests/test-iw.xsh",
+      "origin_start": 10750,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 9,
+      "source_sha256": "6d98b5b09702e03a5f724df6c072911cd2cc747abbd7babe3aa5714575b8a98e",
+      "tokens": 2
+    },
+    {
+      "id": 49,
+      "ordinal": 1878,
+      "name": "core/tests/test-ls.xsh",
+      "origin_start": 27035,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 6,
+      "source_sha256": "32e04569c28f17397b6a38916b4eded6ae4d3569b6d3b0c87d7b0fa2a3c55a35",
+      "tokens": 2
+    },
+    {
+      "id": 50,
+      "ordinal": 1881,
+      "name": "core/tests/test-lsipc.xsh",
+      "origin_start": 13930,
+      "groups": [
+        "groups"
+      ],
+      "source_bytes": 34,
+      "source_sha256": "3a8158480078ce4fe629acd8094ebfd0aceebf95525d6e04ed1f53e07c16c2fe",
+      "tokens": 7
+    },
+    {
+      "id": 51,
+      "ordinal": 1881,
+      "name": "core/tests/test-lsipc.xsh",
+      "origin_start": 13994,
+      "groups": [
+        "groups"
+      ],
+      "source_bytes": 35,
+      "source_sha256": "456b6c434d7b984048cd81cc7657bdd34b886dfe5a10d8958848ddf5459d9162",
+      "tokens": 7
+    },
+    {
+      "id": 52,
+      "ordinal": 1922,
+      "name": "core/tests/test-pinky.xsh",
+      "origin_start": 6180,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 6,
+      "source_sha256": "d1f766a31b0d29fc81e49292ce1dc019d47f96c1ebbada6b70086962eaf9c381",
+      "tokens": 2
+    },
+    {
+      "id": 53,
+      "ordinal": 1998,
+      "name": "core/tests/test-traceroute.xsh",
+      "origin_start": 14508,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 11,
+      "source_sha256": "edff32ffe988343f5cb5731ee75e1f02d6a9236e0fa12d59067e43773d117295",
+      "tokens": 2
+    },
+    {
+      "id": 54,
+      "ordinal": 2016,
+      "name": "core/tests/test-uptime.xsh",
+      "origin_start": 2113,
+      "groups": [
+        "malformed"
+      ],
+      "source_bytes": 10,
+      "source_sha256": "6a09b1446363ae757c14639b6eb9f5165854ab43a7efd5beae6ace9d997c1889",
+      "tokens": 2
+    },
+    {
+      "id": 55,
+      "ordinal": 2062,
+      "name": "core/tests/test-uu-env-1.xsh",
+      "origin_start": 528,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 12,
+      "source_sha256": "11b3e0481900be1ef0a2fdf288737097db1549acc1b7e4f0501b7419373a4196",
+      "tokens": 3
+    },
+    {
+      "id": 56,
+      "ordinal": 2084,
+      "name": "core/tests/test-uu-ls-1.xsh",
+      "origin_start": 57606,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 14,
+      "source_sha256": "ab4346a8efb0959e1b25b4e1e79ca6a8859b68f05096a8fa91295bc49b517c82",
+      "tokens": 3
+    },
+    {
+      "id": 57,
+      "ordinal": 2140,
+      "name": "core/tests/test-uu-tee.xsh",
+      "origin_start": 3285,
+      "groups": [
+        "fallback-mix",
+        "unary"
+      ],
+      "source_bytes": 12,
+      "source_sha256": "03932ac39e4f07e18ecf30598ebe3c051e00981d615f3b2582800dae3274a814",
+      "tokens": 4
+    },
+    {
+      "id": 58,
+      "ordinal": 3348,
+      "name": "tests/xsh/constants.xsh",
+      "origin_start": 4760,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 13,
+      "source_sha256": "ff3cf3bc87424ae58007511906eea5ec009ed2105c4bcda0132aa750f1382005",
+      "tokens": 3
+    },
+    {
+      "id": 59,
+      "ordinal": 3395,
+      "name": "tests/xsh/float-equality.xsh",
+      "origin_start": 142,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 48,
+      "source_sha256": "252f07d4128520caf9f9e2043dcf5bfe79c6083e7e232af97a05e5ae820e5a53",
+      "tokens": 3
+    },
+    {
+      "id": 60,
+      "ordinal": 3395,
+      "name": "tests/xsh/float-equality.xsh",
+      "origin_start": 225,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 38,
+      "source_sha256": "574bfdce8eb60d269cfc46c3e2a4715b738adac97896284346c9e8753ca375a7",
+      "tokens": 3
+    },
+    {
+      "id": 61,
+      "ordinal": 3511,
+      "name": "tests/xsh/lazy-boolean-expressions.xsh",
+      "origin_start": 728,
+      "groups": [
+        "logical"
+      ],
+      "source_bytes": 13,
+      "source_sha256": "d128adbcb544e39086730b76bf9cea211d300f8b1b6064c069968f68ce7cead3",
+      "tokens": 3
+    },
+    {
+      "id": 62,
+      "ordinal": 3511,
+      "name": "tests/xsh/lazy-boolean-expressions.xsh",
+      "origin_start": 752,
+      "groups": [
+        "logical"
+      ],
+      "source_bytes": 14,
+      "source_sha256": "ca6d6fb3ed614434fe200ecc11cf477f301c5acd6d9361076326c0579f39eb21",
+      "tokens": 3
+    },
+    {
+      "id": 63,
+      "ordinal": 3637,
+      "name": "tests/xsh/prepared-cache-manifest-cli.xsh",
+      "origin_start": 2985,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 14,
+      "source_sha256": "51f9c4165ff72f6314e2b9639736755c3c11785cc77298b0c9a2c4eec40f4665",
+      "tokens": 3
+    },
+    {
+      "id": 64,
+      "ordinal": 3669,
+      "name": "tests/xsh/proof-provenance.xsh",
+      "origin_start": 7848,
+      "groups": [
+        "logical"
+      ],
+      "source_bytes": 23,
+      "source_sha256": "57242c497680b543c22624a51065c08d97d49c943a298ed55d5f0a8043dc3064",
+      "tokens": 3
+    },
+    {
+      "id": 65,
+      "ordinal": 3669,
+      "name": "tests/xsh/proof-provenance.xsh",
+      "origin_start": 8117,
+      "groups": [
+        "comparison"
+      ],
+      "source_bytes": 13,
+      "source_sha256": "83c56ab02ebf6cce9f79428f3ea71096666bd10fb9d705bf3b60ba50c72b1680",
+      "tokens": 3
+    },
+    {
+      "id": 66,
+      "ordinal": 3723,
+      "name": "tests/xsh/spec/durations.xsh",
+      "origin_start": 1133,
+      "groups": [
+        "unary"
+      ],
+      "source_bytes": 10,
+      "source_sha256": "366a770983e00f318db8d14def7300a6229a9ba7015b3d0333f49f197be21267",
+      "tokens": 5
+    },
+    {
+      "id": 67,
+      "ordinal": 3727,
+      "name": "tests/xsh/spec/result_control.xsh",
+      "origin_start": 2070,
+      "groups": [
+        "right-fallback"
+      ],
+      "source_bytes": 36,
+      "source_sha256": "f13f317f81d077a24e8bd4328417aa83e8f4ff1e90b74817122c7333c5b7a07d",
+      "tokens": 11
+    },
+    {
+      "id": 68,
+      "ordinal": 3727,
+      "name": "tests/xsh/spec/result_control.xsh",
+      "origin_start": 2146,
+      "groups": [
+        "right-fallback"
+      ],
+      "source_bytes": 39,
+      "source_sha256": "b31ffbdadd9ca882b7bc0c1cecd122f344be78c74386ac58dd3f62ec7f13132f",
+      "tokens": 11
+    },
+    {
+      "id": 69,
+      "ordinal": 3821,
+      "name": "tests/xsh/stdlib/methods.xsh",
+      "origin_start": 7925,
+      "groups": [
+        "unary"
+      ],
+      "source_bytes": 24,
+      "source_sha256": "da6e8297a4c73e566c2ba51877f16b98f0d3f90fff2804e3daa15f87ad05670c",
+      "tokens": 4
+    },
+    {
+      "id": 70,
+      "ordinal": 17704,
+      "name": "tests/xsh/full-inference-pattern-guards.xsh~2",
+      "origin_start": 154,
+      "groups": [
+        "fallback-mix",
+        "unary"
+      ],
+      "source_bytes": 27,
+      "source_sha256": "058aadd38360e1e15641729432f64d6db6f50347642335bb3ceabe1244203c5b",
+      "tokens": 7
+    },
+    {
+      "id": 71,
+      "ordinal": 17999,
+      "name": "tests/xsh/lazy-boolean-expressions.xsh~1",
+      "origin_start": 500,
+      "groups": [
+        "logical"
+      ],
+      "source_bytes": 12,
+      "source_sha256": "073eac60ebb4a2d479c230f991d30855623fc5bb9b935adc504ee551d8348078",
+      "tokens": 5
+    }
+  ]
+}
