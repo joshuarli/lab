@@ -1,0 +1,32 @@
+# LAB-91 — window frame selection, preregistered screen
+
+Question: does eliminating the eager private index collection in XSQLite window evaluation have a material real route as a zero-cost immutable selection representation? This is generic XSH substrate research, not XSQLite C6 tuning. No candidate is built/tested until baseline screen passes. Current XSQLite main pinned 53fc58e261b5eb5739cd6c0b557250f4e0ff9756, source window.xsh git blob727b13c78ac72ecda0791ef9ce8af5387a001d75 SHA256 b3ecd6ddd5ebef6f6e5ba361ebab2eff059dbf5794ef8f8194c5ec91fa47a710, reference window_reference.xsh blob330a7f0755042962bf86856074e08a622b2a6d57 SHA256 2695844c2a7c4fb673faa9f5ce94bc0b07cb2019029c4aa299b95c3019560ffc. Pinned actual aefac4c66738423eabc7269fb7cf824be13aa592 x86 musl xsh SHA256 d81aadbe100f9aa2587c44f949ebdddef01c73295a88216d4d32f78fab4d8a8c, xsht 8502c2acea8e7f5693e133e20ed5ed93f984c4c9473966bc4c968987d0d67bf9.
+
+Frozen screen.xsh SHA256 79d7a9c25d6f335e5f76cea62aabc1a3411381f1ca14c5c330b0b3db139a47a5: exact helper definitions source lines 1–703, common keys 733–736, selected five fixed cases unchanged data/SQL/spec/plan and oracle helper, one owned in-memory SQLite3.54.1 comparator per process and one native library stage. Labels default (RANGE default numeric mixed and duplicate peers), whole (unbounded all aggregates), collation (whole min/max BINARY/NOCASE/RTRIM), nth (whole first/last/nth with dynamic and negative/out-of-range selector), ties (original fallback EXCLUDE TIES). Source fixture preselected before execution. No generated table amplification.
+
+Run exact published checker and each isolated source screen with XSH_MODULE_PATH to pinned source, XSH_PREPARED_CACHE=off, canonical normal mode; xsht profile --quiet --json <report> <screen> -- <label>. Require exit0, empty stderr, SQLite-version assertion, positive oracle comparisons and zero mismatches, actual complete profile (dropped=0). Record raw requested allocated bytes, frame_indices inclusive within compute_partition inclusive; avoid double-counting nested calls. Require at least one of the four admissible actual source fixtures frame_indices >=5% of compute_partition allocation traffic; exclude ties from admissibility denominator; if all below, reject this mechanism without candidate. If profile censored or baseline oracle fails, hold. No speed/RSS extrapolation or whole SQL application claims. If passes, freeze separate candidate and control gates before candidate runtime.
+
+Source contract to preserve: source validates preparation and row width, partition capacity, normalized offsets before outputs; reads complete sorted partition before compute, exact ROWS/RANGE/GROUPS bound and EXCLUDE/peer semantics. Current private frame_indices (646–660) visits inclusive [start,end], returns [] for inverted bounds, never reorders membership; same frame consumed in order by every call. Preserve all consumer index order, values including duplicate/numeric type/collation/null, aggregate/filter first failure, nth conversion and position checks, whole output materialization and publication barrier. Contiguous EXCLUDE NO OTHERS only: derive same exact inclusive boundaries via existing frame_bounds; compressed representation length and checked indexing must preserve original ordered membership and empty. All exclusions retain old path; immutable partition and layout, no alias escapes. Source analogue might remove original poll/checkpoint and trace events, cannot claim full semantic equivalence without authenticated compiler proof/LAB67 and actual interrupt/defer gate. No product edits/core build/native/C6/production promotion.
+
+## Observed result — reject standalone frame-index collection elimination
+
+Checker passed. All five exact unchanged library/oracle cases exited 0, stderr empty. Oracle conditional asserts SQLite 3.54.1, own in-memory DB only. Total 701 comparison assertions, zero mismatches; each actual profile complete true, zero dropped/omitted paths. Raw hashes and exact source/call spans with allocation request counts and directly attributed child rows retained in [receipt](2026-12-27-lab91-profile-receipt.json). All cases single compute_partition, 12 frame_indices calls. No amplification, no candidate, no timing or RSS interpretation.
+
+| Case | Oracle comparisons | compute_partition requested bytes | frame_indices inclusive | Fraction | Local residual excluding uniquely attributed frame_bounds/frame_keeps |
+|---|---:|---:|---:|---:|---:|
+| default |169|19,637,164|306,276|1.56%|25,344 (0.129%)|
+| whole |169|56,307,216|95,628|0.17%|37,696 (0.067%)|
+| collation |97|27,597,272|95,628|0.35%|37,696 (0.137%)|
+| nth |109|2,947,920|95,628|3.24%|37,696 (1.279%)|
+| ties (excluded fallback) |157|10,802,242|527,124|4.88%|22,400 (0.207%)|
+
+The inclusive fraction is already an upper bound on the entire frame_indices subtree; actual replacement must still resolve boundaries. Local residual is not a direct collection byte attribution and includes evaluator overhead. No admissible case reaches the frozen 5% materiality threshold. This does not imply larger real partitions would never benefit. Lack of qualified larger genuine workload is not permission to manufacture one. No source candidate, no XSH/XSQLite product changes. The independent source-identified bigger route is evaluate_aggregate: 16,381,104 / 52,427,636 / 25,780,404 inclusive bytes default/whole/collation, with directly attributable aggregate.start/step/finish descendants and remaining local overhead. It is not safe to infer that changing frame evaluation or aggregate algebra preserves ordered typed failures, collation, floating/numeric overflow, filter/NULL, state lifetime and checkpoints. Separate LAB92 prereg required before any candidate. No carry-forward of this result as a proof.
+
+Reproduce from pinned source and tool hashes above, fresh work dir with screen.xsh, no user DB or network:
+```sh
+env -u XSH_INTERNAL_TEST_FORCE_FRAMES XSH_MODULE_PATH="$SRC" XSH_PREPARED_CACHE=off "$BIN/xsht" check "$WORK/screen.xsh"
+for case in default whole collation nth ties; do
+  timeout 45s env -u XSH_INTERNAL_TEST_FORCE_FRAMES XSH_MODULE_PATH="$SRC" XSH_PREPARED_CACHE=off "$BIN/xsht" profile --quiet --json "$WORK/$case.json" "$WORK/screen.xsh" -- "$case"
+done
+```
+All five actual profiles were run one at a time at nice10; profile hooks perturb execution and are not timing samples.

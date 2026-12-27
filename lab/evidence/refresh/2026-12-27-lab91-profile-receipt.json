@@ -1,0 +1,2044 @@
+[
+  {
+    "fixture": "default",
+    "profile_sha256": "4d8cd4d951dea8eefdd2d475eebdc9bedc5c7780ff6dc3817318a1f5de6ff03b",
+    "complete": true,
+    "dropped": 0,
+    "omitted_path_calls": 0,
+    "execution_status": 0,
+    "stdout": "default comparisons=169 mismatches=0\n",
+    "stderr": "",
+    "sites": [
+      {
+        "index": 192,
+        "name": "compute_partition",
+        "line": 785,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25461,
+          "end": 26362
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 27700,
+          "end": 27738
+        },
+        "calls": 1,
+        "alloc_count": 209736,
+        "alloc_bytes": 19637164
+      },
+      {
+        "index": 203,
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26098,
+          "end": 26143
+        },
+        "calls": 12,
+        "alloc_count": 4585,
+        "alloc_bytes": 306276
+      },
+      {
+        "index": 204,
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21049,
+          "end": 21095
+        },
+        "calls": 12,
+        "alloc_count": 4081,
+        "alloc_bytes": 270216
+      },
+      {
+        "index": 207,
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21239,
+          "end": 21293
+        },
+        "calls": 89,
+        "alloc_count": 154,
+        "alloc_bytes": 10716
+      },
+      {
+        "index": 208,
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26249,
+          "end": 26296
+        },
+        "calls": 144,
+        "alloc_count": 177693,
+        "alloc_bytes": 17559904
+      },
+      {
+        "index": 213,
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25409,
+          "end": 25452
+        },
+        "calls": 84,
+        "alloc_count": 163332,
+        "alloc_bytes": 16381104
+      }
+    ],
+    "direct_children": [
+      {
+        "edge": {
+          "caller": 192,
+          "callee": 193,
+          "calls": 1
+        },
+        "name": "len",
+        "line": 786,
+        "definition_span": null,
+        "calls": 1,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 192,
+          "callee": 194,
+          "calls": 1
+        },
+        "name": "build_layout",
+        "line": 383,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 13195,
+          "end": 13954
+        },
+        "calls": 1,
+        "alloc_count": 1356,
+        "alloc_bytes": 173132,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 192,
+          "callee": 200,
+          "calls": 1
+        },
+        "name": "normalize_frame_offsets",
+        "line": 284,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 10079,
+          "end": 10367
+        },
+        "calls": 1,
+        "alloc_count": 56,
+        "alloc_bytes": 7600,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 192,
+          "callee": 203,
+          "calls": 12
+        },
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "calls": 12,
+        "alloc_count": 4585,
+        "alloc_bytes": 306276,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 192,
+          "callee": 208,
+          "calls": 144
+        },
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "calls": 144,
+        "alloc_count": 177693,
+        "alloc_bytes": 17559904,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 203,
+          "callee": 204,
+          "calls": 12
+        },
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "calls": 12,
+        "alloc_count": 4081,
+        "alloc_bytes": 270216,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 203,
+          "callee": 207,
+          "calls": 89
+        },
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "calls": 89,
+        "alloc_count": 154,
+        "alloc_bytes": 10716,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 204,
+          "callee": 205,
+          "calls": 12
+        },
+        "name": "range_start",
+        "line": 569,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 18437,
+          "end": 19073
+        },
+        "calls": 12,
+        "alloc_count": 58,
+        "alloc_bytes": 4988,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 204,
+          "callee": 206,
+          "calls": 12
+        },
+        "name": "range_end",
+        "line": 587,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19075,
+          "end": 19710
+        },
+        "calls": 12,
+        "alloc_count": 70,
+        "alloc_bytes": 9596,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 208,
+          "callee": 209,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 738,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 208,
+          "callee": 210,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 738,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 208,
+          "callee": 211,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 741,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 208,
+          "callee": 212,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 741,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 208,
+          "callee": 213,
+          "calls": 84
+        },
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "calls": 84,
+        "alloc_count": 163332,
+        "alloc_bytes": 16381104,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 213,
+          "callee": 214,
+          "calls": 84
+        },
+        "name": "len",
+        "line": 705,
+        "definition_span": null,
+        "calls": 84,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 213,
+          "callee": 215,
+          "calls": 84
+        },
+        "name": "start_window_aggregate",
+        "line": 151,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 6162,
+          "end": 6740
+        },
+        "calls": 84,
+        "alloc_count": 2292,
+        "alloc_bytes": 395808,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 213,
+          "callee": 216,
+          "calls": 707
+        },
+        "name": "len",
+        "line": 707,
+        "definition_span": null,
+        "calls": 707,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 213,
+          "callee": 217,
+          "calls": 623
+        },
+        "name": "step",
+        "line": 1011,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 33469,
+          "end": 34759
+        },
+        "calls": 623,
+        "alloc_count": 44595,
+        "alloc_bytes": 8741276,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 213,
+          "callee": 224,
+          "calls": 84
+        },
+        "name": "finish",
+        "line": 1060,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 34972,
+          "end": 35594
+        },
+        "calls": 84,
+        "alloc_count": 2373,
+        "alloc_bytes": 317324,
+        "parent_edges": 1
+      }
+    ]
+  },
+  {
+    "fixture": "whole",
+    "profile_sha256": "20a22e7b7b8bff387ec3e641a453e8bd052eefbe83a43c705e01bdcf2c2256ec",
+    "complete": true,
+    "dropped": 0,
+    "omitted_path_calls": 0,
+    "execution_status": 0,
+    "stdout": "whole comparisons=169 mismatches=0\n",
+    "stderr": "",
+    "sites": [
+      {
+        "index": 171,
+        "name": "compute_partition",
+        "line": 785,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25461,
+          "end": 26362
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 27700,
+          "end": 27738
+        },
+        "calls": 1,
+        "alloc_count": 609318,
+        "alloc_bytes": 56307216
+      },
+      {
+        "index": 181,
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26098,
+          "end": 26143
+        },
+        "calls": 12,
+        "alloc_count": 1040,
+        "alloc_bytes": 95628
+      },
+      {
+        "index": 182,
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21049,
+          "end": 21095
+        },
+        "calls": 12,
+        "alloc_count": 308,
+        "alloc_bytes": 44136
+      },
+      {
+        "index": 185,
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21239,
+          "end": 21293
+        },
+        "calls": 144,
+        "alloc_count": 209,
+        "alloc_bytes": 13796
+      },
+      {
+        "index": 186,
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26249,
+          "end": 26296
+        },
+        "calls": 144,
+        "alloc_count": 577732,
+        "alloc_bytes": 54323700
+      },
+      {
+        "index": 187,
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25409,
+          "end": 25452
+        },
+        "calls": 144,
+        "alloc_count": 551141,
+        "alloc_bytes": 52427636
+      }
+    ],
+    "direct_children": [
+      {
+        "edge": {
+          "caller": 171,
+          "callee": 172,
+          "calls": 1
+        },
+        "name": "len",
+        "line": 786,
+        "definition_span": null,
+        "calls": 1,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 171,
+          "callee": 173,
+          "calls": 1
+        },
+        "name": "build_layout",
+        "line": 383,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 13195,
+          "end": 13954
+        },
+        "calls": 1,
+        "alloc_count": 598,
+        "alloc_bytes": 37636,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 171,
+          "callee": 178,
+          "calls": 1
+        },
+        "name": "normalize_frame_offsets",
+        "line": 284,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 10079,
+          "end": 10367
+        },
+        "calls": 1,
+        "alloc_count": 56,
+        "alloc_bytes": 7600,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 171,
+          "callee": 181,
+          "calls": 12
+        },
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "calls": 12,
+        "alloc_count": 1040,
+        "alloc_bytes": 95628,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 171,
+          "callee": 186,
+          "calls": 144
+        },
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "calls": 144,
+        "alloc_count": 577732,
+        "alloc_bytes": 54323700,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 181,
+          "callee": 182,
+          "calls": 12
+        },
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "calls": 12,
+        "alloc_count": 308,
+        "alloc_bytes": 44136,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 181,
+          "callee": 185,
+          "calls": 144
+        },
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "calls": 144,
+        "alloc_count": 209,
+        "alloc_bytes": 13796,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 182,
+          "callee": 183,
+          "calls": 12
+        },
+        "name": "rows_start",
+        "line": 499,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 16255,
+          "end": 16684
+        },
+        "calls": 12,
+        "alloc_count": 48,
+        "alloc_bytes": 4092,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 182,
+          "callee": 184,
+          "calls": 12
+        },
+        "name": "rows_end",
+        "line": 515,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 16686,
+          "end": 17126
+        },
+        "calls": 12,
+        "alloc_count": 48,
+        "alloc_bytes": 4092,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 186,
+          "callee": 187,
+          "calls": 144
+        },
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "calls": 144,
+        "alloc_count": 551141,
+        "alloc_bytes": 52427636,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 187,
+          "callee": 188,
+          "calls": 144
+        },
+        "name": "len",
+        "line": 705,
+        "definition_span": null,
+        "calls": 144,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 187,
+          "callee": 189,
+          "calls": 144
+        },
+        "name": "start_window_aggregate",
+        "line": 151,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 6162,
+          "end": 6740
+        },
+        "calls": 144,
+        "alloc_count": 3974,
+        "alloc_bytes": 677248,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 187,
+          "callee": 190,
+          "calls": 1872
+        },
+        "name": "len",
+        "line": 707,
+        "definition_span": null,
+        "calls": 1872,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 187,
+          "callee": 191,
+          "calls": 1728
+        },
+        "name": "step",
+        "line": 1011,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 33469,
+          "end": 34759
+        },
+        "calls": 1728,
+        "alloc_count": 180689,
+        "alloc_bytes": 29029104,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 187,
+          "callee": 194,
+          "calls": 144
+        },
+        "name": "finish",
+        "line": 1060,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 34972,
+          "end": 35594
+        },
+        "calls": 144,
+        "alloc_count": 5535,
+        "alloc_bytes": 756908,
+        "parent_edges": 1
+      }
+    ]
+  },
+  {
+    "fixture": "collation",
+    "profile_sha256": "5c4d512333bca23b272f27c152d4540290c7d8973445b4c676693aa2b3d5ba0c",
+    "complete": true,
+    "dropped": 0,
+    "omitted_path_calls": 0,
+    "execution_status": 0,
+    "stdout": "collation comparisons=97 mismatches=0\n",
+    "stderr": "",
+    "sites": [
+      {
+        "index": 161,
+        "name": "compute_partition",
+        "line": 785,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25461,
+          "end": 26362
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 27700,
+          "end": 27738
+        },
+        "calls": 1,
+        "alloc_count": 236862,
+        "alloc_bytes": 27597272
+      },
+      {
+        "index": 172,
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26098,
+          "end": 26143
+        },
+        "calls": 12,
+        "alloc_count": 1040,
+        "alloc_bytes": 95628
+      },
+      {
+        "index": 173,
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21049,
+          "end": 21095
+        },
+        "calls": 12,
+        "alloc_count": 308,
+        "alloc_bytes": 44136
+      },
+      {
+        "index": 176,
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21239,
+          "end": 21293
+        },
+        "calls": 144,
+        "alloc_count": 209,
+        "alloc_bytes": 13796
+      },
+      {
+        "index": 177,
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26249,
+          "end": 26296
+        },
+        "calls": 72,
+        "alloc_count": 222026,
+        "alloc_bytes": 26535988
+      },
+      {
+        "index": 178,
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25409,
+          "end": 25452
+        },
+        "calls": 72,
+        "alloc_count": 212070,
+        "alloc_bytes": 25780404
+      }
+    ],
+    "direct_children": [
+      {
+        "edge": {
+          "caller": 161,
+          "callee": 162,
+          "calls": 1
+        },
+        "name": "len",
+        "line": 786,
+        "definition_span": null,
+        "calls": 1,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 161,
+          "callee": 163,
+          "calls": 1
+        },
+        "name": "build_layout",
+        "line": 383,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 13195,
+          "end": 13954
+        },
+        "calls": 1,
+        "alloc_count": 1148,
+        "alloc_bytes": 165852,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 161,
+          "callee": 169,
+          "calls": 1
+        },
+        "name": "normalize_frame_offsets",
+        "line": 284,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 10079,
+          "end": 10367
+        },
+        "calls": 1,
+        "alloc_count": 56,
+        "alloc_bytes": 7600,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 161,
+          "callee": 172,
+          "calls": 12
+        },
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "calls": 12,
+        "alloc_count": 1040,
+        "alloc_bytes": 95628,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 161,
+          "callee": 177,
+          "calls": 72
+        },
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "calls": 72,
+        "alloc_count": 222026,
+        "alloc_bytes": 26535988,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 172,
+          "callee": 173,
+          "calls": 12
+        },
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "calls": 12,
+        "alloc_count": 308,
+        "alloc_bytes": 44136,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 172,
+          "callee": 176,
+          "calls": 144
+        },
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "calls": 144,
+        "alloc_count": 209,
+        "alloc_bytes": 13796,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 173,
+          "callee": 174,
+          "calls": 12
+        },
+        "name": "rows_start",
+        "line": 499,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 16255,
+          "end": 16684
+        },
+        "calls": 12,
+        "alloc_count": 48,
+        "alloc_bytes": 4092,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 173,
+          "callee": 175,
+          "calls": 12
+        },
+        "name": "rows_end",
+        "line": 515,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 16686,
+          "end": 17126
+        },
+        "calls": 12,
+        "alloc_count": 48,
+        "alloc_bytes": 4092,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 177,
+          "callee": 178,
+          "calls": 72
+        },
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "calls": 72,
+        "alloc_count": 212070,
+        "alloc_bytes": 25780404,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 178,
+          "callee": 179,
+          "calls": 72
+        },
+        "name": "len",
+        "line": 705,
+        "definition_span": null,
+        "calls": 72,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 178,
+          "callee": 180,
+          "calls": 72
+        },
+        "name": "start_window_aggregate",
+        "line": 151,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 6162,
+          "end": 6740
+        },
+        "calls": 72,
+        "alloc_count": 2124,
+        "alloc_bytes": 342432,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 178,
+          "callee": 181,
+          "calls": 936
+        },
+        "name": "len",
+        "line": 707,
+        "definition_span": null,
+        "calls": 936,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 178,
+          "callee": 182,
+          "calls": 864
+        },
+        "name": "step",
+        "line": 1011,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 33469,
+          "end": 34759
+        },
+        "calls": 864,
+        "alloc_count": 74301,
+        "alloc_bytes": 17053448,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 178,
+          "callee": 190,
+          "calls": 72
+        },
+        "name": "finish",
+        "line": 1060,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 34972,
+          "end": 35594
+        },
+        "calls": 72,
+        "alloc_count": 880,
+        "alloc_bytes": 164180,
+        "parent_edges": 1
+      }
+    ]
+  },
+  {
+    "fixture": "nth",
+    "profile_sha256": "8a3f4729924d03f426d83045b7eeddf49c5e8157014e9d8c2dd62b4b4743989a",
+    "complete": true,
+    "dropped": 0,
+    "omitted_path_calls": 0,
+    "execution_status": 0,
+    "stdout": "nth comparisons=109 mismatches=0\n",
+    "stderr": "",
+    "sites": [
+      {
+        "index": 184,
+        "name": "compute_partition",
+        "line": 785,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25461,
+          "end": 26362
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 27700,
+          "end": 27738
+        },
+        "calls": 1,
+        "alloc_count": 36144,
+        "alloc_bytes": 2947920
+      },
+      {
+        "index": 195,
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26098,
+          "end": 26143
+        },
+        "calls": 12,
+        "alloc_count": 1040,
+        "alloc_bytes": 95628
+      },
+      {
+        "index": 196,
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21049,
+          "end": 21095
+        },
+        "calls": 12,
+        "alloc_count": 308,
+        "alloc_bytes": 44136
+      },
+      {
+        "index": 199,
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21239,
+          "end": 21293
+        },
+        "calls": 144,
+        "alloc_count": 209,
+        "alloc_bytes": 13796
+      },
+      {
+        "index": 200,
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26249,
+          "end": 26296
+        },
+        "calls": 84,
+        "alloc_count": 9854,
+        "alloc_bytes": 1197876
+      }
+    ],
+    "direct_children": [
+      {
+        "edge": {
+          "caller": 184,
+          "callee": 185,
+          "calls": 1
+        },
+        "name": "len",
+        "line": 786,
+        "definition_span": null,
+        "calls": 1,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 184,
+          "callee": 186,
+          "calls": 1
+        },
+        "name": "build_layout",
+        "line": 383,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 13195,
+          "end": 13954
+        },
+        "calls": 1,
+        "alloc_count": 1695,
+        "alloc_bytes": 195220,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 184,
+          "callee": 192,
+          "calls": 1
+        },
+        "name": "normalize_frame_offsets",
+        "line": 284,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 10079,
+          "end": 10367
+        },
+        "calls": 1,
+        "alloc_count": 56,
+        "alloc_bytes": 7600,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 184,
+          "callee": 195,
+          "calls": 12
+        },
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "calls": 12,
+        "alloc_count": 1040,
+        "alloc_bytes": 95628,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 184,
+          "callee": 200,
+          "calls": 84
+        },
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "calls": 84,
+        "alloc_count": 9854,
+        "alloc_bytes": 1197876,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 195,
+          "callee": 196,
+          "calls": 12
+        },
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "calls": 12,
+        "alloc_count": 308,
+        "alloc_bytes": 44136,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 195,
+          "callee": 199,
+          "calls": 144
+        },
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "calls": 144,
+        "alloc_count": 209,
+        "alloc_bytes": 13796,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 196,
+          "callee": 197,
+          "calls": 12
+        },
+        "name": "rows_start",
+        "line": 499,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 16255,
+          "end": 16684
+        },
+        "calls": 12,
+        "alloc_count": 48,
+        "alloc_bytes": 4092,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 196,
+          "callee": 198,
+          "calls": 12
+        },
+        "name": "rows_end",
+        "line": 515,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 16686,
+          "end": 17126
+        },
+        "calls": 12,
+        "alloc_count": 48,
+        "alloc_bytes": 4092,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 200,
+          "callee": 201,
+          "calls": 60
+        },
+        "name": "nonnegative_integer",
+        "line": 82,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 3968,
+          "end": 4477
+        },
+        "calls": 60,
+        "alloc_count": 3530,
+        "alloc_bytes": 581696,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 200,
+          "callee": 203,
+          "calls": 60
+        },
+        "name": "len",
+        "line": 775,
+        "definition_span": null,
+        "calls": 60,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 200,
+          "callee": 299,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 752,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 200,
+          "callee": 300,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 759,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 200,
+          "callee": 301,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 762,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      }
+    ]
+  },
+  {
+    "fixture": "ties",
+    "profile_sha256": "73444219567d0253c600a9c943dc700aea93f055c1fdab9e69775d8857b6769e",
+    "complete": true,
+    "dropped": 0,
+    "omitted_path_calls": 0,
+    "execution_status": 0,
+    "stdout": "ties comparisons=157 mismatches=0\n",
+    "stderr": "",
+    "sites": [
+      {
+        "index": 193,
+        "name": "compute_partition",
+        "line": 785,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25461,
+          "end": 26362
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 27700,
+          "end": 27738
+        },
+        "calls": 1,
+        "alloc_count": 117907,
+        "alloc_bytes": 10802242
+      },
+      {
+        "index": 204,
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26098,
+          "end": 26143
+        },
+        "calls": 12,
+        "alloc_count": 5176,
+        "alloc_bytes": 527124
+      },
+      {
+        "index": 205,
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21049,
+          "end": 21095
+        },
+        "calls": 12,
+        "alloc_count": 4081,
+        "alloc_bytes": 270216
+      },
+      {
+        "index": 208,
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 21239,
+          "end": 21293
+        },
+        "calls": 89,
+        "alloc_count": 775,
+        "alloc_bytes": 234508
+      },
+      {
+        "index": 209,
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 26249,
+          "end": 26296
+        },
+        "calls": 132,
+        "alloc_count": 87211,
+        "alloc_bytes": 8625990
+      },
+      {
+        "index": 214,
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "call_site_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 25409,
+          "end": 25452
+        },
+        "calls": 48,
+        "alloc_count": 75630,
+        "alloc_bytes": 7580494
+      }
+    ],
+    "direct_children": [
+      {
+        "edge": {
+          "caller": 193,
+          "callee": 194,
+          "calls": 1
+        },
+        "name": "len",
+        "line": 786,
+        "definition_span": null,
+        "calls": 1,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 193,
+          "callee": 195,
+          "calls": 1
+        },
+        "name": "build_layout",
+        "line": 383,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 13195,
+          "end": 13954
+        },
+        "calls": 1,
+        "alloc_count": 1359,
+        "alloc_bytes": 174988,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 193,
+          "callee": 201,
+          "calls": 1
+        },
+        "name": "normalize_frame_offsets",
+        "line": 284,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 10079,
+          "end": 10367
+        },
+        "calls": 1,
+        "alloc_count": 56,
+        "alloc_bytes": 7600,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 193,
+          "callee": 204,
+          "calls": 12
+        },
+        "name": "frame_indices",
+        "line": 646,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20910,
+          "end": 21351
+        },
+        "calls": 12,
+        "alloc_count": 5176,
+        "alloc_bytes": 527124,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 193,
+          "callee": 209,
+          "calls": 132
+        },
+        "name": "call_value",
+        "line": 729,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 23526,
+          "end": 25459
+        },
+        "calls": 132,
+        "alloc_count": 87211,
+        "alloc_bytes": 8625990,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 204,
+          "callee": 205,
+          "calls": 12
+        },
+        "name": "frame_bounds",
+        "line": 605,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19712,
+          "end": 20338
+        },
+        "calls": 12,
+        "alloc_count": 4081,
+        "alloc_bytes": 270216,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 204,
+          "callee": 208,
+          "calls": 89
+        },
+        "name": "frame_keeps",
+        "line": 623,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 20340,
+          "end": 20908
+        },
+        "calls": 89,
+        "alloc_count": 775,
+        "alloc_bytes": 234508,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 205,
+          "callee": 206,
+          "calls": 12
+        },
+        "name": "range_start",
+        "line": 569,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 18437,
+          "end": 19073
+        },
+        "calls": 12,
+        "alloc_count": 58,
+        "alloc_bytes": 4988,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 205,
+          "callee": 207,
+          "calls": 12
+        },
+        "name": "range_end",
+        "line": 587,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 19075,
+          "end": 19710
+        },
+        "calls": 12,
+        "alloc_count": 70,
+        "alloc_bytes": 9596,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 210,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 738,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 211,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 738,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 212,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 741,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 213,
+          "calls": 12
+        },
+        "name": "float",
+        "line": 741,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 214,
+          "calls": 48
+        },
+        "name": "evaluate_aggregate",
+        "line": 704,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 22668,
+          "end": 23524
+        },
+        "calls": 48,
+        "alloc_count": 75630,
+        "alloc_bytes": 7580494,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 249,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 752,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 250,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 759,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 251,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 762,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 252,
+          "calls": 12
+        },
+        "name": "nonnegative_integer",
+        "line": 82,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 3968,
+          "end": 4477
+        },
+        "calls": 12,
+        "alloc_count": 158,
+        "alloc_bytes": 28952,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 209,
+          "callee": 254,
+          "calls": 12
+        },
+        "name": "len",
+        "line": 775,
+        "definition_span": null,
+        "calls": 12,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 214,
+          "callee": 215,
+          "calls": 48
+        },
+        "name": "len",
+        "line": 705,
+        "definition_span": null,
+        "calls": 48,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 214,
+          "callee": 216,
+          "calls": 48
+        },
+        "name": "start_window_aggregate",
+        "line": 151,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/operators/window.xsh",
+          "start": 6162,
+          "end": 6740
+        },
+        "calls": 48,
+        "alloc_count": 1380,
+        "alloc_bytes": 227520,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 214,
+          "callee": 217,
+          "calls": 316
+        },
+        "name": "len",
+        "line": 707,
+        "definition_span": null,
+        "calls": 316,
+        "alloc_count": 0,
+        "alloc_bytes": 0,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 214,
+          "callee": 218,
+          "calls": 268
+        },
+        "name": "step",
+        "line": 1011,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 33469,
+          "end": 34759
+        },
+        "calls": 268,
+        "alloc_count": 23552,
+        "alloc_bytes": 4221616,
+        "parent_edges": 1
+      },
+      {
+        "edge": {
+          "caller": 214,
+          "callee": 239,
+          "calls": 48
+        },
+        "name": "finish",
+        "line": 1060,
+        "definition_span": {
+          "file": "/workspace/scratch/6e35abd95a32/lab29-xsqlite/src/src/rel/functions/aggregate.xsh",
+          "start": 34972,
+          "end": 35594
+        },
+        "calls": 48,
+        "alloc_count": 1693,
+        "alloc_bytes": 190566,
+        "parent_edges": 1
+      }
+    ]
+  }
+]
