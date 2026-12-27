@@ -1,0 +1,3996 @@
+{
+  "sources_sha256": {
+    "parser.xsh": "edfc31815320218caf02d1b56154b6485006197dee45823de336ceda96fb0ad9",
+    "numeric.xsh": "03727217178faf0526527efb6ae017fa27571dc55241a96a1f8ef1058a65c26c",
+    "control_parser.xsh": "14e75b5cf2abda8a798014310cb7314ba6e40abdd74ff216693ff0fb202268d2",
+    "schemas.xsh": "c62cb14bcc820eb9c0ab99b4b6e4d7c89a116d78f6506853ca4f02b11034f13a",
+    "function_parser.xsh": "06e15edf20003028ad0b99391cd07cfc258ea4d276e2e01c6fdb9a791305e02f",
+    "pipeline.xsh": "236854affc75999f7e5363e75c2ef7e4fa9f356e4661756ae5a5d7d8e90d498a",
+    "measure.xsh": "e139ba6f6b083ca15497117ec4ec1ce8c32bcb9b64156ad3ae26e3be70a3e3c8",
+    "lexer.xsh": "bd4ed552d91eed4b369fea0c1fc1927416461f9f58d143b3ca8620efa0a9b770"
+  },
+  "profiles": [
+    {
+      "file": "fleet-bytes-cases.B1.profile.json",
+      "profile_sha256": "a5db9cc9d08b885161d0539bdc9236d05aac3b7d98a81fcc85c4927dc0600939",
+      "stats_sha256": "3ba689289505d25f594e8caac5c7a30dedbfaed657b56d139885245d1546fb10",
+      "whole_plain_bytes": 236896672,
+      "profile_root_bytes": 236894029,
+      "groups": {
+        "direct_literal_prefix": {
+          "calls": 12230,
+          "bytes": 52182872,
+          "events": 73521,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18768,
+                "end": 18804
+              },
+              "calls": 4090,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 18506082,
+              "exclusive_ns": 12677502,
+              "blocked_ns": 0,
+              "alloc_count": 24620,
+              "alloc_bytes": 17403784,
+              "id": 7,
+              "expr": "numeric.prefix_at(source, at, \"b\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19168,
+                "end": 19204
+              },
+              "calls": 4070,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 18222475,
+              "exclusive_ns": 12312871,
+              "blocked_ns": 0,
+              "alloc_count": 24480,
+              "alloc_bytes": 17391360,
+              "id": 10,
+              "expr": "numeric.prefix_at(source, at, \"p\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19546,
+                "end": 19582
+              },
+              "calls": 4070,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 17662298,
+              "exclusive_ns": 11989275,
+              "blocked_ns": 0,
+              "alloc_count": 24421,
+              "alloc_bytes": 17387728,
+              "id": 11,
+              "expr": "numeric.prefix_at(source, at, \"g\\\"\")"
+            }
+          ],
+          "whole_percent_ceiling": 22.027693153916488
+        },
+        "scan_number": {
+          "calls": 570,
+          "bytes": 28480242,
+          "events": 61067,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "scan_number",
+              "file": "numeric.xsh",
+              "line": 49,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1771,
+                "end": 3226
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21086,
+                "end": 21120
+              },
+              "calls": 570,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 47245631,
+              "exclusive_ns": 12669610,
+              "blocked_ns": 0,
+              "alloc_count": 61067,
+              "alloc_bytes": 28480242,
+              "id": 31,
+              "expr": "numeric.scan_number(source, start)"
+            }
+          ],
+          "whole_percent_ceiling": 12.022221232386077
+        },
+        "scan_prefix": {
+          "calls": 6270,
+          "bytes": 26793904,
+          "events": 37701,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 1934,
+                "end": 1964
+              },
+              "calls": 570,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2789958,
+              "exclusive_ns": 1873762,
+              "blocked_ns": 0,
+              "alloc_count": 3500,
+              "alloc_bytes": 2440800,
+              "id": 34,
+              "expr": "prefix_at(source, start, \"0o\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 2952,
+                "end": 2981
+              },
+              "calls": 2280,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 9769806,
+              "exclusive_ns": 6566562,
+              "blocked_ns": 0,
+              "alloc_count": 13681,
+              "alloc_bytes": 9742864,
+              "id": 40,
+              "expr": "prefix_at(source, at, suffix)"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 3108,
+                "end": 3137
+              },
+              "calls": 3420,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 14834261,
+              "exclusive_ns": 9772540,
+              "blocked_ns": 0,
+              "alloc_count": 20520,
+              "alloc_bytes": 14610240,
+              "id": 41,
+              "expr": "prefix_at(source, at, suffix)"
+            }
+          ],
+          "whole_percent_ceiling": 11.310375858720379
+        },
+        "fixed_at": {
+          "calls": 9890,
+          "bytes": 12613394,
+          "events": 31957,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18542,
+                "end": 18573
+              },
+              "calls": 4090,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 29378940,
+              "exclusive_ns": 16208342,
+              "blocked_ns": 0,
+              "alloc_count": 6649,
+              "alloc_bytes": 1396676,
+              "id": 4,
+              "expr": "fixed_at(source, at, raw_forms)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20490,
+                "end": 20527
+              },
+              "calls": 4070,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 21728926,
+              "exclusive_ns": 12768052,
+              "blocked_ns": 0,
+              "alloc_count": 4070,
+              "alloc_bytes": 455840,
+              "id": 15,
+              "expr": "fixed_at(source, at, error_redirects)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21346,
+                "end": 21379
+              },
+              "calls": 1730,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 54479560,
+              "exclusive_ns": 25472453,
+              "blocked_ns": 0,
+              "alloc_count": 21238,
+              "alloc_bytes": 10760878,
+              "id": 27,
+              "expr": "fixed_at(source, at, punctuation)"
+            }
+          ],
+          "whole_percent_ceiling": 5.32442853397282
+        },
+        "fixed_prefix": {
+          "calls": 2170,
+          "bytes": 2279696,
+          "events": 6813,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 2879,
+                "end": 2919
+              },
+              "calls": 2170,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 12107822,
+              "exclusive_ns": 7975538,
+              "blocked_ns": 0,
+              "alloc_count": 6813,
+              "alloc_bytes": 2279696,
+              "id": 28,
+              "expr": "numeric.prefix_at(source, at, item.text)"
+            }
+          ],
+          "whole_percent_ceiling": 0.9623166002095631
+        },
+        "parser_parse_tokens": {
+          "calls": 320,
+          "bytes": 22980568,
+          "events": 154517,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "function_parser.xsh",
+                "start": 3680,
+                "end": 3713
+              },
+              "calls": 220,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 24449507,
+              "exclusive_ns": 1849004,
+              "blocked_ns": 0,
+              "alloc_count": 37128,
+              "alloc_bytes": 5912536,
+              "id": 86,
+              "expr": "parser.parse_tokens(tokens[at..])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 6061,
+                "end": 6146
+              },
+              "calls": 90,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 59687187,
+              "exclusive_ns": 668834,
+              "blocked_ns": 0,
+              "alloc_count": 114208,
+              "alloc_bytes": 16583888,
+              "id": 174,
+              "expr": "parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 3182,
+                "end": 3233
+              },
+              "calls": 10,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1625346,
+              "exclusive_ns": 63111,
+              "blocked_ns": 0,
+              "alloc_count": 3181,
+              "alloc_bytes": 484144,
+              "id": 198,
+              "expr": "parser.parse_tokens(tokens[bound_start..bound_end])"
+            }
+          ],
+          "whole_percent_ceiling": 9.700671523152508
+        },
+        "parser_supported": {
+          "calls": 320,
+          "bytes": 6060292,
+          "events": 69667,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "supported",
+              "file": "parser.xsh",
+              "line": 51,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1624,
+                "end": 3251
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 12008,
+                "end": 12037
+              },
+              "calls": 320,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 32603222,
+              "exclusive_ns": 15155013,
+              "blocked_ns": 0,
+              "alloc_count": 69667,
+              "alloc_bytes": 6060292,
+              "id": 88,
+              "expr": "supported(tokens, wide: true)"
+            }
+          ],
+          "whole_percent_ceiling": 2.558200564337181
+        },
+        "parser_atom": {
+          "calls": 3420,
+          "bytes": 7798016,
+          "events": 9826,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 3066,
+                "end": 3073
+              },
+              "calls": 1770,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 7643968,
+              "exclusive_ns": 4626542,
+              "blocked_ns": 0,
+              "alloc_count": 4373,
+              "alloc_bytes": 3620496,
+              "id": 91,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 2540,
+                "end": 2559
+              },
+              "calls": 230,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1745900,
+              "exclusive_ns": 664022,
+              "blocked_ns": 0,
+              "alloc_count": 660,
+              "alloc_bytes": 554400,
+              "id": 94,
+              "expr": "atom(tokens[i - 1])"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 4493,
+                "end": 4500
+              },
+              "calls": 1420,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 7084365,
+              "exclusive_ns": 4386032,
+              "blocked_ns": 0,
+              "alloc_count": 4793,
+              "alloc_bytes": 3623120,
+              "id": 104,
+              "expr": "atom(t)"
+            }
+          ],
+          "whole_percent_ceiling": 3.2917372515895877
+        },
+        "parser_power": {
+          "calls": 4410,
+          "bytes": 1281392,
+          "events": 53391,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 1896,
+                "end": 1907
+              },
+              "calls": 2870,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 6807702,
+              "exclusive_ns": 6807702,
+              "blocked_ns": 0,
+              "alloc_count": 38001,
+              "alloc_bytes": 912032,
+              "id": 90,
+              "expr": "power(text)"
+            },
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 10582,
+                "end": 10597
+              },
+              "calls": 1540,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2913979,
+              "exclusive_ns": 2913979,
+              "blocked_ns": 0,
+              "alloc_count": 15390,
+              "alloc_bytes": 369360,
+              "id": 115,
+              "expr": "power(t.lexeme)"
+            }
+          ],
+          "whole_percent_ceiling": 0.5409075565232085
+        },
+        "shape_authentication": {
+          "calls": 20,
+          "bytes": 19223360,
+          "events": 303876,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52067,
+                "end": 52094
+              },
+              "calls": 10,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 51386905,
+              "exclusive_ns": 5789038,
+              "blocked_ns": 0,
+              "alloc_count": 152048,
+              "alloc_bytes": 9629248,
+              "id": 258,
+              "expr": "authenticate_shape(program)"
+            },
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52351,
+                "end": 52378
+              },
+              "calls": 10,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 52291539,
+              "exclusive_ns": 6163661,
+              "blocked_ns": 0,
+              "alloc_count": 151828,
+              "alloc_bytes": 9594112,
+              "id": 282,
+              "expr": "authenticate_shape(program)"
+            }
+          ],
+          "whole_percent_ceiling": 8.114660217767854
+        },
+        "keyword": {
+          "calls": 1770,
+          "bytes": 1335600,
+          "events": 1590,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "keyword_id",
+              "file": "lexer.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2511,
+                "end": 2630
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20859,
+                "end": 20875
+              },
+              "calls": 1770,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 26907651,
+              "exclusive_ns": 26717806,
+              "blocked_ns": 0,
+              "alloc_count": 1590,
+              "alloc_bytes": 1335600,
+              "id": 22,
+              "expr": "keyword_id(word)"
+            }
+          ],
+          "whole_percent_ceiling": 0.5637901067685747
+        }
+      }
+    },
+    {
+      "file": "fleet-bytes-cases.B2.profile.json",
+      "profile_sha256": "e01313935a009da8aa98d0cb725f6fc7f44bfc5ea7eb35746d36b2c9f6d8b7d2",
+      "stats_sha256": "6fe13fcce1765fb3b1656ca06848a6c34eb465808a0b3f3c47f840077bee7833",
+      "whole_plain_bytes": 236891680,
+      "profile_root_bytes": 236894029,
+      "groups": {
+        "direct_literal_prefix": {
+          "calls": 12230,
+          "bytes": 52182872,
+          "events": 73521,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18768,
+                "end": 18804
+              },
+              "calls": 4090,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 20640057,
+              "exclusive_ns": 14336389,
+              "blocked_ns": 0,
+              "alloc_count": 24620,
+              "alloc_bytes": 17403784,
+              "id": 7,
+              "expr": "numeric.prefix_at(source, at, \"b\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19168,
+                "end": 19204
+              },
+              "calls": 4070,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 19145427,
+              "exclusive_ns": 12920068,
+              "blocked_ns": 0,
+              "alloc_count": 24480,
+              "alloc_bytes": 17391360,
+              "id": 10,
+              "expr": "numeric.prefix_at(source, at, \"p\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19546,
+                "end": 19582
+              },
+              "calls": 4070,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 18900877,
+              "exclusive_ns": 12680845,
+              "blocked_ns": 0,
+              "alloc_count": 24421,
+              "alloc_bytes": 17387728,
+              "id": 11,
+              "expr": "numeric.prefix_at(source, at, \"g\\\"\")"
+            }
+          ],
+          "whole_percent_ceiling": 22.028157341785917
+        },
+        "scan_number": {
+          "calls": 570,
+          "bytes": 28480242,
+          "events": 61067,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "scan_number",
+              "file": "numeric.xsh",
+              "line": 49,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1771,
+                "end": 3226
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21086,
+                "end": 21120
+              },
+              "calls": 570,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 49991105,
+              "exclusive_ns": 13248362,
+              "blocked_ns": 0,
+              "alloc_count": 61067,
+              "alloc_bytes": 28480242,
+              "id": 31,
+              "expr": "numeric.scan_number(source, start)"
+            }
+          ],
+          "whole_percent_ceiling": 12.022474575721697
+        },
+        "scan_prefix": {
+          "calls": 6270,
+          "bytes": 26793904,
+          "events": 37701,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 1934,
+                "end": 1964
+              },
+              "calls": 570,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 3180867,
+              "exclusive_ns": 2233050,
+              "blocked_ns": 0,
+              "alloc_count": 3500,
+              "alloc_bytes": 2440800,
+              "id": 34,
+              "expr": "prefix_at(source, start, \"0o\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 2952,
+                "end": 2981
+              },
+              "calls": 2280,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 10440081,
+              "exclusive_ns": 7131058,
+              "blocked_ns": 0,
+              "alloc_count": 13681,
+              "alloc_bytes": 9742864,
+              "id": 40,
+              "expr": "prefix_at(source, at, suffix)"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 3108,
+                "end": 3137
+              },
+              "calls": 3420,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 15258356,
+              "exclusive_ns": 10314749,
+              "blocked_ns": 0,
+              "alloc_count": 20520,
+              "alloc_bytes": 14610240,
+              "id": 41,
+              "expr": "prefix_at(source, at, suffix)"
+            }
+          ],
+          "whole_percent_ceiling": 11.31061420139365
+        },
+        "fixed_at": {
+          "calls": 9890,
+          "bytes": 12613394,
+          "events": 31957,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18542,
+                "end": 18573
+              },
+              "calls": 4090,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 30904949,
+              "exclusive_ns": 16656385,
+              "blocked_ns": 0,
+              "alloc_count": 6649,
+              "alloc_bytes": 1396676,
+              "id": 4,
+              "expr": "fixed_at(source, at, raw_forms)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20490,
+                "end": 20527
+              },
+              "calls": 4070,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 21646092,
+              "exclusive_ns": 12283202,
+              "blocked_ns": 0,
+              "alloc_count": 4070,
+              "alloc_bytes": 455840,
+              "id": 15,
+              "expr": "fixed_at(source, at, error_redirects)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21346,
+                "end": 21379
+              },
+              "calls": 1730,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 57185582,
+              "exclusive_ns": 26724838,
+              "blocked_ns": 0,
+              "alloc_count": 21238,
+              "alloc_bytes": 10760878,
+              "id": 27,
+              "expr": "fixed_at(source, at, punctuation)"
+            }
+          ],
+          "whole_percent_ceiling": 5.324540735242369
+        },
+        "fixed_prefix": {
+          "calls": 2170,
+          "bytes": 2279696,
+          "events": 6813,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 2879,
+                "end": 2919
+              },
+              "calls": 2170,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 12669315,
+              "exclusive_ns": 8403010,
+              "blocked_ns": 0,
+              "alloc_count": 6813,
+              "alloc_bytes": 2279696,
+              "id": 28,
+              "expr": "numeric.prefix_at(source, at, item.text)"
+            }
+          ],
+          "whole_percent_ceiling": 0.9623368790326448
+        },
+        "parser_parse_tokens": {
+          "calls": 320,
+          "bytes": 22980568,
+          "events": 154517,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "function_parser.xsh",
+                "start": 3680,
+                "end": 3713
+              },
+              "calls": 220,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 22958240,
+              "exclusive_ns": 1536008,
+              "blocked_ns": 0,
+              "alloc_count": 37128,
+              "alloc_bytes": 5912536,
+              "id": 86,
+              "expr": "parser.parse_tokens(tokens[at..])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 6061,
+                "end": 6146
+              },
+              "calls": 90,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 59744283,
+              "exclusive_ns": 535394,
+              "blocked_ns": 0,
+              "alloc_count": 114208,
+              "alloc_bytes": 16583888,
+              "id": 174,
+              "expr": "parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 3182,
+                "end": 3233
+              },
+              "calls": 10,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1801711,
+              "exclusive_ns": 67743,
+              "blocked_ns": 0,
+              "alloc_count": 3181,
+              "alloc_bytes": 484144,
+              "id": 198,
+              "expr": "parser.parse_tokens(tokens[bound_start..bound_end])"
+            }
+          ],
+          "whole_percent_ceiling": 9.700875944651159
+        },
+        "parser_supported": {
+          "calls": 320,
+          "bytes": 6060292,
+          "events": 69667,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "supported",
+              "file": "parser.xsh",
+              "line": 51,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1624,
+                "end": 3251
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 12008,
+                "end": 12037
+              },
+              "calls": 320,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 32682055,
+              "exclusive_ns": 15386471,
+              "blocked_ns": 0,
+              "alloc_count": 69667,
+              "alloc_bytes": 6060292,
+              "id": 88,
+              "expr": "supported(tokens, wide: true)"
+            }
+          ],
+          "whole_percent_ceiling": 2.5582544730992662
+        },
+        "parser_atom": {
+          "calls": 3420,
+          "bytes": 7798016,
+          "events": 9826,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 3066,
+                "end": 3073
+              },
+              "calls": 1770,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 7272228,
+              "exclusive_ns": 4525233,
+              "blocked_ns": 0,
+              "alloc_count": 4373,
+              "alloc_bytes": 3620496,
+              "id": 91,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 2540,
+                "end": 2559
+              },
+              "calls": 230,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1725011,
+              "exclusive_ns": 549497,
+              "blocked_ns": 0,
+              "alloc_count": 660,
+              "alloc_bytes": 554400,
+              "id": 94,
+              "expr": "atom(tokens[i - 1])"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 4493,
+                "end": 4500
+              },
+              "calls": 1420,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 6315360,
+              "exclusive_ns": 3862189,
+              "blocked_ns": 0,
+              "alloc_count": 4793,
+              "alloc_bytes": 3623120,
+              "id": 104,
+              "expr": "atom(t)"
+            }
+          ],
+          "whole_percent_ceiling": 3.2918066181133927
+        },
+        "parser_power": {
+          "calls": 4410,
+          "bytes": 1281392,
+          "events": 53391,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 1896,
+                "end": 1907
+              },
+              "calls": 2870,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 7122338,
+              "exclusive_ns": 7122338,
+              "blocked_ns": 0,
+              "alloc_count": 38001,
+              "alloc_bytes": 912032,
+              "id": 90,
+              "expr": "power(text)"
+            },
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 10582,
+                "end": 10597
+              },
+              "calls": 1540,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2887194,
+              "exclusive_ns": 2887194,
+              "blocked_ns": 0,
+              "alloc_count": 15390,
+              "alloc_bytes": 369360,
+              "id": 115,
+              "expr": "power(t.lexeme)"
+            }
+          ],
+          "whole_percent_ceiling": 0.5409189550261959
+        },
+        "shape_authentication": {
+          "calls": 20,
+          "bytes": 19223360,
+          "events": 303876,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52067,
+                "end": 52094
+              },
+              "calls": 10,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 54724361,
+              "exclusive_ns": 6088328,
+              "blocked_ns": 0,
+              "alloc_count": 152048,
+              "alloc_bytes": 9629248,
+              "id": 258,
+              "expr": "authenticate_shape(program)"
+            },
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52351,
+                "end": 52378
+              },
+              "calls": 10,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 51875978,
+              "exclusive_ns": 5640950,
+              "blocked_ns": 0,
+              "alloc_count": 151828,
+              "alloc_bytes": 9594112,
+              "id": 282,
+              "expr": "authenticate_shape(program)"
+            }
+          ],
+          "whole_percent_ceiling": 8.114831217373274
+        },
+        "keyword": {
+          "calls": 1770,
+          "bytes": 1335600,
+          "events": 1590,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "keyword_id",
+              "file": "lexer.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2511,
+                "end": 2630
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20859,
+                "end": 20875
+              },
+              "calls": 1770,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 28949594,
+              "exclusive_ns": 28767455,
+              "blocked_ns": 0,
+              "alloc_count": 1590,
+              "alloc_bytes": 1335600,
+              "id": 22,
+              "expr": "keyword_id(word)"
+            }
+          ],
+          "whole_percent_ceiling": 0.5638019874737686
+        }
+      }
+    },
+    {
+      "file": "projection-data32.B1.profile.json",
+      "profile_sha256": "65d325b720f33ded648ef8563789b408a4d0cc4fab8d1809657488bb7d903fc6",
+      "stats_sha256": "8fd39ccc429424ea5d9295d10c4f96318e3cc56177668efe6c5281265beef837",
+      "whole_plain_bytes": 126300585,
+      "profile_root_bytes": 126216414,
+      "groups": {
+        "direct_literal_prefix": {
+          "calls": 9600,
+          "bytes": 41029496,
+          "events": 57813,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18768,
+                "end": 18804
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 15064721,
+              "exclusive_ns": 10547880,
+              "blocked_ns": 0,
+              "alloc_count": 19316,
+              "alloc_bytes": 13681096,
+              "id": 7,
+              "expr": "numeric.prefix_at(source, at, \"b\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19168,
+                "end": 19204
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 15751279,
+              "exclusive_ns": 11189037,
+              "blocked_ns": 0,
+              "alloc_count": 19296,
+              "alloc_bytes": 13677312,
+              "id": 10,
+              "expr": "numeric.prefix_at(source, at, \"p\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19546,
+                "end": 19582
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 14369223,
+              "exclusive_ns": 9795584,
+              "blocked_ns": 0,
+              "alloc_count": 19201,
+              "alloc_bytes": 13671088,
+              "id": 11,
+              "expr": "numeric.prefix_at(source, at, \"g\\\"\")"
+            }
+          ],
+          "whole_percent_ceiling": 32.48559458374638
+        },
+        "scan_number": {
+          "calls": 192,
+          "bytes": 9620786,
+          "events": 20785,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "scan_number",
+              "file": "numeric.xsh",
+              "line": 49,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1771,
+                "end": 3226
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21086,
+                "end": 21120
+              },
+              "calls": 192,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 19658836,
+              "exclusive_ns": 4655000,
+              "blocked_ns": 0,
+              "alloc_count": 20785,
+              "alloc_bytes": 9620786,
+              "id": 31,
+              "expr": "numeric.scan_number(source, start)"
+            }
+          ],
+          "whole_percent_ceiling": 7.617372476936667
+        },
+        "scan_prefix": {
+          "calls": 2112,
+          "bytes": 9029776,
+          "events": 12737,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 1934,
+                "end": 1964
+              },
+              "calls": 192,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1062233,
+              "exclusive_ns": 712775,
+              "blocked_ns": 0,
+              "alloc_count": 1216,
+              "alloc_bytes": 824832,
+              "id": 34,
+              "expr": "prefix_at(source, start, \"0o\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 2952,
+                "end": 2981
+              },
+              "calls": 768,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 3723912,
+              "exclusive_ns": 2665309,
+              "blocked_ns": 0,
+              "alloc_count": 4609,
+              "alloc_bytes": 3283600,
+              "id": 40,
+              "expr": "prefix_at(source, at, suffix)"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 3108,
+                "end": 3137
+              },
+              "calls": 1152,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 5304659,
+              "exclusive_ns": 3519148,
+              "blocked_ns": 0,
+              "alloc_count": 6912,
+              "alloc_bytes": 4921344,
+              "id": 41,
+              "expr": "prefix_at(source, at, suffix)"
+            }
+          ],
+          "whole_percent_ceiling": 7.149433235008373
+        },
+        "fixed_at": {
+          "calls": 8160,
+          "bytes": 11362018,
+          "events": 27501,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18542,
+                "end": 18573
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 21751166,
+              "exclusive_ns": 12018060,
+              "blocked_ns": 0,
+              "alloc_count": 3924,
+              "alloc_bytes": 562532,
+              "id": 4,
+              "expr": "fixed_at(source, at, raw_forms)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20490,
+                "end": 20527
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 16287478,
+              "exclusive_ns": 9337931,
+              "blocked_ns": 0,
+              "alloc_count": 3200,
+              "alloc_bytes": 358400,
+              "id": 14,
+              "expr": "fixed_at(source, at, error_redirects)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21346,
+                "end": 21379
+              },
+              "calls": 1760,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 57949361,
+              "exclusive_ns": 27390290,
+              "blocked_ns": 0,
+              "alloc_count": 20377,
+              "alloc_bytes": 10441086,
+              "id": 26,
+              "expr": "fixed_at(source, at, punctuation)"
+            }
+          ],
+          "whole_percent_ceiling": 8.99601375559741
+        },
+        "fixed_prefix": {
+          "calls": 1952,
+          "bytes": 1176640,
+          "events": 4812,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 2879,
+                "end": 2919
+              },
+              "calls": 1952,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 9837136,
+              "exclusive_ns": 6776536,
+              "blocked_ns": 0,
+              "alloc_count": 4812,
+              "alloc_bytes": 1176640,
+              "id": 27,
+              "expr": "numeric.prefix_at(source, at, item.text)"
+            }
+          ],
+          "whole_percent_ceiling": 0.9316188044576357
+        },
+        "parser_parse_tokens": {
+          "calls": 96,
+          "bytes": 10554602,
+          "events": 80075,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "function_parser.xsh",
+                "start": 3680,
+                "end": 3713
+              },
+              "calls": 96,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 39888217,
+              "exclusive_ns": 753396,
+              "blocked_ns": 0,
+              "alloc_count": 80075,
+              "alloc_bytes": 10554602,
+              "id": 100,
+              "expr": "parser.parse_tokens(tokens[at..])"
+            }
+          ],
+          "whole_percent_ceiling": 8.356732472775166
+        },
+        "parser_supported": {
+          "calls": 96,
+          "bytes": 3175516,
+          "events": 42575,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "supported",
+              "file": "parser.xsh",
+              "line": 51,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1624,
+                "end": 3251
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 12008,
+                "end": 12037
+              },
+              "calls": 96,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 16913486,
+              "exclusive_ns": 7950536,
+              "blocked_ns": 0,
+              "alloc_count": 42575,
+              "alloc_bytes": 3175516,
+              "id": 102,
+              "expr": "supported(tokens, wide: true)"
+            }
+          ],
+          "whole_percent_ceiling": 2.5142528041338843
+        },
+        "parser_atom": {
+          "calls": 1728,
+          "bytes": 3053760,
+          "events": 3912,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 3066,
+                "end": 3073
+              },
+              "calls": 1184,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4641786,
+              "exclusive_ns": 3107008,
+              "blocked_ns": 0,
+              "alloc_count": 2328,
+              "alloc_bytes": 1878272,
+              "id": 105,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 4493,
+                "end": 4500
+              },
+              "calls": 512,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2309206,
+              "exclusive_ns": 1830326,
+              "blocked_ns": 0,
+              "alloc_count": 1488,
+              "alloc_bytes": 1094848,
+              "id": 112,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 2540,
+                "end": 2559
+              },
+              "calls": 32,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 196427,
+              "exclusive_ns": 66878,
+              "blocked_ns": 0,
+              "alloc_count": 96,
+              "alloc_bytes": 80640,
+              "id": 199,
+              "expr": "atom(tokens[i - 1])"
+            }
+          ],
+          "whole_percent_ceiling": 2.4178510337066137
+        },
+        "parser_power": {
+          "calls": 2144,
+          "bytes": 748832,
+          "events": 31201,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 1896,
+                "end": 1907
+              },
+              "calls": 1600,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 3808009,
+              "exclusive_ns": 3808009,
+              "blocked_ns": 0,
+              "alloc_count": 23585,
+              "alloc_bytes": 566048,
+              "id": 104,
+              "expr": "power(text)"
+            },
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 10582,
+                "end": 10597
+              },
+              "calls": 544,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2145472,
+              "exclusive_ns": 2145472,
+              "blocked_ns": 0,
+              "alloc_count": 7616,
+              "alloc_bytes": 182784,
+              "id": 119,
+              "expr": "power(t.lexeme)"
+            }
+          ],
+          "whole_percent_ceiling": 0.5928966995679394
+        },
+        "shape_authentication": {
+          "calls": 64,
+          "bytes": 10743024,
+          "events": 140291,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52067,
+                "end": 52094
+              },
+              "calls": 32,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 24954017,
+              "exclusive_ns": 3110251,
+              "blocked_ns": 0,
+              "alloc_count": 70312,
+              "alloc_bytes": 5424744,
+              "id": 253,
+              "expr": "authenticate_shape(program)"
+            },
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52351,
+                "end": 52378
+              },
+              "calls": 32,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 26431448,
+              "exclusive_ns": 2839369,
+              "blocked_ns": 0,
+              "alloc_count": 69979,
+              "alloc_bytes": 5318280,
+              "id": 280,
+              "expr": "authenticate_shape(program)"
+            }
+          ],
+          "whole_percent_ceiling": 8.505917846698809
+        },
+        "keyword": {
+          "calls": 1248,
+          "bytes": 323920,
+          "events": 385,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "keyword_id",
+              "file": "lexer.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2511,
+                "end": 2630
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20859,
+                "end": 20875
+              },
+              "calls": 1248,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 22226183,
+              "exclusive_ns": 22107008,
+              "blocked_ns": 0,
+              "alloc_count": 385,
+              "alloc_bytes": 323920,
+              "id": 21,
+              "expr": "keyword_id(word)"
+            }
+          ],
+          "whole_percent_ceiling": 0.25646753734355227
+        }
+      }
+    },
+    {
+      "file": "projection-data32.B2.profile.json",
+      "profile_sha256": "9445660a9738d945bcf936d74a6760f6cf1854c6671e73259b8b621d660e12ad",
+      "stats_sha256": "34d5f17eef8c6b58660159b1a96f2ec86bf37d41b900a1f7de94d7ffdc855cbc",
+      "whole_plain_bytes": 126300585,
+      "profile_root_bytes": 126216654,
+      "groups": {
+        "direct_literal_prefix": {
+          "calls": 9600,
+          "bytes": 41029496,
+          "events": 57813,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18768,
+                "end": 18804
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 15497247,
+              "exclusive_ns": 10751753,
+              "blocked_ns": 0,
+              "alloc_count": 19316,
+              "alloc_bytes": 13681096,
+              "id": 7,
+              "expr": "numeric.prefix_at(source, at, \"b\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19168,
+                "end": 19204
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 15952428,
+              "exclusive_ns": 10782233,
+              "blocked_ns": 0,
+              "alloc_count": 19296,
+              "alloc_bytes": 13677312,
+              "id": 10,
+              "expr": "numeric.prefix_at(source, at, \"p\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19546,
+                "end": 19582
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 14894725,
+              "exclusive_ns": 10232020,
+              "blocked_ns": 0,
+              "alloc_count": 19201,
+              "alloc_bytes": 13671088,
+              "id": 11,
+              "expr": "numeric.prefix_at(source, at, \"g\\\"\")"
+            }
+          ],
+          "whole_percent_ceiling": 32.48559458374638
+        },
+        "scan_number": {
+          "calls": 192,
+          "bytes": 9620786,
+          "events": 20785,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "scan_number",
+              "file": "numeric.xsh",
+              "line": 49,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1771,
+                "end": 3226
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21086,
+                "end": 21120
+              },
+              "calls": 192,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 21936561,
+              "exclusive_ns": 5237682,
+              "blocked_ns": 0,
+              "alloc_count": 20785,
+              "alloc_bytes": 9620786,
+              "id": 31,
+              "expr": "numeric.scan_number(source, start)"
+            }
+          ],
+          "whole_percent_ceiling": 7.617372476936667
+        },
+        "scan_prefix": {
+          "calls": 2112,
+          "bytes": 9029776,
+          "events": 12737,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 1934,
+                "end": 1964
+              },
+              "calls": 192,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1295113,
+              "exclusive_ns": 903164,
+              "blocked_ns": 0,
+              "alloc_count": 1216,
+              "alloc_bytes": 824832,
+              "id": 34,
+              "expr": "prefix_at(source, start, \"0o\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 2952,
+                "end": 2981
+              },
+              "calls": 768,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4102344,
+              "exclusive_ns": 2751229,
+              "blocked_ns": 0,
+              "alloc_count": 4609,
+              "alloc_bytes": 3283600,
+              "id": 40,
+              "expr": "prefix_at(source, at, suffix)"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 3108,
+                "end": 3137
+              },
+              "calls": 1152,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 5681030,
+              "exclusive_ns": 3929815,
+              "blocked_ns": 0,
+              "alloc_count": 6912,
+              "alloc_bytes": 4921344,
+              "id": 41,
+              "expr": "prefix_at(source, at, suffix)"
+            }
+          ],
+          "whole_percent_ceiling": 7.149433235008373
+        },
+        "fixed_at": {
+          "calls": 8160,
+          "bytes": 11362018,
+          "events": 27501,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18542,
+                "end": 18573
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 23122036,
+              "exclusive_ns": 13520033,
+              "blocked_ns": 0,
+              "alloc_count": 3924,
+              "alloc_bytes": 562532,
+              "id": 4,
+              "expr": "fixed_at(source, at, raw_forms)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20490,
+                "end": 20527
+              },
+              "calls": 3200,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 17478738,
+              "exclusive_ns": 9968597,
+              "blocked_ns": 0,
+              "alloc_count": 3200,
+              "alloc_bytes": 358400,
+              "id": 14,
+              "expr": "fixed_at(source, at, error_redirects)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21346,
+                "end": 21379
+              },
+              "calls": 1760,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 60499681,
+              "exclusive_ns": 28477023,
+              "blocked_ns": 0,
+              "alloc_count": 20377,
+              "alloc_bytes": 10441086,
+              "id": 26,
+              "expr": "fixed_at(source, at, punctuation)"
+            }
+          ],
+          "whole_percent_ceiling": 8.99601375559741
+        },
+        "fixed_prefix": {
+          "calls": 1952,
+          "bytes": 1176640,
+          "events": 4812,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 2879,
+                "end": 2919
+              },
+              "calls": 1952,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 10102927,
+              "exclusive_ns": 6877681,
+              "blocked_ns": 0,
+              "alloc_count": 4812,
+              "alloc_bytes": 1176640,
+              "id": 27,
+              "expr": "numeric.prefix_at(source, at, item.text)"
+            }
+          ],
+          "whole_percent_ceiling": 0.9316188044576357
+        },
+        "parser_parse_tokens": {
+          "calls": 96,
+          "bytes": 10554602,
+          "events": 80075,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "function_parser.xsh",
+                "start": 3680,
+                "end": 3713
+              },
+              "calls": 96,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 41588153,
+              "exclusive_ns": 872421,
+              "blocked_ns": 0,
+              "alloc_count": 80075,
+              "alloc_bytes": 10554602,
+              "id": 100,
+              "expr": "parser.parse_tokens(tokens[at..])"
+            }
+          ],
+          "whole_percent_ceiling": 8.356732472775166
+        },
+        "parser_supported": {
+          "calls": 96,
+          "bytes": 3175516,
+          "events": 42575,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "supported",
+              "file": "parser.xsh",
+              "line": 51,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1624,
+                "end": 3251
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 12008,
+                "end": 12037
+              },
+              "calls": 96,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 17743993,
+              "exclusive_ns": 8780859,
+              "blocked_ns": 0,
+              "alloc_count": 42575,
+              "alloc_bytes": 3175516,
+              "id": 102,
+              "expr": "supported(tokens, wide: true)"
+            }
+          ],
+          "whole_percent_ceiling": 2.5142528041338843
+        },
+        "parser_atom": {
+          "calls": 1728,
+          "bytes": 3053760,
+          "events": 3912,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 3066,
+                "end": 3073
+              },
+              "calls": 1184,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4583863,
+              "exclusive_ns": 3055566,
+              "blocked_ns": 0,
+              "alloc_count": 2328,
+              "alloc_bytes": 1878272,
+              "id": 105,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 4493,
+                "end": 4500
+              },
+              "calls": 512,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2684169,
+              "exclusive_ns": 1915008,
+              "blocked_ns": 0,
+              "alloc_count": 1488,
+              "alloc_bytes": 1094848,
+              "id": 112,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 2540,
+                "end": 2559
+              },
+              "calls": 32,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 201732,
+              "exclusive_ns": 69984,
+              "blocked_ns": 0,
+              "alloc_count": 96,
+              "alloc_bytes": 80640,
+              "id": 199,
+              "expr": "atom(tokens[i - 1])"
+            }
+          ],
+          "whole_percent_ceiling": 2.4178510337066137
+        },
+        "parser_power": {
+          "calls": 2144,
+          "bytes": 748832,
+          "events": 31201,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 1896,
+                "end": 1907
+              },
+              "calls": 1600,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4035000,
+              "exclusive_ns": 4035000,
+              "blocked_ns": 0,
+              "alloc_count": 23585,
+              "alloc_bytes": 566048,
+              "id": 104,
+              "expr": "power(text)"
+            },
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 10582,
+                "end": 10597
+              },
+              "calls": 544,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1264319,
+              "exclusive_ns": 1264319,
+              "blocked_ns": 0,
+              "alloc_count": 7616,
+              "alloc_bytes": 182784,
+              "id": 119,
+              "expr": "power(t.lexeme)"
+            }
+          ],
+          "whole_percent_ceiling": 0.5928966995679394
+        },
+        "shape_authentication": {
+          "calls": 64,
+          "bytes": 10742976,
+          "events": 140289,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52067,
+                "end": 52094
+              },
+              "calls": 32,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 25525196,
+              "exclusive_ns": 2979495,
+              "blocked_ns": 0,
+              "alloc_count": 70311,
+              "alloc_bytes": 5424720,
+              "id": 253,
+              "expr": "authenticate_shape(program)"
+            },
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52351,
+                "end": 52378
+              },
+              "calls": 32,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 25214488,
+              "exclusive_ns": 2917620,
+              "blocked_ns": 0,
+              "alloc_count": 69978,
+              "alloc_bytes": 5318256,
+              "id": 280,
+              "expr": "authenticate_shape(program)"
+            }
+          ],
+          "whole_percent_ceiling": 8.505879842124246
+        },
+        "keyword": {
+          "calls": 1248,
+          "bytes": 323920,
+          "events": 385,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "keyword_id",
+              "file": "lexer.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2511,
+                "end": 2630
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20859,
+                "end": 20875
+              },
+              "calls": 1248,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 22928950,
+              "exclusive_ns": 22800816,
+              "blocked_ns": 0,
+              "alloc_count": 385,
+              "alloc_bytes": 323920,
+              "id": 21,
+              "expr": "keyword_id(word)"
+            }
+          ],
+          "whole_percent_ceiling": 0.25646753734355227
+        }
+      }
+    },
+    {
+      "file": "schema143-source35.B1.profile.json",
+      "profile_sha256": "6c0f255d03287238f9c11e8f7d571637ba7765dabf1fd1a93882a864fe96c916",
+      "stats_sha256": "5bf3764c7fc3acf7cd879cbb4d99c00420ac964779c992d3ee5eb611bb5ab8d2",
+      "whole_plain_bytes": 196569114,
+      "profile_root_bytes": 196891412,
+      "groups": {
+        "direct_literal_prefix": {
+          "calls": 15735,
+          "bytes": 66820072,
+          "events": 94250,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18768,
+                "end": 18804
+              },
+              "calls": 5313,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 24645641,
+              "exclusive_ns": 17036352,
+              "blocked_ns": 0,
+              "alloc_count": 31524,
+              "alloc_bytes": 22282704,
+              "id": 7,
+              "expr": "numeric.prefix_at(source, at, \"b\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19168,
+                "end": 19204
+              },
+              "calls": 5211,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 23485012,
+              "exclusive_ns": 15882641,
+              "blocked_ns": 0,
+              "alloc_count": 31453,
+              "alloc_bytes": 22274856,
+              "id": 10,
+              "expr": "numeric.prefix_at(source, at, \"p\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19546,
+                "end": 19582
+              },
+              "calls": 5211,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 23920143,
+              "exclusive_ns": 16519257,
+              "blocked_ns": 0,
+              "alloc_count": 31273,
+              "alloc_bytes": 22262512,
+              "id": 11,
+              "expr": "numeric.prefix_at(source, at, \"g\\\"\")"
+            }
+          ],
+          "whole_percent_ceiling": 33.993169445735
+        },
+        "scan_number": {
+          "calls": 206,
+          "bytes": 10317666,
+          "events": 22255,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "scan_number",
+              "file": "numeric.xsh",
+              "line": 49,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1771,
+                "end": 3226
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21086,
+                "end": 21120
+              },
+              "calls": 206,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 17328389,
+              "exclusive_ns": 4753794,
+              "blocked_ns": 0,
+              "alloc_count": 22255,
+              "alloc_bytes": 10317666,
+              "id": 31,
+              "expr": "numeric.scan_number(source, start)"
+            }
+          ],
+          "whole_percent_ceiling": 5.248874449319643
+        },
+        "scan_prefix": {
+          "calls": 2266,
+          "bytes": 9685648,
+          "events": 13633,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 1934,
+                "end": 1964
+              },
+              "calls": 206,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1086939,
+              "exclusive_ns": 763219,
+              "blocked_ns": 0,
+              "alloc_count": 1272,
+              "alloc_bytes": 882624,
+              "id": 34,
+              "expr": "prefix_at(source, start, \"0o\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 2952,
+                "end": 2981
+              },
+              "calls": 824,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 3568195,
+              "exclusive_ns": 2392518,
+              "blocked_ns": 0,
+              "alloc_count": 4945,
+              "alloc_bytes": 3522832,
+              "id": 40,
+              "expr": "prefix_at(source, at, suffix)"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 3108,
+                "end": 3137
+              },
+              "calls": 1236,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 5344901,
+              "exclusive_ns": 3588910,
+              "blocked_ns": 0,
+              "alloc_count": 7416,
+              "alloc_bytes": 5280192,
+              "id": 41,
+              "expr": "prefix_at(source, at, suffix)"
+            }
+          ],
+          "whole_percent_ceiling": 4.927349878577568
+        },
+        "fixed_at": {
+          "calls": 13409,
+          "bytes": 20224834,
+          "events": 48139,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18542,
+                "end": 18573
+              },
+              "calls": 5313,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 36991071,
+              "exclusive_ns": 20222175,
+              "blocked_ns": 0,
+              "alloc_count": 7437,
+              "alloc_bytes": 1382036,
+              "id": 4,
+              "expr": "fixed_at(source, at, raw_forms)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20490,
+                "end": 20527
+              },
+              "calls": 5167,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 27836173,
+              "exclusive_ns": 15684996,
+              "blocked_ns": 0,
+              "alloc_count": 6179,
+              "alloc_bytes": 1094928,
+              "id": 14,
+              "expr": "fixed_at(source, at, error_redirects)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21346,
+                "end": 21379
+              },
+              "calls": 2929,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 88020418,
+              "exclusive_ns": 40547903,
+              "blocked_ns": 0,
+              "alloc_count": 34523,
+              "alloc_bytes": 17747870,
+              "id": 26,
+              "expr": "fixed_at(source, at, punctuation)"
+            }
+          ],
+          "whole_percent_ceiling": 10.288917515291848
+        },
+        "fixed_prefix": {
+          "calls": 3548,
+          "bytes": 3261632,
+          "events": 10160,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 2879,
+                "end": 2919
+              },
+              "calls": 3548,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 18686151,
+              "exclusive_ns": 12620750,
+              "blocked_ns": 0,
+              "alloc_count": 10160,
+              "alloc_bytes": 3261632,
+              "id": 27,
+              "expr": "numeric.prefix_at(source, at, item.text)"
+            }
+          ],
+          "whole_percent_ceiling": 1.6592800026559615
+        },
+        "parser_parse_tokens": {
+          "calls": 212,
+          "bytes": 16923806,
+          "events": 101628,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "function_parser.xsh",
+                "start": 3680,
+                "end": 3713
+              },
+              "calls": 203,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 52130704,
+              "exclusive_ns": 1627027,
+              "blocked_ns": 0,
+              "alloc_count": 100407,
+              "alloc_bytes": 16727862,
+              "id": 100,
+              "expr": "parser.parse_tokens(tokens[at..])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 1307,
+                "end": 1342
+              },
+              "calls": 1,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 35404,
+              "exclusive_ns": 5588,
+              "blocked_ns": 0,
+              "alloc_count": 68,
+              "alloc_bytes": 11832,
+              "id": 358,
+              "expr": "parser.parse_tokens(part[2..close])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 1355,
+                "end": 1393
+              },
+              "calls": 1,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 31978,
+              "exclusive_ns": 4928,
+              "blocked_ns": 0,
+              "alloc_count": 65,
+              "alloc_bytes": 10584,
+              "id": 359,
+              "expr": "parser.parse_tokens(part[close + 2..])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 6061,
+                "end": 6146
+              },
+              "calls": 7,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 612261,
+              "exclusive_ns": 40039,
+              "blocked_ns": 0,
+              "alloc_count": 1088,
+              "alloc_bytes": 173528,
+              "id": 492,
+              "expr": "parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])"
+            }
+          ],
+          "whole_percent_ceiling": 8.609595706882008
+        },
+        "parser_supported": {
+          "calls": 212,
+          "bytes": 5258720,
+          "events": 49673,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "supported",
+              "file": "parser.xsh",
+              "line": 51,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1624,
+                "end": 3251
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 12008,
+                "end": 12037
+              },
+              "calls": 212,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 21629035,
+              "exclusive_ns": 10393295,
+              "blocked_ns": 0,
+              "alloc_count": 49673,
+              "alloc_bytes": 5258720,
+              "id": 102,
+              "expr": "supported(tokens, wide: true)"
+            }
+          ],
+          "whole_percent_ceiling": 2.6752524305522383
+        },
+        "parser_atom": {
+          "calls": 2029,
+          "bytes": 4989806,
+          "events": 6433,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 3066,
+                "end": 3073
+              },
+              "calls": 1092,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4158966,
+              "exclusive_ns": 2411509,
+              "blocked_ns": 0,
+              "alloc_count": 2845,
+              "alloc_bytes": 2248726,
+              "id": 105,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 4493,
+                "end": 4500
+              },
+              "calls": 695,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 2671693,
+              "exclusive_ns": 1700447,
+              "blocked_ns": 0,
+              "alloc_count": 2352,
+              "alloc_bytes": 1705288,
+              "id": 112,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 2540,
+                "end": 2559
+              },
+              "calls": 242,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1541580,
+              "exclusive_ns": 618767,
+              "blocked_ns": 0,
+              "alloc_count": 1236,
+              "alloc_bytes": 1035792,
+              "id": 199,
+              "expr": "atom(tokens[i - 1])"
+            }
+          ],
+          "whole_percent_ceiling": 2.538448639494809
+        },
+        "parser_power": {
+          "calls": 2392,
+          "bytes": 832568,
+          "events": 34690,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 1896,
+                "end": 1907
+              },
+              "calls": 1832,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4488514,
+              "exclusive_ns": 4488514,
+              "blocked_ns": 0,
+              "alloc_count": 26897,
+              "alloc_bytes": 645536,
+              "id": 104,
+              "expr": "power(text)"
+            },
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 10582,
+                "end": 10597
+              },
+              "calls": 560,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1439975,
+              "exclusive_ns": 1439975,
+              "blocked_ns": 0,
+              "alloc_count": 7793,
+              "alloc_bytes": 187032,
+              "id": 119,
+              "expr": "power(t.lexeme)"
+            }
+          ],
+          "whole_percent_ceiling": 0.42354975461709615
+        },
+        "shape_authentication": {
+          "calls": 56,
+          "bytes": 16583784,
+          "events": 192967,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52067,
+                "end": 52094
+              },
+              "calls": 28,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 42659155,
+              "exclusive_ns": 6754727,
+              "blocked_ns": 0,
+              "alloc_count": 96617,
+              "alloc_bytes": 8338752,
+              "id": 253,
+              "expr": "authenticate_shape(program)"
+            },
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52351,
+                "end": 52378
+              },
+              "calls": 28,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 39336477,
+              "exclusive_ns": 3429069,
+              "blocked_ns": 0,
+              "alloc_count": 96350,
+              "alloc_bytes": 8245032,
+              "id": 280,
+              "expr": "authenticate_shape(program)"
+            }
+          ],
+          "whole_percent_ceiling": 8.436617361972747
+        },
+        "keyword": {
+          "calls": 2032,
+          "bytes": 764920,
+          "events": 910,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "keyword_id",
+              "file": "lexer.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2511,
+                "end": 2630
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20859,
+                "end": 20875
+              },
+              "calls": 2032,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 33603559,
+              "exclusive_ns": 33402018,
+              "blocked_ns": 0,
+              "alloc_count": 910,
+              "alloc_bytes": 764920,
+              "id": 21,
+              "expr": "keyword_id(word)"
+            }
+          ],
+          "whole_percent_ceiling": 0.38913539590965446
+        }
+      }
+    },
+    {
+      "file": "schema143-source35.B2.profile.json",
+      "profile_sha256": "6bb08908d49c2e2e0ca09b115a299dd8364ca8fd0bfcf388431a36debbaead4a",
+      "stats_sha256": "c6b12f72ea0db98f85ebed32a825a541a35c0850bf0b3b322314002fa35be1da",
+      "whole_plain_bytes": 196569066,
+      "profile_root_bytes": 196891436,
+      "groups": {
+        "direct_literal_prefix": {
+          "calls": 15735,
+          "bytes": 66820072,
+          "events": 94250,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18768,
+                "end": 18804
+              },
+              "calls": 5313,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 24995001,
+              "exclusive_ns": 17127132,
+              "blocked_ns": 0,
+              "alloc_count": 31524,
+              "alloc_bytes": 22282704,
+              "id": 7,
+              "expr": "numeric.prefix_at(source, at, \"b\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19168,
+                "end": 19204
+              },
+              "calls": 5211,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 23437026,
+              "exclusive_ns": 15860967,
+              "blocked_ns": 0,
+              "alloc_count": 31453,
+              "alloc_bytes": 22274856,
+              "id": 10,
+              "expr": "numeric.prefix_at(source, at, \"p\\\"\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 19546,
+                "end": 19582
+              },
+              "calls": 5211,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 23032648,
+              "exclusive_ns": 15510892,
+              "blocked_ns": 0,
+              "alloc_count": 31273,
+              "alloc_bytes": 22262512,
+              "id": 11,
+              "expr": "numeric.prefix_at(source, at, \"g\\\"\")"
+            }
+          ],
+          "whole_percent_ceiling": 33.99317774649242
+        },
+        "scan_number": {
+          "calls": 206,
+          "bytes": 10317666,
+          "events": 22255,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "scan_number",
+              "file": "numeric.xsh",
+              "line": 49,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1771,
+                "end": 3226
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21086,
+                "end": 21120
+              },
+              "calls": 206,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 18085227,
+              "exclusive_ns": 5010233,
+              "blocked_ns": 0,
+              "alloc_count": 22255,
+              "alloc_bytes": 10317666,
+              "id": 31,
+              "expr": "numeric.scan_number(source, start)"
+            }
+          ],
+          "whole_percent_ceiling": 5.248875731036947
+        },
+        "scan_prefix": {
+          "calls": 2266,
+          "bytes": 9685648,
+          "events": 13633,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 1934,
+                "end": 1964
+              },
+              "calls": 206,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1103153,
+              "exclusive_ns": 679564,
+              "blocked_ns": 0,
+              "alloc_count": 1272,
+              "alloc_bytes": 882624,
+              "id": 34,
+              "expr": "prefix_at(source, start, \"0o\")"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 2952,
+                "end": 2981
+              },
+              "calls": 824,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 3750706,
+              "exclusive_ns": 2645492,
+              "blocked_ns": 0,
+              "alloc_count": 4945,
+              "alloc_bytes": 3522832,
+              "id": 40,
+              "expr": "prefix_at(source, at, suffix)"
+            },
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "numeric.xsh",
+                "start": 3108,
+                "end": 3137
+              },
+              "calls": 1236,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 5384865,
+              "exclusive_ns": 3644675,
+              "blocked_ns": 0,
+              "alloc_count": 7416,
+              "alloc_bytes": 5280192,
+              "id": 41,
+              "expr": "prefix_at(source, at, suffix)"
+            }
+          ],
+          "whole_percent_ceiling": 4.927351081782115
+        },
+        "fixed_at": {
+          "calls": 13409,
+          "bytes": 20224834,
+          "events": 48139,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 18542,
+                "end": 18573
+              },
+              "calls": 5313,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 38521128,
+              "exclusive_ns": 21435414,
+              "blocked_ns": 0,
+              "alloc_count": 7437,
+              "alloc_bytes": 1382036,
+              "id": 4,
+              "expr": "fixed_at(source, at, raw_forms)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20490,
+                "end": 20527
+              },
+              "calls": 5167,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 27831529,
+              "exclusive_ns": 15401522,
+              "blocked_ns": 0,
+              "alloc_count": 6179,
+              "alloc_bytes": 1094928,
+              "id": 14,
+              "expr": "fixed_at(source, at, error_redirects)"
+            },
+            {
+              "kind": "pure",
+              "name": "fixed_at",
+              "file": "lexer.xsh",
+              "line": 34,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2632,
+                "end": 2938
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 21346,
+                "end": 21379
+              },
+              "calls": 2929,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 88114085,
+              "exclusive_ns": 41794601,
+              "blocked_ns": 0,
+              "alloc_count": 34523,
+              "alloc_bytes": 17747870,
+              "id": 26,
+              "expr": "fixed_at(source, at, punctuation)"
+            }
+          ],
+          "whole_percent_ceiling": 10.288920027732136
+        },
+        "fixed_prefix": {
+          "calls": 3548,
+          "bytes": 3261632,
+          "events": 10160,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "prefix_at",
+              "file": "numeric.xsh",
+              "line": 30,
+              "definition_span": {
+                "file": "numeric.xsh",
+                "start": 1156,
+                "end": 1372
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 2879,
+                "end": 2919
+              },
+              "calls": 3548,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 18839382,
+              "exclusive_ns": 12644296,
+              "blocked_ns": 0,
+              "alloc_count": 10160,
+              "alloc_bytes": 3261632,
+              "id": 27,
+              "expr": "numeric.prefix_at(source, at, item.text)"
+            }
+          ],
+          "whole_percent_ceiling": 1.6592804078338552
+        },
+        "parser_parse_tokens": {
+          "calls": 212,
+          "bytes": 16923830,
+          "events": 101629,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "function_parser.xsh",
+                "start": 3680,
+                "end": 3713
+              },
+              "calls": 203,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 58639269,
+              "exclusive_ns": 1818393,
+              "blocked_ns": 0,
+              "alloc_count": 100408,
+              "alloc_bytes": 16727886,
+              "id": 100,
+              "expr": "parser.parse_tokens(tokens[at..])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 1307,
+                "end": 1342
+              },
+              "calls": 1,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 34161,
+              "exclusive_ns": 5336,
+              "blocked_ns": 0,
+              "alloc_count": 68,
+              "alloc_bytes": 11832,
+              "id": 358,
+              "expr": "parser.parse_tokens(part[2..close])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 1355,
+                "end": 1393
+              },
+              "calls": 1,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 33000,
+              "exclusive_ns": 4848,
+              "blocked_ns": 0,
+              "alloc_count": 65,
+              "alloc_bytes": 10584,
+              "id": 359,
+              "expr": "parser.parse_tokens(part[close + 2..])"
+            },
+            {
+              "kind": "pure",
+              "name": "parse_tokens",
+              "file": "parser.xsh",
+              "line": 277,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 11841,
+                "end": 12195
+              },
+              "call_site_span": {
+                "file": "control_parser.xsh",
+                "start": 6061,
+                "end": 6146
+              },
+              "calls": 7,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 595165,
+              "exclusive_ns": 43104,
+              "blocked_ns": 0,
+              "alloc_count": 1088,
+              "alloc_bytes": 173528,
+              "id": 492,
+              "expr": "parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])"
+            }
+          ],
+          "whole_percent_ceiling": 8.609610018699483
+        },
+        "parser_supported": {
+          "calls": 212,
+          "bytes": 5258720,
+          "events": 49673,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "supported",
+              "file": "parser.xsh",
+              "line": 51,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1624,
+                "end": 3251
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 12008,
+                "end": 12037
+              },
+              "calls": 212,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 23303952,
+              "exclusive_ns": 11123740,
+              "blocked_ns": 0,
+              "alloc_count": 49673,
+              "alloc_bytes": 5258720,
+              "id": 102,
+              "expr": "supported(tokens, wide: true)"
+            }
+          ],
+          "whole_percent_ceiling": 2.6752530838194044
+        },
+        "parser_atom": {
+          "calls": 2029,
+          "bytes": 4989806,
+          "events": 6433,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 3066,
+                "end": 3073
+              },
+              "calls": 1092,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4568884,
+              "exclusive_ns": 2714600,
+              "blocked_ns": 0,
+              "alloc_count": 2845,
+              "alloc_bytes": 2248726,
+              "id": 105,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 4493,
+                "end": 4500
+              },
+              "calls": 695,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 3212806,
+              "exclusive_ns": 2183435,
+              "blocked_ns": 0,
+              "alloc_count": 2352,
+              "alloc_bytes": 1705288,
+              "id": 112,
+              "expr": "atom(t)"
+            },
+            {
+              "kind": "pure",
+              "name": "atom",
+              "file": "parser.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 957,
+                "end": 1344
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 2540,
+                "end": 2559
+              },
+              "calls": 242,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1789825,
+              "exclusive_ns": 587833,
+              "blocked_ns": 0,
+              "alloc_count": 1236,
+              "alloc_bytes": 1035792,
+              "id": 199,
+              "expr": "atom(tokens[i - 1])"
+            }
+          ],
+          "whole_percent_ceiling": 2.5384492593559966
+        },
+        "parser_power": {
+          "calls": 2392,
+          "bytes": 832568,
+          "events": 34690,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 1896,
+                "end": 1907
+              },
+              "calls": 1832,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 4699011,
+              "exclusive_ns": 4699011,
+              "blocked_ns": 0,
+              "alloc_count": 26897,
+              "alloc_bytes": 645536,
+              "id": 104,
+              "expr": "power(text)"
+            },
+            {
+              "kind": "pure",
+              "name": "power",
+              "file": "parser.xsh",
+              "line": 40,
+              "definition_span": {
+                "file": "parser.xsh",
+                "start": 1346,
+                "end": 1622
+              },
+              "call_site_span": {
+                "file": "parser.xsh",
+                "start": 10582,
+                "end": 10597
+              },
+              "calls": 560,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 1392965,
+              "exclusive_ns": 1392965,
+              "blocked_ns": 0,
+              "alloc_count": 7793,
+              "alloc_bytes": 187032,
+              "id": 119,
+              "expr": "power(t.lexeme)"
+            }
+          ],
+          "whole_percent_ceiling": 0.4235498580432793
+        },
+        "shape_authentication": {
+          "calls": 56,
+          "bytes": 16583784,
+          "events": 192967,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52067,
+                "end": 52094
+              },
+              "calls": 28,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 38229126,
+              "exclusive_ns": 3903108,
+              "blocked_ns": 0,
+              "alloc_count": 96617,
+              "alloc_bytes": 8338752,
+              "id": 253,
+              "expr": "authenticate_shape(program)"
+            },
+            {
+              "kind": "pure",
+              "name": "authenticate_shape",
+              "file": "pipeline.xsh",
+              "line": 959,
+              "definition_span": {
+                "file": "pipeline.xsh",
+                "start": 50622,
+                "end": 51905
+              },
+              "call_site_span": {
+                "file": "pipeline.xsh",
+                "start": 52351,
+                "end": 52378
+              },
+              "calls": 28,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 37630920,
+              "exclusive_ns": 3421686,
+              "blocked_ns": 0,
+              "alloc_count": 96350,
+              "alloc_bytes": 8245032,
+              "id": 280,
+              "expr": "authenticate_shape(program)"
+            }
+          ],
+          "whole_percent_ceiling": 8.436619422101746
+        },
+        "keyword": {
+          "calls": 2032,
+          "bytes": 764920,
+          "events": 910,
+          "sites": [
+            {
+              "kind": "pure",
+              "name": "keyword_id",
+              "file": "lexer.xsh",
+              "line": 27,
+              "definition_span": {
+                "file": "lexer.xsh",
+                "start": 2511,
+                "end": 2630
+              },
+              "call_site_span": {
+                "file": "lexer.xsh",
+                "start": 20859,
+                "end": 20875
+              },
+              "calls": 2032,
+              "scalar_plan_calls": 0,
+              "inclusive_ns": 34655335,
+              "exclusive_ns": 34439871,
+              "blocked_ns": 0,
+              "alloc_count": 910,
+              "alloc_bytes": 764920,
+              "id": 21,
+              "expr": "keyword_id(word)"
+            }
+          ],
+          "whole_percent_ceiling": 0.38913549093223043
+        }
+      }
+    }
+  ]
+}

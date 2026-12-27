@@ -1,0 +1,871 @@
+{
+  "landed": "740ceb6d9b8b8247ec3c0f94c3cdabbf8f763dad",
+  "compare": {
+    "repository_full_name": "joshuarli/lab",
+    "base": "8e9b3d8fb7563f88ed37c268cf1ef64979851e71",
+    "head": "740ceb6d9b8b8247ec3c0f94c3cdabbf8f763dad",
+    "status": "ahead",
+    "ahead_by": 2,
+    "behind_by": 0,
+    "total_commits": 2,
+    "too_large": null,
+    "base_commit": {
+      "sha": "8e9b3d8fb7563f88ed37c268cf1ef64979851e71",
+      "url": "https://api.github.com/repos/joshuarli/lab/commits/8e9b3d8fb7563f88ed37c268cf1ef64979851e71",
+      "html_url": "https://github.com/joshuarli/lab/commit/8e9b3d8fb7563f88ed37c268cf1ef64979851e71"
+    },
+    "merge_base_commit": {
+      "sha": "8e9b3d8fb7563f88ed37c268cf1ef64979851e71",
+      "url": "https://api.github.com/repos/joshuarli/lab/commits/8e9b3d8fb7563f88ed37c268cf1ef64979851e71",
+      "html_url": "https://github.com/joshuarli/lab/commit/8e9b3d8fb7563f88ed37c268cf1ef64979851e71"
+    },
+    "files": [
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/COMPOSITION-PLAN.md",
+        "status": "added",
+        "additions": 34,
+        "deletions": 0,
+        "changes": 34,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/COMPOSITION.sha256",
+        "status": "added",
+        "additions": 4,
+        "deletions": 0,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/OWNED-CONTROLS.sha256",
+        "status": "added",
+        "additions": 2,
+        "deletions": 0,
+        "changes": 2,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/PREREG.md",
+        "status": "added",
+        "additions": 18,
+        "deletions": 0,
+        "changes": 18,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/PREREG.sha256",
+        "status": "added",
+        "additions": 3,
+        "deletions": 0,
+        "changes": 3,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/REFERENCE-NORMALIZATION.json",
+        "status": "added",
+        "additions": 8,
+        "deletions": 0,
+        "changes": 8,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/REPRODUCE.md",
+        "status": "added",
+        "additions": 57,
+        "deletions": 0,
+        "changes": 57,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/RESULTS.md",
+        "status": "added",
+        "additions": 64,
+        "deletions": 0,
+        "changes": 64,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/SUPERSEDING-GATE.md",
+        "status": "added",
+        "additions": 37,
+        "deletions": 0,
+        "changes": 37,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/SUPERSEDING.sha256",
+        "status": "added",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/archive_receipts.py",
+        "status": "added",
+        "additions": 21,
+        "deletions": 0,
+        "changes": 21,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/baseline-blobs.tsv",
+        "status": "added",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/candidate.patch",
+        "status": "added",
+        "additions": 245,
+        "deletions": 0,
+        "changes": 245,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/combined-source-manifest.tsv",
+        "status": "added",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/current-baseline-blobs.tsv",
+        "status": "added",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/family_census.xsh",
+        "status": "added",
+        "additions": 7,
+        "deletions": 0,
+        "changes": 7,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/FILES.sha256",
+        "status": "added",
+        "additions": 6,
+        "deletions": 0,
+        "changes": 6,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/INDEPENDENT-REVIEW.md",
+        "status": "added",
+        "additions": 22,
+        "deletions": 0,
+        "changes": 22,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/actual-audit.stdout",
+        "status": "added",
+        "additions": 9,
+        "deletions": 0,
+        "changes": 9,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/combined-audit.stdout",
+        "status": "added",
+        "additions": 4,
+        "deletions": 0,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/independent_audit.py",
+        "status": "added",
+        "additions": 239,
+        "deletions": 0,
+        "changes": 239,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/review_actual.py",
+        "status": "added",
+        "additions": 61,
+        "deletions": 0,
+        "changes": 61,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/independent-review/review_combined.py",
+        "status": "added",
+        "additions": 52,
+        "deletions": 0,
+        "changes": 52,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/legacy-nested-schema-control.json",
+        "status": "added",
+        "additions": 180,
+        "deletions": 0,
+        "changes": 180,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/owned-program-controls.json",
+        "status": "added",
+        "additions": 3679,
+        "deletions": 0,
+        "changes": 3679,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/prepare.py",
+        "status": "added",
+        "additions": 47,
+        "deletions": 0,
+        "changes": 47,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/receipts-combined.tar.gz",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/receipts-initial.tar.gz",
+        "status": "added",
+        "additions": 0,
+        "deletions": 0,
+        "changes": 0,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/receipts.sha256",
+        "status": "added",
+        "additions": 4,
+        "deletions": 0,
+        "changes": 4,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/run_reference.py",
+        "status": "added",
+        "additions": 28,
+        "deletions": 0,
+        "changes": 28,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/run_stage.py",
+        "status": "added",
+        "additions": 138,
+        "deletions": 0,
+        "changes": 138,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/run_stage_initial.py",
+        "status": "added",
+        "additions": 70,
+        "deletions": 0,
+        "changes": 70,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/schema135-090.superseding.json",
+        "status": "added",
+        "additions": 242,
+        "deletions": 0,
+        "changes": 242,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/scope-extension.json",
+        "status": "added",
+        "additions": 8,
+        "deletions": 0,
+        "changes": 8,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/stage1-cases.json",
+        "status": "added",
+        "additions": 205,
+        "deletions": 0,
+        "changes": 205,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/stage1_compare.xsh",
+        "status": "added",
+        "additions": 32,
+        "deletions": 0,
+        "changes": 32,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/stage1_types.xsh",
+        "status": "added",
+        "additions": 12,
+        "deletions": 0,
+        "changes": 12,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/verified-summary.json",
+        "status": "added",
+        "additions": 1,
+        "deletions": 0,
+        "changes": 1,
+        "previous_filename": null
+      },
+      {
+        "filename": "experiments/singularity/lab199-tr-nested-records/verify_receipts.py",
+        "status": "added",
+        "additions": 64,
+        "deletions": 0,
+        "changes": 64,
+        "previous_filename": null
+      },
+      {
+        "filename": "lab/singularity/convergence/pipeline.xsh",
+        "status": "modified",
+        "additions": 34,
+        "deletions": 13,
+        "changes": 47,
+        "previous_filename": null
+      },
+      {
+        "filename": "lab/singularity/convergence/schemas.xsh",
+        "status": "modified",
+        "additions": 50,
+        "deletions": 5,
+        "changes": 55,
+        "previous_filename": null
+      }
+    ]
+  },
+  "direct": [
+    {
+      "local": "baseline/lexer.xsh",
+      "path": "lab/singularity/convergence/lexer.xsh",
+      "localGit": "65667d2c2a6e430e8820e95de9d543d70805dd7a",
+      "remoteGit": "65667d2c2a6e430e8820e95de9d543d70805dd7a",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/numeric.xsh",
+      "path": "lab/singularity/convergence/numeric.xsh",
+      "localGit": "0ee40dd5bc3c4d67865d0a845375323c43d79311",
+      "remoteGit": "0ee40dd5bc3c4d67865d0a845375323c43d79311",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/parser.xsh",
+      "path": "lab/singularity/convergence/parser.xsh",
+      "localGit": "6b53d294a258c4f9d83e75d3510e8190947887a8",
+      "remoteGit": "6b53d294a258c4f9d83e75d3510e8190947887a8",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/pipeline.xsh",
+      "path": "lab/singularity/convergence/pipeline.xsh",
+      "localGit": "d4e3c1bef4653a7f37b0985629fc02b22e258018",
+      "remoteGit": "d4e3c1bef4653a7f37b0985629fc02b22e258018",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/schemas.xsh",
+      "path": "lab/singularity/convergence/schemas.xsh",
+      "localGit": "6e93b656581531c9f3b34efbdb18ac50b4ff0bcd",
+      "remoteGit": "6e93b656581531c9f3b34efbdb18ac50b4ff0bcd",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/control_parser.xsh",
+      "path": "lab/singularity/convergence/control_parser.xsh",
+      "localGit": "de35c0baeb80b73091a77690d7ce3b8c630e1c2f",
+      "remoteGit": "de35c0baeb80b73091a77690d7ce3b8c630e1c2f",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/function_parser.xsh",
+      "path": "lab/singularity/convergence/function_parser.xsh",
+      "localGit": "082f31363bbab41c30a60928d92daa78ef8a52f2",
+      "remoteGit": "082f31363bbab41c30a60928d92daa78ef8a52f2",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/certificate_controls.xsh",
+      "path": "lab/singularity/convergence/certificate_controls.xsh",
+      "localGit": "30a71c31e7a3f23da9cb723c052d87e0d12a8892",
+      "remoteGit": "30a71c31e7a3f23da9cb723c052d87e0d12a8892",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/compare_modes.xsh",
+      "path": "lab/singularity/convergence/compare_modes.xsh",
+      "localGit": "d053031657be3a469fc3aa5874b06fda6d3aef65",
+      "remoteGit": "d053031657be3a469fc3aa5874b06fda6d3aef65",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/compare_prepared.xsh",
+      "path": "lab/singularity/convergence/compare_prepared.xsh",
+      "localGit": "16ec35b185caa9711e6fcca126f5887e6ffe45e1",
+      "remoteGit": "16ec35b185caa9711e6fcca126f5887e6ffe45e1",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/economics_runner.xsh",
+      "path": "lab/singularity/convergence/economics_runner.xsh",
+      "localGit": "d2bb788f95d343987488780f18e8fd6f85321aaf",
+      "remoteGit": "d2bb788f95d343987488780f18e8fd6f85321aaf",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/export_certificates.xsh",
+      "path": "lab/singularity/convergence/export_certificates.xsh",
+      "localGit": "b08c323ff7f06888afeffd2673e7affdb50b48b9",
+      "remoteGit": "b08c323ff7f06888afeffd2673e7affdb50b48b9",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/interrupt_runner.xsh",
+      "path": "lab/singularity/convergence/interrupt_runner.xsh",
+      "localGit": "a08ac3ffc4ec94313b605d0b35b782de5e19233d",
+      "remoteGit": "a08ac3ffc4ec94313b605d0b35b782de5e19233d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/prepare_authority.xsh",
+      "path": "lab/singularity/convergence/prepare_authority.xsh",
+      "localGit": "0b4f74775e3d2f2c859f940705466fa5419cb103",
+      "remoteGit": "0b4f74775e3d2f2c859f940705466fa5419cb103",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/prepared_economics.xsh",
+      "path": "lab/singularity/convergence/prepared_economics.xsh",
+      "localGit": "a8aefc0f19d7da766f04eb4bdf10e5a69a4d36e5",
+      "remoteGit": "a8aefc0f19d7da766f04eb4bdf10e5a69a4d36e5",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/fuel_compare.xsh",
+      "path": "experiments/singularity/lab186-token-reuse/fuel_compare.xsh",
+      "localGit": "333e8037d478a6ac9010cf3a58bf959d8ab9b102",
+      "remoteGit": "333e8037d478a6ac9010cf3a58bf959d8ab9b102",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/measure.xsh",
+      "path": "experiments/singularity/lab186-token-reuse/measure.xsh",
+      "localGit": "da04b55c5bb26cd07a59b077a77cd7419c5b86e7",
+      "remoteGit": "da04b55c5bb26cd07a59b077a77cd7419c5b86e7",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/full_compare.xsh",
+      "path": "experiments/singularity/lab194-wide-compiler/full_compare.xsh",
+      "localGit": "2180705fbdff694175cd3bd69c425c85457cd3f1",
+      "remoteGit": "2180705fbdff694175cd3bd69c425c85457cd3f1",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/qualify_family.xsh",
+      "path": "experiments/singularity/lab194-wide-compiler/qualify_family.xsh",
+      "localGit": "0d2dd547bf5ef215bd9200218d72597aafd5ef8d",
+      "remoteGit": "0d2dd547bf5ef215bd9200218d72597aafd5ef8d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/qualify_additional.xsh",
+      "path": "experiments/singularity/lab194-wide-compiler/qualify_additional.xsh",
+      "localGit": "389bae2f91c1766487838b2c8387f39cdb5dbfb1",
+      "remoteGit": "389bae2f91c1766487838b2c8387f39cdb5dbfb1",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/fuel_controls.xsh",
+      "path": "experiments/singularity/lab194-wide-compiler/fuel_controls.xsh",
+      "localGit": "9e79a6ff09453e65536a41aa56715211fadcafb7",
+      "remoteGit": "9e79a6ff09453e65536a41aa56715211fadcafb7",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/type_controls.xsh",
+      "path": "experiments/singularity/lab194-wide-compiler/type_controls.xsh",
+      "localGit": "e3dc66213a98f33d7cbc13f9e9c784d5912996cd",
+      "remoteGit": "e3dc66213a98f33d7cbc13f9e9c784d5912996cd",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/stage1_compare.xsh",
+      "path": "experiments/singularity/lab199-tr-nested-records/stage1_compare.xsh",
+      "localGit": "6c91320f41a2aea52345ab18441a39a5fafddd22",
+      "remoteGit": "6c91320f41a2aea52345ab18441a39a5fafddd22",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/stage1_types.xsh",
+      "path": "experiments/singularity/lab199-tr-nested-records/stage1_types.xsh",
+      "localGit": "387b8d59b9ec3420bcb369b0db97ea274ff2afd6",
+      "remoteGit": "387b8d59b9ec3420bcb369b0db97ea274ff2afd6",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/family_census.xsh",
+      "path": "experiments/singularity/lab199-tr-nested-records/family_census.xsh",
+      "localGit": "91a84ff356670216b4973564d0d48c4263ce4975",
+      "remoteGit": "91a84ff356670216b4973564d0d48c4263ce4975",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/lex_compare.xsh",
+      "path": "experiments/singularity/lab190-quote-prefix-iterator/lex_compare.xsh",
+      "localGit": "e30560972ffb4c9e377e3c9a757db59f38540905",
+      "remoteGit": "e30560972ffb4c9e377e3c9a757db59f38540905",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/prefix_compare.xsh",
+      "path": "experiments/singularity/lab198-prefix-iterator/prefix_compare.xsh",
+      "localGit": "022353ecea5ffadc871c564c8fdb5726a631436a",
+      "remoteGit": "022353ecea5ffadc871c564c8fdb5726a631436a",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "baseline/probe.xsh",
+      "path": "lab/lab194-wide-library/probe.xsh",
+      "localGit": "c244610e38cf1020510efefa2afce4cb8f62f606",
+      "remoteGit": "c244610e38cf1020510efefa2afce4cb8f62f606",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/fleet-bytes-cases.json",
+      "path": "lab/singularity/convergence/fleet-bytes-cases.json",
+      "localGit": "381264150195de2b77b7d9e6874df429ec8be5ac",
+      "remoteGit": "381264150195de2b77b7d9e6874df429ec8be5ac",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/schema143-source35.json",
+      "path": "lab/singularity/convergence/schema143-source35.json",
+      "localGit": "2a5a0eefa11ec9cbbcfb057ccc053b50487ebbf3",
+      "remoteGit": "2a5a0eefa11ec9cbbcfb057ccc053b50487ebbf3",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/projection-data32.json",
+      "path": "experiments/singularity/lab118-projection-materialization/projection-data32.json",
+      "localGit": "67c8f5d48d2e5126f414ae9817825f9061906ba7",
+      "remoteGit": "67c8f5d48d2e5126f414ae9817825f9061906ba7",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/refusal-controls.json",
+      "path": "experiments/singularity/lab186-token-reuse/refusal-controls.json",
+      "localGit": "c41f321edd22ddc3a9b3783f63734805a400056d",
+      "remoteGit": "c41f321edd22ddc3a9b3783f63734805a400056d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/lexical-controls.json",
+      "path": "experiments/singularity/lab190-quote-prefix-iterator/lexical-controls.json",
+      "localGit": "5b2a28c25b22f2c92460bdecd06ed5358c0e84b0",
+      "remoteGit": "5b2a28c25b22f2c92460bdecd06ed5358c0e84b0",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/independent-lex.json",
+      "path": "experiments/singularity/lab190-quote-prefix-iterator/independent-lex.json",
+      "localGit": "b162619b7aba104be8dd69602fb41530442f3b2f",
+      "remoteGit": "b162619b7aba104be8dd69602fb41530442f3b2f",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/stage1-cases.json",
+      "path": "experiments/singularity/lab199-tr-nested-records/stage1-cases.json",
+      "localGit": "337a7748f912ca29a57de750a5180576fee04d82",
+      "remoteGit": "337a7748f912ca29a57de750a5180576fee04d82",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/scope-extension.json",
+      "path": "experiments/singularity/lab199-tr-nested-records/scope-extension.json",
+      "localGit": "538ef02e0d6514fc1338b591d7b64bdeeb39b28d",
+      "remoteGit": "538ef02e0d6514fc1338b591d7b64bdeeb39b28d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/schema135-090.superseding.json",
+      "path": "experiments/singularity/lab199-tr-nested-records/schema135-090.superseding.json",
+      "localGit": "6f9ecf916673e93b62aa7c885edee55116f08bd2",
+      "remoteGit": "6f9ecf916673e93b62aa7c885edee55116f08bd2",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/owned-program-controls.json",
+      "path": "experiments/singularity/lab199-tr-nested-records/owned-program-controls.json",
+      "localGit": "bfe7fd66ae0e49bb28c9acc91156f8e394eaa1e8",
+      "remoteGit": "bfe7fd66ae0e49bb28c9acc91156f8e394eaa1e8",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/legacy-nested-schema-control.json",
+      "path": "experiments/singularity/lab199-tr-nested-records/legacy-nested-schema-control.json",
+      "localGit": "fe77621aa8bdf61e13d01f19fd7521c5a76dc564",
+      "remoteGit": "fe77621aa8bdf61e13d01f19fd7521c5a76dc564",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/tr-family.json",
+      "path": "lab/lab199-tr-count-run/frozen/family.json",
+      "localGit": "b932f58bd87f9f653e68a4ba8a33b369a0cdc2de",
+      "remoteGit": "b932f58bd87f9f653e68a4ba8a33b369a0cdc2de",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/fixed-probe-tail.xsh",
+      "path": "experiments/singularity/lab201-fixed-first-byte/fixed-probe-tail.xsh",
+      "localGit": "5a6576fb7422aa59760d2a90d2e4f25cadda1700",
+      "remoteGit": "5a6576fb7422aa59760d2a90d2e4f25cadda1700",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/fixed_compare.xsh",
+      "path": "experiments/singularity/lab201-fixed-first-byte/fixed_compare.xsh",
+      "localGit": "a8e9eaa13abe8a8d1c2f61884060397b7bb83bbc",
+      "remoteGit": "a8e9eaa13abe8a8d1c2f61884060397b7bb83bbc",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/combined-source-manifest.tsv",
+      "path": "experiments/singularity/lab199-tr-nested-records/combined-source-manifest.tsv",
+      "localGit": "9d0f25b9311addd913bb390ef0c3df4d3d7adc89",
+      "remoteGit": "9d0f25b9311addd913bb390ef0c3df4d3d7adc89",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical-cases.tsv",
+      "path": "experiments/singularity/lab194-wide-compiler/historical-cases.tsv",
+      "localGit": "15eb4c43cbbc8539a3c35be0a2c8773feb049054",
+      "remoteGit": "15eb4c43cbbc8539a3c35be0a2c8773feb049054",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/preregistered-cases.json",
+      "path": "lab/lab194-wide-library/preregistered-cases.json",
+      "localGit": "82427dd86b63070f47f2cdc55c7ccd9796ca306c",
+      "remoteGit": "82427dd86b63070f47f2cdc55c7ccd9796ca306c",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/feature-cases.json",
+      "path": "lab/lab194-wide-library/feature-cases.json",
+      "localGit": "cc12b358657d7b201b7969a2557571a7ec7dae69",
+      "remoteGit": "cc12b358657d7b201b7969a2557571a7ec7dae69",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/full-family-cases.json",
+      "path": "lab/lab194-wide-library/full-family-cases.json",
+      "localGit": "1c4dad726eca1c123915be32849e0285689f840d",
+      "remoteGit": "1c4dad726eca1c123915be32849e0285689f840d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/extension-controls.json",
+      "path": "lab/lab194-wide-library/extension-controls.json",
+      "localGit": "142e58f357ea4261932c9edb915a6cfb7c3e5d3b",
+      "remoteGit": "142e58f357ea4261932c9edb915a6cfb7c3e5d3b",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/additional-controls-final.json",
+      "path": "experiments/singularity/lab194-wide-compiler/additional-controls-final.json",
+      "localGit": "e90c6d03fae89f59e18f810972bfc1a98b69293b",
+      "remoteGit": "e90c6d03fae89f59e18f810972bfc1a98b69293b",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/result139-000.json",
+      "path": "lab/singularity/convergence/result139-000.json",
+      "localGit": "3717bd6f79dd28401a85c45c0ab38f133e5b748e",
+      "remoteGit": "3717bd6f79dd28401a85c45c0ab38f133e5b748e",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/result139-035.json",
+      "path": "lab/singularity/convergence/result139-035.json",
+      "localGit": "15ff64d85170efba1580de167dc1d7f4ecd30432",
+      "remoteGit": "15ff64d85170efba1580de167dc1d7f4ecd30432",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/result139-070.json",
+      "path": "lab/singularity/convergence/result139-070.json",
+      "localGit": "4c571774bf48fcc92fbd4871a37d77fb56a81345",
+      "remoteGit": "4c571774bf48fcc92fbd4871a37d77fb56a81345",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/result139-105.json",
+      "path": "lab/singularity/convergence/result139-105.json",
+      "localGit": "d56c90a795644732b1379531fd94eb7faa40a442",
+      "remoteGit": "d56c90a795644732b1379531fd94eb7faa40a442",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/schema135-000.json",
+      "path": "lab/singularity/convergence/schema135-000.json",
+      "localGit": "47decc5e8db1f4d4d6b41cab259cbd0c61b69ef7",
+      "remoteGit": "47decc5e8db1f4d4d6b41cab259cbd0c61b69ef7",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/schema135-030.json",
+      "path": "lab/singularity/convergence/schema135-030.json",
+      "localGit": "b271a39e7d49d1dcd5d320954f25c201b7a630d4",
+      "remoteGit": "b271a39e7d49d1dcd5d320954f25c201b7a630d4",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/schema135-060.json",
+      "path": "lab/singularity/convergence/schema135-060.json",
+      "localGit": "e402f1abe78e70581fbca5c25dc0ad34ba1dd72a",
+      "remoteGit": "e402f1abe78e70581fbca5c25dc0ad34ba1dd72a",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/schema135-090.json",
+      "path": "lab/singularity/convergence/schema135-090.json",
+      "localGit": "83a5ac13f39856e365c41e20bb39130ab85b5978",
+      "remoteGit": "83a5ac13f39856e365c41e20bb39130ab85b5978",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/schema135-120.json",
+      "path": "lab/singularity/convergence/schema135-120.json",
+      "localGit": "44e7a51513753aeb76531d0679c0d67a215cdff6",
+      "remoteGit": "44e7a51513753aeb76531d0679c0d67a215cdff6",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "historical/schema-payload8.json",
+      "path": "lab/singularity/convergence/schema-payload8.json",
+      "localGit": "f90ff5db5be6959e7c4191dcf04f71ea9898290d",
+      "remoteGit": "f90ff5db5be6959e7c4191dcf04f71ea9898290d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/schema-payload8.json",
+      "path": "lab/singularity/convergence/schema-payload8.json",
+      "localGit": "f90ff5db5be6959e7c4191dcf04f71ea9898290d",
+      "remoteGit": "f90ff5db5be6959e7c4191dcf04f71ea9898290d",
+      "match": true,
+      "error": false
+    },
+    {
+      "local": "frozen/ci121-result-cases.json",
+      "path": "lab/singularity/convergence/ci121-result-cases.json",
+      "localGit": "b888d4cd8c15c35185dc28f611db49d84e497e60",
+      "remoteGit": "b888d4cd8c15c35185dc28f611db49d84e497e60",
+      "match": true
+    }
+  ],
+  "compressed": [
+    {
+      "loc": "singularity201-private/fixed-actual.json.gz",
+      "path": "experiments/singularity/lab201-fixed-first-byte/fixed-actual.json.gz",
+      "target": "frozen/fixed-actual.json",
+      "localGit": "ecec319b1fad3ec7062ad53cc877a8530ff5ebf0",
+      "remoteGit": "ecec319b1fad3ec7062ad53cc877a8530ff5ebf0",
+      "match": true,
+      "decompressedExact": true
+    },
+    {
+      "loc": "singularity198-private/prefix-actual.json.gz",
+      "path": "experiments/singularity/lab198-prefix-iterator/prefix-actual.json.gz",
+      "target": "frozen/prefix-actual.json",
+      "localGit": "08b9547c102c0515af66d8ec8bad8fbfb6f3346c",
+      "remoteGit": "08b9547c102c0515af66d8ec8bad8fbfb6f3346c",
+      "match": true,
+      "decompressedExact": true
+    }
+  ],
+  "rawExpected": {
+    "local": "2d6c35617fb1367ceefacb20db253946087ea4e9\ndd0b5aea0e799b7fd22116c070c32fcc89b5a59db68a1d5249b8558f03317572  singularity-tr-stage1-private/publish/receipts-combined.tar.gz\nall 100 expected files exact\n",
+    "remoteGit": "2d6c35617fb1367ceefacb20db253946087ea4e9"
+  },
+  "generatedHistorical": {
+    "manifestExact": true,
+    "all35Sha256Verified": true,
+    "sourceCount": 1567
+  }
+}
