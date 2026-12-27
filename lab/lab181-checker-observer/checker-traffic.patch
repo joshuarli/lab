@@ -1,0 +1,947 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index d904f6b65332cc3e07a80e44aeadffe96264aa20..fc76d7a9c45683fe64dc4b4ab8ef46b9c5613903 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -36,6 +36,8 @@ default = ["allocator-bun", "native-tests", "net", "ssh", "tools"]
+ allocator-bun = ["dep:xsh-allocator"]
+ benchmark = []
+ native-lex = []
++# Detached diagnostic-only LAB181; not in any default or released feature set.
++lab-checker-traffic = []
+ native-tests = ["xsh-registry/native-tests"]
+ net = [
+     "dep:xsh-net",
+diff --git a/src/mem_track.rs b/src/mem_track.rs
+index 05a91cf6c588bc97f706defc0f8ed1d47dbcf481..401b9bf89fda8c23f3a21528dbace356afe470d6 100644
+--- a/src/mem_track.rs
++++ b/src/mem_track.rs
+@@ -10,6 +10,9 @@ use std::cell::Cell;
+ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::sync::{Mutex, OnceLock};
+ 
++#[cfg(feature = "lab-checker-traffic")]
++pub(crate) mod checker_traffic;
++
+ static TRACKING_INSTALLED: AtomicBool = AtomicBool::new(false);
+ static WORKER_COLLECTION: OnceLock<Mutex<WorkerCollection>> = OnceLock::new();
+ 
+@@ -445,6 +448,8 @@ pub fn take_eval_traffic() -> Option<AllocTraffic> {
+ }
+ 
+ pub fn begin_stage() {
++    #[cfg(feature = "lab-checker-traffic")]
++    checker_traffic::invalidate_on_stage_boundary();
+     ENABLED.with(|enabled| enabled.set(true));
+     let live = LIVE_BYTES.with(Cell::get);
+     PEAK_BYTES.with(|peak| peak.set(live));
+@@ -453,6 +458,8 @@ pub fn begin_stage() {
+ }
+ 
+ pub fn end_stage() -> AllocTraffic {
++    #[cfg(feature = "lab-checker-traffic")]
++    checker_traffic::invalidate_on_stage_boundary();
+     let traffic = snapshot();
+     ENABLED.with(|enabled| enabled.set(false));
+     traffic
+diff --git a/src/mem_track/checker_traffic.rs b/src/mem_track/checker_traffic.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f901ab55e54d1c5095bcc92c3d42de2bc96eb5a8
+--- /dev/null
++++ b/src/mem_track/checker_traffic.rs
+@@ -0,0 +1,447 @@
++//! Detached LAB181 diagnostic observer. Exclusive same-thread allocation traffic.
++//! No allocator hooks, dynamic allocation during observed check, or timing.
++use std::cell::Cell;
++use std::marker::PhantomData;
++use std::rc::Rc;
++
++#[repr(usize)]
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub(crate) enum Kind {
++    Other,
++    CallContract,
++    InstantiateCallable,
++    ResolveEvidence,
++    ResolveCallable,
++    GeneralizeBody,
++    EvidenceCollect,
++    EvidencePublish,
++    RootOutputClone,
++    OwnerRebase,
++    OwnerMerge,
++    SummaryClone,
++    DeferredCapture,
++    ScopeSnapshot,
++    ScopeCow,
++    HiddenRemove,
++    HiddenCow,
++}
++const KINDS: [Kind; 17] = [
++    Kind::Other, Kind::CallContract, Kind::InstantiateCallable, Kind::ResolveEvidence,
++    Kind::ResolveCallable, Kind::GeneralizeBody, Kind::EvidenceCollect, Kind::EvidencePublish,
++    Kind::RootOutputClone, Kind::OwnerRebase, Kind::OwnerMerge, Kind::SummaryClone,
++    Kind::DeferredCapture, Kind::ScopeSnapshot, Kind::ScopeCow,
++    Kind::HiddenRemove, Kind::HiddenCow,
++];
++impl Kind {
++    fn label(self) -> &'static str {
++        match self {
++            Self::Other => "checker_other_exclusive",
++            Self::CallContract => "call_contract_other_exclusive",
++            Self::InstantiateCallable => "instantiate_callable_exclusive",
++            Self::ResolveEvidence => "resolve_evidence_other_exclusive",
++            Self::ResolveCallable => "resolve_callable_exclusive",
++            Self::GeneralizeBody => "generalize_body_exclusive",
++            Self::EvidenceCollect => "evidence_collect_exclusive",
++            Self::EvidencePublish => "evidence_publish_exclusive",
++            Self::RootOutputClone => "root_output_clone_exclusive",
++            Self::OwnerRebase => "owner_rebase_exclusive",
++            Self::OwnerMerge => "owner_merge_exclusive",
++            Self::SummaryClone => "summary_clone_exclusive",
++            Self::DeferredCapture => "deferred_capture_exclusive",
++            Self::ScopeSnapshot => "scope_snapshot_exclusive",
++            Self::ScopeCow => "scope_cow_exclusive",
++            Self::HiddenRemove => "hidden_remove_other_exclusive",
++            Self::HiddenCow => "hidden_scope_cow_exclusive",
++        }
++    }
++}
++#[repr(usize)]
++#[derive(Clone, Copy)]
++pub(crate) enum Event {
++    ReusedCall,
++    FreshCall,
++    QuantifiedResolved,
++    PendingEvidence,
++    GeneralizedPublished,
++    ResolvedPublished,
++    OwnerBorrowed,
++    OwnerOwned,
++    DeferredCheap,
++    DeferredMutable,
++    VisibleRows,
++    MutableRows,
++    SnapshotScopes,
++    CowShared,
++    CowSharedRows,
++    HiddenPresent,
++    HiddenAbsent,
++    HiddenCowShared,
++    HiddenCowSharedRows,
++}
++const EVENTS: [Event; 19] = [
++    Event::ReusedCall, Event::FreshCall, Event::QuantifiedResolved, Event::PendingEvidence,
++    Event::GeneralizedPublished, Event::ResolvedPublished, Event::OwnerBorrowed, Event::OwnerOwned,
++    Event::DeferredCheap, Event::DeferredMutable, Event::VisibleRows, Event::MutableRows,
++    Event::SnapshotScopes, Event::CowShared, Event::CowSharedRows,
++    Event::HiddenPresent, Event::HiddenAbsent,
++    Event::HiddenCowShared, Event::HiddenCowSharedRows,
++];
++impl Event {
++    fn label(self) -> &'static str {
++        match self {
++            Self::ReusedCall => "reused_calls",
++            Self::FreshCall => "fresh_calls",
++            Self::QuantifiedResolved => "quantified_resolved",
++            Self::PendingEvidence => "pending_evidence_inserts",
++            Self::GeneralizedPublished => "generalized_evidence_inserts",
++            Self::ResolvedPublished => "resolved_evidence_inserts",
++            Self::OwnerBorrowed => "owner_rebase_borrowed",
++            Self::OwnerOwned => "owner_rebase_owned",
++            Self::DeferredCheap => "deferred_capture_cheap",
++            Self::DeferredMutable => "deferred_capture_mutable",
++            Self::VisibleRows => "deferred_visible_rows",
++            Self::MutableRows => "deferred_mutable_rows",
++            Self::SnapshotScopes => "snapshot_scope_count",
++            Self::CowShared => "cow_shared_calls",
++            Self::CowSharedRows => "cow_shared_rows",
++            Self::HiddenPresent => "hidden_remove_present",
++            Self::HiddenAbsent => "hidden_remove_absent",
++            Self::HiddenCowShared => "hidden_cow_shared_calls",
++            Self::HiddenCowSharedRows => "hidden_cow_shared_rows",
++        }
++    }
++}
++#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
++struct Traffic {
++    count: usize,
++    bytes: usize,
++}
++impl Traffic {
++    fn add(self, rhs: Self) -> Option<Self> {
++        let out = Self {
++            count: self.count.checked_add(rhs.count)?,
++            bytes: self.bytes.checked_add(rhs.bytes)?,
++        };
++        (out.count != usize::MAX && out.bytes != usize::MAX).then_some(out)
++    }
++    fn sub(self, rhs: Self) -> Option<Self> {
++        if [self.count, self.bytes, rhs.count, rhs.bytes].contains(&usize::MAX) {
++            return None;
++        }
++        Some(Self {
++            count: self.count.checked_sub(rhs.count)?,
++            bytes: self.bytes.checked_sub(rhs.bytes)?,
++        })
++    }
++}
++fn snapshot() -> Option<Traffic> {
++    if !super::tracking_installed() || !super::ENABLED.with(Cell::get) {
++        return None;
++    }
++    let s = super::snapshot();
++    let traffic = Traffic { count: s.alloc_count, bytes: s.alloc_bytes };
++    traffic.add(Traffic::default())
++}
++#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
++struct Bucket {
++    traffic: Traffic,
++    enters: usize,
++}
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++struct State {
++    valid: bool,
++    first: Traffic,
++    last: Traffic,
++    current: Kind,
++    depth: usize,
++    buckets: [Bucket; KINDS.len()],
++    events: [usize; EVENTS.len()],
++}
++impl State {
++    fn new(first: Option<Traffic>) -> Self {
++        Self {
++            valid: first.is_some(),
++            first: first.unwrap_or_default(),
++            last: first.unwrap_or_default(),
++            current: Kind::Other,
++            depth: 0,
++            buckets: [Bucket::default(); KINDS.len()],
++            events: [0; EVENTS.len()],
++        }
++    }
++    // Each elapsed segment belongs to exactly the current (deepest) scope.
++    fn flush(&mut self, next: Option<Traffic>) {
++        let Some(next) = next else { self.valid = false; return };
++        let Some(delta) = next.sub(self.last) else { self.valid = false; return };
++        let row = &mut self.buckets[self.current as usize].traffic;
++        if let Some(total) = row.add(delta) {
++            *row = total;
++        } else {
++            self.valid = false;
++        }
++        self.last = next;
++    }
++    fn bump(value: &mut usize, amount: usize, valid: &mut bool) {
++        match value.checked_add(amount) {
++            Some(x) if x != usize::MAX => *value = x,
++            _ => *valid = false,
++        }
++    }
++    fn enter(&mut self, next: Option<Traffic>, kind: Kind) -> (Kind, usize) {
++        self.flush(next);
++        let previous = self.current;
++        Self::bump(&mut self.depth, 1, &mut self.valid);
++        self.current = kind;
++        Self::bump(&mut self.buckets[kind as usize].enters, 1, &mut self.valid);
++        (previous, self.depth)
++    }
++    fn leave(&mut self, next: Option<Traffic>, kind: Kind, previous: Kind, depth: usize) {
++        if self.current != kind || self.depth != depth || depth == 0 {
++            self.valid = false;
++            return;
++        }
++        self.flush(next);
++        self.depth -= 1;
++        self.current = previous;
++    }
++    fn finish(mut self, next: Option<Traffic>) -> Totals {
++        self.flush(next);
++        let sum = self.buckets.iter().try_fold(Traffic::default(), |a, b| a.add(b.traffic));
++        let elapsed = self.last.sub(self.first);
++        Totals {
++            valid: self.valid && self.depth == 0 && self.current == Kind::Other
++                && elapsed.is_some() && sum == elapsed,
++            attempts: 1,
++            observed: elapsed.unwrap_or_default(),
++            buckets: self.buckets,
++            events: self.events,
++        }
++    }
++}
++thread_local! {
++    static ACTIVE: Cell<Option<State>> = const { Cell::new(None) };
++}
++pub(crate) fn requested() -> bool {
++    std::env::var_os("XSH_LAB181_CHECKER_TRAFFIC").as_deref() == Some(std::ffi::OsStr::new("1"))
++}
++pub(crate) fn active() -> bool { ACTIVE.with(|s| s.get().is_some()) }
++pub(crate) fn cow_kind() -> Kind {
++    ACTIVE.with(|s| match s.get().map(|state| state.current) {
++        Some(Kind::HiddenRemove) => Kind::HiddenCow,
++        _ => Kind::ScopeCow,
++    })
++}
++pub(crate) fn note_shared_cow(kind: Kind, rows: usize) {
++    let (calls, width) = if kind == Kind::HiddenCow {
++        (Event::HiddenCowShared, Event::HiddenCowSharedRows)
++    } else {
++        (Event::CowShared, Event::CowSharedRows)
++    };
++    note(calls, 1);
++    note(width, rows);
++}
++
++// A stage reset/stop during the checker session is invalid even if counters
++// later happen to exceed their prior values. No hook in record_alloc/realloc.
++pub(crate) fn invalidate_on_stage_boundary() {
++    ACTIVE.with(|s| {
++        if let Some(mut state) = s.get() {
++            state.valid = false;
++            s.set(Some(state));
++        }
++    });
++}
++pub(crate) fn note(event: Event, amount: usize) {
++    ACTIVE.with(|s| {
++        if let Some(mut state) = s.get() {
++            State::bump(&mut state.events[event as usize], amount, &mut state.valid);
++            s.set(Some(state));
++        }
++    });
++}
++
++pub(crate) struct Scope {
++    active: bool,
++    kind: Kind,
++    previous: Kind,
++    depth: usize,
++    _thread: PhantomData<Rc<()>>,
++}
++pub(crate) fn scope(kind: Kind) -> Scope {
++    ACTIVE.with(|s| {
++        if let Some(mut state) = s.get() {
++            let (previous, depth) = state.enter(snapshot(), kind);
++            s.set(Some(state));
++            Scope { active: true, kind, previous, depth, _thread: PhantomData }
++        } else {
++            Scope { active: false, kind, previous: Kind::Other, depth: 0, _thread: PhantomData }
++        }
++    })
++}
++impl Drop for Scope {
++    fn drop(&mut self) {
++        if self.active {
++            ACTIVE.with(|s| {
++                if let Some(mut state) = s.get() {
++                    state.leave(snapshot(), self.kind, self.previous, self.depth);
++                    s.set(Some(state));
++                }
++            });
++        }
++    }
++}
++pub(crate) struct Session {
++    active: bool,
++    _thread: PhantomData<Rc<()>>,
++}
++impl Session {
++    pub(crate) fn begin() -> Self {
++        let active = ACTIVE.with(|s| {
++            if let Some(mut state) = s.get() {
++                state.valid = false;
++                s.set(Some(state));
++                false
++            } else {
++                s.set(Some(State::new(snapshot())));
++                true
++            }
++        });
++        Self { active, _thread: PhantomData }
++    }
++    pub(crate) fn finish(mut self) -> Totals {
++        if !self.active {
++            return Totals { valid: false, attempts: 1, ..Totals::default() };
++        }
++        self.active = false;
++        ACTIVE.with(|s| {
++            s.take().map(|state| state.finish(snapshot())).unwrap_or(Totals {
++                valid: false, attempts: 1, ..Totals::default()
++            })
++        })
++    }
++}
++impl Drop for Session {
++    fn drop(&mut self) {
++        if self.active { ACTIVE.with(|s| s.set(None)); }
++    }
++}
++
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub(crate) struct Totals {
++    valid: bool,
++    attempts: usize,
++    observed: Traffic,
++    buckets: [Bucket; KINDS.len()],
++    events: [usize; EVENTS.len()],
++}
++impl Default for Totals {
++    fn default() -> Self {
++        Self { valid: true, attempts: 0, observed: Traffic::default(),
++            buckets: [Bucket::default(); KINDS.len()], events: [0; EVENTS.len()] }
++    }
++}
++impl Totals {
++    pub(crate) fn merge(&mut self, rhs: Self) {
++        self.valid &= rhs.valid;
++        State::bump(&mut self.attempts, rhs.attempts, &mut self.valid);
++        if let Some(total) = self.observed.add(rhs.observed) { self.observed = total; }
++        else { self.valid = false; }
++        for (left, right) in self.buckets.iter_mut().zip(rhs.buckets) {
++            State::bump(&mut left.enters, right.enters, &mut self.valid);
++            if let Some(total) = left.traffic.add(right.traffic) { left.traffic = total; }
++            else { self.valid = false; }
++        }
++        for (left, right) in self.events.iter_mut().zip(rhs.events) {
++            State::bump(left, right, &mut self.valid);
++        }
++    }
++    // Serialization happens outside observed preparation. A valid report
++    // requires exact observed + outside = existing parent phase (both metrics).
++    pub(crate) fn report(&self, parent_count: usize, parent_bytes: usize) -> Report {
++        let parent = Traffic { count: parent_count, bytes: parent_bytes };
++        let outside = parent.sub(self.observed);
++        let sum = self.buckets.iter().try_fold(Traffic::default(), |a, b| a.add(b.traffic));
++        let valid = self.valid && self.attempts > 0 && outside.is_some() && sum == Some(self.observed);
++        Report {
++            valid,
++            attempts: self.attempts,
++            observed_alloc_count: self.observed.count,
++            observed_alloc_bytes: self.observed.bytes,
++            parent_alloc_count: parent_count,
++            parent_alloc_bytes: parent_bytes,
++            outside_alloc_count: outside.filter(|_| valid).map(|x| x.count),
++            outside_alloc_bytes: outside.filter(|_| valid).map(|x| x.bytes),
++            buckets: KINDS.iter().zip(self.buckets).map(|(kind, b)| BucketReport {
++                scope: kind.label(), alloc_count: b.traffic.count, alloc_bytes: b.traffic.bytes, enters: b.enters,
++            }).collect(),
++            events: EVENTS.iter().zip(self.events).map(|(kind, value)| EventReport {
++                event: kind.label(), value,
++            }).collect(),
++        }
++    }
++}
++#[derive(deser::Serialize)]
++pub(crate) struct Report {
++    valid: bool,
++    attempts: usize,
++    observed_alloc_count: usize,
++    observed_alloc_bytes: usize,
++    parent_alloc_count: usize,
++    parent_alloc_bytes: usize,
++    outside_alloc_count: Option<usize>,
++    outside_alloc_bytes: Option<usize>,
++    buckets: Vec<BucketReport>,
++    events: Vec<EventReport>,
++}
++#[derive(deser::Serialize)]
++struct BucketReport {
++    scope: &'static str,
++    alloc_count: usize,
++    alloc_bytes: usize,
++    enters: usize,
++}
++#[derive(deser::Serialize)]
++struct EventReport {
++    event: &'static str,
++    value: usize,
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    fn t(n: usize) -> Option<Traffic> { Some(Traffic { count: n, bytes: n * 10 }) }
++    #[test]
++    fn nested_segments_are_exclusive_and_attempts_sum() {
++        let mut state = State::new(t(0));
++        let (p, d) = state.enter(t(2), Kind::CallContract);
++        let (q, e) = state.enter(t(5), Kind::InstantiateCallable);
++        state.leave(t(9), Kind::InstantiateCallable, q, e);
++        state.leave(t(12), Kind::CallContract, p, d);
++        let first = state.finish(t(14));
++        assert!(first.valid);
++        assert_eq!(first.buckets[Kind::Other as usize].traffic, t(4).unwrap());
++        assert_eq!(first.buckets[Kind::CallContract as usize].traffic, t(6).unwrap());
++        assert_eq!(first.buckets[Kind::InstantiateCallable as usize].traffic, t(4).unwrap());
++        let mut total = Totals::default();
++        total.merge(first);
++        total.merge(first);
++        let report = total.report(30, 300);
++        assert!(report.valid);
++        assert_eq!(report.attempts, 2);
++        assert_eq!(report.outside_alloc_count, Some(2));
++        assert_eq!(report.outside_alloc_bytes, Some(20));
++    }
++    #[test]
++    fn reset_disabled_unbalanced_and_bad_parent_refuse() {
++        let mut reset = State::new(t(5));
++        reset.flush(t(1));
++        assert!(!reset.finish(t(8)).valid);
++        assert!(!State::new(None).finish(t(1)).valid);
++        let mut unbalanced = State::new(t(0));
++        unbalanced.enter(t(1), Kind::ResolveEvidence);
++        assert!(!unbalanced.finish(t(2)).valid);
++        let valid = State::new(t(1)).finish(t(4));
++        assert!(!valid.report(2, 30).valid);
++        assert!(!valid.report(usize::MAX, usize::MAX).valid);
++    }
++}
+diff --git a/src/runner.rs b/src/runner.rs
+index 634b8362a9853d2a9d5c7a7c8847973394ad8472..f4cf6a39d3f07ed76f48d7fbc2928e809ab40c3c 100644
+--- a/src/runner.rs
++++ b/src/runner.rs
+@@ -300,6 +300,8 @@ pub(crate) fn run_script_with_allocation_stats(
+     options: RunOptions,
+ ) -> (ScriptOutput, RuntimeAllocationPhases) {
+     let mut phase_times = RuntimePhaseTimes::default();
++    #[cfg(feature = "lab-checker-traffic")]
++    if crate::mem_track::checker_traffic::requested() { phase_times.checker_traffic = Some(Default::default()); }
+     let run_start = PhaseClockReading::now();
+     crate::symbol::reserve_dynamic_symbols(MEASURED_RUN_SYMBOL_RESERVE);
+     mem_track::begin_stage();
+@@ -791,19 +793,34 @@ fn prepare_parsed_entry(
+     drop(cst);
+     let arena = Arc::new(arena);
+     let sources = Arc::new(sources);
++    #[cfg(feature = "lab-checker-traffic")]
++    let lab181_enabled = phase_times.as_ref().is_some_and(|times| times.checker_traffic.is_some());
++    #[cfg(feature = "lab-checker-traffic")]
++    let mut lab181_receipt = None;
+     let mut check = observe_phase_time(
+         phase_times.as_deref_mut().map(|times| times.slot_with_traffic(
+             |times| &mut times.check_solve_fact_build_exclusive,
+             |allocation| &mut allocation.check_solve_fact_build_exclusive,
+         )),
+-        || Checker::check_arena_with_sources_options_and_type_program(
+-            &arena,
+-            &sources,
+-            source_id,
+-            CheckOptions::for_execution(),
+-            Arc::clone(&arena),
+-        ),
++        || {
++            #[cfg(feature = "lab-checker-traffic")]
++            let session = lab181_enabled.then(crate::mem_track::checker_traffic::Session::begin);
++            let check = Checker::check_arena_with_sources_options_and_type_program(
++                &arena,
++                &sources,
++                source_id,
++                CheckOptions::for_execution(),
++                Arc::clone(&arena),
++            );
++            #[cfg(feature = "lab-checker-traffic")]
++            if let Some(session) = session { lab181_receipt = Some(session.finish()); }
++            check
++        },
+     );
++    #[cfg(feature = "lab-checker-traffic")]
++    if let (Some(times), Some(receipt)) = (phase_times.as_deref_mut(), lab181_receipt) {
++        if let Some(total) = times.checker_traffic.as_mut() { total.merge(receipt); }
++    }
+     if check
+         .diagnostics
+         .iter()
+diff --git a/src/runtime_stats.rs b/src/runtime_stats.rs
+index f504e5043c597833dcf4080bdeafa59005037e48..1ecff514067ef7c128277e64ad776901ed28eeb4 100644
+--- a/src/runtime_stats.rs
++++ b/src/runtime_stats.rs
+@@ -79,6 +79,8 @@ pub(crate) struct RuntimePhaseTimes {
+     pub wall_time_ns: RuntimePhaseDurations,
+     pub cpu_time_ns: RuntimePhaseDurations,
+     pub allocation: RuntimePhaseAllocation,
++    #[cfg(feature = "lab-checker-traffic")]
++    pub checker_traffic: Option<crate::mem_track::checker_traffic::Totals>,
+ }
+ 
+ /// Allocation requests one thread made inside a preparation phase.
+@@ -317,6 +319,9 @@ struct MeasurementReport<'a> {
+     cpu_time_ns: Option<PhaseReport<'a>>,
+     #[deser(skip_serializing_if = Option::is_none)]
+     allocation_by_phase: Option<PhaseAllocationReport>,
++    #[cfg(feature = "lab-checker-traffic")]
++    #[deser(skip_serializing_if = Option::is_none)]
++    checker_traffic_lab181: Option<crate::mem_track::checker_traffic::Report>,
+ }
+ 
+ /// The script result plus allocation evidence collected around it.
+@@ -381,6 +386,8 @@ impl MeasuredScriptRun {
+             wall_time_ns: phase_times.map(|times| times.wall_time_ns.report("monotonic_wall")),
+             cpu_time_ns: phase_times.map(|times| times.cpu_time_ns.report("process_cpu")),
+             allocation_by_phase: phase_times.map(|times| PhaseAllocationReport::new(&times.allocation, &self.allocation.construction)),
++            #[cfg(feature = "lab-checker-traffic")]
++            checker_traffic_lab181: phase_times.and_then(|times| times.checker_traffic.as_ref().map(|traffic| traffic.report(times.allocation.check_solve_fact_build_exclusive.alloc_count, times.allocation.check_solve_fact_build_exclusive.alloc_bytes))),
+         };
+         let mut output = deser_json::to_string(&report)
+             .expect("allocation reports contain only strings, integers, and booleans");
+diff --git a/src/sema/check.rs b/src/sema/check.rs
+index edc5a75e7db3253d7c401beeb71f3a9c543de13a..e1eb00fad2be2fc501542630b348eb1aa392d673 100644
+--- a/src/sema/check.rs
++++ b/src/sema/check.rs
+@@ -1993,7 +1993,17 @@ impl std::ops::Deref for CheckerScope {
+ }
+ 
+ impl std::ops::DerefMut for CheckerScope {
+-    fn deref_mut(&mut self) -> &mut Self::Target { Arc::make_mut(&mut self.bindings) }
++    fn deref_mut(&mut self) -> &mut Self::Target {
++        #[cfg(feature = "lab-checker-traffic")]
++        let lab181_kind = crate::mem_track::checker_traffic::cow_kind();
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(lab181_kind);
++        #[cfg(feature = "lab-checker-traffic")]
++        if crate::mem_track::checker_traffic::active() && Arc::strong_count(&self.bindings) > 1 {
++            crate::mem_track::checker_traffic::note_shared_cow(lab181_kind, self.bindings.len());
++        }
++        Arc::make_mut(&mut self.bindings)
++    }
+ }
+ 
+ impl<'a> IntoIterator for &'a CheckerScope {
+@@ -2005,7 +2015,17 @@ impl<'a> IntoIterator for &'a CheckerScope {
+ impl<'a> IntoIterator for &'a mut CheckerScope {
+     type Item = (&'a Name, &'a mut Binding);
+     type IntoIter = std::collections::hash_map::IterMut<'a, Name, Binding>;
+-    fn into_iter(self) -> Self::IntoIter { Arc::make_mut(&mut self.bindings).iter_mut() }
++    fn into_iter(self) -> Self::IntoIter {
++        #[cfg(feature = "lab-checker-traffic")]
++        let lab181_kind = crate::mem_track::checker_traffic::cow_kind();
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(lab181_kind);
++        #[cfg(feature = "lab-checker-traffic")]
++        if crate::mem_track::checker_traffic::active() && Arc::strong_count(&self.bindings) > 1 {
++            crate::mem_track::checker_traffic::note_shared_cow(lab181_kind, self.bindings.len());
++        }
++        Arc::make_mut(&mut self.bindings).iter_mut()
++    }
+ }
+ 
+ #[derive(Clone)]
+diff --git a/src/sema/check/call.rs b/src/sema/check/call.rs
+index f26e3874684d59fed6a623e37bfe7eb5484c1c9d..95baaa4a30cae1d220afa351c0d260021880cf10 100644
+--- a/src/sema/check/call.rs
++++ b/src/sema/check/call.rs
+@@ -1569,7 +1569,13 @@ impl Checker {
+             };
+             match resolved {
+                 Ok(instantiation) => {
+-                    let previous = self.call_instantiations.insert(site, instantiation);
++                    let previous = {
++                        #[cfg(feature = "lab-checker-traffic")]
++                        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::EvidencePublish);
++                        #[cfg(feature = "lab-checker-traffic")]
++                        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::ResolvedPublished, 1);
++                        self.call_instantiations.insert(site, instantiation)
++                    };
+                     assert!(previous.is_none(), "a call instantiation is published once");
+                 }
+                 Err(error) => {
+@@ -1596,6 +1602,10 @@ impl Checker {
+         span: Span,
+         instantiation: super::PendingCallInstantiation,
+     ) {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::EvidencePublish);
++        #[cfg(feature = "lab-checker-traffic")]
++        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::PendingEvidence, 1);
+         let previous = self.pending_call_instantiations.insert(crate::sema::schemes::InstantiationSite::call(span), crate::sema::value_materialization::InstantiationEvidence::Invocation(instantiation));
+         assert!(previous.is_none(), "a call instantiation is recorded once");
+     }
+@@ -1605,6 +1615,10 @@ impl Checker {
+         span: Span,
+         instantiation: super::PendingCallInstantiation,
+     ) {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::EvidencePublish);
++        #[cfg(feature = "lab-checker-traffic")]
++        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::PendingEvidence, 1);
+         let previous = self.pending_call_instantiations.insert(crate::sema::schemes::InstantiationSite::value(span), crate::sema::value_materialization::InstantiationEvidence::Invocation(instantiation));
+         assert!(previous.is_none(), "a value instantiation is recorded once");
+     }
+@@ -1678,6 +1692,8 @@ impl Checker {
+         span: Span,
+         instantiates: &'static str,
+     ) -> CallInstance {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::CallContract);
+         let reusable = call_instance_is_reusable(callable);
+         let key = Arc::as_ptr(callable) as usize;
+         if reusable
+@@ -1685,8 +1701,12 @@ impl Checker {
+         {
+             let reused = Arc::clone(reused);
+             self.type_constraints.note_scheme_instantiation();
++            #[cfg(feature = "lab-checker-traffic")]
++            crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::ReusedCall, 1);
+             return CallInstance::Reused(reused);
+         }
++        #[cfg(feature = "lab-checker-traffic")]
++        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::FreshCall, 1);
+         let instantiated = self
+             .type_constraints
+             .instantiate_callable(callable, level, span, self.constraint_scope())
+diff --git a/src/sema/check/decl.rs b/src/sema/check/decl.rs
+index c42099e6450b2b14cfa845b6c2ec831fd5ce86b8..e5103fcc72bae79e30b59066db2e0d532e2e87b4 100644
+--- a/src/sema/check/decl.rs
++++ b/src/sema/check/decl.rs
+@@ -590,7 +590,11 @@ impl Checker {
+                 }
+             }
+         }
+-        let calls = self.pending_call_instantiations.iter().filter(|(site, _)| expression_spans.contains(&site.source)).map(|(&site, evidence)| (site, evidence.clone())).collect::<BTreeMap<_, _>>();
++        let calls = {
++            #[cfg(feature = "lab-checker-traffic")]
++            let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::EvidenceCollect);
++            self.pending_call_instantiations.iter().filter(|(site, _)| expression_spans.contains(&site.source)).map(|(&site, evidence)| (site, evidence.clone())).collect::<BTreeMap<_, _>>()
++        };
+         if !self.report_unanchored_call_types(program, declaration.effect_declaration(), component, &calls, &body_types, &storage_inputs, types.last()) { return None; }
+         let generalized = self.type_constraints.generalize_callable_body_with_calls_in_component(
+             &types, &body_types, &tail_types, &calls, 0, declaration.effect_declaration(), component,
+@@ -941,9 +945,15 @@ impl Checker {
+             .pending_mut(declaration)
+             .expect("a prepared function retains its provisional declaration")
+             .generalize(callable, scope, generalized_body_types, noncompleting_expressions, constructor_producers, constructor_instances, generalized_tail_types, registered_calls, read_bindings, guard_scopes);
+-        for (span, instantiation) in generalized_calls {
+-            let previous = self.call_instantiations.insert(span, instantiation);
+-            assert!(previous.is_none(), "a call instantiation is published once");
++        {
++            #[cfg(feature = "lab-checker-traffic")]
++            let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::EvidencePublish);
++            #[cfg(feature = "lab-checker-traffic")]
++            crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::GeneralizedPublished, generalized_calls.len());
++            for (span, instantiation) in generalized_calls {
++                let previous = self.call_instantiations.insert(span, instantiation);
++                assert!(previous.is_none(), "a call instantiation is published once");
++            }
+         }
+         // Visit only this body's stage facts, in the same order as retain.
+         for span in generalized_pipeline_stages {
+diff --git a/src/sema/check/infer_return.rs b/src/sema/check/infer_return.rs
+index 1876d21a5308128229b0e885e11146ee80e9167a..427f4e5be900729db0f7d494603042d70cdc4712 100644
+--- a/src/sema/check/infer_return.rs
++++ b/src/sema/check/infer_return.rs
+@@ -720,8 +720,21 @@ impl Checker {
+         def: &crate::syntax::arena::ArenaFunctionDef,
+     ) {
+         crate::runtime::process::preparation_checkpoint();
+-        let visible_scopes = self.scopes.clone();
++        let visible_scopes = {
++            #[cfg(feature = "lab-checker-traffic")]
++            let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::ScopeSnapshot);
++            #[cfg(feature = "lab-checker-traffic")]
++            crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::SnapshotScopes, self.scopes.len());
++            self.scopes.clone()
++        };
+         for name in visibility.hidden_names(decl.span) {
++            #[cfg(feature = "lab-checker-traffic")]
++            {
++                let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::HiddenRemove);
++                let removed = self.current_scope_mut().remove(&name);
++                crate::mem_track::checker_traffic::note(if removed.is_some() { crate::mem_track::checker_traffic::Event::HiddenPresent } else { crate::mem_track::checker_traffic::Event::HiddenAbsent }, 1);
++            }
++            #[cfg(not(feature = "lab-checker-traffic"))]
+             self.current_scope_mut().remove(&name);
+         }
+         match decl.kind().expect("a callable declaration owns its body") {
+diff --git a/src/sema/check/module_driver.rs b/src/sema/check/module_driver.rs
+index e55eb9acba4a7f583e315a438234767dc382221e..459d7a243ab9e87c8e22b773e5db4e8d569e6a41 100644
+--- a/src/sema/check/module_driver.rs
++++ b/src/sema/check/module_driver.rs
+@@ -266,7 +266,11 @@ impl Checker {
+                             byte_script_arguments,
+                             &module_signatures,
+                             EffectGraph::declarations_for_root(view),
+-                            summaries.clone(),
++                            {
++                                #[cfg(feature = "lab-checker-traffic")]
++                                let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::SummaryClone);
++                                summaries.clone()
++                            },
+                             true,
+                         );
+                         probe.effect_summaries.extend(provisional);
+@@ -306,7 +310,11 @@ impl Checker {
+                     body_fact_rows: std::sync::OnceLock::new(),
+                 }
+             });
+-            let mut output = checked_entry.output.clone();
++            let mut output = {
++                #[cfg(feature = "lab-checker-traffic")]
++                let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::RootOutputClone);
++                checked_entry.output.clone()
++            };
+             let has_constant_declarations = output
+                 .resolved_bindings
+                 .declarations
+@@ -328,29 +336,50 @@ impl Checker {
+             let mut module_diagnostics = Vec::new();
+             let destination = Arc::new(Mutex::new(crate::sema::scheme_callable::SchemeCallableTable::default()));
+             let mut relationships = crate::sema::scheme_callable::SchemeCallableRebaser::new(destination);
+-            if let Err(error) = super::scheme_values::rebase::output(&mut output, &mut relationships) {
++            if let Err(error) = {
++                #[cfg(feature = "lab-checker-traffic")]
++                let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::OwnerRebase);
++                super::scheme_values::rebase::output(&mut output, &mut relationships)
++            } {
+                 return CheckOutput { diagnostics: vec![crate::diagnostic::Diagnostic::error(format!("checked callable relationship cannot be published: {error:?}")).with_code(crate::diagnostic::DiagnosticCode::CheckLocalInference)], ..CheckOutput::default() };
+             }
+             let root_annotation_facts = std::mem::take(&mut output.annotation_facts);
+             let root_reveal_types = std::mem::take(&mut output.reveal_types);
+             for checked in module_outputs {
+                 crate::runtime::process::preparation_checkpoint();
+-                let module = match super::scheme_values::rebase::module_output(&checked.output, &mut relationships) {
++                let module = match {
++                    #[cfg(feature = "lab-checker-traffic")]
++                    let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::OwnerRebase);
++                    super::scheme_values::rebase::module_output(&checked.output, &mut relationships)
++                } {
+                     Ok(module) => module,
+                     Err(error) => return CheckOutput { diagnostics: vec![crate::diagnostic::Diagnostic::error(format!("checked module callable relationship cannot be published: {error:?}")).with_code(crate::diagnostic::DiagnosticCode::CheckLocalInference)], ..CheckOutput::default() },
+                 };
++                #[cfg(feature = "lab-checker-traffic")]
++                match &module {
++                    std::borrow::Cow::Borrowed(_) => crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::OwnerBorrowed, 1),
++                    std::borrow::Cow::Owned(_) => crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::OwnerOwned, 1),
++                }
+                 module_diagnostics.extend_from_slice(&module.diagnostics);
+                 if options.reveal_types {
+                     output.reveal_types.extend_from_slice(&module.reveal_types);
+                 }
+                 if let Some(imports) = imports.as_deref_mut() {
+-                    output.merge_module_compact_inputs(&module);
++                    {
++                        #[cfg(feature = "lab-checker-traffic")]
++                        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::OwnerMerge);
++                        output.merge_module_compact_inputs(&module);
++                    }
+                     imports.push(match module {
+                         std::borrow::Cow::Borrowed(_) => super::module_record::CompactImport::Published(checked),
+                         std::borrow::Cow::Owned(rebased) => super::module_record::CompactImport::Rebased(Box::new(rebased)),
+                     });
+                 } else {
+-                    output.merge_module_facts(&module);
++                    {
++                        #[cfg(feature = "lab-checker-traffic")]
++                        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::OwnerMerge);
++                        output.merge_module_facts(&module);
++                    }
+                 }
+             }
+             output.scheme_callables = relationships.snapshot();
+@@ -510,7 +539,11 @@ impl Checker {
+                     byte_script_arguments,
+                     dependencies,
+                     EffectGraph::declarations_for_module(&module_view, module),
+-                    dependency_summaries.clone(),
++                    {
++                        #[cfg(feature = "lab-checker-traffic")]
++                        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::SummaryClone);
++                        dependency_summaries.clone()
++                    },
+                     true,
+                 );
+                 probe.effect_summaries.extend(provisional);
+diff --git a/src/sema/check/stmt.rs b/src/sema/check/stmt.rs
+index 3607c904deaf70884ef94c1ef72cbe6f85c6f866..df0e2b8ba2075485608b32e2192010ec8e370308 100644
+--- a/src/sema/check/stmt.rs
++++ b/src/sema/check/stmt.rs
+@@ -5087,19 +5087,29 @@ impl Checker {
+     }
+ 
+     pub(super) fn push_deferred_capture_scope(&mut self) {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::DeferredCapture);
+         if !self.scopes.iter().any(|scope| scope.values().any(|binding| binding.mutable)) {
++            #[cfg(feature = "lab-checker-traffic")]
++            crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::DeferredCheap, 1);
+             self.push_scope();
+             return;
+         }
++        #[cfg(feature = "lab-checker-traffic")]
++        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::DeferredMutable, 1);
+         let visible = self
+             .scopes
+             .iter()
+             .flat_map(|scope| scope.iter())
+             .map(|(name, binding)| (*name, binding))
+             .collect::<FxHashMap<_, _>>();
++        #[cfg(feature = "lab-checker-traffic")]
++        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::VisibleRows, visible.len());
+         let mutable = visible.into_iter()
+             .filter_map(|(name, binding)| binding.mutable.then(|| (name, binding.clone())))
+             .collect::<Vec<_>>();
++        #[cfg(feature = "lab-checker-traffic")]
++        crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::MutableRows, mutable.len());
+         self.push_scope();
+         for (name, mut binding) in mutable {
+             binding.proof.mutate(&[]);
+@@ -5163,7 +5173,13 @@ impl Checker {
+             return;
+         }
+         self.record_callable_body_check_entry();
+-        let saved_capture_scopes = self.scopes.clone();
++        let saved_capture_scopes = {
++            #[cfg(feature = "lab-checker-traffic")]
++            let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::ScopeSnapshot);
++            #[cfg(feature = "lab-checker-traffic")]
++            crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::SnapshotScopes, self.scopes.len());
++            self.scopes.clone()
++        };
+         let local_constraints = self.begin_local_body_constraints();
+         let enclosing_boundary = self.enter_callable_boundary();
+         self.boundary.parallel_callback_depth = enclosing_boundary.parallel_callback_depth;
+diff --git a/src/sema/constraints.rs b/src/sema/constraints.rs
+index 0e52f1dc131d677fcb174202fa4f1fbc76926e95..38266fc170e9b451e2674109932b50b1a9cf95a1 100644
+--- a/src/sema/constraints.rs
++++ b/src/sema/constraints.rs
+@@ -1105,6 +1105,8 @@ impl TypeConstraints {
+         BTreeMap<StmtId, SchemeType>,
+         BTreeMap<K, super::value_materialization::CheckedInstantiation>,
+     ), SchemeOperationError> {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::GeneralizeBody);
+         if !component.contains(&owner) {
+             return Err(SchemeOperationError::Build(SchemeBuildError::UnresolvedCallableApplication));
+         }
+@@ -1610,6 +1612,8 @@ impl TypeConstraints {
+         origin: Span,
+         scope: CallableApplicationScope,
+     ) -> Result<InstantiatedScheme, SchemeOperationError> {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::InstantiateCallable);
+         self.commit_constraint_transaction(|this| this.instantiate_callable_inner(callable, level, origin, scope))
+     }
+ 
+@@ -1816,6 +1820,8 @@ impl TypeConstraints {
+         &self,
+         evidence: &super::value_materialization::InstantiationEvidence<Type, (Arc<CallableScheme>, InstantiatedScheme)>,
+     ) -> Result<super::value_materialization::CheckedInstantiation, SchemeOperationError> {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::ResolveEvidence);
+         evidence.try_map(&mut (),
+             &mut |_, ty| {
+                 let ty = self.resolve(ty)?;
+@@ -1833,8 +1839,14 @@ impl TypeConstraints {
+         callable: &CallableScheme,
+         instantiated: &InstantiatedScheme,
+     ) -> Result<CallInstantiation, SchemeOperationError> {
++        #[cfg(feature = "lab-checker-traffic")]
++        let _lab181_scope = crate::mem_track::checker_traffic::scope(crate::mem_track::checker_traffic::Kind::ResolveCallable);
+         let evidence = self.resolve_requirement_instantiation(crate::sema::schemes::SchemeBindingScope { types: callable.type_parameters(), rows: callable.row_parameters(), requirements: callable.requirements() }, &instantiated.requirements)?;
+-        if callable.is_quantified() { self.counters.successful_generic_call_resolutions.fetch_add(1, Ordering::Relaxed); }
++        if callable.is_quantified() {
++            self.counters.successful_generic_call_resolutions.fetch_add(1, Ordering::Relaxed);
++            #[cfg(feature = "lab-checker-traffic")]
++            crate::mem_track::checker_traffic::note(crate::mem_track::checker_traffic::Event::QuantifiedResolved, 1);
++        }
+         Ok(evidence)
+     }
+ 
