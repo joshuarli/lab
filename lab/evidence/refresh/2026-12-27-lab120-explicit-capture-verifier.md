@@ -185,3 +185,58 @@ broad-capture.xsh expected success due mislabeled fixture but really
 is a narrow Encode capture from open Error, exact prior LAB32
 negative; actual 3e03 reproduces type mismatch at 24:9–24:27.
 Do not alter prediction or oracle. All other 12 controls match.
+
+
+### Canonical domain guard amendment and current qualification state
+
+Initial root source review found expected/actual nominal leaf relation
+and per-comparison charging sound, but independently inspected
+semantic.rs:1377–1405 verifies union size, nested/forbidden tags and
+repeat of raw TypeId, not necessarily equality of materialized types
+via distinct forged IDs. FullVerifier invokes semantic.verify at
+full.rs:23099. A forged expected [First, Second, Second] encoded by
+distinct raw IDs could still look like nominal members to the new
+fallback. Source union_member_error rejects equality and redundancy
+(including a family and its own variant). To avoid a newly admitted
+malformed union, root approved one narrow fallback-only amendment:
+closed_nominal_capture_members validates every materialized nominal
+leaf and each earlier pair for exact/redundant relation before
+checking coverage. Charge 1 per examined member and 2 before
+the two directions of each pair check; nested/non-nominal, duplicate
+or redundant expected and actual producer unions refused. Actual
+inclusion unchanged and every tested pair charged. This is not a
+generic semantic verifier change; old joined proof unchanged.
+
+Added direct expected and actual duplicate, family/own-variant
+redundancy, nested union tests. Budget8 covers expected validation
+(two members + two pair directions =4), first contributor/member/
+inclusion/one comparison (=4), second contributor aborts before
+uncharged work. Source Type::matches_expected nominal clauses
+types.rs:1583–1605 family→same family, exact family/variant equality;
+Any/recovery/facet shortcuts excluded from newly admitted fallback.
+Current physical derive_captured_error_events (producers.rs8857ff)
+unchanged: owner/capture cache rejects cyclic derivation, charged
+descendant scan, old nearest capture ownership and unreachable roots
+policy, independent prove_error_transfer/error source proof, callee
+immediate Error and assertion family; success/body verification
+unchanged. Generic and Retry preserved. Full source tests use
+existing checked_program, FullVerifier::verify, test fixture API,
+signature_param semantic.rs504 returns (Name, TypeId, u32), obtain
+genuine third formal type for forged declared union, preserve
+physical actual parameter mutation. Both runtime routes in existing
+XSH native-test harness (docs/TESTING.md §Writing native tests)
+are actual interpreter routes, not native-program AOT/Forge script
+dispatch; no AOT claim or opt-in unrelated native-lex action.
+
+Current exact #1720 head 5325b24f7cb9b3faf1a078f0174bb800f5fa57cf,
+tree93fbec1839ec6c626f1a8128589c64eb032763d3, same base35e375a9,
+previewea76ec2d30184281a966fc6e04fc528fb013f659. Nonforce
+amendment of one scoped file. Root marked initial draft ready
+solely to trigger checks, independently reviewed amended source,
+merge hold unchanged. PR body updated. Exact new Test52064257267
+and Lint52064257259 pending at observation; old ea5e8be checks
+no carryover. No hosted success or candidate runtime claim yet.
+Archived initial diff plus separate amendment and combined exact
+product-amended.patch; product source git diff --check passes.
+Claim still held; no merge/release/issue closure. No further
+research/model/feature activity here.

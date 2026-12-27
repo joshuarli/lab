@@ -27,8 +27,9 @@ outer test harness check accepted. Valid sole Fleet v2 claim and
 ordinary [draft XSH #1720](https://github.com/laputa-systems/xsh/pull/1720)
 with scoped physical nominal union proof, work budget and adversarial
 source/Rust regressions. Candidate not compiled or executed locally;
-draft Test/Lint skipped, root must approve mark-ready and actual
-exact gates. No inference/P2/P4/Retry or broad behavior change.
+initial draft Test/Lint skipped; root marked ready solely to trigger
+real qualification. Current canonical union amendment exact5325b24
+independently source reviewed, real exact gates pending. No merge approval. No inference/P2/P4/Retry or broad behavior change.
 [Receipt](../../lab/evidence/refresh/2026-12-27-lab120-explicit-capture-verifier.md)
 archives exact evidence and source diff. Await owner qualification;
 not merged, released or issue closed.
