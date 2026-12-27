@@ -38,6 +38,7 @@ x86_64; load 1.9-8.5). All links ran natively inside the lab image; no qemu.
 | `repro/parse_kernel.xsh`, `repro/emit_kernel.xsh` | XSH kernels: ELF symbol/relocation table parsing and loaded-section relocation emission |
 | `repro/copy_probe.xsh`, `copy_probe2.xsh`, `copy_rules.xsh`, `parts_probe.xsh`, `read_inputs.xsh` | isolated copy/aggregate probes |
 | `repro/modcopy/` | reduced copies of xld `is_dead`/`section_address`/`address_of`/`definition` across modules, with a simple and an xld-like call context |
+| `native-boundary/` | interpreter-to-native boundary sweep: one compiled leaf (`locate`) called 1..1,000,000 times from an interpreted loop, interpreted vs `native-program`, `XSH_NATIVE_BOUNDARY_STATS=1` counter |
 | `repro/reference.rs` | Rust reference kernels and counting allocator for the same shapes |
 | `summarize.py` | derives `results/{phases,profile-top,kernels,copy}.tsv` from `results/raw-*` |
 | `results/raw-aarch64/`, `results/raw-x86/` | recorded raw outputs (phase marks, `xsht runtime-stats` JSON, kernel output, probe JSON) |

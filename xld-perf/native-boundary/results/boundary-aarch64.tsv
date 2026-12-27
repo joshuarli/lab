@@ -1,0 +1,35 @@
+kind	metric	value	unit	note
+summary	rounds	6		3 rounds of counts 1..1000000 plus 3 extra rounds of 100000 and 1000000; verification profile aarch64 mac, load 44.8-49.0
+summary	script	leaf.xsh		one compiled pure leaf (locate, binary search over 256 Ints) called from an interpreted loop; compiled 1 of 2 functions
+summary	xsh	ad9f3655c		XSH master; native-lex + native-program verification build (opt-level 2, no LTO), XSH_NATIVE_BOUNDARY_STATS=1
+sample	interpreted_count_1_user_ms	5.2	ms	median user CPU time of the process
+sample	interpreted_count_1_wall_ms	129.9	ms	median wall time (host load ~46)
+sample	interpreted_count_10_user_ms	4.8	ms	median user CPU time of the process
+sample	interpreted_count_10_wall_ms	52.8	ms	median wall time (host load ~46)
+sample	interpreted_count_1000_user_ms	8.6	ms	median user CPU time of the process
+sample	interpreted_count_1000_wall_ms	80.1	ms	median wall time (host load ~46)
+sample	interpreted_count_100000_user_ms	337.2	ms	median user CPU time of the process
+sample	interpreted_count_100000_wall_ms	906.4	ms	median wall time (host load ~46)
+sample	interpreted_count_1000000_user_ms	3312.1	ms	median user CPU time of the process
+sample	interpreted_count_1000000_wall_ms	10468.1	ms	median wall time (host load ~46)
+sample	native_count_1_user_ms	5.0	ms	median user CPU time of the process
+sample	native_count_1_wall_ms	180.8	ms	median wall time (host load ~46)
+sample	native_count_10_user_ms	4.3	ms	median user CPU time of the process
+sample	native_count_10_wall_ms	51.4	ms	median wall time (host load ~46)
+sample	native_count_1000_user_ms	5.1	ms	median user CPU time of the process
+sample	native_count_1000_wall_ms	72.4	ms	median wall time (host load ~46)
+sample	native_count_100000_user_ms	62.0	ms	median user CPU time of the process
+sample	native_count_100000_wall_ms	187.6	ms	median wall time (host load ~46)
+sample	native_count_1000000_user_ms	581.4	ms	median user CPU time of the process
+sample	native_count_1000000_wall_ms	1891.5	ms	median wall time (host load ~46)
+boundary	interpreted_user_slope_100000_1000000	3305	ns/call	user slope: interpreted locate call in an interpreted main loop
+boundary	native_user_slope_100000_1000000	577	ns/call	user slope: crossing + native locate + the same interpreted main loop
+boundary	native_minus_interpreted_slope	-2728	ns/call	per-call difference from compiling the leaf (negative = native faster)
+boundary	crossing_cost_1000	54.1	ns/call	boundary counter ns/call at 1000 calls (median of 3), argument+result passing and native body included
+boundary	crossing_cost_100000	57.7	ns/call	boundary counter ns/call at 100000 calls (median of 6)
+boundary	crossing_cost_1000000	132.1	ns/call	boundary counter ns/call at 1000000 calls (median of 6); wall-clock counter inflated by host preemption, use the 1000/100000 value
+boundary	native_loop_floor	519	ns/call	native slope minus crossing cost: the interpreted main loop's per-call cost
+boundary	interpreted_leaf_only	2786	ns/call	interpreted slope minus the loop floor: the interpreted leaf's own cost
+boundary	interpreted_startup_user	4.8	ms	count 10 user time: startup with XSH_PREPARED_CACHE=off
+boundary	native_startup_user	4.3	ms	count 10 user time: embedded image verification
+boundary	native_first_crossing	111917	ns	single crossing at count 1 (rounds: 146458, 2708, 111917 ns): host noise and page faults
