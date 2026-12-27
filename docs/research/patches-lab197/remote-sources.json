@@ -1,0 +1,178 @@
+[
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/planner.mjs",
+    "name": "planner.mjs",
+    "local": "graph/planner.mjs",
+    "blob": "47a583ce0206d50220e0174ea5c35cc868a1aae4"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/oracle.mjs",
+    "name": "oracle.mjs",
+    "local": "graph/oracle.mjs",
+    "blob": "4dbe2df84cb28e73a363abba9720101d25d34037"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/fixture-gen.mjs",
+    "name": "fixture-gen.mjs",
+    "local": "graph/fixture-gen.mjs",
+    "blob": "e9a3957172eaffa98d155c624ac4eb488b442dd5"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/fixtures.json.gz.base64",
+    "name": "fixtures.json.gz.base64",
+    "local": "graph/fixtures.json.gz.base64",
+    "blob": "fae31b09a444a7f1def71b9ae0d43c1e32731cce"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/expected.txt",
+    "name": "expected.txt",
+    "local": "graph/expected.txt",
+    "blob": "ec40c48fbed648266ac868a872dcc5dae67976b2"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/compare.xsh.in",
+    "name": "compare.xsh.in",
+    "local": "graph/compare.xsh.in",
+    "blob": "783c4d560faceb7b454f9a12273256c85f9e4567"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/compare.ts.in",
+    "name": "compare.ts.in",
+    "local": "graph/compare.ts.in",
+    "blob": "2bed3c22390d582a37eaacad5073f067adab29d7"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/compare.xsh.gz.base64",
+    "name": "compare.xsh.gz.base64",
+    "local": "graph/compare.xsh.gz.base64",
+    "blob": "9ca5d279c0e16d7003f8ada69e615c242e64317f"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/compare.ts.gz.base64",
+    "name": "compare.ts.gz.base64",
+    "local": "graph/compare.ts.gz.base64",
+    "blob": "be16a6baa8900c43d214fdfb5479a0f07e811cfd"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/guide-S.md",
+    "name": "guide-S.md",
+    "local": "graph/guide-S.md",
+    "blob": "935828293cb3d2a90c1b7dba8a611136560c82ce"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/guide-xsh.md",
+    "name": "guide-xsh.md",
+    "local": "graph/guide-xsh.md",
+    "blob": "fd24ecb25f9666a9b2d5cb1a914378822978b750"
+  },
+  {
+    "dir": "graph",
+    "ref": "7da8118068a50335b018a46667c0bb7938684b2b",
+    "path": "docs/research/patches-lab150/guide-ts.md",
+    "name": "guide-ts.md",
+    "local": "graph/guide-ts.md",
+    "blob": "2f8386405922ee26d86947025c5cd3cc30c0f512"
+  },
+  {
+    "dir": "catalog",
+    "ref": "5bc1a92dbbbfd150afe220e87df7f39bc3b509b8",
+    "path": "docs/research/patches-lab174/model.mjs",
+    "name": "model.mjs",
+    "local": "catalog/model.mjs",
+    "blob": "72205c01623d69cc59ee53a011fbe234eb7976c0"
+  },
+  {
+    "dir": "catalog",
+    "ref": "5bc1a92dbbbfd150afe220e87df7f39bc3b509b8",
+    "path": "docs/research/patches-lab174/oracle.mjs",
+    "name": "oracle.mjs",
+    "local": "catalog/oracle.mjs",
+    "blob": "eef983160bf7a42751488d352324509ec06f5b25"
+  },
+  {
+    "dir": "catalog",
+    "ref": "5bc1a92dbbbfd150afe220e87df7f39bc3b509b8",
+    "path": "docs/research/patches-lab174/fixtures.json.gz.base64",
+    "name": "fixtures.json.gz.base64",
+    "local": "catalog/fixtures.json.gz.base64",
+    "blob": "2965035c8029cdc7578d6d1b46f8e97fa3bdd782"
+  },
+  {
+    "dir": "catalog",
+    "ref": "5bc1a92dbbbfd150afe220e87df7f39bc3b509b8",
+    "path": "docs/research/patches-lab174/expected.txt",
+    "name": "expected.txt",
+    "local": "catalog/expected.txt",
+    "blob": "e04495214f3f1aca845af8a5e093497a7bf97f05"
+  },
+  {
+    "dir": "catalog",
+    "ref": "5bc1a92dbbbfd150afe220e87df7f39bc3b509b8",
+    "path": "docs/research/patches-lab174/guide-outcome.md",
+    "name": "guide-outcome.md",
+    "local": "catalog/guide-outcome.md",
+    "blob": "6854d9ef489f1ab25bcb3058bc31eb0587b70c5a"
+  },
+  {
+    "dir": "catalog",
+    "ref": "089a9c237cb8a70a151531a24ee114e3bec4d4d7",
+    "path": "docs/research/patches-lab182/union-generic.xsh.in",
+    "name": "union-generic.xsh.in",
+    "local": "catalog/union-generic.xsh.in",
+    "blob": "307beecbfa94ed006d5c36f708428779a4c5ea64"
+  },
+  {
+    "dir": "catalog",
+    "ref": "089a9c237cb8a70a151531a24ee114e3bec4d4d7",
+    "path": "docs/research/patches-lab182/union-generic.xsh.gz.base64",
+    "name": "union-generic.xsh.gz.base64",
+    "local": "catalog/union-generic.xsh.gz.base64",
+    "blob": "4bd28d61c736c09471be95c0099790616f7f81cc"
+  },
+  {
+    "dir": "catalog",
+    "ref": "089a9c237cb8a70a151531a24ee114e3bec4d4d7",
+    "path": "docs/research/patches-lab182/compare.ts.in",
+    "name": "compare.ts.in",
+    "local": "catalog/compare.ts.in",
+    "blob": "ed98a5367554260ce844e9547c797db61751a3f9"
+  },
+  {
+    "dir": "catalog",
+    "ref": "089a9c237cb8a70a151531a24ee114e3bec4d4d7",
+    "path": "docs/research/patches-lab182/compare.ts.gz.base64",
+    "name": "compare.ts.gz.base64",
+    "local": "catalog/compare.ts.gz.base64",
+    "blob": "5932f2216835f5fb7595051c5f30a606f50e3fc3"
+  },
+  {
+    "dir": "catalog",
+    "ref": "089a9c237cb8a70a151531a24ee114e3bec4d4d7",
+    "path": "docs/research/patches-lab182/guide-union.md",
+    "name": "guide-union.md",
+    "local": "catalog/guide-union.md",
+    "blob": "6a5bfafe8f899b7d6faf801063c97a8dd9e1f716"
+  }
+]
