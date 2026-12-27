@@ -1,0 +1,26 @@
+# LAB125 — Independent convergence bank/certificate qualification
+
+Status: preregistered, no new observation. Sole LAB118 implementation writer Tansu; root/owner approved only isolated read-only layout observation. No branch edits/runtime execution of IR, no native/core/product changes.
+
+Frozen exact reachability-corrected source e12ffad26562266c839c041694fa3940fd2d8063; use immutable subsequent archive commit f338acd7917e131d843366fc9eb0bf2535b936c2 (same six module bytes, no source changes through 5c3498248aa7ffc95c136b387ed1587f28e05adc which is docs/raw only, owner confirmed). Actual final exporter normal status0 stderr empty stdout SHA1730f0877ee199cc57f7b8a11515047b5caa5ec7d281b54b8537956f2b702159, same exact bytes as prior LAB121 qualified exporter, independent readback. Candidate source files directly retrieved from exact Git object at f338acd, check full SHA256 before copy:
+- pipeline.xsh 065082909231fed15fbba6943151fe26236f63ce7c59678c6c83650403a7297c
+- lexer.xsh 921ade11e774b353dbc5f324604aa7d8204d09418e5b5b910d8bf2662b3a16c0
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- parser.xsh 55dff6ddec069b97e1804aee4284bb7765283ea9557dfac624c034d98520ff37
+- control_parser.xsh efb6897e5270356ba40219578bec28256a07faa2d2b525f0757f61744cfb151f
+- function_parser.xsh a2d1255185ae00b01b5439ec3ed814db46bd801415697ad4f7039c72a0253989
+- ci116-cases.json dc36063e8b0dbb778833232f028d57f631f27e86557e09eccbfd7acbe81e4903
+
+Exact 35 already frozen owned LAB116 fixtures, source hashes and admission labels from manifest SHA77c9b1e978757b294d94c3a15ff941d46464512a8053d1e9dcae58b7067cb821; actual prior result SHA b6f24487f97f2062c739e01580263ef2c418992ccc6db70321071fb0c4292c9a; independent LAB121 audit.py SHA0fbab327760a6e35abbdf333e72bbe063740cc9c2f8920d9a900af78721d6c5f; published XSH4201 x86 static Crabc binary SHA67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d. Revalidate all 35 exact final exported Program and certificates, no extra corpus. Refusals null cert/empty layouts and no instructions. Historical LAB89 omitted data field normalized only to empty data.
+
+Actual layout currently private `slot_layout(fn)` in pipeline.xsh. Root/owner authorize fresh private isolated module copy preserving every original byte, append *only* this function (comment/linebreaks frozen in controller):
+```xsh
+export pure audit_slot_layout_json(fn: Compiled) -> Result[Str, Error] { json.encode(slot_layout(fn)) }
+```
+Actual pure observation adapter compiles original source, generates and checks actual certificate, serializes original Program/InitCertificate plus exact private layout JSON. No call to execute or external mutation. Require exact actual prior unmodified-source export equality for every Program/certificate (separate layout field only). Any failure held; no weakening. Single invocation, cache off, 90s cap.
+
+Independent oracle derives expected slot layout without calling owner function: for each logical slot, bank category Int/Bool/other aggregate based on declared type; expected column is count of preceding logical slots in same category; counts exact, original nominal type unchanged, unique addresses per bank, full contiguous bijection, logical count equals sum. Validate every exposed typed logical load/store arg, its mapping and category/count bound, store value type, load initialized, and each entry argument prefix/earlier-call target parameter signature. Static source dispatch maps logical arg through same layout in banked runtime; don't infer dynamic physical access or memory/perf from serialized mapping. Count logical slots, ABI args, accesses by bank, cert rows/initialized bit positions, checked edges/backedges, canonical serialized certificate/layout byte lengths (not memory or speed).
+
+Outer independent **research** envelope schema LAB125-audit-1 binds exact compiler source commit+source digest+canonical Program/certificate/layout hashes, expected source/program digest supplied independently. Not a production crypto trust protocol; current candidate internally regenerates layouts/InitCertificate and does not export this envelope; verify_init facts can remain valid across same-shape code changes by design if freshly rechecked. Check-only mutate actual genuine bound bundle and verify external rejection: wrong schema/compiler/source/program binding, stale cert digest, false row reach with digest rebound, wrong logical bank kind, out-of-range column/count/alias with layout digest rebound, stale same-shape program immediate, bad logical load/store slot with program digest rebound. Separate synthetic all-reached forged cert for a structurally unreachable known PC, with exact rebound digests, must refuse independently on CFG reachability. No mutants executed. Distinguish binding versus typed/layout failures; no claim cryptographic authentication.
+
+LAB114 Result integration awaits Tansu's exact convergence candidate; when frozen add a separate prospective amendment for the actual expanded 25 LAB121 owned input cohort and source-defined Result terminal/ABI roles using same external checker and layout observation. No later source covered by this first tranche.
