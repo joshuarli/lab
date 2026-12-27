@@ -1,0 +1,61 @@
+--- a/src/rel/operators/window.xsh
++++ b/src/rel/operators/window.xsh
+@@ -782,6 +782,22 @@
+   }
+ }
+ 
++# Only ordered RANGE/GROUPS: whole ROWS and unordered frames remain original.
++pure can_memoize_frame(prepared: Prepared) -> Bool {
++  if prepared.orders.len() == 0 { return false }
++  match prepared.frame.unit {
++    Rows => return false,
++    else => (),
++  }
++  for call in prepared.calls {
++    match call.kind {
++      Aggregate(_) => return true,
++      else => (),
++    }
++  }
++  false
++}
++
+ pure compute_partition(rows: List[List[value.Value]], prepared: Prepared) -> Result[List[List[value.Value]], failure.DbError] {
+   let total = rows.len()
+   if total == 0 {
+@@ -793,6 +809,35 @@
+     let resolved = normalize_frame_offsets(prepared.frame)?
+     active = Prepared(partitions: prepared.partitions, orders: prepared.orders, frame: resolved, calls: prepared.calls, columns: prepared.columns, uses_frame: true)
+   }
++  if can_memoize_frame(active) {
++    var previous_frame: List[Int] = []
++    var previous_results: List[value.Value] = []
++    var out: List[List[value.Value]] = []
++    var i = 0
++    while i < total {
++      let frame = frame_indices(i, total, rows, active, layout)
++      let same_frame = i > 0 and frame == previous_frame
++      var results: List[value.Value] = []
++      var call_index = 0
++      for call in prepared.calls {
++        let result = if same_frame {
++          match call.kind {
++            Aggregate(_) => previous_results[call_index],
++            else => call_value(call, i, total, rows, frame, layout)?,
++          }
++        } else {
++          call_value(call, i, total, rows, frame, layout)?
++        }
++        results += [result]
++        call_index += 1
++      }
++      previous_frame = frame
++      previous_results = results
++      out += [rows[i] + results]
++      i += 1
++    }
++    return Ok(out)
++  }
+   var out: List[List[value.Value]] = []
+   var i = 0
+   while i < total {
