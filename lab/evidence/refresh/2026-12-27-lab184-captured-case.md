@@ -11,3 +11,15 @@ Preregistered 2026-12-27 UTC before candidate execution. LAB166 V6 immutable pur
 - Source/guide word and byte counts and number of core syntax forms; count both mechanical and direct stored-data surface. Preserve original negative/rerun receipts; no hidden adaptation or fixture shrink. No theorem, ordinary sum unification, production/real effects/model/agent authoring claim. Luna unavailable. Meaningful failure is a valid result.
 
 Exact local existing Node v24.24.0 binary SHA `564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd`. Candidate manifest will be appended before invocation.
+
+## Frozen first invocation
+
+Archive source head536a8e7c. SHA-256:
+- base.mjs 11132f25a5235fa48b938bff2e7f7da0a275c952d7ead5413b7defc2fb1f6b0b
+- inferred.mjs 5a411e35f6b23927fe5542695f642b6d3871237ba32cc3ede1d1922caf572d57
+- verify.mjs 0f04e67be83bfb436557457e2d105841f1c8baeb3f2fefd4954b7f5da6e19cbd
+- guide.md 357d1c42bc449bb6fad793d59a426b7a746686555231db1bbff740b34766fab8
+- LAB150 exact planner a4a56f0630d8f8fbf8bb9038714d5a24860b2d7be458155d4493f8aeaf6f5788, fixture-gen f6aa0fca9efb21908620f1df24a78a2d30dfe8de074848caf30a0af46a29a6a0, oracle b1384c74220d2fadb4cc3d0781c9d72de83aab006e7d070669b8086986cc12d8
+- LAB174 exact model 989066d70e5e6176a6b8261f73b8e724afc531b414e717550a9a6828d7385a8c, oracle dc65ab87ffb2a30246d17ccb054527f85cb53ece361bc2607a42e4177b05adcc
+
+Single bounded pinned Node invocation `node verify.mjs`; no product build or timing. Mechanical translator is restricted to these frozen fixture templates, not a new general language front end. Pre-execution code cost A 906 lines/53736 bytes, B 932 lines/55533 bytes (+26/+1797); guide A 467 words/3529 B, B 507/3828. Same number of top-level special control forms (handle replaced by case), additional arm machinery. No claim of reduction if behavioral gates pass.
