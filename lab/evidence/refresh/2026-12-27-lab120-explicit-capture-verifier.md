@@ -66,8 +66,99 @@ evidence and approval. No heavy local build; one ordinary scoped
 candidate only with authorized claim/hosted exact gates; no release,
 merge or production action without root verification.
 
-## Results
-Pending.
+## Results: reproduced on the newer published 3e03 static product
+
+Actual release binaries extracted safely, exact byte sizes/digests and
+both --version3e030ded21fdabd08b9699f70ae78a9f2b698fb3; both x86 static
+PIE. Thirteen frozen checker invocations: twelve match literal
+predeclared statuses/codes; broad-capture fixture was mislabeled
+as an expected accept when it actually asks for narrow Encode from
+broad Error. Its exact prior LAB32 diagnostic and current diagnostic
+are identical except invocation file path. Preserve this discrepancy,
+not reinterpret the preregistered input or hide it. The independent
+negative evidence is useful and expected by the language rule.
+
+| Current product owned fixture | Actual status and diagnostic |
+| --- | --- |
+| minimal-union, mixed-explicit, cleanup-union | 2: compact.indexed-build 1:1, indexed IR could not encode full_ir_verification: captured error producer disagrees with its nominal error contract |
+| minimal-single, minimal-broad, same-family | 0, no diagnostics |
+| mixed-inferred, cleanup-narrow, assertion-capture | 2: check.type-mismatch |
+| broad-capture (misclassified prereg) | 2: check.type-mismatch, expected Encode found Error, 24:9–24:27 |
+| third-family, open-contributor, assertion-union | 2: check.type-mismatch |
+
+Five additional frozen native-test child source controls all status2
+one check.type-mismatch (no compact error); positive combined direct
+runtime source exact 3e03 status2 solely target compact.indexed-build
+at1:1. Outer edited native test file check status0 with ordinary xsht
+stage summary and no diagnostics; embedded programs not executed.
+Actual runtime/candidate build unqualified. No author or consumer code
+executed, no new model. Baseline complete enough to justify ordinary
+bug repair, not P2 or inferred failure sets.
+
+## Exact claimed production draft (not qualified)
+
+Actual [XSH draft #1720](https://github.com/laputa-systems/xsh/pull/1720)
+confirmed open/draft head ea5e8be923f7efc09dbe6226947570a949c5a00c,
+base35e375a971999a07faafd7267932d69277ee4d91,
+tree16c12e00b53d76ff30939cd7662df958a0d58dd4,
+synthetic preview1258dcd3eb27dc3ea3cd0a5825431e9f158bfc80.
+Three files; 219 insertions/one deletion. Actual product git diff
+--check clean. The product.patch in this archive is exact scoped
+diff; raw patch context spaces are preserved.
+
+Source change retains old join and compatibility check; only if it
+fails, closed_nominal_capture_union_covers accepts individually
+compatible actual physical nominal family/variant leaves (including
+every member of a concrete producer union) in a closed nominal
+expected union. Existing matches_expected only on known nominal
+leaves, so same-name unrelated family cannot match. Explicitly refuse
+open/dynamic/unknown/invalid/facet or non-nominal union members.
+Charge each tested expected member, actual contributor and actual
+member, plus every pair comparison before evaluating it. Old proof
+and captured_error_types cache/physical derivation, structure, body
+and success payload unaffected. No new Trust path. No inference,
+type-checker, P2/P4, generic capture or Retry change. Retry has a
+similar old join in its ground branch and a separate
+noncompleting proof; not reproduced here and no eligibility to change.
+Generic capture contribution path also distinct, intentionally
+unmodified: this issue's real typed ground failures are the scope.
+
+Candidate Rust regressions:
+- helper test exact nominal names/variant identity, actual union subsets,
+  missing third and same-name wrong family, broad/open/Any/recovery/
+  facet/invalid actual domain, nonunion/open expected domain,
+  deliberate tiny work-budget exhaustion before all pairs examined;
+- actual Full fixture explicitly typed with two independent Result
+  formals, verifies normal and optional-fact-stripped program, forges
+  actual second read into genuine third formal then independently
+  changes only claimed declared union to actual third family instead
+  of one original member. Both malformed images must be rejected.
+  Existing body/ownership suite stays unchanged.
+- native XSH test invokes owned source through existing test helper
+  with cache off, normal env -u marker and forced marker=1. Frozen
+  exact stdout exercises return and local annotations, both nominal
+  error families sharing variant name, success, cleanup success/fail,
+  and first primary error winning an additional cleanup failure.
+  Five checked negative sources preserve exact type error rather
+  than internal verifier failure. No candidate tests compiled or
+  executed on this host.
+
+Current ordinary workflow initial draft events: Test52063873345 and
+Lint52063873436 completed **skipped**; native-lex52063873479 skipped
+(unrelated). Not green. Actual qualification needs root independent
+review before mark-ready to trigger regular hosted Test/Lint; no
+manual dispatch/release. Claim remains sole held until exact
+qualification or explicit handoff/release, not closed. No merge.
+
+## Disposition
+
+Current product defect reproduced and one narrow ordinary claimed
+draft submitted for qualification. This is independent of P2 RFC
+and #1714 remains open until actual exact native/Test/Lint and
+source review qualify. No local heavy compiler build or release.
+Do not mark candidate shipped. Preserve old inference and error
+policy, no expansion to generic or Retry without actual evidence.
+
 
 ### Prospective product regression control registration
 

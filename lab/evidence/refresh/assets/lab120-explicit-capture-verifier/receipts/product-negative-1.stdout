@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"negative-1.xsh","start_line":9,"start_column":99,"end_line":9,"end_column":107,"labels":[{"style":"primary","file":"negative-1.xsh","start_line":9,"start_column":99,"end_line":9,"end_column":107,"text":"expected Union[First, Second], found Third"}],"notes":[],"helps":[],"fixes":[]}

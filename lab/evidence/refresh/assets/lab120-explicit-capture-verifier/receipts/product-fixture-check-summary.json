@@ -1,0 +1,56 @@
+[
+  {
+    "name": "negative-1.xsh",
+    "status": 2,
+    "codes": [
+      "check.type-mismatch"
+    ],
+    "expected": "check.type-mismatch",
+    "matched": true
+  },
+  {
+    "name": "negative-2.xsh",
+    "status": 2,
+    "codes": [
+      "check.type-mismatch"
+    ],
+    "expected": "check.type-mismatch",
+    "matched": true
+  },
+  {
+    "name": "negative-3.xsh",
+    "status": 2,
+    "codes": [
+      "check.type-mismatch"
+    ],
+    "expected": "check.type-mismatch",
+    "matched": true
+  },
+  {
+    "name": "negative-4.xsh",
+    "status": 2,
+    "codes": [
+      "check.type-mismatch"
+    ],
+    "expected": "check.type-mismatch",
+    "matched": true
+  },
+  {
+    "name": "negative-5.xsh",
+    "status": 2,
+    "codes": [
+      "check.type-mismatch"
+    ],
+    "expected": "check.type-mismatch",
+    "matched": true
+  },
+  {
+    "name": "runtime-direct.xsh",
+    "status": 2,
+    "codes": [
+      "compact.indexed-build"
+    ],
+    "expected": "compact.indexed-build",
+    "matched": true
+  }
+]
