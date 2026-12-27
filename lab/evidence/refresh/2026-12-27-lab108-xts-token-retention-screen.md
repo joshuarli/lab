@@ -73,3 +73,96 @@ table active and substantial, no new general infrastructure/native/core,
 no production XTS source edits or code run, no model/sealed/xinfer.
 If no retained token table, decisive negative screen and larger-host
 candidate constraints, not artificial all-token measurement.
+
+## Observed product result (reject the retained-token-table premise)
+
+Eight ordinary/forced calls (six exact public CLI routes, two original
+direct parse/bind census calls), all exited 0, all compared exact
+stdout/stderr and all emitted file SHA maps. All seven Tinyspy JS files
+byte-identical per route; they were not executed. Three further complete
+profiles exactly matched status/output with the ordinary product routes.
+All profiles report 0 dropped and 0 omitted path calls; no guard fired.
+Controls and profile min MemAvailable >3.7 GiB. Frozen scoped source
+archive 1,587,200 bytes, SHA e7bef795e7594e91fe4882c83a4cfdbcb23124e249bda833b9cac23c954b09dd.
+Replay `screen.py WORK ROOT BIN setup|controls|profiles` in a fresh private
+WORK (each phase once), where ROOT is exact clean XTS checkout above and
+BIN contains the exact xsh/xsht binaries.
+
+| Actual CLI path | Tinyspy transpile | check project | check multiple |
+| --- | ---: | ---: | ---: |
+| root `library.transpile` / `program.directory` attributed bytes | 96,095,101 | 13,657,734 | 15,169,333 |
+| scanner.scan calls | 3,913 | 88 | 196 |
+| scanner.scan attributed bytes | 5,250,350 | 1,399,210 | 1,354,388 |
+| parser.parse_as attributed bytes | 80,134,272 | 9,911,353 | 10,877,472 |
+| exports.type_tokens calls | 0 | 0 | 0 |
+| exports.type_only_diagnostics calls | 0 | 0 | 0 |
+| binder.identifier_tokens calls / bytes | 0 / 0 | 1 / 15,132 | 4 / 83,100 |
+| binder.bind calls / bytes | 0 / 0 | 1 / 323,894 | 1 / 417,036 |
+| entry.checks calls / bytes | 0 / 0 | 1 / 149,148 | 1 / 182,470 |
+| entry.index_context calls / bytes | 0 / 0 | 1 / 76,860 | 1 / 83,534 |
+| checker.build_arena calls / bytes | 0 / 0 | 1 / 67,208 | 1 / 127,192 |
+| checker.check overall bytes | 0 | 1,178,109 | 1,432,358 |
+
+Inclusive attribution is not retained bytes or a sum of the subscopes;
+preparation, fused workers and other listed opaque categories are
+unobserved. All targeted table-specific actual calls are below the
+5%-root material gate. Broad parse/check scopes do not identify a retained
+homogeneous array or prove an allocation attributable to such an array.
+The direct original parser/binder census is separate from the actual
+CLI (same exact public source files, no synthetic transcript):
+
+| Entry | bytes | statements | symbols | declarations | parse/entry/binder diags | values / types |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| project/main.ts | 86 | 3 | 2 | 2 | 0/0/0 | 1/0 |
+| multiple/main.ts | 341 | 8 | 6 | 6 | 0/0/0 | 2/2 |
+
+Source inventory at the frozen revision:
+
+* scanner/scanner.xsh:169–183 is the current single-token Cursor plus
+  shared Context, not an accumulated scanner-token table. Parser
+  advances and marks/rewinds; allocating column backing for every token
+  would add an unobserved lifetime rather than eliminate a real one.
+* project/exports.xsh:1134,1160 and 1899–1924 is the genuine full
+  Lexeme table, rebuilt only inside type_only_diagnostics for tainted
+  files. Exact src references are definition and its internal use only;
+  external use is dev/corpus/candidate.xsh:363 and tests/names.xsh:72.
+  The three actual product profiles corroborate zero dispatch, not
+  proof of a universal future no-use property.
+* dev/scanner_oracle.xsh:6–36 explicitly retains full Observation
+  Cursor copies; this is qualification recording, not a production
+  representation to optimize. No transcript benchmark was invented.
+* checker/binder.xsh:148–198,226 uses a short per-range List[Span]
+  (start/end), consumed by name selection. Actual attribution and
+  entry counts fail the material gates.
+* core/model.xsh:400,434 retains Statement lists in Parsed, with 14
+  mixed fields and recursive variant Kind. AST has actual source-bound
+  parse use but the broad attribution above does not isolate its
+  retention or row cardinality. Candidate must preserve all variants,
+  span/error ordering, recursive edges and existing escape semantics.
+* scanner Context:159–165 and core/model.xsh:619–628 retain different
+  typed reference/declaration/comma-site tables only when
+  parser:10905 enables entry recording. parser:12016 consumes
+  entry.checks once. Its actual table-specific attribution is small.
+* checker/binder.xsh:62–65 Bound symbols Map[Symbol] with ordered
+  declarations is an actual production retained candidate for a
+  genuinely large project, not a token table. The current independent
+  direct census counts 2 and 6 symbols; do not extrapolate.
+* checker/edits.xsh:12–27 and checker/checker.xsh:460,3580 retain
+  Arena node graph, labels, field/instance maps, Annotation rows
+  and cached decisions; incremental invalidation/identity is another
+  contract, not covered by scanner representation. This work did not
+  touch the other invalidation study.
+
+**Decision:** reject the specific full scanner token-column premise on
+the observed source/product. No candidate implementation, no invented
+retained transcript, no timing, allocator improvement or native claim.
+Future LAB115 should first find an existing pinned larger real checker
+project and census actual retained Parsed/Bound/Annotation shape (no
+synthetic collection). If none meets materiality, stop. XLD typed-column
+success does not generalize automatically to a streaming single-token
+cursor or mixed recursive AST. Neither negative result rules out future
+layout optimization of actual retained tables.
+
+Raw gzipped source inventory, all status/stdout/stderr, emitted JS bytes
+and full profile JSON are archived with uncompressed byte count and SHA
+manifest in [raw](../../singularity/phase5_xts_token_screen/raw/manifest.tsv).

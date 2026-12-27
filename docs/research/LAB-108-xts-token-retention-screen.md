@@ -1,5 +1,5 @@
 # LAB-108: Does the production XTS frontend actually retain a token table?
-Status: registered
+Status: complete
 Priority: P0
 Effort: M
 
@@ -19,4 +19,4 @@ retained AST/checker/symbol candidates. If no actual retained token table
 or material activation, archive negative, no alternate patch stack.
 
 ## Decision
-Pending.
+Reject the full retained-token-table premise for observed production. Actual scanner activation (3,913/88/196 calls), zero full Lexeme-table dispatch, exact eight ordinary/forced controls and three complete matching product profiles. Bound census only 2/6 symbols and table-specific attribution below 5%-root gate. No candidate, native or performance claims. A separate larger genuine checker project screen must precede any retained representation experiment.
