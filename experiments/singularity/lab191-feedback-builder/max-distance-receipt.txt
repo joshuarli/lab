@@ -1,0 +1,15 @@
+<pinned-runtime>/xsh: OK
+<pinned-runtime>/xsht: OK
+patching file src/codec/candidate.xsh (read from src/codec/inflate.xsh)
+src/codec/candidate.xsh: OK
+{"input_sha256":"766cb31587e683ef6b93cc06b919a3c0d026f544812d52f1974174461af44218","input_bytes":32784,"decoded_sha256":"01de41833210f640d0b898909f4a17bfa7b806c4f9fc3cbb4e6f8ad796027d32","decoded_bytes":32771,"literal_sha256":"54172af226349ec4ddc8fd37854c4dbd8daa4076219e8c9c6aa9be158acc8fa7","literal_bytes":32768,"zlib_version":"1.4","fixed_tail_hex":"03deff0f00"}
+stored 32768, fixed final length 3, distance symbol 29, extra 8191, exact backward distance 32768, output 32771
+ac175f6f0653e016371b1c1683e35a38fb3af03c603468702dc6a4ac02e12128  max-distance-manifest.json
+297dfc13b3574fe7ab344a2a02e50ebeadd04ae6d1f05cec082bd22a900ddb73  max-distance-baseline.xsh
+9c9cb6897ff63cd329d6a888af238b23af208e1553d898028f9246c31aec4057  max-distance-treatment.xsh
+xsht check: 2 files in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
+baseline default be55bfa850731450c4ed728e7e4c6caf13198f3b2a11942e57c04a214286d1f1
+treatment default be55bfa850731450c4ed728e7e4c6caf13198f3b2a11942e57c04a214286d1f1
+baseline forced be55bfa850731450c4ed728e7e4c6caf13198f3b2a11942e57c04a214286d1f1
+treatment forced be55bfa850731450c4ed728e7e4c6caf13198f3b2a11942e57c04a214286d1f1
+4 complete output-byte observations passed; no unexpected stderr
