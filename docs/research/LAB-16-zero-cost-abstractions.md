@@ -23,3 +23,5 @@ Actual native coverage of nested comprehensions and enum/pattern surrounding fun
 
 ## Decision
 **Refine.** [Actual matched result](../../lab/evidence/refresh/2026-12-27-lab16-zero-cost-abstractions.md#outcome-refine-native-eager-sink-specialization): 70/70 exact comparisons, 24 matched allocator census samples. Selected native XLD typed Part count and XTS extracted conflict predicate boundaries eliminate all observed temporary allocation events (1,000→0 and 30,000→0). Late faults, cleanup, retained list and forced-frame controls preserved. Full surrounding product functions still refused; no full-product performance or shipping claim. Pursue automatic typed native lowering after independent proof and owner approval, not the source-shaped prototype.
+
+A separate [full real XTS source-level follow-up](../../lab/evidence/refresh/2026-12-27-lab16-full-xts-source-sink.md) asks whether this isolated actual member-conflict eager sink costs materially in current complete XTS. This is economics only, not a compiler or production edit.
