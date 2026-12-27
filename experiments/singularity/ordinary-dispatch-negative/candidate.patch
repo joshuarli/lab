@@ -1,0 +1,20 @@
+--- a/pipeline.xsh
++++ b/pipeline.xsh
+@@ -1245,7 +1245,7 @@
+       let data = stack[n - 2].data + stack[n - 1].data
+       return FuelResult(failure("text-limit"), remaining) when data.len() > 1024
+       stack = stack[..n - 2] + [flat("Str", data:)]
+-    } else if op in ["str-slice", "str-slice-rest"] {
++    } else if op == "str-slice" or op == "str-slice-rest" {
+       let width = if op == "str-slice" { 3 } else { 2 }
+       let data = stack[n - width].data
+       let offset = stack[n - width + 1].integer
+@@ -1271,7 +1271,7 @@
+       guard let input = bytes.from_ints(stack[n - 1].data) else { return FuelResult(failure("text-data"), remaining) }
+       guard let text = input.utf8() else { return FuelResult(failure("text-data"), remaining) }
+       stack[n - 1] = bool_value(rx.matches(text))
+-    } else if op in ["record-build", "nested-record-build"] {
++    } else if op == "record-build" or op == "nested-record-build" {
+       let schema=all[inst.arg]
+       let count=schema.fields.len()
+       let start=n - count

@@ -1,0 +1,1619 @@
+[
+  {
+    "cohort": "fleet-bytes-cases",
+    "epoch": "local-stage3",
+    "host_steal_pct": {
+      "A1": 0.33467202141900937,
+      "B1": 0.13908205841446453,
+      "B2": 0.07052186177715092,
+      "A2": 0.8860759493670886
+    },
+    "phases": {
+      "compile": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 629012117,
+            "B1": 599663511,
+            "B2": 609814720,
+            "A2": 670814037
+          },
+          "aa_spread_pct": 6.645646223695878,
+          "bb_spread_pct": 1.6928175241264596,
+          "conservative_reduction_pct": 3.051991604161741,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 702803,
+            "B1": 702804,
+            "B2": 702789,
+            "A2": 702803
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0021343532696157736,
+          "conservative_reduction_pct": -0.00014228738351995673,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 134172643,
+            "B1": 134172667,
+            "B2": 134172307,
+            "A2": 134172643
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0002683117016091853,
+          "conservative_reduction_pct": -1.788740198183092e-05,
+          "qualified": true
+        }
+      },
+      "prepare_mode": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 163891222,
+            "B1": 160674211,
+            "B2": 157045447,
+            "A2": 175184832
+          },
+          "aa_spread_pct": 6.890918172542517,
+          "bb_spread_pct": 2.310645783955774,
+          "conservative_reduction_pct": 1.9628940224754698,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 494210,
+            "B1": 493884,
+            "B2": 494060,
+            "A2": 494210
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.035635898308104735,
+          "conservative_reduction_pct": 0.030351470022860205,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 38685080,
+            "B1": 38677256,
+            "B2": 38681480,
+            "A2": 38685080
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.01092114704310978,
+          "conservative_reduction_pct": 0.009305913287505074,
+          "qualified": true
+        }
+      },
+      "run_prepared": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 698516928,
+            "B1": 694028534,
+            "B2": 655857488,
+            "A2": 762566628
+          },
+          "aa_spread_pct": 9.169384081125662,
+          "bb_spread_pct": 5.820021376351199,
+          "conservative_reduction_pct": 0.6425605193064121,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 1604379,
+            "B1": 1321771,
+            "B2": 1321771,
+            "A2": 1604379
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 17.614790520195044,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 136139384,
+            "B1": 126530712,
+            "B2": 126530712,
+            "A2": 136139384
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 7.057966414773842,
+          "qualified": true
+        }
+      },
+      "execute_root": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 697788494,
+            "B1": 693184400,
+            "B2": 655206199,
+            "A2": 761626620
+          },
+          "aa_spread_pct": 9.148635517627207,
+          "bb_spread_pct": 5.796373883208635,
+          "conservative_reduction_pct": 0.6598122553737595,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 1603636,
+            "B1": 1321028,
+            "B2": 1321028,
+            "A2": 1603636
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 17.622951841939194,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 136055620,
+            "B1": 126446948,
+            "B2": 126446948,
+            "A2": 136055620
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 7.0623117222206595,
+          "qualified": true
+        }
+      }
+    },
+    "profile_observations": {
+      "A1": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 629012117,
+          "alloc_count": 702803,
+          "alloc_bytes": 134172643
+        },
+        "prepare_mode": {
+          "indices": [
+            258
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 258,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 163891222,
+          "alloc_count": 494210,
+          "alloc_bytes": 38685080
+        },
+        "run_prepared": {
+          "indices": [
+            302
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 302,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "inclusive_ns": 698516928,
+          "alloc_count": 1604379,
+          "alloc_bytes": 136139384
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            333,
+            334
+          ],
+          "inclusive_ns": 1493350838,
+          "alloc_count": 2802899,
+          "alloc_bytes": 309250747
+        },
+        "execute_root": {
+          "indices": [
+            305
+          ],
+          "incoming": [
+            {
+              "caller": 303,
+              "callee": 305,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "alloc_count": 1603636,
+          "alloc_bytes": 136055620,
+          "inclusive_ns": 697788494
+        }
+      },
+      "B1": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 599663511,
+          "alloc_count": 702804,
+          "alloc_bytes": 134172667
+        },
+        "prepare_mode": {
+          "indices": [
+            258
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 258,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 160674211,
+          "alloc_count": 493884,
+          "alloc_bytes": 38677256
+        },
+        "run_prepared": {
+          "indices": [
+            302
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 302,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "inclusive_ns": 694028534,
+          "alloc_count": 1321771,
+          "alloc_bytes": 126530712
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            333,
+            334
+          ],
+          "inclusive_ns": 1456438855,
+          "alloc_count": 2519966,
+          "alloc_bytes": 299634275
+        },
+        "execute_root": {
+          "indices": [
+            305
+          ],
+          "incoming": [
+            {
+              "caller": 303,
+              "callee": 305,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "alloc_count": 1321028,
+          "alloc_bytes": 126446948,
+          "inclusive_ns": 693184400
+        }
+      },
+      "B2": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 609814720,
+          "alloc_count": 702789,
+          "alloc_bytes": 134172307
+        },
+        "prepare_mode": {
+          "indices": [
+            258
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 258,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 157045447,
+          "alloc_count": 494060,
+          "alloc_bytes": 38681480
+        },
+        "run_prepared": {
+          "indices": [
+            302
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 302,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "inclusive_ns": 655857488,
+          "alloc_count": 1321771,
+          "alloc_bytes": 126530712
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            333,
+            334
+          ],
+          "inclusive_ns": 1424377284,
+          "alloc_count": 2520127,
+          "alloc_bytes": 299638139
+        },
+        "execute_root": {
+          "indices": [
+            305
+          ],
+          "incoming": [
+            {
+              "caller": 303,
+              "callee": 305,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "alloc_count": 1321028,
+          "alloc_bytes": 126446948,
+          "inclusive_ns": 655206199
+        }
+      },
+      "A2": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 670814037,
+          "alloc_count": 702803,
+          "alloc_bytes": 134172643
+        },
+        "prepare_mode": {
+          "indices": [
+            258
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 258,
+              "calls": 10
+            }
+          ],
+          "calls": 10,
+          "inclusive_ns": 175184832,
+          "alloc_count": 494210,
+          "alloc_bytes": 38685080
+        },
+        "run_prepared": {
+          "indices": [
+            302
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 302,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "inclusive_ns": 762566628,
+          "alloc_count": 1604379,
+          "alloc_bytes": 136139384
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            333,
+            334
+          ],
+          "inclusive_ns": 1610540192,
+          "alloc_count": 2802899,
+          "alloc_bytes": 309250747
+        },
+        "execute_root": {
+          "indices": [
+            305
+          ],
+          "incoming": [
+            {
+              "caller": 303,
+              "callee": 305,
+              "calls": 40
+            }
+          ],
+          "calls": 40,
+          "alloc_count": 1603636,
+          "alloc_bytes": 136055620,
+          "inclusive_ns": 761626620
+        }
+      }
+    },
+    "plain_observations": {
+      "A1": {
+        "live_bytes": 0,
+        "peak_bytes": 1067976,
+        "alloc_count": 2803734,
+        "alloc_bytes": 309294583
+      },
+      "B1": {
+        "live_bytes": 0,
+        "peak_bytes": 1067816,
+        "alloc_count": 2521305,
+        "alloc_bytes": 299690207
+      },
+      "B2": {
+        "live_bytes": 0,
+        "peak_bytes": 1067696,
+        "alloc_count": 2521306,
+        "alloc_bytes": 299690231
+      },
+      "A2": {
+        "live_bytes": 0,
+        "peak_bytes": 1067856,
+        "alloc_count": 2803968,
+        "alloc_bytes": 309300199
+      }
+    },
+    "plain_metrics": {
+      "alloc_count": {
+        "raw": {
+          "A1": 2803734,
+          "B1": 2521305,
+          "B2": 2521306,
+          "A2": 2803968
+        },
+        "aa_spread_pct": 0.008346012852859793,
+        "bb_spread_pct": 3.9662000432315805e-05,
+        "conservative_reduction_pct": 10.073280846185838,
+        "qualified": true
+      },
+      "alloc_bytes": {
+        "raw": {
+          "A1": 309294583,
+          "B1": 299690207,
+          "B2": 299690231,
+          "A2": 309300199
+        },
+        "aa_spread_pct": 0.0018157447005788653,
+        "bb_spread_pct": 8.008269686303097e-06,
+        "conservative_reduction_pct": 3.105244167823007,
+        "qualified": true
+      },
+      "peak_bytes": {
+        "raw": {
+          "A1": 1067976,
+          "B1": 1067816,
+          "B2": 1067696,
+          "A2": 1067856
+        },
+        "aa_spread_pct": 0.011237470220703915,
+        "bb_spread_pct": 0.011239154216181385,
+        "conservative_reduction_pct": 0.0037458234068976637,
+        "qualified": true
+      }
+    },
+    "gate_pass": false
+  },
+  {
+    "cohort": "projection-data32",
+    "epoch": "local-stage3",
+    "host_steal_pct": {
+      "A1": 1.13314447592068,
+      "B1": 0.4769475357710652,
+      "B2": 0.31201248049922,
+      "A2": 0.34071550255536626
+    },
+    "phases": {
+      "compile": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 446488951,
+            "B1": 406428188,
+            "B2": 389410930,
+            "A2": 379486313
+          },
+          "aa_spread_pct": 17.656140868511375,
+          "bb_spread_pct": 4.37000009219053,
+          "conservative_reduction_pct": -7.099564352403931,
+          "qualified": false
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 383810,
+            "B1": 383808,
+            "B2": 383824,
+            "A2": 383819
+          },
+          "aa_spread_pct": 0.002344910242046846,
+          "bb_spread_pct": 0.00416875104218776,
+          "conservative_reduction_pct": -0.0036476381543026903,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 74077163,
+            "B1": 74077115,
+            "B2": 74077499,
+            "A2": 74077379
+          },
+          "aa_spread_pct": 0.0002915878406412513,
+          "bb_spread_pct": 0.0005183787192576276,
+          "conservative_reduction_pct": -0.00045358108544668596,
+          "qualified": true
+        }
+      },
+      "prepare_mode": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 89174206,
+            "B1": 80830923,
+            "B2": 82071970,
+            "A2": 74845610
+          },
+          "aa_spread_pct": 19.14420364801623,
+          "bb_spread_pct": 1.535361658557332,
+          "conservative_reduction_pct": -9.655021850980972,
+          "qualified": false
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 215606,
+            "B1": 215601,
+            "B2": 215605,
+            "A2": 215601
+          },
+          "aa_spread_pct": 0.0023190987054791026,
+          "bb_spread_pct": 0.0018552789643832821,
+          "conservative_reduction_pct": -0.0018552789643910828,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 18317744,
+            "B1": 18317624,
+            "B2": 18317720,
+            "A2": 18317624
+          },
+          "aa_spread_pct": 0.0006551067976938494,
+          "bb_spread_pct": 0.0005240854381550795,
+          "conservative_reduction_pct": -0.0005240854381582949,
+          "qualified": true
+        }
+      },
+      "run_prepared": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 56846900,
+            "B1": 50116562,
+            "B2": 46708261,
+            "A2": 47188864
+          },
+          "aa_spread_pct": 20.466769447978233,
+          "bb_spread_pct": 7.296998276172174,
+          "conservative_reduction_pct": -6.204213773825962,
+          "qualified": false
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 112102,
+            "B1": 98150,
+            "B2": 98150,
+            "A2": 112102
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 12.445808281743409,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 12941512,
+            "B1": 12469448,
+            "B2": 12469448,
+            "A2": 12941512
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 3.6476726985223973,
+          "qualified": true
+        }
+      },
+      "execute_root": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 55384347,
+            "B1": 48667308,
+            "B2": 45315915,
+            "A2": 45915316
+          },
+          "aa_spread_pct": 20.622815707072558,
+          "bb_spread_pct": 7.395620280424659,
+          "conservative_reduction_pct": -5.993625307947359,
+          "qualified": false
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 109959,
+            "B1": 96007,
+            "B2": 96007,
+            "A2": 109959
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 12.688365663565515,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 12746132,
+            "B1": 12274068,
+            "B2": 12274068,
+            "A2": 12746132
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 3.7035863115178813,
+          "qualified": true
+        }
+      }
+    },
+    "profile_observations": {
+      "A1": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 446488951,
+          "alloc_count": 383810,
+          "alloc_bytes": 74077163
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 89174206,
+          "alloc_count": 215606,
+          "alloc_bytes": 18317744
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "inclusive_ns": 56846900,
+          "alloc_count": 112102,
+          "alloc_bytes": 12941512
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 595481200,
+          "alloc_count": 714760,
+          "alloc_bytes": 105863835
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "alloc_count": 109959,
+          "alloc_bytes": 12746132,
+          "inclusive_ns": 55384347
+        }
+      },
+      "B1": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 406428188,
+          "alloc_count": 383808,
+          "alloc_bytes": 74077115
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 80830923,
+          "alloc_count": 215601,
+          "alloc_bytes": 18317624
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "inclusive_ns": 50116562,
+          "alloc_count": 98150,
+          "alloc_bytes": 12469448
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 540053444,
+          "alloc_count": 700801,
+          "alloc_bytes": 105391603
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "alloc_count": 96007,
+          "alloc_bytes": 12274068,
+          "inclusive_ns": 48667308
+        }
+      },
+      "B2": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 389410930,
+          "alloc_count": 383824,
+          "alloc_bytes": 74077499
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 82071970,
+          "alloc_count": 215605,
+          "alloc_bytes": 18317720
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "inclusive_ns": 46708261,
+          "alloc_count": 98150,
+          "alloc_bytes": 12469448
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 520704592,
+          "alloc_count": 700821,
+          "alloc_bytes": 105392083
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "alloc_count": 96007,
+          "alloc_bytes": 12274068,
+          "inclusive_ns": 45315915
+        }
+      },
+      "A2": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 379486313,
+          "alloc_count": 383819,
+          "alloc_bytes": 74077379
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 32
+            }
+          ],
+          "calls": 32,
+          "inclusive_ns": 74845610,
+          "alloc_count": 215601,
+          "alloc_bytes": 18317624
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "inclusive_ns": 47188864,
+          "alloc_count": 112102,
+          "alloc_bytes": 12941512
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 503616461,
+          "alloc_count": 714764,
+          "alloc_bytes": 105863931
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 128
+            }
+          ],
+          "calls": 128,
+          "alloc_count": 109959,
+          "alloc_bytes": 12746132,
+          "inclusive_ns": 45915316
+        }
+      }
+    },
+    "plain_observations": {
+      "A1": {
+        "live_bytes": 0,
+        "peak_bytes": 755800,
+        "alloc_count": 715940,
+        "alloc_bytes": 106042138
+      },
+      "B1": {
+        "live_bytes": 0,
+        "peak_bytes": 755760,
+        "alloc_count": 701966,
+        "alloc_bytes": 105569546
+      },
+      "B2": {
+        "live_bytes": 0,
+        "peak_bytes": 755800,
+        "alloc_count": 701959,
+        "alloc_bytes": 105569378
+      },
+      "A2": {
+        "live_bytes": 0,
+        "peak_bytes": 755800,
+        "alloc_count": 715940,
+        "alloc_bytes": 106042138
+      }
+    },
+    "plain_metrics": {
+      "alloc_count": {
+        "raw": {
+          "A1": 715940,
+          "B1": 701966,
+          "B2": 701959,
+          "A2": 715940
+        },
+        "aa_spread_pct": 0.0,
+        "bb_spread_pct": 0.0009972092387162213,
+        "conservative_reduction_pct": 1.9518395396262211,
+        "qualified": true
+      },
+      "alloc_bytes": {
+        "raw": {
+          "A1": 106042138,
+          "B1": 105569546,
+          "B2": 105569378,
+          "A2": 106042138
+        },
+        "aa_spread_pct": 0.0,
+        "bb_spread_pct": 0.0001591370558231384,
+        "conservative_reduction_pct": 0.44566434524359044,
+        "qualified": true
+      },
+      "peak_bytes": {
+        "raw": {
+          "A1": 755800,
+          "B1": 755760,
+          "B2": 755800,
+          "A2": 755800
+        },
+        "aa_spread_pct": 0.0,
+        "bb_spread_pct": 0.005292685508627077,
+        "conservative_reduction_pct": 0.0,
+        "qualified": true
+      }
+    },
+    "gate_pass": false
+  },
+  {
+    "cohort": "schema143-common34",
+    "epoch": "local-stage3",
+    "host_steal_pct": {
+      "A1": 0.5910165484633569,
+      "B1": 0.6053268765133172,
+      "B2": 0.3588516746411483,
+      "A2": 0.8149010477299186
+    },
+    "phases": {
+      "compile": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 629552861,
+            "B1": 632389974,
+            "B2": 609150524,
+            "A2": 670258506
+          },
+          "aa_spread_pct": 6.465802559508978,
+          "bb_spread_pct": 3.815058689828854,
+          "conservative_reduction_pct": -0.4506552468832359,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 561262,
+            "B1": 561254,
+            "B2": 561257,
+            "A2": 561264
+          },
+          "aa_spread_pct": 0.000356339819905855,
+          "bb_spread_pct": 0.0005345173486514127,
+          "conservative_reduction_pct": 0.0008908495497617075,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 112342183,
+            "B1": 112341991,
+            "B2": 112342063,
+            "A2": 112342231
+          },
+          "aa_spread_pct": 4.2726604306772283e-05,
+          "bb_spread_pct": 6.409001599410856e-05,
+          "conservative_reduction_pct": 0.0001068165107698249,
+          "qualified": true
+        }
+      },
+      "prepare_mode": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 110018070,
+            "B1": 107279542,
+            "B2": 138561316,
+            "A2": 111594880
+          },
+          "aa_spread_pct": 1.4332281960590656,
+          "bb_spread_pct": 29.159123367622133,
+          "conservative_reduction_pct": -25.944143539329502,
+          "qualified": false
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 276881,
+            "B1": 276882,
+            "B2": 276882,
+            "A2": 276881
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": -0.00036116598827184987,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 25757408,
+            "B1": 25757432,
+            "B2": 25757432,
+            "A2": 25757408
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": -9.317707745370996e-05,
+          "qualified": true
+        }
+      },
+      "run_prepared": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 29362678,
+            "B1": 27664240,
+            "B2": 26702093,
+            "A2": 28248476
+          },
+          "aa_spread_pct": 3.9442906583703845,
+          "bb_spread_pct": 3.603264358340749,
+          "conservative_reduction_pct": 2.0682036085769684,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 58732,
+            "B1": 51644,
+            "B2": 51644,
+            "A2": 58732
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 12.068378396785395,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 7056528,
+            "B1": 6815920,
+            "B2": 6815920,
+            "A2": 7056528
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 3.409722174984642,
+          "qualified": true
+        }
+      },
+      "execute_root": {
+        "inclusive_ns": {
+          "raw": {
+            "A1": 27547844,
+            "B1": 25742020,
+            "B2": 25035984,
+            "A2": 26427015
+          },
+          "aa_spread_pct": 4.241224368321583,
+          "bb_spread_pct": 2.8200848826233473,
+          "conservative_reduction_pct": 2.5920256222657034,
+          "qualified": true
+        },
+        "alloc_count": {
+          "raw": {
+            "A1": 56307,
+            "B1": 49219,
+            "B2": 49219,
+            "A2": 56307
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 12.588132914202498,
+          "qualified": true
+        },
+        "alloc_bytes": {
+          "raw": {
+            "A1": 6632336,
+            "B1": 6391728,
+            "B2": 6391728,
+            "A2": 6632336
+          },
+          "aa_spread_pct": 0.0,
+          "bb_spread_pct": 0.0,
+          "conservative_reduction_pct": 3.6278017277773578,
+          "qualified": true
+        }
+      }
+    },
+    "profile_observations": {
+      "A1": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 629552861,
+          "alloc_count": 561262,
+          "alloc_bytes": 112342183
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 110018070,
+          "alloc_count": 276881,
+          "alloc_bytes": 25757408
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 136
+            }
+          ],
+          "calls": 136,
+          "inclusive_ns": 29362678,
+          "alloc_count": 58732,
+          "alloc_bytes": 7056528
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 771987714,
+          "alloc_count": 900336,
+          "alloc_bytes": 145656399
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 112
+            }
+          ],
+          "calls": 112,
+          "alloc_count": 56307,
+          "alloc_bytes": 6632336,
+          "inclusive_ns": 27547844
+        }
+      },
+      "B1": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 632389974,
+          "alloc_count": 561254,
+          "alloc_bytes": 112341991
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 107279542,
+          "alloc_count": 276882,
+          "alloc_bytes": 25757432
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 136
+            }
+          ],
+          "calls": 136,
+          "inclusive_ns": 27664240,
+          "alloc_count": 51644,
+          "alloc_bytes": 6815920
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 770100091,
+          "alloc_count": 893241,
+          "alloc_bytes": 145415623
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 112
+            }
+          ],
+          "calls": 112,
+          "alloc_count": 49219,
+          "alloc_bytes": 6391728,
+          "inclusive_ns": 25742020
+        }
+      },
+      "B2": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 609150524,
+          "alloc_count": 561257,
+          "alloc_bytes": 112342063
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 138561316,
+          "alloc_count": 276882,
+          "alloc_bytes": 25757432
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 136
+            }
+          ],
+          "calls": 136,
+          "inclusive_ns": 26702093,
+          "alloc_count": 51644,
+          "alloc_bytes": 6815920
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 777278877,
+          "alloc_count": 893244,
+          "alloc_bytes": 145415695
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 112
+            }
+          ],
+          "calls": 112,
+          "alloc_count": 49219,
+          "alloc_bytes": 6391728,
+          "inclusive_ns": 25035984
+        }
+      },
+      "A2": {
+        "compile": {
+          "indices": [
+            2
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 2,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 670258506,
+          "alloc_count": 561264,
+          "alloc_bytes": 112342231
+        },
+        "prepare_mode": {
+          "indices": [
+            261
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 261,
+              "calls": 34
+            }
+          ],
+          "calls": 34,
+          "inclusive_ns": 111594880,
+          "alloc_count": 276881,
+          "alloc_bytes": 25757408
+        },
+        "run_prepared": {
+          "indices": [
+            309
+          ],
+          "incoming": [
+            {
+              "caller": 1,
+              "callee": 309,
+              "calls": 136
+            }
+          ],
+          "calls": 136,
+          "inclusive_ns": 28248476,
+          "alloc_count": 58732,
+          "alloc_bytes": 7056528
+        },
+        "roots": {
+          "indices": [
+            0,
+            1,
+            335,
+            336
+          ],
+          "inclusive_ns": 813330640,
+          "alloc_count": 900338,
+          "alloc_bytes": 145656447
+        },
+        "execute_root": {
+          "indices": [
+            312
+          ],
+          "incoming": [
+            {
+              "caller": 310,
+              "callee": 312,
+              "calls": 112
+            }
+          ],
+          "calls": 112,
+          "alloc_count": 56307,
+          "alloc_bytes": 6632336,
+          "inclusive_ns": 26427015
+        }
+      }
+    },
+    "plain_observations": {
+      "A1": {
+        "live_bytes": 0,
+        "peak_bytes": 1004336,
+        "alloc_count": 901524,
+        "alloc_bytes": 145394286
+      },
+      "B1": {
+        "live_bytes": 0,
+        "peak_bytes": 1004360,
+        "alloc_count": 894436,
+        "alloc_bytes": 145153678
+      },
+      "B2": {
+        "live_bytes": 0,
+        "peak_bytes": 1004360,
+        "alloc_count": 894436,
+        "alloc_bytes": 145153678
+      },
+      "A2": {
+        "live_bytes": 0,
+        "peak_bytes": 1004336,
+        "alloc_count": 901524,
+        "alloc_bytes": 145394286
+      }
+    },
+    "plain_metrics": {
+      "alloc_count": {
+        "raw": {
+          "A1": 901524,
+          "B1": 894436,
+          "B2": 894436,
+          "A2": 901524
+        },
+        "aa_spread_pct": 0.0,
+        "bb_spread_pct": 0.0,
+        "conservative_reduction_pct": 0.7862242158833244,
+        "qualified": true
+      },
+      "alloc_bytes": {
+        "raw": {
+          "A1": 145394286,
+          "B1": 145153678,
+          "B2": 145153678,
+          "A2": 145394286
+        },
+        "aa_spread_pct": 0.0,
+        "bb_spread_pct": 0.0,
+        "conservative_reduction_pct": 0.16548655839198068,
+        "qualified": true
+      },
+      "peak_bytes": {
+        "raw": {
+          "A1": 1004336,
+          "B1": 1004360,
+          "B2": 1004360,
+          "A2": 1004336
+        },
+        "aa_spread_pct": 0.0,
+        "bb_spread_pct": 0.0,
+        "conservative_reduction_pct": -0.0023896385273447507,
+        "qualified": true
+      }
+    },
+    "gate_pass": true
+  }
+]
