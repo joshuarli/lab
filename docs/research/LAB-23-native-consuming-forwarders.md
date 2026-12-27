@@ -19,7 +19,7 @@ On the frozen actual XTS Tinyspy source7 interpreter profile, `scanner.scan` 3,9
 Generic assignment-path rewrite and new record representation are out of scope; LAB-14 and LAB-19 own related work. Existing record `taken` and verified COW are the starting point, not targets to replace. Interpreter Bytes handover already handles its intended exact shapes; do not count its work as new.
 
 ## Open questions
-Fresh XTS source/profile and shared compiler availability must be resolved before a compiled experiment. Full scanner admission may expose additional refusal after nested store; stop and record it if so rather than broadening the patch.
+Live XTS main matches previous pinned source and frozen profile. Exact B .rmeta unavailable; resume compiled experiment only with recovered exact metadata or an approved shared core build. Full scanner admission may expose additional refusal after nested store; stop and record it if so rather than broadening the patch.
 
 ## Decision
-Pending.
+**Defer admission; refine source hypothesis.** [Result](../../lab/evidence/refresh/2026-12-27-lab23-native-consuming-forwarders.md#result-defer-admission-refine-source-only-ownership-hypothesis): exact narrow guarded source patches and independent reference controls prepared, but bin-only link stopped because exact B full metadata no longer exists (`rlib` has metadata stub). No candidate native admission/execution claim. Actual current XTS source screen identifies 5/3/3 conditional forwarding paths, 212/13/0 direct same-slot wrapper sites, actual retained-state negative refused. Typed normal/fault/interrupt/cleanup CFG proof and real full XTS allocation evidence needed before promotion. Resume only when exact prior metadata or approved shared core is available.

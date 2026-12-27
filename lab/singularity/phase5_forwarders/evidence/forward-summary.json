@@ -1,0 +1,1425 @@
+{
+  "direct_copy_update_candidates": {
+    "reject": {
+      "copy_update_source_shape": true,
+      "subsequent_field_reads": 0,
+      "qualification": "existing typed taken() must confirm after admission"
+    },
+    "fail_token": {
+      "copy_update_source_shape": true,
+      "subsequent_field_reads": 0,
+      "qualification": "existing typed taken() must confirm after admission"
+    },
+    "escaped_keyword": {
+      "copy_update_source_shape": true,
+      "subsequent_field_reads": 0,
+      "qualification": "existing typed taken() must confirm after admission"
+    },
+    "scanner.scan": {
+      "copy_update_source_shape": true,
+      "subsequent_field_reads": 4,
+      "qualification": "existing typed taken() must confirm after admission"
+    }
+  },
+  "forwarder_candidates": {
+    "expect": {
+      "eligible_source_shape": true,
+      "paths": [
+        {
+          "terminal": "state",
+          "guard": "state.diagnostics.is_empty()",
+          "consumer_chain": []
+        },
+        {
+          "terminal": "reject(state, false)",
+          "guard": "state.text != expected",
+          "consumer_chain": [
+            "reject"
+          ]
+        },
+        {
+          "terminal": "scanner.scan(state)",
+          "guard": "state.end - state.start == expected.byte_len()",
+          "consumer_chain": [
+            "scanner.scan"
+          ]
+        },
+        {
+          "terminal": "reject(state, false)",
+          "guard": "state.kind == .Word",
+          "consumer_chain": [
+            "reject"
+          ]
+        },
+        {
+          "terminal": "scanner.scan(escaped_keyword(state))",
+          "guard": null,
+          "consumer_chain": [
+            "escaped_keyword",
+            "scanner.scan"
+          ]
+        }
+      ],
+      "qualification": "source shape only; callee ownership summaries, typed field lifetimes and effects remain required"
+    },
+    "expect_token": {
+      "eligible_source_shape": true,
+      "paths": [
+        {
+          "terminal": "state",
+          "guard": "state.diagnostics.is_empty()",
+          "consumer_chain": []
+        },
+        {
+          "terminal": "fail_token(state, \"TS1005\", f\"'{expected}' expected.\")",
+          "guard": "state.text != expected",
+          "consumer_chain": [
+            "fail_token"
+          ]
+        },
+        {
+          "terminal": "scanner.scan(state)",
+          "guard": null,
+          "consumer_chain": [
+            "scanner.scan"
+          ]
+        }
+      ],
+      "qualification": "source shape only; callee ownership summaries, typed field lifetimes and effects remain required"
+    },
+    "expect_syntax": {
+      "eligible_source_shape": true,
+      "paths": [
+        {
+          "terminal": "state",
+          "guard": "state.diagnostics.is_empty()",
+          "consumer_chain": []
+        },
+        {
+          "terminal": "fail_token(state, \"TS1005\", if message == \"\" { f\"'{expected}' expected.\" } else { message })",
+          "guard": "state.text != expected",
+          "consumer_chain": [
+            "fail_token"
+          ]
+        },
+        {
+          "terminal": "expect(state, expected)",
+          "guard": null,
+          "consumer_chain": [
+            "expect"
+          ]
+        }
+      ],
+      "qualification": "source shape only; callee ownership summaries, typed field lifetimes and effects remain required"
+    }
+  },
+  "actual_negative_controls": {
+    "name_token": {
+      "eligible_source_shape": false,
+      "reason": "guard not a prior field read",
+      "independent_terminal_rejection": "retained state in other call argument",
+      "terminal": "reserved_use(scanner.scan(state), state)"
+    },
+    "reserved_expression_start": {
+      "eligible_source_shape": false,
+      "reason": "does not return original cursor type"
+    },
+    "arrow_statement_word": {
+      "eligible_source_shape": false,
+      "reason": "does not return original cursor type"
+    }
+  },
+  "static_same_slot_sites": {
+    "expect": [
+      {
+        "line": 280,
+        "text": "s = expect(s, \"<\")"
+      },
+      {
+        "line": 303,
+        "text": "s = expect(s, \"null\")"
+      },
+      {
+        "line": 316,
+        "text": "s = expect(s, \"|\")"
+      },
+      {
+        "line": 400,
+        "text": "s = expect(s, \"extends\")"
+      },
+      {
+        "line": 407,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 625,
+        "text": "t = expect(t, \":\")"
+      },
+      {
+        "line": 692,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 888,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 909,
+        "text": "s = expect(s, \":\")"
+      },
+      {
+        "line": 1098,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 1100,
+        "text": "s = expect(s, \":\")"
+      },
+      {
+        "line": 1112,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 1115,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 1119,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 1134,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 1151,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 1164,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 1167,
+        "text": "if private { s = expect(s, \"#\") }"
+      },
+      {
+        "line": 1327,
+        "text": "tail = expect(tail, \".\")"
+      },
+      {
+        "line": 1335,
+        "text": "tail = expect(tail, \"<\")"
+      },
+      {
+        "line": 1341,
+        "text": "tail = expect(tail, \",\")"
+      },
+      {
+        "line": 1343,
+        "text": "tail = expect(tail, \">\")"
+      },
+      {
+        "line": 1372,
+        "text": "if s.text == \",\" { s = expect(s, \",\") }"
+      },
+      {
+        "line": 1374,
+        "text": "if s.text == \",\" { s = expect(s, \",\") }"
+      },
+      {
+        "line": 1379,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 1387,
+        "text": "s = expect(s, \"<\")"
+      },
+      {
+        "line": 1393,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 1395,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 1446,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 1454,
+        "text": "if s.text == \";\" { s = expect(s, \";\") } else if s.text != \"}\" and !s.newline { s = fail_token(s, \"TS1005\", \"';' expected.\") }"
+      },
+      {
+        "line": 1548,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 1572,
+        "text": "s = expect(s, \"<\")"
+      },
+      {
+        "line": 1580,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 1584,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 1666,
+        "text": "s = expect(s, operator)"
+      },
+      {
+        "line": 1790,
+        "text": "s = expect(s, \"<\")"
+      },
+      {
+        "line": 1831,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 1853,
+        "text": "s = expect(s, \"{\")"
+      },
+      {
+        "line": 1858,
+        "text": "s = expect(s, \"private\")"
+      },
+      {
+        "line": 1862,
+        "text": "if static { s = expect(s, \"static\") }"
+      },
+      {
+        "line": 1880,
+        "text": "s = expect(s, \";\")"
+      },
+      {
+        "line": 1937,
+        "text": "s = expect(s, \"this\")"
+      },
+      {
+        "line": 1947,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 1985,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2051,
+        "text": "s = expect(s, \"extends\")"
+      },
+      {
+        "line": 2056,
+        "text": "s = expect(s, \"extends\")"
+      },
+      {
+        "line": 2071,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2081,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2086,
+        "text": "s = expect(s, \"implements\")"
+      },
+      {
+        "line": 2090,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2154,
+        "text": "if exported { s = expect(s, \"export\") }"
+      },
+      {
+        "line": 2160,
+        "text": "s = expect(s, keyword)"
+      },
+      {
+        "line": 2171,
+        "text": "s = expect(s, \";\")"
+      },
+      {
+        "line": 2202,
+        "text": "s = expect(s, s.text)"
+      },
+      {
+        "line": 2217,
+        "text": "if s.text == \";\" or (!s.newline and s.text != \"}\") { s = expect(s, \";\") }"
+      },
+      {
+        "line": 2239,
+        "text": "s = expect(s, \"const\")"
+      },
+      {
+        "line": 2248,
+        "text": "if s.text == \";\" or !s.newline { s = expect(s, \";\") }"
+      },
+      {
+        "line": 2251,
+        "text": "s = expect(s, \"return\")"
+      },
+      {
+        "line": 2261,
+        "text": "if s.text == \";\" { s = expect(s, \";\") }"
+      },
+      {
+        "line": 2284,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2286,
+        "text": "s = expect(s, \")\")"
+      },
+      {
+        "line": 2295,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 2297,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 2502,
+        "text": "s = expect(s, \"{\")"
+      },
+      {
+        "line": 2514,
+        "text": "s = expect(s, \":\")"
+      },
+      {
+        "line": 2590,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2598,
+        "text": "s = expect(s, \"[\")"
+      },
+      {
+        "line": 2603,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2636,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2767,
+        "text": "s = expect(s, \"this\")"
+      },
+      {
+        "line": 2804,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 2835,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 2850,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 2852,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 3839,
+        "text": "if more { s = expect(s, \",\") }"
+      },
+      {
+        "line": 3843,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 3862,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 3870,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 3952,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 5194,
+        "text": "s = expect(s, \"target\")"
+      },
+      {
+        "line": 5201,
+        "text": "s = expect(s, \"new\")"
+      },
+      {
+        "line": 5229,
+        "text": "s = expect(s, \"{\")"
+      },
+      {
+        "line": 5247,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 5256,
+        "text": "if asynchronous { s = expect(s, \"async\") }"
+      },
+      {
+        "line": 5265,
+        "text": "s = expect(s, s.text)"
+      },
+      {
+        "line": 5269,
+        "text": "if generator { s = expect(s, \"*\") }"
+      },
+      {
+        "line": 5366,
+        "text": "if s.text == \",\" { s = expect(s, \",\") }"
+      },
+      {
+        "line": 5373,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 5398,
+        "text": "s = expect(s, \":\")"
+      },
+      {
+        "line": 5423,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 5429,
+        "text": "s = expect(s, \"[\")"
+      },
+      {
+        "line": 5436,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 5452,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 5469,
+        "text": "if asynchronous { s = expect(s, \"async\") }"
+      },
+      {
+        "line": 5470,
+        "text": "s = expect(s, \"function\")"
+      },
+      {
+        "line": 5473,
+        "text": "if generator { s = expect(s, \"*\") }"
+      },
+      {
+        "line": 5500,
+        "text": "s = expect(s, \"async\")"
+      },
+      {
+        "line": 5706,
+        "text": "s = expect(s, \"super\")"
+      },
+      {
+        "line": 5712,
+        "text": "s = expect(s, \"this\")"
+      },
+      {
+        "line": 5874,
+        "text": "s = expect(s, \"[\")"
+      },
+      {
+        "line": 5952,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 6221,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 6224,
+        "text": "s = expect(s, \">\")"
+      },
+      {
+        "line": 6328,
+        "text": "s = expect(s, \";\")"
+      },
+      {
+        "line": 6699,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 6771,
+        "text": "if s.text == \";\" { s = expect(s, \";\") }"
+      },
+      {
+        "line": 6795,
+        "text": "if s.text == \";\" { s = expect(s, \";\") }"
+      },
+      {
+        "line": 6935,
+        "text": "s = expect(s, \"await\")"
+      },
+      {
+        "line": 6937,
+        "text": "s = expect(s, \"(\")"
+      },
+      {
+        "line": 7044,
+        "text": "s = expect(s, \";\")"
+      },
+      {
+        "line": 7273,
+        "text": "s = expect(s, \"enum\")"
+      },
+      {
+        "line": 7352,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 7405,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 7416,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 7451,
+        "text": "if s.text == \",\" { s = expect(s, \",\") }"
+      },
+      {
+        "line": 7454,
+        "text": "s = expect(s, \"*\")"
+      },
+      {
+        "line": 7455,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 7460,
+        "text": "s = expect(s, \"{\")"
+      },
+      {
+        "line": 7470,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 7476,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 7480,
+        "text": "s = expect(s, \"}\")"
+      },
+      {
+        "line": 7483,
+        "text": "s = expect(s, \"from\")"
+      },
+      {
+        "line": 7529,
+        "text": "s = expect(s, \"*\")"
+      },
+      {
+        "line": 7531,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 7536,
+        "text": "s = expect(s, \"{\")"
+      },
+      {
+        "line": 7545,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 7551,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 7561,
+        "text": "s = expect(s, \"from\")"
+      },
+      {
+        "line": 7756,
+        "text": "if asynchronous { s = expect(s, \"async\") }"
+      },
+      {
+        "line": 7757,
+        "text": "s = expect(s, \"function\")"
+      },
+      {
+        "line": 7760,
+        "text": "if generator { s = expect(s, \"*\") }"
+      },
+      {
+        "line": 7778,
+        "text": "if s.text == \";\" { s = expect(s, \";\") } else if !s.newline and s.text != \"}\" and s.kind != .End { s = fail_token(s, \"TS1144\", \"'{' or ';' expected.\") }"
+      },
+      {
+        "line": 7788,
+        "text": "s = expect(s, \"catch\")"
+      },
+      {
+        "line": 7812,
+        "text": "s = expect(s, \")\")"
+      },
+      {
+        "line": 7843,
+        "text": "s = expect(s, keyword)"
+      },
+      {
+        "line": 7867,
+        "text": "s = expect(s, \"debugger\")"
+      },
+      {
+        "line": 7920,
+        "text": "s = expect(s, \"return\")"
+      },
+      {
+        "line": 7959,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 7982,
+        "text": "s = expect(s, \"extends\")"
+      },
+      {
+        "line": 8023,
+        "text": "s = expect(s, \"implements\")"
+      },
+      {
+        "line": 8043,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 8196,
+        "text": "s = expect(s, \";\")"
+      },
+      {
+        "line": 8255,
+        "text": "s = expect(s, word)"
+      },
+      {
+        "line": 8262,
+        "text": "s = expect(s, word)"
+      },
+      {
+        "line": 8300,
+        "text": "s = expect(s, word)"
+      },
+      {
+        "line": 8364,
+        "text": "if generator { s = expect(s, \"*\") }"
+      },
+      {
+        "line": 8427,
+        "text": "s = expect(s, \"?\")"
+      },
+      {
+        "line": 8430,
+        "text": "s = expect(s, \"!\")"
+      },
+      {
+        "line": 8493,
+        "text": "if s.text == \";\" { s = expect(s, \";\") }"
+      },
+      {
+        "line": 8958,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 9023,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 9040,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 9162,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 9175,
+        "text": "s = expect(s, \"function\")"
+      },
+      {
+        "line": 9396,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 9463,
+        "text": "if s.text == \",\" { s = expect(s, \",\") }"
+      },
+      {
+        "line": 9466,
+        "text": "s = expect(s, \"from\")"
+      },
+      {
+        "line": 9529,
+        "text": "s = expect(s, \"namespace\")"
+      },
+      {
+        "line": 9546,
+        "text": "if s.diagnostics.is_empty() and s.text == \";\" { s = expect(s, \";\") }"
+      },
+      {
+        "line": 9655,
+        "text": "if generator { s = expect(s, \"*\") }"
+      },
+      {
+        "line": 9771,
+        "text": "if exporting { s = expect(s, \"export\") }"
+      },
+      {
+        "line": 9793,
+        "text": "if generator { s = expect(s, \"*\") }"
+      },
+      {
+        "line": 9818,
+        "text": "if s.diagnostics.is_empty() and s.text != \";\" and !(s.kind == .End or s.newline or s.text == \"}\") { s = expect(s, \";\") }"
+      },
+      {
+        "line": 9819,
+        "text": "if s.text == \";\" and s.diagnostics.is_empty() { s = expect(s, \";\") }"
+      },
+      {
+        "line": 9855,
+        "text": "bs = expect(bs, \"=\")"
+      },
+      {
+        "line": 10687,
+        "text": "s = expect(s, s.text)"
+      },
+      {
+        "line": 10693,
+        "text": "if exporting { s = expect(s, \"export\") }"
+      },
+      {
+        "line": 10776,
+        "text": "s = expect(s, \"export\")"
+      },
+      {
+        "line": 10845,
+        "text": "s = expect(s, \"declare\")"
+      },
+      {
+        "line": 10853,
+        "text": "if ! ambient_variable { s = expect(s, \"declare\") }"
+      },
+      {
+        "line": 10858,
+        "text": "s = expect(s, s.text)"
+      },
+      {
+        "line": 10867,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 10889,
+        "text": "s = expect(s, \":\")"
+      },
+      {
+        "line": 10903,
+        "text": "s = expect(s, \"namespace\")"
+      },
+      {
+        "line": 10910,
+        "text": "s = expect(s, \"class\")"
+      },
+      {
+        "line": 10918,
+        "text": "s = expect(s, \"function\")"
+      },
+      {
+        "line": 10967,
+        "text": "s = expect(s, \"import\")"
+      },
+      {
+        "line": 10973,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 10984,
+        "text": "s = expect(s, \"let\")"
+      },
+      {
+        "line": 10994,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 11004,
+        "text": "s = expect(s, \"new\")"
+      },
+      {
+        "line": 11019,
+        "text": "s = expect(s, \"const\")"
+      },
+      {
+        "line": 11025,
+        "text": "s = expect(s, \":\")"
+      },
+      {
+        "line": 11028,
+        "text": "s = expect(s, annotation)"
+      },
+      {
+        "line": 11030,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 11038,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 11047,
+        "text": "s = expect(s, \"(\")"
+      },
+      {
+        "line": 11057,
+        "text": "s = expect(s, \",\")"
+      },
+      {
+        "line": 11060,
+        "text": "s = expect(s, \")\")"
+      },
+      {
+        "line": 11076,
+        "text": "s = expect(s, \"interface\")"
+      },
+      {
+        "line": 11082,
+        "text": "s = expect(s, \"<\")"
+      },
+      {
+        "line": 11085,
+        "text": "s = expect(s, \"in\")"
+      },
+      {
+        "line": 11089,
+        "text": "s = expect(s, \"out\")"
+      },
+      {
+        "line": 11125,
+        "text": "if !decorated_default { s = expect(s, \"default\") }"
+      },
+      {
+        "line": 11154,
+        "text": "s = expect(s, \"function\")"
+      },
+      {
+        "line": 11211,
+        "text": "if s.text == \";\" { s = expect(s, \";\") }"
+      },
+      {
+        "line": 11238,
+        "text": "s = expect(s, \"import\")"
+      },
+      {
+        "line": 11259,
+        "text": "if erased { s = expect(s, \"type\") }"
+      },
+      {
+        "line": 11269,
+        "text": "s = expect(s, \"*\")"
+      },
+      {
+        "line": 11271,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 11285,
+        "text": "if s.text == \",\" { s = expect(s, \",\") } else { more = false }"
+      },
+      {
+        "line": 11291,
+        "text": "s = expect(s, \"*\")"
+      },
+      {
+        "line": 11295,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 11315,
+        "text": "s = expect(s, \"type\")"
+      },
+      {
+        "line": 11331,
+        "text": "s = expect(s, \"as\")"
+      },
+      {
+        "line": 11406,
+        "text": "s = expect(s, \"const\")"
+      },
+      {
+        "line": 11416,
+        "text": "s = expect(s, \"=\")"
+      },
+      {
+        "line": 11434,
+        "text": "s = expect(s, \".\")"
+      },
+      {
+        "line": 11453,
+        "text": "if specifier != \"\" { s = expect(s, \")\") }"
+      },
+      {
+        "line": 11472,
+        "text": "s = expect(s, \")\")"
+      },
+      {
+        "line": 11476,
+        "text": "s = expect(s, \"(\")"
+      },
+      {
+        "line": 11483,
+        "text": "s = expect(s, \")\")"
+      }
+    ],
+    "expect_token": [
+      {
+        "line": 560,
+        "text": "t = expect_token(t, \"]\")"
+      },
+      {
+        "line": 1373,
+        "text": "s = expect_token(s, \"}\")"
+      },
+      {
+        "line": 1376,
+        "text": "s = expect_token(s, \")\")"
+      },
+      {
+        "line": 1437,
+        "text": "s = expect_token(s, \"]\")"
+      },
+      {
+        "line": 2544,
+        "text": "s = expect_token(s, \"]\")"
+      },
+      {
+        "line": 5290,
+        "text": "s = expect_token(s, \"]\")"
+      },
+      {
+        "line": 7032,
+        "text": "s = expect_token(s, \";\")"
+      },
+      {
+        "line": 7554,
+        "text": "s = expect_token(s, \"}\")"
+      },
+      {
+        "line": 8962,
+        "text": "s = expect_token(s, \"}\")"
+      },
+      {
+        "line": 9379,
+        "text": "s = expect_token(s, \"}\")"
+      },
+      {
+        "line": 9576,
+        "text": "s = expect_token(s, \"{\")"
+      },
+      {
+        "line": 9713,
+        "text": "s = expect_token(s, \"}\")"
+      },
+      {
+        "line": 11302,
+        "text": "if more { s = expect_token(s, \"{\") }"
+      }
+    ],
+    "expect_syntax": [],
+    "scanner.scan": [
+      {
+        "line": 308,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 342,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 504,
+        "text": "t = scanner.scan(t)"
+      },
+      {
+        "line": 521,
+        "text": "t = scanner.scan(t)"
+      },
+      {
+        "line": 550,
+        "text": "t = scanner.scan(t)"
+      },
+      {
+        "line": 644,
+        "text": "while s.text != \"(\" and s.kind != .End { s = scanner.scan(s) }"
+      },
+      {
+        "line": 652,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 657,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 661,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 812,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 817,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 840,
+        "text": "while modifier_ahead(after) { after = scanner.scan(after) }"
+      },
+      {
+        "line": 852,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 915,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 918,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1028,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1057,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1176,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1330,
+        "text": "tail = scanner.scan(tail)"
+      },
+      {
+        "line": 1382,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1422,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1426,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1441,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1460,
+        "text": "if s.text in [\";\", \",\"] and s.diagnostics.is_empty() { s = scanner.scan(s) } else if s.text != \"}\" and !s.newline { s = fail_token(s, \"TS1005\", \"';' expected.\") }"
+      },
+      {
+        "line": 1688,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1697,
+        "text": "while property_modifier_ahead(next) { next = scanner.scan(next) }"
+      },
+      {
+        "line": 1806,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 1909,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 2339,
+        "text": "for _ in range(count) { s = scanner.scan(s) }"
+      },
+      {
+        "line": 2561,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 2676,
+        "text": "while after.kind == .Word and !after.newline and this_modifier_word(after.text) { after = scanner.scan(after) }"
+      },
+      {
+        "line": 2700,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 2738,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 3185,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 3235,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 3532,
+        "text": "key = scanner.scan(key)"
+      },
+      {
+        "line": 3796,
+        "text": "if operator == \"=>\" { s = scanner.scan(s) }"
+      },
+      {
+        "line": 3821,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5190,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5304,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5308,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5325,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5330,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5365,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5576,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5586,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5590,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5724,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5727,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5742,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5902,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 5982,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 6037,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 6621,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 6657,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 6903,
+        "text": "if t.text == \"await\" { t = scanner.scan(t) }"
+      },
+      {
+        "line": 6917,
+        "text": "t = scanner.scan(t)"
+      },
+      {
+        "line": 7362,
+        "text": "if next_exported { next = scanner.scan(next) }"
+      },
+      {
+        "line": 7363,
+        "text": "if async_function_follows(next) { next = scanner.scan(next) }"
+      },
+      {
+        "line": 7365,
+        "text": "next = scanner.scan(next)"
+      },
+      {
+        "line": 7366,
+        "text": "if next.text == \"*\" { next = scanner.scan(next) }"
+      },
+      {
+        "line": 7440,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 7464,
+        "text": "if type_modifier(s) { prefix = \"type \"; s = scanner.scan(s) }"
+      },
+      {
+        "line": 7539,
+        "text": "if type_modifier(s) { prefix = \"type \"; s = scanner.scan(s) }"
+      },
+      {
+        "line": 7724,
+        "text": "if abstract { s = scanner.scan(s) }"
+      },
+      {
+        "line": 7969,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 8259,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 8406,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 8948,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 9173,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 9178,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 9210,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 9268,
+        "text": "if t.text == \"static\" { t = scanner.scan(t); continue }"
+      },
+      {
+        "line": 9392,
+        "text": "if type_modifier(s) { s = scanner.scan(s) }"
+      },
+      {
+        "line": 9439,
+        "text": "if s.text == \"type\" and (scanner.scan(s).text in [\"{\", \"*\"] or (scanner.scan(s).kind == .Word and scanner.scan(s).text != \"from\") or scanner.scan(scanner.scan(s)).text == \"from\") { s = scanner.scan(s) }"
+      },
+      {
+        "line": 9443,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 9539,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 9611,
+        "text": "if t.text == \"type\" { t = scanner.scan(t) }"
+      },
+      {
+        "line": 9614,
+        "text": "t = scanner.scan(t)"
+      },
+      {
+        "line": 9730,
+        "text": "if s.text == \"export\" { s = scanner.scan(s) }"
+      },
+      {
+        "line": 10588,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 10871,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 10893,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11016,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11044,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11055,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11065,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11072,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11129,
+        "text": "if abstract { s = scanner.scan(s) }"
+      },
+      {
+        "line": 11210,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11245,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11345,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11386,
+        "text": "if (\"\\\\\" in specifier and specifier.starts_with(\".\")) or \"\\\"\" in specifier { s = reject(s, false) } else { s = scanner.scan(s) }"
+      },
+      {
+        "line": 11448,
+        "text": "if s.diagnostics.is_empty() { s = scanner.scan(s) }"
+      },
+      {
+        "line": 11466,
+        "text": "s = scanner.scan(s)"
+      },
+      {
+        "line": 11480,
+        "text": "s = scanner.scan(s)"
+      }
+    ]
+  }
+}
