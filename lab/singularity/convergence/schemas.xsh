@@ -53,6 +53,7 @@ export pure type_at(tokens: List[lexer.Token], at: Int) -> TypePart? {
   let name = tokens[at].lexeme
   if name == "List" {
     return null when at + 3 >= tokens.len() or [t.lexeme for t in tokens[at + 1..at + 4]] != ["[", "Int", "]"]
+    if at + 4 < tokens.len() and tokens[at + 4].lexeme == "?" { return TypePart("List[Int]?", at + 5) }
     return TypePart("List[Int]", at + 4)
   }
   if name == "Result" {
@@ -83,7 +84,7 @@ export pure variant_at(schema: Schema, name: Str) -> Int {
 }
 ## Finite schema parser/checker helper.
 export pure value_type(all: List[Schema], kind: Str) -> Bool {
-  return true when leaf(kind) or kind == "OptionalInt"
+  return true when leaf(kind) or kind in ["OptionalInt", "ParsedInt", "List[Int]?"]
   let i = find(all, kind)
   i >= 0 and all[i].kind in ["record", "enum", "error"]
 }
@@ -130,7 +131,7 @@ export pure declaration(tokens: List[lexer.Token], at: Int) -> Parsed {
   return bad(at,"schema-header") when at+2>=tokens.len() or !type_name(tokens[at+1].lexeme) or tokens[at+1].tag != 0
   let form = tokens[at].lexeme
   let name = tokens[at+1].lexeme
-  return bad(at,"reserved-schema") when name in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","Ok","Err"]
+  return bad(at,"reserved-schema") when name in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","ParsedInt","Ok","Err"]
   if form == "type" {
     return bad(at,"record-schema") when at+3>=tokens.len() or [t.lexeme for t in tokens[at+2..at+4]] != ["=","{"]
     let fs=fields_at(tokens,at+4,"}",false)
@@ -178,7 +179,7 @@ export pure valid(all: List[Schema]) -> Bool {
   var enum_names = []
   for i in range(all.len()) {
     let s=all[i]
-    return false unless type_name(s.name) and find(all[..i],s.name)<0 and s.kind in ["record","enum","error"] and s.name not in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","Ok","Err"]
+    return false unless type_name(s.name) and find(all[..i],s.name)<0 and s.kind in ["record","enum","error"] and s.name not in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","ParsedInt","Ok","Err"]
     if s.kind=="record" {
       return false when s.fields.is_empty() or s.fields.len()>16 or !s.variants.is_empty()
       for j in range(s.fields.len()) { let f=s.fields[j]; return false unless leaf(f.kind) and field_name(f.name) and field_at(s.fields[..j],f.name)<0 }

@@ -85,7 +85,15 @@ pure variant_expression(nodes: List[parser.Node], next_at: Int, arity: Int, owne
   }
   expr_ok(next,all[owner].name,code+[instruction("variant-build",owner,data:[variant])])
 }
+# Optional List values retain the same payload layout and a separate present
+# bit. Contextual lifts are explicit typed instructions; old nonoptional IR
+# stays byte-identical.
 pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected = "") -> Expr {
+  let value = expression_raw(nodes, at, locals, functions, all, expected)
+  return expr_ok(value.next, "List[Int]?", value.code + [instruction("optional-list-some")]) when value.ok and expected == "List[Int]?" and value.kind == "List[Int]"
+  value
+}
+pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected: Str) -> Expr {
   return expr_fail("tree", at) when at >= nodes.len()
   let node = nodes[at]
   if node.kind == "list" {
@@ -170,6 +178,7 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     return expr_ok(at + 1, "Bytes", [instruction("bytes", data:)])
   }
   if node.kind == "atom" {
+    if node.text == "null" and expected == "List[Int]?" { return expr_ok(at + 1, "List[Int]?", [instruction("optional-list-none")]) }
     if node.text in ["true", "false"] { return expr_ok(at + 1, "Bool", [instruction("bool", if node.text == "true" { 1 } else { 0 })]) }
     if let resolved=enum_lookup(all,node.text) {
       return variant_expression(nodes,at+1,0,resolved.schema_index,resolved.variant_index,locals,functions,all)
@@ -211,6 +220,58 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     }
     return expr_ok(next, fn.return_type, code + [instruction("call", index)])
   }
+  # The bounded pipe call admits exactly one direct placeholder in the
+  # first argument. This preserves evaluation order without hidden slots
+  # or duplicated evaluation; other placeholder positions stay unsupported.
+  if node.kind == "binary" and node.text == "|>" {
+    let rhs = tree_end(nodes, at + 1)
+    return expr_fail("pipe-call", at) when rhs < 0 or rhs + 2 >= nodes.len() or nodes[rhs].kind != "call" or nodes[rhs + 1].kind != "atom" or nodes[rhs + 2].kind != "atom" or nodes[rhs + 2].text != "_"
+    let index = function_index(nodes[rhs + 1].text, functions)
+    return expr_fail("pipe-call", at) when index < 0
+    let fn = functions[index]
+    return expr_fail("pipe-arity", at) when fn.params.is_empty() or nodes[rhs].arity != fn.params.len() + 1
+    let left = expression(nodes, at + 1, locals, functions, all, fn.params[0])
+    return left unless left.ok
+    return expr_fail("pipe-argument-type", at) unless left.next == rhs and left.kind == fn.params[0]
+    var code = left.code
+    var next = rhs + 3
+    for i in range(1, fn.params.len()) {
+      let end = tree_end(nodes, next)
+      return expr_fail("pipe-placeholder", at) when end < 0 or ![n for n in nodes[next..end] if n.kind == "atom" and n.text == "_"].is_empty()
+      let value = expression(nodes, next, locals, functions, all, fn.params[i])
+      return value unless value.ok
+      return expr_fail("pipe-argument-type", at) unless value.kind == fn.params[i] and value.next == end
+      next = value.next
+      code += value.code
+    }
+    return expr_ok(next, fn.return_type, code + [instruction("call", index)])
+  }
+  # A bare null on the left of equality has no standalone type. Resolve
+  # the right's optional-list context without changing runtime order.
+  if node.kind == "binary" and node.text in ["==", "!="] and at + 1 < nodes.len() and nodes[at + 1].kind == "atom" and nodes[at + 1].text == "null" {
+    let other = expression(nodes, at + 2, locals, functions, all)
+    return other unless other.ok
+    return expr_fail("equality-type", at) unless other.kind == "List[Int]?"
+    return expr_ok(other.next, "Bool", [instruction("optional-list-none")] + other.code + [instruction(node.text)])
+  }
+  # A Regex literal is supported only as the direct receiver of matches.
+  # Keep raw pattern identity and validate it with the pinned builtin, not a
+  # donor-specific pattern matcher or an externally supplied handle.
+  if node.kind == "method" and node.text == "matches" {
+    return expr_fail("regex-method", at) when node.arity != 2 or at + 1 >= nodes.len() or nodes[at + 1].kind != "regex"
+    let raw = nodes[at + 1].text
+    # Only the one-line raw form is qualified; block-literal framing stays held.
+    return expr_fail("regex-literal-scope", at) when raw.starts_with("rx\"\"\"")
+    return expr_fail("regex-literal", at) when raw.byte_len() < 4
+    let pattern = raw.byte_slice(3, raw.byte_len() - 4)
+    return expr_fail("regex-limit", at) when pattern.byte_len() > 1024
+    return expr_fail("regex-literal", at) when regex.compile(pattern) is Err(_)
+    let value = expression(nodes, at + 2, locals, functions, all)
+    return value unless value.ok
+    return expr_fail("regex-argument", at) unless value.kind == "Str"
+    let bytes = bytes.from_text(pattern)
+    return expr_ok(value.next, "Bool", value.code + [instruction("regex-match", data: [bytes.byte_at(i) ?? 0 for i in range(bytes.len())])])
+  }
   let left = expression(nodes, at + 1, locals, functions, all, if node.kind=="group" { expected } else { "" })
   return left unless left.ok
   return left when node.kind == "group"
@@ -241,6 +302,26 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     return expr_ok(left.next,all[owner].fields[slot].kind,left.code+[instruction("record-field",owner,data:[slot])])
   }
   if node.kind == "method" {
+    if left.kind == "Str" {
+      if node.text == "byte_len" or node.text == "parse_int" {
+        return expr_fail("method-arity", at) unless node.arity == 1
+        return expr_ok(left.next, if node.text == "byte_len" { "Int" } else { "ParsedInt" }, left.code + [instruction(if node.text == "byte_len" { "str-byte-len" } else { "str-parse-int" })])
+      }
+      return expr_fail("method-receiver", at) unless node.text == "byte_slice" and node.arity in [2, 3]
+      let offset = expression(nodes, left.next, locals, functions, all)
+      return offset unless offset.ok
+      return expr_fail("str-offset-type", at) unless offset.kind == "Int"
+      return expr_ok(offset.next, "Str", left.code + offset.code + [instruction("str-slice-rest")]) when node.arity == 2
+      var length_at = offset.next
+      if length_at < nodes.len() and nodes[length_at].kind == "named-argument" {
+        return expr_fail("str-length-label", at) unless nodes[length_at].text == "length" and nodes[length_at].arity == 1
+        length_at += 1
+      }
+      let length = expression(nodes, length_at, locals, functions, all)
+      return length unless length.ok
+      return expr_fail("str-length-type", at) unless length.kind == "Int"
+      return expr_ok(length.next, "Str", left.code + offset.code + length.code + [instruction("str-slice")])
+    }
     return expr_fail("method-receiver", at) unless left.kind in ["Bytes", "List[Int]"]
     if node.text == "len" {
       return expr_fail("method-arity", at) unless node.arity == 1
@@ -261,12 +342,16 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
   return right unless right.ok
   let op = node.text
   if op == "??" {
-    return expr_fail("fallback-type", at) unless left.kind == "OptionalInt" and right.kind == "Int"
-    return expr_ok(right.next, "Int", left.code + [instruction("fallback-skip", right.code.len() + 1)] + right.code)
+    let inner = if left.kind == "List[Int]?" { "List[Int]" } else { "Int" }
+    return expr_fail("fallback-type", at) unless left.kind in ["OptionalInt", "ParsedInt", "List[Int]?"] and right.kind == inner
+    return expr_ok(right.next, inner, left.code + [instruction("fallback-skip", right.code.len() + 1)] + right.code)
   }
   if op in ["and", "or"] {
     return expr_fail("logical-type", at) unless left.kind == "Bool" and right.kind == "Bool"
     return expr_ok(right.next, "Bool", left.code + [instruction(op + "-skip", right.code.len() + 1)] + right.code)
+  }
+  if op == "+" and left.kind == "Str" and right.kind == "Str" {
+    return expr_ok(right.next, "Str", left.code + right.code + [instruction("str-concat")])
   }
   if op in ["+", "-", "*", "/", "%", "<", "<=", ">", ">="] {
     return expr_fail("integer-type", at) unless left.kind == "Int" and right.kind == "Int"
@@ -274,7 +359,10 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
     return expr_ok(right.next, result, left.code + right.code + [instruction(op)])
   }
   if op in ["==", "!="] {
-    return expr_fail("equality-type", at) unless left.kind == right.kind and schemas.valid_type(all,left.kind) and (left.kind in ["Int","Bool"] or !all.is_empty())
+    if left.kind == "List[Int]" and right.kind == "List[Int]?" {
+      return expr_ok(right.next, "Bool", left.code + [instruction("optional-list-some")] + right.code + [instruction(op)])
+    }
+    return expr_fail("equality-type", at) unless left.kind == right.kind and left.kind != "ParsedInt" and schemas.valid_type(all,left.kind) and (left.kind in ["Int","Bool"] or !all.is_empty())
     return expr_ok(right.next, "Bool", left.code + right.code + [instruction(op)])
   }
   expr_fail("operator", at)
@@ -291,7 +379,7 @@ pure resolve_break(code: List[Instruction], suffix: Int) -> List[Instruction] {
   [if code[i].op == "break-placeholder" { instruction("jump", code.len() + suffix - i) } else { code[i] } for i in range(code.len())]
 }
 
-pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], all: List[schemas.Schema], return_type: Str, top: Bool) -> LowerBlock {
+pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], all: List[schemas.Schema], return_type: Str, top: Bool, tail = false) -> LowerBlock {
   var locals = inherited
   var slot_types = initial_types
   let scope_start = if top { 0 } else { inherited.len() }
@@ -306,7 +394,7 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
     return block_fail("statement-tree") when next > nodes.len()
     let last = next == nodes.len()
     var expected=""
-    if stmt.kind=="return" or (top and last and stmt.kind=="expr") { expected=return_type }
+    if stmt.kind=="return" or ((top or tail) and last and stmt.kind=="expr") { expected=return_type }
     if stmt.kind=="assign" {
       let found=local_index(stmt.target,locals)
       if found>=0 { expected=locals[found].kind }
@@ -338,11 +426,12 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
       if !body.terminal { code += [instruction("jump", 0 - condition.len() - body.code.len() - step.len() - 1)] }
     } else if stmt.kind in ["if", "while"] {
       return block_fail("condition-type") unless value.kind == "Bool"
-      let yes = lower_block(nodes[at + 1..at + 1 + row.first_count], locals, slot_types, functions, all, return_type, false)
+      let tail_if = return_type == "Str" and stmt.kind == "if" and row.has_else and last and (top or tail)
+      let yes = lower_block(nodes[at + 1..at + 1 + row.first_count], locals, slot_types, functions, all, return_type, false, tail_if)
       return yes unless yes.ok
       slot_types = yes.slot_types
       if stmt.kind == "if" {
-        let no = lower_block(nodes[at + 1 + row.first_count..next], locals, slot_types, functions, all, return_type, false)
+        let no = lower_block(nodes[at + 1 + row.first_count..next], locals, slot_types, functions, all, return_type, false, tail_if)
         return no unless no.ok
         slot_types = no.slot_types
         let skip = row.has_else and !yes.terminal
@@ -389,7 +478,7 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
         return block_fail("compound-type") unless value.kind == "Int" and stmt.op in ["+=", "-=", "*=", "/=", "%="]
         code += [instruction("load", binding.slot)] + value.code + [instruction(stmt.op.byte_slice(0, 1)), instruction("store", binding.slot)]
       }
-    } else if stmt.kind == "return" or (top and last and stmt.kind == "expr") {
+    } else if stmt.kind == "return" or ((top or tail) and last and stmt.kind == "expr") {
       return block_fail("return-type") unless value.kind == return_type
       code += value.code
       code += [instruction("return")]
@@ -405,11 +494,11 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
 pure lower(decl: control_parser.Function, functions: List[Compiled], all: List[schemas.Schema]) -> Lowered {
   let head = decl.header
   return lower_fail("declaration-kind") unless head.kind == "pure"
-  return lower_fail("return-type") unless schemas.valid_type(all,head.return_type) and (head.return_type in ["Int","Bool","List[Int]"] or !all.is_empty()) and head.return_type!="OptionalInt"
+  return lower_fail("return-type") unless schemas.valid_type(all,head.return_type) and (head.return_type in ["Int","Bool","List[Int]"] or !all.is_empty()) and head.return_type not in ["OptionalInt", "ParsedInt"]
   return lower_fail("duplicate-function") when function_index(head.name, functions) >= 0
   var locals: List[Local] = []
   for p in head.params {
-    return lower_fail("parameter-type") unless schemas.valid_type(all,p.type_name) and (p.type_name in ["Int","Bool","Bytes","List[Int]"] or !all.is_empty()) and p.type_name!="OptionalInt"
+    return lower_fail("parameter-type") unless schemas.valid_type(all,p.type_name) and (p.type_name in ["Int","Bool","Bytes","List[Int]"] or !all.is_empty()) and p.type_name not in ["OptionalInt", "ParsedInt"]
     return lower_fail("duplicate-parameter") when local_index(p.name, locals) >= 0
     locals += [Local(name: p.name, kind: p.type_name, mutable: false, slot: locals.len())]
   }
@@ -459,6 +548,28 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
       guard let raw=bytes.from_ints(row.data) else { return false }
       return false when raw.utf8() is Err(_)
       stack += ["Str"]
+    } else if op == "optional-list-none" {
+      stack += ["List[Int]?"]
+    } else if op == "optional-list-some" {
+      return false when n < 1 or stack[-1] != "List[Int]"
+      stack[n - 1] = "List[Int]?"
+    } else if op == "str-byte-len" or op == "str-parse-int" {
+      return false when n < 1 or stack[-1] != "Str"
+      stack[n - 1] = if op == "str-byte-len" { "Int" } else { "ParsedInt" }
+    } else if op == "str-concat" {
+      return false when n < 2 or stack[n - 2..] != ["Str", "Str"]
+      stack = [@stack[..n - 2], "Str"]
+    } else if op in ["str-slice", "str-slice-rest"] {
+      let width = if op == "str-slice" { 3 } else { 2 }
+      let expected = if width == 3 { ["Str", "Int", "Int"] } else { ["Str", "Int"] }
+      return false when n < width or stack[n - width..] != expected
+      stack = [@stack[..n - width], "Str"]
+    } else if op == "regex-match" {
+      return false when n < 1 or stack[-1] != "Str" or row.data.len() > 1024
+      guard let raw = bytes.from_ints(row.data) else { return false }
+      guard let pattern = raw.utf8() else { return false }
+      return false when regex.compile(pattern) is Err(_)
+      stack[n - 1] = "Bool"
     } else if op=="record-build" {
       return false when row.arg<0 or row.arg>=all.len() or all[row.arg].kind!="record"
       let fs=all[row.arg].fields
@@ -525,8 +636,8 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
       return false when n < 2 or stack[n - 2..] != ["Bytes", "Int"]
       stack = [@stack[..n - 2], "OptionalInt"]
     } else if op == "fallback-skip" {
-      return false when n < 1 or stack[-1] != "OptionalInt"
-      let alternative = [@stack[..n - 1], "Int"]
+      return false when n < 1 or stack[-1] not in ["OptionalInt", "ParsedInt", "List[Int]?"]
+      let alternative = [@stack[..n - 1], if stack[-1] == "List[Int]?" { "List[Int]" } else { "Int" }]
       pending += [Trace(at + row.arg, alternative)]
       stack = stack[..n - 1]
     } else if op == "int" { stack += ["Int"] } else if op == "bool" {
@@ -561,7 +672,7 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
       let kind = if op == "neg" { "Int" } else { "Bool" }
       return false when n < 1 or stack[-1] != kind
     } else if op in ["==", "!="] {
-      return false when n < 2 or stack[n - 2] != stack[n - 1] or !schemas.valid_type(all,stack[n - 1])
+      return false when n < 2 or stack[n - 2] != stack[n - 1] or stack[-1] == "ParsedInt" or !schemas.valid_type(all,stack[n - 1])
       stack = [@stack[..n - 2], "Bool"]
     } else if op in ["+", "-", "*", "/", "%", "<", "<=", ">", ">="] {
       return false when n < 2 or stack[n - 2..] != ["Int", "Int"]
@@ -852,16 +963,16 @@ pure authenticate_shape(program: Program) -> Bool {
   for fn in program.functions {
     return false when fn.name == "" or fn.name in names
     names += [fn.name]
-    return false unless schemas.valid_type(all, fn.return_type) and (fn.return_type in ["Int", "Bool", "List[Int]"] or !all.is_empty()) and fn.return_type != "OptionalInt"
+    return false unless schemas.valid_type(all, fn.return_type) and (fn.return_type in ["Int", "Bool", "List[Int]"] or !all.is_empty()) and fn.return_type not in ["OptionalInt", "ParsedInt"]
     for param in fn.params {
-      return false unless schemas.valid_type(all, param) and (param in ["Int", "Bool", "Bytes", "List[Int]"] or !all.is_empty()) and param != "OptionalInt"
+      return false unless schemas.valid_type(all, param) and (param in ["Int", "Bool", "Bytes", "List[Int]"] or !all.is_empty()) and param not in ["OptionalInt", "ParsedInt"]
     }
     return false unless all_reachable(fn)
     for row in fn.code {
       if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip", "record-build", "record-field", "variant-build"] {
         return false when row.arg != 0
       }
-      if row.op not in ["bytes", "text", "record-build", "record-field", "variant-build"] { return false unless row.data.is_empty() }
+      if row.op not in ["bytes", "text", "regex-match", "record-build", "record-field", "variant-build"] { return false unless row.data.is_empty() }
       if row.op not in ["result-ok", "result-err"] { return false unless row.kind == "" }
     }
   }
@@ -951,6 +1062,42 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
     let n = stack.len()
     if op=="text" {
       stack += [flat("Str",data:inst.data)]
+    } else if op == "optional-list-none" {
+      stack += [flat("List[Int]?")]
+    } else if op == "optional-list-some" {
+      stack[n - 1] = flat("List[Int]?", data: stack[n - 1].data, present: true)
+    } else if op == "str-byte-len" {
+      stack[n - 1] = int_value(stack[n - 1].data.len())
+    } else if op == "str-concat" {
+      let data = stack[n - 2].data + stack[n - 1].data
+      return FuelResult(failure("text-limit"), remaining) when data.len() > 1024
+      stack = stack[..n - 2] + [flat("Str", data:)]
+    } else if op in ["str-slice", "str-slice-rest"] {
+      let width = if op == "str-slice" { 3 } else { 2 }
+      let data = stack[n - width].data
+      let offset = stack[n - width + 1].integer
+      return FuelResult(failure("text-byte-slice"), remaining) when offset < 0 or offset > data.len()
+      let length = if width == 3 { stack[n - 1].integer } else { data.len() - offset }
+      return FuelResult(failure("text-byte-slice"), remaining) when length < 0
+      let size = if length <= data.len() - offset { length } else { data.len() - offset }
+      # A zero-sized slice at the interior of a multi-byte scalar is invalid.
+      let end = offset + size
+      let first = if offset < data.len() { data[offset] } else { 0 }
+      let last = if end < data.len() { data[end] } else { 0 }
+      return FuelResult(failure("text-byte-slice"), remaining) when (first >= 128 and first < 192) or (last >= 128 and last < 192)
+      stack = stack[..n - width] + [flat("Str", data: data[offset..end])]
+    } else if op == "str-parse-int" {
+      guard let raw = bytes.from_ints(stack[n - 1].data) else { return FuelResult(failure("text-data"), remaining) }
+      guard let text = raw.utf8() else { return FuelResult(failure("text-data"), remaining) }
+      let value = if let Ok(number) = text.parse_int() { flat("ParsedInt", integer: number, present: true) } else { flat("ParsedInt") }
+      stack[n - 1] = value
+    } else if op == "regex-match" {
+      guard let raw = bytes.from_ints(inst.data) else { return FuelResult(failure("regex-literal"), remaining) }
+      guard let pattern = raw.utf8() else { return FuelResult(failure("regex-literal"), remaining) }
+      guard let rx = regex.compile(pattern) else { return FuelResult(failure("regex-literal"), remaining) }
+      guard let input = bytes.from_ints(stack[n - 1].data) else { return FuelResult(failure("text-data"), remaining) }
+      guard let text = input.utf8() else { return FuelResult(failure("text-data"), remaining) }
+      stack[n - 1] = bool_value(rx.matches(text))
     } else if op=="record-build" {
       let schema=all[inst.arg]
       let count=schema.fields.len()
@@ -1015,7 +1162,7 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       stack = stack[..n - 2] + [value]
     } else if op == "fallback-skip" {
       if stack[n - 1].present {
-        stack[n - 1] = int_value(stack[n - 1].integer)
+        stack[n - 1] = if stack[n - 1].kind == "List[Int]?" { list_value(stack[n - 1].data) } else { int_value(stack[n - 1].integer) }
         ip += inst.arg
         continue
       }
@@ -1069,8 +1216,8 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
 
 # Preserve the donor's entry-only observer annotation while retaining
 # actual remaining fuel and untouched representation on runtime failure.
-pure run_entry(program: Program, route: Route) -> FuelResult {
-  let outcome = execute_function(program.functions, program.schemas, program.functions.len() - 1, [], max_steps, route)
+pure run_entry(program: Program, route: Route, budget = max_steps) -> FuelResult {
+  let outcome = execute_function(program.functions, program.schemas, program.functions.len() - 1, [], budget, route)
   return outcome unless outcome.result.ok
   FuelResult(success({...outcome.result.value, observer: program.observer}), outcome.remaining)
 }
@@ -1103,11 +1250,16 @@ pure prepare_mode(program: Program, mode: Str) -> PreparedMode {
   PreparedMode(route, "")
 }
 
-pure run_prepared(program: Program, prepared: PreparedMode) -> FuelResult {
-  guard let route = prepared.route else { return FuelResult(failure(prepared.error), max_steps) }
-  # execute_function allocates fresh frame, stack and initialized state
-  # and receives the same initial logical fuel on every invocation.
-  run_entry(program, route)
+pure run_prepared(program: Program, prepared: PreparedMode, budget = max_steps) -> FuelResult {
+  guard let route = prepared.route else { return FuelResult(failure(prepared.error), budget) }
+  run_entry(program, route, budget)
+}
+
+## Explicit bounded research budget; the ordinary entry remains fixed at 4096.
+## All VM frames share the same logical fuel, without implicit source scaling.
+export pure execute_mode_with_fuel(program: Program, mode: Str, budget: Int) -> FuelResult {
+  return FuelResult(failure("fuel-limit"), 0) when budget < 1 or budget > 16384
+  run_prepared(program, prepare_mode(program, mode), budget)
 }
 
 ## Independently selectable source-bound arms. No external unverifiable route or certificate accepted.
