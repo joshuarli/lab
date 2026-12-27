@@ -1,0 +1,386 @@
+[
+  {
+    "arm": "baseline",
+    "original_sha256": "fbb96561d889baf062f7421e79c0645db839390747fd8fed9e8c564a7c660e1d",
+    "bytes": 12636,
+    "sha256": "70da17fce112f07ff61aacd8f62a98eadf78f70453efa19fd8d3643a8841835a",
+    "transforms": [
+      {
+        "before": "type Host =",
+        "after": "export type Host =",
+        "count": 1
+      },
+      {
+        "before": "type Event =",
+        "after": "export type Event =",
+        "count": 1
+      },
+      {
+        "before": "type Input =",
+        "after": "export type Input =",
+        "count": 1
+      },
+      {
+        "before": "type Node =",
+        "after": "export type Node =",
+        "count": 1
+      },
+      {
+        "before": "type Patch =",
+        "after": "export type Patch =",
+        "count": 1
+      },
+      {
+        "before": "pure transition(old: State, e: Event, mode: Str)",
+        "after": "pure transition(old: State, e: Event)",
+        "count": 1
+      },
+      {
+        "before": "if mode != \"epoch\" and (!old.pending or n != old.epoch)",
+        "after": "if !old.pending or n != old.epoch",
+        "count": 1
+      },
+      {
+        "before": "pure escape(raw: Str, mode: Str)",
+        "after": "pure escape(raw: Str)",
+        "count": 1
+      },
+      {
+        "before": "let amp = if mode == \"escape\" { raw } else { raw.replace(\"&\", with: \"&amp;\") }",
+        "after": "let amp = raw.replace(\"&\", with: \"&amp;\")",
+        "count": 1
+      },
+      {
+        "before": "pure render(i: Item, mode: Str)",
+        "after": "pure render(i: Item)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.text, mode)",
+        "after": "escape(i.text)",
+        "count": 2
+      },
+      {
+        "before": "escape(key, mode)",
+        "after": "escape(key)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.host, mode)",
+        "after": "escape(i.host)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.name, mode)",
+        "after": "escape(i.name)",
+        "count": 1
+      },
+      {
+        "before": "pure diff_nodes(old: List[Node], wanted: List[Node], mode: Str)",
+        "after": "pure diff_nodes(old: List[Node], wanted: List[Node])",
+        "count": 1
+      },
+      {
+        "before": "mode == \"recreate\" or index_of(wanted, work[i].key) == -1",
+        "after": "index_of(wanted, work[i].key) == -1",
+        "count": 1
+      },
+      {
+        "before": "pure derive(s: State, prior: Cache, mode: Str)",
+        "after": "pure derive(s: State, prior: Cache)",
+        "count": 1
+      },
+      {
+        "before": "s.sort == \"cpu\" and mode != \"sort\"",
+        "after": "s.sort == \"cpu\"",
+        "count": 1
+      },
+      {
+        "before": "(mode == \"row\" or old.item == i)",
+        "after": "old.item == i",
+        "count": 1
+      },
+      {
+        "before": "render(i, mode)",
+        "after": "render(i)",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "arm": "candidate",
+    "original_sha256": "6a2851ccbd19b9e8b631ccd0311285d67191f7d4107a817044c5b5a3024cdea8",
+    "bytes": 17267,
+    "sha256": "ab1f7af8cefdc60eb545f5fc314a11697fb8e277b329909b794c21047d3b78f5",
+    "transforms": [
+      {
+        "before": "pure derive(s: State, prior: Cache, mode: Str) -> Result[Cache] {\n  var c = prior\n  var st = stats_zero()\n  var index: Map[Host] = {}\n  for h in s.hosts { index[h.id] = h }\n  st.index_items = s.hosts.len()\n  let projection = [{id: h.id, name: h.name, status: h.status} for h in s.hosts]\n  st.key_items += projection.len()\n  let fkey = json.encode({search: s.search, chosen: s.chosen, hosts: projection})?\n  if fkey != c.fkey {\n    c.fkey = fkey\n    c.matching = filter_ids(s)\n    st.filter += 1\n  }\n  let matches = [looked(index, id)? for id in c.matching]\n  let placement = [{id: h.id, status: h.status, parent: h.parent} for h in matches]\n  st.key_items += placement.len()\n  let pkey = json.encode(placement)?\n  if pkey != c.pkey {\n    c.pkey = pkey\n    c.placed = place(matches)\n    st.placement += 1\n  }\n  let roots = [looked(index, id)? for id in c.placed.roots]\n  let use_cpu = s.sort == \"cpu\" and mode != \"sort\"\n  let sorting = [{id: h.id, name: h.name, cpu: if use_cpu { h.cpu } else { null }} for h in roots]\n  st.key_items += sorting.len()\n  let skey = json.encode({sort: s.sort, roots: sorting})?\n  if skey != c.skey {\n    c.skey = skey\n    c.sorted = order(roots, s.sort)\n    st.sort += 1\n  }\n  st.key_items += c.sorted.len()\n  let pagekey = json.encode({ids: c.sorted, requested: s.page})?\n  if pagekey != c.pagekey {\n    c.pagekey = pagekey\n    c.pages = big(1, (c.sorted.len() + PAGE_SIZE - 1) / PAGE_SIZE)\n    c.current = small(s.page, c.pages)\n    let start = (c.current - 1) * PAGE_SIZE\n    let end = small(start + PAGE_SIZE, c.sorted.len())\n    c.visible = c.sorted[start..end]\n    st.page += 1\n  }\n  let statuses = [h.status for h in s.hosts]\n  st.key_items += statuses.len()\n  let ckey = json.encode(statuses)?\n  if ckey != c.ckey {\n    c.ckey = ckey\n    c.counts = counts_for(s.hosts)\n    st.counts += 1\n  }\n  let items = view_items(s, c, index)?\n  st.view_items = items.len()\n  var entries: Map[Entry] = {}\n  var nodes: List[Node] = []\n  for i in items {\n    let old = prior.entries.get(i.key) ?? null\n    let node = if old != null and (mode == \"row\" or old.item == i) { old.node } else {\n      st.serialized += 1\n      render(i, mode)\n    }\n    entries[i.key] = Entry(item: i, node:)\n    nodes += [node]\n  }\n  c.entries = entries\n  c.nodes = nodes\n  c.counters = st\n  Ok(c)\n}\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "type Host =",
+        "after": "export type Host =",
+        "count": 1
+      },
+      {
+        "before": "type Event =",
+        "after": "export type Event =",
+        "count": 1
+      },
+      {
+        "before": "type Input =",
+        "after": "export type Input =",
+        "count": 1
+      },
+      {
+        "before": "type Node =",
+        "after": "export type Node =",
+        "count": 1
+      },
+      {
+        "before": "type Patch =",
+        "after": "export type Patch =",
+        "count": 1
+      },
+      {
+        "before": "pure transition(old: State, e: Event, mode: Str)",
+        "after": "pure transition(old: State, e: Event)",
+        "count": 1
+      },
+      {
+        "before": "if mode != \"epoch\" and (!old.pending or n != old.epoch)",
+        "after": "if !old.pending or n != old.epoch",
+        "count": 1
+      },
+      {
+        "before": "pure escape(raw: Str, mode: Str)",
+        "after": "pure escape(raw: Str)",
+        "count": 1
+      },
+      {
+        "before": "let amp = if mode == \"escape\" { raw } else { raw.replace(\"&\", with: \"&amp;\") }",
+        "after": "let amp = raw.replace(\"&\", with: \"&amp;\")",
+        "count": 1
+      },
+      {
+        "before": "pure render(i: Item, mode: Str)",
+        "after": "pure render(i: Item)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.text, mode)",
+        "after": "escape(i.text)",
+        "count": 2
+      },
+      {
+        "before": "escape(key, mode)",
+        "after": "escape(key)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.host, mode)",
+        "after": "escape(i.host)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.name, mode)",
+        "after": "escape(i.name)",
+        "count": 1
+      },
+      {
+        "before": "pure diff_nodes(old: List[Node], wanted: List[Node], mode: Str)",
+        "after": "pure diff_nodes(old: List[Node], wanted: List[Node])",
+        "count": 1
+      },
+      {
+        "before": "mode == \"recreate\" or index_of(wanted, work[i].key) == -1",
+        "after": "index_of(wanted, work[i].key) == -1",
+        "count": 1
+      },
+      {
+        "before": "pure reconcile(old: State, s: State, prior: Map[Host], committed: Bool, mode: Str)",
+        "after": "pure reconcile(old: State, s: State, prior: Map[Host], committed: Bool)",
+        "count": 1
+      },
+      {
+        "before": "      if mode == \"delete\" {\n        order_changed = false\n      } else {\n        signals += [Signal(id: h.id, added: false, removed: true, name: false, status: false, parent: false, cpu: false)]\n        index = index.remove(h.id)\n        writes += 1\n      }",
+        "after": "      signals += [Signal(id: h.id, added: false, removed: true, name: false, status: false, parent: false, cpu: false)]\n      index = index.remove(h.id)\n      writes += 1",
+        "count": 1
+      },
+      {
+        "before": "order_changed: order_changed and mode != \"order\"",
+        "after": "order_changed: order_changed",
+        "count": 1
+      },
+      {
+        "before": "pure reactive(old: State, s: State, prior: Reactive, committed: Bool, mode: Str)",
+        "after": "pure reactive(old: State, s: State, prior: Reactive, committed: Bool)",
+        "count": 1
+      },
+      {
+        "before": "reconcile(old, s, prior.index, committed, mode)",
+        "after": "reconcile(old, s, prior.index, committed)",
+        "count": 1
+      },
+      {
+        "before": " and mode != \"sort\"",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "key != null and mode != \"row\"",
+        "after": "key != null",
+        "count": 1
+      },
+      {
+        "before": "render(i, \"normal\")",
+        "after": "render(i)",
+        "count": 2
+      },
+      {
+        "before": "render(item, \"normal\")",
+        "after": "render(item)",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "arm": "root-scoped",
+    "original_sha256": "36a76e093c7f816b0520983c79a9fb6659ef5810effbfa1848f3fc63f9f562f5",
+    "bytes": 17676,
+    "sha256": "52a58882ed281ec3dbcbe0a353f7c6357c87f6f5ae51f56c144b731d946ea5f0",
+    "transforms": [
+      {
+        "before": "pure derive(s: State, prior: Cache, mode: Str) -> Result[Cache] {\n  var c = prior\n  var st = stats_zero()\n  var index: Map[Host] = {}\n  for h in s.hosts { index[h.id] = h }\n  st.index_items = s.hosts.len()\n  let projection = [{id: h.id, name: h.name, status: h.status} for h in s.hosts]\n  st.key_items += projection.len()\n  let fkey = json.encode({search: s.search, chosen: s.chosen, hosts: projection})?\n  if fkey != c.fkey {\n    c.fkey = fkey\n    c.matching = filter_ids(s)\n    st.filter += 1\n  }\n  let matches = [looked(index, id)? for id in c.matching]\n  let placement = [{id: h.id, status: h.status, parent: h.parent} for h in matches]\n  st.key_items += placement.len()\n  let pkey = json.encode(placement)?\n  if pkey != c.pkey {\n    c.pkey = pkey\n    c.placed = place(matches)\n    st.placement += 1\n  }\n  let roots = [looked(index, id)? for id in c.placed.roots]\n  let use_cpu = s.sort == \"cpu\" and mode != \"sort\"\n  let sorting = [{id: h.id, name: h.name, cpu: if use_cpu { h.cpu } else { null }} for h in roots]\n  st.key_items += sorting.len()\n  let skey = json.encode({sort: s.sort, roots: sorting})?\n  if skey != c.skey {\n    c.skey = skey\n    c.sorted = order(roots, s.sort)\n    st.sort += 1\n  }\n  st.key_items += c.sorted.len()\n  let pagekey = json.encode({ids: c.sorted, requested: s.page})?\n  if pagekey != c.pagekey {\n    c.pagekey = pagekey\n    c.pages = big(1, (c.sorted.len() + PAGE_SIZE - 1) / PAGE_SIZE)\n    c.current = small(s.page, c.pages)\n    let start = (c.current - 1) * PAGE_SIZE\n    let end = small(start + PAGE_SIZE, c.sorted.len())\n    c.visible = c.sorted[start..end]\n    st.page += 1\n  }\n  let statuses = [h.status for h in s.hosts]\n  st.key_items += statuses.len()\n  let ckey = json.encode(statuses)?\n  if ckey != c.ckey {\n    c.ckey = ckey\n    c.counts = counts_for(s.hosts)\n    st.counts += 1\n  }\n  let items = view_items(s, c, index)?\n  st.view_items = items.len()\n  var entries: Map[Entry] = {}\n  var nodes: List[Node] = []\n  for i in items {\n    let old = prior.entries.get(i.key) ?? null\n    let node = if old != null and (mode == \"row\" or old.item == i) { old.node } else {\n      st.serialized += 1\n      render(i, mode)\n    }\n    entries[i.key] = Entry(item: i, node:)\n    nodes += [node]\n  }\n  c.entries = entries\n  c.nodes = nodes\n  c.counters = st\n  Ok(c)\n}\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "type Host =",
+        "after": "export type Host =",
+        "count": 1
+      },
+      {
+        "before": "type Event =",
+        "after": "export type Event =",
+        "count": 1
+      },
+      {
+        "before": "type Input =",
+        "after": "export type Input =",
+        "count": 1
+      },
+      {
+        "before": "type Node =",
+        "after": "export type Node =",
+        "count": 1
+      },
+      {
+        "before": "type Patch =",
+        "after": "export type Patch =",
+        "count": 1
+      },
+      {
+        "before": "pure transition(old: State, e: Event, mode: Str)",
+        "after": "pure transition(old: State, e: Event)",
+        "count": 1
+      },
+      {
+        "before": "if mode != \"epoch\" and (!old.pending or n != old.epoch)",
+        "after": "if !old.pending or n != old.epoch",
+        "count": 1
+      },
+      {
+        "before": "pure escape(raw: Str, mode: Str)",
+        "after": "pure escape(raw: Str)",
+        "count": 1
+      },
+      {
+        "before": "let amp = if mode == \"escape\" { raw } else { raw.replace(\"&\", with: \"&amp;\") }",
+        "after": "let amp = raw.replace(\"&\", with: \"&amp;\")",
+        "count": 1
+      },
+      {
+        "before": "pure render(i: Item, mode: Str)",
+        "after": "pure render(i: Item)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.text, mode)",
+        "after": "escape(i.text)",
+        "count": 2
+      },
+      {
+        "before": "escape(key, mode)",
+        "after": "escape(key)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.host, mode)",
+        "after": "escape(i.host)",
+        "count": 1
+      },
+      {
+        "before": "escape(i.name, mode)",
+        "after": "escape(i.name)",
+        "count": 1
+      },
+      {
+        "before": "pure diff_nodes(old: List[Node], wanted: List[Node], mode: Str)",
+        "after": "pure diff_nodes(old: List[Node], wanted: List[Node])",
+        "count": 1
+      },
+      {
+        "before": "mode == \"recreate\" or index_of(wanted, work[i].key) == -1",
+        "after": "index_of(wanted, work[i].key) == -1",
+        "count": 1
+      },
+      {
+        "before": "pure reconcile(old: State, s: State, prior: Map[Host], committed: Bool, mode: Str)",
+        "after": "pure reconcile(old: State, s: State, prior: Map[Host], committed: Bool)",
+        "count": 1
+      },
+      {
+        "before": "      if mode == \"delete\" {\n        order_changed = false\n      } else {\n        signals += [Signal(id: h.id, added: false, removed: true, name: false, status: false, parent: false, cpu: false)]\n        index = index.remove(h.id)\n        writes += 1\n      }",
+        "after": "      signals += [Signal(id: h.id, added: false, removed: true, name: false, status: false, parent: false, cpu: false)]\n      index = index.remove(h.id)\n      writes += 1",
+        "count": 1
+      },
+      {
+        "before": "order_changed: order_changed and mode != \"order\"",
+        "after": "order_changed: order_changed",
+        "count": 1
+      },
+      {
+        "before": "pure reactive(old: State, s: State, prior: Reactive, committed: Bool, mode: Str)",
+        "after": "pure reactive(old: State, s: State, prior: Reactive, committed: Bool)",
+        "count": 1
+      },
+      {
+        "before": "reconcile(old, s, prior.index, committed, mode)",
+        "after": "reconcile(old, s, prior.index, committed)",
+        "count": 1
+      },
+      {
+        "before": " and mode != \"sort\"",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "key != null and mode != \"row\"",
+        "after": "key != null",
+        "count": 1
+      },
+      {
+        "before": "render(i, \"normal\")",
+        "after": "render(i)",
+        "count": 2
+      },
+      {
+        "before": "render(item, \"normal\")",
+        "after": "render(item)",
+        "count": 1
+      }
+    ]
+  }
+]
