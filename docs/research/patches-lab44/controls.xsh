@@ -46,7 +46,7 @@ pure dynamic_eq(a: Any, b: Any) -> Bool { a == b }
 pure require_meaning(value: Any) -> Result[Meaning] { value.require(Meaning) }
 pure fail_tag(zero: Int) -> Meaning {
   let _ = 1 / zero
-  .Type
+  return .Type
 }
 proc tracked(label: Str, value: Meaning) -> Meaning {
   print $label
