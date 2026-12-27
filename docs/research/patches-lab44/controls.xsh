@@ -67,7 +67,8 @@ if args[0] == "success" {
       assert meaning_rank(a, b) == tags[expected]
       assert meaning_nested(a, b) == tags[expected]
       assert tag_bool(a) == (i == 4)
-      assert tag_return(i) == (if i == 0 { .Absent } else { .Unknown })
+      let expected_tag: Meaning = if i == 0 { .Absent } else { .Unknown }
+      assert tag_return(i) == expected_tag
     }
   }
   assert int_default(5) == 7
@@ -96,5 +97,5 @@ if args[0] == "success" {
   print "25 rank pairs; defaults; aliases; payload; wire; nominal; eager"
 } else if args[0] == "fatal" {
   let zero = args[1].parse_int() ?? 0
-  print meaning_rank(.Unknown, fail_tag(zero))
+  print (meaning_rank(.Unknown, fail_tag(zero)) == .Unknown)
 } else { assert false }
