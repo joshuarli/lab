@@ -1,0 +1,1770 @@
+[
+  {
+    "event": 0,
+    "status": "accepted",
+    "effects": [
+      "request:1"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/1; total 0; all 0; counts 0,0,0,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      }
+    ]
+  },
+  {
+    "event": 1,
+    "status": "accepted",
+    "effects": [
+      "commit:1"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">14</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 2,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">14</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 3,
+    "status": "accepted",
+    "effects": [
+      "request:2"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">14</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 4,
+    "status": "accepted",
+    "effects": [
+      "commit:2"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 5,
+    "status": "accepted",
+    "effects": [
+      "request:3"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 6,
+    "status": "accepted",
+    "effects": [
+      "commit:3"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 7,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">88</span></article>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 8,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 9,
+    "status": "accepted",
+    "effects": [
+      "request:4"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">7</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 10,
+    "status": "accepted",
+    "effects": [
+      "commit:4"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">5</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 11,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/1; total 1; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 12,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 13,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/1; total 0; all 16; counts 14,1,1,0,0,0; selected offline</p>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 14,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 15,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 16,
+    "status": "accepted",
+    "effects": [
+      "request:5"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 14,1,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/h01",
+        "html": "<article data-key=\"root/h01\" data-host=\"h01\" data-region=\"root\" data-guests=\"1\" data-open=\"true\"><span class=\"name\">node-01</span><span class=\"status\">online</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "guest/h01/g01",
+        "html": "<article data-key=\"guest/h01/g01\" data-host=\"g01\" data-region=\"guest\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 17,
+    "status": "accepted",
+    "effects": [
+      "commit:5"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 18,
+    "status": "accepted",
+    "effects": [
+      "request:6"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 19,
+    "status": "accepted",
+    "effects": [
+      "cancel:6",
+      "request:7"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 20,
+    "status": "stale",
+    "effects": [
+      "stale:6"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 21,
+    "status": "accepted",
+    "effects": [
+      "error:7"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "notice",
+        "html": "<p role=\"alert\">refresh &lt;failed&gt;&amp; &quot;&#x27;</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 22,
+    "status": "stale",
+    "effects": [
+      "stale:6"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "notice",
+        "html": "<p role=\"alert\">refresh &lt;failed&gt;&amp; &quot;&#x27;</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 23,
+    "status": "accepted",
+    "effects": [
+      "request:8"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 24,
+    "status": "rejected",
+    "effects": [
+      "reject:duplicate-id"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 25,
+    "status": "accepted",
+    "effects": [
+      "commit:8"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 26,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">5</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 27,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/1; total 0; all 16; counts 13,1,2,0,0,0; selected </p>"
+      }
+    ]
+  },
+  {
+    "event": 28,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/g01",
+        "html": "<article data-key=\"root/g01\" data-host=\"g01\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">guest-one</span><span class=\"status\">online</span><span class=\"cpu\">12</span></article>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "root/h05",
+        "html": "<article data-key=\"root/h05\" data-host=\"h05\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-05</span><span class=\"status\">online</span><span class=\"cpu\">35</span></article>"
+      },
+      {
+        "key": "root/h06",
+        "html": "<article data-key=\"root/h06\" data-host=\"h06\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-06</span><span class=\"status\">online</span><span class=\"cpu\">42</span></article>"
+      },
+      {
+        "key": "root/h07",
+        "html": "<article data-key=\"root/h07\" data-host=\"h07\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-07</span><span class=\"status\">online</span><span class=\"cpu\">49</span></article>"
+      },
+      {
+        "key": "root/h08",
+        "html": "<article data-key=\"root/h08\" data-host=\"h08\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-08</span><span class=\"status\">online</span><span class=\"cpu\">56</span></article>"
+      },
+      {
+        "key": "root/h09",
+        "html": "<article data-key=\"root/h09\" data-host=\"h09\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-09</span><span class=\"status\">online</span><span class=\"cpu\">63</span></article>"
+      },
+      {
+        "key": "root/h10",
+        "html": "<article data-key=\"root/h10\" data-host=\"h10\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-10</span><span class=\"status\">online</span><span class=\"cpu\">70</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 29,
+    "status": "accepted",
+    "effects": [],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">5</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 30,
+    "status": "accepted",
+    "effects": [
+      "request:9"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">5</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 31,
+    "status": "accepted",
+    "effects": [
+      "commit:9"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/1; total 3; all 5; counts 4,0,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 32,
+    "status": "accepted",
+    "effects": [
+      "request:10"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 1/1; total 3; all 5; counts 4,0,1,0,0,0; selected </p>"
+      },
+      {
+        "key": "pending",
+        "html": "<p role=\"status\">Loading</p>"
+      },
+      {
+        "key": "root/h02",
+        "html": "<article data-key=\"root/h02\" data-host=\"h02\" data-region=\"root\" data-guests=\"1\" data-open=\"false\"><span class=\"name\">node-02</span><span class=\"status\">online</span><span class=\"cpu\">91</span></article>"
+      },
+      {
+        "key": "root/h03",
+        "html": "<article data-key=\"root/h03\" data-host=\"h03\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-03</span><span class=\"status\">online</span><span class=\"cpu\">21</span></article>"
+      },
+      {
+        "key": "root/h04",
+        "html": "<article data-key=\"root/h04\" data-host=\"h04\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-04</span><span class=\"status\">online</span><span class=\"cpu\">28</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 33,
+    "status": "accepted",
+    "effects": [
+      "commit:10"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">5</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  },
+  {
+    "event": 34,
+    "status": "rejected",
+    "effects": [
+      "reject:page"
+    ],
+    "nodes": [
+      {
+        "key": "summary",
+        "html": "<p data-key=\"summary\">page 2/2; total 12; all 16; counts 13,1,2,0,0,0; selected </p>"
+      },
+      {
+        "key": "root/h11",
+        "html": "<article data-key=\"root/h11\" data-host=\"h11\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-11</span><span class=\"status\">online</span><span class=\"cpu\">77</span></article>"
+      },
+      {
+        "key": "root/h12",
+        "html": "<article data-key=\"root/h12\" data-host=\"h12\" data-region=\"root\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-12</span><span class=\"status\">online</span><span class=\"cpu\">5</span></article>"
+      },
+      {
+        "key": "away/h01",
+        "html": "<article data-key=\"away/h01\" data-host=\"h01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">node-01</span><span class=\"status\">offline</span><span class=\"cpu\">99</span></article>"
+      },
+      {
+        "key": "away/z02",
+        "html": "<article data-key=\"away/z02\" data-host=\"z02\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta-stale</span><span class=\"status\">stale</span><span class=\"cpu\">2</span></article>"
+      },
+      {
+        "key": "away/z01",
+        "html": "<article data-key=\"away/z01\" data-host=\"z01\" data-region=\"away\" data-guests=\"0\" data-open=\"false\"><span class=\"name\">zeta&lt;&amp;&quot;&#x27;</span><span class=\"status\">offline</span><span class=\"cpu\">-</span></article>"
+      }
+    ]
+  }
+]
