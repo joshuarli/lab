@@ -1,0 +1,6 @@
+wrong value add-6-1 {"overflow":false,"value":[0,0,0,0,0,0,0,0]} error=
+wrong value add-7-8 {"overflow":true,"value":[255,255,255,255,255,255,255,255]} error=
+wrong value alias-index {"overflow":false,"value":[1,2,3]} error=
+wrong value record-field-alias {"overflow":true,"value":[0,0,0,0,0,0,1,0]} error=
+wrong value append-alias {"overflow":false,"value":[1,2]} error=
+cases=11 success=11 runtime_errors=0 refusals=0 holds=0 functions=55 instructions=2346 errors=5 partial=0

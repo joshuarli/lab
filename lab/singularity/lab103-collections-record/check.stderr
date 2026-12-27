@@ -1,0 +1,1 @@
+xsht check: 12 files in 0.32s (thread time by stage: discover 0.00s, load 0.09s, check 0.81s, lower 0.37s)

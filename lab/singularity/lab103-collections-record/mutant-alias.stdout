@@ -1,0 +1,4 @@
+wrong value alias-index {"overflow":true,"value":[1,9,3]} error=
+wrong value record-field-alias {"overflow":false,"value":[99,0,0,0,0,0,1,0]} error=
+wrong value append-alias {"overflow":true,"value":[1,2,3,4]} error=
+cases=11 success=11 runtime_errors=0 refusals=0 holds=0 functions=55 instructions=2346 errors=3 partial=0
