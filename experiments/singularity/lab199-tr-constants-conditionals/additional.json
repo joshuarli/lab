@@ -1,0 +1,34 @@
+[
+  {
+    "id": "stage3-mixed-constant-true-text",
+    "source": "type Packet = {count: Int, enabled: Bool, label: Str}\nconst SAMPLE = {label: \"雪\", enabled: true, count: -7}\npure main() -> Packet {\n  SAMPLE\n}\nprint (json.encode(main())?)\n",
+    "expected": {
+      "count": -7,
+      "enabled": true,
+      "label": "雪"
+    },
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-mixed-constant-false-empty",
+    "source": "type Packet = {count: Int, enabled: Bool, label: Str}\nconst sample = {enabled: false, count: 0, label: \"\"}\npure main() -> Packet {\n  {count: sample.count, enabled: sample.enabled, label: sample.label}\n}\nprint (json.encode(main())?)\n",
+    "expected": {
+      "count": 0,
+      "enabled": false,
+      "label": ""
+    },
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-lowercase-constant-assignment",
+    "source": "type Count = {major: Int, minor: Int}\nconst origin = {major: 6, minor: 9}\npure main() -> Int {\n  origin = {major: 2, minor: 4}\n  origin.minor\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-mutable-local-shadow-assignment",
+    "source": "type Count = {major: Int, minor: Int}\nconst origin = {major: 6, minor: 9}\npure global_minor() -> Int {\n  origin.minor\n}\npure main() -> Int {\n  var origin = {major: 1, minor: 4}\n  origin = {major: 2, minor: 7}\n  origin.major*100 + origin.minor*10 + global_minor()\n}\nprint main()\n",
+    "expected": 279,
+    "oracle": "success"
+  }
+]
