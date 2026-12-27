@@ -89,6 +89,24 @@ any existing incorrect statement on typed Err binders; no publication
 or throughput claim. Do not correct invalid synthetic syntax without
 preserving receipt and prospectively registering exact mechanical edit.
 
+## Prospective mechanical correction
+
+First run following exact prereg 506cc600f4be508285326de9e899876e31ed99ab:
+all 24 checker invocations had four independent missing module/public
+documentation diagnostics in the two owned modules. Original fixtures,
+check summary/stdout/stderr retained. The non-module diagnostics match
+the preregistered expected codes, and positive cases have no other
+diagnostics; the runtime check did not qualify, so no runtime executed.
+The independent model executed and passed 15 fixed examples, 6144 subset
+checks, 10080 order controls and all three mutants. No rerun of model.
+
+Before any recheck, add exactly two comment lines (module and public
+declaration doc with separating blank) to alpha.xsh and beta.xsh in
+corrected-fixtures; all other fixture and oracle bytes identical. No
+semantic or acceptance change. Verify source transformations, repeat
+24 checks and run the same single owned runtime program only if check
+succeeds. Preserve original diagnostics and results.
+
 ## Results
 
 Pending.
