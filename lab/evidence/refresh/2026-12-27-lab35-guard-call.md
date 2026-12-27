@@ -151,3 +151,96 @@ Patch SHA
 `adfe4d86ce59107a7effb813830a03ec799b74605e3a0b2b64b0eb18dc1f1a9b`.
 Independent legality fixture SHA
 `fcccef646ba03052cacd54dd485fdf6189a22e05ee70be7a30f2a6bddd0f8ee2`.
+
+### Actual result — 2026-12-27 UTC
+
+Corrected exact parser-control blob
+`d1d79f15a4c80a4ee34a4dda746a8880b12f793b`,
+SHA-256 `c80f87cc63e3fe539a709dff0acf3013711a8a28db63b5293badc12a990461d7`.
+Both corrected b293 checker arms exited 0. Exact A/B source comparison
+showed only the registered one-line change; no edits to current XTS
+checkout, no product branch or consumer repin. Four actual b293 runs
+(A/B ordinary and forced-frame requested) exited0, stderr empty; all 14
+projected parser/emit rows exactly byte-identical across all four
+(56 observations, one common 14-row output). No forced/native route
+witness emitted, no timing claim. The
+[actual common output](2026-12-27-lab35-parser-controls.jsonl) is 4,207
+bytes, Git blob `89b9036dcb6a7c801e00fb35db210407d6af8fd0`, SHA-256
+`ce9756fa9a96c18dfddab0c745f2d670c738222d9c78743ece778061315642b5`;
+all four empty stderr SHA-256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+The actual projection included 10 no-diagnostic/emitted cases and four
+diagnostic/no-emission cases:
+- escaped yield TS1260 syntax span16..26;
+- non-generator word TS1163 semantic span15..20;
+- inherited arrow TS1005 syntax span22..23;
+- inherited unary TS1109 syntax span29..34.
+
+All independent required positive and two exact inherited failure
+assertions held, including diagnostic messages. The oracle projects
+statement count, exact emitted code and source mappings, diagnostic
+category/code/message/span, selected flags and side-table counts, not
+entire AST identity or every internal emission failure detail. The prior
+profile was not rerun; no new observed actual false-guard frequency.
+
+The independent current 4201 legality checker exited0 as originally
+registered. Actual isolated ordinary and forced-frame requested executions
+passed **22/22** literal oracle rows, **11/11** cross-mode status/stdout/
+stderr parity. Six expected fatal rows, no signal or watchdog.
+Two `total` controls each assert seven paired values and retained vs
+updated history 7 vs 8. When the candidate true path reads an invalid
+history index, source original and specialized both exit3 with the
+identical diagnostic and exact source span at legality-controls.xsh:8:3.
+The deceptive generalized transformations:
+- false guard: original evaluates arg,second before guard; naive caller
+  predicate loses second;
+- true guard: original arg,second once; naive repeated receiver reads
+  call the arg producer three times;
+- later checked arg before false guard: original arg,failure,defer and
+  error; naive arg and returned success;
+- later checked arithmetic failure: original division-by-zero exit3
+  at its argument expression (line81:33), naive successful false.
+Every mode exactly matches the preregistered outcomes. These eight
+negative divergences across modes are deliberate, not product defects.
+
+[Path-normalized actual independent receipt](2026-12-27-lab35-legality-controls.jsonl)
+22 rows, 4,595 bytes, Git blob `2182e1311a7d5063dfe7e3ee3d53d0dbbc78c8bb`,
+SHA-256 `0a4a602f9b1802cc974717338c12b686adf990e5695610920c5104e470bcdffd`.
+Raw local receipt SHA
+`9b8ee0523c7f70d1a039ca93e7bbd0bc82a6028b312e7c405a38f7175d8b1b3c`.
+Only scratch prefix and executable location are normalized. To reproduce,
+run each recorded `args` in its own empty cwd with pinned current
+interpreter and normal/forced env, 10s watchdog; no model/author/fleet
+program execution beyond the independently authored parser invocation.
+
+### Local admission rule and decision
+
+Only a direct known call whose first dominating branch false-returns may
+be considered, with independently authenticated unchanged concrete input
+slot, exact typed field selectors and total guard expressions. The exact
+callsite's preceding control path and minimum condition stay first.
+Actual Cursor.kind is checked enum, text Str, with no unknown projection;
+the retained historical snapshot must remain available if needed. Read
+the same version; do not move guard across mutation, reordering, checked
+error, cleanup or earlier evaluation. If false after the existing
+argument evaluation obligations, candidate may avoid the expensive
+materialization/entry only if exact verifier, failure span, observer and
+poll contract admits that route. If true, unchanged callee body, same
+arguments, exact one-evaluation and snapshot behavior. All nontrivial
+argument expressions, later args, unknown width/erased type, externally
+owned resources, captures or effectful guards require independent proof
+or refusal. A callee's initial return predicate tells nothing about
+effects incurred while entering it.
+
+No optimization is authorized or demonstrated: source guard analogy on
+14 cases plus actual negative source controls establishes bounded
+semantic evidence, not execution checkpoint parity or native cost.
+Selected one prior profile site represents only 0.9486% of parent
+allocation attribution and 0.1937% of its inclusive time, both before
+any unknown fraction of false guards or duplicate true-guard cost.
+This does not warrant a bespoke standalone patch. **Refine** the
+admission constraint, reject general skipped/duplicated call operands, and
+defer implementation to a broader verified entry-specialization
+opportunity if an actual material end-to-end benefit, false frequency,
+typed dominance/version/observation and cancellation qualification are
+shown. No compiler build, product patch, new model or sealed task run.
