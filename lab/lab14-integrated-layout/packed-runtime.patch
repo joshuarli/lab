@@ -1,0 +1,434 @@
+--- a/src/runtime/eval.rs
++++ b/src/runtime/eval.rs
+@@ -2652,20 +2652,144 @@
+     }
+ }
+ 
++// LAB14 experimental exact structural shape: four full-width signed Ints and
++// one optional record of four full-width Ints. Names/order come from the
++// value, never a donor type, field spelling or module. No nominal projection.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct PackedRecordRow {
++    ints: [i64; 4],
++    optional: Option<[i64; 4]>,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub(super) struct PackedRecords {
++    names: [Name; 5],
++    optional_index: usize,
++    nested_names: Option<[Name; 4]>,
++    rows: Vec<PackedRecordRow>,
++}
++
++// Runtime-only research switch. Cache process decision before installing any
++// native entries so a later script environment change cannot admit this layout
++// into the native record ABI. Defaults off, including any unrecognised value.
++pub(crate) fn lab14_packed_records_enabled() -> bool {
++    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ENABLED.get_or_init(|| std::env::var_os("XSH_LAB14_PACKED_RECORDS").as_deref() == Some(std::ffi::OsStr::new("1")))
++}
++
++impl Drop for PackedRecords {
++    fn drop(&mut self) { self.trace("drop"); }
++}
++
++impl PackedRecords {
++    // Separate opt-in witness run only; no output unless trace flag exactly 1.
++    // Pointer identity is process-local. A partial rejected stack construction
++    // may drop without ever being registered; ignore these in witness parser.
++    fn trace(&self, event: &str) {
++        static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if *ENABLED.get_or_init(|| std::env::var_os("XSH_LAB14_PACKED_TRACE").as_deref() == Some(std::ffi::OsStr::new("1"))) {
++            eprintln!("xsh-lab14-packed\t{event}\t{:p}\t{}\t{}\t{}\t{}",
++                self, self.rows.len(), self.rows.capacity(),
++                std::mem::size_of::<PackedRecordRow>(), std::mem::size_of::<PackedRecords>());
++        }
++    }
++
++    fn from_items(items: &[LoweredValue]) -> Option<Self> {
++        let LoweredValue::RecordVec(first) = items.first()? else { return None; };
++        if first.len() != 5 { return None; }
++        let names = std::array::from_fn(|i| first[i].0);
++        if names.iter().enumerate().any(|(i, name)| names[..i].contains(name)) { return None; }
++        let optional_index = first.iter().position(|(_, value)| !matches!(value, LoweredValue::Int(_)))?;
++        let mut packed = Self { names, optional_index, nested_names: None, rows: Vec::with_capacity(items.len()) };
++        for item in items {
++            let (row, nested_names) = packed.encode(item)?;
++            packed.nested_names = nested_names;
++            packed.rows.push(row);
++        }
++        Some(packed)
++    }
++
++    // Exact observed shape; reject heterogeneous names, order, extra fields,
++    // missing fields, null scalar cells and non-integer values. An initially
++    // all-null optional position can learn one nested shape on a later
++    // successful row insertion; previous null rows remain unchanged.
++    fn encode(&self, value: &LoweredValue) -> Option<(PackedRecordRow, Option<[Name;4]>)> {
++        let LoweredValue::RecordVec(fields) = value else { return None; };
++        if fields.len() != self.names.len() || fields.iter().zip(self.names).any(|((name, _), expected)| *name != expected) { return None; }
++        let mut ints = [0;4];
++        let mut scalar_index = 0;
++        let mut nested_names = self.nested_names;
++        let mut optional = None;
++        for (index, (_, value)) in fields.iter().enumerate() {
++            if index == self.optional_index {
++                match value {
++                    LoweredValue::Null => {}
++                    LoweredValue::RecordVec(nested) => {
++                        if nested.len() != 4 { return None; }
++                        let names = std::array::from_fn(|i| nested[i].0);
++                        if names.iter().enumerate().any(|(i, name)| names[..i].contains(name))
++                            || nested_names.is_some_and(|existing| existing != names) { return None; }
++                        let mut nested_ints = [0;4];
++                        for (dst, (_, value)) in nested_ints.iter_mut().zip(nested.iter()) {
++                            let LoweredValue::Int(number) = value else { return None; };
++                            *dst = *number;
++                        }
++                        nested_names = Some(names);
++                        optional = Some(nested_ints);
++                    }
++                    _ => return None,
++                }
++            } else {
++                let LoweredValue::Int(number) = value else { return None; };
++                ints[scalar_index] = *number;
++                scalar_index += 1;
++            }
++        }
++        Some((PackedRecordRow { ints, optional }, nested_names))
++    }
++
++    fn get(&self, index: usize) -> Option<LoweredValue> {
++        let row = self.rows.get(index)?;
++        self.trace("read-materialize");
++        let mut fields = Vec::with_capacity(5);
++        let mut scalar_index = 0;
++        for (i, name) in self.names.iter().copied().enumerate() {
++            let value = if i == self.optional_index {
++                match row.optional {
++                    None => LoweredValue::Null,
++                    Some(ints) => {
++                        let names = self.nested_names.expect("present row has its validated nested shape");
++                        LoweredValue::RecordVec(Arc::new(names.into_iter().zip(ints.into_iter().map(LoweredValue::Int)).collect()))
++                    }
++                }
++            } else {
++                let value = LoweredValue::Int(row.ints[scalar_index]);
++                scalar_index += 1;
++                value
++            };
++            fields.push((name, value));
++        }
++        Some(LoweredValue::RecordVec(Arc::new(fields)))
++    }
++}
++
+ #[derive(Clone, Debug, PartialEq)]
+ pub(super) enum DenseList {
+     Ints(Arc<Vec<i64>>),
+     OptInts(Arc<DenseOptInts>),
++    Records(Arc<PackedRecords>),
+ }
+ 
+ impl DenseList {
+     fn len(&self) -> usize {
+-        match self { Self::Ints(values) => values.len(), Self::OptInts(values) => values.len() }
++        match self { Self::Ints(values) => values.len(), Self::OptInts(values) => values.len(), Self::Records(values) => values.rows.len() }
+     }
+ 
++    fn is_packed_record(&self) -> bool { matches!(self, Self::Records(_)) }
++
+     fn has_null(&self) -> bool {
+         match self {
+-            Self::Ints(_) => false,
++            Self::Ints(_) | Self::Records(_) => false,
+             Self::OptInts(values) => (0..values.len()).any(|index| !values.is_present(index)),
+         }
+     }
+@@ -2673,6 +2797,7 @@
+     fn get(&self, index: usize) -> Option<LoweredValue> {
+         match self {
+             Self::Ints(values) => values.get(index).map(|value| LoweredValue::Int(*value)),
++            Self::Records(values) => values.get(index),
+             Self::OptInts(values) => {
+                 if index >= values.len() { return None; }
+                 Some(if values.is_present(index) { LoweredValue::Int(values.values[index]) } else { LoweredValue::Null })
+@@ -2685,6 +2810,17 @@
+     }
+ 
+     fn from_list_items(items: Vec<LoweredValue>) -> Result<Self, Vec<LoweredValue>> {
++        if matches!(items.first(), Some(LoweredValue::RecordVec(_))) {
++            if !lab14_packed_records_enabled() { return Err(items); }
++            return match PackedRecords::from_items(&items) {
++                Some(records) => {
++                    let records = Arc::new(records);
++                    records.trace("pack");
++                    Ok(Self::Records(records))
++                }
++                None => Err(items),
++            };
++        }
+         if items
+             .iter()
+             .any(|item| !matches!(item, LoweredValue::Int(_) | LoweredValue::Null))
+@@ -2715,6 +2851,7 @@
+         match (self, other) {
+             (Self::Ints(left), Self::Ints(right)) => Arc::ptr_eq(left, right),
+             (Self::OptInts(left), Self::OptInts(right)) => Arc::ptr_eq(left, right),
++            (Self::Records(left), Self::Records(right)) => Arc::ptr_eq(left, right),
+             _ => false,
+         }
+     }
+@@ -2723,12 +2860,21 @@
+         match self {
+             Self::Ints(values) => (values.len() * std::mem::size_of::<i64>()) as u64,
+             Self::OptInts(values) => (values.values.len() * std::mem::size_of::<i64>() + values.present.len() * 8) as u64,
++            Self::Records(values) => (std::mem::size_of::<PackedRecords>() + values.rows.capacity() * std::mem::size_of::<PackedRecordRow>()) as u64,
+         }
+     }
+ 
+     fn slice(&self, start: usize, end: usize) -> Self {
+         match self {
+             Self::Ints(values) => Self::Ints(Arc::new(values[start..end].to_vec())),
++            Self::Records(values) => {
++                let records = Arc::new(PackedRecords {
++                    names: values.names, optional_index: values.optional_index,
++                    nested_names: values.nested_names, rows: values.rows[start..end].to_vec(),
++                });
++                records.trace("pack-slice");
++                Self::Records(records)
++            }
+             Self::OptInts(values) => {
+                 let mut present = vec![0u64; (end - start).div_ceil(64)];
+                 for index in start..end {
+@@ -2741,6 +2887,17 @@
+ 
+     fn push_scalar(&mut self, value: LoweredValue) -> Result<(), LoweredValue> {
+         match self {
++            Self::Records(records) => {
++                let Some((row, nested_names)) = records.encode(&value) else {
++                    records.trace("fallback-push");
++                    return Err(value);
++                };
++                let records = Arc::make_mut(records);
++                records.nested_names = nested_names;
++                records.rows.push(row);
++                records.trace("push");
++                Ok(())
++            }
+             Self::Ints(_) => match value {
+                 LoweredValue::Int(number) => {
+                     if let Self::Ints(values) = self { Arc::make_mut(values).push(number); }
+@@ -2780,6 +2937,18 @@
+ 
+     fn assign(&mut self, index: usize, value: &LoweredValue) -> Result<(), ()> {
+         match self {
++            Self::Records(records) => {
++                if index >= records.rows.len() { return Err(()); }
++                let Some((row, nested_names)) = records.encode(value) else {
++                    records.trace("fallback-store");
++                    return Err(());
++                };
++                let records = Arc::make_mut(records);
++                records.nested_names = nested_names;
++                records.rows[index] = row;
++                records.trace("store");
++                Ok(())
++            }
+             Self::Ints(values) => match value {
+                 LoweredValue::Int(new) => { Arc::make_mut(values)[index] = *new; Ok(()) }
+                 _ => Err(()),
+@@ -2878,6 +3047,7 @@
+         LoweredValue::Path(p) => p.bytes.capacity() as u64,
+         LoweredValue::List(v) => (v.capacity() * std::mem::size_of::<LoweredValue>()) as u64 + v.iter().map(|v| retained_bytes(v, seen)).sum::<u64>(),
+         LoweredValue::SharedList(v) if arc(v, seen) => (v.capacity() * std::mem::size_of::<LoweredValue>()) as u64 + v.iter().map(|v| retained_bytes(v, seen)).sum::<u64>(),
++        LoweredValue::DenseList(DenseList::Records(v)) if !arc(v, seen) => 0,
+         LoweredValue::DenseList(v) => v.retained_bytes(),
+         LoweredValue::Record(v) | LoweredValue::Module(v) if arc(v, seen) => v.iter().map(|(k, v)| (std::mem::size_of::<(Arc<str>, LoweredValue)>() as u64) + if arc(k, seen) { k.len() as u64 } else { 0 } + retained_bytes(v, seen)).sum(),
+         LoweredValue::RecordVec(v) if arc(v, seen) => (v.capacity() * std::mem::size_of::<(Name, LoweredValue)>()) as u64 + v.iter().map(|(_, v)| retained_bytes(v, seen)).sum::<u64>(),
+@@ -3241,6 +3411,13 @@
+                 lowered_record_vec_eq_stats_value(right, left)
+             }
+             (Self::Module(left), Self::Module(right)) => left == right,
++            (Self::DenseList(left), Self::DenseList(right)) if left.is_packed_record() || right.is_packed_record() => {
++                left.len() == right.len() && (0..left.len()).all(|i| left.get(i) == right.get(i))
++            }
++            (Self::DenseList(left), Self::List(right)) if left.is_packed_record() => left.to_values() == *right,
++            (Self::List(left), Self::DenseList(right)) if right.is_packed_record() => *left == right.to_values(),
++            (Self::DenseList(left), Self::SharedList(right)) if left.is_packed_record() => left.to_values() == **right,
++            (Self::SharedList(left), Self::DenseList(right)) if right.is_packed_record() => **left == right.to_values(),
+             (Self::List(left), Self::List(right)) => left == right,
+             (Self::List(left), Self::SharedList(right)) => left == right.as_ref(),
+             (Self::SharedList(left), Self::List(right)) => left.as_ref() == right,
+@@ -3316,7 +3493,13 @@
+             }
+             true
+         }
+-        (LoweredValue::DenseList(left), LoweredValue::DenseList(right)) => left == right,
++        (LoweredValue::DenseList(left), LoweredValue::DenseList(right)) => {
++            if left.is_packed_record() || right.is_packed_record() {
++                left.len() == right.len() && (0..left.len()).all(|i| {
++                    lowered_values_semantically_equal(&left.get(i).expect("in range"), &right.get(i).expect("in range"))
++                })
++            } else { left == right }
++        },
+         (LoweredValue::DenseList(left), right @ (LoweredValue::List(_) | LoweredValue::SharedList(_))) => {
+             let left = left.to_values();
+             match right {
+@@ -12291,7 +12474,50 @@
+ 
+ #[cfg(test)]
+ mod lowered_value_layout_tests {
+-    use super::{DenseList, LoweredValue};
++    use super::{DenseList, LoweredValue, Name, Arc, PackedRecords, lowered_values_semantically_equal};
++
++    fn row(ints: [i64;4], nested: Option<[i64;4]>) -> LoweredValue {
++        let nested = nested.map_or(LoweredValue::Null, |values| {
++            LoweredValue::RecordVec(Arc::new(["p", "q", "r", "s"].into_iter().zip(values).map(|(name, value)| (Name::intern(name), LoweredValue::Int(value))).collect()))
++        });
++        let mut fields: Vec<_> = ["a", "b", "c", "d"].into_iter().zip(ints)
++            .map(|(name, value)| (Name::intern(name), LoweredValue::Int(value))).collect();
++        fields.insert(2, (Name::intern("e"), nested));
++        LoweredValue::RecordVec(Arc::new(fields))
++    }
++
++    #[test]
++    fn packed_record_exact_shape_preserves_snapshots_and_fallback() {
++        let original = row([i64::MIN, i64::MAX, -1, 4294967296], None);
++        let present = row([0,0,0,0], Some([i64::MAX,i64::MIN,0,-1]));
++        let boxed = vec![original.clone();16];
++        let mut packed = DenseList::Records(Arc::new(PackedRecords::from_items(&boxed).unwrap()));
++        assert!(packed.is_packed_record());
++        let snapshot = packed.clone();
++        assert!(packed.shares_backing(&snapshot));
++        assert!(packed.assign(0, &present).is_ok());
++        assert!(!packed.shares_backing(&snapshot));
++        assert_eq!(packed.get(0), Some(present.clone()));
++        assert_eq!(snapshot.get(0), Some(original.clone()));
++        assert!(packed.push_scalar(present.clone()).is_ok());
++        assert_eq!(packed.len(),17);
++        assert_eq!(packed.slice(16,17).get(0), Some(present.clone()));
++        let LoweredValue::RecordVec(fields) = original.clone() else { unreachable!() };
++        let mut wide = fields.as_ref().clone();
++        wide.push((Name::intern("extra"), LoweredValue::Int(1)));
++        let wide = LoweredValue::RecordVec(Arc::new(wide));
++        let prior = packed.to_values();
++        assert!(packed.assign(0,&wide).is_err());
++        assert!(packed.push_scalar(wide.clone()).is_err());
++        assert_eq!(packed.to_values(),prior);
++        let mut mixed = boxed.clone();
++        mixed.push(wide);
++        assert!(PackedRecords::from_items(&mixed).is_none());
++        let plain = LoweredValue::List(boxed);
++        let dense = LoweredValue::DenseList(snapshot);
++        assert_eq!(plain,dense);
++        assert!(lowered_values_semantically_equal(&plain,&dense));
++    }
+ 
+     #[test]
+     fn dense_lists_keep_lowered_values_at_thirty_two_bytes() {
+--- a/src/runtime/eval/type_view.rs
++++ b/src/runtime/eval/type_view.rs
+@@ -467,6 +467,12 @@
+         | Type::Unit | Type::Tag(_) => value.scalar_type().as_ref() == Some(ty),
+         Type::EnvPathList => accepts_contract(value, RetainedValueContract::EnvironmentPathList, path),
+         Type::List(item) => match value {
++            ValueView::Lowered(LoweredValue::DenseList(items)) if items.is_packed_record() => {
++                (0..items.len()).all(|i| {
++                    let row = items.get(i).expect("packed row in range");
++                    child(ValueView::Lowered(&row), item, path, SchemaComponent::Item, accepts_contract)
++                })
++            }
+             ValueView::Lowered(LoweredValue::DenseList(items)) => {
+                 let int = LoweredValue::Int(0);
+                 let null = LoweredValue::Null;
+--- a/src/runtime/eval/lowered_run.rs
++++ b/src/runtime/eval/lowered_run.rs
+@@ -5395,6 +5395,9 @@
+                 None => false,
+             })
+         }
++        (LoweredValue::DenseList(dense), Type::List(item)) if dense.is_packed_record() => {
++            (0..dense.len()).all(|i| lowered_value_fits(&dense.get(i).expect("packed row in range"), item))
++        }
+         (LoweredValue::DenseList(dense), Type::List(item)) => {
+             let int = LoweredValue::Int(0);
+             let null = LoweredValue::Null;
+--- a/src/runtime/eval/lowered_run/indexed_run/assignments.rs
++++ b/src/runtime/eval/lowered_run/indexed_run/assignments.rs
+@@ -308,8 +308,16 @@
+                 })?
+             }
+             (ResolvedAssignStep::List(index), LoweredValue::DenseList(list)) => {
+-                if list.get(*index as usize).is_none() {
++                let Some(mut row) = list.get(*index as usize) else {
+                     return Err(RuntimeError::new("index-out-of-range", "list index").with_span(span));
++                };
++                if list.is_packed_record() && position + 1 < path.len() {
++                    // A nested record is an ordinary detached row. Validate and
++                    // apply the complete suffix before writing back exactly one
++                    // row. Existing whole-row checked store handles mismatch
++                    // fallback and COW; original aliases and error span survive.
++                    apply_indexed_path_assignment(&mut row, &path[position + 1..], op, value, singleton, check, span)?;
++                    return apply_indexed_path_assignment(root, &path[..=position], AssignOp::Set, row, false, None, span);
+                 }
+                 if position + 1 == path.len() && op == AssignOp::Set {
+                     break;
+--- a/src/runtime/eval/indexed/full.rs
++++ b/src/runtime/eval/indexed/full.rs
+@@ -24670,6 +24670,9 @@
+         LoweredValue::Set(values) => values.len().checked_add(1),
+         LoweredValue::List(values) => children(&mut values.iter()),
+         LoweredValue::SharedList(values) => children(&mut values.iter()),
++        // Packed RecordVec rows have the same fail-closed prepared-constant
++        // admission as their ordinary nonpacked RecordVec form.
++        LoweredValue::DenseList(values) if values.is_packed_record() => None,
+         LoweredValue::DenseList(values) => values.len().checked_add(1),
+         LoweredValue::Record(values) => children(&mut values.values()),
+         LoweredValue::Map(values) => children(&mut values.values())?.checked_add(values.len()),
+--- a/experiments/native-lex/start.rs
++++ b/experiments/native-lex/start.rs
+@@ -52,6 +52,9 @@
+ /// Checks, lowers and verifies a script as a run would, with all of its commands.
+ /// The error is what the run would have printed.
+ pub fn package(script: &str) -> Result<Package, String> {
++    if crate::runtime::eval::lab14_packed_records_enabled() {
++        return Err("LAB14 packed records are interpreter-only; unset XSH_LAB14_PACKED_RECORDS for native packaging".into());
++    }
+     let options = RunOptions { script: script.into(), args: Vec::new(), coverage_trace_dir: None };
+     let failed = |output: ScriptOutput| String::from_utf8_lossy(&output.stderr).into_owned();
+     let prepared = match try_prepare_program_observed(&options, None, CliLowering::EveryEntry, || {}) {
+@@ -98,6 +101,9 @@
+ 
+     /// Runs the program as this process's program.
+     pub fn run(&self, args: Vec<OsString>) -> ScriptOutput {
++        if crate::runtime::eval::lab14_packed_records_enabled() {
++            return ScriptOutput { status: 2, stdout: Vec::new(), stderr: text_bytes("LAB14 packed records are interpreter-only; unset XSH_LAB14_PACKED_RECORDS for native execution\n") };
++        }
+         let Some(sources) = restore(self.sources) else {
+             return ScriptOutput { status: 2, stdout: Vec::new(), stderr: text_bytes("the sources in this executable are damaged\n") };
+         };
+--- a/experiments/native-lex/runtime.rs
++++ b/experiments/native-lex/runtime.rs
+@@ -868,6 +868,9 @@
+     pub(crate) fn install_native<I: Send + Sync + 'static>(
+         &mut self, natives: &'static [Native<I>], constants: fn(&Runtime<'_>) -> Result<I, String>,
+     ) -> Result<(), String> {
++        if super::lab14_packed_records_enabled() {
++            return Err("LAB14 packed records are interpreter-only".into());
++        }
+         let program = Arc::clone(self.indexed_program.as_ref().ok_or("no program")?);
+         let _symbols = program.symbol_owner().enter();
+         Table::install(&Runtime::new(self, &program), natives, constants)
+@@ -899,6 +902,9 @@
+ 
+ impl Program {
+     pub fn load(path: &str, text: &str) -> Result<Self, String> {
++        if super::lab14_packed_records_enabled() {
++            return Err("LAB14 packed records are interpreter-only; unset XSH_LAB14_PACKED_RECORDS for native verification".into());
++        }
+         let mut sources = SourceMap::new();
+         let source = sources.add_file(path, text);
+         let parsed = Parser::parse_source_arena_only(source, text);
