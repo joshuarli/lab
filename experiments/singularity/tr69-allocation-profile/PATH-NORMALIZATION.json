@@ -1,0 +1,17 @@
+{
+  "scope": "Only private command and working-directory prefixes normalized. Raw profiles, stdout, stderr, attribution untouched. Original hashes retained; substitutions reversible against private prefix.",
+  "records": [
+    {
+      "file": "evidence-amended/A1.receipt.json",
+      "original_sha256": "0bd71edcc0135c329b48493ee0e9aecadcc1f76c7b08059577267c42bdc8be35",
+      "normalized_sha256": "012e1fb51338c1706a8354e04c77ccde85df8f62da8cb9636cb4dd1bedad53cb",
+      "path_substitutions": 4
+    },
+    {
+      "file": "evidence-amended/A2.receipt.json",
+      "original_sha256": "d443d1b75f308d47f17da9d6f84f0eb600ca34360fda1d41bff2ea7e0714ff6d",
+      "normalized_sha256": "a0cf3328abf7f45a855421c19206578589c0fcc3a9a418fac708ffac91aaa78d",
+      "path_substitutions": 4
+    }
+  ]
+}

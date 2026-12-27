@@ -1,0 +1,2051 @@
+{
+  "A1": {
+    "roots": {
+      "compile": {
+        "index": 1,
+        "calls": 69,
+        "alloc_bytes": 759753622,
+        "alloc_count": 4221117,
+        "incoming": []
+      },
+      "execute_mode": {
+        "index": 403,
+        "calls": 69,
+        "alloc_bytes": 302569780,
+        "alloc_count": 3382912,
+        "incoming": []
+      },
+      "prepare_mode": {
+        "index": 404,
+        "calls": 69,
+        "alloc_bytes": 277297784,
+        "alloc_count": 3160840,
+        "incoming": [
+          {
+            "caller": 403,
+            "callee": 404,
+            "calls": 69
+          }
+        ]
+      },
+      "run_prepared": {
+        "index": 450,
+        "calls": 69,
+        "alloc_bytes": 25232152,
+        "alloc_count": 221696,
+        "incoming": [
+          {
+            "caller": 403,
+            "callee": 450,
+            "calls": 69
+          }
+        ]
+      }
+    },
+    "shared_graph_node_counts": {
+      "compile/prepare_mode": 60,
+      "compile/run_prepared": 0,
+      "prepare_mode/run_prepared": 0
+    },
+    "aggregate_nonrecursive_disjoint_site_sum": {
+      "calls": 830,
+      "alloc_bytes": 1389968,
+      "alloc_count": 12003,
+      "inclusive_share_pct": 5.508717607598433
+    },
+    "sites": {
+      "2": {
+        "index": 2,
+        "file": "lexer.xsh",
+        "name": "lex_flat",
+        "line": 395,
+        "calls": 69,
+        "alloc_bytes": 360809690,
+        "alloc_count": 1231535,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 2,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 47.49035470870055
+      },
+      "159": {
+        "index": 159,
+        "file": "pipeline.xsh",
+        "name": "source_token_view",
+        "line": 813,
+        "calls": 483,
+        "alloc_bytes": 10943400,
+        "alloc_count": 145392,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 159,
+            "calls": 483
+          }
+        ],
+        "inclusive_share_pct": 1.4403879998876794
+      },
+      "162": {
+        "index": 162,
+        "file": "control_parser.xsh",
+        "name": "parse_local_tokens",
+        "line": 182,
+        "calls": 483,
+        "alloc_bytes": 142835878,
+        "alloc_count": 1193667,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 162,
+            "calls": 483
+          }
+        ],
+        "inclusive_share_pct": 18.800289181115613
+      },
+      "374": {
+        "index": 374,
+        "file": "pipeline.xsh",
+        "name": "verify_program",
+        "line": 803,
+        "calls": 69,
+        "alloc_bytes": 59283444,
+        "alloc_count": 724092,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 374,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 7.802982741160265
+      },
+      "408": {
+        "index": 408,
+        "file": "pipeline.xsh",
+        "name": "generate_init",
+        "line": 1156,
+        "calls": 69,
+        "alloc_bytes": 140011156,
+        "alloc_count": 1631356,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 404,
+            "callee": 408,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 50.491263933072034
+      },
+      "409": {
+        "index": 409,
+        "file": "pipeline.xsh",
+        "name": "authenticate_shape",
+        "line": 1132,
+        "calls": 69,
+        "alloc_bytes": 109365480,
+        "alloc_count": 1255819,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 408,
+            "callee": 409,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 39.439723759206096
+      },
+      "411": {
+        "index": 411,
+        "file": "pipeline.xsh",
+        "name": "verify_program",
+        "line": 803,
+        "calls": 138,
+        "alloc_bytes": 118716240,
+        "alloc_count": 1448406,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 409,
+            "callee": 411,
+            "calls": 69
+          },
+          {
+            "caller": 435,
+            "callee": 411,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 42.8118242733595
+      },
+      "434": {
+        "index": 434,
+        "file": "pipeline.xsh",
+        "name": "verify_init",
+        "line": 1162,
+        "calls": 69,
+        "alloc_bytes": 137018376,
+        "alloc_count": 1527564,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 404,
+            "callee": 434,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 49.41199818603671
+      },
+      "435": {
+        "index": 435,
+        "file": "pipeline.xsh",
+        "name": "authenticate_shape",
+        "line": 1132,
+        "calls": 69,
+        "alloc_bytes": 109086840,
+        "alloc_count": 1255059,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 434,
+            "callee": 435,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 39.33923972504591
+      },
+      "453": {
+        "index": 453,
+        "file": "pipeline.xsh",
+        "name": "execute_function",
+        "line": 1208,
+        "calls": 69,
+        "alloc_bytes": 24916228,
+        "alloc_count": 220415,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 451,
+            "callee": 453,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 98.74793081462096
+      },
+      "457": {
+        "index": 457,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 1262,
+        "alloc_bytes": 948244,
+        "alloc_count": 9689,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 457,
+            "calls": 731
+          },
+          {
+            "caller": 464,
+            "callee": 457,
+            "calls": 531
+          }
+        ],
+        "inclusive_share_pct": 3.758078185324819
+      },
+      "458": {
+        "index": 458,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 2242,
+        "alloc_bytes": 1005288,
+        "alloc_count": 11217,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 457,
+            "callee": 458,
+            "calls": 1262
+          },
+          {
+            "caller": 480,
+            "callee": 458,
+            "calls": 309
+          },
+          {
+            "caller": 482,
+            "callee": 458,
+            "calls": 389
+          },
+          {
+            "caller": 484,
+            "callee": 458,
+            "calls": 186
+          },
+          {
+            "caller": 486,
+            "callee": 458,
+            "calls": 27
+          },
+          {
+            "caller": 488,
+            "callee": 458,
+            "calls": 8
+          },
+          {
+            "caller": 490,
+            "callee": 458,
+            "calls": 19
+          },
+          {
+            "caller": 491,
+            "callee": 458,
+            "calls": 1
+          },
+          {
+            "caller": 506,
+            "callee": 458,
+            "calls": 41
+          }
+        ],
+        "inclusive_share_pct": 3.984154819612691
+      },
+      "460": {
+        "index": 460,
+        "file": "pipeline.xsh",
+        "name": "field_value",
+        "line": 38,
+        "calls": 778,
+        "alloc_bytes": 187144,
+        "alloc_count": 1559,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 460,
+            "calls": 524
+          },
+          {
+            "caller": 464,
+            "callee": 460,
+            "calls": 254
+          }
+        ],
+        "inclusive_share_pct": 0.741688620138306
+      },
+      "461": {
+        "index": 461,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 577,
+        "alloc_bytes": 977312,
+        "alloc_count": 8440,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 461,
+            "calls": 450
+          },
+          {
+            "caller": 464,
+            "callee": 461,
+            "calls": 127
+          }
+        ],
+        "inclusive_share_pct": 3.8732804082664054
+      },
+      "462": {
+        "index": 462,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 830,
+        "alloc_bytes": 371840,
+        "alloc_count": 4150,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 461,
+            "callee": 462,
+            "calls": 577
+          },
+          {
+            "caller": 504,
+            "callee": 462,
+            "calls": 41
+          },
+          {
+            "caller": 535,
+            "callee": 462,
+            "calls": 127
+          },
+          {
+            "caller": 539,
+            "callee": 462,
+            "calls": 85
+          }
+        ],
+        "inclusive_share_pct": 1.473675332964069
+      },
+      "464": {
+        "index": 464,
+        "file": "pipeline.xsh",
+        "name": "execute_function",
+        "line": 1208,
+        "calls": 213,
+        "alloc_bytes": 21595168,
+        "alloc_count": 231104,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": true,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 464,
+            "calls": 69
+          },
+          {
+            "caller": 464,
+            "callee": 464,
+            "calls": 144
+          }
+        ],
+        "inclusive_share_pct": 85.58591435245
+      },
+      "465": {
+        "index": 465,
+        "file": "pipeline.xsh",
+        "name": "read_field",
+        "line": 39,
+        "calls": 761,
+        "alloc_bytes": 560000,
+        "alloc_count": 5174,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 465,
+            "calls": 1
+          },
+          {
+            "caller": 464,
+            "callee": 465,
+            "calls": 760
+          }
+        ],
+        "inclusive_share_pct": 2.219390561692875
+      },
+      "466": {
+        "index": 466,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 815,
+        "alloc_bytes": 365120,
+        "alloc_count": 4075,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 465,
+            "callee": 466,
+            "calls": 761
+          },
+          {
+            "caller": 540,
+            "callee": 466,
+            "calls": 54
+          }
+        ],
+        "inclusive_share_pct": 1.4470426462237544
+      },
+      "467": {
+        "index": 467,
+        "file": "pipeline.xsh",
+        "name": "binary",
+        "line": 1018,
+        "calls": 1084,
+        "alloc_bytes": 4474116,
+        "alloc_count": 25203,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 467,
+            "calls": 3
+          },
+          {
+            "caller": 464,
+            "callee": 467,
+            "calls": 1081
+          }
+        ],
+        "inclusive_share_pct": 17.731805039855498
+      },
+      "468": {
+        "index": 468,
+        "file": "pipeline.xsh",
+        "name": "bool_value",
+        "line": 34,
+        "calls": 311,
+        "alloc_bytes": 290520,
+        "alloc_count": 2704,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 467,
+            "callee": 468,
+            "calls": 311
+          }
+        ],
+        "inclusive_share_pct": 1.1513881178268108
+      },
+      "469": {
+        "index": 469,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 489,
+        "alloc_bytes": 219072,
+        "alloc_count": 2445,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 468,
+            "callee": 469,
+            "calls": 311
+          },
+          {
+            "caller": 471,
+            "callee": 469,
+            "calls": 162
+          },
+          {
+            "caller": 507,
+            "callee": 469,
+            "calls": 16
+          }
+        ],
+        "inclusive_share_pct": 0.8682255877342527
+      },
+      "471": {
+        "index": 471,
+        "file": "pipeline.xsh",
+        "name": "bool_value",
+        "line": 34,
+        "calls": 162,
+        "alloc_bytes": 153648,
+        "alloc_count": 1401,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 467,
+            "callee": 471,
+            "calls": 162
+          }
+        ],
+        "inclusive_share_pct": 0.6089373589696194
+      },
+      "480": {
+        "index": 480,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 309,
+        "alloc_bytes": 265304,
+        "alloc_count": 2529,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 480,
+            "calls": 309
+          }
+        ],
+        "inclusive_share_pct": 1.051452131391726
+      },
+      "481": {
+        "index": 481,
+        "file": "pipeline.xsh",
+        "name": "arithmetic",
+        "line": 992,
+        "calls": 611,
+        "alloc_bytes": 2523548,
+        "alloc_count": 12225,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 467,
+            "callee": 481,
+            "calls": 611
+          }
+        ],
+        "inclusive_share_pct": 10.001318952105235
+      },
+      "482": {
+        "index": 482,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 389,
+        "alloc_bytes": 375640,
+        "alloc_count": 3399,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 482,
+            "calls": 389
+          }
+        ],
+        "inclusive_share_pct": 1.4887354832041277
+      },
+      "484": {
+        "index": 484,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 186,
+        "alloc_bytes": 188976,
+        "alloc_count": 1674,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 484,
+            "calls": 186
+          }
+        ],
+        "inclusive_share_pct": 0.7489491978329871
+      },
+      "486": {
+        "index": 486,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 27,
+        "alloc_bytes": 25704,
+        "alloc_count": 234,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 486,
+            "calls": 27
+          }
+        ],
+        "inclusive_share_pct": 0.10187002678170297
+      },
+      "488": {
+        "index": 488,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 8,
+        "alloc_bytes": 8128,
+        "alloc_count": 72,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 488,
+            "calls": 8
+          }
+        ],
+        "inclusive_share_pct": 0.03221286872399944
+      },
+      "490": {
+        "index": 490,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 19,
+        "alloc_bytes": 12008,
+        "alloc_count": 133,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 490,
+            "calls": 19
+          }
+        ],
+        "inclusive_share_pct": 0.047590074758585794
+      },
+      "491": {
+        "index": 491,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 1,
+        "alloc_bytes": 82936,
+        "alloc_count": 10,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 491,
+            "calls": 1
+          }
+        ],
+        "inclusive_share_pct": 0.3286917421867148
+      },
+      "504": {
+        "index": 504,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 41,
+        "alloc_bytes": 72464,
+        "alloc_count": 588,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 504,
+            "calls": 41
+          }
+        ],
+        "inclusive_share_pct": 0.287189138683058
+      },
+      "506": {
+        "index": 506,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 41,
+        "alloc_bytes": 33784,
+        "alloc_count": 328,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 506,
+            "calls": 41
+          }
+        ],
+        "inclusive_share_pct": 0.13389266202898586
+      },
+      "507": {
+        "index": 507,
+        "file": "pipeline.xsh",
+        "name": "bool_value",
+        "line": 34,
+        "calls": 16,
+        "alloc_bytes": 10496,
+        "alloc_count": 115,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 507,
+            "calls": 16
+          }
+        ],
+        "inclusive_share_pct": 0.04159772024201503
+      },
+      "520": {
+        "index": 520,
+        "file": "lexer.xsh",
+        "name": "lex_flat",
+        "line": 395,
+        "calls": 188,
+        "alloc_bytes": 5008216,
+        "alloc_count": 16494,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 129,
+            "callee": 520,
+            "calls": 188
+          }
+        ],
+        "inclusive_share_pct": 0.6591894865622635
+      },
+      "529": {
+        "index": 529,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 188,
+        "alloc_bytes": 88064,
+        "alloc_count": 964,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 529,
+            "calls": 188
+          }
+        ],
+        "inclusive_share_pct": 0.349015018615931
+      },
+      "530": {
+        "index": 530,
+        "file": "pipeline.xsh",
+        "name": "nested_field_rows",
+        "line": 44,
+        "calls": 564,
+        "alloc_bytes": 1383092,
+        "alloc_count": 6818,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 530,
+            "calls": 564
+          }
+        ],
+        "inclusive_share_pct": 5.481466662058789
+      },
+      "532": {
+        "index": 532,
+        "file": "pipeline.xsh",
+        "name": "field_value",
+        "line": 38,
+        "calls": 376,
+        "alloc_bytes": 94080,
+        "alloc_count": 776,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 530,
+            "callee": 532,
+            "calls": 376
+          }
+        ],
+        "inclusive_share_pct": 0.372857614364403
+      },
+      "535": {
+        "index": 535,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 127,
+        "alloc_bytes": 191952,
+        "alloc_count": 1700,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 535,
+            "calls": 127
+          }
+        ],
+        "inclusive_share_pct": 0.7607436733894121
+      },
+      "536": {
+        "index": 536,
+        "file": "pipeline.xsh",
+        "name": "nested_read_field",
+        "line": 48,
+        "calls": 139,
+        "alloc_bytes": 654112,
+        "alloc_count": 3488,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 536,
+            "calls": 139
+          }
+        ],
+        "inclusive_share_pct": 2.5923749983750892
+      },
+      "539": {
+        "index": 539,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 85,
+        "alloc_bytes": 148240,
+        "alloc_count": 1275,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 536,
+            "callee": 539,
+            "calls": 85
+          }
+        ],
+        "inclusive_share_pct": 0.5875043872595568
+      },
+      "540": {
+        "index": 540,
+        "file": "pipeline.xsh",
+        "name": "read_field",
+        "line": 39,
+        "calls": 54,
+        "alloc_bytes": 50496,
+        "alloc_count": 420,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 536,
+            "callee": 540,
+            "calls": 54
+          }
+        ],
+        "inclusive_share_pct": 0.2001256175057918
+      }
+    },
+    "profile_sha256": "973337deb11c912ac5b26cf44401679e73b569eaf49f27620f66e02f99614ae0"
+  },
+  "A2": {
+    "roots": {
+      "compile": {
+        "index": 1,
+        "calls": 69,
+        "alloc_bytes": 759754486,
+        "alloc_count": 4221153,
+        "incoming": []
+      },
+      "execute_mode": {
+        "index": 403,
+        "calls": 69,
+        "alloc_bytes": 302567332,
+        "alloc_count": 3382810,
+        "incoming": []
+      },
+      "prepare_mode": {
+        "index": 404,
+        "calls": 69,
+        "alloc_bytes": 277295432,
+        "alloc_count": 3160742,
+        "incoming": [
+          {
+            "caller": 403,
+            "callee": 404,
+            "calls": 69
+          }
+        ]
+      },
+      "run_prepared": {
+        "index": 450,
+        "calls": 69,
+        "alloc_bytes": 25232056,
+        "alloc_count": 221692,
+        "incoming": [
+          {
+            "caller": 403,
+            "callee": 450,
+            "calls": 69
+          }
+        ]
+      }
+    },
+    "shared_graph_node_counts": {
+      "compile/prepare_mode": 60,
+      "compile/run_prepared": 0,
+      "prepare_mode/run_prepared": 0
+    },
+    "aggregate_nonrecursive_disjoint_site_sum": {
+      "calls": 830,
+      "alloc_bytes": 1389968,
+      "alloc_count": 12003,
+      "inclusive_share_pct": 5.508738566528229
+    },
+    "sites": {
+      "2": {
+        "index": 2,
+        "file": "lexer.xsh",
+        "name": "lex_flat",
+        "line": 395,
+        "calls": 69,
+        "alloc_bytes": 360809738,
+        "alloc_count": 1231537,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 2,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 47.490307020049634
+      },
+      "159": {
+        "index": 159,
+        "file": "pipeline.xsh",
+        "name": "source_token_view",
+        "line": 813,
+        "calls": 483,
+        "alloc_bytes": 10944048,
+        "alloc_count": 145419,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 159,
+            "calls": 483
+          }
+        ],
+        "inclusive_share_pct": 1.4404716525754084
+      },
+      "162": {
+        "index": 162,
+        "file": "control_parser.xsh",
+        "name": "parse_local_tokens",
+        "line": 182,
+        "calls": 483,
+        "alloc_bytes": 142835374,
+        "alloc_count": 1193646,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 162,
+            "calls": 483
+          }
+        ],
+        "inclusive_share_pct": 18.800201464029264
+      },
+      "374": {
+        "index": 374,
+        "file": "pipeline.xsh",
+        "name": "verify_program",
+        "line": 803,
+        "calls": 69,
+        "alloc_bytes": 59283636,
+        "alloc_count": 724100,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 1,
+            "callee": 374,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 7.8029991388560225
+      },
+      "408": {
+        "index": 408,
+        "file": "pipeline.xsh",
+        "name": "generate_init",
+        "line": 1156,
+        "calls": 69,
+        "alloc_bytes": 140013100,
+        "alloc_count": 1631437,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 404,
+            "callee": 408,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 50.492393253704954
+      },
+      "409": {
+        "index": 409,
+        "file": "pipeline.xsh",
+        "name": "authenticate_shape",
+        "line": 1132,
+        "calls": 69,
+        "alloc_bytes": 109368216,
+        "alloc_count": 1255933,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 408,
+            "callee": 409,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 39.44104495742288
+      },
+      "411": {
+        "index": 411,
+        "file": "pipeline.xsh",
+        "name": "verify_program",
+        "line": 803,
+        "calls": 138,
+        "alloc_bytes": 118716168,
+        "alloc_count": 1448403,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 409,
+            "callee": 411,
+            "calls": 69
+          },
+          {
+            "caller": 435,
+            "callee": 411,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 42.81216143510074
+      },
+      "434": {
+        "index": 434,
+        "file": "pipeline.xsh",
+        "name": "verify_init",
+        "line": 1162,
+        "calls": 69,
+        "alloc_bytes": 137014224,
+        "alloc_count": 1527391,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 404,
+            "callee": 434,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 49.4109199750539
+      },
+      "435": {
+        "index": 435,
+        "file": "pipeline.xsh",
+        "name": "authenticate_shape",
+        "line": 1132,
+        "calls": 69,
+        "alloc_bytes": 109082640,
+        "alloc_count": 1254884,
+        "phase_reachable": [
+          "prepare_mode"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 434,
+            "callee": 435,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 39.338058767589075
+      },
+      "453": {
+        "index": 453,
+        "file": "pipeline.xsh",
+        "name": "execute_function",
+        "line": 1208,
+        "calls": 69,
+        "alloc_bytes": 24916132,
+        "alloc_count": 220411,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 451,
+            "callee": 453,
+            "calls": 69
+          }
+        ],
+        "inclusive_share_pct": 98.74792605089335
+      },
+      "457": {
+        "index": 457,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 1262,
+        "alloc_bytes": 948244,
+        "alloc_count": 9689,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 457,
+            "calls": 731
+          },
+          {
+            "caller": 464,
+            "callee": 457,
+            "calls": 531
+          }
+        ],
+        "inclusive_share_pct": 3.7580924836247984
+      },
+      "458": {
+        "index": 458,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 2242,
+        "alloc_bytes": 1005288,
+        "alloc_count": 11217,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 457,
+            "callee": 458,
+            "calls": 1262
+          },
+          {
+            "caller": 480,
+            "callee": 458,
+            "calls": 309
+          },
+          {
+            "caller": 482,
+            "callee": 458,
+            "calls": 389
+          },
+          {
+            "caller": 484,
+            "callee": 458,
+            "calls": 186
+          },
+          {
+            "caller": 486,
+            "callee": 458,
+            "calls": 27
+          },
+          {
+            "caller": 488,
+            "callee": 458,
+            "calls": 8
+          },
+          {
+            "caller": 490,
+            "callee": 458,
+            "calls": 19
+          },
+          {
+            "caller": 491,
+            "callee": 458,
+            "calls": 1
+          },
+          {
+            "caller": 506,
+            "callee": 458,
+            "calls": 41
+          }
+        ],
+        "inclusive_share_pct": 3.984169978062826
+      },
+      "460": {
+        "index": 460,
+        "file": "pipeline.xsh",
+        "name": "field_value",
+        "line": 38,
+        "calls": 778,
+        "alloc_bytes": 187144,
+        "alloc_count": 1559,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 460,
+            "calls": 524
+          },
+          {
+            "caller": 464,
+            "callee": 460,
+            "calls": 254
+          }
+        ],
+        "inclusive_share_pct": 0.7416914420291394
+      },
+      "461": {
+        "index": 461,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 577,
+        "alloc_bytes": 977312,
+        "alloc_count": 8440,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 461,
+            "calls": 450
+          },
+          {
+            "caller": 464,
+            "callee": 461,
+            "calls": 127
+          }
+        ],
+        "inclusive_share_pct": 3.8732951448744406
+      },
+      "462": {
+        "index": 462,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 830,
+        "alloc_bytes": 371840,
+        "alloc_count": 4150,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 461,
+            "callee": 462,
+            "calls": 577
+          },
+          {
+            "caller": 504,
+            "callee": 462,
+            "calls": 41
+          },
+          {
+            "caller": 535,
+            "callee": 462,
+            "calls": 127
+          },
+          {
+            "caller": 539,
+            "callee": 462,
+            "calls": 85
+          }
+        ],
+        "inclusive_share_pct": 1.4736809398330442
+      },
+      "464": {
+        "index": 464,
+        "file": "pipeline.xsh",
+        "name": "execute_function",
+        "line": 1208,
+        "calls": 213,
+        "alloc_bytes": 21595120,
+        "alloc_count": 231102,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": true,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 464,
+            "calls": 69
+          },
+          {
+            "caller": 464,
+            "callee": 464,
+            "calls": 144
+          }
+        ],
+        "inclusive_share_pct": 85.58604974560932
+      },
+      "465": {
+        "index": 465,
+        "file": "pipeline.xsh",
+        "name": "read_field",
+        "line": 39,
+        "calls": 761,
+        "alloc_bytes": 560000,
+        "alloc_count": 5174,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 465,
+            "calls": 1
+          },
+          {
+            "caller": 464,
+            "callee": 465,
+            "calls": 760
+          }
+        ],
+        "inclusive_share_pct": 2.2193990057726567
+      },
+      "466": {
+        "index": 466,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 815,
+        "alloc_bytes": 365120,
+        "alloc_count": 4075,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 465,
+            "callee": 466,
+            "calls": 761
+          },
+          {
+            "caller": 540,
+            "callee": 466,
+            "calls": 54
+          }
+        ],
+        "inclusive_share_pct": 1.4470481517637723
+      },
+      "467": {
+        "index": 467,
+        "file": "pipeline.xsh",
+        "name": "binary",
+        "line": 1018,
+        "calls": 1084,
+        "alloc_bytes": 4474116,
+        "alloc_count": 25203,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 467,
+            "calls": 3
+          },
+          {
+            "caller": 464,
+            "callee": 467,
+            "calls": 1081
+          }
+        ],
+        "inclusive_share_pct": 17.7318725037706
+      },
+      "468": {
+        "index": 468,
+        "file": "pipeline.xsh",
+        "name": "bool_value",
+        "line": 34,
+        "calls": 311,
+        "alloc_bytes": 290520,
+        "alloc_count": 2704,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 467,
+            "callee": 468,
+            "calls": 311
+          }
+        ],
+        "inclusive_share_pct": 1.1513924984947719
+      },
+      "469": {
+        "index": 469,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 489,
+        "alloc_bytes": 219072,
+        "alloc_count": 2445,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 468,
+            "callee": 469,
+            "calls": 311
+          },
+          {
+            "caller": 471,
+            "callee": 469,
+            "calls": 162
+          },
+          {
+            "caller": 507,
+            "callee": 469,
+            "calls": 16
+          }
+        ],
+        "inclusive_share_pct": 0.8682288910582634
+      },
+      "471": {
+        "index": 471,
+        "file": "pipeline.xsh",
+        "name": "bool_value",
+        "line": 34,
+        "calls": 162,
+        "alloc_bytes": 153648,
+        "alloc_count": 1401,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 467,
+            "callee": 471,
+            "calls": 162
+          }
+        ],
+        "inclusive_share_pct": 0.6089396757838521
+      },
+      "480": {
+        "index": 480,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 309,
+        "alloc_bytes": 265304,
+        "alloc_count": 2529,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 480,
+            "calls": 309
+          }
+        ],
+        "inclusive_share_pct": 1.0514561318348374
+      },
+      "481": {
+        "index": 481,
+        "file": "pipeline.xsh",
+        "name": "arithmetic",
+        "line": 992,
+        "calls": 611,
+        "alloc_bytes": 2523548,
+        "alloc_count": 12225,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 467,
+            "callee": 481,
+            "calls": 611
+          }
+        ],
+        "inclusive_share_pct": 10.00135700396353
+      },
+      "482": {
+        "index": 482,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 389,
+        "alloc_bytes": 375640,
+        "alloc_count": 3399,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 482,
+            "calls": 389
+          }
+        ],
+        "inclusive_share_pct": 1.4887411473722156
+      },
+      "484": {
+        "index": 484,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 186,
+        "alloc_bytes": 188976,
+        "alloc_count": 1674,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 484,
+            "calls": 186
+          }
+        ],
+        "inclusive_share_pct": 0.7489520473480242
+      },
+      "486": {
+        "index": 486,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 27,
+        "alloc_bytes": 25704,
+        "alloc_count": 234,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 486,
+            "calls": 27
+          }
+        ],
+        "inclusive_share_pct": 0.10187041436496495
+      },
+      "488": {
+        "index": 488,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 8,
+        "alloc_bytes": 8128,
+        "alloc_count": 72,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 488,
+            "calls": 8
+          }
+        ],
+        "inclusive_share_pct": 0.03221299128378599
+      },
+      "490": {
+        "index": 490,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 19,
+        "alloc_bytes": 12008,
+        "alloc_count": 133,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 490,
+            "calls": 19
+          }
+        ],
+        "inclusive_share_pct": 0.047590255823782256
+      },
+      "491": {
+        "index": 491,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 1,
+        "alloc_bytes": 82936,
+        "alloc_count": 10,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 481,
+            "callee": 491,
+            "calls": 1
+          }
+        ],
+        "inclusive_share_pct": 0.32869299275493047
+      },
+      "504": {
+        "index": 504,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 41,
+        "alloc_bytes": 72464,
+        "alloc_count": 588,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 504,
+            "calls": 41
+          }
+        ],
+        "inclusive_share_pct": 0.2871902313469818
+      },
+      "506": {
+        "index": 506,
+        "file": "pipeline.xsh",
+        "name": "int_value",
+        "line": 33,
+        "calls": 41,
+        "alloc_bytes": 33784,
+        "alloc_count": 328,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 506,
+            "calls": 41
+          }
+        ],
+        "inclusive_share_pct": 0.13389317144825613
+      },
+      "507": {
+        "index": 507,
+        "file": "pipeline.xsh",
+        "name": "bool_value",
+        "line": 34,
+        "calls": 16,
+        "alloc_bytes": 10496,
+        "alloc_count": 115,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 507,
+            "calls": 16
+          }
+        ],
+        "inclusive_share_pct": 0.04159787850819608
+      },
+      "520": {
+        "index": 520,
+        "file": "lexer.xsh",
+        "name": "lex_flat",
+        "line": 395,
+        "calls": 188,
+        "alloc_bytes": 5008216,
+        "alloc_count": 16494,
+        "phase_reachable": [
+          "compile"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 129,
+            "callee": 520,
+            "calls": 188
+          }
+        ],
+        "inclusive_share_pct": 0.6591887369257337
+      },
+      "529": {
+        "index": 529,
+        "file": "pipeline.xsh",
+        "name": "flat",
+        "line": 32,
+        "calls": 188,
+        "alloc_bytes": 88064,
+        "alloc_count": 964,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 529,
+            "calls": 188
+          }
+        ],
+        "inclusive_share_pct": 0.3490163465077915
+      },
+      "530": {
+        "index": 530,
+        "file": "pipeline.xsh",
+        "name": "nested_field_rows",
+        "line": 44,
+        "calls": 564,
+        "alloc_bytes": 1383092,
+        "alloc_count": 6818,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 453,
+            "callee": 530,
+            "calls": 564
+          }
+        ],
+        "inclusive_share_pct": 5.481487517307349
+      },
+      "532": {
+        "index": 532,
+        "file": "pipeline.xsh",
+        "name": "field_value",
+        "line": 38,
+        "calls": 376,
+        "alloc_bytes": 94080,
+        "alloc_count": 776,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 530,
+            "callee": 532,
+            "calls": 376
+          }
+        ],
+        "inclusive_share_pct": 0.3728590329698063
+      },
+      "535": {
+        "index": 535,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 127,
+        "alloc_bytes": 191952,
+        "alloc_count": 1700,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 535,
+            "calls": 127
+          }
+        ],
+        "inclusive_share_pct": 0.7607465677787019
+      },
+      "536": {
+        "index": 536,
+        "file": "pipeline.xsh",
+        "name": "nested_read_field",
+        "line": 48,
+        "calls": 139,
+        "alloc_bytes": 654112,
+        "alloc_count": 3488,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 464,
+            "callee": 536,
+            "calls": 139
+          }
+        ],
+        "inclusive_share_pct": 2.592384861542793
+      },
+      "539": {
+        "index": 539,
+        "file": "pipeline.xsh",
+        "name": "aggregate_value",
+        "line": 40,
+        "calls": 85,
+        "alloc_bytes": 148240,
+        "alloc_count": 1275,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 536,
+            "callee": 539,
+            "calls": 85
+          }
+        ],
+        "inclusive_share_pct": 0.5875066225281047
+      },
+      "540": {
+        "index": 540,
+        "file": "pipeline.xsh",
+        "name": "read_field",
+        "line": 39,
+        "calls": 54,
+        "alloc_bytes": 50496,
+        "alloc_count": 420,
+        "phase_reachable": [
+          "run_prepared"
+        ],
+        "recursive": false,
+        "incoming": [
+          {
+            "caller": 536,
+            "callee": 540,
+            "calls": 54
+          }
+        ],
+        "inclusive_share_pct": 0.2001263789205287
+      }
+    },
+    "profile_sha256": "5cb4d096127cec2221d0a992873efd25c20c4d80df507aa3b697191de8e4f057"
+  },
+  "qualification": "all actual selected site/root byte and event repeats <=2%; graph sharing means not additive ownership; no source cause or avoidable allocation quantified"
+}

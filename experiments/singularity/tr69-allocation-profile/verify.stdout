@@ -1,0 +1,7 @@
+compile {'calls': (69, 69, 0.0), 'alloc_bytes': (759753622, 759754486, 0.00011372107680455389), 'alloc_count': (4221117, 4221153, 0.0008528548249195652)}
+execute_mode {'calls': (69, 69, 0.0), 'alloc_bytes': (302569780, 302567332, 0.0008090761100408553), 'alloc_count': (3382912, 3382810, 0.003015244722582705)}
+prepare_mode {'calls': (69, 69, 0.0), 'alloc_bytes': (277297784, 277295432, 0.000848192840046496), 'alloc_count': (3160840, 3160742, 0.0031005377851150142)}
+run_prepared {'calls': (69, 69, 0.0), 'alloc_bytes': (25232152, 25232056, 0.0003804684009895983), 'alloc_count': (221696, 221692, 0.0018043050719015572)}
+shared graph node counts {'compile/prepare_mode': 60, 'compile/run_prepared': 0, 'prepare_mode/run_prepared': 0}
+aggregate disjoint inclusive {'calls': 830, 'alloc_bytes': 1389968, 'alloc_count': 12003, 'inclusive_share_pct': 5.508717607598433}
+exact inputs, original/normalized raw, amendment and derived attribution verified
