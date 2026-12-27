@@ -1,0 +1,36 @@
+--- baseline/compiled.rs
++++ candidate/compiled.rs
+@@ -31,7 +31,11 @@
+ }
+ 
+ fn xsh_1_sort_run(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>, s1: R<'_>) -> Result<V, Exit> {
+-let mut s3 = s1.to_owned();
++xsh_1_sort_run_owned(rt, image, s0, s1.to_owned())
++}
++
++fn xsh_1_sort_run_owned(rt: &mut Runtime<'_>, image: &Image, s0: R<'_>, s1: V) -> Result<V, Exit> {
++let mut s3 = s1;
+ if (s3.borrow().count() < (2_i64)) { return Ok(s3);
+  }
+ { let start = (1_i64); let end = s3.borrow().count(); let range = rt.range(start, end, At(0, 948, 967))?; for value in range { rt.poll(At(0, 935, 1142))?; let mut s4 = value; let mut s5 = rt.list_at(s3.borrow(), s4, At(0, 985, 995))?.int();
+@@ -52,17 +56,17 @@
+ { let item = V::int(rt.list_at(s1, s6, At(0, 1580, 1590))?.int()); rt.list_push(&mut s7, item); }
+  }
+ let mut s8 = V::empty_list();
+-let mut s9 = s7.clone();
++let mut s9 = s7;
+ let mut s10 = s5;
+ while (s10 < s6) { rt.poll_while(At(0, 1665, 1879))?; while ((s10 < s6) && (rt.list_at(s1, s10, At(0, 1705, 1714))?.int() >= (0_i64))) { rt.poll_while(At(0, 1686, 1770))?; { let item = V::int(rt.list_at(s1, s10, At(0, 1740, 1749))?.int()); rt.list_push(&mut s9, item); }
+ s10 = { let value = (1_i64); rt.add(s10, value, At(0, 1757, 1765))? };
+  }
+-{ let value = { let a0 = s0; let a1 = s9.borrow(); let prior = rt.enter_call(1, At(0, 1785, 1809)); let result = xsh_1_sort_run(rt, image, a0, a1); rt.leave_call(prior); result }?; rt.list_extend(&mut s8, &value); }
++{ let value = { let a0 = s0; let a1 = s9; let prior = rt.enter_call(1, At(0, 1785, 1809)); let result = xsh_1_sort_run_owned(rt, image, a0, a1); rt.leave_call(prior); result }?; rt.list_extend(&mut s8, &value); }
+ s9 = V::empty_list();
+ while ((s10 < s6) && (rt.list_at(s1, s10, At(0, 1850, 1859))?.int() < (0_i64))) { rt.poll_while(At(0, 1831, 1875))?; s10 = { let value = (1_i64); rt.add(s10, value, At(0, 1866, 1873))? };
+  }
+  }
+-if !((s9.borrow().count() == 0)) { { let value = { let a0 = s0; let a1 = s9.borrow(); let prior = rt.enter_call(1, At(0, 1917, 1941)); let result = xsh_1_sort_run(rt, image, a0, a1); rt.leave_call(prior); result }?; rt.list_extend(&mut s8, &value); }
++if !((s9.borrow().count() == 0)) { { let value = { let a0 = s0; let a1 = s9; let prior = rt.enter_call(1, At(0, 1917, 1941)); let result = xsh_1_sort_run_owned(rt, image, a0, a1); rt.leave_call(prior); result }?; rt.list_extend(&mut s8, &value); }
+  }
+ return Ok(s8);
+ }

@@ -1,0 +1,902 @@
+{
+  "compares": [
+    {
+      "scenario": "xld",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "local_count",
+        "local_reference"
+      ]
+    },
+    {
+      "scenario": "xld",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "local_count",
+        "local_reference"
+      ]
+    },
+    {
+      "scenario": "xld",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xts",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xts",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xts",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "conflict_method",
+        "conflict_getter",
+        "conflict_setter",
+        "retain_list"
+      ]
+    },
+    {
+      "scenario": "xts",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xts",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xts",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "conflict_method",
+        "conflict_getter",
+        "conflict_setter",
+        "retain_list"
+      ]
+    },
+    {
+      "scenario": "xts",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "interpreter-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "base",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "base-observed",
+      "status": 3,
+      "witnesses": [
+        "late_projection_count"
+      ]
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "base-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "candidate",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "candidate-observed",
+      "status": 3,
+      "witnesses": [
+        "late_projection_count"
+      ]
+    },
+    {
+      "scenario": "fault-count",
+      "arm": "candidate-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "interpreter-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "base",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "base-observed",
+      "status": 3,
+      "witnesses": [
+        "late_projection_empty"
+      ]
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "base-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "candidate",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "candidate-observed",
+      "status": 3,
+      "witnesses": [
+        "late_projection_empty"
+      ]
+    },
+    {
+      "scenario": "fault-empty",
+      "arm": "candidate-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "interpreter-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "base",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "base-observed",
+      "status": 3,
+      "witnesses": [
+        "late_predicate"
+      ]
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "base-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "candidate",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "candidate-observed",
+      "status": 3,
+      "witnesses": [
+        "late_predicate"
+      ]
+    },
+    {
+      "scenario": "fault-predicate",
+      "arm": "candidate-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "repeat_local",
+        "local_count"
+      ]
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "repeat_local",
+        "local_count"
+      ]
+    },
+    {
+      "scenario": "measure-xld",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "repeat_local"
+      ]
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "repeat_local"
+      ]
+    },
+    {
+      "scenario": "measure-xld-zero",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "repeat_conflict",
+        "conflict_method",
+        "conflict_getter",
+        "conflict_setter"
+      ]
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "repeat_conflict",
+        "conflict_method",
+        "conflict_getter",
+        "conflict_setter"
+      ]
+    },
+    {
+      "scenario": "measure-xts",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "repeat_conflict"
+      ]
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "repeat_conflict"
+      ]
+    },
+    {
+      "scenario": "measure-xts-zero",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "interpreter-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "base",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "base-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.add_signed",
+        "local_count",
+        "local_reference"
+      ]
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "base-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.power_of_two",
+        "/tmp/xld-native-admission.uAzqV2/src/elf/object.xsh.add_signed",
+        "local_count",
+        "local_reference"
+      ]
+    },
+    {
+      "scenario": "xld-alternate",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    }
+  ],
+  "allocator_census": [
+    {
+      "mode": "measure-xld-zero",
+      "arm": "base",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld-zero",
+      "arm": "candidate",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld-zero",
+      "arm": "candidate",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld-zero",
+      "arm": "base",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld-zero",
+      "arm": "base",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld-zero",
+      "arm": "candidate",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld",
+      "arm": "base",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 61627,
+          "delta": 1000
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 16117304,
+          "delta": 128000
+        }
+      }
+    },
+    {
+      "mode": "measure-xld",
+      "arm": "candidate",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld",
+      "arm": "candidate",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xld",
+      "arm": "base",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 61627,
+          "delta": 1000
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 16117304,
+          "delta": 128000
+        }
+      }
+    },
+    {
+      "mode": "measure-xld",
+      "arm": "base",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 61627,
+          "delta": 1000
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 16117304,
+          "delta": 128000
+        }
+      }
+    },
+    {
+      "mode": "measure-xld",
+      "arm": "candidate",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 60627,
+          "after": 60627,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15989304,
+          "after": 15989304,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts-zero",
+      "arm": "base",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 58031,
+          "after": 58031,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577352,
+          "after": 15577352,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts-zero",
+      "arm": "candidate",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 58031,
+          "after": 58031,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577352,
+          "after": 15577352,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts-zero",
+      "arm": "candidate",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 58031,
+          "after": 58031,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577352,
+          "after": 15577352,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts-zero",
+      "arm": "base",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 58031,
+          "after": 58031,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577352,
+          "after": 15577352,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts-zero",
+      "arm": "base",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 58031,
+          "after": 58031,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577352,
+          "after": 15577352,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts-zero",
+      "arm": "candidate",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 58031,
+          "after": 58031,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577352,
+          "after": 15577352,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts",
+      "arm": "base",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 58030,
+          "after": 88030,
+          "delta": 30000
+        },
+        "malloc_requested": {
+          "before": 15577320,
+          "after": 19417320,
+          "delta": 3840000
+        }
+      }
+    },
+    {
+      "mode": "measure-xts",
+      "arm": "candidate",
+      "repetition": 0,
+      "counts": {
+        "malloc_count": {
+          "before": 58030,
+          "after": 58030,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577320,
+          "after": 15577320,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts",
+      "arm": "candidate",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 58030,
+          "after": 58030,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577320,
+          "after": 15577320,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-xts",
+      "arm": "base",
+      "repetition": 1,
+      "counts": {
+        "malloc_count": {
+          "before": 58030,
+          "after": 88030,
+          "delta": 30000
+        },
+        "malloc_requested": {
+          "before": 15577320,
+          "after": 19417320,
+          "delta": 3840000
+        }
+      }
+    },
+    {
+      "mode": "measure-xts",
+      "arm": "base",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 58030,
+          "after": 88030,
+          "delta": 30000
+        },
+        "malloc_requested": {
+          "before": 15577320,
+          "after": 19417320,
+          "delta": 3840000
+        }
+      }
+    },
+    {
+      "mode": "measure-xts",
+      "arm": "candidate",
+      "repetition": 2,
+      "counts": {
+        "malloc_count": {
+          "before": 58030,
+          "after": 58030,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 15577320,
+          "after": 15577320,
+          "delta": 0
+        }
+      }
+    }
+  ]
+}

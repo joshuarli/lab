@@ -1,0 +1,537 @@
+{
+  "comparisons": [
+    {
+      "mode": "alias",
+      "arm": "forced-interpreter",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "alias",
+      "arm": "baseline",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "alias",
+      "arm": "baseline-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "alias",
+      "arm": "baseline-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "alias",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "alias",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "alias",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "shard",
+      "arm": "forced-interpreter",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "shard",
+      "arm": "baseline",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "shard",
+      "arm": "baseline-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "shard",
+      "arm": "baseline-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "shard",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "shard",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "shard",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "tail",
+      "arm": "forced-interpreter",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "tail",
+      "arm": "baseline",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "tail",
+      "arm": "baseline-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "tail",
+      "arm": "baseline-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "tail",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "tail",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "tail",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "fault",
+      "arm": "forced-interpreter",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "mode": "fault",
+      "arm": "baseline",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "mode": "fault",
+      "arm": "baseline-observed",
+      "status": 3,
+      "witnesses": [
+        "fixture",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "fault",
+      "arm": "baseline-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "mode": "fault",
+      "arm": "candidate",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "mode": "fault",
+      "arm": "candidate-observed",
+      "status": 3,
+      "witnesses": [
+        "fixture",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "fault",
+      "arm": "candidate-forced",
+      "status": 3,
+      "witnesses": []
+    },
+    {
+      "mode": "measure",
+      "arm": "forced-interpreter",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure",
+      "arm": "baseline",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure",
+      "arm": "baseline-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "ownership_repeat",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "measure",
+      "arm": "baseline-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "ownership_repeat",
+        "shard_order",
+        "sort_run",
+        "earlier"
+      ]
+    },
+    {
+      "mode": "measure",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "forced-interpreter",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "baseline",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "baseline-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "ownership_repeat"
+      ]
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "baseline-forced",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "candidate",
+      "status": 0,
+      "witnesses": []
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "candidate-observed",
+      "status": 0,
+      "witnesses": [
+        "fixture",
+        "ownership_repeat"
+      ]
+    },
+    {
+      "mode": "measure-zero",
+      "arm": "candidate-forced",
+      "status": 0,
+      "witnesses": []
+    }
+  ],
+  "interrupt": {
+    "baseline": {
+      "status": 3,
+      "stdout": "ready\ncleanup\n",
+      "witnesses": [
+        "fixture",
+        "shard_order"
+      ]
+    },
+    "candidate": {
+      "status": 3,
+      "stdout": "ready\ncleanup\n",
+      "witnesses": [
+        "fixture",
+        "shard_order"
+      ]
+    }
+  },
+  "allocator_census": [
+    {
+      "mode": "measure-zero",
+      "repetition": 0,
+      "arm": "baseline",
+      "counts": {
+        "malloc_count": {
+          "before": 16925,
+          "after": 16925,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 2683016,
+          "after": 2683016,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-zero",
+      "repetition": 0,
+      "arm": "candidate",
+      "counts": {
+        "malloc_count": {
+          "before": 16925,
+          "after": 16925,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 2683016,
+          "after": 2683016,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-zero",
+      "repetition": 1,
+      "arm": "candidate",
+      "counts": {
+        "malloc_count": {
+          "before": 16925,
+          "after": 16925,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 2683016,
+          "after": 2683016,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-zero",
+      "repetition": 1,
+      "arm": "baseline",
+      "counts": {
+        "malloc_count": {
+          "before": 16925,
+          "after": 16925,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 2683016,
+          "after": 2683016,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-zero",
+      "repetition": 2,
+      "arm": "baseline",
+      "counts": {
+        "malloc_count": {
+          "before": 16925,
+          "after": 16925,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 2683016,
+          "after": 2683016,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure-zero",
+      "repetition": 2,
+      "arm": "candidate",
+      "counts": {
+        "malloc_count": {
+          "before": 16925,
+          "after": 16925,
+          "delta": 0
+        },
+        "malloc_requested": {
+          "before": 2683016,
+          "after": 2683016,
+          "delta": 0
+        }
+      }
+    },
+    {
+      "mode": "measure",
+      "repetition": 0,
+      "arm": "baseline",
+      "counts": {
+        "malloc_count": {
+          "before": 16924,
+          "after": 2875928,
+          "delta": 2859004
+        },
+        "malloc_requested": {
+          "before": 2682960,
+          "after": 328955312,
+          "delta": 326272352
+        }
+      }
+    },
+    {
+      "mode": "measure",
+      "repetition": 0,
+      "arm": "candidate",
+      "counts": {
+        "malloc_count": {
+          "before": 16924,
+          "after": 2864928,
+          "delta": 2848004
+        },
+        "malloc_requested": {
+          "before": 2682960,
+          "after": 324731312,
+          "delta": 322048352
+        }
+      }
+    },
+    {
+      "mode": "measure",
+      "repetition": 1,
+      "arm": "candidate",
+      "counts": {
+        "malloc_count": {
+          "before": 16924,
+          "after": 2864928,
+          "delta": 2848004
+        },
+        "malloc_requested": {
+          "before": 2682960,
+          "after": 324731312,
+          "delta": 322048352
+        }
+      }
+    },
+    {
+      "mode": "measure",
+      "repetition": 1,
+      "arm": "baseline",
+      "counts": {
+        "malloc_count": {
+          "before": 16924,
+          "after": 2875928,
+          "delta": 2859004
+        },
+        "malloc_requested": {
+          "before": 2682960,
+          "after": 328955312,
+          "delta": 326272352
+        }
+      }
+    },
+    {
+      "mode": "measure",
+      "repetition": 2,
+      "arm": "baseline",
+      "counts": {
+        "malloc_count": {
+          "before": 16924,
+          "after": 2875928,
+          "delta": 2859004
+        },
+        "malloc_requested": {
+          "before": 2682960,
+          "after": 328955312,
+          "delta": 326272352
+        }
+      }
+    },
+    {
+      "mode": "measure",
+      "repetition": 2,
+      "arm": "candidate",
+      "counts": {
+        "malloc_count": {
+          "before": 16924,
+          "after": 2864928,
+          "delta": 2848004
+        },
+        "malloc_requested": {
+          "before": 2682960,
+          "after": 324731312,
+          "delta": 322048352
+        }
+      }
+    }
+  ],
+  "interrupt_interpreter": "unqualified: readiness not observable through piped interpreter stdout"
+}
