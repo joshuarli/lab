@@ -1,0 +1,242 @@
+[
+  {
+    "id": "bytes-equality",
+    "source": "type Frame = {seq: Int, live: Bool, name: Str, values: List[Int]}\ntype Blob = {raw: Bytes, flag: Bool}\n\npure main() -> Bool {\n  let x = {raw: b\"\\x00\\xff\", flag: true}\n  let y = {raw: b\"\\x00\\xff\", flag: true}\n  x == y\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "record-field-order",
+    "source": "type Frame = {seq: Int, live: Bool, name: Str, values: List[Int]}\ntype Blob = {raw: Bytes, flag: Bool}\n\npure main() -> Frame {\n  let z = 0\n  let n = 9223372036854775807\n  {values: [1 / z], name: \"a\", seq: n + 1, live: true}\n}\nprint (json.encode(main())?)\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "division-by-zero"
+  },
+  {
+    "id": "same-shape-context",
+    "source": "type Alpha = {n: Int}\ntype Beta = {n: Int}\npure get_a(x: Alpha) -> Int { x.n }\npure get_b(x: Beta) -> Int { x.n }\n\npure main() -> Int {\n  get_a({n: 6}) + get_b({n: 9})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "15\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "same-shape-ambig",
+    "source": "type Alpha = {n: Int}\ntype Beta = {n: Int}\npure get_a(x: Alpha) -> Int { x.n }\npure get_b(x: Beta) -> Int { x.n }\n\npure main() -> Int {\n  let x = {n: 2}\n  x.n\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 0,
+    "reference_stdout": "2\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "duplicate-type",
+    "source": "type Alpha = {n: Int}\ntype Alpha = {n: Int}\n\npure main() -> Int {\n  1\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "duplicate-schema-field",
+    "source": "type Alpha = {n: Int, n: Bool}\n\npure main() -> Int {\n  1\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "nominal-tag-quiet",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Tone.Quiet\n  a == Tone.Quiet\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "nominal-tag-payload",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Tone.Pair(1, true, \"雪\")\n  a == Tone.Pair(1, true, \"雪\")\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "nominal-tag-wrong-payload",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Tone.Pair(1, false, \"雪\")\n  a == Tone.Pair(1, true, \"雪\")\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "nominal-tag-cross",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Tone.Code(1)\n  a == Other.Code(1)\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "nominal-tag-arity",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Tone.Code(1, 2)\n  a == Tone.Code(1)\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "nominal-tag-type",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Tone.Code(true)\n  a == Tone.Code(1)\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "first-error-full",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-2, \"first\"))\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "second-error-full",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(2, 0)\n  r == Err(Fault.Empty(\"zero\"))\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "first-error-wrong",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-3, \"first\"))\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "first-error-wrong-message",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-2, \"second\"))\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "checked-ok",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(2, 3)\n  r == Ok(5)\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "checked-alias",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  var r = tandem(-2, 0)\n  let saved = r\n  r = tandem(1, 2)\n  saved == Err(Fault.Bad(-2, \"first\"))\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "checked-family-mismatch",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(OtherFault.Bad(-2, \"first\"))\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "error-typed-arity",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-2))\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "error-typed-type",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(false, \"first\"))\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "result-record",
+    "source": "type Pair = {low: Int, high: Int}\nerror Fault = Bad(message: Str)\npure produce(n: Int) -> Result[Pair, Fault] {\n  return Err(Fault.Bad(\"negative\")) when n < 0\n  Ok({low: n, high: n + 1})\n}\npure project(n: Int) -> Result[Int, Fault] {\n  let p = produce(n)?\n  Ok(p.high)\n}\n\npure main() -> Bool {\n  let r = produce(3)\n  r == Ok({low: 3, high: 4})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "result-record-try-ok",
+    "source": "type Pair = {low: Int, high: Int}\nerror Fault = Bad(message: Str)\npure produce(n: Int) -> Result[Pair, Fault] {\n  return Err(Fault.Bad(\"negative\")) when n < 0\n  Ok({low: n, high: n + 1})\n}\npure project(n: Int) -> Result[Int, Fault] {\n  let p = produce(n)?\n  Ok(p.high)\n}\n\npure main() -> Bool {\n  let r = project(5)\n  r == Ok(6)\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "result-record-try-err",
+    "source": "type Pair = {low: Int, high: Int}\nerror Fault = Bad(message: Str)\npure produce(n: Int) -> Result[Pair, Fault] {\n  return Err(Fault.Bad(\"negative\")) when n < 0\n  Ok({low: n, high: n + 1})\n}\npure project(n: Int) -> Result[Int, Fault] {\n  let p = produce(n)?\n  Ok(p.high)\n}\n\npure main() -> Bool {\n  let r = project(-1)\n  r == Err(Fault.Bad(\"negative\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "scope-nested-type",
+    "source": "type Inner = {x: Int}\ntype Outer = {inner: Inner}\n\npure main() -> Int {\n  1\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "1\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "scope-unknown-field",
+    "source": "type Frame = {seq: Int, live: Bool, name: Str, values: List[Int]}\ntype Blob = {raw: Bytes, flag: Bool}\n\npure main() -> Int {\n  let x = {raw: b\"x\", flag: true}\n  x.missing\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "error-family-collision",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure first() -> Result[Int] { Err(Fault.Bad(2, \"same\")) }\npure second() -> Result[Int] { Err(OtherFault.Bad(2, \"same\")) }\n\npure main() -> Bool {\n  first() == second()\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "error-family-self",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { Quiet, Code(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure first() -> Result[Int] { Err(Fault.Bad(2, \"same\")) }\npure second() -> Result[Int] { Err(OtherFault.Bad(2, \"same\")) }\n\npure main() -> Bool {\n  first() == first()\n}\nprint main()\n",
+    "oracle": "hold",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "other-error"
+  },
+  {
+    "id": "corrected-nominal-tag-quiet",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Quiet\n  a == Quiet\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "corrected-nominal-tag-payload",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\n\npure main() -> Bool {\n  let a = Pair(1, true, \"雪\")\n  a == Pair(1, true, \"雪\")\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  }
+]

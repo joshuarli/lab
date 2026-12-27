@@ -1,0 +1,9 @@
+ref fields dict_keys(['id', 'route', 'oracle', 'check_rc', 'check_stdout', 'check_stderr', 'expected', 'rc', 'stdout', 'stderr'])
+budget 4096 sha256 fe0d67333cdc7c4e7b24dfa639746ffe308e5e4ed5fa94cd109560c5d3020b28
+source admitted 12
+budget 16384 sha256 50d49f00353cd2981b12171d5fda23ca9bb4a4d3dcfb2960f62284dfcfa31469
+source admitted 12
+actual ordinary Programs {'programs': 12, 'functions': 23, 'pcs': 196, 'edges': 174, 'init_facts': 83} {'load': 18, 'nested-record-field': 16, 'record-field': 14, 'return': 23, 'int': 31, 'record-build': 20, 'text': 11, 'nested-record-build': 14, 'call': 11, 'bool': 18, '-': 1, '==': 2, 'str-byte-len': 2, 'byte-at': 1, 'fallback-skip': 1, '+': 5, 'list-index': 1, 'neg': 1, 'bytes': 2, 'list-build': 2, 'list-len': 1, 'byte-len': 1}
+actual product references {('success', 0): 24, ('refuse', 2): 10, ('scope-hold', 0): 14, ('scope-hold', 2): 10}
+first historical failure exact and one authorized superseding row only
+69 full family still refuse entry, both routes

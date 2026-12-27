@@ -1,0 +1,8 @@
+[
+  {
+    "id": "scope-nested-type",
+    "source": "type Inner = {x: Int}\ntype Outer = {inner: Inner}\n\npure main() -> Int {\n  1\n}\nprint main()\n",
+    "oracle": "success",
+    "expected": 1
+  }
+]

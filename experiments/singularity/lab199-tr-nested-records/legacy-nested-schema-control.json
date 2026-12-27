@@ -1,0 +1,180 @@
+[
+  {
+    "id": "nested-schema-field",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                120
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                2,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "n"
+            },
+            {
+              "kind": "Bool",
+              "name": "flag"
+            },
+            {
+              "kind": "Twin",
+              "name": "label"
+            }
+          ],
+          "kind": "record",
+          "name": "Alpha",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "n"
+            },
+            {
+              "kind": "Bool",
+              "name": "flag"
+            },
+            {
+              "kind": "Str",
+              "name": "label"
+            }
+          ],
+          "kind": "record",
+          "name": "Twin",
+          "variants": []
+        },
+        {
+          "fields": [],
+          "kind": "enum",
+          "name": "Tone",
+          "variants": [
+            {
+              "fields": [],
+              "name": "Quiet"
+            },
+            {
+              "fields": [
+                {
+                  "kind": "Int",
+                  "name": "_0"
+                },
+                {
+                  "kind": "Bool",
+                  "name": "_1"
+                }
+              ],
+              "name": "Code"
+            }
+          ]
+        },
+        {
+          "fields": [],
+          "kind": "error",
+          "name": "Fault",
+          "variants": [
+            {
+              "fields": [
+                {
+                  "kind": "Int",
+                  "name": "code"
+                },
+                {
+                  "kind": "Str",
+                  "name": "message"
+                }
+              ],
+              "name": "Bad"
+            },
+            {
+              "fields": [
+                {
+                  "kind": "Str",
+                  "name": "message"
+                }
+              ],
+              "name": "Empty"
+            }
+          ]
+        },
+        {
+          "fields": [],
+          "kind": "error",
+          "name": "OtherFault",
+          "variants": [
+            {
+              "fields": [
+                {
+                  "kind": "Int",
+                  "name": "code"
+                },
+                {
+                  "kind": "Str",
+                  "name": "message"
+                }
+              ],
+              "name": "Bad"
+            }
+          ]
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  }
+]

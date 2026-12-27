@@ -36,6 +36,22 @@ pure optional_int(value: Int, present: Bool) -> Value { flat("OptionalInt", inte
 pure field_value(value: Value, name: Str) -> FieldValue { FieldValue(name:,kind:value.kind,integer:value.integer,boolean:value.boolean,data:value.data) }
 pure read_field(value: FieldValue) -> Value { flat(value.kind,integer:value.integer,boolean:value.boolean,data:value.data) }
 pure aggregate_value(kind: Str, fields: List[FieldValue], variant = "") -> Value { {...flat(kind), fields: fields, variant: variant} }
+# A nested child header carries the number of descendant rows. Leaves keep
+# their original physical representation and declaration-order field names.
+# Only verified source-generated operations construct this bounded preorder.
+pure nested_field_rows(value: Value, name: Str) -> List[FieldValue] {
+  return [field_value(value, name)] when schemas.leaf(value.kind)
+  [FieldValue(name:, kind:value.kind, integer:value.fields.len(), boolean:false, data:[])] + value.fields
+}
+pure nested_read_field(value: Value, index: Int) -> Value {
+  var at = 0
+  for _ in range(index) {
+    let row = value.fields[at]
+    at += if schemas.leaf(row.kind) { 1 } else { 1 + row.integer }
+  }
+  let row = value.fields[at]
+  if schemas.leaf(row.kind) { read_field(row) } else { aggregate_value(row.kind, value.fields[at + 1..at + 1 + row.integer]) }
+}
 pure wrap_result(value: Value, kind: Str, ok: Bool) -> Value { {...value, kind: kind, present: ok, payload_kind: value.kind} }
 pure unwrap_result(value: Value) -> Value { {...value, kind: value.payload_kind, present: false, payload_kind: ""} }
 pure success(value: Value) -> Execution { Execution(true, "", value) }
@@ -152,7 +168,7 @@ pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], func
         code += child.code
       }
     }
-    return expr_ok(next,schema.name,code+[instruction("record-build",index,data:order)])
+    return expr_ok(next,schema.name,code+[instruction(if schemas.nested_record(schema) { "nested-record-build" } else { "record-build" },index,data:order)])
   }
   if node.kind=="qualified" {
     let parts=node.text.split(".")
@@ -299,7 +315,7 @@ pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], func
     return expr_fail("record-receiver",at) when owner<0 or all[owner].kind!="record"
     let slot=schemas.field_at(all[owner].fields,node.text)
     return expr_fail("unknown-field",at) when slot<0
-    return expr_ok(left.next,all[owner].fields[slot].kind,left.code+[instruction("record-field",owner,data:[slot])])
+    return expr_ok(left.next,all[owner].fields[slot].kind,left.code+[instruction(if schemas.nested_record(all[owner]) { "nested-record-field" } else { "record-field" },owner,data:[slot])])
   }
   if node.kind == "method" {
     if left.kind == "Str" {
@@ -570,8 +586,9 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
       guard let pattern = raw.utf8() else { return false }
       return false when regex.compile(pattern) is Err(_)
       stack[n - 1] = "Bool"
-    } else if op=="record-build" {
+    } else if op in ["record-build", "nested-record-build"] {
       return false when row.arg<0 or row.arg>=all.len() or all[row.arg].kind!="record"
+      return false unless (op == "nested-record-build") == schemas.nested_record(all[row.arg])
       let fs=all[row.arg].fields
       let count=fs.len()
       return false when row.data.len()!=count or n<count
@@ -582,8 +599,9 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
         seen_fields += [field]
       }
       stack=[@stack[..n - count],all[row.arg].name]
-    } else if op=="record-field" {
+    } else if op in ["record-field", "nested-record-field"] {
       return false when row.arg<0 or row.arg>=all.len() or all[row.arg].kind!="record" or row.data.len()!=1 or n<1 or stack[-1]!=all[row.arg].name
+      return false unless (op == "nested-record-field") == schemas.nested_record(all[row.arg])
       let fs=all[row.arg].fields
       return false when row.data[0]<0 or row.data[0]>=fs.len()
       stack[n - 1]=fs[row.data[0]].kind
@@ -737,7 +755,7 @@ export pure compile(source: Str) -> Program {
   while at<n {
     if tokens[at].tag in [14,15] { at+=1;continue }
     break when tokens[at].lexeme not in ["type","enum","error"]
-    let parsed=schemas.declaration(tokens,at)
+    let parsed=schemas.declaration(tokens,at,all)
     guard let schema=parsed.schema else { return refused(parsed.reason) }
     all += [schema]
     return refused("invalid-schema") unless schemas.valid(all)
@@ -772,7 +790,8 @@ export pure compile(source: Str) -> Program {
   let entry = functions[-1]
   let record=schemas.find(all,entry.return_type)
   let aggregate=entry.return_type=="List[Int]" or (record>=0 and all[record].kind=="record")
-  return refused("record-output-bytes") when record>=0 and ![f for f in all[record].fields if f.kind=="Bytes"].is_empty()
+  return refused("record-output-bytes") when record>=0 and schemas.record_has_bytes(all,record)
+  return refused("record-output-nested") when record>=0 and schemas.nested_record(all[record])
   let checked=schemas.result_parts(entry.return_type)!=null
   var observer=""
   var family=""
@@ -780,7 +799,7 @@ export pure compile(source: Str) -> Program {
   if checked {
     guard let observed = schemas.result_parts(entry.return_type) else { return refused("result-observer-type") }
     let output = schemas.find(all, observed.value)
-    let json_value = observed.value in ["Int", "Bool", "List[Int]", "Str"] or (output >= 0 and all[output].kind == "record" and [f for f in all[output].fields if f.kind == "Bytes"].is_empty())
+    let json_value = observed.value in ["Int", "Bool", "List[Int]", "Str"] or (output >= 0 and all[output].kind == "record" and !schemas.nested_record(all[output]) and !schemas.record_has_bytes(all,output))
     return refused("result-observer-type") unless json_value
     for source_error in all {
       if source_error.kind == "error" and (observed.error == "Error" or observed.error == source_error.name) {
@@ -926,7 +945,7 @@ pure observer_valid(program: Program) -> Bool {
   let returned = program.functions[-1].return_type
   if let observed = schemas.result_parts(returned) {
     let record = schemas.find(all, observed.value)
-    let json_value = observed.value in ["Int", "Bool", "List[Int]", "Str"] or (record >= 0 and all[record].kind == "record" and [f for f in all[record].fields if f.kind == "Bytes"].is_empty())
+    let json_value = observed.value in ["Int", "Bool", "List[Int]", "Str"] or (record >= 0 and all[record].kind == "record" and !schemas.nested_record(all[record]) and !schemas.record_has_bytes(all,record))
     return false unless json_value
     for source_error in all {
       if source_error.kind == "error" and (observed.error == "Error" or observed.error == source_error.name) {
@@ -950,7 +969,7 @@ pure observer_valid(program: Program) -> Bool {
   }
   return false unless program.observer == ""
   let record = schemas.find(all, returned)
-  returned in ["Int", "Bool", "List[Int]"] or (record >= 0 and all[record].kind == "record" and [f for f in all[record].fields if f.kind == "Bytes"].is_empty())
+  returned in ["Int", "Bool", "List[Int]"] or (record >= 0 and all[record].kind == "record" and !schemas.nested_record(all[record]) and !schemas.record_has_bytes(all,record))
 }
 
 # Source-expressible ABI and canonical instruction channels. The old
@@ -969,10 +988,10 @@ pure authenticate_shape(program: Program) -> Bool {
     }
     return false unless all_reachable(fn)
     for row in fn.code {
-      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip", "record-build", "record-field", "variant-build"] {
+      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip", "record-build", "record-field", "nested-record-build", "nested-record-field", "variant-build"] {
         return false when row.arg != 0
       }
-      if row.op not in ["bytes", "text", "regex-match", "record-build", "record-field", "variant-build"] { return false unless row.data.is_empty() }
+      if row.op not in ["bytes", "text", "regex-match", "record-build", "record-field", "nested-record-build", "nested-record-field", "variant-build"] { return false unless row.data.is_empty() }
       if row.op not in ["result-ok", "result-err"] { return false unless row.kind == "" }
     }
   }
@@ -1098,7 +1117,7 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       guard let input = bytes.from_ints(stack[n - 1].data) else { return FuelResult(failure("text-data"), remaining) }
       guard let text = input.utf8() else { return FuelResult(failure("text-data"), remaining) }
       stack[n - 1] = bool_value(rx.matches(text))
-    } else if op=="record-build" {
+    } else if op in ["record-build", "nested-record-build"] {
       let schema=all[inst.arg]
       let count=schema.fields.len()
       let start=n - count
@@ -1106,11 +1125,13 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       for i in range(count) {
         var source=0
         for j in range(count) { if inst.data[j]==i { source=j;break } }
-        fields += [field_value(stack[start+source],schema.fields[i].name)]
+        fields += if op == "record-build" { [field_value(stack[start+source],schema.fields[i].name)] } else { nested_field_rows(stack[start+source],schema.fields[i].name) }
       }
       stack=stack[..start]+[aggregate_value(schema.name,fields)]
     } else if op=="record-field" {
       stack[n - 1]=read_field(stack[n - 1].fields[inst.data[0]])
+    } else if op=="nested-record-field" {
+      stack[n - 1]=nested_read_field(stack[n - 1],inst.data[0])
     } else if op=="variant-build" {
       let schema=all[inst.arg]
       let v=schema.variants[inst.data[0]]
