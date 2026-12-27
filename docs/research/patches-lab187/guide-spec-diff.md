@@ -14,7 +14,20 @@ Decoded JSON has type `Any`. Validate it before use: `(json.read(path)?).require
 `(json.decode(text)?).require(List[Row])?`.
 ```
 
-And replace `if x != null { ... }\` narrows x.` with the actual guide sentence plus: "Access one nullable hop with `x?.field`, `x?.method(...)`, or `x?[i]`; unwrap a `Result` explicitly first." Both guide changes are counted. No teaching claim.
+Also replace exactly:
+
+```text
+`if x != null { ... }` narrows `x`.
+```
+
+with
+
+```text
+`if x != null { ... }` narrows `x`. Access one nullable hop with `x?.field`,
+`x?.method(...)`, or `x?[i]`; unwrap a `Result` explicitly first.
+```
+
+Both guide changes are counted. No teaching claim.
 
 SPEC6.7 exact current {"bytes":1777,"words":270} → candidate {"bytes":771,"words":106}; complete proposed replacement below. This is a design arm only; generic mixed wrapper capability would require migration and cannot be implicitly preserved by wording. No production change.
 
