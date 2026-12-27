@@ -259,14 +259,14 @@ index dfa6824..329fa57 100644
    Production.«loop_statement», Production.«without_statement», Production.«atomically_statement», Production.«match_statement»,
    Production.«arm_head», Production.«else_arm_head», Production.«arm_body», Production.«arm_statement»,
 diff --git a/src/diagnostic/code.rs b/src/diagnostic/code.rs
-index ef2f7c2..3cd2bac 100644
+index ef2f7c2..7148a32 100644
 --- a/src/diagnostic/code.rs
 +++ b/src/diagnostic/code.rs
 @@ -266,6 +266,7 @@ diagnostic_codes! {
          ParseModuleLoad = "parse.module-load", error, "Reject an imported module that has parse errors";
          ParseModuleRead = "parse.module-read", error, "Reject an imported module that cannot be found or read";
          ParsePathStringInterpolation = "parse.path-string-interpolation", error, "Reject interpolation in a `p\"...\"` path string";
-+        ParsePostfixGuardRemoved = "parse.postfix-guard-removed", error, "Reject removed postfix control guards; write a prefix if",
++        ParsePostfixGuardRemoved = "parse.postfix-guard-removed", error, "Reject removed postfix control guards; write a prefix if";
          ParsePatternAliasName = "parse.pattern-alias-name", error, "Reject the discard name `_` as a pattern alias after `as`";
          ParsePatternTestAlternation = "parse.pattern-test-alternation", error, "Reject an ungrouped alternation in a pattern test; write `(P | Q)`";
          ParsePipelineHole = "parse.pipeline-hole", error, "Reject a value pipeline call without exactly one `_` argument placeholder";
