@@ -74,3 +74,13 @@ pinned real XLD link controls for any subsequent integrated packed
 representation experiment. Primary full static-musl link and retained
 memory decision thresholds remain unfulfilled. No conclusion follows
 about the layout prototype's performance from this failure.
+
+Owner-facing [XLD issue #1](https://github.com/laputa-systems/xld/issues/1)
+is filed unclaimed with the original exact witness. A standalone assembly
+source for an equivalent SECTION-symbol data PC32 relocation was assembled
+with GNU as 2.44 and independently verified via readelf. Assembly SHA256
+`26fe04c911faa35c1db1a188e4a6f482b21a637584bbe7227aba7b2b89a32331`,
+object SHA256 `9e83828bb275bedd172b74b7baf7923d302fa270da9a5c7fc8f30c625c4a7827`.
+The issue includes its complete six-line source, commands and acceptance
+conditions. It was **not linked**: no extra XLD arm or selected object test
+was run; original all-64 admission failure remains the only actual link result.
