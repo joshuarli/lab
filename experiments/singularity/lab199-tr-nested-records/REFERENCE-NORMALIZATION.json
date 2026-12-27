@@ -1,0 +1,8 @@
+[
+  {
+    "file": "evidence/reference.jsonl",
+    "normalization": "scratch prefix only",
+    "normalized_sha256": "8cedcc111f5d82dd4ea5ea9acd4ebff927c446480418e35984fc141c2442e3a8",
+    "raw_sha256": "8e685fcbe548af46601cc05c883d67032158e66eb8e4fc6e72a876ab7f29f57e"
+  }
+]

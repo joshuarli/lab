@@ -1,0 +1,205 @@
+[
+  {
+    "id": "nested-read-only",
+    "source": "type Count = {major: Int, minor: Int}\ntype Run = {byte: Int, count: Count, character_class: Str}\npure get(item: Run) -> Int {\n  item.count.minor\n}\npure main() -> Int {\n  get({byte: 2, count: {major: 3, minor: 4}, character_class: \"\"})\n}\nprint main()\n",
+    "expected": 4,
+    "oracle": "success",
+    "note": "Exact prior LAB199 isolation source, both production routes already run; replay source unchanged."
+  },
+  {
+    "id": "nested-return-pass-permuted",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure build() -> Packet { {first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}} }\npure get(p: Packet) -> Pair { p.second }\npure main() -> Int { get(build()).z }\nprint main()\n",
+    "expected": 7,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "repeated-child-distinct",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Int { p.second.z - p.first.z }\npure main() -> Int { get({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": 4,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-equal-permuted",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure eq(x: Packet, y: Packet) -> Bool { x == y }\npure main() -> Bool { eq({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}, {word: \"雪\", second: {a: true, z: 7}, first: {z: 3, a: false}}) }\nprint main()\n",
+    "expected": true,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-not-equal-child",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure eq(x: Packet, y: Packet) -> Bool { x == y }\npure main() -> Bool { eq({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}, {word: \"雪\", second: {a: true, z: 8}, first: {z: 3, a: false}}) }\nprint main()\n",
+    "expected": false,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-false-roundtrip",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Bool { p.first.a }\npure main() -> Bool { get({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": false,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-bool-roundtrip",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Bool { p.second.a }\npure main() -> Bool { get({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": true,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-leaf-bytes-list-unicode",
+    "source": "type Leaf = {number: Int, active: Bool, text: Str, bytes: Bytes, values: List[Int]}\ntype Holder = {value: Leaf, marker: Int}\npure get(x: Holder) -> Int { x.value.text.byte_len() + (x.value.bytes.byte_at(1) ?? 0) + x.value.values[1] + x.value.number }\npure main() -> Int { get({marker: 0, value: {number: -9, active: false, text: \"雪\", bytes: b\"\\x00\\xff\", values: [9, 8]}}) }\nprint main()\n",
+    "expected": 257,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-leaf-empty-lists",
+    "source": "type Leaf = {number: Int, active: Bool, text: Str, bytes: Bytes, values: List[Int]}\ntype Holder = {value: Leaf, marker: Int}\npure get(x: Holder) -> Int { x.value.values.len() + x.value.text.byte_len() + x.value.bytes.len() }\npure main() -> Int { get({marker: 0, value: {number: 0, active: false, text: \"\", bytes: b\"\", values: []}}) }\nprint main()\n",
+    "expected": 0,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "nested-wrong-kind",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Int { p.first.z }\npure main() -> Int { get({first: {a: 1, z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse",
+    "note": ""
+  },
+  {
+    "id": "nested-missing-field",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Int { p.first.z }\npure main() -> Int { get({first: {z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse",
+    "note": ""
+  },
+  {
+    "id": "nested-extra-field",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Int { p.first.z }\npure main() -> Int { get({first: {a: false, z: 3, extra: 0}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse",
+    "note": ""
+  },
+  {
+    "id": "nested-duplicate-field",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Int { p.first.z }\npure main() -> Int { get({first: {a: false, z: 3, z: 4}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse",
+    "note": ""
+  },
+  {
+    "id": "nested-unknown-field",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure get(p: Packet) -> Int { p.first.other }\npure main() -> Int { get({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse",
+    "note": ""
+  },
+  {
+    "id": "nested-output-hold",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\npure main() -> Packet { {first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}} }\nprint (json.encode(main())?)\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "Valid production may emit nested JSON; stage 1 only qualifies nested internal values and flat observers. Do not execute if production checker rejects."
+  },
+  {
+    "id": "nested-result-output-hold",
+    "source": "type Pair = {z: Int, a: Bool}\ntype Packet = {second: Pair, word: Str, first: Pair}\nerror Fault = Bad\npure main() -> Result[Packet, Fault] { Ok({first: {a: false, z: 3}, word: \"雪\", second: {z: 7, a: true}}) }\nmatch main() { Ok(value) => print(json.encode({ok: true, value: value})?); Err(error) => print(json.encode({ok: false, nominal: error is Fault.Bad, message: error.message})?) }\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "Nested output, not general Result expansion. Only checker-observe product if unsupported."
+  },
+  {
+    "id": "nested-hidden-bytes-output-hold",
+    "source": "type Leaf = {number: Int, active: Bool, text: Str, bytes: Bytes, values: List[Int]}\ntype Holder = {value: Leaf, marker: Int}\npure main() -> Holder { {marker: 0, value: {number: -9, active: false, text: \"雪\", bytes: b\"\\x00\\xff\", values: [9, 8]}} }\nprint (json.encode(main())?)\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "Nested observer must not pass shallow no-Bytes test."
+  },
+  {
+    "id": "schema-depth4",
+    "source": "type Levela = {x: Int}\ntype Levelb = {b: Levela}\ntype Levelc = {c: Levelb}\ntype Leveld = {d: Levelc}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": 42,
+    "oracle": "success",
+    "note": "Ordered record depth includes root; allowed maximum four."
+  },
+  {
+    "id": "nested-depth4-projection",
+    "source": "type Levela = {x: Int}\ntype Levelb = {b: Levela}\ntype Levelc = {c: Levelb}\ntype Leveld = {d: Levelc}\npure get(x: Leveld) -> Int { x.d.c.b.x }\npure main() -> Int { get({d:{c:{b:{x:42}}}}) }\nprint main()\n",
+    "expected": 42,
+    "oracle": "success",
+    "note": ""
+  },
+  {
+    "id": "schema-depth5-hold",
+    "source": "type Levela = {x: Int}\ntype Levelb = {b: Levela}\ntype Levelc = {c: Levelb}\ntype Leveld = {d: Levelc}\ntype Levele = {e: Leveld}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": ""
+  },
+  {
+    "id": "schema-rows256",
+    "source": "type Narrow = {f0: Int, f1: Int, f2: Int, f3: Int, f4: Int, f5: Int, f6: Int, f7: Int, f8: Int, f9: Int, f10: Int, f11: Int, f12: Int, f13: Int, f14: Int}\ntype Wide = {f0: Int, f1: Int, f2: Int, f3: Int, f4: Int, f5: Int, f6: Int, f7: Int, f8: Int, f9: Int, f10: Int, f11: Int, f12: Int, f13: Int, f14: Int, f15: Int}\ntype Atcap = {n0: Narrow, n1: Narrow, n2: Narrow, n3: Narrow, n4: Narrow, n5: Narrow, n6: Narrow, n7: Narrow, n8: Narrow, n9: Narrow, n10: Narrow, n11: Narrow, n12: Narrow, n13: Narrow, n14: Narrow, n15: Narrow}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": 42,
+    "oracle": "success",
+    "note": "16 headers plus 16*15 leaves = 256 field rows."
+  },
+  {
+    "id": "schema-rows257-hold",
+    "source": "type Narrow = {f0: Int, f1: Int, f2: Int, f3: Int, f4: Int, f5: Int, f6: Int, f7: Int, f8: Int, f9: Int, f10: Int, f11: Int, f12: Int, f13: Int, f14: Int}\ntype Wide = {f0: Int, f1: Int, f2: Int, f3: Int, f4: Int, f5: Int, f6: Int, f7: Int, f8: Int, f9: Int, f10: Int, f11: Int, f12: Int, f13: Int, f14: Int, f15: Int}\ntype Above = {n0: Narrow, n1: Narrow, n2: Narrow, n3: Narrow, n4: Narrow, n5: Narrow, n6: Narrow, n7: Narrow, n8: Narrow, n9: Narrow, n10: Narrow, n11: Narrow, n12: Narrow, n13: Narrow, n14: Narrow, last: Wide}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "15*16 + 17 = 257 rows; compiler scope cap, not an XSH semantic claim."
+  },
+  {
+    "id": "schema-forward-hold",
+    "source": "type First = {next: Second}\ntype Second = {x: Int}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": ""
+  },
+  {
+    "id": "schema-self-hold",
+    "source": "type First = {next: First}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "No execution unless actual production admits; stage model ordered DAG refusal mandatory."
+  },
+  {
+    "id": "schema-cycle-hold",
+    "source": "type First = {next: Second}\ntype Second = {next: First}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "No execution unless actual production admits; stage model ordered DAG refusal mandatory."
+  },
+  {
+    "id": "schema-enum-child-hold",
+    "source": "enum Choice { First, Second }\ntype Record = {value: Choice}\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "No nested enum/nominal payload expansion."
+  },
+  {
+    "id": "schema-nested-variant-hold",
+    "source": "type First = {n: Int}\nenum Choice { Empty, Item(First) }\npure main() -> Int { 42 }\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "Record field extension not enum/error payload extension."
+  },
+  {
+    "id": "same-shape-transfer-hold",
+    "source": "type Count = {major: Int, minor: Int}\ntype Other = {major: Int, minor: Int}\npure other(a: Other) -> Other {\n  a\n}\npure get(a: Count) -> Int {\n  a.minor\n}\npure main() -> Int {\n  get(other({major: 3, minor: 4}))\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "Product exact 4; mini argument-type remains intentionally held, no alias conversion."
+  },
+  {
+    "id": "typed-local-hold",
+    "source": "pure main() -> Int {\n  let n: Int = 3\n  n\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "scope-hold",
+    "note": "Product exact 3; mini frontend:statement remains held."
+  }
+]

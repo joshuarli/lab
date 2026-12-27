@@ -102,7 +102,32 @@ export pure compatible_error(all: List[Schema], actual: Str, wanted: Str) -> Boo
   (actual == wanted and (actual == "Error" or (i >= 0 and all[i].kind == "error"))) or (wanted == "Error" and i >= 0 and all[i].kind == "error")
 }
 
-pure fields_at(tokens: List[lexer.Token], at: Int, closing: Str, positional: Bool) -> Fields {
+# Nested record fields refer only to earlier validated declarations. Variants
+# keep their existing leaf-only ABI. This is a bounded research domain.
+pure record_field_kind(all: List[Schema], kind: Str) -> Bool {
+  if leaf(kind) { return true }
+  let i = find(all, kind)
+  i >= 0 and all[i].kind == "record"
+}
+
+## Whether a valid record uses the nested representation.
+export pure nested_record(schema: Schema) -> Bool {
+  schema.kind == "record" and ![f for f in schema.fields if !leaf(f.kind)].is_empty()
+}
+
+## A valid ordered record DAG's aggregate observer cannot hide Bytes.
+export pure record_has_bytes(all: List[Schema], index: Int) -> Bool {
+  for f in all[index].fields {
+    return true when f.kind == "Bytes"
+    if !leaf(f.kind) {
+      let child = find(all, f.kind)
+      return true when child < 0 or child >= index or record_has_bytes(all, child)
+    }
+  }
+  false
+}
+
+pure fields_at(tokens: List[lexer.Token], at: Int, closing: Str, positional: Bool, prior: List[Schema] = []) -> Fields {
   var p = at
   var fields: List[Field] = []
   while p < tokens.len() and tokens[p].lexeme != closing {
@@ -114,7 +139,7 @@ pure fields_at(tokens: List[lexer.Token], at: Int, closing: Str, positional: Boo
       p += 2
     }
     guard let part = type_at(tokens,p) else { return Fields(false,p,[]) }
-    return Fields(false,p,[]) unless leaf(part.name) and field_at(fields,name) < 0 and fields.len() < 16
+    return Fields(false,p,[]) unless record_field_kind(prior, part.name) and field_at(fields,name) < 0 and fields.len() < 16
     fields += [Field(name:,kind:part.name)]
     p = part.next
     while p < tokens.len() and tokens[p].tag in [14,15] { p += 1 }
@@ -127,14 +152,14 @@ pure fields_at(tokens: List[lexer.Token], at: Int, closing: Str, positional: Boo
 
 pure bad(at: Int, reason: Str) -> Parsed { Parsed(false,reason,at,null) }
 ## Finite schema parser/checker helper.
-export pure declaration(tokens: List[lexer.Token], at: Int) -> Parsed {
+export pure declaration(tokens: List[lexer.Token], at: Int, prior: List[Schema] = []) -> Parsed {
   return bad(at,"schema-header") when at+2>=tokens.len() or !type_name(tokens[at+1].lexeme) or tokens[at+1].tag != 0
   let form = tokens[at].lexeme
   let name = tokens[at+1].lexeme
   return bad(at,"reserved-schema") when name in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","ParsedInt","Ok","Err"]
   if form == "type" {
     return bad(at,"record-schema") when at+3>=tokens.len() or [t.lexeme for t in tokens[at+2..at+4]] != ["=","{"]
-    let fs=fields_at(tokens,at+4,"}",false)
+    let fs=fields_at(tokens,at+4,"}",false,prior)
     return bad(at,"record-fields") unless fs.ok and !fs.fields.is_empty()
     return Parsed(true,"",fs.next,Schema(name:,kind:"record",fields:fs.fields,variants:[]))
   }
@@ -177,13 +202,33 @@ export pure declaration(tokens: List[lexer.Token], at: Int) -> Parsed {
 export pure valid(all: List[Schema]) -> Bool {
   return false when all.len()>16
   var enum_names = []
+  var depths: List[Int] = []
+  var row_counts: List[Int] = []
   for i in range(all.len()) {
     let s=all[i]
     return false unless type_name(s.name) and find(all[..i],s.name)<0 and s.kind in ["record","enum","error"] and s.name not in ["Int","Bool","Bytes","List","Str","Error","Result","OptionalInt","ParsedInt","Ok","Err"]
     if s.kind=="record" {
       return false when s.fields.is_empty() or s.fields.len()>16 or !s.variants.is_empty()
-      for j in range(s.fields.len()) { let f=s.fields[j]; return false unless leaf(f.kind) and field_name(f.name) and field_at(s.fields[..j],f.name)<0 }
+      var depth = 1
+      var rows = 0
+      for j in range(s.fields.len()) {
+        let f = s.fields[j]
+        return false unless field_name(f.name) and field_at(s.fields[..j], f.name) < 0
+        rows += 1
+        if !leaf(f.kind) {
+          let child = find(all[..i], f.kind)
+          return false when child < 0 or all[child].kind != "record"
+          let child_depth = depths[child] + 1
+          if child_depth > depth { depth = child_depth }
+          rows += row_counts[child]
+        }
+        return false when depth > 4 or rows > 256
+      }
+      depths += [depth]
+      row_counts += [rows]
     } else {
+      depths += [0]
+      row_counts += [0]
       return false when !s.fields.is_empty() or s.variants.is_empty() or s.variants.len()>32
       for j in range(s.variants.len()) {
         let v=s.variants[j]

@@ -1,0 +1,3679 @@
+[
+  {
+    "id": "positive-nested-owned",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": true,
+    "cert": true
+  },
+  {
+    "id": "nested-build-wrong-physical-route",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-projection-wrong-physical-route",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "flat-build-wrong-physical-route",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "flat-projection-wrong-physical-route",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-build-wrong-owner",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-field-wrong-owner",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-build-duplicate-field",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0,
+                0,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-build-wrong-typed-order",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                1,
+                2,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-field-invalid-logical-index",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                3
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-build-unused-kind",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "Int",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": true,
+    "cert": false
+  },
+  {
+    "id": "nested-field-unused-kind",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "Int",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": true,
+    "cert": false
+  },
+  {
+    "id": "nested-parameter-slot-type",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Pair"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-return-type",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Int",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "nested-entry-observer-held",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": true,
+    "cert": false
+  },
+  {
+    "id": "positive-depth4-owned",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 42,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "x"
+            }
+          ],
+          "kind": "record",
+          "name": "Levela",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Levela",
+              "name": "b"
+            }
+          ],
+          "kind": "record",
+          "name": "Levelb",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Levelb",
+              "name": "c"
+            }
+          ],
+          "kind": "record",
+          "name": "Levelc",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Levelc",
+              "name": "d"
+            }
+          ],
+          "kind": "record",
+          "name": "Leveld",
+          "variants": []
+        }
+      ]
+    },
+    "verify": true,
+    "cert": true
+  },
+  {
+    "id": "depth5-held",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 42,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "x"
+            }
+          ],
+          "kind": "record",
+          "name": "Levela",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Levela",
+              "name": "b"
+            }
+          ],
+          "kind": "record",
+          "name": "Levelb",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Levelb",
+              "name": "c"
+            }
+          ],
+          "kind": "record",
+          "name": "Levelc",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Levelc",
+              "name": "d"
+            }
+          ],
+          "kind": "record",
+          "name": "Leveld",
+          "variants": []
+        },
+        {
+          "name": "Levele",
+          "kind": "record",
+          "fields": [
+            {
+              "name": "e",
+              "kind": "Leveld"
+            }
+          ],
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "positive-rows256-owned",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 42,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "f0"
+            },
+            {
+              "kind": "Int",
+              "name": "f1"
+            },
+            {
+              "kind": "Int",
+              "name": "f2"
+            },
+            {
+              "kind": "Int",
+              "name": "f3"
+            },
+            {
+              "kind": "Int",
+              "name": "f4"
+            },
+            {
+              "kind": "Int",
+              "name": "f5"
+            },
+            {
+              "kind": "Int",
+              "name": "f6"
+            },
+            {
+              "kind": "Int",
+              "name": "f7"
+            },
+            {
+              "kind": "Int",
+              "name": "f8"
+            },
+            {
+              "kind": "Int",
+              "name": "f9"
+            },
+            {
+              "kind": "Int",
+              "name": "f10"
+            },
+            {
+              "kind": "Int",
+              "name": "f11"
+            },
+            {
+              "kind": "Int",
+              "name": "f12"
+            },
+            {
+              "kind": "Int",
+              "name": "f13"
+            },
+            {
+              "kind": "Int",
+              "name": "f14"
+            }
+          ],
+          "kind": "record",
+          "name": "Narrow",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "f0"
+            },
+            {
+              "kind": "Int",
+              "name": "f1"
+            },
+            {
+              "kind": "Int",
+              "name": "f2"
+            },
+            {
+              "kind": "Int",
+              "name": "f3"
+            },
+            {
+              "kind": "Int",
+              "name": "f4"
+            },
+            {
+              "kind": "Int",
+              "name": "f5"
+            },
+            {
+              "kind": "Int",
+              "name": "f6"
+            },
+            {
+              "kind": "Int",
+              "name": "f7"
+            },
+            {
+              "kind": "Int",
+              "name": "f8"
+            },
+            {
+              "kind": "Int",
+              "name": "f9"
+            },
+            {
+              "kind": "Int",
+              "name": "f10"
+            },
+            {
+              "kind": "Int",
+              "name": "f11"
+            },
+            {
+              "kind": "Int",
+              "name": "f12"
+            },
+            {
+              "kind": "Int",
+              "name": "f13"
+            },
+            {
+              "kind": "Int",
+              "name": "f14"
+            },
+            {
+              "kind": "Int",
+              "name": "f15"
+            }
+          ],
+          "kind": "record",
+          "name": "Wide",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Narrow",
+              "name": "n0"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n1"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n2"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n3"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n4"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n5"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n6"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n7"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n8"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n9"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n10"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n11"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n12"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n13"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n14"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n15"
+            }
+          ],
+          "kind": "record",
+          "name": "Atcap",
+          "variants": []
+        }
+      ]
+    },
+    "verify": true,
+    "cert": true
+  },
+  {
+    "id": "rows257-held",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 42,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "f0"
+            },
+            {
+              "kind": "Int",
+              "name": "f1"
+            },
+            {
+              "kind": "Int",
+              "name": "f2"
+            },
+            {
+              "kind": "Int",
+              "name": "f3"
+            },
+            {
+              "kind": "Int",
+              "name": "f4"
+            },
+            {
+              "kind": "Int",
+              "name": "f5"
+            },
+            {
+              "kind": "Int",
+              "name": "f6"
+            },
+            {
+              "kind": "Int",
+              "name": "f7"
+            },
+            {
+              "kind": "Int",
+              "name": "f8"
+            },
+            {
+              "kind": "Int",
+              "name": "f9"
+            },
+            {
+              "kind": "Int",
+              "name": "f10"
+            },
+            {
+              "kind": "Int",
+              "name": "f11"
+            },
+            {
+              "kind": "Int",
+              "name": "f12"
+            },
+            {
+              "kind": "Int",
+              "name": "f13"
+            },
+            {
+              "kind": "Int",
+              "name": "f14"
+            }
+          ],
+          "kind": "record",
+          "name": "Narrow",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Int",
+              "name": "f0"
+            },
+            {
+              "kind": "Int",
+              "name": "f1"
+            },
+            {
+              "kind": "Int",
+              "name": "f2"
+            },
+            {
+              "kind": "Int",
+              "name": "f3"
+            },
+            {
+              "kind": "Int",
+              "name": "f4"
+            },
+            {
+              "kind": "Int",
+              "name": "f5"
+            },
+            {
+              "kind": "Int",
+              "name": "f6"
+            },
+            {
+              "kind": "Int",
+              "name": "f7"
+            },
+            {
+              "kind": "Int",
+              "name": "f8"
+            },
+            {
+              "kind": "Int",
+              "name": "f9"
+            },
+            {
+              "kind": "Int",
+              "name": "f10"
+            },
+            {
+              "kind": "Int",
+              "name": "f11"
+            },
+            {
+              "kind": "Int",
+              "name": "f12"
+            },
+            {
+              "kind": "Int",
+              "name": "f13"
+            },
+            {
+              "kind": "Int",
+              "name": "f14"
+            },
+            {
+              "kind": "Int",
+              "name": "f15"
+            }
+          ],
+          "kind": "record",
+          "name": "Wide",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Narrow",
+              "name": "n0"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n1"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n2"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n3"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n4"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n5"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n6"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n7"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n8"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n9"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n10"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n11"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n12"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n13"
+            },
+            {
+              "kind": "Narrow",
+              "name": "n14"
+            },
+            {
+              "kind": "Wide",
+              "name": "n15"
+            }
+          ],
+          "kind": "record",
+          "name": "Atcap",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  },
+  {
+    "id": "schema-forward-and-cycle-held",
+    "program": {
+      "admitted": true,
+      "functions": [
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 3,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 0,
+              "data": [
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 0,
+              "data": [
+                233,
+                155,
+                170
+              ],
+              "kind": "",
+              "op": "text"
+            },
+            {
+              "arg": 7,
+              "data": [],
+              "kind": "",
+              "op": "int"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "bool"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0,
+                1
+              ],
+              "kind": "",
+              "op": "record-build"
+            },
+            {
+              "arg": 1,
+              "data": [
+                2,
+                1,
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-build"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "build",
+          "params": [],
+          "return_type": "Packet",
+          "slot_types": [],
+          "slots": 0
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "load"
+            },
+            {
+              "arg": 1,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "nested-record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "get",
+          "params": [
+            "Packet"
+          ],
+          "return_type": "Pair",
+          "slot_types": [
+            "Packet"
+          ],
+          "slots": 1
+        },
+        {
+          "code": [
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 1,
+              "data": [],
+              "kind": "",
+              "op": "call"
+            },
+            {
+              "arg": 0,
+              "data": [
+                0
+              ],
+              "kind": "",
+              "op": "record-field"
+            },
+            {
+              "arg": 0,
+              "data": [],
+              "kind": "",
+              "op": "return"
+            }
+          ],
+          "name": "main",
+          "params": [],
+          "return_type": "Int",
+          "slot_types": [],
+          "slots": 0
+        }
+      ],
+      "observer": "",
+      "reason": "",
+      "schemas": [
+        {
+          "fields": [
+            {
+              "kind": "Packet",
+              "name": "z"
+            },
+            {
+              "kind": "Bool",
+              "name": "a"
+            }
+          ],
+          "kind": "record",
+          "name": "Pair",
+          "variants": []
+        },
+        {
+          "fields": [
+            {
+              "kind": "Pair",
+              "name": "second"
+            },
+            {
+              "kind": "Str",
+              "name": "word"
+            },
+            {
+              "kind": "Pair",
+              "name": "first"
+            }
+          ],
+          "kind": "record",
+          "name": "Packet",
+          "variants": []
+        }
+      ]
+    },
+    "verify": false,
+    "cert": false
+  }
+]
