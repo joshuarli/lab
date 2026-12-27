@@ -112,7 +112,23 @@ pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], function
 pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected: Str) -> Expr {
   return expr_fail("tree", at) when at >= nodes.len()
   let node = nodes[at]
-  if node.kind == "list" {
+  if node.kind in ["list", "wide-list"] {
+    let owner = schemas.record_list_owner(all, expected)
+    if owner >= 0 {
+      return expr_fail("record-list-limit", at) when node.arity > 16
+      guard let stride = schemas.record_rows(all, owner) else { return expr_fail("record-list-schema", at) }
+      var next = at + 1
+      var code: List[Instruction] = []
+      for _ in range(node.arity) {
+        let item = expression(nodes, next, locals, functions, all, all[owner].name)
+        return item unless item.ok
+        return expr_fail("record-list-element-type", at) unless item.kind == all[owner].name
+        next = item.next
+        code += item.code
+      }
+      return expr_ok(next, expected, code + [instruction("record-list-build", node.arity, data:[owner,stride])])
+    }
+    return expr_fail("record-list-context", at) when node.kind == "wide-list"
     return expr_fail("list-limit", at) when node.arity > 1024
     var next = at + 1
     var code: List[Instruction] = []
@@ -300,6 +316,14 @@ pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], func
     return expr_ok(left.next, "Bool", left.code + [instruction(if node.text == "Ok" { "result-is-ok" } else { "result-is-err" })])
   }
   if node.kind == "index" {
+    let owner = schemas.record_list_owner(all, left.kind)
+    if owner >= 0 {
+      guard let stride = schemas.record_rows(all, owner) else { return expr_fail("record-list-schema", at) }
+      let index = expression(nodes, left.next, locals, functions, all)
+      return index unless index.ok
+      return expr_fail("list-index-type", at) unless index.kind == "Int"
+      return expr_ok(index.next, all[owner].name, left.code + index.code + [instruction(if node.text == "from-end" { "record-list-index-end" } else { "record-list-index" }, owner, data:[stride])])
+    }
     return expr_fail("list-receiver", at) unless left.kind == "List[Int]"
     let index = expression(nodes, left.next, locals, functions, all)
     return index unless index.ok
@@ -337,6 +361,13 @@ pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], func
       return length unless length.ok
       return expr_fail("str-length-type", at) unless length.kind == "Int"
       return expr_ok(length.next, "Str", left.code + offset.code + length.code + [instruction("str-slice")])
+    }
+    let owner = schemas.record_list_owner(all, left.kind)
+    if owner >= 0 {
+      return expr_fail("method-receiver", at) unless node.text == "len"
+      return expr_fail("method-arity", at) unless node.arity == 1
+      guard let stride = schemas.record_rows(all, owner) else { return expr_fail("record-list-schema", at) }
+      return expr_ok(left.next, "Int", left.code + [instruction("record-list-len", owner, data:[stride])])
     }
     return expr_fail("method-receiver", at) unless left.kind in ["Bytes", "List[Int]"]
     if node.text == "len" {
@@ -378,6 +409,7 @@ pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], func
     if left.kind == "List[Int]" and right.kind == "List[Int]?" {
       return expr_ok(right.next, "Bool", left.code + [instruction("optional-list-some")] + right.code + [instruction(op)])
     }
+    return expr_fail("equality-type", at) when schemas.record_list_owner(all,left.kind) >= 0
     return expr_fail("equality-type", at) unless left.kind == right.kind and left.kind != "ParsedInt" and schemas.valid_type(all,left.kind) and (left.kind in ["Int","Bool"] or !all.is_empty())
     return expr_ok(right.next, "Bool", left.code + right.code + [instruction(op)])
   }
@@ -422,6 +454,32 @@ pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initi
       return block_fail("break-type") unless value.kind == "Bool"
       code += value.code
       code += [instruction("jump-false-pop", 2), instruction("break-placeholder")]
+    } else if stmt.kind == "foreach" {
+      let owner = schemas.record_list_owner(all,value.kind)
+      return block_fail("foreach-type") when owner < 0 and value.kind != "List[Int]"
+      let stride = if owner >= 0 { schemas.record_rows(all,owner) ?? 0 } else { 0 }
+      return block_fail("record-list-schema") when owner >= 0 and stride == 0
+      let item_kind = if owner >= 0 { all[owner].name } else { "Int" }
+      let len_op = if owner >= 0 { instruction("record-list-len",owner,data:[stride]) } else { instruction("list-len") }
+      let index_op = if owner >= 0 { instruction("record-list-index",owner,data:[stride]) } else { instruction("list-index") }
+      let snapshot = slot_types.len()
+      let bound = snapshot + 1
+      let index = snapshot + 2
+      let item = snapshot + 3
+      slot_types += [value.kind,"Int","Int",item_kind]
+      let binding = Local(name:stmt.target,kind:item_kind,mutable:false,slot:item)
+      let body = lower_block(nodes[at + 1..next],locals + [binding],slot_types,functions,all,return_type,false)
+      return body unless body.ok
+      slot_types = body.slot_types
+      # Preserve evaluated iterable and length once; the loop binding is lexical.
+      code += value.code + [instruction("store",snapshot),instruction("load",snapshot),len_op,instruction("store",bound),instruction("int",0),instruction("store",index)]
+      let condition = [instruction("load",index),instruction("load",bound),instruction("<")]
+      let project = [instruction("load",snapshot),instruction("load",index),index_op,instruction("store",item)]
+      let step = if body.terminal { [] } else { [instruction("load",index),instruction("int",1),instruction("+"),instruction("store",index)] }
+      code += condition
+      code += [instruction("jump-false-pop",project.len() + body.code.len() + step.len() + (if body.terminal { 1 } else { 2 }))]
+      code += project + resolve_break(body.code,step.len() + (if body.terminal { 0 } else { 1 })) + step
+      if !body.terminal { code += [instruction("jump",0 - condition.len() - project.len() - body.code.len() - step.len() - 1)] }
     } else if stmt.kind == "for" {
       return block_fail("range-type") unless value.kind == "Int"
       let bound = slot_types.len()
@@ -624,6 +682,23 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
         return false unless schemas.compatible_error(all,source.error,target.error)
       }
       stack[n - 1]=if op=="result-try" { source.value } else { "Bool" }
+    } else if op == "record-list-build" {
+      return false when row.arg < 0 or row.arg > 16 or row.arg > n or row.data.len() != 2
+      let owner = row.data[0]
+      guard let stride = schemas.record_rows(all,owner) else { return false }
+      return false when row.data[1] != stride or stack[n - row.arg..] != [all[owner].name for _ in range(row.arg)]
+      stack = [@stack[..n - row.arg],schemas.record_list_type(all[owner].name)]
+    } else if op in ["record-list-len","record-list-index","record-list-index-end"] {
+      guard let stride = schemas.record_rows(all,row.arg) else { return false }
+      return false when row.data != [stride]
+      let kind = schemas.record_list_type(all[row.arg].name)
+      if op == "record-list-len" {
+        return false when n < 1 or stack[-1] != kind
+        stack[n - 1] = "Int"
+      } else {
+        return false when n < 2 or stack[n - 2..] != [kind,"Int"]
+        stack = [@stack[..n - 2],all[row.arg].name]
+      }
     } else if op == "list-build" {
       return false when row.arg < 0 or row.arg > 1024 or row.arg > n
       return false unless stack[n - row.arg..] == ["Int" for _ in range(row.arg)]
@@ -690,7 +765,7 @@ pure verify_function(fn: Compiled, earlier: List[Compiled], all: List[schemas.Sc
       let kind = if op == "neg" { "Int" } else { "Bool" }
       return false when n < 1 or stack[-1] != kind
     } else if op in ["==", "!="] {
-      return false when n < 2 or stack[n - 2] != stack[n - 1] or stack[-1] == "ParsedInt" or !schemas.valid_type(all,stack[n - 1])
+      return false when n < 2 or stack[n - 2] != stack[n - 1] or stack[-1] == "ParsedInt" or !schemas.valid_type(all,stack[n - 1]) or schemas.record_list_owner(all,stack[n - 1]) >= 0
       stack = [@stack[..n - 2], "Bool"]
     } else if op in ["+", "-", "*", "/", "%", "<", "<=", ">", ">="] {
       return false when n < 2 or stack[n - 2..] != ["Int", "Int"]
@@ -778,7 +853,7 @@ export pure compile(source: Str) -> Program {
     }
     return refused("declaration-boundary") when end < at
     guard let view = source_token_view(source, tokens, at, end) else { return refused("frontend:token-view") }
-    let parsed = control_parser.parse_local_tokens(view, tokens[end].end - start)
+    let parsed = control_parser.parse_local_tokens(view, tokens[end].end - start, allow_record_lists: ![s for s in all if s.kind == "record"].is_empty(), allow_foreach: true)
     guard let decl = parsed.declaration else { return refused("frontend:" + parsed.reason) }
     let lowered = lower(decl, functions, all)
     guard let fn = lowered.function else { return refused(lowered.reason) }
@@ -988,10 +1063,10 @@ pure authenticate_shape(program: Program) -> Bool {
     }
     return false unless all_reachable(fn)
     for row in fn.code {
-      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip", "record-build", "record-field", "nested-record-build", "nested-record-field", "variant-build"] {
+      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip", "record-build", "record-field", "nested-record-build", "nested-record-field", "variant-build", "record-list-build", "record-list-len", "record-list-index", "record-list-index-end"] {
         return false when row.arg != 0
       }
-      if row.op not in ["bytes", "text", "regex-match", "record-build", "record-field", "nested-record-build", "nested-record-field", "variant-build"] { return false unless row.data.is_empty() }
+      if row.op not in ["bytes", "text", "regex-match", "record-build", "record-field", "nested-record-build", "nested-record-field", "variant-build", "record-list-build", "record-list-len", "record-list-index", "record-list-index-end"] { return false unless row.data.is_empty() }
       if row.op not in ["result-ok", "result-err"] { return false unless row.kind == "" }
     }
   }
@@ -1146,6 +1221,23 @@ pure execute_function(functions: List[Compiled], all: List[schemas.Schema], inde
       stack[n - 1]=unwrap_result(result)
     } else if op in ["result-is-ok","result-is-err"] {
       stack[n - 1]=bool_value(stack[n - 1].present == (op=="result-is-ok"))
+    } else if op == "record-list-build" {
+      let start = n - inst.arg
+      let owner = inst.data[0]
+      var fields: List[FieldValue] = []
+      for item in stack[start..] { fields += item.fields }
+      stack = stack[..start] + [aggregate_value(schemas.record_list_type(all[owner].name),fields)]
+    } else if op == "record-list-len" {
+      stack[n - 1] = int_value(stack[n - 1].fields.len() / inst.data[0])
+    } else if op in ["record-list-index","record-list-index-end"] {
+      let fields = stack[n - 2].fields
+      let stride = inst.data[0]
+      let length = fields.len() / stride
+      let raw = stack[n - 1].integer
+      let position = if op == "record-list-index-end" and raw < 0 { length + raw } else { raw }
+      return FuelResult(failure("index-out-of-range"),remaining) when position < 0 or position >= length
+      let start = position * stride
+      stack = stack[..n - 2] + [aggregate_value(all[inst.arg].name,fields[start..start + stride])]
     } else if op == "list-build" {
       let start = n - inst.arg
       let data = [v.integer for v in stack[start..]]

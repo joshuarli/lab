@@ -1,0 +1,30 @@
+[
+  {
+    "id": "wide-int-list-remains-held",
+    "source": "pure size(q: List[Int]) -> Int { q.len() }\npure main() -> Int { size([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]) }\nprint main()\n",
+    "oracle": "scope-hold",
+    "expected": 50,
+    "note": "Existing expression token cap applies to Int lists; extended list tree solely typed record lists."
+  },
+  {
+    "id": "wide-non-list-calls-remain-held",
+    "source": "pure identity(a: Int) -> Int { a }\npure main() -> Int { identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(identity(1))))))))))))))))) }\nprint main()\n",
+    "oracle": "scope-hold",
+    "expected": 1,
+    "note": "Existing opens cap applies to nested non-list expressions."
+  },
+  {
+    "id": "wide-record-list-with-int-list-leaves",
+    "source": "type Packet = {n: Int, vals: List[Int]}\npure last(packets: List[Packet]) -> Int { packets[-1].vals[1] }\npure main() -> Int { last([{n: 0, vals: [0,1]},{n: 1, vals: [1,2]},{n: 2, vals: [2,3]},{n: 3, vals: [3,4]},{n: 4, vals: [4,5]},{n: 5, vals: [5,6]},{n: 6, vals: [6,7]},{n: 7, vals: [7,8]},{n: 8, vals: [8,9]},{n: 9, vals: [9,10]},{n: 10, vals: [10,11]},{n: 11, vals: [11,12]},{n: 12, vals: [12,13]},{n: 13, vals: [13,14]},{n: 14, vals: [14,15]},{n: 15, vals: [15,16]}]) }\nprint main()\n",
+    "oracle": "success",
+    "expected": 16,
+    "note": "Mark only enclosing widened record-list literal, preserve ordinary inner Int-list leaves."
+  },
+  {
+    "id": "variable-width-record-list-field-held",
+    "source": "type Leaf = {n: Int}\ntype Box = {items: List[Leaf]}\npure main() -> Int { 1 }\nprint main()\n",
+    "oracle": "scope-hold",
+    "expected": 1,
+    "note": "List[record] is not leaf; variable-width nested record fields are held."
+  }
+]

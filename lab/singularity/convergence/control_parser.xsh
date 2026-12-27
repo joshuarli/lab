@@ -34,7 +34,7 @@ pure indexed(part: List[lexer.Token]) -> Node? {
   Node(value:, first_count: 0, second_count: 0, has_else: false, index_tree: index.nodes)
 }
 
-pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int) -> Block {
+pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int, allow_record_lists = false, allow_foreach = false) -> Block {
   return failed("block-depth", start) when depth > 6
   let n = tokens.len()
   return failed("block-open", start) when start >= n or tokens[start].lexeme != "{"
@@ -48,39 +48,64 @@ pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int) -> Block {
       var body = at + 1
       var bound_start = body
       var target = ""
+      var foreach = false
       if first.lexeme == "for" {
-        return failed("for-range", at) when at + 4 >= n or tokens[at + 1].tag != 0 or [t.lexeme for t in tokens[at + 2..at + 5]] != ["in", "range", "("]
+        return failed("for-range", at) when at + 3 >= n or tokens[at + 1].tag != 0 or tokens[at + 2].lexeme != "in"
         target = tokens[at + 1].lexeme
-        bound_start = at + 5
+        if at + 4 < n and [t.lexeme for t in tokens[at + 2..at + 5]] == ["in", "range", "("] {
+          bound_start = at + 5
+        } else {
+          return failed("for-range", at) unless allow_foreach
+          foreach = true
+          bound_start = at + 3
+          body = bound_start
+        }
       }
-      var groups = 0
-      while body < n and tokens[body].lexeme != "{" {
-        let t = tokens[body]
-        return failed("condition-boundary", body) when t.tag in [14, 15, 24] or t.lexeme == "}"
-        if t.lexeme == "(" { groups += 1 }
-        if t.lexeme == ")" { groups -= 1 }
-        return failed("condition-group", body) when groups < 0
-        body += 1
+      if foreach {
+        var closing: List[Str] = []
+        while body < n {
+          let t = tokens[body]
+          break when t.lexeme == "{" and closing.is_empty()
+          return failed("condition-boundary", body) when t.tag in [14, 15, 24]
+          if t.lexeme in ["(", "[", "{"] {
+            closing += [if t.lexeme == "(" { ")" } else if t.lexeme == "[" { "]" } else { "}" }]
+          } else if t.lexeme in [")", "]", "}"] {
+            return failed("condition-group", body) when closing.is_empty() or closing[-1] != t.lexeme
+            closing = closing[..closing.len() - 1]
+          }
+          body += 1
+        }
+        return failed("condition-open", body) when body >= n or !closing.is_empty()
+      } else {
+        var groups = 0
+        while body < n and tokens[body].lexeme != "{" {
+          let t = tokens[body]
+          return failed("condition-boundary", body) when t.tag in [14, 15, 24] or t.lexeme == "}"
+          if t.lexeme == "(" { groups += 1 }
+          if t.lexeme == ")" { groups -= 1 }
+          return failed("condition-group", body) when groups < 0
+          body += 1
+        }
+        return failed("condition-open", body) when body >= n or groups != 0
+        if first.lexeme == "for" { return failed("for-range", body) when tokens[body - 1].lexeme != ")" }
       }
-      return failed("condition-open", body) when body >= n or groups != 0
-      if first.lexeme == "for" { return failed("for-range", body) when tokens[body - 1].lexeme != ")" }
-      let bound_end = if first.lexeme == "for" { body - 1 } else { body }
-      let condition = parser.parse_tokens(tokens[bound_start..bound_end])
+      let bound_end = if first.lexeme == "for" and !foreach { body - 1 } else { body }
+      let condition = parser.parse_tokens(tokens[bound_start..bound_end], allow_record_lists)
       return failed("condition:" + condition.reason, at) unless condition.admitted
-      let yes = parse_block(tokens, body, depth + 1)
+      let yes = parse_block(tokens, body, depth + 1, allow_record_lists, allow_foreach)
       return yes unless yes.ok
       var no: List[Node] = []
       var has_else = false
       at = yes.next
       if first.lexeme == "if" and at < n and tokens[at].lexeme == "else" {
-        let otherwise = parse_block(tokens, at + 1, depth + 1)
+        let otherwise = parse_block(tokens, at + 1, depth + 1, allow_record_lists, allow_foreach)
         return otherwise unless otherwise.ok
         no = otherwise.nodes
         has_else = true
         at = otherwise.next
       }
       return failed("control-terminator", at) when at < n and tokens[at].tag not in [14, 15, 24] and tokens[at].lexeme != "}"
-      let value = function_parser.Statement(kind: first.lexeme, target:, op: "", start: first.start, end: tokens[at - 1].end, tree: condition.nodes)
+      let value = function_parser.Statement(kind: if foreach { "foreach" } else { first.lexeme }, target:, op: "", start: first.start, end: tokens[at - 1].end, tree: condition.nodes)
       nodes += [Node(value:, first_count: yes.nodes.len(), second_count: no.len(), has_else:, index_tree: [])]
       nodes += yes.nodes
       nodes += no
@@ -115,16 +140,16 @@ pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int) -> Block {
       }
       if first.lexeme == "break" {
         return failed("break-scope", at) unless guard_at >= 0 and part.len() == 1
-        let condition = parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])
+        let condition = parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]], allow_record_lists)
         return failed("break-condition:" + condition.reason, at) unless condition.admitted
         let value = function_parser.Statement(kind: "break-when", target: "", op: "", start: first.start, end: tokens[stop - 1].end, tree: condition.nodes)
         nodes += [Node(value:, first_count: 0, second_count: 0, has_else: false, index_tree: [])]
         at = stop
         continue
       }
-      guard let value = function_parser.statement(part) else { return failed("statement", at) }
+      guard let value = function_parser.statement(part,allow_record_lists) else { return failed("statement", at) }
       if guard_at >= 0 {
-        let condition = parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]])
+        let condition = parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]], allow_record_lists)
         return failed("guard-condition:" + condition.reason, at) unless condition.admitted
         let branch = function_parser.Statement(kind: "if", target: "", op: "", start: first.start, end: tokens[stop - 1].end, tree: condition.nodes)
         nodes += [Node(value: branch, first_count: 1, second_count: 0, has_else: false, index_tree: [])]
@@ -148,11 +173,11 @@ export pure parse(source: Str) -> Parsed {
 
 ## Parse local-offset syntax tokens, not an authenticated source or Program.
 ## The source-only compiler constructs its own bounded view of its fresh scan.
-export pure parse_local_tokens(tokens: List[lexer.Token], byte_len: Int) -> Parsed {
+export pure parse_local_tokens(tokens: List[lexer.Token], byte_len: Int, allow_record_lists = false, allow_foreach = false) -> Parsed {
   return refused("function-source-limit") when byte_len > 4096
   return refused("function-token-limit") when tokens.len() > 512
   guard let header = function_parser.head(tokens) else { return refused("header") }
-  let body = parse_block(tokens, header.body_at, 0)
+  let body = parse_block(tokens, header.body_at, 0, allow_record_lists, allow_foreach)
   return refused(body.reason) unless body.ok
   return refused("trailing-function-source") unless body.next == tokens.len() and tokens[0].start == 0 and tokens[-1].end == byte_len
   Parsed(true, "", Function(header:, nodes: body.nodes))
