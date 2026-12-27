@@ -1,0 +1,5 @@
+peer-reaped reader-live
+reader-drained alias-consumed cancel-idempotent
+outer-errdefer
+outer-defer
+tokens=1 primary=fixture worker failed sibling-live
