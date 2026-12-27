@@ -1,0 +1,242 @@
+[
+  {
+    "id": "empty",
+    "source": ""
+  },
+  {
+    "id": "ascii-nonprefix",
+    "source": "a"
+  },
+  {
+    "id": "double-empty",
+    "source": "\"\""
+  },
+  {
+    "id": "double-valid",
+    "source": "\"snow 雪\""
+  },
+  {
+    "id": "ordinary-escape",
+    "source": "\"quote \\\" brace { }\""
+  },
+  {
+    "id": "ordinary-triple",
+    "source": "\"\"\"\n  雪 { }\n  \"\"\""
+  },
+  {
+    "id": "raw",
+    "source": "r\"雪 { }\""
+  },
+  {
+    "id": "raw-rx",
+    "source": "rx\"a{2}\""
+  },
+  {
+    "id": "raw-e",
+    "source": "e\"a\""
+  },
+  {
+    "id": "raw-triple",
+    "source": "r\"\"\"\nraw { }\n\"\"\""
+  },
+  {
+    "id": "byte",
+    "source": "b\"\\x7b\\x7d\""
+  },
+  {
+    "id": "byte-trailing",
+    "source": "b\"\\x"
+  },
+  {
+    "id": "path",
+    "source": "p\"a/b\""
+  },
+  {
+    "id": "glob",
+    "source": "g\"a*\""
+  },
+  {
+    "id": "unsupported-f",
+    "source": "f\"a\""
+  },
+  {
+    "id": "unsupported-fp",
+    "source": "fp\"a\""
+  },
+  {
+    "id": "unsupported-f-trailing",
+    "source": "f\""
+  },
+  {
+    "id": "unsupported-fp-trailing",
+    "source": "fp\""
+  },
+  {
+    "id": "unsupported-letter-glued",
+    "source": "ax\"z\""
+  },
+  {
+    "id": "prefix-r",
+    "source": "r"
+  },
+  {
+    "id": "prefix-rx",
+    "source": "rx"
+  },
+  {
+    "id": "prefix-f",
+    "source": "f"
+  },
+  {
+    "id": "prefix-fp",
+    "source": "fp"
+  },
+  {
+    "id": "prefix-b",
+    "source": "b"
+  },
+  {
+    "id": "prefix-p",
+    "source": "p"
+  },
+  {
+    "id": "prefix-g",
+    "source": "g"
+  },
+  {
+    "id": "prefix-e",
+    "source": "e"
+  },
+  {
+    "id": "prefix-x",
+    "source": "x"
+  },
+  {
+    "id": "prefix-rx-noquote",
+    "source": "rx!"
+  },
+  {
+    "id": "prefix-fp-noquote",
+    "source": "fp!"
+  },
+  {
+    "id": "prefix-rx-space",
+    "source": "rx \"z\""
+  },
+  {
+    "id": "prefix-fp-space",
+    "source": "fp \"z\""
+  },
+  {
+    "id": "hyphen-adjacent",
+    "source": "rx-\"z\""
+  },
+  {
+    "id": "upper-prefix",
+    "source": "F\"z\""
+  },
+  {
+    "id": "ordinary-unterminated",
+    "source": "\"snow 雪"
+  },
+  {
+    "id": "raw-unterminated",
+    "source": "r\"snow 雪"
+  },
+  {
+    "id": "rx-unterminated",
+    "source": "rx\"abc"
+  },
+  {
+    "id": "e-unterminated",
+    "source": "e\"abc"
+  },
+  {
+    "id": "path-unterminated",
+    "source": "p\"a"
+  },
+  {
+    "id": "glob-unterminated",
+    "source": "g\"a"
+  },
+  {
+    "id": "single-quote",
+    "source": "'a'"
+  },
+  {
+    "id": "unexpected-dollar",
+    "source": "$"
+  },
+  {
+    "id": "unexpected-backslash",
+    "source": "\\"
+  },
+  {
+    "id": "unexpected-e-acute",
+    "source": "é"
+  },
+  {
+    "id": "unexpected-snow",
+    "source": "雪"
+  },
+  {
+    "id": "unexpected-nul",
+    "source": "\u0000"
+  },
+  {
+    "id": "comments-crlf",
+    "source": "# 雪 f\" { }\r\nfp\"x\""
+  },
+  {
+    "id": "nested-prefix",
+    "source": "# 雪\nx=fx\nr\"x\" fp\"y\""
+  },
+  {
+    "id": "suffix-boundary-triple",
+    "source": "\"\"\"\n x\n \"\"\"}"
+  },
+  {
+    "id": "invalid-octal",
+    "source": "0o9 f\"z\""
+  },
+  {
+    "id": "invalid-byte",
+    "source": "b\"\\xZZ\""
+  },
+  {
+    "id": "glob-interpolation",
+    "source": "g\"$x\""
+  },
+  {
+    "id": "ordinary-escaped-dollar",
+    "source": "\"\\$x\""
+  },
+  {
+    "id": "raw-dollar",
+    "source": "r\"$x\""
+  },
+  {
+    "id": "path-escaped-separator",
+    "source": "p\"a/b\""
+  },
+  {
+    "id": "quote-after-name",
+    "source": "foo\"a\""
+  },
+  {
+    "id": "punct-before-quote",
+    "source": "{fp\"a\"}"
+  },
+  {
+    "id": "call-mask",
+    "source": "pure main() -> Int { 7 }"
+  },
+  {
+    "id": "lone-cr",
+    "source": "\r"
+  },
+  {
+    "id": "comment-trailing",
+    "source": "# f\""
+  }
+]
