@@ -1,0 +1,5 @@
+fd0070fcb118a4dc50731217ffbf7b4fe53a6257854443173e78b3f5f5a268c9  ../singularity-lab103-collections/prior47-adjusted.json
+7436c95e8fada77ab2fbd28cb5c93c264e3c4d1846f44991c17c0ca2095a3126  ../singularity-lab83-pipeline/boundary-runner.json
+dd2e495c036e055305a4f5a45fe274ca6f927e7b2dd93f5890610b26fb4ec5d5  ../singularity-lab89-control/runner-cases.json
+3defd205c5c4482e235cadd574e65571ada0024f4f35f20cdbd280e2ba76431b  ../singularity-lab95-bytes/runner-cases.json
+0b8329e6800345147c637ac7a673c084a037cd7850c5de58f345d1d5c01333ea  ../singularity-lab103-collections/runner-cases.json

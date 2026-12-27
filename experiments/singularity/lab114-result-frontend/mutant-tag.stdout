@@ -1,0 +1,10 @@
+wrong value tandem-first-invalid 0 error=integer-overflow
+wrong value tandem-second-invalid {"ok":true,"value":1} error=
+wrong value first-0-1 {"ok":true,"value":0} error=
+wrong value first-1-0 {"ok":true,"value":0} error=
+wrong value first-2-1 {"ok":true,"value":2} error=
+wrong value alias-err {"ok":true,"value":0} error=
+wrong value inspect-err {"ok":true,"value":2} error=
+wrong value unicode-message {"ok":true,"value":0} error=
+wrong value empty-message {"ok":true,"value":0} error=
+cases=14 success=14 runtime_errors=0 budget=0 refusals=0 holds=0 functions=36 instructions=1255 errors=9 partial=0

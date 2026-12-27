@@ -1,0 +1,2 @@
+wrong admission unsupported-list
+cases=47 success=20 runtime_errors=15 budget=0 refusals=12 holds=0 functions=65 instructions=346 errors=1 partial=0
