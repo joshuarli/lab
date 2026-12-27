@@ -126,3 +126,49 @@ success continuation, typed nominal payload/ABI, branch/loop break;
 dynamic uninitialized/unknown-dead/hidden handler/noncanonical
 argument and payload attacks remain check-only. Require full existing
 prior cohorts and authentic new actual source cases.
+
+## Projection-only direct-call task (separate research disposition)
+
+LAB151 and the common VM projection arm deliberately do not infer
+ownership transfer or reusable mutable rows. A private side bundle
+maps only a fresh nonescaping scalar record directly into an exact
+projection-only callee. On a real compiler do not port the mini-VM's
+boxed placeholder/side-list process into the shipping evaluator.
+Authenticate on the same already-checked production IR and exact
+source AST; use direct typed scalar arguments or an immutable private
+tuple for the verified direct callee, preserving source argument
+evaluation and declaration field order. Keep the normal aggregate
+constructor, observer, function ABI, equality and aliases on every
+ordinary or escaping route.
+
+Require exact source identity, concrete nominal schema and computed
+permutation, field types, direct call target, sole CFG predecessor for
+the entire constructor-to-call suffix, no reachable cycle, every
+param load used exclusively by immediate matching field projection,
+no param store, aggregate return/equality/opaque call or retained/
+deferred observer, all original checked errors and eval order. The
+small shared VM's strict literal-only guard is the initial upper scope,
+not proof of generalized effectful expressions. If metadata may be
+stale, mutated, deserialized or bind a different Program/source, admit
+nothing until independently authenticated. Select fallback before any
+execution, never replay a partially evaluated argument or error.
+Preserve original logical/checkpoint/span charge after lowering,
+including failed argument/callee and budget/control interruption.
+Concrete production poll/defer/alias/cleanup semantics require their
+own original native/boxed differential qualification; bounded VM fuel
+and ready-before-batch host signal are not that proof.
+
+Use the independently frozen LAB151 89 site/control evidence plus
+four actual owned mixed Int/Bool controls, repeated exact runtime
+checked/first-fault values, source diagnostic/span oracle and
+unmodified positive/negative consumers. The 32 actual XLD size pairs
+exercise numerical donor Count.add on retained real inputs, not the
+XLD linker or native production IR. Actual emitted IR reach counts
+and matched runtime allocation economics decide candidate disposition;
+do not infer general native or whole-product wins from compact
+conceptual payloads. If moving into actual codegen, preserve existing
+boxed normal route, use a separate mechanism-only candidate from the
+same baseline, prove native dispatch and unchanged effects, measure
+compiler preparation/cache/code size as well as end-to-end allocation,
+CPU, RSS and product parity on real XLD/XTS. No separate generic
+framework, no unchecked deboxing and no speculative public ABI.

@@ -1,0 +1,6 @@
+{
+  "mixed-pair-permuted": 2,
+  "mixed-bool-return": 1,
+  "mixed-checked-overflow": 1,
+  "mixed-branch-fallback": 0
+}

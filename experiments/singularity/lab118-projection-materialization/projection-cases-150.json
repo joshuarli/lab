@@ -1,0 +1,50 @@
+[
+  {
+    "id": "alternate-branch-callee",
+    "source": "type Pair = {x: Int, y: Int}\npure choose(p: Pair) -> Int {\n  if p.x > 0 { return p.x }\n  p.y\n}\npure main() -> Int {\n  choose({x: 3, y: 5})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "3\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "field-order-division-first",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 8 / z }\npure main() -> Int {\n  read_pair({y: divide(0), x: over(9223372036854775807)})\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "division-by-zero"
+  },
+  {
+    "id": "field-order-overflow-first",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure over(x: Int) -> Int { x + 1 }\npure divide(z: Int) -> Int { 8 / z }\npure main() -> Int {\n  read_pair({x: over(9223372036854775807), y: divide(0)})\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "checked-result-call-edge",
+    "source": "type Pair = {x: Int, y: Int}\nerror Fault = Bad(message: Str)\npure checked(p: Pair) -> Result[Int, Fault] {\n  return Err(Fault.Bad(\"negative\")) when p.x < 0\n  Ok(p.x)\n}\npure outer() -> Result[Int, Fault] {\n  let x = checked({x: -1, y: 7})?\n  Ok(x)\n}\npure main() -> Bool {\n  let actual = outer()\n  actual == Err(Fault.Bad(\"negative\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "scalar-forwarded-call-edge",
+    "source": "type Pair = {x: Int, y: Int}\npure plus_one(x: Int) -> Int { x + 1 }\npure forward_scalar(p: Pair) -> Int { plus_one(p.x) }\npure main() -> Int {\n  forward_scalar({x: 4, y: 9})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "5\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "two-literal-call-occurrences",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  read_pair({x: 7, y: 2}) + read_pair({x: 7, y: 2})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "10\n",
+    "reference_error": "success"
+  }
+]

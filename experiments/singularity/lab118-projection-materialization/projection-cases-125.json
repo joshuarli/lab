@@ -1,0 +1,202 @@
+[
+  {
+    "id": "tar-alias-err",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  var r = octal_field(b\"9\", 0, 1)\n  let save = r\n  r = octal_field(b\"7\", 0, 1)\n  save\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"message\":\"corrupted octal value in tar header\",\"nominal\":true,\"ok\":false}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-alias-ok",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  var r = octal_field(b\"7\", 0, 1)\n  let save = r\n  r = octal_field(b\"9\", 0, 1)\n  save\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":7}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tar-guarded-nested-break",
+    "source": "error TarError = Invalid\npure octal_field(block: Bytes, start: Int, length: Int) -> Result[Int] {\n  let end = start + length\n  var position = start\n  while position < end and (block.byte_at(position) ?? 0) == 32 { position += 1 }\n  var value = 0\n  while position < end {\n    let digit = block.byte_at(position) ?? 0\n    break when digit == 0 or digit == 32\n    if digit < 48 or digit > 55 { return Err(TarError.Invalid(\"corrupted octal value in tar header\")) }\n    value = value * 8 + digit - 48\n    position += 1\n  }\n  Ok(value)\n}\n\npure main() -> Result[Int] {\n  var i = 0\n  var x = 0\n  while i < 3 {\n    var j = 0\n    while j < 5 {\n      break when j == 2\n      x += 1\n      j += 1\n    }\n    i += 1\n  }\n  Ok(x)\n}\nmatch main() { Ok(value) => print (json.encode({ok: true, value: value})?); Err(error) => print (json.encode({ok: false, nominal: error is TarError.Invalid, message: error.message})?) }\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "{\"ok\":true,\"value\":6}\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-euclid",
+    "source": "pure gcd(a: Int, b: Int) -> Int {\n  var x = a\n  var y = b\n  while y != 0 {\n    let r = x % y\n    x = y\n    y = r\n  }\n  x\n}\npure main() -> Int { gcd(1071, 462) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "21\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-sum-conditional",
+    "source": "pure tally(n: Int) -> Int {\n  var i = 0\n  var total = 0\n  while i < n {\n    if i % 2 == 0 { total += i } else { total += 1 }\n    i += 1\n  }\n  total\n}\npure main() -> Int { tally(8) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "16\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-nested-loops",
+    "source": "pure main() -> Int {\n  var i = 0\n  var count = 0\n  while i < 3 {\n    var j = 0\n    while j < 4 {\n      j += 1\n      count += 1\n    }\n    i += 1\n  }\n  count\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "12\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-nested-branch",
+    "source": "pure main() -> Int {\n  var value = 1\n  if true {\n    if false { value = 2 } else { value = 3 }\n  } else { value = 4 }\n  value\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "3\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-shadow-branch",
+    "source": "pure main() -> Int {\n  var value = 4\n  var total = 0\n  if true {\n    var value = 10\n    value += 1\n    total += value\n  }\n  total + value\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "15\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-loop-shadow",
+    "source": "pure main() -> Int {\n  var value = 2\n  var i = 0\n  var total = 0\n  while i < 3 {\n    var value = i + 10\n    value += 1\n    total += value\n    i += 1\n  }\n  total + value\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "38\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-early-branch",
+    "source": "pure choose(flag: Bool) -> Int {\n  if flag { return 8 }\n  return 19\n}\npure main() -> Int { choose(true) + choose(false) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "27\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-early-loop",
+    "source": "pure main() -> Int {\n  var i = 0\n  while i < 5 {\n    if i == 3 { return i }\n    i += 1\n  }\n  return -1\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "3\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-return-from-body",
+    "source": "pure main() -> Int {\n  while true { return 42 }\n  return 0\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "42\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "control-condition-first-error",
+    "source": "pure divide(z: Int) -> Int { 7 / z }\npure over(x: Int) -> Int { x + 1 }\npure main() -> Int {\n  while divide(0) > 1 { return over(9223372036854775807) }\n  1\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "division-by-zero"
+  },
+  {
+    "id": "control-loop-body-first-error",
+    "source": "pure divide(z: Int) -> Int { 7 / z }\npure over(x: Int) -> Int { x + 1 }\npure main() -> Int {\n  var i = 0\n  while i < 2 {\n    let bad = over(9223372036854775807)\n    i = bad + divide(0)\n  }\n  i\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "control-later-loop-failure",
+    "source": "pure divide(z: Int) -> Int { 7 / z }\npure main() -> Int {\n  var i = 0\n  var total = 0\n  while i < 3 {\n    total += divide(2 - i)\n    i += 1\n  }\n  total\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "division-by-zero"
+  },
+  {
+    "id": "reversed-literal-scalar",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  read_pair({y: 7, x: -3})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "-10\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "literal-i64-high",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x }\npure main() -> Int {\n  read_pair({y: 0, x: 9223372036854775807})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "9223372036854775807\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "literal-i64-minus",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x }\npure main() -> Int {\n  read_pair({x: -9223372036854775807, y: 0})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "-9223372036854775807\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "literal-callee-overflow",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x + p.y }\npure main() -> Int {\n  read_pair({x: 9223372036854775807, y: 1})\n}\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "same-shape-wrong-owner",
+    "source": "type Alpha = {x: Int}\ntype Beta = {x: Int}\npure make_beta() -> Beta { {x: 4} }\npure read_alpha(p: Alpha) -> Int { p.x }\npure main() -> Int {\n  let b = make_beta()\n  read_alpha(b)\n}\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 0,
+    "reference_stdout": "4\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "retained-aggregate-alias",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  let pair = {x: 7, y: 2}\n  let before = read_pair(pair)\n  before + pair.y\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "7\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "forwarded-callee-aggregate",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x }\npure forward(p: Pair) -> Int { read_pair(p) }\npure main() -> Int {\n  forward({x: 9, y: 2})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "9\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "returned-callee-aggregate",
+    "source": "type Pair = {x: Int, y: Int}\npure echo(p: Pair) -> Pair { p }\npure main() -> Int {\n  echo({x: 9, y: 2}).x\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "9\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "nested-aggregate-field",
+    "source": "type Packet = {raw: List[Int], flag: Bool}\npure read_packet(p: Packet) -> Int { p.raw[0] }\npure main() -> Int {\n  read_packet({raw: [6, 7], flag: true})\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "6\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "loop-repeated-producer",
+    "source": "type Pair = {x: Int, y: Int}\npure read_pair(p: Pair) -> Int { p.x - p.y }\npure main() -> Int {\n  var total = 0\n  for i in range(3) { total += read_pair({x: i, y: 1}) }\n  total\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "0\n",
+    "reference_error": "success"
+  }
+]
