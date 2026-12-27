@@ -1,0 +1,5 @@
+err[check.match-value-exhaustive]: value-producing match must be exhaustive: missing variant(s) `Err`
+  probe-broad.xsh:3:9
+    match r {
+          ^ value-producing match must be exhaustive: missing variant(s) `Err`
+note: a pattern inside `Ok(...)` or `Err(...)` does not count as covering it; add `Err(_) => ...` after these arms

@@ -1,0 +1,1766 @@
+{
+  "passed": 357,
+  "total": 357,
+  "batches": 55,
+  "requests": 273,
+  "counts": {
+    "change": 29,
+    "stale": 50,
+    "size": 50,
+    "digest": 50,
+    "current": 23,
+    "conflict": 22,
+    "retry": 12,
+    "defer": 5,
+    "duplicate": 14,
+    "missing": 18
+  },
+  "sizes": {
+    "precise": {
+      "bytes": 3647,
+      "words": 175
+    },
+    "broad": {
+      "bytes": 4104,
+      "words": 179
+    },
+    "types": {
+      "bytes": 628,
+      "words": 30
+    },
+    "leaves": {
+      "bytes": 1304,
+      "words": 80
+    },
+    "preciseWrappers": {
+      "bytes": 214,
+      "words": 8
+    },
+    "broadWrappers": {
+      "bytes": 671,
+      "words": 12
+    },
+    "composition": {
+      "bytes": 1501,
+      "words": 57
+    }
+  },
+  "static": {
+    "precise": {
+      "lookupApi": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "Text"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing"
+          ],
+          "tails": []
+        }
+      },
+      "readApi": {
+        "params": [
+          "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Read.Stale",
+            "Read.Unavailable"
+          ],
+          "tails": []
+        }
+      },
+      "verifyApi": {
+        "params": [
+          "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "planApi": {
+        "params": [
+          "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{current:Int,key:Text,target:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Plan.Already",
+            "Plan.Conflict"
+          ],
+          "tails": []
+        }
+      },
+      "prepare": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "pipeline": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{current:Int,key:Text,target:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "optionalLookup": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "Text"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous"
+          ],
+          "tails": []
+        }
+      }
+    },
+    "broad": {
+      "lookupApi": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "Text"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "readApi": {
+        "params": [
+          "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "verifyApi": {
+        "params": [
+          "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "planApi": {
+        "params": [
+          "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{current:Int,key:Text,target:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "prepare": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "pipeline": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}"
+        ],
+        "result": "{current:Int,key:Text,target:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      },
+      "optionalLookup": {
+        "params": [
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "Text"
+        ],
+        "result": "{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        }
+      }
+    }
+  },
+  "canonicalCases": [
+    {
+      "name": "priority broad replay",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Catalog.Ambiguous",
+          "payload": {
+            "count": "2",
+            "key": "duplicate"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:duplicate",
+          "lookup:late",
+          "read:late",
+          "lookup:good",
+          "read:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Catalog.Ambiguous",
+          "payload": {
+            "key": "duplicate",
+            "count": "2"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:duplicate",
+          "lookup:late",
+          "read:late",
+          "lookup:good",
+          "read:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good"
+        ]
+      }
+    },
+    {
+      "name": "retry-not-performed precise collect",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "reports": [
+              {
+                "key": "late",
+                "m": "3",
+                "n": "1",
+                "s": "",
+                "status": "retry",
+                "t": ""
+              },
+              {
+                "key": "late",
+                "m": "3",
+                "n": "2",
+                "s": "",
+                "status": "defer",
+                "t": ""
+              },
+              {
+                "key": "late",
+                "m": "2",
+                "n": "0",
+                "s": "",
+                "status": "change",
+                "t": ""
+              }
+            ],
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Unavailable",
+                  "payload": {
+                    "attempt": "0",
+                    "key": "late",
+                    "readyAfter": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Unavailable",
+                  "payload": {
+                    "attempt": "2",
+                    "key": "late",
+                    "readyAfter": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": {
+                    "current": "0",
+                    "key": "late",
+                    "target": "2"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "lookup:late",
+          "read:late",
+          "lookup:late",
+          "read:late",
+          "lookup:late",
+          "read:late",
+          "verify:late",
+          "plan:late"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Unavailable",
+                  "payload": {
+                    "key": "late",
+                    "attempt": "0",
+                    "readyAfter": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Unavailable",
+                  "payload": {
+                    "key": "late",
+                    "attempt": "2",
+                    "readyAfter": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": {
+                    "key": "late",
+                    "current": "0",
+                    "target": "2"
+                  }
+                }
+              }
+            ],
+            "reports": [
+              {
+                "status": "retry",
+                "key": "late",
+                "n": "1",
+                "m": "3",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "defer",
+                "key": "late",
+                "n": "2",
+                "m": "3",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "change",
+                "key": "late",
+                "n": "0",
+                "m": "2",
+                "s": "",
+                "t": ""
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "lookup:late",
+          "read:late",
+          "lookup:late",
+          "read:late",
+          "lookup:late",
+          "read:late",
+          "verify:late",
+          "plan:late"
+        ]
+      }
+    },
+    {
+      "name": "every-family precise collect",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "reports": [
+              {
+                "key": "missing",
+                "m": "0",
+                "n": "0",
+                "s": "",
+                "status": "missing",
+                "t": ""
+              },
+              {
+                "key": "duplicate",
+                "m": "0",
+                "n": "2",
+                "s": "",
+                "status": "duplicate",
+                "t": ""
+              },
+              {
+                "key": "late",
+                "m": "3",
+                "n": "1",
+                "s": "",
+                "status": "retry",
+                "t": ""
+              },
+              {
+                "key": "good",
+                "m": "2",
+                "n": "3",
+                "s": "",
+                "status": "stale",
+                "t": ""
+              },
+              {
+                "key": "good",
+                "m": "4",
+                "n": "5",
+                "s": "",
+                "status": "size",
+                "t": ""
+              },
+              {
+                "key": "good",
+                "m": "0",
+                "n": "0",
+                "s": "x",
+                "status": "digest",
+                "t": "alpha"
+              },
+              {
+                "key": "good",
+                "m": "2",
+                "n": "3",
+                "s": "",
+                "status": "conflict",
+                "t": ""
+              },
+              {
+                "key": "good",
+                "m": "2",
+                "n": "2",
+                "s": "",
+                "status": "current",
+                "t": ""
+              },
+              {
+                "key": "good",
+                "m": "2",
+                "n": "0",
+                "s": "",
+                "status": "change",
+                "t": ""
+              }
+            ],
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Catalog.Missing",
+                  "payload": {
+                    "key": "missing"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Catalog.Ambiguous",
+                  "payload": {
+                    "count": "2",
+                    "key": "duplicate"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Unavailable",
+                  "payload": {
+                    "attempt": "0",
+                    "key": "late",
+                    "readyAfter": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Stale",
+                  "payload": {
+                    "actual": "2",
+                    "key": "good",
+                    "requested": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Verify.Size",
+                  "payload": {
+                    "actual": "4",
+                    "expected": "5",
+                    "key": "good"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Verify.Digest",
+                  "payload": {
+                    "actual": "alpha",
+                    "expected": "x",
+                    "key": "good"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Plan.Conflict",
+                  "payload": {
+                    "current": "3",
+                    "key": "good",
+                    "target": "2"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Plan.Already",
+                  "payload": {
+                    "key": "good",
+                    "revision": "2"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": {
+                    "current": "0",
+                    "key": "good",
+                    "target": "2"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "lookup:missing",
+          "lookup:duplicate",
+          "lookup:late",
+          "read:late",
+          "lookup:good",
+          "read:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Catalog.Missing",
+                  "payload": {
+                    "key": "missing"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Catalog.Ambiguous",
+                  "payload": {
+                    "key": "duplicate",
+                    "count": "2"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Unavailable",
+                  "payload": {
+                    "key": "late",
+                    "attempt": "0",
+                    "readyAfter": "3"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Read.Stale",
+                  "payload": {
+                    "key": "good",
+                    "requested": "3",
+                    "actual": "2"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Verify.Size",
+                  "payload": {
+                    "key": "good",
+                    "expected": "5",
+                    "actual": "4"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Verify.Digest",
+                  "payload": {
+                    "key": "good",
+                    "expected": "x",
+                    "actual": "alpha"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Plan.Conflict",
+                  "payload": {
+                    "key": "good",
+                    "current": "3",
+                    "target": "2"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Plan.Already",
+                  "payload": {
+                    "key": "good",
+                    "revision": "2"
+                  }
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": {
+                    "key": "good",
+                    "current": "0",
+                    "target": "2"
+                  }
+                }
+              }
+            ],
+            "reports": [
+              {
+                "status": "missing",
+                "key": "missing",
+                "n": "0",
+                "m": "0",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "duplicate",
+                "key": "duplicate",
+                "n": "2",
+                "m": "0",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "retry",
+                "key": "late",
+                "n": "1",
+                "m": "3",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "stale",
+                "key": "good",
+                "n": "3",
+                "m": "2",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "size",
+                "key": "good",
+                "n": "5",
+                "m": "4",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "digest",
+                "key": "good",
+                "n": "0",
+                "m": "0",
+                "s": "x",
+                "t": "alpha"
+              },
+              {
+                "status": "conflict",
+                "key": "good",
+                "n": "3",
+                "m": "2",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "current",
+                "key": "good",
+                "n": "2",
+                "m": "2",
+                "s": "",
+                "t": ""
+              },
+              {
+                "status": "change",
+                "key": "good",
+                "n": "0",
+                "m": "2",
+                "s": "",
+                "t": ""
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "lookup:missing",
+          "lookup:duplicate",
+          "lookup:late",
+          "read:late",
+          "lookup:good",
+          "read:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good"
+        ]
+      }
+    },
+    {
+      "name": "every-family broad replay",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Catalog.Missing",
+          "payload": {
+            "key": "missing"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:missing",
+          "lookup:duplicate",
+          "lookup:late",
+          "read:late",
+          "lookup:good",
+          "read:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Catalog.Missing",
+          "payload": {
+            "key": "missing"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:missing",
+          "lookup:duplicate",
+          "lookup:late",
+          "read:late",
+          "lookup:good",
+          "read:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good",
+          "lookup:good",
+          "read:good",
+          "verify:good",
+          "plan:good"
+        ]
+      }
+    },
+    {
+      "name": "precise row lookupApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row lookupApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "precise row readApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Read.Stale",
+          "Read.Unavailable"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Read.Stale",
+          "Read.Unavailable"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row readApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "precise row verifyApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row verifyApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "precise row planApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Plan.Already",
+          "Plan.Conflict"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Plan.Already",
+          "Plan.Conflict"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row planApi",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "precise row prepare",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row prepare",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "precise row pipeline",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row pipeline",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Catalog.Missing",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "precise row optionalLookup",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "broad row optionalLookup",
+      "passed": true,
+      "actual": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      },
+      "expected": {
+        "labels": [
+          "Catalog.Ambiguous",
+          "Plan.Already",
+          "Plan.Conflict",
+          "Read.Stale",
+          "Read.Unavailable",
+          "Verify.Digest",
+          "Verify.Size"
+        ],
+        "tails": []
+      }
+    },
+    {
+      "name": "generic capture batch same scheme",
+      "passed": true,
+      "actual": {
+        "params": [
+          "([{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}],{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int})->'a!{\"labels\":[],\"tails\":[{\"variable\":\"batch/r1\",\"except\":[]}]}",
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "[{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}]"
+        ],
+        "result": "[Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"batch/r1\",\"except\":[]}]}]]",
+        "quantified": [
+          "'a"
+        ],
+        "row": {
+          "labels": [],
+          "tails": []
+        }
+      },
+      "expected": {
+        "params": [
+          "([{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}],{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int})->'a!{\"labels\":[],\"tails\":[{\"variable\":\"batch/r1\",\"except\":[]}]}",
+          "[{digest:Text,key:Text,readyAfter:Int,revision:Int,size:Int}]",
+          "[{attempt:Int,current:Int,digest:Text,key:Text,revision:Int,size:Int}]"
+        ],
+        "result": "[Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"batch/r1\",\"except\":[]}]}]]",
+        "quantified": [
+          "'a"
+        ],
+        "row": {
+          "labels": [],
+          "tails": []
+        }
+      }
+    },
+    {
+      "name": "generic batch outward row empty",
+      "passed": true,
+      "actual": {
+        "labels": [],
+        "tails": []
+      },
+      "expected": {
+        "labels": [],
+        "tails": []
+      }
+    },
+    {
+      "name": "generic batch latent matches callback",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "precise satisfies exact catalog callback bound",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "digest": "x",
+            "key": "a",
+            "readyAfter": "0",
+            "revision": "1",
+            "size": "2"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:a"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "key": "a",
+            "revision": "1",
+            "size": "2",
+            "digest": "x",
+            "readyAfter": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:a"
+        ]
+      }
+    },
+    {
+      "name": "broad rejected by exact catalog callback bound",
+      "passed": true,
+      "actual": "T_CALLBACK_ROW",
+      "expected": "T_CALLBACK_ROW"
+    },
+    {
+      "name": "precise refuses unrelated verify handler",
+      "passed": true,
+      "actual": "T_UNUSED_ARM",
+      "expected": "T_UNUSED_ARM"
+    },
+    {
+      "name": "broad permits unreachable verify handler with same runtime result",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "digest": "x",
+            "key": "a",
+            "readyAfter": "0",
+            "revision": "1",
+            "size": "2"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:a"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "key": "a",
+            "revision": "1",
+            "size": "2",
+            "digest": "x",
+            "readyAfter": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Catalog.Missing",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:a"
+        ]
+      }
+    },
+    {
+      "name": "precise missing partial recovery",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "digest": "",
+            "key": "absent",
+            "readyAfter": "0",
+            "revision": "0",
+            "size": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:absent"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "key": "absent",
+            "revision": "0",
+            "size": "0",
+            "digest": "",
+            "readyAfter": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:absent"
+        ]
+      }
+    },
+    {
+      "name": "broad missing partial recovery retains unrelated labels",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "digest": "",
+            "key": "absent",
+            "readyAfter": "0",
+            "revision": "0",
+            "size": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:absent"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "key": "absent",
+            "revision": "0",
+            "size": "0",
+            "digest": "",
+            "readyAfter": "0"
+          }
+        },
+        "row": {
+          "labels": [
+            "Catalog.Ambiguous",
+            "Plan.Already",
+            "Plan.Conflict",
+            "Read.Stale",
+            "Read.Unavailable",
+            "Verify.Digest",
+            "Verify.Size"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "lookup:absent"
+        ]
+      }
+    },
+    {
+      "name": "refusal wrong numeric payload",
+      "passed": true,
+      "actual": "I_TYPE",
+      "expected": "I_TYPE"
+    },
+    {
+      "name": "refusal wrong digest payload",
+      "passed": true,
+      "actual": "I_TYPE",
+      "expected": "I_TYPE"
+    },
+    {
+      "name": "refusal unknown label",
+      "passed": true,
+      "actual": "T_UNKNOWN_LABEL",
+      "expected": "T_UNKNOWN_LABEL"
+    },
+    {
+      "name": "refusal unsafe capture bound",
+      "passed": true,
+      "actual": "T_CAPTURE_NARROW",
+      "expected": "T_CAPTURE_NARROW"
+    }
+  ]
+}

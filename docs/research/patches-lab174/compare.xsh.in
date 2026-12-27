@@ -1,0 +1,84 @@
+# Pure fictional catalog values only; no actual repository/source/file API.
+type Entry = {key: Str, revision: Int, size: Int, digest: Str, readyAfter: Int}
+type Request = {key: Str, revision: Int, size: Int, digest: Str, attempt: Int, current: Int}
+type Decision = {status: Str, key: Str, current: Int, target: Int}
+type Report = {status: Str, key: Str, n: Int, m: Int, s: Str, t: Str}
+type Fixture = {id: Str, catalog: List[Entry], requests: List[Request]}
+error LabCatalog = Missing(key: Str) | Ambiguous(key: Str, count: Int)
+error LabRead = Unavailable(key: Str, attempt: Int, readyAfter: Int) | Stale(key: Str, requested: Int, actual: Int)
+error LabVerify = Size(key: Str, expected: Int, actual: Int) | Digest(key: Str, expected: Str, actual: Str)
+error LabPlan = Conflict(key: Str, current: Int, target: Int)
+type Observed = {result: Result[Decision, Error], trace: List[Str]}
+pure lab_lookup(catalog: List[Entry], key: Str) -> Result[Entry, __CATALOG__] {
+  var matching: List[Entry] = []
+  for e in catalog { if e.key == key { matching += [e] } }
+  if matching.is_empty() { return Err(LabCatalog.Missing(key:key)) }
+  if matching.len() > 1 { return Err(LabCatalog.Ambiguous(key:key,count:matching.len())) }
+  for e in matching { return Ok(e) }
+  Err(LabCatalog.Missing(key:key))
+}
+pure lab_read(e: Entry, q: Request) -> Result[Entry, __READ__] {
+  if q.attempt < e.readyAfter { return Err(LabRead.Unavailable(key:q.key,attempt:q.attempt,readyAfter:e.readyAfter)) }
+  if q.revision != e.revision { return Err(LabRead.Stale(key:q.key,requested:q.revision,actual:e.revision)) }
+  Ok(e)
+}
+pure lab_verify(e: Entry, q: Request) -> Result[Entry, __VERIFY__] {
+  if q.size != e.size { return Err(LabVerify.Size(key:q.key,expected:q.size,actual:e.size)) }
+  if q.digest != e.digest { return Err(LabVerify.Digest(key:q.key,expected:q.digest,actual:e.digest)) }
+  Ok(e)
+}
+pure lab_plan(e: Entry, q: Request) -> Result[Decision, __PLAN__] {
+  if q.current > e.revision { return Err(LabPlan.Conflict(key:q.key,current:q.current,target:e.revision)) }
+  let status = if q.current == e.revision { "current" } else { "change" }
+  Ok(Decision(status:status,key:q.key,current:q.current,target:e.revision))
+}
+pure lab_one(catalog: List[Entry], q: Request) -> Observed {
+  var trace = [f"lookup:{q.key}"]
+  let e = match lab_lookup(catalog,q.key) {
+    Ok(value) => value
+    Err(e) => { return Observed(result:Err(e),trace:trace) }
+  }
+  trace += [f"read:{q.key}"]
+  let observed = match lab_read(e,q) {
+    Ok(value) => value
+    Err(e) => { return Observed(result:Err(e),trace:trace) }
+  }
+  trace += [f"verify:{q.key}"]
+  let verified = match lab_verify(observed,q) {
+    Ok(value) => value
+    Err(e) => { return Observed(result:Err(e),trace:trace) }
+  }
+  trace += [f"plan:{q.key}"]
+  Observed(result:lab_plan(verified,q),trace:trace)
+}
+pure lab_report_value(status: Str,key: Str,n: Int,m: Int,s: Str,t: Str) -> Report {
+  Report(status:status,key:key,n:n,m:m,s:s,t:t)
+}
+pure lab_report(r: Result[Decision,Error]) -> Report {
+  match r {
+    Ok(d) => lab_report_value(d.status,d.key,d.current,d.target,"","")
+    Err(LabCatalog.Missing {key}) => lab_report_value("missing",key,0,0,"","")
+    Err(LabCatalog.Ambiguous {key,count}) => lab_report_value("duplicate",key,count,0,"","")
+    Err(LabRead.Unavailable {key,attempt,readyAfter}) => {
+      if attempt < 2 { lab_report_value("retry",key,attempt+1,readyAfter,"","") } else { lab_report_value("defer",key,attempt,readyAfter,"","") }
+    }
+    Err(LabRead.Stale {key,requested,actual}) => lab_report_value("stale",key,requested,actual,"","")
+    Err(LabVerify.Size {key,expected,actual}) => lab_report_value("size",key,expected,actual,"","")
+    Err(LabVerify.Digest {key,expected,actual}) => lab_report_value("digest",key,0,0,expected,actual)
+    Err(LabPlan.Conflict {key,current,target}) => lab_report_value("conflict",key,current,target,"","")
+    Err(e) => lab_report_value("unexpected",e.message,0,0,"","")
+  }
+}
+let fixtures: List[Fixture] = __FIXTURES__
+for f in fixtures {
+  var reports: List[Str] = []
+  var trace: List[Str] = []
+  var saved: List[Observed] = []
+  for q in f.requests { saved += [lab_one(f.catalog,q)] }
+  for value in saved {
+    let p = lab_report(value.result)
+    reports += [f"{p.status}:{p.key}:{p.n}:{p.m}:{p.s}:{p.t}"]
+    trace += value.trace
+  }
+  print f"{f.id}|{reports.join(",")}|{trace.join(",")}"
+}

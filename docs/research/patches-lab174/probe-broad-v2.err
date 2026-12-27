@@ -1,0 +1,5 @@
+err[check.match-value-exhaustive]: value-producing match must be exhaustive
+  probe-broad-v2.xsh:6:13
+        match e {
+              ^ value-producing match must be exhaustive
+note: an `Error` can hold an error of any family; end the match with `else => VALUE`
