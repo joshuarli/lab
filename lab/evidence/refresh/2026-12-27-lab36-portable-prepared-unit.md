@@ -19,4 +19,52 @@ Initial frozen controller commit 6d33e482 exited 1 after actual wire audit and 2
 Read-only supplementary classification before interpreting actual wire audit: for all same-length A/B post-source+symbol bodies, locate exact old/new checkout root byte-prefix occurrence offsets and positions changed, establish whether changed bytes equal the known differing root byte positions. For each occurrence require an in-bounds u32 string-length field immediately preceding the prefix, UTF-8 candidate, and compare its entire spelling against the actual source-name vector, or classify as unknown/other. This is an observed wire census, not codec/field identity proof or a rewritten image. Do not reseal, load or produce substitute normalized artifacts. Check whether raw strings plausibly correspond to `SchemaIdentity.module: Option<Arc<str>>` or other typed metadata; unknown roles remain a blocker. No production change.
 
 ## Results
-Pending.
+Completed; prereg initial controller [run.py](assets/lab36-portable-prepared-unit/run.py) SHA256 `29a79b29235a01b432f1f1261a8c9f534c36b550fa0bb33ce64bb8afc994b177`, stopped at row25 parser failure as described. Raw [initial rows](assets/lab36-portable-prepared-unit/initial-runtime.json), original receipt digest `d5002e3c0b06babfdc9dbbf6eb66304bcb6647f4f4754401e29f5bbf31bae472`. One prospectively corrected [run-corrected.py](assets/lab36-portable-prepared-unit/run-corrected.py) SHA256 `7066c7f5b09b568b811a089ad82e158e9efa66d29531f2306090833eba73fc1b`, exit0 all 110 expected outcomes (104 rc0, 6 expected rc2), zero differences against independent off oracle. No source repo edits, no build. Use new isolated dir; last argument points to the previous actual LAB28 output root (or regenerate via precisely its controller; never manufacture caches):
+
+```sh
+python3 run-corrected.py "$new_scratch_dir" "$verified_published4201_xsh" "$lab28_output_dir"
+```
+
+Raw corrected runtime aggregate SHA256 `e91c4c04ecb84c305240c5a9e7464d060bd179ad169f8fd27cb1368f79ec1198`; portable partitioned [1](assets/lab36-portable-prepared-unit/runtime-1.json), [2](assets/lab36-portable-prepared-unit/runtime-2.json), [3](assets/lab36-portable-prepared-unit/runtime-3.json), [4](assets/lab36-portable-prepared-unit/runtime-4.json), exact normalized path outputs, unnormalized output hashes, actual receipts. First attempt25 rows not counted as corrected success. Actual source snapshot3aa4dcb9 used for design; binary is published4201.
+
+## Actual whole-entry wire census
+
+Read-only [wire-audit.json](assets/lab36-portable-prepared-unit/wire-audit.json) SHA256 `4149b33057a713fbfc0c59ff3a6ce4926dc4b1b7bd1dd89101f007e89db7cb18`. Exact sealed image A/B files and payload SHA256 in raw file. XSHIMG08 source vector header and dynamic symbol strings parsed with bounds, exact executable identity equal, source order/digests equal. Proof XSHPRF01 envelope/identity/header decoded, not cryptographically independently verified (no BLAKE3 dependency); actual prior runtime trusted receipts in LAB28 provide probe context, not a new proof.
+
+| Observed | XTS A/B | XLD A/B |
+|---|---:|---:|
+| Source slots | 27 |125|
+| Absolute-workspace source labels differing |25|123|
+| Source digest vector after diagnostic prefix comparison | equal | equal |
+| Canonical dynamic symbol entries |1375|2291|
+| Symbols containing checkout root |93|161|
+| Symbol vector after diagnostic prefix comparison | equal | equal |
+| Image body after source+symbol tables, bytes each |16,695,812|10,282,333|
+| Body same-position differing bytes |268|447|
+| Exact checkout-root occurrences |268|447|
+| Prefix offsets equal and all byte deltas exactly differing root offsets | yes | yes |
+| Length-prefixed UTF-8 strings equal known source label (diagnostic classification only) |244|305|
+| Other/not valid immediate-length-prefix classification |24|142|
+| Proof symbol entries |13|59|
+| Proof symbol table equal |yes|yes|
+| Proof encoded image digest |different|different|
+| Proof body after binding and symbols | identical850,677B | identical781,363B |
+
+Original image file SHA256 XTS A `03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9`, B `fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f`; XLD A `127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b`, B `2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57`. Exact proof/body hashes in raw file. Unknown occurrences not classified as metadata or ordinary strings; no portable bytes produced. Current codec source confirms concrete roles e.g. SchemaIdentity.module derived from module.key, driver Use key, FullLink namespace, binding/capture/driver owner, packed symbols and heterogeneous string pool; exact code anchors in [implementation contract](../../../docs/research/patches-lab36/IMPLEMENTATION-CONTRACT.md). Length-prefix census is descriptive, not field proof. Old and new checkout root differ by one character and equal length, so byte-position equality does **not** establish variable-length reconstruction, identity soundness or full source equivalence. Body differences disprove header-only. Old proof tables identical but image binding different, no transfer authority.
+
+## Actual published runtime controls
+
+- 24 dynamic module leaf controls: both distinct tree A/B independently build and store one unit on first enabled invocation (plus one shared within process); next hit one unit/shared one. Reversed load order still matches off; both edited leaf same-mtime changes rebuild one unit and produce16/16, restored leaf hits original unit and 11/11. Exact receipt fields and full outputs in raw controls. This is actual current *ordinary* unit cache behavior; no portable unit compiled or executed.
+- 36 path controls: A/B relative, absolute, symlink entry operands; actual module.path for static helper, import alias, dynamic alias, nested defining file, distinct sibling asset, alias retarget to identical-source other/ directory reads physical other asset and origin. Entry operand exactly preserves spelling, defining module paths physically resolved; opaque literal `literal:/worktree/A/src/f.xsh` unchanged in both. Invalid imported bytes with restored mtime returns expected rc2, names each current A/B physical path, cached equals disabled exact byte output; restoring source passes. All 6 expected status2 rows belong to these explicit invalid UTF-8 cases.
+- 42 order/identity controls: A/B first/second root order 11 vs22, newly nearer source33, remove/refetch11, symlink to second22, retarget first11, changed same-length text with restored mtime44. All cache enabled/repeat exactly match same-context disabled output. Actual resolution cannot be normalized by content of a single selected file alone. Symlink path and root order semantic constraints preserved, candidate can refuse them but must fallback.
+- 8 proof controls: A/B separate seeds, then copied intact **foreign outer sealed proof** into disposable B proof location. Actual B hit `proof:refused`, exact B stdout11 and status0, replacement fresh, next B trusted. [Raw stale-proof digest](assets/lab36-portable-prepared-unit/stale-proof.json) SHA256 `ca6df66869af93b965687575b58e9ddd6ec56ce1d0b7f1ab6cc3f9f8e6727256`. No old proof resealed or transplanted into LAB28. This tests old key/envelope rejection/fallback, not inner forged proof semantics or portable admission.
+
+All actual tests are deterministic fixture/replay controls on existing shipped runtime; no benchmark, no production source edits, no candidate compiler execution.
+
+## Finite admission model
+
+[model.json](assets/lab36-portable-prepared-unit/model.json), SHA256 `a67316ba83ddc76569ee28651a2ccb3f913e7cf47f24a810c6b0d68e7b9565d7`. 4096 combinations of 12 frozen mutation flags, exact independent expected mask check, 2 admit (identity and mtime-only), 4094 reject, zero mismatches. Five additional invalid version/identity/slot/foreign proof/source-set and four typed relocation range/slot/definition rejects. Explicit relocation changes only source-slot span prefix, leaves ordinary literal and declaration-slot identity unchanged. Model uses synthetic exact graph/source bytes and SHA256, not rustc-produced IR, not actual resolver, not compiler verification or proof. Its intentionally conservative branches do not substitute for actual loader/proof gates.
+
+## Decision
+
+**REFINE design; HOLD implementation/promotion until owner-authorized typed codec pilot, prioritize whole-entry.** Existing LAB28 top-level receipts have units=0; portable dynamic leaf alone does not realize measured 6.924/3.510s. Actual read-only whole-entry A/B body evidence is unusually promising but proves only the narrow observed differences, not semantic relocation. Current body mixes typed source labels, nominal/schema identities, driver/import metadata, names and ordinary language string pool; mandatory typed-role inventory and fresh verifier admission. See [concrete implementation contract](../../../docs/research/patches-lab36/IMPLEMENTATION-CONTRACT.md): versioned separate locator + closure witness + typed slots, rerun independent resolver/manifest validation, current SourceMap/definition/interner mapping, reject ambiguous role and symlink/root escape in first scope, full verification and current contract/activation checks. Preserve current same-path cache and no existing proof reuse. First dynamic stateless arithmetic leaf is correctness pilot only; real unchanged XTS/XLD whole-entry acceptance, unequal-length roots, current product and path/diagnostic/nominal/resource/negative/tamper/interrupt gates required for benefit, with owner separately approving implementation. No production candidate or speed claim.
