@@ -74,3 +74,16 @@ architecture experiment, not production adoption; if mixed or
 root-map overhead, retain measured counterevidence and scope to
 workload/policy. Always preserve genuine residual sorting, index
 validation and patch costs; no target adjustment after results.
+
+## Preflight manifest repair (before any XSH execution)
+
+Original LAB76 manifest digest
+6e3afb9cf5f24ca2121341148a07866ae9efc9b9316eee10461ff7c35f6993bf;
+actual verification exit1 in fresh checkout, exactly one missing
+untracked ignored Python import cache:
+
+Owner approved removing only that line from LAB76 SHA256SUMS.
+Corrected digest 31b49e6e5a908f2abede8fcdbd44b6a749d038fed2fb0b3fd47f5efe415abdb4, 199 entries,
+all corresponding tracked sources/receipts byte-exact and verified
+exit0. No regenerated cache, source, oracle or result changes.
+Complete original stderr/status and verification stream preserved.
