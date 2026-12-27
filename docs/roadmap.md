@@ -429,6 +429,226 @@ Production boundary refresh: [XSH #1722](https://github.com/laputa-systems/xsh/p
 
 Next independent research: [LAB-199 #208](https://github.com/joshuarli/lab/pull/208) merged `8bb824e4`, exact unchanged TR Count/Run six-helper closure plus declarations/ZERO (37 lines/1,088 B). All 69 independent actual product family cases exact both routes; post-LAB194 mini baseline refuses all at early record-fields. Initial26 + supplemental15 ordinary controls, 220 actual product route observations; supplement 7 exact model successes, one admitted runtime intentionally unexecuted, seven distinct early refusals. This selects the target, not downstream blocker proof or full-library admission. The sole common writer is beginning bounded nested-record Stage1; typed record-list/traversal/constant/conditional work follows only as actual donor needs. Preserve old flat Program encoding and already supported Count equality/addition, Int-list indexing; do not add unrelated typed-local or alias behavior merely to admit a fixture. LAB200 new pure fictional dependency-resolution workload, independently frozen 452-case recursive trace/Cartesian feasibility oracle. Actual unchanged V6 919 checks and nine mutants exact; after one narrow preregistered detached-else finder/spelling correction, pinned XSH checker/run matches the full 452-line wire independently. Durable baseline PR under review, not a language replacement or real solver/TS/author-speed claim. LAB201 separate prospective first-byte fixed_at partition is investigating still-material impossible prefix checks measured on post198 isolated profiles; fresh matched current-source baseline required before any claim. No new production native author work: owner [XSH #1739](https://github.com/laputa-systems/xsh/pull/1739) merged four unchanged XLD word helpers translating in feature-only native path, owner 1,406 comparisons zero differences; pinned old weighted 5.40% coverage is not current. The exact Crabc lock archive tag `d783a643` has matching published size/digest for both musl targets; LAB181/189 still require exact matched static-PIE XSH builds and donor runs, not recreating the sysroot. Keep owner gates and no release/deploy.
 
+**18:35 UTC continuity and owner steering checkpoint (2026-12-27).** Preserve
+all preceding research decisions and the single common compiler/VM, and
+measure progress against the original endpoint rather than multiplying
+isolated improvements. The owner has made profile-weighted native coverage
+the canonical optimization objective across XLD, XTS and ratchets; this is
+a prioritization change, not a new architecture or permission to bypass
+production gates.
+
+[LAB-200 #209](https://github.com/joshuarli/lab/pull/209) merged
+`d9b9b027`: substantive pure fictional resolver baseline, actual unchanged V6
+919/919 checks and nine deliberate wrong models detected. After one retained
+checker refusal and the sole prospectively allowed detached-else spelling
+correction, actual pinned XSH matched the complete 452-line/223,441 B
+independent wire and V6 (341 feasible, 101 unresolved, ten malformed).
+Independent replay and Cartesian feasibility/priority/row audit passed.
+Authored V6 5,678 B vs corrected XSH 7,334 B; guides have unequal coverage,
+the ordinary factoring alternative is only an unexecuted sketch. Retain
+existing V6 semantics; no real solver, TypeScript comparison, agent-author,
+resource/cancellation or production claim.
+
+[LAB-201 #211](https://github.com/joshuarli/lab/pull/211) merged
+`8e9b3d8f`: single ordered `fixed_at` leading-byte filter; unchanged declarative
+tables, prefix implementation and precedence, empty spelling still matches.
+Fresh matched current ABBA whole requested bytes −43.426%/−58.277%/−57.338%
+for WC10/Count32/schema35, peak +0.0219%/+0.0689%/+0.0733%, all A/A pass.
+Actual nonnested fixed→prefix calls 44,390→2,170 / 42,912→1,952 /
+64,949→3,548; all filter costs included, separate plain and profile
+denominators. Two initial private test-wrapper checker refusals preserved,
+only prospective syntax/docs correction. Independent 4,402 direct cases
+both arms/routes, old lexical/numeric observations, historical 1,567/4,476/11,
+all 516 LAB194 observations and fuel/type/selected/owned signal controls
+exact. Not native/CPU/wall/RSS evidence on its own.
+
+[LAB-199 Stage1 #212](https://github.com/joshuarli/lab/pull/212) merged
+`740ceb6d`: ordered nonrecursive nested record DAG, depth≤4/expanded
+field rows≤256, same flat encoding, typed internal flow/equality, no nested
+observer/list/constant/foreach/conditional/alias extension. Actual 29×4
+budget/route arms, 12 typed positives in all four modes, five checker-only
+refusals and 12 explicit holds, independent Program/CFG/init review and
+20+legacy check-only controls. Precisely one prospective superseding old
+valid scope refusal `scope-nested-type` becomes a pinned actual positive;
+original refusal retained, 1,566 other original rows exact, all 11 historical
+holds unchanged. New 1,302 success/189 runtime/2 budget/63 refusals,
+4,479 mode comparisons and 5,972 explicit-default equalities per replay.
+All 516 LAB194 arms and inherited lexical/numeric controls exact. Still
+69/69 whole unchanged TR compile-only refusals at later entry boundary;
+not full TR admission or production representation. Keep the named
+historical superseding gate, not a new baseline reset.
+
+[LAB-202 #213](https://github.com/joshuarli/lab/pull/213) merged
+`360b0527`: only three existing b/p/g direct literal guards, all surviving
+prefix tests and phase/order/decoding/refusal unchanged. Exact Stage1
+composed source and landed inputs; fresh actual whole ABBA requested bytes
+−21.523%/−31.259%/−33.369% with slightly lower tracked peak, all prescribed
+repeatability/materiality gates pass. Direct prefix call counts
+12,230→220 / 9,600→192 / 15,735→326. All 498 independent complete Lexed,
+669 prefix, prior 60+13/4,784/4,402, both historic routes
+1,567/4,479/11+5,972 default parity each, 516 LAB194 and four type/fuel
+controls, Stage1 116+4 scope, both 69 compile-only and 20+legacy check-only,
+336 selected full Program/fuel rows, four ordinary/four matched owned
+interruptions, all exact; 205 completed subprocess check/run receipts
+and independent raw review. Frozen digest clerical erratum add-only.
+No native/production/RSS/latency claim from this isolated factor.
+Post-LAB202 read-only residual screen is negative for a new disjoint
+≥10%-both-cohorts allocation mechanism: the remaining numeric prefix
+region overlaps prior studied work (suffix-only ceiling 12.945% WC /
+9.239% Count), parser/VM currently owner-active, and the lexer residual
+mixes necessary output and shared work. Do not reopen a prefix, literal,
+projection, or ownership negative without new source-grounded evidence.
+
+**Principal longitudinal common-compiler benchmark.** Direct compare
+exact reconstructed original common A `3c6cdecb` against landed current
+B `360b0527` on the same official Linux x86_64 Crabc XSH
+`4201fdd5`, all 15 committed XSH source blobs each, same unchanged
+harnesses. This original reconstruction is not unavailable earlier
+private owner raw evidence. Old full schema35 stays a semantic control;
+only its already-authorized Stage1 scope-nested-type positive is omitted
+prospectively from same-work **schema34**, never from the historical
+gate. All 336 selected Program/fuel rows exact except that paired
+intended extension. Fresh direct ABBA witnessed exact aggregate output.
+All A/A count/byte gates pass (max 0.003296%); conservative min(A)
+vs worst(B) statistics:
+
+| Same-work whole compile+cert workload | Allocation requests A→B | Requested bytes A→B | Tracked execution peak A→B |
+| --- | ---: | ---: | ---: |
+| WC10 | 5,431,147→1,501,929 (−72.35%) | 1,186,869,772→188,122,705 (−84.15%) | 918,692→989,372 (+7.69%) |
+| Count32 | 3,567,502→607,916 (−82.96%) | 837,877,923→88,893,734 (−89.39%) | 551,924→597,148 (+8.19%) |
+| Schema34 common scope | 5,270,401→827,223 (−84.30%) | 1,248,421,236→131,632,961 (−89.46%) | 791,420→854,412 (+7.96%) |
+
+Separate fresh 24-child instrumented shared-cloud ABBA timing/RSS extension,
+same exact pins, two workloads (compile-only and whole compile+cert).
+Whole observed process wall time qualified WC10 2.23558→1.05640 s
+(−52.75%, 2.12×), Count32 1.58394→0.64587 s (−59.22%, 2.45×),
+schema34 2.15981→0.85433 s (−60.44%, 2.53×). Qualified process CPU
+reductions WC compile-only −62.56%, WC whole −52.88%, schema34 whole
+−60.20%; Count32 compile-only/whole and schema34 compile-only CPU
+observations inconclusive under preregistered noise gates. Compile-only
+wall qualified WC −62.74%, schema34 −64.04%; Count32 compile-only wall
+inconclusive (B/B spread 20.28%). Retain those failed noise observations;
+no retest or relaxed thresholds. Compile-only requested bytes
+−88.88%/−91.43%/−91.21%, count −85.54%/−88.78%/−88.99%.
+Observed process max RSS increased: compile-only +6.85%/+6.07%/+6.06%,
+whole +6.61%/+5.82%/+6.85%; tracked execution peak also increased,
+end tracked live bytes zero. RSS is actual instrumented xsht process
+max RSS, distinct from allocation requests and tracked peak. Timing is
+measured shared-cloud process CPU (wait4 user+system) and wall, not quiet
+native/product speed. Host preparation counter is XSH driver preparation,
+execution-exclusive is the Lab workload plus driver, not isolated Lab
+function execution. Keep compile-only and whole distinct; no unpaired
+subtraction, native or full35 economy claim. Independent exact raw audits
+passed both trials. [Longitudinal benchmark #214](https://github.com/joshuarli/lab/pull/214)
+merged `cf86680a`; the [report and reproducible archives](../experiments/singularity/longitudinal-3c6cdecb-to-360b0527/RESULTS.md)
+retain both independent matched trials, exact inputs and noise failures. Re-run this exact endpoint as the primary
+longitudinal measure on future qualified common revisions, same work and
+oracles; preserve allocation, end-to-end timing, RSS and tracked peak
+tradeoffs and prospective scope changes.
+
+**Native coverage and separate delivery.** Canonical objective is
+actual profile-weighted exclusive execution coverage, not admitted
+function count: for a pinned real workload, report covered exclusive
+time divided by total comparable attributable exclusive time, alongside
+raw count, whole end-to-end timing/RSS, and measured execution-boundary
+costs. Rank single constructs and *combinations* by the real exclusive
+time unlocked; retain complete simultaneous blocker sets and
+dependencies, no inclusive double counting or predicted sums from
+incomplete first-blocker labels. Strict exact source/profile identities,
+complete status and no dropped/omitted/unmatched sites; refresh actual
+qualified workload matrix after each change. Existing native coverage
+tool reports only own-body first blocker plus refused callees, greedy
+singleton ranking can stop before combinations, and source-site matching
+has overly loose fallback. Treat current incomplete sets as known
+lower bounds, not measured unlock forecasts; coordinate a complete-set
+and bounded coalition report with native owner, not a competing
+translator.
+
+Owner [XSH #1745](https://github.com/laputa-systems/xsh/pull/1745) reported
+same XLD fixture 584/1,459 functions (40% raw, 51% weighted exclusive),
+wall 54.6→29.6 s, user 54.1→29.3 s, RSS 436→307 MB;
+2,001,173 boundary crossings, measured 0.591/0.629 s interval includes
+compiled body, not pure crossing overhead. These are owner measured
+same-fixture observations, not our quiet/shipped/native ratchet gate.
+The ten current distinct uncovered exclusive demands total
+18.317211 s on that pinned profile; inflate build/zlib group 7.073873 s,
+relocated/amd64 encode 5.499262 s, record traversal/pattern/spread group
+4.394127 s, arrange address_of 0.700854 s and read_symbol_columns
+0.649094 s. Current blocker combinations are hypotheses, not predicted
+gain; owner #1747 reports 594 raw admitted after five Bytes operations,
+no new weighted/time evidence. XTS lacks contemporary equivalent
+full evidence, do not reuse old 5.40% or substitute interpreter timing.
+Continue the prebuilt native runtime delivery and production ratchets
+independently of research/admission: #1672 remains open; #1673
+superseded, #1675 builder and #1677 parity integrated, #1678 historical
+ratchets remain historical. Actual end-to-end cold + unchanged runs
+must count runtime build/package/setup, compare against interpreter
+with exact toolchain/tree/output/status/diagnostics and planted-failure
+controls. Owner ≥2× total gate includes the ~11-minute runtime build
+CPU; no prebuilt cache/pinned digest key demonstrated by current
+dev/native.xsh. No release/deployment or competing captain work.
+
+**Native nominal error identity correctness, source-only review.**
+At reviewed XSH `5ee71329` and unchanged translator in #1747
+`ed487878`, the checked nominal error Name and constructor's exact
+family identity already exist, and the checker and actual interpreter
+and native value/raise paths retain them. The native translator's
+`Expr::Error` derivation uses display family instead and fits/join
+compare final name segments. This confirms a type-model weakness,
+not an observed wrong valid-source native result or actual runtime
+conflation; no hostile/external input or native run was attempted.
+Recommend existing owner preserve canonical resolved identity in
+`Ty::Error` across constructor/signature and exact fit/join; display
+names only diagnostic; add ordinary same-named cross-module distinct
+family, same-family and qualified positive controls. Existing interpreter
+module test establishes only interpreter distinction. Keep correction,
+native build/actual witness and adoption with existing owner; no
+production source changes or actual native acceptance here.
+
+**Next independent source research.** Stage2 record-list/foreach
+retains exact Stage1 physical row recurrence (fixed record R≤256,
+fields≤16 and depth≤4, same schema-derived layout), concatenated
+canonical homogeneous list≤16, up to 4,096 field rows, not payload
+bytes/RSS. Immutable snapshot foreach, contextual typed records/empty,
+bounded typed-list-only parser fallback, old Int-list/non-list holds
+retain original scope. Frozen 53 ordinary source cases (original
+46 + parser4 + maxshape1 + schema-bearing2); independent actual pinned
+product references and exact baseline census. Original maxshape
+independent positive still hits prior non-list expression limit,
+separate add-only immutable-child maxshape15 reaches the new route.
+Two initial checker errors retained with narrow named-constructor and
+arithmetic-spacing corrections, combined LAB202 smoke all six checker
+calls and 53 source rows pass (37 successes, two runtime index faults,
+six malformed and eight model scope holds), no candidate promotion.
+Full qualification is in progress: 35 historical chunks in both outer
+routes are exact, including the named Stage1 superseding case and all
+11 holds. Additional source families, LAB194/LAB202 controls, ordinary
+interruption and independent Program/CFG/init audit are still separate
+required gates; no full Stage2 acceptance yet.
+No changed source outside the one common writer, no full TR claim.
+
+Keep structural row composition independent, grounded in real Buildlib
+IaC rather than synthetic syntax churn. Read-only donor scout:
+`d2cf4d149` release_assets.xsh has six fixed typed members plus dynamic
+Map[Any] extras, explicit runtime clash checks and six writes;
+stage_xsh_release.xsh independently supplies source and staged artifact
+receipt rows (source revision/tag/archive URL, bytes/sha/library lock).
+Existing hetero nested/list/null/float extras/clash and small deterministic
+local package fixtures provide actual incumbent shape/evaluation
+witnesses. The privately approved detached prospective LAB203 question
+is inferred exact row union and forwarding with fresh independent
+row variables and disjointness/lacks obligations, bounded model/oracle
+and real typed consumer witness, existing spread right-wins/evaluation
+order preserved for known overlap. Unknown dynamic extras remain
+incumbent validator, no false inference of absence, qualification row
+only from actual local independently recomputed/bound receipt. Compare
+strongest incumbent named record/dynamic validation, ordinary rejects
+and typed heterogeneous traversal. Exact historical Buildlib tool pin `1e120b4f` restored by checksum, not
+invoked; no substituted toolchain or external release/host/deploy. This is a scoped prospective
+donor/model investigation, not a tested experiment, optimized runtime
+or production proposal. Reserved Buildlib reliability and lock
+migration remain excluded.
+
 **Experimental arms in Luna's tests.** An experimental toolchain may run beside
 production XSH and TypeScript, under these rules:
 
