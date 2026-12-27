@@ -1,0 +1,3 @@
+frozen six-body bytes=2313, expected-emission bytes=2318
+first authored bytes=1917, ceiling=1850, excess=67, reduction_pct=17.120622568, HOLD
+frozen metadata exact; no generator, mutation oracle, checker or semantic verification executed
