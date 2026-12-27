@@ -1,0 +1,32 @@
+SOURCE ONLY: detached exact blob preimage, no Rust compile/test/runtime
+original recorded XSH source 35e375a971999a07faafd7267932d69277ee4d91
+d904f6b65332cc3e07a80e44aeadffe96264aa20 Cargo.toml
+05a91cf6c588bc97f706defc0f8ed1d47dbcf481 src/mem_track.rs
+f504e5043c597833dcf4080bdeafa59005037e48 src/runtime_stats.rs
+634b8362a9853d2a9d5c7a7c8847973394ad8472 src/runner.rs
+0e52f1dc131d677fcb174202fa4f1fbc76926e95 src/sema/constraints.rs
+f26e3874684d59fed6a623e37bfe7eb5484c1c9d src/sema/check/call.rs
+c42099e6450b2b14cfa845b6c2ec831fd5ce86b8 src/sema/check/decl.rs
+e55eb9acba4a7f583e315a438234767dc382221e src/sema/check/module_driver.rs
+3607c904deaf70884ef94c1ef72cbe6f85c6f866 src/sema/check/stmt.rs
+edc5a75e7db3253d7c401beeb71f3a9c543de13a src/sema/check.rs
+1876d21a5308128229b0e885e11146ee80e9167a src/sema/check/infer_return.rs
+git apply --check: PASS
+git diff --check: PASS
+ Cargo.toml                       |   2 +
+ src/mem_track.rs                 |   7 +
+ src/mem_track/checker_traffic.rs | 447 +++++++++++++++++++++++++++++++++++++++
+ src/runner.rs                    |  31 ++-
+ src/runtime_stats.rs             |   7 +
+ src/sema/check.rs                |  24 ++-
+ src/sema/check/call.rs           |  22 +-
+ src/sema/check/decl.rs           |  18 +-
+ src/sema/check/infer_return.rs   |  15 +-
+ src/sema/check/module_driver.rs  |  47 +++-
+ src/sema/check/stmt.rs           |  18 +-
+ src/sema/constraints.rs          |  14 +-
+ 12 files changed, 628 insertions(+), 24 deletions(-)
+4d254fcf83d9ae104ba9fd49a7fc62212a9be41f8b22ea9fd424da97a05a8fe5  checker-traffic.patch
+9f83be6e17837610f1262d9759c2890f8239acd549354c65375b1c63052b9515  preimages.txt
+bd0c835897dcb009dafb8b00a95cf9352ccce309d711113adc0b2c3eb1309363  validate.py
+86b643800d3e0faa07efe7b7c26ae92d82c98966d3088e8df29f0dd1616a605f  validator-selftest.txt
