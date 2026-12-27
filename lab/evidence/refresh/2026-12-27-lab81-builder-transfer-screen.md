@@ -66,8 +66,7 @@ Source rationale:
   essentially the LAB75 desired source-level region/chunk model already.
 - emit/symbols.xsh encode:151–157 fixed-width fields per row, 27 positive
   row concats allocate only 4320B directly; 28 emit-relocs 4480B;
-  encode_table:315–324 final concat1824-ish (exact positive1808 and
-  emit1872) bytes. Flattening row parts could change failure ordering
+  encode_table:315–324 final concat exact positive1808 and emit1872 bytes. Flattening row parts could change failure ordering
   and retained small-fragment allocation, no material observed payoff.
   Similar CREL relocatable.write:533–538 header output direct chunks.
 - pack.padding:23–28 native bytes.zero returns typed output_bytes limit
