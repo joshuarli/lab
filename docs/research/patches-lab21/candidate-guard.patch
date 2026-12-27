@@ -1,0 +1,668 @@
+diff --git a/docs/agent-context.md b/docs/agent-context.md
+index d1cfffb..3f76b70 100644
+--- a/docs/agent-context.md
++++ b/docs/agent-context.md
+@@ -89,8 +89,7 @@ takes only text. Match `Err(FetchError.Busy {..})`, read `.message`. End such a
+ `Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds `e` as `Error`, never as the
+ family: a helper takes `e: Error` and matches inside
+ (`match e { FetchError.Busy {..} => ..., else => ... }`). `return` works only inside a
+-function; a script ends with `exit N`, also `exit 4 unless ok` or `exit 4 if bad`. `when`
+-and `if` guard `fail MSG` and `return VALUE` too; a bare `return` takes only `when`. A
++function; a script ends with `exit N`. A
+ function that can fail and has a value is declared `-> Result[T]`.
+ 
+ ## External data
+@@ -210,7 +209,7 @@ tempdir dir {
+   let hosts: List[Host] = collect {
+     for line in file.lines()? {
+       let fields = line.fields()
+-      yield Host(name: fields[0], port: fields[1] as Int) when fields.len() == 2
++      if fields.len() == 2 { yield Host(name: fields[0], port: fields[1] as Int) }
+     }
+   }
+ 
+diff --git a/docs/snippets/guide/08-hosts.xsh b/docs/snippets/guide/08-hosts.xsh
+index f2c9419..80a2a14 100644
+--- a/docs/snippets/guide/08-hosts.xsh
++++ b/docs/snippets/guide/08-hosts.xsh
+@@ -16,7 +16,7 @@ tempdir dir {
+   let hosts: List[Host] = collect {
+     for line in file.lines()? {
+       let fields = line.fields()
+-      yield Host(name: fields[0], port: fields[1] as Int) when fields.len() == 2
++      if fields.len() == 2 { yield Host(name: fields[0], port: fields[1] as Int) }
+     }
+   }
+ 
+diff --git a/docs/templates/agent-context.md b/docs/templates/agent-context.md
+index 5cfe2ac..4b27e85 100644
+--- a/docs/templates/agent-context.md
++++ b/docs/templates/agent-context.md
+@@ -87,8 +87,7 @@ takes only text. Match `Err(FetchError.Busy {..})`, read `.message`. End such a
+ `Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds `e` as `Error`, never as the
+ family: a helper takes `e: Error` and matches inside
+ (`match e { FetchError.Busy {..} => ..., else => ... }`). `return` works only inside a
+-function; a script ends with `exit N`, also `exit 4 unless ok` or `exit 4 if bad`. `when`
+-and `if` guard `fail MSG` and `return VALUE` too; a bare `return` takes only `when`. A
++function; a script ends with `exit N`. A
+ function that can fail and has a value is declared `-> Result[T]`.
+ 
+ ## External data
+diff --git a/formal/Xsh/Syntax/Grammar/Productions.lean b/formal/Xsh/Syntax/Grammar/Productions.lean
+index dfa6824..329fa57 100644
+--- a/formal/Xsh/Syntax/Grammar/Productions.lean
++++ b/formal/Xsh/Syntax/Grammar/Productions.lean
+@@ -275,7 +275,6 @@ def «simple_statement» : Rule where
+       ],
+       .rule "print_statement",
+       .rule "expression_statement",
+-      .rule "guarded_expression_statement",
+       .rule "exit_statement",
+       .rule "fail_statement",
+       .rule "wait_until_statement"
+@@ -924,55 +923,25 @@ def «assignment» : Rule where
+             .term ⟨.tag .equals, true⟩
+           ]
+         ],
+-        .rule "guarded_value"
++        .rule "statement_value"
+       ],
+       .seq [
+         .term ⟨.tag .envString, false⟩,
+         .term ⟨.tag .equals, false⟩,
+-        .rule "guarded_value"
++        .rule "statement_value"
+       ]
+     ]
+ 
+-def «postfix_guard» : Rule where
++def «statement_value» : Rule where
+   section_ := .statements
+-  name := "postfix_guard"
+-  body :=
+-    .seq [
+-      .alt [
+-        .term ⟨.keyword .«when», false⟩,
+-        .term ⟨.keyword .«unless», false⟩
+-      ],
+-      .rule "expression"
+-    ]
+-
+-/-- `if CONDITION` after a control statement's operand, or after `continue`, means `when CONDITION`: `exit 1 if failed`, `return x if done`, `continue if done`. After a bare `return` or `break`, `if` begins the value. -/
+-def «if_guard» : Rule where
+-  section_ := .statements
+-  name := "if_guard"
+-  body :=
+-    .seq [
+-      .term ⟨.keyword .«if», false⟩,
+-      .rule "expression"
+-    ]
+-
+-def «guarded_value» : Rule where
+-  section_ := .statements
+-  name := "guarded_value"
++  name := "statement_value"
+   body :=
+     .alt [
+-      .seq [
+-        .rule "expression_item",
+-        .opt (
+-          .rule "postfix_guard")
+-      ],
++      .rule "expression_item",
+       .seq [
+         .rule "run_form",
+         .opt (
+-          .seq [
+-            .term ⟨.tag .question, false⟩,
+-            .opt (
+-              .rule "postfix_guard")
+-          ])
++          .term ⟨.tag .question, false⟩)
+       ]
+     ]
+ 
+@@ -983,14 +952,7 @@ def «return_statement» : Rule where
+     .seq [
+       .term ⟨.keyword .«return», false⟩,
+       .opt (
+-        .alt [
+-          .rule "postfix_guard",
+-          .rule "guarded_value",
+-          .seq [
+-            .rule "expression_item",
+-            .rule "if_guard"
+-          ]
+-        ])
++        .rule "statement_value")
+     ]
+ 
+ def «yield_statement» : Rule where
+@@ -1002,11 +964,9 @@ def «yield_statement» : Rule where
+       .alt [
+         .seq [
+           .term ⟨.tag .at, false⟩,
+-          .rule "expression",
+-          .opt (
+-            .rule "postfix_guard")
++          .rule "expression"
+         ],
+-        .rule "guarded_value"
++        .rule "statement_value"
+       ]
+     ]
+ 
+@@ -1017,17 +977,7 @@ def «break_statement» : Rule where
+     .seq [
+       .term ⟨.keyword .«break», false⟩,
+       .opt (
+-        .alt [
+-          .rule "postfix_guard",
+-          .seq [
+-            .rule "expression",
+-            .opt (
+-              .alt [
+-                .rule "postfix_guard",
+-                .rule "if_guard"
+-              ])
+-          ]
+-        ])
++        .rule "expression")
+     ]
+ 
+ def «exit_statement» : Rule where
+@@ -1038,12 +988,7 @@ def «exit_statement» : Rule where
+       .nameStatement .command,
+       .seq [
+         .term ⟨.word "exit", false⟩,
+-        .rule "expression",
+-        .opt (
+-          .alt [
+-            .rule "postfix_guard",
+-            .rule "if_guard"
+-          ])
++        .rule "expression"
+       ]
+     ]
+ 
+@@ -1055,12 +1000,7 @@ def «fail_statement» : Rule where
+       .nameStatement .command,
+       .seq [
+         .term ⟨.word "fail", false⟩,
+-        .rule "expression",
+-        .opt (
+-          .alt [
+-            .rule "postfix_guard",
+-            .rule "if_guard"
+-          ])
++        .rule "expression"
+       ]
+     ]
+ 
+@@ -1091,14 +1031,7 @@ def «continue_statement» : Rule where
+   section_ := .statements
+   name := "continue_statement"
+   body :=
+-    .seq [
+-      .term ⟨.keyword .«continue», false⟩,
+-      .opt (
+-        .alt [
+-          .rule "postfix_guard",
+-          .rule "if_guard"
+-        ])
+-    ]
++    .term ⟨.keyword .«continue», false⟩
+ 
+ def «defer_statement» : Rule where
+   section_ := .statements
+@@ -1144,17 +1077,6 @@ def «expression_statement» : Rule where
+         .term ⟨.tag .question, false⟩)
+     ]
+ 
+-def «guarded_expression_statement» : Rule where
+-  section_ := .statements
+-  name := "guarded_expression_statement"
+-  body :=
+-    .seq [
+-      .not [[⟨.keyword .«let», false⟩], [⟨.keyword .«const», false⟩], [⟨.keyword .«var», false⟩], [⟨.keyword .«assert», false⟩], [⟨.keyword .«if», false⟩], [⟨.keyword .«while», false⟩], [⟨.keyword .«for», false⟩], [⟨.keyword .«loop», false⟩], [⟨.keyword .«return», false⟩], [⟨.keyword .«yield», false⟩], [⟨.keyword .«defer», false⟩], [⟨.keyword .«errdefer», false⟩], [⟨.keyword .«break», false⟩], [⟨.keyword .«continue», false⟩], [⟨.keyword .«match», false⟩], [⟨.keyword .«proc», false⟩], [⟨.keyword .«pure», false⟩], [⟨.keyword .«stream», false⟩], [⟨.keyword .«use», false⟩], [⟨.keyword .«guard», false⟩], [⟨.keyword .«with», false⟩], [⟨.keyword .«enum», false⟩], [⟨.keyword .«type», false⟩], [⟨.keyword .«export», false⟩], [⟨.keyword .«run», false⟩], [⟨.word "test", false⟩, ⟨.name, false⟩], [⟨.word "on", false⟩, ⟨.name, false⟩], [⟨.word "on", false⟩, ⟨.tag .int, false⟩], [⟨.word "cli", false⟩, ⟨.tag .ident, false⟩, ⟨.tag .lParen, false⟩], [⟨.word "error", false⟩, ⟨.name, false⟩, ⟨.tag .equals, false⟩], [⟨.word "nominal", false⟩, ⟨.keyword .«type», false⟩], [⟨.word "exit", false⟩, ⟨.tag .question, false⟩], [⟨.word "fail", false⟩, ⟨.tag .question, false⟩], [⟨.name, false⟩, ⟨.keyword .«when», false⟩], [⟨.name, false⟩, ⟨.keyword .«unless», false⟩], [⟨.keyword .«within», false⟩], [⟨.word "tempdir", false⟩, ⟨.tag .ident, false⟩, ⟨.tag .lBrace, false⟩]],
+-      .nameStatement .expression,
+-      .rule "expression",
+-      .rule "postfix_guard"
+-    ]
+-
+ def «if_statement» : Rule where
+   section_ := .statements
+   name := "if_statement"
+@@ -3952,9 +3874,7 @@ def «print_statement» : Rule where
+               ])
+           ]),
+         .opt (
+-          .term ⟨.tag .question, false⟩),
+-        .opt (
+-          .rule "postfix_guard")
++          .term ⟨.tag .question, false⟩)
+       ]
+     ]
+ 
+@@ -4556,10 +4476,10 @@ def productions : List Rule := [
+   Production.«contract_entry», Production.«enum_declaration», Production.«error_declaration», Production.«error_variant»,
+   Production.«proc_declaration», Production.«pure_declaration», Production.«stream_declaration», Production.«cli_entry»,
+   Production.«test_declaration», Production.«inferred_parameters», Production.«parameters», Production.«parameter», Production.«declared_parameter», Production.«declared_parameters»,
+-  Production.«effects», Production.«signal_hook», Production.«assignment», Production.«postfix_guard», Production.«if_guard»,
+-  Production.«guarded_value», Production.«return_statement», Production.«yield_statement», Production.«break_statement»,
++  Production.«effects», Production.«signal_hook», Production.«assignment»,
++  Production.«statement_value», Production.«return_statement», Production.«yield_statement», Production.«break_statement»,
+   Production.«exit_statement», Production.«fail_statement», Production.«wait_until_statement», Production.«continue_statement»,
+-  Production.«defer_statement», Production.«assert_statement», Production.«expression_statement», Production.«guarded_expression_statement»,
++  Production.«defer_statement», Production.«assert_statement», Production.«expression_statement»,
+   Production.«if_statement», Production.«condition», Production.«while_statement», Production.«for_statement»,
+   Production.«loop_statement», Production.«without_statement», Production.«atomically_statement», Production.«match_statement»,
+   Production.«arm_head», Production.«else_arm_head», Production.«arm_body», Production.«arm_statement»,
+diff --git a/src/diagnostic/code.rs b/src/diagnostic/code.rs
+index ef2f7c2..7148a32 100644
+--- a/src/diagnostic/code.rs
++++ b/src/diagnostic/code.rs
+@@ -266,6 +266,7 @@ diagnostic_codes! {
+         ParseModuleLoad = "parse.module-load", error, "Reject an imported module that has parse errors";
+         ParseModuleRead = "parse.module-read", error, "Reject an imported module that cannot be found or read";
+         ParsePathStringInterpolation = "parse.path-string-interpolation", error, "Reject interpolation in a `p\"...\"` path string";
++        ParsePostfixGuardRemoved = "parse.postfix-guard-removed", error, "Reject removed postfix control guards; write a prefix if";
+         ParsePatternAliasName = "parse.pattern-alias-name", error, "Reject the discard name `_` as a pattern alias after `as`";
+         ParsePatternTestAlternation = "parse.pattern-test-alternation", error, "Reject an ungrouped alternation in a pattern test; write `(P | Q)`";
+         ParsePipelineHole = "parse.pipeline-hole", error, "Reject a value pipeline call without exactly one `_` argument placeholder";
+diff --git a/src/sema/check/stmt.rs b/src/sema/check/stmt.rs
+index 3607c90..250a658 100644
+--- a/src/sema/check/stmt.rs
++++ b/src/sema/check/stmt.rs
+@@ -10,7 +10,7 @@ use super::{Binding, TypeDefBody, tail_type_matches_expected};
+ use crate::diagnostic::DiagnosticCode;
+ use crate::syntax::arena::{
+     ArenaAssignTargetKind, ArenaBindingTargetKind, ArenaChild, ArenaExprKind, ArenaExprOrRun,
+-    ArenaFunctionDef, ArenaPipeStageKind, ArenaProgram, ArenaRange, ArenaSignalHook, ArenaStmtKind, ArenaSugar,
++    ArenaFunctionDef, ArenaPipeStageKind, ArenaProgram, ArenaRange, ArenaSignalHook, ArenaStmtKind,
+     AssignTargetId, BindingTargetId, BlockId, DeferTrigger, ExprId, StmtId,
+     TypeExprId,
+ };
+@@ -3280,17 +3280,12 @@ impl Checker {
+             Diagnostic::error("ignored Result value")
+                 .with_label(Label::primary(value, format!("this {ty} is dropped; handle it with `?` or `??`, or discard it with `let _ = ...`")))
+         } else {
+-            let guarded = self.guarded_statements.contains(&statement);
+             let diagnostic =
+                 Diagnostic::error(format!("ignored `{ty}` value")).with_label(Label::primary(
+                     value,
+-                    if guarded {
+-                        "bind it, return it, or discard it in an `if`: `if COND { let _ = ... }`"
+-                    } else {
+-                        "bind it, return it, or discard it with `let _ = ...`"
+-                    },
++                    "bind it, return it, or discard it with `let _ = ...`",
+                 ));
+-            if discard_fix && !guarded {
++            if discard_fix {
+                 diagnostic.with_fix_hint(FixHint::replacement(
+                     Span::at(statement.source_id, statement.start()),
+                     "discard with `let _ =`",
+@@ -3458,16 +3453,7 @@ impl Checker {
+             }
+         }
+         match stmt.kind {
+-            ArenaStmtKind::Sugar {
+-                form,
+-                operands,
+-                expansion,
+-            } => {
+-                if let ArenaSugar::Guarded { stmt: guarded, .. } = arena.arena.sugar(form, operands)
+-                {
+-                    self.guarded_statements
+-                        .insert(arena.arena.stmt_span(guarded));
+-                }
++            ArenaStmtKind::Sugar { expansion, .. } => {
+                 self.check_stmt_arena(arena, source, expansion);
+             }
+             ArenaStmtKind::Use(use_id) => {
+diff --git a/src/sema/check.rs b/src/sema/check.rs
+index edc5a75..47d94b9 100644
+--- a/src/sema/check.rs
++++ b/src/sema/check.rs
+@@ -2197,10 +2197,6 @@ pub struct Checker {
+     /// The final top-level statement of the script, whose `Int` value is
+     /// consumed as the exit status rather than discarded.
+     exit_status_statement: Option<Span>,
+-    /// The statements written before a postfix `when` or `unless`. A binding
+-    /// takes no postfix guard, so a fix that turns one of these into
+-    /// `let _ = ...` would not parse.
+-    guarded_statements: FxHashSet<Span>,
+     /// The `if`, `match`, and block expressions and tail statements checked
+     /// so far. Each checks its own tails against what is expected of it, so
+     /// a mismatch one of them reports is not reported again for the whole.
+@@ -2647,7 +2643,6 @@ impl Checker {
+             root_signal_hooks: FxHashMap::default(),
+             current_exported: false,
+             exit_status_statement: None,
+-            guarded_statements: FxHashSet::default(),
+             branch_constructs: FxHashSet::default(),
+             statement_root: None,
+         };
+diff --git a/src/syntax/grammar/productions.rs b/src/syntax/grammar/productions.rs
+index c65bec5..22c9212 100644
+--- a/src/syntax/grammar/productions.rs
++++ b/src/syntax/grammar/productions.rs
+@@ -50,9 +50,7 @@ pub(super) fn rules() -> Vec<Rule> {
+         Rule { section: Section::Declarations, name: "effects", body: r34_effects() },
+         Rule { section: Section::Declarations, name: "signal_hook", body: r35_signal_hook() },
+         Rule { section: Section::Statements, name: "assignment", body: r36_assignment() },
+-        Rule { section: Section::Statements, name: "postfix_guard", body: r37_postfix_guard() },
+-        Rule { section: Section::Statements, name: "if_guard", body: r38_if_guard() },
+-        Rule { section: Section::Statements, name: "guarded_value", body: r39_guarded_value() },
++        Rule { section: Section::Statements, name: "statement_value", body: r39_statement_value() },
+         Rule { section: Section::Statements, name: "return_statement", body: r40_return_statement() },
+         Rule { section: Section::Statements, name: "yield_statement", body: r41_yield_statement() },
+         Rule { section: Section::Statements, name: "break_statement", body: r42_break_statement() },
+@@ -63,7 +61,6 @@ pub(super) fn rules() -> Vec<Rule> {
+         Rule { section: Section::Statements, name: "defer_statement", body: r47_defer_statement() },
+         Rule { section: Section::Statements, name: "assert_statement", body: r48_assert_statement() },
+         Rule { section: Section::Statements, name: "expression_statement", body: r49_expression_statement() },
+-        Rule { section: Section::Statements, name: "guarded_expression_statement", body: r50_guarded_expression_statement() },
+         Rule { section: Section::Statements, name: "if_statement", body: r51_if_statement() },
+         Rule { section: Section::Statements, name: "condition", body: r52_condition() },
+         Rule { section: Section::Statements, name: "while_statement", body: r53_while_statement() },
+@@ -329,7 +326,6 @@ fn r7_simple_statement() -> Item {
+         ]),
+         Item::Rule("print_statement"),
+         Item::Rule("expression_statement"),
+-        Item::Rule("guarded_expression_statement"),
+         Item::Rule("exit_statement"),
+         Item::Rule("fail_statement"),
+         Item::Rule("wait_until_statement"),
+@@ -861,45 +857,22 @@ fn r36_assignment() -> Item {
+                     Item::Term(term(Class::Tag(TokenTag::Equals), true)),
+                 ]),
+             ]),
+-            Item::Rule("guarded_value"),
++            Item::Rule("statement_value"),
+         ]),
+         Item::Seq(vec![
+             Item::Term(term(Class::Tag(TokenTag::EnvString), false)),
+             Item::Term(term(Class::Tag(TokenTag::Equals), false)),
+-            Item::Rule("guarded_value"),
++            Item::Rule("statement_value"),
+         ]),
+     ])
+ }
+ 
+-fn r37_postfix_guard() -> Item {
+-    Item::Seq(vec![
+-        Item::Alt(vec![
+-            Item::Term(term(Class::Keyword(Keyword::When), false)),
+-            Item::Term(term(Class::Keyword(Keyword::Unless), false)),
+-        ]),
+-        Item::Rule("expression"),
+-    ])
+-}
+-
+-fn r38_if_guard() -> Item {
+-    Item::Seq(vec![
+-        Item::Term(term(Class::Keyword(Keyword::If), false)),
+-        Item::Rule("expression"),
+-    ])
+-}
+-
+-fn r39_guarded_value() -> Item {
++fn r39_statement_value() -> Item {
+     Item::Alt(vec![
+-        Item::Seq(vec![
+-            Item::Rule("expression_item"),
+-            Item::Opt(Box::new(Item::Rule("postfix_guard"))),
+-        ]),
++        Item::Rule("expression_item"),
+         Item::Seq(vec![
+             Item::Rule("run_form"),
+-            Item::Opt(Box::new(Item::Seq(vec![
+-                Item::Term(term(Class::Tag(TokenTag::Question), false)),
+-                Item::Opt(Box::new(Item::Rule("postfix_guard"))),
+-            ]))),
++            Item::Opt(Box::new(Item::Term(term(Class::Tag(TokenTag::Question), false)))),
+         ]),
+     ])
+ }
+@@ -907,14 +880,7 @@ fn r39_guarded_value() -> Item {
+ fn r40_return_statement() -> Item {
+     Item::Seq(vec![
+         Item::Term(term(Class::Keyword(Keyword::Return), false)),
+-        Item::Opt(Box::new(Item::Alt(vec![
+-            Item::Rule("postfix_guard"),
+-            Item::Rule("guarded_value"),
+-            Item::Seq(vec![
+-                Item::Rule("expression_item"),
+-                Item::Rule("if_guard"),
+-            ]),
+-        ]))),
++        Item::Opt(Box::new(Item::Rule("statement_value"))),
+     ])
+ }
+ 
+@@ -925,9 +891,8 @@ fn r41_yield_statement() -> Item {
+             Item::Seq(vec![
+                 Item::Term(term(Class::Tag(TokenTag::At), false)),
+                 Item::Rule("expression"),
+-                Item::Opt(Box::new(Item::Rule("postfix_guard"))),
+             ]),
+-            Item::Rule("guarded_value"),
++            Item::Rule("statement_value"),
+         ]),
+     ])
+ }
+@@ -935,16 +900,7 @@ fn r41_yield_statement() -> Item {
+ fn r42_break_statement() -> Item {
+     Item::Seq(vec![
+         Item::Term(term(Class::Keyword(Keyword::Break), false)),
+-        Item::Opt(Box::new(Item::Alt(vec![
+-            Item::Rule("postfix_guard"),
+-            Item::Seq(vec![
+-                Item::Rule("expression"),
+-                Item::Opt(Box::new(Item::Alt(vec![
+-                    Item::Rule("postfix_guard"),
+-                    Item::Rule("if_guard"),
+-                ]))),
+-            ]),
+-        ]))),
++        Item::Opt(Box::new(Item::Rule("expression"))),
+     ])
+ }
+ 
+@@ -954,10 +910,6 @@ fn r43_exit_statement() -> Item {
+         Item::Seq(vec![
+             Item::Term(term(Class::Word("exit"), false)),
+             Item::Rule("expression"),
+-            Item::Opt(Box::new(Item::Alt(vec![
+-                Item::Rule("postfix_guard"),
+-                Item::Rule("if_guard"),
+-            ]))),
+         ]),
+     ])
+ }
+@@ -968,10 +920,6 @@ fn r44_fail_statement() -> Item {
+         Item::Seq(vec![
+             Item::Term(term(Class::Word("fail"), false)),
+             Item::Rule("expression"),
+-            Item::Opt(Box::new(Item::Alt(vec![
+-                Item::Rule("postfix_guard"),
+-                Item::Rule("if_guard"),
+-            ]))),
+         ]),
+     ])
+ }
+@@ -997,13 +945,7 @@ fn r45_wait_until_statement() -> Item {
+ }
+ 
+ fn r46_continue_statement() -> Item {
+-    Item::Seq(vec![
+-        Item::Term(term(Class::Keyword(Keyword::Continue), false)),
+-        Item::Opt(Box::new(Item::Alt(vec![
+-            Item::Rule("postfix_guard"),
+-            Item::Rule("if_guard"),
+-        ]))),
+-    ])
++    Item::Term(term(Class::Keyword(Keyword::Continue), false))
+ }
+ 
+ fn r47_defer_statement() -> Item {
+@@ -1042,15 +984,6 @@ fn r49_expression_statement() -> Item {
+     ])
+ }
+ 
+-fn r50_guarded_expression_statement() -> Item {
+-    Item::Seq(vec![
+-        Item::Not(vec![vec![term(Class::Keyword(Keyword::Let), false)], vec![term(Class::Keyword(Keyword::Const), false)], vec![term(Class::Keyword(Keyword::Var), false)], vec![term(Class::Keyword(Keyword::Assert), false)], vec![term(Class::Keyword(Keyword::If), false)], vec![term(Class::Keyword(Keyword::While), false)], vec![term(Class::Keyword(Keyword::For), false)], vec![term(Class::Keyword(Keyword::Loop), false)], vec![term(Class::Keyword(Keyword::Return), false)], vec![term(Class::Keyword(Keyword::Yield), false)], vec![term(Class::Keyword(Keyword::Defer), false)], vec![term(Class::Keyword(Keyword::Errdefer), false)], vec![term(Class::Keyword(Keyword::Break), false)], vec![term(Class::Keyword(Keyword::Continue), false)], vec![term(Class::Keyword(Keyword::Match), false)], vec![term(Class::Keyword(Keyword::Proc), false)], vec![term(Class::Keyword(Keyword::Pure), false)], vec![term(Class::Keyword(Keyword::Stream), false)], vec![term(Class::Keyword(Keyword::Use), false)], vec![term(Class::Keyword(Keyword::Guard), false)], vec![term(Class::Keyword(Keyword::With), false)], vec![term(Class::Keyword(Keyword::Enum), false)], vec![term(Class::Keyword(Keyword::Type), false)], vec![term(Class::Keyword(Keyword::Export), false)], vec![term(Class::Keyword(Keyword::Run), false)], vec![term(Class::Word("test"), false), term(Class::Name, false)], vec![term(Class::Word("on"), false), term(Class::Name, false)], vec![term(Class::Word("on"), false), term(Class::Tag(TokenTag::Int), false)], vec![term(Class::Word("cli"), false), term(Class::Tag(TokenTag::Ident), false), term(Class::Tag(TokenTag::LParen), false)], vec![term(Class::Word("error"), false), term(Class::Name, false), term(Class::Tag(TokenTag::Equals), false)], vec![term(Class::Word("nominal"), false), term(Class::Keyword(Keyword::Type), false)], vec![term(Class::Word("exit"), false), term(Class::Tag(TokenTag::Question), false)], vec![term(Class::Word("fail"), false), term(Class::Tag(TokenTag::Question), false)], vec![term(Class::Name, false), term(Class::Keyword(Keyword::When), false)], vec![term(Class::Name, false), term(Class::Keyword(Keyword::Unless), false)], vec![term(Class::Keyword(Keyword::Within), false)], vec![term(Class::Word("tempdir"), false), term(Class::Tag(TokenTag::Ident), false), term(Class::Tag(TokenTag::LBrace), false)]]),
+-        Item::NameStatement(NameStatementForm::Expression),
+-        Item::Rule("expression"),
+-        Item::Rule("postfix_guard"),
+-    ])
+-}
+-
+ fn r51_if_statement() -> Item {
+     Item::Seq(vec![
+         Item::Term(term(Class::Keyword(Keyword::If), false)),
+@@ -3582,7 +3515,6 @@ fn r152_print_statement() -> Item {
+                 ]))),
+             ]))),
+             Item::Opt(Box::new(Item::Term(term(Class::Tag(TokenTag::Question), false)))),
+-            Item::Opt(Box::new(Item::Rule("postfix_guard"))),
+         ]),
+     ])
+ }
+diff --git a/src/syntax/parser/sugar.rs b/src/syntax/parser/sugar.rs
+index 4e0a42d..9f9f5e3 100644
+--- a/src/syntax/parser/sugar.rs
++++ b/src/syntax/parser/sugar.rs
+@@ -171,7 +171,7 @@ fn strip_enclosing_parens(text: &str) -> &str {
+ }
+ 
+ impl Parser<'_> {
+-    /// Whether a postfix guard follows a control statement's operand, or a
++    /// Whether a removed postfix guard follows a control statement's operand, or a
+     /// `continue`: `when`, `unless`, or `if`, which means `when` (`exit 1 if
+     /// failed`). After an operand `if` cannot continue the expression; after
+     /// a bare `return` or `break` it begins the value, so only `when` and
+@@ -182,8 +182,10 @@ impl Parser<'_> {
+             || self.at_keyword(Keyword::If)
+     }
+ 
+-    /// Parses the `when CONDITION` or `unless CONDITION` that follows `inner`,
+-    /// the statement the parser just registered.
++    /// Recognize removed postfix control syntax only to report a migration.
++    /// Never register an executable guard expansion. In particular, do not
++    /// reinterpret old control syntax as a command argument or unconditional
++    /// statement during recovery.
+     pub(super) fn parse_guarded_stmt_arena_only(
+         &mut self,
+         start: usize,
+@@ -191,46 +193,30 @@ impl Parser<'_> {
+         arena: &mut ArenaProgramBuilder<'_>,
+     ) -> Option<()> {
+         let keyword = self.current_span();
+-        let negate = self.consume_keyword(Keyword::Unless).is_some();
+-        if !negate && self.consume_keyword(Keyword::If).is_none() {
+-            self.expect_keyword(Keyword::When, "expected `when`, `if` or `unless`");
+-        }
++        let unless = self.at_keyword(Keyword::Unless);
++        self.bump();
+         let condition = self.parse_expr_id_arena_only(arena)?;
+         let end = self.expect_terminator();
+         let span = self.span(start, end);
+-        // The guarded statement belongs to the expansion's block, not to the
+-        // enclosing statement list.
+-        let registered = arena.pop_last_statement();
+-        assert_eq!(
+-            registered, inner,
+-            "the guarded statement is registered last"
+-        );
+-        let operands = GuardedOperands {
+-            keyword,
+-            condition,
+-            stmt: inner,
++        let statement = self.span_text(arena.stmt_span(inner));
++        let condition = self.span_text(arena.expr_span(condition));
++        let rewritten = if unless {
++            format!("if {condition} {{}} else {{ {statement} }}")
++        } else {
++            format!("if {condition} {{ {statement} }}")
+         };
+-        // A postfix condition runs before the statement it guards, so the
+-        // operands are listed in that order.
+-        arena.push_sugar(
+-            if negate {
+-                SugarForm::Unless
+-            } else {
+-                SugarForm::When
+-            },
+-            &[
+-                ArenaSugarOperand::Expr(condition),
+-                ArenaSugarOperand::Stmt(inner),
+-            ],
+-            span,
+-            |arena| {
+-                if negate {
+-                    expand_unless(arena, operands, span)
+-                } else {
+-                    expand_when(arena, operands, span)
+-                }
+-            },
++        let registered = arena.pop_last_statement();
++        assert_eq!(registered, inner, "the removed guarded statement is registered last");
++        self.diagnostics.push(
++            Diagnostic::error("postfix control guards were removed; write a prefix if")
++                .with_code(DiagnosticCode::ParsePostfixGuardRemoved)
++                .with_label(Label::primary(keyword, "write a prefix if instead"))
++                .with_note(format!("write `{rewritten}`")),
+         );
++        // Preserve parser recovery shape but not the executable payload.
++        // The mandatory parse error prevents checking or running this file.
++        let placeholder = arena.push_bool_expr(false, keyword);
++        arena.push_expr_statement(placeholder, span);
+         Some(())
+     }
+ 
+@@ -314,41 +300,6 @@ impl Parser<'_> {
+     }
+ }
+ 
+-#[derive(Clone, Copy)]
+-struct GuardedOperands {
+-    /// The `when` or `unless` word.
+-    keyword: Span,
+-    condition: ExprId,
+-    stmt: StmtId,
+-}
+-
+-/// `STMT when CONDITION` is `if CONDITION { STMT }`.
+-///
+-/// The branch block sits on the guarded statement, which no written block
+-/// can span because it has no braces of its own.
+-fn expand_when(
+-    arena: &mut ArenaProgramBuilder<'_>,
+-    operands: GuardedOperands,
+-    span: Span,
+-) -> StmtId {
+-    let then_block = arena.push_block_of(&[operands.stmt], arena.stmt_span(operands.stmt));
+-    arena.push_if(&[(operands.condition, then_block)], None, span)
+-}
+-
+-/// `STMT unless CONDITION` is `if CONDITION {} else { STMT }`.
+-///
+-/// The condition is not negated, so it keeps its own diagnostics and facts
+-/// and may be a `Status`. The empty branch sits on the `unless` word.
+-fn expand_unless(
+-    arena: &mut ArenaProgramBuilder<'_>,
+-    operands: GuardedOperands,
+-    span: Span,
+-) -> StmtId {
+-    let then_block = arena.push_block_of(&[], operands.keyword);
+-    let else_block = arena.push_block_of(&[operands.stmt], arena.stmt_span(operands.stmt));
+-    arena.push_if(&[(operands.condition, then_block)], Some(else_block), span)
+-}
+-
+ /// `guard CONDITION else { BLOCK }` is `if CONDITION {} else { BLOCK }`,
+ /// where the block must leave the enclosing continuation.
+ ///
