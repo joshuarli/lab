@@ -1,0 +1,82 @@
+[
+  {
+    "id": "payload-enum-bytes-list-match",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-enum-bytes-list-miss",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "false\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-error-bytes-list-match",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-error-bytes-list-miss",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "false\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-result-enum-try",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-result-bytes-try",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-result-list-try",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  },
+  {
+    "id": "payload-result-list-covariance-error",
+    "kind": "success",
+    "oracle": "success",
+    "why": "",
+    "status": 0,
+    "stdout": "true\n",
+    "error": "success",
+    "raw_equal": true
+  }
+]

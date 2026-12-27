@@ -1,0 +1,42 @@
+[
+  {
+    "id": "corrected-first-error-full",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-2, \"first\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "corrected-second-error-full",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(2, 0)\n  r == Err(Fault.Empty(\"zero\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "corrected-first-error-wrong",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-3, \"first\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "corrected-first-error-wrong-message",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  let r = tandem(-2, 0)\n  r == Err(Fault.Bad(-2, \"second\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "corrected-checked-alias",
+    "source": "enum Tone { Quiet, Code(Int), Pair(Int, Bool, Str) }\nenum Other { OtherQuiet, OtherCode(Int) }\nerror Fault = Bad(code: Int, message: Str) | Empty(message: Str)\nerror OtherFault = Bad(code: Int, message: Str)\npure make(n: Int) -> Result[Int, Fault] {\n  return Err(Fault.Bad(n, \"first\")) when n < 0\n  return Err(Fault.Empty(\"zero\")) when n == 0\n  Ok(n)\n}\npure tandem(a: Int, b: Int) -> Result[Int, Fault] {\n  let x = make(a)?\n  let y = make(b)?\n  Ok(x + y)\n}\n\npure main() -> Bool {\n  var r = tandem(-2, 0)\n  let saved = r\n  r = tandem(1, 2)\n  saved == Err(Fault.Bad(-2, \"first\"))\n}\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  }
+]

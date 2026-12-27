@@ -1,0 +1,4 @@
+wrong value count-0-1 {"major":999999999,"minor":0} error=
+wrong value count-2-1 {"major":1000000000,"minor":1} error=
+wrong value mixed-full {"live":[3,2,1],"name":false,"seq":"雪","values":7} error=
+cases=19 success=19 runtime_errors=0 budget=0 refusals=0 holds=0 functions=43 instructions=537 errors=3 partial=0

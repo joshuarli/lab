@@ -1,0 +1,5 @@
+wrong value count-0-1 {"major":0,"minor":0} error=
+wrong value count-2-1 {"major":1,"minor":1} error=
+wrong value count-alias {"major":3,"minor":3} error=
+wrong value count-field 7 error=
+wrong value mixed-alias 0 error=index-out-of-range

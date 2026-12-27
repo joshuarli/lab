@@ -1,0 +1,7 @@
+err[runtime.error]: list index
+  /workspace/scratch/6e35abd95a32/singularity-lab123-schemas/mutant-propagate/pipeline.xsh:741:31
+        stack[n - 1]=read_field(stack[n - 1].fields[inst.data[0]])
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+err: index-out-of-range: list index
+executable: /workspace/scratch/6e35abd95a32/singularity-mir-trancheA-cases-4201fdd5/release4201-bin/xsh
+at /workspace/scratch/6e35abd95a32/singularity-lab123-schemas/mutant-propagate/pipeline.xsh:741:31-741:64
