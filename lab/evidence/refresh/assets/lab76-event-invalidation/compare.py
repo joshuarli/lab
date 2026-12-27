@@ -46,4 +46,4 @@ def run():
 if __name__=="__main__":
     rows=run()
     with (HERE/"per-event-work.tsv").open("w") as f:
-        csv.writer(f,delimiter="\t").writerows([["dataset","event","kind","status","arm","counted_items","counters"],*rows])
+        csv.writer(f,delimiter="\t",lineterminator="\n").writerows([["dataset","event","kind","status","arm","counted_items","counters"],*rows])

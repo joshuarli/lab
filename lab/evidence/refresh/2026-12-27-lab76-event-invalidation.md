@@ -206,7 +206,7 @@ Check only `xsht check --format json SOURCE.xsh`, then bounded
 90s `xsh SOURCE.xsh normal` and same with forced frames; candidates
 also sort/delete/epoch/order/row on large. Run independent verify.py
 against each JSONL output; successful actual run exit0 including
-the intentional mutants, but verifier rejects mutants status3. 
+the intentional mutants, but verifier rejects mutants status3.
 Receipt files preserve every stderr/status, verification output,
 checks and both raw trace hashes. Default/forced exact-equal pairs
 stored once as deterministic gzip; no loss of trace bytes.
