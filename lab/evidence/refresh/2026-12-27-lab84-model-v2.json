@@ -1,0 +1,846 @@
+{
+  "ranges": 175,
+  "rangeMismatch": 0,
+  "wrapCounter": 50,
+  "negativeCounter": 18,
+  "emptyCounter": 4,
+  "first": {
+    "negative": [
+      "0",
+      "-1",
+      "0"
+    ],
+    "empty": [
+      "0",
+      "0",
+      "0"
+    ],
+    "wrap": [
+      "0",
+      "1",
+      "9223372036854775807"
+    ]
+  },
+  "cases": 4655,
+  "accepted": 963,
+  "invalid": 3424,
+  "overlap": 268,
+  "divergent": 0,
+  "overlapMutant": 268,
+  "emptyAccepted": 148,
+  "unsortedAccepted": 381,
+  "triples": 6,
+  "example": {
+    "invalid": {
+      "n": 0,
+      "patches": [
+        {
+          "start": -1,
+          "data": [],
+          "declared": 0,
+          "source": "view:0",
+          "version": "view:0",
+          "kind": "external"
+        }
+      ],
+      "reference": {
+        "ok": false,
+        "first": 0
+      },
+      "proof": {
+        "ok": false,
+        "reason": "bounds",
+        "i": 0
+      }
+    },
+    "overlap": {
+      "n": 1,
+      "patches": [
+        {
+          "start": 0,
+          "data": [
+            1
+          ],
+          "declared": 1,
+          "source": "view:0",
+          "version": "view:0",
+          "kind": "external"
+        },
+        {
+          "start": 0,
+          "data": [
+            2
+          ],
+          "declared": 1,
+          "source": "view:1",
+          "version": "view:1",
+          "kind": "external"
+        }
+      ],
+      "reference": {
+        "ok": true,
+        "out": [
+          2
+        ]
+      },
+      "candidate": {
+        "ok": false
+      }
+    }
+  },
+  "factRefusals": [
+    {
+      "id": "allocationSchedule",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "exactViews",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "noEscape",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "noFeedback",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "noObserver",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "privateOwner",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "truthy",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    },
+    {
+      "id": "unknown",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    }
+  ],
+  "descriptorRefusals": [
+    {
+      "id": "stale-view",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "wrong-length",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "feedback",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "invalid-byte",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "negative-length",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    }
+  ],
+  "schedules": [
+    {
+      "strategy": "candidate",
+      "cases": 17,
+      "divergences": 0,
+      "witness": null
+    },
+    {
+      "strategy": "late-reserve",
+      "cases": 17,
+      "divergences": 17,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "reserve",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    },
+    {
+      "strategy": "skip-zero-poll",
+      "cases": 17,
+      "divergences": 16,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "reserve",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    },
+    {
+      "strategy": "sorted-eval",
+      "cases": 17,
+      "divergences": 11,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    },
+    {
+      "strategy": "skip-empty",
+      "cases": 17,
+      "divergences": 4,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    },
+    {
+      "strategy": "drop-cleanup",
+      "cases": 17,
+      "divergences": 11,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    },
+    {
+      "strategy": "skip-write-poll",
+      "cases": 17,
+      "divergences": 9,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    },
+    {
+      "strategy": "early-publish",
+      "cases": 17,
+      "divergences": 8,
+      "witness": {
+        "inject": null,
+        "reference": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        },
+        "candidate": {
+          "trace": [
+            "reserve",
+            "zero-poll:0",
+            "zero-poll:1",
+            "zero-poll:2",
+            "zero-poll:3",
+            "zero-poll:4",
+            "acquire:0",
+            "prepare:0",
+            "defer-read:0",
+            "release:0",
+            "bounds:0",
+            "write-poll:0:0",
+            "published-early",
+            "acquire:1",
+            "prepare:1",
+            "defer-read:1",
+            "release:1",
+            "bounds:1",
+            "write-poll:1:0",
+            "write-poll:1:1",
+            "published-early",
+            "acquire:2",
+            "prepare:2",
+            "defer-read:2",
+            "release:2",
+            "bounds:2",
+            "published-early",
+            "publish-poll",
+            "publish",
+            "outer-defer"
+          ],
+          "terminal": {
+            "ok": true
+          },
+          "published": [
+            1,
+            2,
+            0,
+            0,
+            9
+          ],
+          "owned": []
+        }
+      }
+    }
+  ],
+  "schemaRefusals": [
+    {
+      "id": "extra-descriptor",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "missing-descriptor",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "null-descriptor",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "nonlist-descriptors",
+      "ok": false,
+      "reason": "descriptor list"
+    },
+    {
+      "id": "nonbytes-data",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "noninteger-byte",
+      "ok": false,
+      "reason": "exact immutable descriptor",
+      "i": 0
+    },
+    {
+      "id": "nonrecord-premise",
+      "ok": false,
+      "reason": "ownership/identity/allocation premise"
+    }
+  ]
+}
