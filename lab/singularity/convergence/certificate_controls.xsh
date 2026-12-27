@@ -10,7 +10,7 @@ for item in mutations {
   }
   assert accepted == item.want
   print f"{item.id}: old={item.current_expected}, certificate={accepted}"
-  if item.id == "unknown-dead" {
+  if item.id in ["unknown-dead", "hidden-handler"] {
     # The original verifier did not visit hidden opcodes. A fabricated
     # reached=true row may not lend authority to dead code.
     let fn = item.program.functions[0]
@@ -29,8 +29,11 @@ for item in mutations {
     if certificate.functions[0][0].initialized.len() > 0 {
       assert !pipeline.verify_init(item.program, short)
       var forged = certificate
-      forged.functions[0][0].initialized[0] = true
-      assert !pipeline.verify_init(item.program, forged)
+      let first_local = item.program.functions[0].params.len()
+      if first_local < certificate.functions[0][0].initialized.len() {
+        forged.functions[0][0].initialized[first_local] = true
+        assert !pipeline.verify_init(item.program, forged)
+      }
     }
     var unreachable = certificate
     unreachable.functions[0][0].reached = false

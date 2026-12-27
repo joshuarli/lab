@@ -572,6 +572,8 @@ export type InitCertificate = {functions: List[List[InitRow]]}
 pure successors(fn: Compiled, at: Int) -> List[Int] {
   let row = fn.code[at]
   return [] when row.op == "return"
+  # result-try has a checked success successor and a terminal Err return
+  # from this frame, not a hidden local handler. Only success continues.
   return [at + row.arg] when row.op == "jump"
   return [at + 1, at + row.arg] when row.op in ["jump-false-pop", "and-skip", "or-skip", "fallback-skip"]
   [at + 1]
@@ -623,22 +625,45 @@ pure derive_init(fn: Compiled) -> List[InitRow] {
 }
 
 pure entry_abi(program: Program) -> Bool {
-  program.admitted and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty()
+  program.admitted and program.reason == "" and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty() and program.functions[-1].return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+}
+
+# Source-expressible ABI and canonical instruction channels. The old
+# typed verifier remains unchanged; it deliberately does not authenticate
+# unused operands or the full source-level call boundary.
+pure authenticate_shape(program: Program) -> Bool {
+  return false unless entry_abi(program) and verify_program(program)
+  var names: List[Str] = []
+  for fn in program.functions {
+    return false when fn.name == "" or fn.name in names
+    names += [fn.name]
+    return false unless fn.return_type in ["Int", "Bool", "List[Int]", "WideSum", "Result[Int]"]
+    for param in fn.params {
+      return false unless param in ["Int", "Bool", "Bytes", "List[Int]", "WideSum", "Result[Int]"]
+    }
+    return false unless all_reachable(fn)
+    for row in fn.code {
+      if row.op not in ["int", "bool", "load", "store", "call", "list-build", "jump", "jump-false-pop", "and-skip", "or-skip", "fallback-skip"] {
+        return false when row.arg != 0
+      }
+      if row.op not in ["bytes", "tar-invalid"] { return false unless row.data.is_empty() }
+    }
+  }
+  true
 }
 
 ## Construct facts, not authority: the consumer validates independently.
 export pure generate_init(program: Program) -> InitCertificate? {
-  return null unless entry_abi(program) and verify_program(program)
+  return null unless authenticate_shape(program)
   InitCertificate([derive_init(fn) for fn in program.functions])
 }
 
 ## Independent local inductive check of actual typed bytecode successors and loads.
 export pure verify_init(program: Program, certificate: InitCertificate) -> Bool {
-  return false unless entry_abi(program) and verify_program(program) and certificate.functions.len() == program.functions.len()
+  return false unless authenticate_shape(program) and certificate.functions.len() == program.functions.len()
   for fi in range(program.functions.len()) {
     let fn = program.functions[fi]
     let rows = certificate.functions[fi]
-    return false unless all_reachable(fn)
     return false unless rows.len() == fn.code.len()
     return false unless rows[0].reached and rows[0].initialized.len() == fn.slots
     for i in range(fn.slots) { return false when rows[0].initialized[i] and i >= fn.params.len() }
@@ -832,8 +857,7 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
     guard let certificate = generate_init(program) else { return FuelResult(failure("invalid-certificate"), max_steps) }
     return FuelResult(failure("invalid-certificate"), max_steps) unless verify_init(program, certificate)
   } else {
-    return FuelResult(failure("invalid-ir"), max_steps) unless verify_program(program)
-    for fn in program.functions { return FuelResult(failure("invalid-ir"), max_steps) unless all_reachable(fn) }
+    return FuelResult(failure("invalid-ir"), max_steps) unless authenticate_shape(program)
   }
   let route = if mode == "cert" { boxed_route() } else {
     Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])
