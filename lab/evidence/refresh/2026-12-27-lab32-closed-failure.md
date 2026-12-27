@@ -143,3 +143,24 @@ without independent evidence. Actual false acceptance or unexpected
 narrow rejection is concrete checker issue candidate with exact source
 and result, hold all changes. If real callers/exposed controls unavailable,
 defer/inconclusive. No new syntax or speed claim.
+
+## Supplemental registration (after original checks, before these three)
+
+Original typed-union capture and cleanup-union controls unexpectedly fail
+with `compact.indexed-build` rather than normal checker type diagnostics.
+Existing ordinary explicit propagation still succeeds. Three extra
+check-only probes isolate the failure from auxiliary definitions,
+explicit local annotations, and cleanup. Exact inputs under
+[assets](assets/lab32-closed-failure/supplement/):
+
+- minimal-union: two unrelated nominal contributors in a direct
+  return-context typed try. Language expected exit0; specific verifier
+  defect predicts exit2 with the observed exact message.
+- minimal-single: exactly one contributing nominal family in the same
+  explicit union (both calls return Second). Expected exit0.
+- minimal-broad: same two unrelated contributors with explicit open Error.
+  Expected exit0.
+
+Same released xsht, cache off, 30s each, maximum three additional checks,
+no execution or product change. Stop if minimal fixture gives unrelated
+diagnostic; do not count it as confirming the defect.
