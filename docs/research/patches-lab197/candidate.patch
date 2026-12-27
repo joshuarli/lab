@@ -1,0 +1,97 @@
+--- a/base.mjs
++++ b/base.mjs
+@@ -221,7 +221,12 @@
+     if(this.eat("raise")) { const label=this.label();this.take("(");const value=this.expr();this.take(")");return {tag:"raise",label,value,pos}; }
+     if(this.eat("handle")) {
+       const body=this.block();this.take("with");this.take("{");const arms=[];
+-      while(!this.peek("}")) { const label=this.label();this.take("(");const name=this.id();this.take(")");this.take("=>");const value=this.block();this.eat(";");arms.push({label,name,value}); }
++      while(!this.peek("}")) {
++        const labels=[this.label()];while(this.eat(","))labels.push(this.label());
++        this.take("(");let name=this.id(),witness=null;
++        if(labels.length>1){this.take(",");witness=name;name=this.id();}
++        this.take(")");this.take("=>");const value=this.block();this.eat(";");arms.push({labels,name,witness,value});
++      }
+       this.take("}");if(!arms.length)fail("P_HANDLE","handler has no arms",pos);return {tag:"handle",body,arms,pos};
+     }
+     if(this.eat("ensure")) {
+@@ -283,6 +288,19 @@
+ const checked = (type,row=Row.empty()) => ({type,row});
+ const uniq = (names,pos,code="T_DUPLICATE") => {if(new Set(names).size!==names.length)fail(code,"duplicate name",pos);};
+ 
++// A shared body consumes exactly a closed explicit group, with one invariant payload type.
++// The qualified label witness is ordinary display Text; only static raise syntax transfers.
++export function handlerPayload(checker,bodyRow,arm,pos,concise=false){
++  let type;
++  for(const name of arm.labels){
++    const decl=checker.labels.get(name);
++    if(!decl)fail("T_UNKNOWN_LABEL","unknown outcome"+(concise?"":" "+name),pos);
++    if(!bodyRow.may(name))fail("T_UNUSED_ARM","outcome absent"+(concise?"":" "+name),pos);
++    if(type&&!same(type,decl.type))fail("T_GROUP_PAYLOAD","group payload types differ",pos);
++    type=decl.type;
++  }
++  return type;
++}
+ class Checker {
+   constructor(mode="normal") { this.mode=mode;this.types=new Map([["Int",INT],["Text",TEXT],["Bool",BOOL],["Unit",UNIT]]);this.labels=new Map();this.fns=new Map(); }
+   resolve(t,vars=new Map()) {
+@@ -426,14 +444,14 @@
+         const a=this.expr(e.value,env);assertType(a.type,label.type,e.value.pos);return checked(NEVER,a.row.union(Row.literal(e.label)));
+       }
+       case "handle":{
+-        const a=this.expr(e.body,env);uniq(e.arms.map(x=>x.label),e.pos,"T_DUP_ARM");
+-        let type=a.type,row=a.row.minus(e.arms.map(x=>x.label));
++        const a=this.expr(e.body,env),labels=e.arms.flatMap(x=>x.labels);uniq(labels,e.pos,"T_DUP_ARM");
++        let type=a.type,row=a.row.minus(labels);
+         if(this.mode==="dropTail")row=new Row(row.labels);
+         for(const arm of e.arms){
+-          const label=this.labels.get(arm.label);if(!label)fail("T_UNKNOWN_LABEL","unknown outcome "+arm.label,e.pos);
+-          if(!a.row.may(arm.label))fail("T_UNUSED_ARM","outcome absent "+arm.label,e.pos);
+-          const scope=new Map(env);this.binding(scope,arm.name,label.type,e.pos);
+-          const b=this.expr(arm.value,scope);type=join(type,b.type,arm.value.pos);markRowPos(e.pos);row=row.union(a.row.guard(arm.label,b.row));
++          const payload=handlerPayload(this,a.row,arm,e.pos);
++          const scope=new Map(env);if(arm.witness!==null)this.binding(scope,arm.witness,TEXT,e.pos);this.binding(scope,arm.name,payload,e.pos);
++          const b=this.expr(arm.value,scope);type=join(type,b.type,arm.value.pos);markRowPos(e.pos);
++          for(const label of arm.labels)row=row.union(a.row.guard(label,b.row));
+         }
+         return checked(type,row);
+       }
+@@ -531,8 +549,8 @@
+       case "raise":{const r=this.expr(e.value,env);return isOk(r)?raised(e.label,r.value):r;}
+       case "handle":{
+         const r=this.expr(e.body,env);if(isOk(r))return r;
+-        const arm=e.arms.find(a=>a.label===r.label)??(this.mode==="swallowAll"?e.arms[0]:null);
+-        if(!arm)return r;const scope=new Map(env);scope.set(arm.name,r.payload);return this.expr(arm.value,scope);
++        const arm=e.arms.find(a=>a.labels.includes(r.label))??(this.mode==="swallowAll"?e.arms[0]:null);
++        if(!arm)return r;const scope=new Map(env);if(arm.witness!==null)scope.set(arm.witness,r.label);scope.set(arm.name,r.payload);return this.expr(arm.value,scope);
+       }
+       case "ensure":{
+         const cleanup=c=>{const value=this.expr(c,new Map(env));if(!isOk(value)||value.value!==null)throw new Error("checked cleanup invariant");};
+--- a/inferred.mjs
++++ b/inferred.mjs
+@@ -1,4 +1,4 @@
+-import {Row,merge,Parser,Checker,Evaluator,diagnostics,fail,checked,uniq,fnType,listType,recType,capturedType,INT,TEXT,BOOL,UNIT,NEVER,render,isOk,builtins,validateSelector,resetRowUniverse,markRowPos} from "./base.mjs";
++import {Row,merge,Parser,Checker,Evaluator,diagnostics,fail,checked,uniq,fnType,listType,recType,capturedType,INT,TEXT,BOOL,UNIT,NEVER,render,isOk,builtins,validateSelector,resetRowUniverse,markRowPos,handlerPayload} from "./base.mjs";
+ const prune=t=>{if(t.tag==="var"&&t.link){t.link=prune(t.link);return t.link;}return t;};
+ const children=t=>{t=prune(t);if(t.tag==="list"||t.tag==="captured")return [t.item];if(t.tag==="record")return [...t.fields.values()];if(t.tag==="fn")return [...t.params,t.result];return [];};
+ const occurs=(v,t)=>prune(t)===v||children(t).some(x=>occurs(v,x));
+@@ -243,14 +243,14 @@
+         const a=this.expr(e.value,env);unify(a.type,label.type,e.pos);return checked(NEVER,a.row.union(Row.literal(e.label)));
+       }
+       case "handle":{
+-        const a=this.expr(e.body,env);uniq(e.arms.map(x=>x.label),e.pos,"T_DUP_ARM");
+-        let type=a.type,row=a.row.minus(e.arms.map(x=>x.label));
++        const a=this.expr(e.body,env),labels=e.arms.flatMap(x=>x.labels);uniq(labels,e.pos,"T_DUP_ARM");
++        let type=a.type,row=a.row.minus(labels);
+         if(this.mode==="dropTail")row=new Row(row.labels);
+         for(const arm of e.arms){
+-          const label=this.labels.get(arm.label);if(!label)fail("T_UNKNOWN_LABEL","unknown outcome",e.pos);
+-          if(!a.row.may(arm.label))fail("T_UNUSED_ARM","outcome absent",e.pos);
+-          const scope=new Map(env);this.binding(scope,arm.name,label.type,e.pos);
+-          const b=this.expr(arm.value,scope);type=join(type,b.type,arm.value.pos,this.mode);markRowPos(e.pos);row=row.union(a.row.guard(arm.label,b.row));
++          const payload=handlerPayload(this,a.row,arm,e.pos,true);
++          const scope=new Map(env);if(arm.witness!==null)this.binding(scope,arm.witness,TEXT,e.pos);this.binding(scope,arm.name,payload,e.pos);
++          const b=this.expr(arm.value,scope);type=join(type,b.type,arm.value.pos,this.mode);markRowPos(e.pos);
++          for(const label of arm.labels)row=row.union(a.row.guard(label,b.row));
+         }
+         return checked(type,row);
+       }
