@@ -1,0 +1,8 @@
+{
+  "same.xsh": "use src.sql.expression as expression\nuse src.contracts.ast\ntype First = expression.Step[ast.Expr]\ntype Second = expression.Step[ast.Expr]\npure first(v: ast.Expr) -> First { expression.Step(pos: 1, value: v) }\npure second(v: ast.Expr) -> Second { expression.Step(pos: 2, value: v) }\npure compatible(v: First) -> Second { v }\n",
+  "distinct.xsh": "use src.sql.expression as expression\nuse src.contracts.ast\ntype First = expression.Step[ast.Expr]\ntype Second = expression.Step[ast.Select]\npure first(v: ast.Expr) -> First { expression.Step(pos: 1, value: v) }\npure second(v: ast.Select) -> Second { expression.Step(pos: 2, value: v) }\npure compatible(v: First) -> First { v }\n",
+  "bad-arg.xsh": "use src.sql.expression as expression\nuse src.contracts.ast\ntype First = expression.Step[ast.Expr]\ntype Second = expression.Step[ast.Select]\npure incompatible(v: Second) -> First { v }\n",
+  "shadow.xsh": "##! Separately owned parametric record with the same structural fields and a default.\n## A parse step from this module.\nexport type Step[T] = {pos: Int = 99, value: T}\n",
+  "owner-positive.xsh": "use src.sql.expression as expression\nuse src.contracts.ast\nuse shadow\npure original(v: ast.Expr) -> expression.Step[ast.Expr] { expression.Step(pos: 1, value: v) }\npure alternate(v: ast.Expr) -> shadow.Step[ast.Expr] { shadow.Step(value: v) }\n",
+  "owner-negative.xsh": "use src.sql.expression as expression\nuse src.contracts.ast\nuse shadow\npure original(v: ast.Expr) -> expression.Step[ast.Expr] { expression.Step(value: v) }\npure alternate(v: ast.Expr) -> shadow.Step[ast.Expr] { shadow.Step(value: v) }\n"
+}
