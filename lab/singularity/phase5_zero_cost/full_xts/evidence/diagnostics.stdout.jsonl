@@ -1,0 +1,64 @@
+{"escaped":false,"module_await":false,"name":"constants.ts","statements":1,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"index.ts","statements":10,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"internal.ts","statements":22,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"restoreAll.ts","statements":2,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"spy.ts","statements":5,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"spyOn.ts","statements":23,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"utils.ts","statements":9,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-0.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":15,"file":7,"message":"Duplicate identifier 'a'.","start":14}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-1.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":15,"file":7,"message":"Duplicate identifier 'a'.","start":14}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-2.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":15,"file":7,"message":"Duplicate identifier 'a'.","start":14}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-3.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2374","end":28,"file":7,"message":"Duplicate index signature for type 'string'.","start":14}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-4.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":26,"file":7,"message":"Duplicate identifier 'x'.","start":25}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-5.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":26,"file":7,"message":"Duplicate identifier 'x'.","start":25}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-6.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":26,"file":7,"message":"Duplicate identifier 'x'.","start":25}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-7.ts","statements":1,"template_breaks":[]}
+{"items":[],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
+{"escaped":false,"module_await":false,"name":"members-8.ts","statements":0,"template_breaks":[]}
+{"items":[{"category":"Semantic","code":"TS2300","end":22,"file":7,"message":"Duplicate identifier 'm'.","start":21}],"label":"diagnostics"}
+{"items":[],"label":"withheld"}
+{"items":[],"label":"checks"}
