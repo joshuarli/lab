@@ -1,0 +1,408 @@
+{
+  "experiment-synthetic-controls": {
+    "wrong_magic": true,
+    "truncated_envelope": true,
+    "truncated_pool": true,
+    "overlap": true,
+    "duplicate": true,
+    "bad_utf8": true,
+    "bad_option": true,
+    "bad_count": true,
+    "bad_ref": true,
+    "mixed_role_not_exclusive": true
+  },
+  "diagnostic-prefix-diagnostic": {
+    "label": "xts-A",
+    "prefix_end": 6764293,
+    "anchors": {
+      "function_definition_spans": [
+        0,
+        1113,
+        22264
+      ],
+      "statement_spans": [
+        22264,
+        126568,
+        2408896
+      ],
+      "tags": [
+        2408900,
+        126568,
+        2535472
+      ],
+      "resource_transfers": [
+        2535472,
+        126568,
+        2662044
+      ],
+      "checked_call_target_required": [
+        2662044,
+        126568,
+        2788616
+      ],
+      "data": [
+        2788616,
+        126568,
+        3801164
+      ],
+      "extra": [
+        3801164,
+        450462,
+        5603016
+      ],
+      "patterns": [
+        5603016,
+        7870,
+        5610890
+      ],
+      "pattern_data": [
+        5610890,
+        7870,
+        5673854
+      ],
+      "stages": [
+        5673854,
+        9,
+        5673867
+      ],
+      "stage_data": [
+        5673867,
+        9,
+        5673943
+      ],
+      "values": [
+        5673943,
+        1203,
+        5675150
+      ],
+      "value_data": [
+        5675150,
+        1203,
+        5684778
+      ],
+      "blocks": [
+        5684778,
+        39636,
+        6477502
+      ],
+      "driver_steps": [
+        6477502,
+        1711,
+        6559634
+      ],
+      "driver_slots": [
+        6559634,
+        64,
+        6560918
+      ],
+      "driver_writers": [
+        6560918,
+        200,
+        6562522
+      ],
+      "driver_sync": [
+        6562522,
+        31,
+        6562898
+      ],
+      "driver_regions": [
+        6562898,
+        103,
+        6564962
+      ],
+      "driver_programs": [
+        6564962,
+        68,
+        6566598
+      ],
+      "binding_identities": [
+        6566598,
+        201,
+        6569818
+      ],
+      "functions": [
+        6569822,
+        1113,
+        6619911
+      ],
+      "slot_type_facts": [
+        6619911,
+        12566,
+        6670179
+      ],
+      "checked_expr_types": [
+        6670179,
+        1386,
+        6684055
+      ],
+      "checked_call_targets": [
+        6684055,
+        6597,
+        6736835
+      ],
+      "checked_pattern_variants": [
+        6736835,
+        417,
+        6743882
+      ],
+      "declared_pattern_variants": [
+        6743882,
+        417,
+        6750929
+      ],
+      "function_instruction_starts": [
+        6750929,
+        1113,
+        6755385
+      ],
+      "function_metadata": [
+        6755385,
+        1113,
+        6764293
+      ]
+    },
+    "min_ref": 1,
+    "max_ref": 4235,
+    "root_offsets": 268,
+    "ref_ids": 2697,
+    "role_counts": {
+      "ExprStr.literal": 7156,
+      "FullValueTag.Str.literal": 316,
+      "FullFunction.name": 1113,
+      "BindingIdentity.name": 201,
+      "DriverUse.key": 67,
+      "DriverProgram.owner": 67,
+      "BindingIdentity.owner": 188,
+      "FunctionMetadata.owner": 1111,
+      "DriverSlot.name": 33,
+      "DriverSync.name": 31
+    }
+  },
+  "diagnostic-discovery-diagnostic": {
+    "prefix_end": 6764293,
+    "max_ref": 4235,
+    "ref_ids": 2697,
+    "root_offset_range": [
+      13583777,
+      15902545
+    ],
+    "filter_counts": {
+      "zero_window": 1224113,
+      "count": 328662,
+      "count_bounds": 320000,
+      "root_range": 3643,
+      "first_contiguous": 2,
+      "last_contiguous": 1,
+      "string_pool_decoded": 1,
+      "byte_pool_decoded": 1,
+      "rejected:no root-bound Use anchor": 1
+    },
+    "sample": [
+      {
+        "at": 15798506,
+        "count": 4237,
+        "start": 15832410,
+        "end": 15904490,
+        "root_strings": 24
+      }
+    ],
+    "accepted_candidates": 0
+  },
+  "owner-prefix-diagnostic": {
+    "label": "xts-A",
+    "prefix_end": 6764293,
+    "anchors": {
+      "function_definition_spans": [
+        0,
+        1113,
+        22264
+      ],
+      "statement_spans": [
+        22264,
+        126568,
+        2408896
+      ],
+      "tags": [
+        2408900,
+        126568,
+        2535472
+      ],
+      "resource_transfers": [
+        2535472,
+        126568,
+        2662044
+      ],
+      "checked_call_target_required": [
+        2662044,
+        126568,
+        2788616
+      ],
+      "data": [
+        2788616,
+        126568,
+        3801164
+      ],
+      "extra": [
+        3801164,
+        450462,
+        5603016
+      ],
+      "patterns": [
+        5603016,
+        7870,
+        5610890
+      ],
+      "pattern_data": [
+        5610890,
+        7870,
+        5673854
+      ],
+      "stages": [
+        5673854,
+        9,
+        5673867
+      ],
+      "stage_data": [
+        5673867,
+        9,
+        5673943
+      ],
+      "values": [
+        5673943,
+        1203,
+        5675150
+      ],
+      "value_data": [
+        5675150,
+        1203,
+        5684778
+      ],
+      "blocks": [
+        5684778,
+        39636,
+        6477502
+      ],
+      "driver_steps": [
+        6477502,
+        1711,
+        6559634
+      ],
+      "driver_slots": [
+        6559634,
+        64,
+        6560918
+      ],
+      "driver_writers": [
+        6560918,
+        200,
+        6562522
+      ],
+      "driver_sync": [
+        6562522,
+        31,
+        6562898
+      ],
+      "driver_regions": [
+        6562898,
+        103,
+        6564962
+      ],
+      "driver_programs": [
+        6564962,
+        68,
+        6566598
+      ],
+      "binding_identities": [
+        6566598,
+        201,
+        6569818
+      ],
+      "functions": [
+        6569822,
+        1113,
+        6619911
+      ],
+      "slot_type_facts": [
+        6619911,
+        12566,
+        6670179
+      ],
+      "checked_expr_types": [
+        6670179,
+        1386,
+        6684055
+      ],
+      "checked_call_targets": [
+        6684055,
+        6597,
+        6736835
+      ],
+      "checked_pattern_variants": [
+        6736835,
+        417,
+        6743882
+      ],
+      "declared_pattern_variants": [
+        6743882,
+        417,
+        6750929
+      ],
+      "function_instruction_starts": [
+        6750929,
+        1113,
+        6755385
+      ],
+      "function_metadata": [
+        6755385,
+        1113,
+        6764293
+      ]
+    },
+    "min_ref": 1,
+    "max_ref": 4235,
+    "root_offsets": 268,
+    "ref_ids": 2697,
+    "role_counts": {
+      "ExprStr.literal": 7156,
+      "FullValueTag.Str.literal": 316,
+      "FullFunction.name": 1113,
+      "BindingIdentity.name": 201,
+      "DriverUse.key": 67,
+      "DriverProgram.owner": 67,
+      "BindingIdentity.owner": 188,
+      "FunctionMetadata.owner": 1111,
+      "DriverSlot.name": 33,
+      "DriverSync.name": 31
+    }
+  },
+  "owner-discovery-diagnostic": {
+    "prefix_end": 6764293,
+    "max_ref": 4235,
+    "ref_ids": 2697,
+    "root_offset_range": [
+      13583777,
+      15902545
+    ],
+    "filter_counts": {
+      "zero_window": 1224113,
+      "count": 328662,
+      "count_bounds": 320000,
+      "root_range": 3643,
+      "first_contiguous": 2,
+      "last_contiguous": 1,
+      "string_pool_decoded": 1,
+      "byte_pool_decoded": 1,
+      "rejected:insufficient typed source-owner anchors": 1
+    },
+    "sample": [
+      {
+        "at": 15798506,
+        "count": 4237,
+        "start": 15832410,
+        "end": 15904490,
+        "root_strings": 24
+      }
+    ],
+    "accepted_candidates": 0
+  }
+}
