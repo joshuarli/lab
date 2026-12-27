@@ -103,3 +103,6 @@ whole-source flat lexical subset discovery from input start, not
 subroutine parity alone. Success is not full lexer, parser, self-hosting,
 native execution, performance parity or production merge permission.
 
+
+## Execution deviation (append-only)
+- Pre-run source check required replacing a detached disjoint counter `else`, adding mandatory module/export documentation to the extracted numeric module, using `"-" in word` (removed `.contains`), and emitting covered tags as integer lines (lists cannot print directly). Exact source checker and lint then passed after applying the existing `lint.prefer-collect` fix to token accumulation, preserving early structured refusal and numeric diagnostic accumulation. All corrections were before new corpus extraction or candidate execution, no oracle/acceptance/selection change. Record the additional source checks honestly. Extracted numeric bodies unchanged apart from export/doc boundary.
