@@ -10,3 +10,50 @@ Freeze controls.xsh SHA256 e7f5e42007be1534529d06029079c66994482b9e796d16e558ecb
 
 ### Append-only checker correction
 First A control invocation exited2 parse.expected-expression at lines773 and774 because assert is a statement, not bare match-arm expression. Stderr SHA256 304e2e657d8b7197fb3578997369b27524d0b60c986235d52a4e602e62f61ac7. Frozen controls-v2.xsh SHA256 2b487d6842d4f01db66554a0420b421c5f71cbcfac5adfbbb450307ef321e125 uses braces around exactly those two assertions, no behavioral gate changes, original preserved. No runtime executions yet.
+
+## Observed bounded qualification
+
+Both exact source arms passed checks on controls-v2, screen and unchanged reference (six successful checker invocations). All four control executions A/B × normal/force-frame environment had exact same stdout, no stderr, exit0; each 105 comparisons, no mismatch, and late error publishes zero. Both source arms and both frame settings passed unchanged full reference, each 32 fixed cases, 520 seeded frames, 26,657 comparisons, zero mismatches; intentional negative control 17 comparisons, 2 mismatches, prints exact expected two negative lines before passing. All four stdout/stderr/status byte-identical. Force-frame environment supplied as preregistered; no separately observed route marker/counter for this runtime, not an execution-route claim. Controls are independent typed row/first-error/publication checks, not real OS interrupt equivalence. Actual SQLite3.54.1 reference runs use fresh own in-memory DB.
+
+Ten matched profiles complete true, dropped=0 and omitted_path_calls=0, execution exit0; exact fixture-specific stdout and no stderr, no discarded arms. Actual route counts:
+
+|case|frame_indices A→B|call_value A→B|evaluate_aggregate A→B|aggregate.step A→B|partition requested bytes A→B|
+|---|---:|---:|---:|---:|---:|
+|default RANGE|12→12|144→144|84→84|623→623|19,634,860→19,942,664 (+1.57%)|
+|whole|12→12|144→12|144→12|1728→144|56,304,440→6,079,107 (−89.20%)|
+|collation|12→12|72→6|72→6|864→72|27,596,024→3,112,828 (−88.72%)|
+|nth no aggregates|12→12|84→84|0→0|0→0|2,947,344→3,276,860 (+11.18%)|
+|ties fallback|12→12|132→132|48→48|268→268|10,800,130→11,082,374 (+2.61%)|
+
+nth candidate call_value across two source sites sums 7+77; no calls removed. These are profile allocation attribution inclusive, not free/live memory or uninstrumented performance. Fallback/no-aggregate overhead is real directional concern for this specific source analogue; no standalone product promotion and no post-result candidate tuning. A future experiment should place dispatch before the original loop and avoid touching fallback path entirely, not claim cost-free guards from this data. Existing complete frames still processed every row.
+
+Independent ordinary runtime-stats execution allocator metrics (both A1/B1 and A2/B2 exact matching counter totals per arm; all oracle stdout/status match, stderr empty):
+
+|fixture|A count|B count|A requested bytes|B requested bytes|percent bytes|A peak|B peak|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|whole|664,382|115,401|61,360,550|11,137,061|−81.85%|804,836|802,192|
+|collation|274,487|63,949|31,259,235|6,777,947|−78.32%|562,632|565,764|
+
+Counts −82.63% and −76.70%; observed execution peak balance −0.33% and +0.56%, not RSS or statement retained memory. Tracked execution includes narrow reference harness and reference SQL, not isolated aggregate allocator only; no timing. Both ordinary independent repeats pass prereg 20% byte-traffic gate. Relative actual semantic route counts and direct typed negative checks also pass. Exact raw hashes, selected source spans, step edges, stats stage counts and observed outputs archived in [receipt](2026-12-27-lab92-runtime-receipt.json). The valid fixture/execution allocation win is substantial, not a theoretical extrapolation. No whole SQL workload, end-to-end speed, physical allocation, compiler/native, host-independent or release proof.
+
+## Architecture disposition
+
+Advance *exact repeat reduction reuse* as a generic proof/compiler candidate on a larger host, not rolling arithmetic, a DB intrinsic or changing an actual XSQLite source. Prove a declaration's ordered input domain, operation/call identity, concrete typed argument/argument collation/filter and immutable row versions are exactly equal across iterations; no dynamic row index or clock/random inside reduction. Result must be inspected at original first demand, before any later use; lazy materialize first result only after original success and retain exact typed value, including SqlNull independent of cache presence. Result identity/alias or snapshot mutations, source errors and mutation/observer ordering, allocation failures and cleanup must be included in proof. Cache lifetime per partition and call index; never cache across partitions or by equal value/hash alone. Original reduction order, sticky integer overflow, float Kahan, min/max first tie, concatenation/JSON order cannot be reassociated or removed with guessed inverse. No early output or changing row admission, frame validation, filters/NULL, nth/lag/rank execution order. Existing source has pure evaluation with fallible aggregate operations, so deterministic same-input DbError priority is demonstrated by first-row source order and concrete controls, not generic effect-free legality.
+
+Explicit hold: eliminating 11 of 12 original reduction executions changes potential cancellation checkpoints, source spans/trace/observer code and potentially catchable memory failure/peak; preserving semantics may require existing compiler enumerated poll events, exception/order/lifetime proof and actual forced/native interruption tests (especially signal arriving during an eliminated logical reduction or defer after late error). LAB67 control proof work not authentication of this source. Do not remove polling, fabricate checks or bypass observation. The extra source-level guard/index bookkeeping affects unaffected routes. A larger-host compiler implementation needs exact route/frame equality proof and ordinary fallback unchanged; show actual product stage economics on non-amplified real cases, then independent host/native explicit signal tests, ordered-error/alias/observer negatives, and owner release decision. No XSQLite C6 modification under this Lab study.
+
+## Reproduction
+
+Copy exact pinned source directory src into private A/B dirs. Put screen.xsh, controls-v2.xsh and unchanged pinned window_reference.xsh under each; apply only window.patch to B. Use existing authorized published xsh/xsht hashes above. No live DB or credentials. Match all output/exit and check complete profile receipt. Run strictly sequentially at bounded low priority; no timing. Representative commands (cwd each isolated dir, XSH_MODULE_PATH to that same dir):
+```sh
+export XSH_PREPARED_CACHE=off
+export XSH_MODULE_PATH="$PWD"
+env -u XSH_INTERNAL_TEST_FORCE_FRAMES "$BIN/xsht" check controls-v2.xsh
+env -u XSH_INTERNAL_TEST_FORCE_FRAMES "$BIN/xsh" controls-v2.xsh
+XSH_INTERNAL_TEST_FORCE_FRAMES=1 "$BIN/xsh" controls-v2.xsh
+env -u XSH_INTERNAL_TEST_FORCE_FRAMES "$BIN/xsh" window_reference.xsh
+XSH_INTERNAL_TEST_FORCE_FRAMES=1 "$BIN/xsh" window_reference.xsh
+env -u XSH_INTERNAL_TEST_FORCE_FRAMES "$BIN/xsht" profile --quiet --json whole-profile.json screen.xsh -- whole
+env -u XSH_INTERNAL_TEST_FORCE_FRAMES "$BIN/xsht" runtime-stats --json whole-stats.json screen.xsh -- whole
+```
+Run profiles for default whole collation nth ties; stats whole and collation A1/B1/A2/B2. Actual scratch copied filenames controls.xsh/reference.xsh (same content hashes) and all commands bounded 45s, full reference 90s, nice10. No source or worktree pollution.
