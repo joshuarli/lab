@@ -1,0 +1,133 @@
+{
+  "compiled_sha": "ba4a82fa242e6cd01f8e8c15bca645f660c057bbdee7afdcb02c1cd33a044ee2",
+  "controls": {
+    "count": {
+      "bytes": 10576,
+      "error": "count",
+      "expected_sha": "755350011efa64b5cac2fd7e9431f6101536dd20eae3c0c11fa65200e6e01f6e",
+      "sha": "755350011efa64b5cac2fd7e9431f6101536dd20eae3c0c11fa65200e6e01f6e"
+    },
+    "empty": {
+      "bytes": 16,
+      "error": "count",
+      "expected_sha": "9018b96d0ac6be97e5c7f349ce858b5fce57e0b60cff41df60c6ffd9e0d71e82",
+      "sha": "9018b96d0ac6be97e5c7f349ce858b5fce57e0b60cff41df60c6ffd9e0d71e82"
+    },
+    "highcount": {
+      "bytes": 10576,
+      "error": "count",
+      "expected_sha": "6b920d367a1cbf6f8dca71cf999f53e178314da3542a9aae725e848607f629cf",
+      "sha": "6b920d367a1cbf6f8dca71cf999f53e178314da3542a9aae725e848607f629cf"
+    },
+    "magic": {
+      "bytes": 10576,
+      "error": "header",
+      "expected_sha": "2667a9d9cfe0debda31ae51d109e89f148cb819899328a20a96e217987aadcb8",
+      "sha": "2667a9d9cfe0debda31ae51d109e89f148cb819899328a20a96e217987aadcb8"
+    },
+    "short": {
+      "bytes": 12,
+      "error": "size",
+      "expected_sha": "d904faba6af2993a30b8a84db1123e16a1ae3c15a947d829243598df46f278c2",
+      "sha": "d904faba6af2993a30b8a84db1123e16a1ae3c15a947d829243598df46f278c2"
+    },
+    "short_valid_shape": {
+      "bytes": 24,
+      "error": "count",
+      "expected_sha": "e28422a05e97e769cdb5eebf516c7ff94e138deb96b43c3d90a2a64b028ed806",
+      "sha": "e28422a05e97e769cdb5eebf516c7ff94e138deb96b43c3d90a2a64b028ed806"
+    },
+    "tamper": {
+      "bytes": 10576,
+      "error": "digest",
+      "expected_sha": "3c16e958ed7872096fbb48872c5961257aa548969c3f7d7b17ee955c7363ef2e",
+      "sha": "c2b0c907446da25908ab37dbf479880fb0d5f12fda90b8925443ed593a3d4f04"
+    },
+    "trailing": {
+      "bytes": 10577,
+      "error": "shape",
+      "expected_sha": "8b39e588e6a0590b08c3be92422a9fadae89070b4ccdbe3181c5e6514258bcad",
+      "sha": "8b39e588e6a0590b08c3be92422a9fadae89070b4ccdbe3181c5e6514258bcad"
+    },
+    "truncated": {
+      "bytes": 10575,
+      "error": "shape",
+      "expected_sha": "c59abf187686f896655bce4117771467f0b80d308eb77121715a403e749fd5cd",
+      "sha": "c59abf187686f896655bce4117771467f0b80d308eb77121715a403e749fd5cd"
+    }
+  },
+  "expected_stdout_sha": "708b54ac696704c9a6acd421e2257b25cb0daee40bb96a02edf29b670ee6f26f",
+  "fallback_refused": [
+    "empty",
+    "short",
+    "bool",
+    "null",
+    "mixed",
+    "overflow",
+    "underflow",
+    "optional_declared",
+    "any_declared",
+    "dynamic",
+    "mutable",
+    "unknown"
+  ],
+  "signed": {
+    "bytes": 144,
+    "sha": "ca6e093e686306398da7d9fd75fe78713eeb917ec85f860f674de0fc14f806a8",
+    "values": [
+      -9223372036854775808,
+      9223372036854775807,
+      -1,
+      0,
+      1,
+      -2,
+      2,
+      -128,
+      127,
+      -32768,
+      32767,
+      -4294967296,
+      4294967296,
+      -9223372036854775807,
+      65536,
+      -65536
+    ]
+  },
+  "source_sha": "037488f9053badc5ad6108669fa70ce695b477fec7faa957ec39404f74342cc9",
+  "tables": {
+    "parts": {
+      "baseline_expression_bytes": 28798,
+      "baseline_expression_sha": "1d0aa48b0f099983be634a2e072c460e7d2c58139f882b660a3d4f01ecce4caa",
+      "candidate_expression_bytes": 127,
+      "candidate_expression_sha": "dcebf84bdfa0b5647f920911c5e865a7f0acbf7ab293fb22205682863f673a70",
+      "count": 1538,
+      "first": 48,
+      "last": 917999,
+      "max": 917999,
+      "min": 48,
+      "payload_bytes": 12304,
+      "runtime_matches_expected": true,
+      "sidecar_bytes": 12320,
+      "sidecar_sha": "c2faf0acec3d2a981700f6c39e13764e9372006fdf975016789b19fcbce8c10c",
+      "source_literal_bytes": 10590,
+      "source_literal_sha": "a5f26335d505c8c818d7f4ca07a450392f7cf15d50577eb09020b118aaec1fa3"
+    },
+    "starts": {
+      "baseline_expression_bytes": 24722,
+      "baseline_expression_sha": "824277bc3f1cadcdfea5a73ad9f69e6c731ec82fcc363be4962b5359186113c2",
+      "candidate_expression_bytes": 128,
+      "candidate_expression_sha": "9c5a47efc7539fb4748fb733b7d31d68323305783b021e665e005a8d75c3f75f",
+      "count": 1320,
+      "first": 65,
+      "last": 205743,
+      "max": 205743,
+      "min": 65,
+      "payload_bytes": 10560,
+      "runtime_matches_expected": true,
+      "sidecar_bytes": 10576,
+      "sidecar_sha": "3c16e958ed7872096fbb48872c5961257aa548969c3f7d7b17ee955c7363ef2e",
+      "source_literal_bytes": 9092,
+      "source_literal_sha": "fa643a32661ee3eea80b25ac207a7da92b9684288885a3a7cee90348e2205b6a"
+    }
+  }
+}
