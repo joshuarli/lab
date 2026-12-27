@@ -1,0 +1,7 @@
+'EagerFusion.eager_fusion_equivalence' depends on axioms: [propext]
+'EagerFusion.predicate_observations_equal' depends on axioms: [propext]
+'EagerFusion.count_fold_length' depends on axioms: [propext]
+'EagerFusion.eager_count_equivalence' depends on axioms: [propext]
+'EagerFusion.seen_fold_true' does not depend on any axioms
+'EagerFusion.seen_fold_nonempty' depends on axioms: [propext]
+'EagerFusion.eager_nonempty_equivalence' depends on axioms: [propext]
