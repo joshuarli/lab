@@ -106,6 +106,16 @@ if phase=="setup":
  row={"bytes":db.stat().st_size,"sha256":sha(db)}
  (receipt/"fixture-db.json").write_text(json.dumps(row,indent=2)+"\n")
  print(row,flush=True)
+elif phase=="fixture":
+ assert sha(receipt/"identity/stdout")==sha(here/"expected-identity.txt")
+ sp.run([sys.executable,str(here/"fixture.py"),str(source/"tests/storage/tree/shapes.xsh"),str(source/"lab96_fixture.xsh")],check=True)
+ assert not db.exists()
+ run("fixture",source/"lab96_fixture.xsh",[db])
+ assert db.is_file() and not (root/"shapes.db-wal").exists() and not (root/"shapes.db-shm").exists()
+ assert "shapes ok" in (receipt/"fixture/stdout").read_text()
+ row={"bytes":db.stat().st_size,"sha256":sha(db)}
+ (receipt/"fixture-db.json").write_text(json.dumps(row,indent=2)+"\n")
+ print(row,flush=True)
 elif phase=="control":
  assert sha(db)==json.loads((receipt/"fixture-db.json").read_text())["sha256"]
  for route in ("default","forced"):

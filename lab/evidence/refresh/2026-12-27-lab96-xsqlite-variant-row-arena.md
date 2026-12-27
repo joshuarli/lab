@@ -102,3 +102,12 @@ and recommend no automatic representation there; do not tune source
 operators or add speculative alternatives. Actual full source XSQLite
 engine untouched, C6 excludes engine tuning, no user DB, network,
 native/core/product work. No model/sealed/xinfer.
+
+## Prospective harness-only entry correction
+Actual pinned SQLite identity passed byte-exact. Initial original
+build/walk fixture with replacement proc main refused compact unsupported
+main (exit3, no DB created, no semantic execution). Preserve full receipt.
+Only move identical private lifecycle statements to top-level, keeping
+the original build and whole walk helper bodies byte-identical, exact
+same fixture/input/oracle unchanged. Run bounded fixture phase again,
+no alternate runtime or weakened acceptance.
