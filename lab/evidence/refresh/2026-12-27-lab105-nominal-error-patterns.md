@@ -109,4 +109,161 @@ succeeds. Preserve original diagnostics and results.
 
 ## Results
 
-Pending.
+Correction commit c6d42e4e40dce2e32c998c67fdeb9f6f007c389d added only module
+documentation. The 24 corrected invocations match every preregistered
+status/required code. There are five status0 checks, nineteen status2
+checks. The independent receipt verifier asserts byte-preserved fixture
+contents and identical *entire* parsed diagnostic records before/after
+excluding exactly the four module comments diagnostics per input (not
+just code counts); all main-source spans are unchanged. The intermediate
+summary's separate incidental empty-stderr check is false for five
+successful checks because xsht emits its normal stage summary to stderr,
+not a diagnostic. The frozen acceptance was status and required code;
+all five have empty stdout and only that summary. No rerun or alteration
+of raw records.
+
+| Actual current checker over owned fixture | Status and observation |
+| --- | --- |
+| P2 complete, guard, literal, missing variant, facet, whole-record binding, record partial and alias | 2: same `check.match-value-exhaustive` missing `Err`, subject 22:9–22:10. Even fully covered variants do not compose under Err. |
+| P2 missing Ok | 2: missing `Ok, Err`. |
+| P2 foreign family with same variant spelling | 2: `check.pattern-type` at 24:9–24:32 plus missing Err. |
+| P2 explicit residual Err binder / existing nested | 0: no diagnostics. |
+| P4 complete / duplicate sibling / missing family / missing variant | 2: each qualified variant on Union gets `check.pattern-type` at its actual pattern span, plus missing Err. |
+| P4 open Error | 2: family patterns admissible but still missing Err, no finite family coverage. |
+| P4 bad field | 2: independent `check.pattern-field` at 26:25–26:29 as well as type and coverage errors. |
+| P4 inferred .Shared | 2: `check.inferred-variant` at 24:9–24:23 explicitly names canonical Union[alpha.Fault, beta.Fault]. No arbitrary choice. |
+| P4 foreign | 2: `check.pattern-type` at 27:9–27:20. |
+| P4 existing typed family nesting | 0: no diagnostics. |
+| P2 partial statement / P4 union statement | 0 / 2 respectively. Statement coverage not tightened. |
+| Runtime check | 0, no diagnostics. |
+
+Default and forced-frame interpretation of corrected runtime.xsh both
+status0, empty stderr, exact independent six-line golden stdout SHA256
+24674d1c0cf3274a062e534964fe5874c47cc1cc73a8e6d909c274744e7e498f:
+
+```text
+shared:0|a:0
+special:1|a:1
+missing|a:gone
+ok:3|b:bee
+ok:4|b:busy
+ok:5|ok:5
+```
+
+This exercises existing nested value and already-supported direct
+statement behavior in one family; it does **not** execute a currently
+rejected direct value form or direct Union form. Alias namespace a/b
+resolves two distinct module families of the same nominal spelling and
+their Shared variants have different typed payloads. Actual nested case
+returns the intended field for each, guard order selects 1 before the
+fallback, facet retains missing case. Actual checker accepted a whole
+error alias capture in the otherwise rejected P2 direct arm, verifying
+type and coverage are distinct. The finite independent abstraction
+passed all fifteen fixed cases, 6144 subset soundness conditions
+(including both guard valuations within accepted subsets), 10080
+first-arm order comparisons and three mutants. These are finite model
+case counts, not XSH compiler tests or proof of arbitrary pattern syntax.
+
+### Actual source and narrowing the proposed rule
+
+In current stmt.rs lines2404–2568 VariantCoverage records
+error_variants by Name (no family key; covers_error_variant tests
+the unqualified variant Name), collect_variant_coverage counts a
+Result constructor only when its argument is already irrefutable;
+lines2608–2683 Result requires both names while Union admits
+typed member-test coverage. Current pattern.rs lines1116–1124
+rejects ErrorVariant on Union, allowing exact canonical ErrorFamily
+or ErrorVariant, broad Error/Any/Unknown/ProcessError. Existing single
+family checker identity guard is load-bearing if coverage records bare
+names. XSH SPEC §6.8 explicitly exempts Result subjects from statement
+exhaustiveness and requires value exhaustiveness; no contradiction
+with current result.
+
+**P2 focused source design (recommend RFC only):** change the value
+coverage proof, not runtime desugaring or grammar. For statically
+resolved Result[T,F] where F is one visible closed declared nominal
+family, take only already checked unguarded Err payload patterns,
+resolve their actual family identity and account for covered variant
+payloads using the existing single-family sufficient rule, recursively
+through existing transparently checked group/alias/alternation only.
+Require irrefutable Ok coverage independently, or existing catchall
+on whole result. Count a whole-family or wildcard Err as before.
+Reject unknown/recovery, foreign or ill-typed patterns even if their
+names coincide, guards, literal or record-shape refinements, and do
+not allow finite subsets to discharge broad Error/Any. Existing facet
+coverage may count only verified facets of the exact declared family;
+no new facet or inferred variant resolution. No narrowing of Result
+statement semantics, cleanup semantics, ordinary errors or catches.
+No evaluation reordering or duplicate subject evaluation: execute
+the exact existing pattern AST and ordering. Exhaustiveness diagnostics
+should report uncovered nominal variant names (qualified as necessary)
+and independently missing Ok, preserving original subject/field/use
+spans, and not introduce a broad solver. A real candidate needs
+complete current checker conformance and Full verifier/runtime parity
+in both routes and exact real caller gates, not just this model.
+
+**P4 independently held:** before accepting explicit qualified
+variant patterns on closed nominal unions, derive checked canonical
+(family identity, variant identity) metadata from actual name resolution,
+not alias spelling or raw Name. Ensure unique concrete member, variant
+and payload typing, reject absent families and ambiguous inferred
+variant, count only full payload matches and track membership by family.
+If union coverage also needs revision, preserve existing whole-member
+type tests, false/guarded/partial control and direct statement union
+exhaustiveness policy. The model's bare-name mutant incorrectly
+covers beta.Shared from alpha.Shared, proving simple union-guard
+relaxation without canonical coverage is unsafe. No production P4
+caller was established by the frozen source screen; no implementation
+or independent RFC recommendation until such use exists and actual
+checker/runtime/verifier controls qualify. No broad union inference.
+
+### Fleet and guide economics
+
+Exact source lexical census:
+
+| Current repository | src/test XSH files | direct Err binder→same-variable match | first arm selected singleton family | same-line Result...Union |
+| --- | ---: | ---: | ---: | ---: |
+| Xsqlite 79433cc | 76 / 85 | 43 / 37 | 18 / 22 | 0 / 0 |
+| XLD c5e1364 | 123 / 96 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+The 40 first-arm matches are a candidate **surface count**, not verified
+rewrites; 18 production source positions and 22 test positions. Three
+specific value-tail examples in current Xsqlite reviewed source only:
+`cli/main.xsh:297–299`, `api/engine.xsh:1890–1892`,
+`api/file.xsh:1301–1303`. Each 3-line single-arm inner match can become
+one existing syntactic outer arm once the proposed P2 proof is accepted,
+e.g. `Err(StatementFailure.Failed {connection: _, cause: cause}) => Err(cause)`.
+That removes two nesting lines per each of these three sites and one
+intermediate named binder, leaves each branch result and retained
+connection flow unchanged by construction. No claim for the other
+37 shapes without typed whole-caller review; no rewrite or actual fleet
+test execution. The XLD prior actual fallback hazard is another
+maintainability witness already addressed by nested exact family
+matching, not a verified existing production failure. No same-line
+union signatures found; multiline/aliases may be missed.
+
+Current docs/agent-context.md blob d1cfffbb73e1e5343802a0fd806732868613efc8
+lines83–91 explicitly say always end the match in else or Err(e), and
+Err(e) binds Error never the family. The latter is too broad for the
+declared closed Results (existing P2 nested and P4 typed matches
+already pass, no residual Error needed). Recommend **correct the guide
+independently** to say: Err(e) binds the declared failure type; for
+broad Error retain the fallback; current known family can be covered
+by a nested exhaustive match. If P2 is later implemented, replace
+the blanket residual requirement with one existing general value-match
+coverage rule: complete unguarded known nominal variants (and Ok)
+suffice, otherwise retain a residual. No additional token or grammar
+rule, one nested workaround instruction removed for proven closed
+case, one condition added to existing coverage rule; other guard,
+open Error, qualification and alias rules remain. No guide text
+changed here, no author throughput or general cognitive gain measured.
+
+## Disposition
+
+Advance P2 to a small separately owner-approved source RFC with real
+candidate qualification, not production merge. Preserve existing
+nested idiom now. Hold P4 for actual demand and canonical resolution
+implementation; reject bare-name relaxation, no statement coverage
+or inference changes. Independent model is bounded soundness evidence,
+not verified checker/runtime implementation. All results, source pins,
+fixture/original/corrected bytes and receipt verifier are archived.

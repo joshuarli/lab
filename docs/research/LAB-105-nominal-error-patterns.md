@@ -1,5 +1,5 @@
 # LAB-105: Can direct nominal error patterns express the existing exhaustive match?
-Status: active
+Status: completed
 Priority: P0
 Effort: M
 
@@ -25,4 +25,15 @@ sealed material, fleet consumer execution, or language change. Reject a
 general subtraction if the existing contract is required.
 
 ## Decision
-Pending.
+Recommend narrowly scoped P2 value-match coverage RFC only. The pinned
+Xsqlite source has 18 production and 22 test lexical first-arm
+singleton-family candidates, three individually inspected; 24 corrected
+actual checker controls and two exact existing runtime routes plus
+independent finite model qualify the current boundary. Retain existing
+nested idiom until an actual candidate qualifies. Hold P4 without real
+closed-union demand and canonical family+variant resolution; unqualified
+coverage is demonstrably unsafe in the model. No production change,
+new syntax, statement coverage, Error widening or throughput claim.
+The [receipt](../../lab/evidence/refresh/2026-12-27-lab105-nominal-error-patterns.md)
+records all original/corrected fixtures, statuses, diagnostic spans,
+source census, model and exact runtime outputs.
