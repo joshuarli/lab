@@ -140,3 +140,19 @@ this host.
 ## Result
 
 Pending.
+
+### One bounded checker-directed spelling correction, before runtime
+
+Both exact checker pairs initially exited2 with six identical diagnostics:
+two each missing-module-doc/missing-public-doc on the two private exported
+module sources, and check.field-access at the last operand `zero` of
+`let _ = 1 / zero`, then check.missing-return on fail_tag. The next
+line starts `.Type`, which continues the preceding expression as a field
+access rather than a target-typed tail. Correct only by adding mandatory
+module and declaration comments to both identically spelled nominal modules,
+and explicit `return .Type` after the unchanged division in fail_tag.
+Original main SHA-256
+804e733159fdbcd2e89fe2fb350d199aa26e3b6fda236ef8bec0f9253c1cc892,
+original module SHA91e6ac52bc836cb156b35cc5821594d8cde5e07ed3ee6775c936fc51306c37f7.
+Do not change inputs, body shapes tested for rank, or eager failure oracle.
+No runtime executed; one corrected checker attempt on each exact release.
