@@ -1,0 +1,3634 @@
+{
+  "actual_processes": {
+    "plain": 12,
+    "stats": 24,
+    "frontend": 12
+  },
+  "min_available_kib": 4581232,
+  "metrics": {
+    "RE000": {
+      "shape": {
+        "owners": 2,
+        "width": 0,
+        "placement": "E",
+        "static_updates": 1,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 1,
+        "source_bytes": 1154
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13299,
+              13299
+            ],
+            "range": [
+              13299,
+              13299
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1526863,
+              1526863
+            ],
+            "range": [
+              1526863,
+              1526863
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              2115,
+              2115
+            ],
+            "range": [
+              2115,
+              2115
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              467075,
+              467075
+            ],
+            "range": [
+              467075,
+              467075
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              61,
+              61
+            ],
+            "range": [
+              61,
+              61
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              47748,
+              47748
+            ],
+            "range": [
+              47748,
+              47748
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              2546,
+              2546
+            ],
+            "range": [
+              2546,
+              2546
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              934879,
+              934879
+            ],
+            "range": [
+              934879,
+              934879
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              75459,
+              75459
+            ],
+            "range": [
+              75459,
+              75459
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              18108,
+              18108
+            ],
+            "range": [
+              18108,
+              18108
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3052024,
+              3052024
+            ],
+            "range": [
+              3052024,
+              3052024
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 73,
+        "ast_expr_count": 219,
+        "ast_type_count": 7,
+        "ast_pattern_count": 0,
+        "cst_node_count": 77,
+        "token_count": 546,
+        "source_bytes": 1154,
+        "lowered_function_count": 2,
+        "lowered_constructed_functions": 2,
+        "function_body_check_entries": 2,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 4,
+          "instantiation_type_visits": 4,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 606,
+          "evidence_nodes": 281
+        }
+      }
+    },
+    "RL000": {
+      "shape": {
+        "owners": 2,
+        "width": 0,
+        "placement": "L",
+        "static_updates": 1,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 1,
+        "source_bytes": 1154
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13299,
+              13299
+            ],
+            "range": [
+              13299,
+              13299
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1526863,
+              1526863
+            ],
+            "range": [
+              1526863,
+              1526863
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              2121,
+              2121
+            ],
+            "range": [
+              2121,
+              2121
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              470075,
+              470075
+            ],
+            "range": [
+              470075,
+              470075
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              61,
+              61
+            ],
+            "range": [
+              61,
+              61
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              47748,
+              47748
+            ],
+            "range": [
+              47748,
+              47748
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              2544,
+              2544
+            ],
+            "range": [
+              2544,
+              2544
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              934715,
+              934715
+            ],
+            "range": [
+              934715,
+              934715
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              75459,
+              75459
+            ],
+            "range": [
+              75459,
+              75459
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              18112,
+              18112
+            ],
+            "range": [
+              18112,
+              18112
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3054860,
+              3054860
+            ],
+            "range": [
+              3054860,
+              3054860
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 73,
+        "ast_expr_count": 219,
+        "ast_type_count": 7,
+        "ast_pattern_count": 0,
+        "cst_node_count": 77,
+        "token_count": 546,
+        "source_bytes": 1154,
+        "lowered_function_count": 2,
+        "lowered_constructed_functions": 2,
+        "function_body_check_entries": 2,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 4,
+          "instantiation_type_visits": 4,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 606,
+          "evidence_nodes": 281
+        }
+      }
+    },
+    "SE000": {
+      "shape": {
+        "owners": 65,
+        "width": 0,
+        "placement": "E",
+        "static_updates": 64,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 1,
+        "source_bytes": 5123
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13531,
+              13531
+            ],
+            "range": [
+              13531,
+              13531
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1617177,
+              1617177
+            ],
+            "range": [
+              1617177,
+              1617177
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              10360,
+              10360
+            ],
+            "range": [
+              10360,
+              10360
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1993234,
+              1993234
+            ],
+            "range": [
+              1993234,
+              1993234
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              332,
+              332
+            ],
+            "range": [
+              332,
+              332
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              180860,
+              180860
+            ],
+            "range": [
+              180860,
+              180860
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              7826,
+              7826
+            ],
+            "range": [
+              7826,
+              7826
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1689790,
+              1689790
+            ],
+            "range": [
+              1689790,
+              1689790
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              83397,
+              83397
+            ],
+            "range": [
+              83397,
+              83397
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              32136,
+              32136
+            ],
+            "range": [
+              32136,
+              32136
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              5564458,
+              5564458
+            ],
+            "range": [
+              5564458,
+              5564458
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 325,
+        "ast_expr_count": 471,
+        "ast_type_count": 196,
+        "ast_pattern_count": 0,
+        "cst_node_count": 203,
+        "token_count": 2373,
+        "source_bytes": 5123,
+        "lowered_function_count": 65,
+        "lowered_constructed_functions": 65,
+        "function_body_check_entries": 65,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 130,
+          "instantiation_type_visits": 130,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 1488,
+          "evidence_nodes": 659
+        }
+      }
+    },
+    "SL000": {
+      "shape": {
+        "owners": 65,
+        "width": 0,
+        "placement": "L",
+        "static_updates": 64,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 1,
+        "source_bytes": 5123
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13531,
+              13531
+            ],
+            "range": [
+              13531,
+              13531
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1617145,
+              1617145
+            ],
+            "range": [
+              1617145,
+              1617145
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              10554,
+              10554
+            ],
+            "range": [
+              10554,
+              10554
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2090198,
+              2090198
+            ],
+            "range": [
+              2090198,
+              2090198
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              332,
+              332
+            ],
+            "range": [
+              332,
+              332
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              180860,
+              180860
+            ],
+            "range": [
+              180860,
+              180860
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              7824,
+              7824
+            ],
+            "range": [
+              7824,
+              7824
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1689626,
+              1689626
+            ],
+            "range": [
+              1689626,
+              1689626
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              83397,
+              83397
+            ],
+            "range": [
+              83397,
+              83397
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              32328,
+              32328
+            ],
+            "range": [
+              32328,
+              32328
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              5661226,
+              5661226
+            ],
+            "range": [
+              5661226,
+              5661226
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 325,
+        "ast_expr_count": 471,
+        "ast_type_count": 196,
+        "ast_pattern_count": 0,
+        "cst_node_count": 203,
+        "token_count": 2373,
+        "source_bytes": 5123,
+        "lowered_function_count": 65,
+        "lowered_constructed_functions": 65,
+        "function_body_check_entries": 65,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 130,
+          "instantiation_type_visits": 130,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 1488,
+          "evidence_nodes": 659
+        }
+      }
+    },
+    "RE064": {
+      "shape": {
+        "owners": 2,
+        "width": 64,
+        "placement": "E",
+        "static_updates": 1,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 65,
+        "source_bytes": 2808
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13384,
+              13384
+            ],
+            "range": [
+              13384,
+              13384
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1561520,
+              1561520
+            ],
+            "range": [
+              1561520,
+              1561520
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              3478,
+              3478
+            ],
+            "range": [
+              3478,
+              3478
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              857419,
+              857419
+            ],
+            "range": [
+              857419,
+              857419
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              61,
+              61
+            ],
+            "range": [
+              61,
+              61
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              51204,
+              51204
+            ],
+            "range": [
+              51204,
+              51204
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              4063,
+              4063
+            ],
+            "range": [
+              4063,
+              4063
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1287167,
+              1287167
+            ],
+            "range": [
+              1287167,
+              1287167
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              78767,
+              78767
+            ],
+            "range": [
+              78767,
+              78767
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              21073,
+              21073
+            ],
+            "range": [
+              21073,
+              21073
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3836077,
+              3836077
+            ],
+            "range": [
+              3836077,
+              3836077
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 137,
+        "ast_expr_count": 283,
+        "ast_type_count": 71,
+        "ast_pattern_count": 0,
+        "cst_node_count": 77,
+        "token_count": 994,
+        "source_bytes": 2808,
+        "lowered_function_count": 2,
+        "lowered_constructed_functions": 2,
+        "function_body_check_entries": 2,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 4,
+          "instantiation_type_visits": 4,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 798,
+          "evidence_nodes": 345
+        }
+      }
+    },
+    "RL064": {
+      "shape": {
+        "owners": 2,
+        "width": 64,
+        "placement": "L",
+        "static_updates": 1,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 65,
+        "source_bytes": 2808
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13384,
+              13384
+            ],
+            "range": [
+              13384,
+              13384
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1561488,
+              1561488
+            ],
+            "range": [
+              1561488,
+              1561488
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              3484,
+              3484
+            ],
+            "range": [
+              3484,
+              3484
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              947963,
+              947963
+            ],
+            "range": [
+              947963,
+              947963
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              61,
+              61
+            ],
+            "range": [
+              61,
+              61
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              51204,
+              51204
+            ],
+            "range": [
+              51204,
+              51204
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              4061,
+              4061
+            ],
+            "range": [
+              4061,
+              4061
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1287003,
+              1287003
+            ],
+            "range": [
+              1287003,
+              1287003
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              78767,
+              78767
+            ],
+            "range": [
+              78767,
+              78767
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              21077,
+              21077
+            ],
+            "range": [
+              21077,
+              21077
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3926425,
+              3926425
+            ],
+            "range": [
+              3926425,
+              3926425
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 137,
+        "ast_expr_count": 283,
+        "ast_type_count": 71,
+        "ast_pattern_count": 0,
+        "cst_node_count": 77,
+        "token_count": 994,
+        "source_bytes": 2808,
+        "lowered_function_count": 2,
+        "lowered_constructed_functions": 2,
+        "function_body_check_entries": 2,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 4,
+          "instantiation_type_visits": 4,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 798,
+          "evidence_nodes": 345
+        }
+      }
+    },
+    "SE064": {
+      "shape": {
+        "owners": 65,
+        "width": 64,
+        "placement": "E",
+        "static_updates": 64,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 65,
+        "source_bytes": 6777
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13601,
+              13601
+            ],
+            "range": [
+              13601,
+              13601
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1657778,
+              1657778
+            ],
+            "range": [
+              1657778,
+              1657778
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              11703,
+              11703
+            ],
+            "range": [
+              11703,
+              11703
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2417570,
+              2417570
+            ],
+            "range": [
+              2417570,
+              2417570
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              332,
+              332
+            ],
+            "range": [
+              332,
+              332
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              200060,
+              200060
+            ],
+            "range": [
+              200060,
+              200060
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              9322,
+              9322
+            ],
+            "range": [
+              9322,
+              9322
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2037030,
+              2037030
+            ],
+            "range": [
+              2037030,
+              2037030
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              86705,
+              86705
+            ],
+            "range": [
+              86705,
+              86705
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              35045,
+              35045
+            ],
+            "range": [
+              35045,
+              35045
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              6399143,
+              6399143
+            ],
+            "range": [
+              6399143,
+              6399143
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 389,
+        "ast_expr_count": 535,
+        "ast_type_count": 260,
+        "ast_pattern_count": 0,
+        "cst_node_count": 203,
+        "token_count": 2821,
+        "source_bytes": 6777,
+        "lowered_function_count": 65,
+        "lowered_constructed_functions": 65,
+        "function_body_check_entries": 65,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 130,
+          "instantiation_type_visits": 130,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 1680,
+          "evidence_nodes": 723
+        }
+      }
+    },
+    "SL064": {
+      "shape": {
+        "owners": 65,
+        "width": 64,
+        "placement": "L",
+        "static_updates": 64,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 65,
+        "source_bytes": 6777
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13602,
+              13602
+            ],
+            "range": [
+              13602,
+              13602
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1659858,
+              1659858
+            ],
+            "range": [
+              1659858,
+              1659858
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              11898,
+              11898
+            ],
+            "range": [
+              11898,
+              11898
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              5360250,
+              5360250
+            ],
+            "range": [
+              5360250,
+              5360250
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              332,
+              332
+            ],
+            "range": [
+              332,
+              332
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              200060,
+              200060
+            ],
+            "range": [
+              200060,
+              200060
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              9320,
+              9320
+            ],
+            "range": [
+              9320,
+              9320
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2036866,
+              2036866
+            ],
+            "range": [
+              2036866,
+              2036866
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              86705,
+              86705
+            ],
+            "range": [
+              86705,
+              86705
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              35239,
+              35239
+            ],
+            "range": [
+              35239,
+              35239
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              9343739,
+              9343739
+            ],
+            "range": [
+              9343739,
+              9343739
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 389,
+        "ast_expr_count": 535,
+        "ast_type_count": 260,
+        "ast_pattern_count": 0,
+        "cst_node_count": 203,
+        "token_count": 2821,
+        "source_bytes": 6777,
+        "lowered_function_count": 65,
+        "lowered_constructed_functions": 65,
+        "function_body_check_entries": 65,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 130,
+          "instantiation_type_visits": 130,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 1680,
+          "evidence_nodes": 723
+        }
+      }
+    },
+    "RE256": {
+      "shape": {
+        "owners": 2,
+        "width": 256,
+        "placement": "E",
+        "static_updates": 1,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 257,
+        "source_bytes": 7956
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13586,
+              13586
+            ],
+            "range": [
+              13586,
+              13586
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1659372,
+              1659372
+            ],
+            "range": [
+              1659372,
+              1659372
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              7364,
+              7364
+            ],
+            "range": [
+              7364,
+              7364
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2063675,
+              2063675
+            ],
+            "range": [
+              2063675,
+              2063675
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              61,
+              61
+            ],
+            "range": [
+              61,
+              61
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              68868,
+              68868
+            ],
+            "range": [
+              68868,
+              68868
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              8368,
+              8368
+            ],
+            "range": [
+              8368,
+              8368
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2346367,
+              2346367
+            ],
+            "range": [
+              2346367,
+              2346367
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              89063,
+              89063
+            ],
+            "range": [
+              89063,
+              89063
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              29466,
+              29466
+            ],
+            "range": [
+              29466,
+              29466
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              6227345,
+              6227345
+            ],
+            "range": [
+              6227345,
+              6227345
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 329,
+        "ast_expr_count": 475,
+        "ast_type_count": 263,
+        "ast_pattern_count": 0,
+        "cst_node_count": 77,
+        "token_count": 2338,
+        "source_bytes": 7956,
+        "lowered_function_count": 2,
+        "lowered_constructed_functions": 2,
+        "function_body_check_entries": 2,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 4,
+          "instantiation_type_visits": 4,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 1374,
+          "evidence_nodes": 537
+        }
+      }
+    },
+    "RL256": {
+      "shape": {
+        "owners": 2,
+        "width": 256,
+        "placement": "L",
+        "static_updates": 1,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 257,
+        "source_bytes": 7956
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13586,
+              13586
+            ],
+            "range": [
+              13586,
+              13586
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1659340,
+              1659340
+            ],
+            "range": [
+              1659340,
+              1659340
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              7370,
+              7370
+            ],
+            "range": [
+              7370,
+              7370
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2425323,
+              2425323
+            ],
+            "range": [
+              2425323,
+              2425323
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              61,
+              61
+            ],
+            "range": [
+              61,
+              61
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              68868,
+              68868
+            ],
+            "range": [
+              68868,
+              68868
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              8366,
+              8366
+            ],
+            "range": [
+              8366,
+              8366
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              2346203,
+              2346203
+            ],
+            "range": [
+              2346203,
+              2346203
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              89063,
+              89063
+            ],
+            "range": [
+              89063,
+              89063
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              29470,
+              29470
+            ],
+            "range": [
+              29470,
+              29470
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              6588797,
+              6588797
+            ],
+            "range": [
+              6588797,
+              6588797
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 329,
+        "ast_expr_count": 475,
+        "ast_type_count": 263,
+        "ast_pattern_count": 0,
+        "cst_node_count": 77,
+        "token_count": 2338,
+        "source_bytes": 7956,
+        "lowered_function_count": 2,
+        "lowered_constructed_functions": 2,
+        "function_body_check_entries": 2,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 4,
+          "instantiation_type_visits": 4,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 1374,
+          "evidence_nodes": 537
+        }
+      }
+    },
+    "SE256": {
+      "shape": {
+        "owners": 65,
+        "width": 256,
+        "placement": "E",
+        "static_updates": 64,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 257,
+        "source_bytes": 11925
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13792,
+              13792
+            ],
+            "range": [
+              13792,
+              13792
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1742624,
+              1742624
+            ],
+            "range": [
+              1742624,
+              1742624
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              15579,
+              15579
+            ],
+            "range": [
+              15579,
+              15579
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3517858,
+              3517858
+            ],
+            "range": [
+              3517858,
+              3517858
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              332,
+              332
+            ],
+            "range": [
+              332,
+              332
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              211580,
+              211580
+            ],
+            "range": [
+              211580,
+              211580
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13623,
+              13623
+            ],
+            "range": [
+              13623,
+              13623
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3070726,
+              3070726
+            ],
+            "range": [
+              3070726,
+              3070726
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              97001,
+              97001
+            ],
+            "range": [
+              97001,
+              97001
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              43413,
+              43413
+            ],
+            "range": [
+              43413,
+              43413
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              8639789,
+              8639789
+            ],
+            "range": [
+              8639789,
+              8639789
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 581,
+        "ast_expr_count": 727,
+        "ast_type_count": 452,
+        "ast_pattern_count": 0,
+        "cst_node_count": 203,
+        "token_count": 4165,
+        "source_bytes": 11925,
+        "lowered_function_count": 65,
+        "lowered_constructed_functions": 65,
+        "function_body_check_entries": 65,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 130,
+          "instantiation_type_visits": 130,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 2256,
+          "evidence_nodes": 915
+        }
+      }
+    },
+    "SL256": {
+      "shape": {
+        "owners": 65,
+        "width": 256,
+        "placement": "L",
+        "static_updates": 64,
+        "dynamic_updates": 64,
+        "direct_helper_calls": 64,
+        "root_inert_declarations": 257,
+        "source_bytes": 11925
+      },
+      "phase": {
+        "project_parse_load_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13792,
+              13792
+            ],
+            "range": [
+              13792,
+              13792
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              1742592,
+              1742592
+            ],
+            "range": [
+              1742592,
+              1742592
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "check_solve_fact_build_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              15772,
+              15772
+            ],
+            "range": [
+              15772,
+              15772
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              15270602,
+              15270602
+            ],
+            "range": [
+              15270602,
+              15270602
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "declaration_publication_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              332,
+              332
+            ],
+            "range": [
+              332,
+              332
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              211580,
+              211580
+            ],
+            "range": [
+              211580,
+              211580
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "lower_verify_install_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              13621,
+              13621
+            ],
+            "range": [
+              13621,
+              13621
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              3070562,
+              3070562
+            ],
+            "range": [
+              3070562,
+              3070562
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "preparation_other_exclusive": {
+          "alloc_count": {
+            "samples_A_B": [
+              87,
+              87
+            ],
+            "range": [
+              87,
+              87
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              97001,
+              97001
+            ],
+            "range": [
+              97001,
+              97001
+            ],
+            "max_over_min": 1.0
+          }
+        },
+        "construction": {
+          "alloc_count": {
+            "samples_A_B": [
+              43604,
+              43604
+            ],
+            "range": [
+              43604,
+              43604
+            ],
+            "max_over_min": 1.0
+          },
+          "alloc_bytes": {
+            "samples_A_B": [
+              20392337,
+              20392337
+            ],
+            "range": [
+              20392337,
+              20392337
+            ],
+            "max_over_min": 1.0
+          }
+        }
+      },
+      "frontend": {
+        "ast_stmt_count": 581,
+        "ast_expr_count": 727,
+        "ast_type_count": 452,
+        "ast_pattern_count": 0,
+        "cst_node_count": 203,
+        "token_count": 4165,
+        "source_bytes": 11925,
+        "lowered_function_count": 65,
+        "lowered_constructed_functions": 65,
+        "function_body_check_entries": 65,
+        "inference_work": {
+          "fresh_variables": 0,
+          "generated_constraints": 0,
+          "representative_hops": 0,
+          "compression_writes": 0,
+          "unifications": 0,
+          "occurs_visits": 0,
+          "row_field_visits": 0,
+          "scheme_instantiations": 69,
+          "successful_generic_call_resolutions": 0,
+          "worklist_wakeups": 0,
+          "host_candidate_trials": 0,
+          "host_obligation_requeues": 0,
+          "rollbacks": 0,
+          "rollback_changes": 0,
+          "level_adjustments": 0,
+          "effect_edge_visits": 0,
+          "candidate_tests": 0,
+          "generalization_type_visits": 130,
+          "instantiation_type_visits": 130,
+          "schema_argument_visits": 0,
+          "constructor_generalizations": 0,
+          "constructor_template_binding_visits": 0,
+          "generalization_binding_clones": 0,
+          "diagnostic_work": 0,
+          "output_type_nodes": 2256,
+          "evidence_nodes": 915
+        }
+      }
+    }
+  },
+  "width_deltas": {
+    "RE064-000": {
+      "construction": {
+        "alloc_count": [
+          2965,
+          2965
+        ],
+        "alloc_bytes": [
+          784053,
+          784053
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          85,
+          85
+        ],
+        "alloc_bytes": [
+          34657,
+          34657
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          1363,
+          1363
+        ],
+        "alloc_bytes": [
+          390344,
+          390344
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          3456,
+          3456
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          1517,
+          1517
+        ],
+        "alloc_bytes": [
+          352288,
+          352288
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          3308,
+          3308
+        ]
+      }
+    },
+    "RE256-000": {
+      "construction": {
+        "alloc_count": [
+          11358,
+          11358
+        ],
+        "alloc_bytes": [
+          3175321,
+          3175321
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          287,
+          287
+        ],
+        "alloc_bytes": [
+          132509,
+          132509
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          5249,
+          5249
+        ],
+        "alloc_bytes": [
+          1596600,
+          1596600
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          21120,
+          21120
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          5822,
+          5822
+        ],
+        "alloc_bytes": [
+          1411488,
+          1411488
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          13604,
+          13604
+        ]
+      }
+    },
+    "RL064-000": {
+      "construction": {
+        "alloc_count": [
+          2965,
+          2965
+        ],
+        "alloc_bytes": [
+          871565,
+          871565
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          85,
+          85
+        ],
+        "alloc_bytes": [
+          34625,
+          34625
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          1363,
+          1363
+        ],
+        "alloc_bytes": [
+          477888,
+          477888
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          3456,
+          3456
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          1517,
+          1517
+        ],
+        "alloc_bytes": [
+          352288,
+          352288
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          3308,
+          3308
+        ]
+      }
+    },
+    "RL256-000": {
+      "construction": {
+        "alloc_count": [
+          11358,
+          11358
+        ],
+        "alloc_bytes": [
+          3533937,
+          3533937
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          287,
+          287
+        ],
+        "alloc_bytes": [
+          132477,
+          132477
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          5249,
+          5249
+        ],
+        "alloc_bytes": [
+          1955248,
+          1955248
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          21120,
+          21120
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          5822,
+          5822
+        ],
+        "alloc_bytes": [
+          1411488,
+          1411488
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          13604,
+          13604
+        ]
+      }
+    },
+    "SE064-000": {
+      "construction": {
+        "alloc_count": [
+          2909,
+          2909
+        ],
+        "alloc_bytes": [
+          834685,
+          834685
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          70,
+          70
+        ],
+        "alloc_bytes": [
+          40601,
+          40601
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          1343,
+          1343
+        ],
+        "alloc_bytes": [
+          424336,
+          424336
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          19200,
+          19200
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          1496,
+          1496
+        ],
+        "alloc_bytes": [
+          347240,
+          347240
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          3308,
+          3308
+        ]
+      }
+    },
+    "SE256-000": {
+      "construction": {
+        "alloc_count": [
+          11277,
+          11277
+        ],
+        "alloc_bytes": [
+          3075331,
+          3075331
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          261,
+          261
+        ],
+        "alloc_bytes": [
+          125447,
+          125447
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          5219,
+          5219
+        ],
+        "alloc_bytes": [
+          1524624,
+          1524624
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          30720,
+          30720
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          5797,
+          5797
+        ],
+        "alloc_bytes": [
+          1380936,
+          1380936
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          13604,
+          13604
+        ]
+      }
+    },
+    "SL064-000": {
+      "construction": {
+        "alloc_count": [
+          2911,
+          2911
+        ],
+        "alloc_bytes": [
+          3682513,
+          3682513
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          71,
+          71
+        ],
+        "alloc_bytes": [
+          42713,
+          42713
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          1344,
+          1344
+        ],
+        "alloc_bytes": [
+          3270052,
+          3270052
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          19200,
+          19200
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          1496,
+          1496
+        ],
+        "alloc_bytes": [
+          347240,
+          347240
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          3308,
+          3308
+        ]
+      }
+    },
+    "SL256-000": {
+      "construction": {
+        "alloc_count": [
+          11276,
+          11276
+        ],
+        "alloc_bytes": [
+          14731111,
+          14731111
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          261,
+          261
+        ],
+        "alloc_bytes": [
+          125447,
+          125447
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          5218,
+          5218
+        ],
+        "alloc_bytes": [
+          13180404,
+          13180404
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          30720,
+          30720
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          5797,
+          5797
+        ],
+        "alloc_bytes": [
+          1380936,
+          1380936
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          13604,
+          13604
+        ]
+      }
+    }
+  },
+  "width_owner_interactions": {
+    "E064": {
+      "construction": {
+        "alloc_count": [
+          -56,
+          -56
+        ],
+        "alloc_bytes": [
+          50632,
+          50632
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          -15,
+          -15
+        ],
+        "alloc_bytes": [
+          5944,
+          5944
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          -20,
+          -20
+        ],
+        "alloc_bytes": [
+          33992,
+          33992
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          15744,
+          15744
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -21,
+          -21
+        ],
+        "alloc_bytes": [
+          -5048,
+          -5048
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "E256": {
+      "construction": {
+        "alloc_count": [
+          -81,
+          -81
+        ],
+        "alloc_bytes": [
+          -99990,
+          -99990
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          -26,
+          -26
+        ],
+        "alloc_bytes": [
+          -7062,
+          -7062
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          -30,
+          -30
+        ],
+        "alloc_bytes": [
+          -71976,
+          -71976
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          9600,
+          9600
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -25,
+          -25
+        ],
+        "alloc_bytes": [
+          -30552,
+          -30552
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "L064": {
+      "construction": {
+        "alloc_count": [
+          -54,
+          -54
+        ],
+        "alloc_bytes": [
+          2810948,
+          2810948
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          -14,
+          -14
+        ],
+        "alloc_bytes": [
+          8088,
+          8088
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          -19,
+          -19
+        ],
+        "alloc_bytes": [
+          2792164,
+          2792164
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          15744,
+          15744
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -21,
+          -21
+        ],
+        "alloc_bytes": [
+          -5048,
+          -5048
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "L256": {
+      "construction": {
+        "alloc_count": [
+          -82,
+          -82
+        ],
+        "alloc_bytes": [
+          11197174,
+          11197174
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          -26,
+          -26
+        ],
+        "alloc_bytes": [
+          -7030,
+          -7030
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          -31,
+          -31
+        ],
+        "alloc_bytes": [
+          11225156,
+          11225156
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          9600,
+          9600
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -25,
+          -25
+        ],
+        "alloc_bytes": [
+          -30552,
+          -30552
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "conditional_width_owner_interactions_L_minus_E": {
+    "64": {
+      "construction": {
+        "alloc_count": [
+          2,
+          2
+        ],
+        "alloc_bytes": [
+          2760316,
+          2760316
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          1,
+          1
+        ],
+        "alloc_bytes": [
+          2144,
+          2144
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          1,
+          1
+        ],
+        "alloc_bytes": [
+          2758172,
+          2758172
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "256": {
+      "construction": {
+        "alloc_count": [
+          -1,
+          -1
+        ],
+        "alloc_bytes": [
+          11297164,
+          11297164
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          32,
+          32
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          -1,
+          -1
+        ],
+        "alloc_bytes": [
+          11297132,
+          11297132
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "simple_placement_effects": {
+    "R000": {
+      "construction": {
+        "alloc_count": [
+          4,
+          4
+        ],
+        "alloc_bytes": [
+          2836,
+          2836
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          6,
+          6
+        ],
+        "alloc_bytes": [
+          3000,
+          3000
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -2,
+          -2
+        ],
+        "alloc_bytes": [
+          -164,
+          -164
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "R064": {
+      "construction": {
+        "alloc_count": [
+          4,
+          4
+        ],
+        "alloc_bytes": [
+          90348,
+          90348
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          -32,
+          -32
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          6,
+          6
+        ],
+        "alloc_bytes": [
+          90544,
+          90544
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -2,
+          -2
+        ],
+        "alloc_bytes": [
+          -164,
+          -164
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "R256": {
+      "construction": {
+        "alloc_count": [
+          4,
+          4
+        ],
+        "alloc_bytes": [
+          361452,
+          361452
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          -32,
+          -32
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          6,
+          6
+        ],
+        "alloc_bytes": [
+          361648,
+          361648
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -2,
+          -2
+        ],
+        "alloc_bytes": [
+          -164,
+          -164
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "S000": {
+      "construction": {
+        "alloc_count": [
+          192,
+          192
+        ],
+        "alloc_bytes": [
+          96768,
+          96768
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          -32,
+          -32
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          194,
+          194
+        ],
+        "alloc_bytes": [
+          96964,
+          96964
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -2,
+          -2
+        ],
+        "alloc_bytes": [
+          -164,
+          -164
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "S064": {
+      "construction": {
+        "alloc_count": [
+          194,
+          194
+        ],
+        "alloc_bytes": [
+          2944596,
+          2944596
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          1,
+          1
+        ],
+        "alloc_bytes": [
+          2080,
+          2080
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          195,
+          195
+        ],
+        "alloc_bytes": [
+          2942680,
+          2942680
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -2,
+          -2
+        ],
+        "alloc_bytes": [
+          -164,
+          -164
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    },
+    "S256": {
+      "construction": {
+        "alloc_count": [
+          191,
+          191
+        ],
+        "alloc_bytes": [
+          11752548,
+          11752548
+        ]
+      },
+      "project_parse_load_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          -32,
+          -32
+        ]
+      },
+      "check_solve_fact_build_exclusive": {
+        "alloc_count": [
+          193,
+          193
+        ],
+        "alloc_bytes": [
+          11752744,
+          11752744
+        ]
+      },
+      "declaration_publication_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      },
+      "lower_verify_install_exclusive": {
+        "alloc_count": [
+          -2,
+          -2
+        ],
+        "alloc_bytes": [
+          -164,
+          -164
+        ]
+      },
+      "preparation_other_exclusive": {
+        "alloc_count": [
+          0,
+          0
+        ],
+        "alloc_bytes": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}
