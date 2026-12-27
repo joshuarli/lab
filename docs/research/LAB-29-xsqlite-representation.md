@@ -1,5 +1,5 @@
 # LAB-29: What generic XSH representation costs appear in a real XSQLite consumer replay?
-Status: accepted
+Status: completed
 Priority: P1
 Effort: M
 
@@ -25,4 +25,4 @@ Performance benchmark and large corpus remain locked by XSQLite's owner; not aut
 Exact pinned binary availability and compatibility, SQLite oracle version/options match, direct protocol and current actual replay admission, whether xsht profile complete on native driver. No actual runtime execution at registration.
 
 ## Decision
-Pending observation only.
+Refine generic XSH preparation allocation attribution; no XSQLite representation change. Exact current 53fc58e/aef consumer replay passed strict44/44 and direct reference/default/forced byte parity. Requested construction traffic6.243GB/peak782.36MB identical A/A, compared with execution615MB/17.35MB; cold prepared cache off. Actual profile censored (489,393 dropped/omitted), so runtime callsite/physical layout attribution inconclusive. [Exact evidence, raw receipts and limitations](../../lab/evidence/refresh/2026-12-27-lab29-xsqlite-representation.md). LAB34 follow-up coordinated with LAB28, XSQLite C6 unmodified and no product merge.
