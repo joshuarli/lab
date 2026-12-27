@@ -112,3 +112,6 @@ negative controls pass. Success is narrow raw lexical family integrated
 within LAB27, not full lexer/parser, decoded literal values, native
 execution/performance or producer replacement. Keep existing roadmap holds.
 
+
+## Execution notes (append-only)
+- Exact candidate check passed, initial lint recommended positional construction for RawStep. Applied only this idiomatic constructor spelling before new oracle execution; subsequent source check and lint both passed. No rule, selection, acceptance or mutation change.
