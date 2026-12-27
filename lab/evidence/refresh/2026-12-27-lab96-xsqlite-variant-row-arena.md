@@ -131,3 +131,112 @@ values. No change to underlying original storage/sort, payload or guards.
 Next checker explicitly required spelling public broad Result error type
 already inferred. Preserve receipt; spell Error with no change to
 underlying payload/behavior or comparison.
+
+## Actual original fixture and semantic results
+
+Exact SQLite identity byte-identical prior independent LAB29 identity,
+SHA229164dc72d5498653fc71e1841f125072267513a189daccd6c7076dd41b1cc6.
+After private entrypoint-only correction, unchanged original checked-in
+build and entire original walk passed embedded SQLite comparison:
+tables=2 indexes=6 entries=25,457 disagreements=0. Generated fresh
+owned private DB 581,632 bytes, SHA
+30948ab1c3a43faaf858936fd058432e15cd89fb36b630462c442e8ba455dfac.
+Exact SHA invariant after all subsequent read-only consumer processes;
+no actual user DB, no fixture amplification. Guards never fired.
+
+Independent C ordinary/forced complete full typed table row parity all
+7,637 actual rows (t 3,637, w 4,000). Complete optional rowid and stored/
+mapped defaults: every t row nonnull rowid and d=SqlInt(5), every w row
+null rowid. All 26,548 exact Value cells, original class and raw Float bits/
+text/blob bytes; actual class counts:
+
+| Table | Null | Int | Real | Text | Blob | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| t | 3,153 | 5,576 | 727 | 4,364 | 728 | 14,548 |
+| w | 800 | 800 | 4,800 | 4,800 | 800 | 12,000 |
+
+Original actual sort sorted complete t projection 3,637 rows exactly
+including original actual i1 index.scan order and complete key types;
+w projection 4,000 complete rows exact original WITHOUT ROWID catalog
+order. Both original and arena projections feed unchanged actual sort.sort,
+all rows consumed, no cherry-picked subset or alternate sort algorithm.
+Independent full static controls: exact NaN/inf/subnormal/signed zero bits,
+signed Int extrema, null, raw invalid text vs blob identical bytes (class
+preserved), zero length byte fields, copied lane alias snapshot, empty and
+ragged/unknown width original boxed fallback. Original three errors exact
+general Error object parity: out-of-row sort key, capacity, actual
+catalog payload cap; no conversion or masking of typed error.
+C ordinary and forced identical stdout SHA
+6d6a13de7ff32652c263fcb558ab3ac6ce7d3876111835e15457d07fbbdc182b.
+A/B ordinary/forced exact all 7,639 output lines including 7,637 actual
+ordered row projections and table markers; raw exact class/bit output SHA
+c12b90fad6fa79cc13342939538709305d7f91bcdd404f13806d6450f738bfe0.
+Initial fixture/checker refusals preserved with prospective harness-only
+syntax/error-carrier corrections (no candidate data transform, oracle,
+or runtime/source change). Guard floor 1.5GiB and 180s per child;
+all accepted actual runs stayed far above floor.
+
+## Initial preregistered actual memory/traffic result (mixed, not a retained gate pass)
+
+Four fresh ordinary ABBA, four allocator-stat ABBA all exact output/status
+and original DB hash unchanged. Whole process KiB:
+
+| Arm | Before RSS | Retained RSS | Before PSS | Retained PSS | Private dirty before/retained | RSS/PSS/private increase |
+|---|---:|---:|---:|---:|---|---:|
+| A0 | 71,000 | 40,388 | 70,988 | 40,376 | 48,864 / 17,548 | -30,612 |
+| B1 | 71,232 | 39,788 | 71,220 | 39,776 | 49,032 / 16,884 | -31,444 |
+| B2 | 71,064 | 39,624 | 71,052 | 39,612 | 48,864 / 16,720 | -31,440 |
+| A3 | 71,112 | 40,556 | 71,100 | 40,544 | 48,976 / 17,716 | -30,556 |
+
+**Initial retained percentage gate is NOT established.** Before fence
+after preparation retains much greater process backing pages than after
+the rows are actually loaded; both increments are negative (A median
+-30,584 KiB, B -31,442 KiB). This observed preparation/backing release
+confounds a positive retained-increment estimate; a percentage of negative
+baseline is meaningless for resident table savings. Absolute retained
+RSS/PSS median B 39,706/39,694 vs A 40,472/40,460 KiB, -766 KiB/-1.89%;
+private dirty 16,802 vs 17,632, -830 KiB/-4.71%. Modest bounded
+whole-process retention difference, not 10% positive retained gate.
+All four stable disjoint absolute ranges; no population inference and
+no direct physical row/lane attribution.
+
+Actual tracked allocation stats identical construction across four:
+1,160,241 events, 271,119,589 requested bytes, 40,030,644 peak, 5,669,750 live.
+Execution includes actual full catalog load, row representation,
+both exact sort projections and output; same source/preparation/inputs.
+Actual:
+
+| Arm | Events | Requested bytes | Tracked peak bytes |
+|---|---:|---:|---:|
+| A0 | 11,447,465 | 1,808,214,927 | 12,177,482 |
+| B1 | 11,870,621 | 1,869,490,253 | 11,256,594 |
+| B2 | 11,870,621 | 1,869,490,253 | 11,256,554 |
+| A3 | 11,447,305 | 1,808,211,087 | 12,177,442 |
+
+Median B vs A execution peak -920,888 B/-7.56%; +423,236 events/+3.70%;
++61,277,246 requested bytes/+3.39%. Additional representation and
+full demanded-cell construction costs real traffic despite lower tracked
+peak. Primary prereg full retained gate not established; no shipping or
+automatic representation adoption. Absolute retained change modest,
+tighten candidate choice based on actual workload shape and boundary
+cost rather than projecting XLD homogeneous results. No CPU/speed,
+whole-engine native, physical lane or row-specific live allocation claim.
+
+## Prospective supplementary retention-only fence (separate from original)
+
+The initial preregistered retained percentage condition remains unproven
+because both before-stage increments negative, not a pass. Do one bounded
+additional RSS-only ABBA with **same exact** original catalog load,
+representation/consumer/query/data and identical logical outputs,
+but an additional private stdin fence immediately after actual catalog
+load and table-width verification, before either actual row scan.
+Compare observed retained minus post-catalog RSS/PSS/private and full
+absolute snapshots, both arms identical new program source. This
+attempts to separate release of common preparation pages from actual
+row retention; still process-level memory only. If positive increments
+are stable and materially separated report those raw values separately;
+if stage negative/noisy or <10% difference, preserve as not conclusive.
+No new allocator-stats runs, no source representation changes, no
+retroactive adjustment to the missed initial gate. Same guards and
+exact same full consumer output/status/DB hash. Stop after four runs,
+regardless of result.

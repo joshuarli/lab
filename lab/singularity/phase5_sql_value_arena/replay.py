@@ -21,7 +21,7 @@ def mem(pid):
    k,v=line.split(":",1);assert v.strip().endswith(" kB");out[k]=int(v.split()[0])
  assert len(out)==4
  return out
-def run(label,script,args=(),route="default",sample=False,stats=False,driver=False):
+def run(label,script,args=(),route="default",sample=False,stats=False,driver=False,staged=False):
  out=receipt/label;out.mkdir()
  env=os.environ.copy();env.pop("XSH_INTERNAL_TEST_FORCE_FRAMES",None)
  for part in ("home","tmp","cache"): (out/part).mkdir()
@@ -44,7 +44,7 @@ def run(label,script,args=(),route="default",sample=False,stats=False,driver=Fal
   try:
    if sample:
     buf=b""
-    for marker in (b"before\n",b"retained\n"):
+    for marker in ((b"before\n",b"catalog\n",b"retained\n") if staged else (b"before\n",b"retained\n")):
      while b"\n" not in buf:
       monitor()
       if select.select([p.stderr],[],[],.25)[0]:
@@ -79,7 +79,7 @@ def run(label,script,args=(),route="default",sample=False,stats=False,driver=Fal
  (out/"summary.json").write_text(json.dumps(row,indent=2,sort_keys=True)+"\n")
  print(label,rc,guard,low,snaps,row.get("execution",""),flush=True)
  assert rc==0 and guard is None,(label,(out/"stderr").read_text()[-4000:])
- assert (out/"stderr").read_bytes()==(b"before\nretained\n" if driver else b""),(label,(out/"stderr").read_text()[-4000:])
+ assert (out/"stderr").read_bytes()==((b"before\ncatalog\nretained\n" if staged else b"before\nretained\n") if driver else b""),(label,(out/"stderr").read_text()[-4000:])
  if stats:assert row["tracking_active"]
  return row
 if phase=="setup":
@@ -133,5 +133,12 @@ elif phase=="measure":
   for i,mode in enumerate("ABBA"):
    row=run(f"{kind}-{i}-{mode}",source/"lab96_driver.xsh",[mode,db],sample=kind=="rss",stats=kind=="stats",driver=True)
    assert row["sha256_stdout"]==expected,row
+ assert sha(db)==json.loads((receipt/"fixture-db.json").read_text())["sha256"]
+elif phase=="stage":
+ expected=sha(receipt/"A-default/stdout")
+ shutil.copyfile(here/"stage-driver.xsh",source/"lab96_stage_driver.xsh")
+ for i,mode in enumerate("ABBA"):
+  row=run(f"stage-{i}-{mode}",source/"lab96_stage_driver.xsh",[mode,db],sample=True,driver=True,staged=True)
+  assert row["sha256_stdout"]==expected,row
  assert sha(db)==json.loads((receipt/"fixture-db.json").read_text())["sha256"]
 else:raise ValueError(phase)
