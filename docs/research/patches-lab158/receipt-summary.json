@@ -1,0 +1,1220 @@
+{
+  "passed": 152,
+  "total": 152,
+  "killed": 5,
+  "mutants": 5,
+  "sourceSizes": {
+    "capture": {
+      "bytes": 983,
+      "words": 62
+    },
+    "record": {
+      "bytes": 1594,
+      "words": 105
+    },
+    "types": {
+      "bytes": 102,
+      "words": 8
+    },
+    "read": {
+      "bytes": 243,
+      "words": 25
+    },
+    "capturePart": {
+      "bytes": 638,
+      "words": 29
+    },
+    "recordPart": {
+      "bytes": 1249,
+      "words": 72
+    }
+  },
+  "storedSerialization": {
+    "newStoredBytes": 8943,
+    "oldStoredBytes": 9199
+  },
+  "mutationResults": [
+    {
+      "mode": "eagerCapture",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.Invalid",
+          "payload": [
+            "a",
+            "negative"
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": [
+                    "a",
+                    "negative"
+                  ]
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "key": "c",
+                    "current": "3",
+                    "target": "3"
+                  }
+                }
+              }
+            ],
+            "inspected": [
+              {
+                "kind": "invalid",
+                "value": "0",
+                "key": "",
+                "errors": [
+                  "a",
+                  "negative"
+                ]
+              },
+              {
+                "kind": "ok",
+                "value": "3",
+                "key": "",
+                "errors": []
+              },
+              {
+                "kind": "current",
+                "value": "3",
+                "key": "c",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "mode": "captureTwice",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "inspected": [
+              {
+                "errors": [
+                  "a",
+                  "negative"
+                ],
+                "key": "",
+                "kind": "invalid",
+                "value": "0"
+              },
+              {
+                "errors": [],
+                "key": "",
+                "kind": "ok",
+                "value": "3"
+              },
+              {
+                "errors": [],
+                "key": "c",
+                "kind": "current",
+                "value": "3"
+              }
+            ],
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": [
+                    "a",
+                    "negative"
+                  ]
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "current": "3",
+                    "key": "c",
+                    "target": "3"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": [
+                    "a",
+                    "negative"
+                  ]
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "key": "c",
+                    "current": "3",
+                    "target": "3"
+                  }
+                }
+              }
+            ],
+            "inspected": [
+              {
+                "kind": "invalid",
+                "value": "0",
+                "key": "",
+                "errors": [
+                  "a",
+                  "negative"
+                ]
+              },
+              {
+                "kind": "ok",
+                "value": "3",
+                "key": "",
+                "errors": []
+              },
+              {
+                "kind": "current",
+                "value": "3",
+                "key": "c",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "mode": "losePayload",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "inspected": [
+              {
+                "errors": [],
+                "key": "",
+                "kind": "invalid",
+                "value": "0"
+              },
+              {
+                "errors": [],
+                "key": "",
+                "kind": "ok",
+                "value": "3"
+              },
+              {
+                "errors": [],
+                "key": "corrupted",
+                "kind": "current",
+                "value": "3"
+              }
+            ],
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": []
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "current": "3",
+                    "key": "corrupted",
+                    "target": "3"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": [
+                    "a",
+                    "negative"
+                  ]
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "key": "c",
+                    "current": "3",
+                    "target": "3"
+                  }
+                }
+              }
+            ],
+            "inspected": [
+              {
+                "kind": "invalid",
+                "value": "0",
+                "key": "",
+                "errors": [
+                  "a",
+                  "negative"
+                ]
+              },
+              {
+                "kind": "ok",
+                "value": "3",
+                "key": "",
+                "errors": []
+              },
+              {
+                "kind": "current",
+                "value": "3",
+                "key": "c",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "mode": "resumeAsData",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "kind": "captured",
+            "result": {
+              "kind": "success",
+              "value": "3"
+            }
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "3"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "mode": "dropLatent",
+      "killed": true,
+      "actual": {
+        "ok": false,
+        "diagnostic": {
+          "code": "T_UNUSED_ARM",
+          "message": "outcome absent",
+          "line": 22,
+          "column": 2
+        }
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.Invalid",
+          "payload": [
+            "a",
+            "negative"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    }
+  ],
+  "malformedMutation": {
+    "mode": "malformedPayload",
+    "killed": true,
+    "actual": {
+      "name": "TypeError",
+      "message": "Cannot read properties of null (reading 'get')"
+    },
+    "expected": "TypeError on null payload inspection"
+  },
+  "canonicalCases": [
+    {
+      "name": "triple201 capture store+inspect",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "inspected": [
+              {
+                "errors": [
+                  "a",
+                  "negative"
+                ],
+                "key": "",
+                "kind": "invalid",
+                "value": "0"
+              },
+              {
+                "errors": [],
+                "key": "",
+                "kind": "ok",
+                "value": "3"
+              },
+              {
+                "errors": [],
+                "key": "c",
+                "kind": "current",
+                "value": "3"
+              }
+            ],
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": [
+                    "a",
+                    "negative"
+                  ]
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "current": "3",
+                    "key": "c",
+                    "target": "3"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Invalid",
+                  "payload": [
+                    "a",
+                    "negative"
+                  ]
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "success",
+                  "value": "3"
+                }
+              },
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.Current",
+                  "payload": {
+                    "key": "c",
+                    "current": "3",
+                    "target": "3"
+                  }
+                }
+              }
+            ],
+            "inspected": [
+              {
+                "kind": "invalid",
+                "value": "0",
+                "key": "",
+                "errors": [
+                  "a",
+                  "negative"
+                ]
+              },
+              {
+                "kind": "ok",
+                "value": "3",
+                "key": "",
+                "errors": []
+              },
+              {
+                "kind": "current",
+                "value": "3",
+                "key": "c",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "name": "triple201 record store+inspect",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "inspected": [
+              {
+                "errors": [
+                  "a",
+                  "negative"
+                ],
+                "key": "",
+                "kind": "invalid",
+                "value": "0"
+              },
+              {
+                "errors": [],
+                "key": "",
+                "kind": "ok",
+                "value": "3"
+              },
+              {
+                "errors": [],
+                "key": "c",
+                "kind": "current",
+                "value": "3"
+              }
+            ],
+            "stored": [
+              {
+                "current": {
+                  "current": "0",
+                  "key": "",
+                  "target": "0"
+                },
+                "invalid": [
+                  "a",
+                  "negative"
+                ],
+                "kind": "invalid",
+                "value": "0"
+              },
+              {
+                "current": {
+                  "current": "0",
+                  "key": "",
+                  "target": "0"
+                },
+                "invalid": [],
+                "kind": "ok",
+                "value": "3"
+              },
+              {
+                "current": {
+                  "current": "3",
+                  "key": "c",
+                  "target": "3"
+                },
+                "invalid": [],
+                "kind": "current",
+                "value": "0"
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [
+            "Envelope.Malformed"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "stored": [
+              {
+                "kind": "invalid",
+                "value": "0",
+                "current": {
+                  "key": "",
+                  "current": "0",
+                  "target": "0"
+                },
+                "invalid": [
+                  "a",
+                  "negative"
+                ]
+              },
+              {
+                "kind": "ok",
+                "value": "3",
+                "current": {
+                  "key": "",
+                  "current": "0",
+                  "target": "0"
+                },
+                "invalid": []
+              },
+              {
+                "kind": "current",
+                "value": "0",
+                "current": {
+                  "key": "c",
+                  "current": "3",
+                  "target": "3"
+                },
+                "invalid": []
+              }
+            ],
+            "inspected": [
+              {
+                "kind": "invalid",
+                "value": "0",
+                "key": "",
+                "errors": [
+                  "a",
+                  "negative"
+                ]
+              },
+              {
+                "kind": "ok",
+                "value": "3",
+                "key": "",
+                "errors": []
+              },
+              {
+                "kind": "current",
+                "value": "3",
+                "key": "c",
+                "errors": []
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [
+            "Envelope.Malformed"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "name": "triple201 capture replay",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.Invalid",
+          "payload": [
+            "a",
+            "negative"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.Invalid",
+          "payload": [
+            "a",
+            "negative"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "name": "triple201 record replay",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.Invalid",
+          "payload": [
+            "a",
+            "negative"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid",
+            "Envelope.Malformed"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.Invalid",
+          "payload": [
+            "a",
+            "negative"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid",
+            "Envelope.Malformed"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "visit:a",
+          "end:a",
+          "visit:b",
+          "end:b",
+          "visit:c",
+          "end:c"
+        ]
+      }
+    },
+    {
+      "name": "same saved outcome resumed twice",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "15"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit",
+          "end",
+          "first",
+          "second"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "15"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "visit",
+          "end",
+          "first",
+          "second"
+        ]
+      }
+    },
+    {
+      "name": "captured type scheme ordinary generalized",
+      "passed": true,
+      "actual": {
+        "params": [
+          "'a"
+        ],
+        "result": "Captured['a,!{\"labels\":[],\"tails\":[]}]",
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "quantified": [
+          "'a"
+        ]
+      },
+      "expected": {
+        "params": [
+          "'a"
+        ],
+        "result": "Captured['a,!{\"labels\":[],\"tails\":[]}]",
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "quantified": [
+          "'a"
+        ]
+      }
+    },
+    {
+      "name": "concrete declared upper bound retained",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "E.A",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "E.A",
+            "E.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "E.A",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "E.A",
+            "E.B"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "outer thunk acquisition not captured",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "E.A",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "E.A"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "E.A",
+          "payload": "1"
+        },
+        "row": {
+          "labels": [
+            "E.A"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "existing record forged discriminator actual checked propagation",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Envelope.Malformed",
+          "payload": "forged"
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid",
+            "Envelope.Malformed"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Envelope.Malformed",
+          "payload": "forged"
+        },
+        "row": {
+          "labels": [
+            "Data.Current",
+            "Data.Invalid",
+            "Envelope.Malformed"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "refusal forged shape",
+      "passed": true,
+      "actual": "T_CAPTURE_TYPE",
+      "expected": "T_CAPTURE_TYPE"
+    },
+    {
+      "name": "refusal ordinary value",
+      "passed": true,
+      "actual": "T_CAPTURE_TYPE",
+      "expected": "T_CAPTURE_TYPE"
+    },
+    {
+      "name": "refusal unknown captured type",
+      "passed": true,
+      "actual": "T_UNKNOWN_LABEL",
+      "expected": "T_UNKNOWN_LABEL"
+    },
+    {
+      "name": "refusal duplicate captured label",
+      "passed": true,
+      "actual": "T_DUP_ROW",
+      "expected": "T_DUP_ROW"
+    },
+    {
+      "name": "refusal unqualified row tail refused",
+      "passed": true,
+      "actual": "P_LABEL",
+      "expected": "P_LABEL"
+    },
+    {
+      "name": "refusal open thunk row",
+      "passed": true,
+      "actual": "T_CAPTURE_OPEN_ROW",
+      "expected": "T_CAPTURE_OPEN_ROW"
+    },
+    {
+      "name": "refusal unknown inferred capture parameter",
+      "passed": true,
+      "actual": "T_CAPTURE_TYPE",
+      "expected": "T_CAPTURE_TYPE"
+    },
+    {
+      "name": "refusal wrong capture arity",
+      "passed": true,
+      "actual": "T_ARITY",
+      "expected": "T_ARITY"
+    },
+    {
+      "name": "refusal wrong latent row",
+      "passed": true,
+      "actual": "I_CAPTURE_ROW",
+      "expected": "I_CAPTURE_ROW"
+    },
+    {
+      "name": "refusal wrong ordinary captured type",
+      "passed": true,
+      "actual": "I_TYPE",
+      "expected": "I_TYPE"
+    },
+    {
+      "name": "refusal mixed latent row collection",
+      "passed": true,
+      "actual": "I_CAPTURE_ROW",
+      "expected": "I_CAPTURE_ROW"
+    },
+    {
+      "name": "refusal wrong typed payload",
+      "passed": true,
+      "actual": "I_TYPE",
+      "expected": "I_TYPE"
+    },
+    {
+      "name": "refusal absent latent label handler",
+      "passed": true,
+      "actual": "T_UNUSED_ARM",
+      "expected": "T_UNUSED_ARM"
+    },
+    {
+      "name": "refusal not a thunk",
+      "passed": true,
+      "actual": "I_CALLBACK",
+      "expected": "I_CALLBACK"
+    }
+  ]
+}
