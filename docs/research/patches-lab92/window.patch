@@ -1,0 +1,53 @@
+--- a/src/rel/operators/window.xsh
++++ b/src/rel/operators/window.xsh
+@@ -782,6 +782,20 @@
+   }
+ }
+ 
++# Exact whole ROWS frame only; no assumptions about RANGE, GROUPS or EXCLUDE.
++pure whole_rows_frame(frame: Frame) -> Bool {
++  match frame.unit {
++    Rows => match frame.start {
++      UnboundedPreceding => match frame.end {
++        UnboundedFollowing => match frame.exclude { ExcludeNoOthers => true, else => false },
++        else => false,
++      },
++      else => false,
++    },
++    else => false,
++  }
++}
++
+ pure compute_partition(rows: List[List[value.Value]], prepared: Prepared) -> Result[List[List[value.Value]], failure.DbError] {
+   let total = rows.len()
+   if total == 0 {
+@@ -793,13 +807,28 @@
+     let resolved = normalize_frame_offsets(prepared.frame)?
+     active = Prepared(partitions: prepared.partitions, orders: prepared.orders, frame: resolved, calls: prepared.calls, columns: prepared.columns, uses_frame: true)
+   }
++  let reuse_aggregates = prepared.uses_frame and whole_rows_frame(active.frame)
++  var first_results: List[value.Value] = []
+   var out: List[List[value.Value]] = []
+   var i = 0
+   while i < total {
+     let frame = if prepared.uses_frame { frame_indices(i, total, rows, active, layout) } else { [] }
+     var results: List[value.Value] = []
++    var call_index = 0
+     for call in prepared.calls {
+-      results += [call_value(call, i, total, rows, frame, layout)?]
++      let result = if reuse_aggregates and i > 0 {
++        match call.kind {
++          Aggregate(_) => first_results[call_index],
++          else => call_value(call, i, total, rows, frame, layout)?,
++        }
++      } else {
++        call_value(call, i, total, rows, frame, layout)?
++      }
++      results += [result]
++      call_index += 1
++    }
++    if reuse_aggregates and i == 0 {
++      first_results = results
+     }
+     out += [rows[i] + results]
+     i += 1
