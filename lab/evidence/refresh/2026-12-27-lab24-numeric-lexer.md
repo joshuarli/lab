@@ -118,3 +118,123 @@ execution, type/lowering semantics and the existing roadmap owner decision.
 - Initial candidate source check before reading any corpus rows rejected detached `else` on three disjoint counting branches. Corrected only these disjoint counters to independent `if` statements; second exact source check passed. No candidate scanner semantics, selection, oracle, thresholds or execution-attempt budget changed. Record the extra pre-run source check rather than treating the first as successful.
 
 - Official writer's representative pairs reuse descriptive names when several texts share a tag (e.g. `pair:Amp:Int` appears three times). Selector processed all 44,559 rows, selected exactly 1,696 eligible rows but names are only 464 distinct, so the predeclared unique-name assertion failed before candidate execution. Preserve **all 1,696** rows and their original order, with unique zero-based artifact row ordinal plus original name as identity. This repairs an oracle identity assumption, not the selection, scanner, expected result or thresholds. No deduplication, replacement, or candidate result seen. Record precise ordinal in comparison diagnostics.
+
+
+## Results — completed
+
+Verified official ZIP size 58,784,798 and SHA-256 exactly
+`d8a6dbeb1a911a6e1dcb83a87973d08936ebcf2c154e33762763ad59bd8eaebe`;
+ZIP integrity test passed, sole member `lexer-corpus.jsonl` is 330,764,438
+uncompressed bytes. Artifact ID 17950686698 in
+[Test52045849043](https://github.com/laputa-systems/xsh/actions/runs/52045849043)
+on exact preview 1b96e3ae/tree3c57a51c; required Rust/Lean corpus comparison
+job succeeded. No rebuild to obtain oracle, no corpus source executed.
+Archive retained in experiment workspace; reproducibility uses exact
+artifact ID/digest or regenerating from its recorded source tree with
+`write_lean_lexer_corpus` (new artifact must be qualified).
+
+### Selection and exact identities
+
+All 44,559 corpus rows streamed once. 1,696 selected: ordinary64, mutation64,
+edge37, explicit awk1, representative pair1530. Excluded 30,590 no numeric
+tokens, 1 oversized, 8 refused, 12,264 outside predeclared groups/limits.
+Descriptive names repeated in official pair rows as recorded in deviations;
+all rows remain in original order, each uniquely keyed by zero-based
+original artifact ordinal. No adaptive drop, replacement or expansion.
+
+[Selection counts](../../singularity/lab24-numeric-lexer/selection-summary.json)
+SHA-256 `69bd25c11a77a3993961a960cd3529fe9bb0b7079ef4604ac4b1893735912e0e`;
+selector outputs stream SHA-256
+`7073039fdf6081659dc68977e7f22b95029c3813e15681c32cb41bad1a2a131c`;
+projected typed cases including original source data SHA-256
+`27ac3653246b6f66ff4d7659f7ac4c982bec3024d73b651258663034c9d4c744`.
+[Compact exact ordinal/name/source byte length/token-tag/span/diagnostics
+manifest](../../singularity/lab24-numeric-lexer/selected-manifest.jsonl)
+392,561 bytes, 1,696 rows, SHA-256
+`3fdabf06d6081c292aada79646a807af5971b147c3d65a3dabbae2d6cadf0c8c`,
+Git blob `5b0fc4466878a2005b7dfa6c050aba12be10b02d`. Full source strings are
+not copied into this manifest; exact artifact and case digest bind them.
+
+### Exact executable parity
+
+[Actual typed XSH candidate](../../singularity/lab24-numeric-lexer/number-lexer.xsh)
+SHA-256 `6e6410b65bb1487f38da449940ef066884e8f13d883eebbdabb23a68fc1aacdc`,
+Git blob `ddd3b62d9d87337fc5b5279b3734b42219aeb240`.
+Published static Crabc4201 x86 interpreter, exact before/after binaries,
+XSHT source check and lint green. Five invalid-start assertions passed
+(negative, first/continuation of UTF-8 non-ASCII, ASCII non-digit, EOF).
+
+| Covered oracle numeric token/diagnostic observations | Count |
+| --- | ---: |
+| Rows | 1,696 |
+| Numeric tokens | 4,158 |
+| Int tags | 3,019 |
+| Float tags | 634 |
+| Duration tags | 505 |
+| Invalid octal diagnostic instances | 131 |
+| Invalid float diagnostic instances | 38 |
+| Numeric token starts after earlier non-ASCII byte | 1,506 |
+| Numeric diagnostics unpaired with covered token starts | 0 |
+| Difference, refusal, tag, byte span, lexeme, diagnostic mismatch | **0 each** |
+
+Actual process exit 0, empty stderr SHA-256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`,
+[stdout receipt](../../singularity/lab24-numeric-lexer/parity.stdout)
+SHA-256 `c7565c4b7f267b451c562fc8d496c40b53bc4e8aa42597c0ee2e5903a028e052`.
+Wall 0.674 s descriptive, no Rust or native comparison. Each result derives
+candidate boundaries from raw input bytes; supplied *start* offsets are
+independent oracle metadata, not produced by the candidate. Thus this
+proves correctness of a numeric-token scanning **subroutine on selected
+known starts**, not boundary-discovering tokenization.
+
+### Negative control
+
+Same 1,696 rows / 4,158 tokens with two exact preregistered mutations:
+remove `or stop == digits_start` from invalid-octal diagnostic branch,
+and order duration prefixes `m,ms,s,h` (incorrect). Separate mutated XSH
+SHA-256 `31bb4dfceb6859479cdc3a7065ecdb74b05943b96f1144b97e9411e4652c29df`,
+source check passed. Actual exit 1, empty stderr, 262 distinct token
+mismatches: 257 byte-span and lexeme differences for `ms` prefix, 5
+missing invalid-octal diagnostics. Both expected categories detected,
+no refused/incorrect tag. [Raw bounded mutant stdout](../../singularity/lab24-numeric-lexer/mutant.stdout)
+SHA-256 `6b198af28c1280b9408b260059b454b57883633954a1f1acecc1117c60167ba0`.
+Original positive candidate, cases, selection and both pinned tool binaries
+verified byte-identical after mutation run.
+
+### Reproduction
+
+Use exact published XSH/XSHT paths, verified ZIP and separate scratch
+directory; the [jq selector](../../singularity/lab24-numeric-lexer/select.jq)
+SHA-256 `aa680b8f626707782246bee267f541a3863e4e7892e2dba2b3733dd1987f8e4f`
+emits one result for every oracle row to preserve original ordinals.
+
+```sh
+unzip -p "$ZIP" lexer-corpus.jsonl | jq -n -c -f select.jq > selection.ndjson
+jq -s 'to_entries|map(select(.value.selected)|.value.case+{ordinal:.key})' selection.ndjson > cases.json
+jq -c '.[]|{ordinal,name,group,source_bytes:(.source|utf8bytelength),numbers,unpaired}' cases.json > selected-manifest.jsonl
+"$XSHT" check number-lexer.xsh
+"$XSHT" lint number-lexer.xsh
+XSH_PREPARED_CACHE=off "$XSH" number-lexer.xsh cases.json
+sed -e 's/stop != octal_end or stop == digits_start/stop != octal_end/' -e 's/\["ms", "s", "m", "h"\]/["m", "ms", "s", "h"]/' number-lexer.xsh > number-lexer-mutant.xsh
+"$XSHT" check number-lexer-mutant.xsh
+XSH_PREPARED_CACHE=off "$XSH" number-lexer-mutant.xsh cases.json
+# The last command must fail with both numeric control categories > zero.
+```
+
+No Rust build, native compilation, link, production source modification,
+agent author run or corpus source evaluation. The official corpus is an
+exposed repository lexer test artifact, not new task data; only immutable
+data projection and interpretation by the tool's owned comparison script.
+No hidden/full frontend coverage claim. Rust lexer remains the production
+implementation; independent Lean semantics stay authoritative.
+
+**Decision: refine.** Actual supported numeric lexical subroutine is
+feasible. Next small frontend experiment should decide whether an
+independently discriminated source-start/identifier/operator context
+subroutine can preserve comparable exact spans/diagnostics on actual
+corpus rows, eventually composing real start discovery. Full lexer
+replacement and bootstrap closure remain blocked by complete syntax/
+literal/nesting/diagnostic parity, current native admission/compiler
+coverage, matched static native performance, grammar stabilization,
+and owner decision. This result is not a reason to add a duplicate
+production frontend today.
