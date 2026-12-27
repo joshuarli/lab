@@ -29,3 +29,31 @@ Single bounded pinned Node invocation `node verify.mjs`; no product build or tim
 Actual first exit1, stdout3,862,615 B SHA b96d282bf20e5b0ee818678bd7f621d15b3ae24d97b428e1fc41aa4bf75211dd, stderr0 B. 1841/1842 checks passed. Every normal graph/catalog/row case and focused negative passed; only caseTwice was not killed because its existing selected witness read an already stored immutable variable, so its duplicate scrutinee evaluation had no note side effect. This is an unqualified first mutation run, not an ordinary case failure. Original exact compressed receipt archived as first.out.gz.base64.
 
 Before second invocation, freeze verify-v2.mjs SHA 708f9ebb9a575080aaf1ea08ac42261c4627c761ae77aaa1bca837c8429daef6. Exactly one index changed from 0 to 2 for caseTwice, using the existing checked unmatched-case capture control where the scrutinee invokes `pick` and emits body/cleanup notes. Candidate, all normal expectations, fixtures, and other mutant controls unchanged. No rerun unless this exact correction.
+
+## Exact final result and decision
+
+Second exit0, stdout3,862,613 bytes SHA `8ea0e1025c702cc7e54ddc8a6700042195ba0df71585288ac19997520802a64a`, stderr0 bytes. **1842/1842** exact checks; comparing all records to first invocation, only caseTwice changed False→True. All five deliberately broken modes detected (case scrutinee duplicated, success transformation skipped, wrong default arm, dropped static residual, unconditional label-arm row). Full raw second receipt archived. Each includes actual expected vs actual, not just success counts.
+
+| Actual check cohort | Count | Result |
+|---|---:|---|
+| LAB174 catalog, 55 batches /273 requests, collect + replay × V6, mechanical V7, direct V7 | 330 | exact stored immutable value, rendered report, payload, row, and ordered trace |
+| LAB150 graph, 276 fixtures, raw + explicit classification report × V6/V7 | 1104 | exact output, ordered notes, first transfer, residual row |
+| all 64 callback row-subset pairs ×3 concrete inputs × V6/V7 | 384 | closed row equals independent set equation, exact success/transfer/trace |
+| focused successful transformation, selected payload, unmatched default, exhaustive, nested reraising, acquisition-first, stored reuse, first transfer | 8 | exact |
+| static refusals including obsolete handle surface | 11 | exact diagnostic codes |
+| deliberately broken candidate modes | 5 | detected |
+
+Total = 330+1104+384+8+11+5 =1842. In particular, direct classification of a stored catalog outcome bypasses the former resume-to-transfer-to-handler path without replaying the producer. Capture of direct handler body adds another wrapper; nothing here measures runtime memory, timing or real cleanup/cancellation.
+
+| Authored finite source scope | V6 bytes / whitespace words | V7 bytes / words |
+|---|---:|---:|
+| catalog precise complete functions |3647 /175|3785 /176 mechanically;3704 /172 direct stored case |
+| graph planner complete functions |3539 /236|3746 /238 |
+| graph explicit classification report adapter |1051 /19|1120 /19 |
+| generic guarded callback function |55 /5|93 /5 |
+| two executable source files |53736 B /906 lines|55533 B /932 lines |
+| guide |3529 B /467 words|3828 B /507 words |
+
+Direct classification is 81 B smaller than the mechanical case equivalent, not an overall win over V6. Count includes all actual graph classification adapter branches rather than concealing them. Mechanical generated identifiers are intentionally conspicuous/hygienic; author aliases could be shorter but not measured. Exact labels still nominal; outcome + capture/raise/resume remain, case replaces handle 1:1 as special control form, adds success/default obligations. Candidate implementation retains the inherited selector mode for unchanged pure cleanup semantics; no unrelated pruning.
+
+**Decision: reject replacing handle on this evidence.** A first-class case over stored outcomes is a coherent distinct operation and may deserve consideration alongside, but eliminating normal handle adds capture/success/default ceremony, increases core and guide footprint, and has no measured author/implementation reduction. Preserve strongest existing V6 and current XSH's actual union capability. No new primitive justified as a result of these same benchmarks alone. Captured-case markup is not generalized arbitrary sums, no proof for all source programs, no claim of principal inference outside existing finite DNF domain. Mechanical fixture-only translator not general; generic success possibility remains conservative. Source review also identifies contextual `otherwise` token in first arm position as a reserved-prefix conflict for a potential qualified label `otherwise.Name` (not executed in frozen corpus); not silently fixed or claimed qualified. No agent-task/model, real host, production, allocation, or performance claims. Luna comparison remains unavailable. Retain both receipts and variants for future evaluation.
