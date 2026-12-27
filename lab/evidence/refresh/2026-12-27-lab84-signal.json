@@ -1,0 +1,74 @@
+[
+  {
+    "mode": "signal-ref",
+    "forced": false,
+    "code": 3,
+    "signal": null,
+    "sent": true,
+    "witness": true,
+    "timeout": false,
+    "stdout": "prepare:0\ndefer:0\nprepare:1\nready\ndefer:1\nouter\n",
+    "stderr": "",
+    "marker": true
+  },
+  {
+    "mode": "signal-plan",
+    "forced": false,
+    "code": 3,
+    "signal": null,
+    "sent": true,
+    "witness": true,
+    "timeout": false,
+    "stdout": "prepare:0\ndefer:0\nprepare:1\nready\ndefer:1\nouter\n",
+    "stderr": "",
+    "marker": true
+  },
+  {
+    "mode": "signal-short",
+    "forced": false,
+    "code": 0,
+    "signal": null,
+    "sent": false,
+    "witness": false,
+    "timeout": false,
+    "stdout": "prepare:0\ndefer:0\nouter\nok:0000000009\nprepare:0,defer:0,outer\n",
+    "stderr": "",
+    "marker": false
+  },
+  {
+    "mode": "signal-ref",
+    "forced": true,
+    "code": 3,
+    "signal": null,
+    "sent": true,
+    "witness": true,
+    "timeout": false,
+    "stdout": "prepare:0\ndefer:0\nprepare:1\nready\ndefer:1\nouter\n",
+    "stderr": "",
+    "marker": true
+  },
+  {
+    "mode": "signal-plan",
+    "forced": true,
+    "code": 3,
+    "signal": null,
+    "sent": true,
+    "witness": true,
+    "timeout": false,
+    "stdout": "prepare:0\ndefer:0\nprepare:1\nready\ndefer:1\nouter\n",
+    "stderr": "",
+    "marker": true
+  },
+  {
+    "mode": "signal-short",
+    "forced": true,
+    "code": 0,
+    "signal": null,
+    "sent": false,
+    "witness": false,
+    "timeout": false,
+    "stdout": "prepare:0\ndefer:0\nouter\nok:0000000009\nprepare:0,defer:0,outer\n",
+    "stderr": "",
+    "marker": false
+  }
+]
