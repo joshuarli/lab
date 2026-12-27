@@ -1,5 +1,5 @@
 # LAB-16: Can native eager reductions erase materialized comprehensions without changing fault order?
-Status: running
+Status: completed
 Priority: P0
 Effort: M
 
@@ -22,4 +22,4 @@ Short-circuit `any` is only legal after proving all later effects/errors absent;
 Actual native coverage of nested comprehensions and enum/pattern surrounding functions may limit the experiment. Full XLD product input corpus unavailable locally; current XTS complete parser baseline requires shared native qualification.
 
 ## Decision
-Pending registered experiment.
+**Refine.** [Actual matched result](../../lab/evidence/refresh/2026-12-27-lab16-zero-cost-abstractions.md#outcome-refine-native-eager-sink-specialization): 70/70 exact comparisons, 24 matched allocator census samples. Selected native XLD typed Part count and XTS extracted conflict predicate boundaries eliminate all observed temporary allocation events (1,000→0 and 30,000→0). Late faults, cleanup, retained list and forced-frame controls preserved. Full surrounding product functions still refused; no full-product performance or shipping claim. Pursue automatic typed native lowering after independent proof and owner approval, not the source-shaped prototype.
