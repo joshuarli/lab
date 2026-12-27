@@ -81,13 +81,13 @@ elif phase=='candidate':
     for source,name in [(root/'A/src/elf/object.xsh','lab42_old.xsh'),(root/'B/src/elf/object.xsh','lab42_fast.xsh')]:
         (c/'src/elf'/name).write_bytes(source.read_bytes()+(here/'header-wrapper.xsh').read_bytes())
     shutil.copyfile(here/'full-equality.xsh',c/'lab42-full-equality.xsh')
-elif phase in ('correctness','correctness-retry'):
+elif phase in ('correctness','correctness-retry','correctness-top'):
     for mode in ('default','forced'):
         for arm in ('A','B'):
-            if phase=='correctness-retry' and mode=='default': continue
+            if phase!='correctness' and mode=='default': continue
             run(arm,f'census-{arm}-{mode}',['lab42-census.xsh','--',*inputs],route=mode,census=True)
-        run('C',f'equality-{mode}' + ('-retry' if phase=='correctness-retry' else ''),['lab42-full-equality.xsh','--',*inputs],route=mode)
-    suffix='-retry' if phase=='correctness-retry' else ''
+        run('C',f'equality-{mode}' + ('-retry' if phase=='correctness-retry' else '-top' if phase=='correctness-top' else ''),['lab42-full-equality.xsh','--',*inputs],route=mode)
+    suffix='-retry' if phase=='correctness-retry' else '-top' if phase=='correctness-top' else ''
     a_dir=receipt/('equality-default'+suffix); b_dir=receipt/('equality-forced'+suffix)
     assert (a_dir/'stdout').read_bytes()==(b_dir/'stdout').read_bytes()
     assert (a_dir/'stderr').read_bytes()==(b_dir/'stderr').read_bytes()==b''
