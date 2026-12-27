@@ -520,6 +520,24 @@ pure successors(fn: Compiled, at: Int) -> List[Int] {
   [at + 1]
 }
 
+# Independent reachability; never trust certificate-provided reach bits.
+pure all_reachable(fn: Compiled) -> Bool {
+  return false when fn.code.is_empty()
+  var seen: List[Bool] = [false for _ in range(fn.code.len())]
+  var work: List[Int] = [0]
+  seen[0] = true
+  var at = 0
+  while at < work.len() {
+    let pc = work[at]
+    at += 1
+    for target in successors(fn, pc) {
+      return false when target < 0 or target >= fn.code.len()
+      if !seen[target] { seen[target] = true; work += [target] }
+    }
+  }
+  work.len() == fn.code.len()
+}
+
 pure after_init(fn: Compiled, at: Int, before: List[Bool]) -> List[Bool] {
   var next = before
   if fn.code[at].op == "store" { next[fn.code[at].arg] = true }
@@ -563,6 +581,7 @@ export pure verify_init(program: Program, certificate: InitCertificate) -> Bool 
   for fi in range(program.functions.len()) {
     let fn = program.functions[fi]
     let rows = certificate.functions[fi]
+    return false unless all_reachable(fn)
     return false unless rows.len() == fn.code.len()
     return false unless rows[0].reached and rows[0].initialized.len() == fn.slots
     for i in range(fn.slots) { return false when rows[0].initialized[i] and i >= fn.params.len() }
@@ -745,6 +764,7 @@ export pure execute_mode(program: Program, mode: Str) -> FuelResult {
     return FuelResult(failure("invalid-certificate"), max_steps) unless verify_init(program, certificate)
   } else {
     return FuelResult(failure("invalid-ir"), max_steps) unless verify_program(program)
+    for fn in program.functions { return FuelResult(failure("invalid-ir"), max_steps) unless all_reachable(fn) }
   }
   let route = if mode == "cert" { boxed_route() } else {
     Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])

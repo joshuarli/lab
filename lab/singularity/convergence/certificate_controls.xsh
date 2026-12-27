@@ -10,6 +10,14 @@ for item in mutations {
   }
   assert accepted == item.want
   print f"{item.id}: old={item.current_expected}, certificate={accepted}"
+  if item.id == "unknown-dead" {
+    # The original verifier did not visit hidden opcodes. A fabricated
+    # reached=true row may not lend authority to dead code.
+    let fn = item.program.functions[0]
+    let fake = pipeline.InitCertificate([[pipeline.InitRow(true, [false for _ in range(fn.slots)]) for _ in range(fn.code.len())]])
+    assert !pipeline.verify_init(item.program, fake)
+    print "forged-dead certificate rejected"
+  }
   if accepted {
     guard let certificate = candidate else { exit 1 }
     var missing = certificate
