@@ -1,0 +1,20 @@
+family-complete coverage=true
+family-facet coverage=true
+family-guard coverage=false
+family-literal coverage=false
+family-missing-ok coverage=false
+family-alias coverage=true
+family-invalid-field coverage=false
+union-complete coverage=true
+union-missing-same-named-sibling coverage=false
+union-missing-family coverage=false
+union-missing-variant coverage=false
+open-residual coverage=false
+open-catchall coverage=true
+record-partial coverage=false
+record-binding coverage=true
+subset soundness controls=6144
+first-arm order controls=10080
+mutant bare-name rejected by union-missing-same-named-sibling
+mutant ignore-guard rejected by family-guard
+mutant ignore-payload rejected by family-literal

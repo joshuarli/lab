@@ -1,0 +1,16 @@
+[
+  {
+    "mode": "default",
+    "status": 0,
+    "exact_match": true,
+    "stdout_sha256": "24674d1c0cf3274a062e534964fe5874c47cc1cc73a8e6d909c274744e7e498f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "mode": "forced",
+    "status": 0,
+    "exact_match": true,
+    "stdout_sha256": "24674d1c0cf3274a062e534964fe5874c47cc1cc73a8e6d909c274744e7e498f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

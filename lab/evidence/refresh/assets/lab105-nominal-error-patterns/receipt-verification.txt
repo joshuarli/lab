@@ -1,0 +1,25 @@
+p2-complete 2 check.match-value-exhaustive
+p2-guard 2 check.match-value-exhaustive
+p2-literal 2 check.match-value-exhaustive
+p2-missing-variant 2 check.match-value-exhaustive
+p2-missing-ok 2 check.match-value-exhaustive
+p2-facet 2 check.match-value-exhaustive
+p2-residual-binder 0 no diagnostics
+p2-nested 0 no diagnostics
+p2-foreign 2 check.pattern-type,check.match-value-exhaustive
+p2-record-wild 2 check.match-value-exhaustive
+p2-record-pattern 2 check.match-value-exhaustive
+p2-alias 2 check.match-value-exhaustive
+p4-complete 2 check.pattern-type,check.pattern-type,check.pattern-type,check.pattern-type,check.match-value-exhaustive
+p4-sibling-duplicate 2 check.pattern-type,check.pattern-type,check.pattern-type,check.pattern-type,check.match-value-exhaustive
+p4-missing-family 2 check.pattern-type,check.pattern-type,check.match-value-exhaustive
+p4-missing-variant 2 check.pattern-type,check.pattern-type,check.pattern-type,check.match-value-exhaustive
+p4-open 2 check.match-value-exhaustive
+p4-nested 0 no diagnostics
+p4-bad-field 2 check.pattern-type,check.pattern-type,check.pattern-type,check.pattern-field,check.pattern-type,check.match-value-exhaustive
+p4-no-inferred 2 check.inferred-variant,check.pattern-type,check.pattern-type,check.pattern-type,check.match-value-exhaustive
+p4-foreign-family 2 check.pattern-type,check.pattern-type,check.pattern-type,check.pattern-type,check.match-value-exhaustive
+statement-p2-partial 0 no diagnostics
+statement-p4-reject 2 check.pattern-type
+runtime 0 no diagnostics
+verified 24 exact prereg checks, 2 exact runtime outputs, 15+6144+10080 model controls, three mutants
