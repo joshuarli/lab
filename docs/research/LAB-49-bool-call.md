@@ -1,5 +1,5 @@
 # LAB-49: Does binding a computed Bool admit the actual scalar call route?
-Status: accepted
+Status: completed
 Priority: P1
 Effort: S
 
@@ -51,4 +51,4 @@ synthetic control does not justify a standalone product change.
   preserve negative evidence and precise caller/shape reasons.
 
 ## Decision
-Pending.
+**Refine source mechanics; reject standalone product change.** [Actual result](../../lab/evidence/refresh/2026-12-27-lab49-bool-call.md#actual-result--2026-12-27-utc): 18 complete actual profiles, computed Bool 0/100 scalar entries vs immutable prebound 100/100, both forced0. Eight trace runs agree within mode; eager source-order binding preserves effects, naive reorder/short-circuit diverges. Six ordinary alloc-counter runs show exact 88 requests/10693 B computed vs 79/7761 B bound at both sizes and repeats, zero per-call slopes for both. No actual computed primitive Bool site observed in frozen XTS profile narrow pool. Preserve one ordered source argument temporary principle but no compiler/product/timing claim. Reopen on material actual occurrence, exact observer/interrupt and typed entry parity, matched product benefit.
