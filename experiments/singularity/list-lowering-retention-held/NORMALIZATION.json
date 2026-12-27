@@ -1,0 +1,45 @@
+{
+  "description": "Only exact workspace-root path prefix changed to ${WORKSPACE}/ in eight receipt JSON files (four replacements each). Original full evidence FILES.sha256 preserved in archive; remaining files identical. Prefix intentionally omitted; command/cwd/environment fields retain exact relative suffixes. Diagnostic stdout/stderr and summary unchanged.",
+  "normalized_files": {
+    "A-C.A1.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "525584be02a404a507fd48582750e291198496bc911a246170f9e4954062bc4c",
+      "normalized_sha256": "93ff81b4e7922792cd488a0e35ae389c1fde0eabc1b9a48fe06a4ceeec3638ca"
+    },
+    "A-C.A2.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "ebb12147200fe4a96d0be234c1a71ea16ace1a1dedd415eab8bf6423b83b1901",
+      "normalized_sha256": "342e8be58b28016b5ff04d57229c3b7d17b9cc792695c3d507402179c22191d2"
+    },
+    "A-C.B1.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "4d1bf91ac36632b4c412fb54e934bc378a438f20fbb8484af28058abf7fb66c0",
+      "normalized_sha256": "eb38ed3a499e739acc9e3b6b265e455609a4c06dcf6b34159c7e5dc7ee14abd1"
+    },
+    "A-C.B2.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "c5e8828fd8bed972768a8371bc98e2b429b7a9236f880b031fce3e1363b3200e",
+      "normalized_sha256": "00a8f61989e91e3826dd8da81fdb6fb0e100c62afa1de301d3b403908363e132"
+    },
+    "check.A.measure.xsh.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "76c4f8e9794bc6c72ae3597d336b20e1cbab17c705b52ec43e7c15604411cfa8",
+      "normalized_sha256": "9c524e4b81d870c88563291f8576cf52ed74d439e4058d875b693b76d7b48d0b"
+    },
+    "check.A.pipeline.xsh.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "235a2f49e2d81aa700d705840dd3a177cca8948b1e8d6e0f3b5d892af723eb2e",
+      "normalized_sha256": "8517a8da718a2184915500bdc8bd54e17ff74748054f5fad2c0ef76005512d08"
+    },
+    "check.C.measure.xsh.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "21a01d4f91d5f1fde477c1876536f38d77fef861ef315d87c6d65ffbd5706930",
+      "normalized_sha256": "edb7220c85a62932bc0d7750692084b85919ec877918ca188102d66da14daaf9"
+    },
+    "check.C.pipeline.xsh.receipt.json": {
+      "replacements": 4,
+      "original_sha256": "b10129fca1e04784f1fea982623dfabd5b939b3c74da9379918e09916d410a21",
+      "normalized_sha256": "1c4fb1569c1c9c5415e1d9d6f44d7c1f21250bbf7ea4ad9eb13b8a2dbb27dcba"
+    }
+  }
+}
