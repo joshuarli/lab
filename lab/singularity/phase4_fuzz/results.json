@@ -1,0 +1,239 @@
+{
+  "compiled_native_functions": 16,
+  "total_differential_cases": 31,
+  "mismatches": 0,
+  "sigterm_interruption": {
+    "interpreter": {
+      "returncode": 3,
+      "stop_latency_ms": 3.51
+    },
+    "native": {
+      "returncode": 3,
+      "stop_latency_ms": 3.41
+    }
+  },
+  "spin_500k_ms": {
+    "interpreter_cold": 757.09,
+    "native": 15.65,
+    "output": "53616"
+  },
+  "cases": [
+    {
+      "case": "B1_rec_0",
+      "rc": 0,
+      "stdout": "0",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_1",
+      "rc": 0,
+      "stdout": "1",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_64",
+      "rc": 0,
+      "stdout": "2080",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_127",
+      "rc": 0,
+      "stdout": "8128",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_128",
+      "rc": 0,
+      "stdout": "8256",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_129",
+      "rc": 0,
+      "stdout": "8385",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_250",
+      "rc": 0,
+      "stdout": "31375",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_rec_500",
+      "rc": 0,
+      "stdout": "125250",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_mutual_300",
+      "rc": 0,
+      "stdout": "true:false",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B1_mutual_301",
+      "rc": 0,
+      "stdout": "false:true",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B2_dense_0",
+      "rc": 0,
+      "stdout": "154",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B2_dense_100",
+      "rc": 0,
+      "stdout": "547",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B2_dense_oob_neg",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: list index",
+      "passed": true
+    },
+    {
+      "case": "B2_dense_oob_hi",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: list index",
+      "passed": true
+    },
+    {
+      "case": "B3_tag_0",
+      "rc": 0,
+      "stdout": "0",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B3_tag_1",
+      "rc": 0,
+      "stdout": "3",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B3_tag_15",
+      "rc": 0,
+      "stdout": "10",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B3_tag_140",
+      "rc": 0,
+      "stdout": "68",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B4_destr_0",
+      "rc": 0,
+      "stdout": "0",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B4_destr_50",
+      "rc": 0,
+      "stdout": "4950",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B5_bits_0",
+      "rc": 0,
+      "stdout": "73095",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B5_bits_7",
+      "rc": 0,
+      "stdout": "73095",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B5_bits_63",
+      "rc": 0,
+      "stdout": "71",
+      "err_head": "",
+      "passed": true
+    },
+    {
+      "case": "B5_bit_bad_shift_64",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: word shift count must be between 0 and 63",
+      "passed": true
+    },
+    {
+      "case": "B5_bit_bad_shift_neg",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: word shift count must be between 0 and 63",
+      "passed": true
+    },
+    {
+      "case": "B5_bit_bad_neg",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: bitset methods require non-negative Int operands",
+      "passed": true
+    },
+    {
+      "case": "B6_add_ovf",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: integer overflow",
+      "passed": true
+    },
+    {
+      "case": "B6_div_zero",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err[runtime.error]: division by zero",
+      "passed": true
+    },
+    {
+      "case": "B6_rec_fail_10",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err: validation: boom-at-bottom",
+      "passed": true
+    },
+    {
+      "case": "B6_rec_fail_150",
+      "rc": 3,
+      "stdout": "",
+      "err_head": "err: validation: boom-at-bottom",
+      "passed": true
+    },
+    {
+      "case": "B7_snap",
+      "rc": 0,
+      "stdout": "101165",
+      "err_head": "",
+      "passed": true
+    }
+  ]
+}

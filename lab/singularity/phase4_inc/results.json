@@ -1,0 +1,60 @@
+{
+  "info": {
+    "total_real_fns": 565,
+    "leaf_fns_sharded": 277,
+    "num_shards": 16,
+    "types_rs": "/tmp/phase4-inc-work/xts_types.rs",
+    "shard_paths": 16,
+    "driver_rs": "/tmp/phase4-inc-work/xts_driver.rs"
+  },
+  "results": {
+    "1_clean_split": {
+      "types_ms": 4863.8,
+      "shards_0_to_15_wall_ms": 23188.3,
+      "link_ms": 434.8,
+      "total_ms": 28488.4,
+      "driver_bytes": 8092488
+    },
+    "2_unchanged_noop": {
+      "total_ms": 1.27,
+      "rebuilt_crates": 0
+    },
+    "3_edit_one_function": {
+      "opt2_rlib_ms": 2043.6,
+      "opt2_relink_ms": 438.2,
+      "opt2_total_ms": 2481.8,
+      "opt0_rlib_ms": 520.8,
+      "opt0_relink_ms": 431.9,
+      "opt0_total_ms": 952.7,
+      "rebuilt_crates": 1
+    },
+    "4_edit_one_module": {
+      "rlib_compile_ms": 1819.7,
+      "relink_ms": 424.7,
+      "total_ms": 2244.4,
+      "rebuilt_crates": 1
+    },
+    "5_impl_only_early_cutoff": {
+      "early_cutoff": true,
+      "mod0_rlib_ms": 1745.1,
+      "mod1_recompiled": false,
+      "relink_ms": 443.4,
+      "total_ms": 2188.5,
+      "observed_output": "ok:44",
+      "rustc_direct_rlib_finding": "Direct rlib-to-rlib edges fail with rustc E0460 SVH mismatch on impl-only edits; trait/table indirection in xts_types achieves zero-unsafe early cutoff."
+    },
+    "6_interface_change": {
+      "abi_changed": false,
+      "types_rlib_ms": 4999.0,
+      "mod0_mod1_parallel_wall_ms": 2953.1,
+      "relink_ms": 456.7,
+      "total_ms": 8408.8,
+      "observed_output": "ok:46"
+    },
+    "7_stale_artifact_refusal": {
+      "refused": true,
+      "exit_code": 3,
+      "stderr": "stale-artifact: ABI digest mismatch (abi-v2-TAMPERED != abi-v1-a9f3)"
+    }
+  }
+}

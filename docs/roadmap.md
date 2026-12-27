@@ -218,6 +218,17 @@ use the qualified name and task link to distinguish the two historical IDs.
    evidence-backed production integration decisions.
 
 
+3. **Phase IV research disposition.** [LAB-12](research/LAB-12-unified-native-substrate.md)
+   and its [reviewed ledger](research/PHASE-4-NATIVE-CONVERGENCE.md) preserve
+   historical GNU prototype observations. The donor is not shipping
+   qualification. Advance only independently qualified, disjoint production
+   fixes through the existing native owner; preserve Full verification.
+   Hold embedded Trust, real layouts/ownership, complete native coverage and
+   incremental compiler adoption pending exact source/toolchain/input
+   provenance, native semantic/interrupt gates and matched product results.
+   The XLD input pin and original generated XTS artifacts are missing.
+   No additional exploratory phase is authorized by this archive.
+
 Neon closes each successful research cycle with an evidence-backed production
 integration decision: **advance**, **hold**, or **reject**. Make that decision
 before starting another cycle. Do not start another exploratory Singularity
