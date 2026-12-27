@@ -135,3 +135,101 @@ source/lint corrections only, no adaptive result. Refine narrow
 component only. Full lexer/parser/contextual interpolation, runtime
 glob validity, native/backend/self-host, production changes and
 performance explicitly outside scope.
+
+## Outcome (2026-12-27 UTC): refine only observed narrow subset
+Actual candidate source check/lint both clean (two files each), no
+correction. Both fixed mutants needed the required named Str.replace
+second argument `with:` on source check **before any mutant run**;
+positive candidate, frozen selection and semantics unchanged.
+Three actual interpreter runs exit 0/1/1, all stderr empty,
+wall15.244s/14.542s/13.750s (not performance measurements).
+Exact official ZIP checksum unchanged before/after.
+
+### Actual independent selection and limitations
+Streamed all44,559 official source rows. Matched previous24,918
+full ordinal/name/group/source/token identities exactly, all447
+prior derived controls untouched (old eligibility and exact
+text/bytes/path/diagnostic metadata). Full eligible23,212 ->23,415
+(+203 with no narrowing);25,388 unique selection identities.470
+derived rows (447 prior +23 new actual controls), latter18 distinct
+source spellings and4 repeated digests across classes. Qualified
+new actual derived controls: star4; globstar1; brace2; slash4;
+triple1; invalid escaped-star1; malformed single newline8,
+single EOF1 and triple EOF1. Smaller than8 groups exhaust exact
+distinct candidates. **Sparse pattern diversity remains**: 215
+admitted glob payload records, only **7 distinct decoded pattern
+texts** (pairs repeat literals). This is not broad glob lexical
+coverage. We observed9 records with star,3 globstar,3 brace,8 slash,
+2 triple,334 payload bytes. Observed positives absent for question,
+bracket, leading dot, Unicode, decoded backslash-star, escaped
+backslash/dollar/literal dollar, high-byte hex and structural-style
+triple layout; no actual glob interpolation-like marker controls
+or other invalid escape/invalid UTF8 controls in this projection.
+Explicitly unqualified these axes rather than synthesizing examples.
+The exact pinned source admits simple g-prefix, not a raw variant.
+
+### Actual result and negative controls
+**23,799 admitted and1,589 refused with no output;61,094 token
+records,279 admitted lexical diagnostics;1,545 text,279 byte arrays,
+290 path and215 distinct-domain glob payload records all checked
+exactly (not distinct source programs/patterns).**49 distinct tags,
+44 keywords. Glob invalid-escape refusal2, interpolation mask0;
+admitted newline8, EOF3 incl1 triple EOF. Zero differences in all
+token count/tag/keyword/span/lexeme/diagnostic/text/bytes/path/glob
+value checks, zero wrong admission, false refusal, partial refusal
+or unqualified admitted value. Pattern text comparison is lexical/
+parser literal record only; no matching, compilation or filesystem.
+
+Mutant A strips all star characters from decoded glob payload only.
+It exits1 exactly9 pattern-text mismatches including all4 actual
+derived star controls, no changed lexical spans/diagnostics or
+eligibility. Mutant B retries a failed strict glob decode using
+backslash-star replaced by literal star, preserving strict valid
+text and all other literal families. It exits1 exactly2 wrong
+admissions including the one actual derived invalid-star control,
+no other discrepancies. The same actual source occurs in full and
+derived controls; do not interpret 2 as 2 distinct malformed texts.
+
+### Reproduction and exact hashes
+Use exact pinned official corpus, published Crabc4201 interpreter/
+xsht and host Node24 above. Scratch replay:
+```sh
+unzip -p "$official_zip" | node select.mjs > selection.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection.ndjson > cases.json
+XSH_MODULE_PATH="$PWD" "$xsht" check glob-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" "$xsht" lint glob-lexer.xsh numeric.xsh
+XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off "$xsh" glob-lexer.xsh cases.json
+sed '/value: token(source, 8,/s/decoded:, diagnostics/decoded: decoded.replace("*", with: ""), diagnostics/' glob-lexer.xsh > mutant-star.xsh
+```
+For second mutant replace exactly the one glob-only guard
+`guard let decoded = decode_ordinary(source, content_start, at) else { return glob_refuse(start, "glob-invalid-escape-or-utf8") }`
+with:
+```xsh
+      let decoded = if let value = decode_ordinary(source, content_start, at) { value } else {
+        let permissive = source.byte_slice(content_start, at - content_start).replace("\\*", with: "*")
+        guard let value = decode_ordinary(permissive, 0, permissive.byte_len()) else { return glob_refuse(start, "glob-invalid-escape-or-utf8") }
+        value
+      }
+```
+Save as mutant-escape.xsh; both mutants same cases/env must exit1.
+Exact source, independent selector, 23-new-control digest manifest,
+full selection summary and raw stdout in `lab/singularity/lab63-glob-literals/`. Full
+projected corpus reconstructed, not duplicated. SHA256:
+- glob-lexer.xsh 6758fdc69ce7eadef882b50630dc40851783ef224bab98ed90047019e63d03ca
+- numeric.xsh 1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343
+- select.mjs 86dda7b5dbaa36115ae4ae5c4e594857a4c97aa7e8332f0d2119b455a0bb3ff8
+- cases.json 6254baabfc3cd1d4012a55a803d3b18b8bd53a1517c821dea1a82ee7585aa231
+- selection.ndjson 9b4092c0ffc52f05e793dfe68a8ddf71cd092e3a40687c8f437e92f37e09d73e
+- derived-manifest.jsonl 3ab6ddb232c2ed7eeed3d819f560fa20ded6498e8b1f5ec02624060c6fc34ca5
+- selection-summary.json 3c7e69dc1c38d09329ee99e5cd2bca9e02b68b230221af4963728623fbd80d4b
+- positive.stdout 78dcf4452ed27d0718c280210c0d2705ff445f5b334db72882942cf93ce1212c
+- mutant-star.xsh 2abef0f97a74030dd51ba90191abfc1b8dfdb08b8848b2d46e7a828846ce4424
+- mutant-star.stdout 37bc4eff534be4af1303070fa6303f7aae3657eaa4be1fdc7cbc7a657c3dc784
+- mutant-escape.xsh b05e2811f0bad961e257b46114406f180d9057f3fb66a0ce2b7228745bb218eb
+- mutant-escape.stdout bc91327f61d90ab8aebea4a59621f4348833bed1fe777fe3a59e78540dec4d52
+
+Refine observed narrow simple prefixed component only. Sparse actual
+pattern diversity and unobserved classes require additional qualified
+oracle coverage before larger claims. No runtime glob validity or
+filesystem expansion, no full lexer/parser/native/backend/production
+or performance claim.

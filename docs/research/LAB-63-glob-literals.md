@@ -1,5 +1,5 @@
 # LAB-63: Compose plain glob literal tokens and pattern payloads
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -19,4 +19,11 @@ Parser text is not pattern evaluation or validation. No production,
 native/full frontend qualification or compiler build.
 
 ## Decision
-Pending.
+**Refine only observed narrow component.** Actual25,388 rows,
+23,799 admitted,1,589 refused,61,094 exact token records,279 lexical
+diagnostics,1,545 text/279 bytes/290 path/215 glob payload records
+all exact. Only **7 distinct observed pattern texts**; sparse coverage
+explicitly recorded. Actual star and invalid escaped-star mutants
+caught 9 value differences and2 wrong admissions, including all4 and1
+derived controls respectively. Other glob axes absent, no runtime
+matching, expansion or full frontend/native/production approval.

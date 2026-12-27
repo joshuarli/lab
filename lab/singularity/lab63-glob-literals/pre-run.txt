@@ -1,0 +1,2 @@
+Pre-run xsht check/lint both clean two files; no semantic correction. Only full projection and separate new glob selector expand scope; exact prior derived scopes untouched. Candidate not executed before projection.
+Before either mutant ran, check rejected positional second operand of Str.replace; add required with: label at both mutant replacement sites. Same frozen mutation and candidate/selector/data, no semantic change.
