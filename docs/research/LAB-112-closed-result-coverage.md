@@ -1,5 +1,5 @@
 # LAB-112: Closed-family Result value coverage experimental RFC
-Status: active
+Status: completed
 Priority: P0
 Effort: M
 
@@ -17,5 +17,14 @@ when family/variant identity or payload irrefutability is uncertain.
 P4 remains held.
 
 ## Decision
-Pending source applicability and handoff. Actual compilation, test and
-production decision belong to an authorized isolated larger-host owner.
+Detached source patch applies exactly to pinned current XSH preimages;
+all four source/guide/caller diffs and exact postimages independently
+verified and reproducible. Frozen 24 previous +10 prospective checker
+controls, direct-tail and expression runtime golden, canonical alias
+collision refusal and actual Full cold/warm gate for larger host.
+Three exact XSQLite source-only caller rewrites each subtract two lines.
+Current guide correction and conditional candidate guide are separate
+template+generated patch stages. Neither P2 source nor new fixture
+compiled or executed. No production change; hold all promotion until
+the actual owner qualifies the candidate. P4 remains held. See exact
+[receipt](../../lab/evidence/refresh/2026-12-27-lab112-closed-result-coverage.md).

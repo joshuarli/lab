@@ -1,0 +1,72 @@
+[
+  {
+    "name": "direct-value-runtime",
+    "baseline": 2,
+    "candidate": 0,
+    "required_code": "",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "same-family-alternate-alias",
+    "baseline": 2,
+    "candidate": 0,
+    "required_code": "",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "alias-map-shadow",
+    "baseline": 2,
+    "candidate": 2,
+    "required_code": "check.match-value-exhaustive",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "outer-alternation",
+    "baseline": 2,
+    "candidate": 0,
+    "required_code": "",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "inferred-pattern-known-family",
+    "baseline": 2,
+    "candidate": 0,
+    "required_code": "",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "whole-family-test",
+    "baseline": 2,
+    "candidate": 0,
+    "required_code": "",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "future-variant-missing",
+    "baseline": 2,
+    "candidate": 2,
+    "required_code": "check.match-value-exhaustive",
+    "diagnostic_contains": "NewlyAdded"
+  },
+  {
+    "name": "duplicate-field",
+    "baseline": 2,
+    "candidate": 2,
+    "required_code": "check.pattern-field",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "dynamic-open",
+    "baseline": 2,
+    "candidate": 2,
+    "required_code": "check.match-value-exhaustive",
+    "diagnostic_contains": ""
+  },
+  {
+    "name": "valueless-proc-partial",
+    "baseline": 0,
+    "candidate": 0,
+    "required_code": "",
+    "diagnostic_contains": ""
+  }
+]

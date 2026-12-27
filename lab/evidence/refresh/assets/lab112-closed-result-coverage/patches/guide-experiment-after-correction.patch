@@ -1,0 +1,42 @@
+--- a/docs/templates/agent-context.md
++++ b/docs/templates/agent-context.md
+@@ -80,13 +80,14 @@
+ Declare failures as a family, `error FetchError = Busy | Gone(url: Str)`; construct
+ `FetchError.Busy("message")` or `FetchError.Gone(url: u)`, and give it back with
+ `return Err(FetchError.Busy("message"))` from a function declared `-> Result[T]`; `fail`
+-takes only text. Match `Err(FetchError.Busy {..})`, read `.message`. End such a match with
+-`else =>` or `Err(e) =>`: a failure that no arm covers stops the script. `Error("...")` and
++takes only text. Match `Err(FetchError.Busy {..})`, read `.message`. A value match on a Result with a known closed error family is exhaustive when unguarded arms cover
++Ok and every error variant; otherwise use a residual `else =>` or
++`Err(e) =>`. A failure no arm covers stops the script. `Error("...")` and
+ `error.kind` were removed, and an error is not displayable: `f"{error}"` is a check error,
+ `f"{error.message}"` works. An imported family is qualified, as in
+ `Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds the Result's declared failure type.
+-For a closed family, match all its variants inside that arm; for broad
+-`Error`, retain a residual arm. `return` works only inside a
++For broad `Error`, retain a residual arm; guarded or partial variant
++patterns do not establish full coverage. `return` works only inside a
+ function; a script ends with `exit N`, also `exit 4 unless ok` or `exit 4 if bad`. `when`
+ and `if` guard `fail MSG` and `return VALUE` too; a bare `return` takes only `when`. A
+ function that can fail and has a value is declared `-> Result[T]`.
+--- a/docs/agent-context.md
++++ b/docs/agent-context.md
+@@ -82,13 +82,14 @@
+ Declare failures as a family, `error FetchError = Busy | Gone(url: Str)`; construct
+ `FetchError.Busy("message")` or `FetchError.Gone(url: u)`, and give it back with
+ `return Err(FetchError.Busy("message"))` from a function declared `-> Result[T]`; `fail`
+-takes only text. Match `Err(FetchError.Busy {..})`, read `.message`. End such a match with
+-`else =>` or `Err(e) =>`: a failure that no arm covers stops the script. `Error("...")` and
++takes only text. Match `Err(FetchError.Busy {..})`, read `.message`. A value match on a Result with a known closed error family is exhaustive when unguarded arms cover
++Ok and every error variant; otherwise use a residual `else =>` or
++`Err(e) =>`. A failure no arm covers stops the script. `Error("...")` and
+ `error.kind` were removed, and an error is not displayable: `f"{error}"` is a check error,
+ `f"{error.message}"` works. An imported family is qualified, as in
+ `Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds the Result's declared failure type.
+-For a closed family, match all its variants inside that arm; for broad
+-`Error`, retain a residual arm. `return` works only inside a
++For broad `Error`, retain a residual arm; guarded or partial variant
++patterns do not establish full coverage. `return` works only inside a
+ function; a script ends with `exit N`, also `exit 4 unless ok` or `exit 4 if bad`. `when`
+ and `if` guard `fail MSG` and `return VALUE` too; a bare `return` takes only `when`. A
+ function that can fail and has a value is declared `-> Result[T]`.

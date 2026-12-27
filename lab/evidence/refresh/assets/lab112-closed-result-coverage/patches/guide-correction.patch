@@ -1,0 +1,30 @@
+--- a/docs/templates/agent-context.md
++++ b/docs/templates/agent-context.md
+@@ -84,9 +84,9 @@
+ `else =>` or `Err(e) =>`: a failure that no arm covers stops the script. `Error("...")` and
+ `error.kind` were removed, and an error is not displayable: `f"{error}"` is a check error,
+ `f"{error.message}"` works. An imported family is qualified, as in
+-`Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds `e` as `Error`, never as the
+-family: a helper takes `e: Error` and matches inside
+-(`match e { FetchError.Busy {..} => ..., else => ... }`). `return` works only inside a
++`Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds the Result's declared failure type.
++For a closed family, match all its variants inside that arm; for broad
++`Error`, retain a residual arm. `return` works only inside a
+ function; a script ends with `exit N`, also `exit 4 unless ok` or `exit 4 if bad`. `when`
+ and `if` guard `fail MSG` and `return VALUE` too; a bare `return` takes only `when`. A
+ function that can fail and has a value is declared `-> Result[T]`.
+--- a/docs/agent-context.md
++++ b/docs/agent-context.md
+@@ -86,9 +86,9 @@
+ `else =>` or `Err(e) =>`: a failure that no arm covers stops the script. `Error("...")` and
+ `error.kind` were removed, and an error is not displayable: `f"{error}"` is a check error,
+ `f"{error.message}"` works. An imported family is qualified, as in
+-`Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds `e` as `Error`, never as the
+-family: a helper takes `e: Error` and matches inside
+-(`match e { FetchError.Busy {..} => ..., else => ... }`). `return` works only inside a
++`Err(stock.StockError.Timeout {..})`. An `Err(e)` arm binds the Result's declared failure type.
++For a closed family, match all its variants inside that arm; for broad
++`Error`, retain a residual arm. `return` works only inside a
+ function; a script ends with `exit N`, also `exit 4 unless ok` or `exit 4 if bad`. `when`
+ and `if` guard `fail MSG` and `return VALUE` too; a bare `return` takes only `when`. A
+ function that can fail and has a value is declared `-> Result[T]`.
