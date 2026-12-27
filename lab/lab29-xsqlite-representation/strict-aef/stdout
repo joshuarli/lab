@@ -1,0 +1,4 @@
+replay: scripts=1 pass=1 divergent=0 unsupported=0 crashed=0 comparisons=44 missing=0
+replay script	tinysentry.sql	pass	statements=44	compared=44	unsupported=0	tables=3	rows=23	features=-	clock=-
+replay negative-control	caught	comparator: typed cell, error, ordering and unsupported class mismatches caught; gate: unsupported, missing, partial, divergent and crashed replays fail strict and report diagnostics permissively
+replay strict: PASS
