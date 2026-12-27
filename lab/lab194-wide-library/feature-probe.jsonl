@@ -1,0 +1,13 @@
+{"admitted":false,"count":0,"id":"optional-list-signature","reason":"frontend:header","result":""}
+{"admitted":true,"count":2,"id":"string-parameter-return","reason":"","result":"true"}
+{"admitted":true,"count":1,"id":"string-local","reason":"","result":"true"}
+{"admitted":false,"count":0,"id":"str-concat","reason":"integer-type","result":""}
+{"admitted":false,"count":0,"id":"str-byte-len","reason":"frontend:statement","result":""}
+{"admitted":false,"count":0,"id":"str-byte-slice-named","reason":"frontend:statement","result":""}
+{"admitted":false,"count":0,"id":"str-byte-slice-positional","reason":"frontend:statement","result":""}
+{"admitted":false,"count":0,"id":"str-parse-int","reason":"frontend:statement","result":""}
+{"admitted":false,"count":0,"id":"regex-matches","reason":"frontend:statement","result":""}
+{"admitted":false,"count":0,"id":"pipe-placeholder","reason":"frontend:statement","result":""}
+{"admitted":true,"count":1,"id":"compound-mul-assign","reason":"","result":"true"}
+{"admitted":false,"count":0,"id":"range-expression","reason":"frontend:condition:syntax","result":""}
+{"admitted":false,"count":0,"id":"string-return-if","reason":"nonterminal-expression","result":""}

@@ -1,0 +1,8 @@
+{"id": "whole-negative-parse-overflow-nonnull", "mode": "default", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-parse-overflow-nonnull", "mode": "forced", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-parse-leadingzero", "mode": "default", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-parse-leadingzero", "mode": "forced", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-decimal-max", "mode": "default", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-decimal-max", "mode": "forced", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-decimal-zero", "mode": "default", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}
+{"id": "whole-negative-decimal-zero", "mode": "forced", "rc": 0, "actual": false, "expected": false, "ok": true, "stdout": "false\n", "stderr": ""}

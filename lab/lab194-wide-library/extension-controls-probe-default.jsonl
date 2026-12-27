@@ -1,0 +1,4 @@
+{"admitted":false,"count":0,"id":"whole-negative-parse-overflow-nonnull","reason":"frontend:header","result":""}
+{"admitted":false,"count":0,"id":"whole-negative-parse-leadingzero","reason":"frontend:header","result":""}
+{"admitted":false,"count":0,"id":"whole-negative-decimal-max","reason":"frontend:header","result":""}
+{"admitted":false,"count":0,"id":"whole-negative-decimal-zero","reason":"frontend:header","result":""}
