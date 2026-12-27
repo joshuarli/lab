@@ -164,3 +164,10 @@ explicit local annotations, and cleanup. Exact inputs under
 Same released xsht, cache off, 30s each, maximum three additional checks,
 no execution or product change. Stop if minimal fixture gives unrelated
 diagnostic; do not count it as confirming the defect.
+
+The three initial supplemental checks rejected the fieldless constructors
+`First.A` and `Second.B` as uncalled error constructors. Those checks are
+invalid as the experimental control (recorded, not hidden). Before the
+only permitted replay, change exactly those calls to `First.A()` and
+`Second.B()` in the corrected copies. No expected status, contributor
+set, or other source change.
