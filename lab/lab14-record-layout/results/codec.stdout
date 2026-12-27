@@ -1,0 +1,12 @@
+slot=32 name=4 field_pair=40 row=72 arc=8 vec=24
+width/null/exact-shape/order/COW and malformed text controls: PASS
+actual-archive: objects=64 lists=13731 rows=45828 nonnull=0
+actual-archive: A1 Stats { live: 13125840, peak: 13125840, allocations: 110380, traffic: 13125840 }
+actual-archive: B1 Stats { live: 3960240, peak: 3960240, allocations: 18724, traffic: 3960240 }
+actual-archive: B2 Stats { live: 3960240, peak: 3960240, allocations: 18724, traffic: 3960240 }
+actual-archive: A2 Stats { live: 13125840, peak: 13125840, allocations: 110380, traffic: 13125840 }
+actual-tls-relax: objects=1 lists=2 rows=2 nonnull=2
+actual-tls-relax: A1 Stats { live: 1064, peak: 1064, allocations: 13, traffic: 1064 }
+actual-tls-relax: B1 Stats { live: 264, peak: 264, allocations: 5, traffic: 264 }
+actual-tls-relax: B2 Stats { live: 264, peak: 264, allocations: 5, traffic: 264 }
+actual-tls-relax: A2 Stats { live: 1064, peak: 1064, allocations: 13, traffic: 1064 }
