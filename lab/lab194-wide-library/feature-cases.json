@@ -1,0 +1,67 @@
+[
+  {
+    "id": "optional-list-signature",
+    "source": "type Witness = {value: Str}\npure f() -> List[Int]? { [1] }\npure main() -> Bool {\n  f() == [1]\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "string-parameter-return",
+    "source": "type Witness = {value: Str}\npure f(s: Str) -> Str { s }\npure main() -> Bool {\n  f(\"a\") == \"a\"\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "string-local",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  var digits = \"\"\n  digits == \"\"\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "str-concat",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  \"a\" + \"b\" == \"ab\"\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "str-byte-len",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  \"123\".byte_len() == 3\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "str-byte-slice-named",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  \"123\".byte_slice(1, length: 1) == \"2\"\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "str-byte-slice-positional",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  \"123\".byte_slice(1, 1) == \"2\"\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "str-parse-int",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  (\"2\".parse_int() ?? 0) == 2\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "regex-matches",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  rx\"^[0-9]+$\".matches(\"10\")\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "pipe-placeholder",
+    "source": "type Witness = {value: Str}\npure inc(i: Int) -> Int { i + 1 }\npure main() -> Bool {\n  (1 |> inc(_)) == 2\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "compound-mul-assign",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  var i = 1\n  for _ in range(4) { i *= 2 }\n  i == 16\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "range-expression",
+    "source": "type Witness = {value: Str}\n\npure main() -> Bool {\n  var i = 0\n  for j in range(1, 4) { i += j }\n  i == 6\n}\nprint main()\n",
+    "expected": true
+  },
+  {
+    "id": "string-return-if",
+    "source": "type Witness = {value: Str}\npure f(digits: Str) -> Str { if digits == \"\" { \"0\" } else { digits } }\npure main() -> Bool {\n  f(\"\") == \"0\"\n}\nprint main()\n",
+    "expected": true
+  }
+]

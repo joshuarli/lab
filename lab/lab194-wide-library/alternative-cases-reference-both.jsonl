@@ -1,0 +1,4 @@
+{"id": "wc-utf8-decode-closure", "mode": "default", "rc": 0, "actual": true, "expected": true, "ok": true, "stdout": "true\n", "stderr": ""}
+{"id": "wc-utf8-decode-closure", "mode": "forced", "rc": 0, "actual": true, "expected": true, "ok": true, "stdout": "true\n", "stderr": ""}
+{"id": "tr-count-run-closure", "mode": "default", "rc": 0, "actual": {"major": 1, "minor": 1}, "expected": {"major": 1, "minor": 1}, "ok": true, "stdout": "{\"major\":1,\"minor\":1}\n", "stderr": ""}
+{"id": "tr-count-run-closure", "mode": "forced", "rc": 0, "actual": {"major": 1, "minor": 1}, "expected": {"major": 1, "minor": 1}, "ok": true, "stdout": "{\"major\":1,\"minor\":1}\n", "stderr": ""}
