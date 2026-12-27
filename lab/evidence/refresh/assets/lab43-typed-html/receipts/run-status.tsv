@@ -1,0 +1,13 @@
+case	arm	status
+adverse	normal	0
+adverse	forced	0
+category-forged	normal	0
+category-forged	forced	0
+category-required	normal	0
+category-required	forced	0
+category-valid	normal	0
+category-valid	forced	0
+donor	normal	0
+donor	forced	0
+typed-template	normal	0
+typed-template	forced	0

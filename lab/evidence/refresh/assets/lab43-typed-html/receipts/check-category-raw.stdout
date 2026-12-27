@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"category-raw.xsh","start_line":12,"start_column":16,"end_line":12,"end_column":21,"labels":[{"style":"primary","file":"category-raw.xsh","start_line":12,"start_column":16,"end_line":12,"end_column":21,"text":"expected EscapedText, found Str"}],"notes":[],"helps":[],"fixes":[]}

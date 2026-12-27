@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"wrong-field-type.xsh","start_line":2,"start_column":18,"end_line":2,"end_column":26,"labels":[{"style":"primary","file":"wrong-field-type.xsh","start_line":2,"start_column":18,"end_line":2,"end_column":26,"text":"expected Str, found Int"}],"notes":[],"helps":[],"fixes":[]}

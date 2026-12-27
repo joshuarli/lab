@@ -1,0 +1,22 @@
+[
+  {
+    "name": "a<&>\"' é%/#?",
+    "source": "src \" & <x>",
+    "latest": "</span> & \"'"
+  },
+  {
+    "name": "@scope/a:~._-",
+    "source": null,
+    "latest": "3.0"
+  },
+  {
+    "name": "empty",
+    "source": "",
+    "latest": "&amp;"
+  },
+  {
+    "name": "漢字🌱+",
+    "source": "µ",
+    "latest": "αβ"
+  }
+]
