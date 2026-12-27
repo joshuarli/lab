@@ -1,0 +1,1274 @@
+{
+  "events": [
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 1,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 1,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "online",
+          "parent": null,
+          "cpu": 7
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 14
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "open",
+      "text": "h01",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 2,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 2,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "online",
+          "parent": null,
+          "cpu": 7
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 3,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 3,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "online",
+          "parent": null,
+          "cpu": 7
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": 88
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "sort",
+      "text": "cpu",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "page",
+      "text": "",
+      "n": 2,
+      "hosts": []
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 4,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 4,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "online",
+          "parent": null,
+          "cpu": 99
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": 5
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "search",
+      "text": "guest-one",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "search",
+      "text": "",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "toggle",
+      "text": "offline",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "toggle",
+      "text": "offline",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "sort",
+      "text": "name",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 5,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 5,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "offline",
+          "parent": null,
+          "cpu": 99
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": 5
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 6,
+      "hosts": []
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 7,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 6,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "online",
+          "parent": null,
+          "cpu": 7
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 14
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "failure",
+      "text": "refresh <failed>& \"'",
+      "n": 7,
+      "hosts": []
+    },
+    {
+      "kind": "failure",
+      "text": "stale fault",
+      "n": 6,
+      "hosts": []
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 8,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 8,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "offline",
+          "parent": null,
+          "cpu": 99
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": 5
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        },
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "offline",
+          "parent": null,
+          "cpu": 99
+        }
+      ]
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 8,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "offline",
+          "parent": null,
+          "cpu": 99
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": 5
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "page",
+      "text": "",
+      "n": 99,
+      "hosts": []
+    },
+    {
+      "kind": "search",
+      "text": "nothing matches",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "search",
+      "text": "",
+      "n": 0,
+      "hosts": []
+    },
+    {
+      "kind": "page",
+      "text": "",
+      "n": 2,
+      "hosts": []
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 9,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 9,
+      "hosts": [
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        }
+      ]
+    },
+    {
+      "kind": "begin",
+      "text": "",
+      "n": 10,
+      "hosts": []
+    },
+    {
+      "kind": "complete",
+      "text": "",
+      "n": 10,
+      "hosts": [
+        {
+          "id": "h01",
+          "name": "node-01",
+          "status": "offline",
+          "parent": null,
+          "cpu": 99
+        },
+        {
+          "id": "h02",
+          "name": "node-02",
+          "status": "online",
+          "parent": null,
+          "cpu": 91
+        },
+        {
+          "id": "h03",
+          "name": "node-03",
+          "status": "online",
+          "parent": null,
+          "cpu": 21
+        },
+        {
+          "id": "h04",
+          "name": "node-04",
+          "status": "online",
+          "parent": null,
+          "cpu": 28
+        },
+        {
+          "id": "h05",
+          "name": "node-05",
+          "status": "online",
+          "parent": null,
+          "cpu": 35
+        },
+        {
+          "id": "h06",
+          "name": "node-06",
+          "status": "online",
+          "parent": null,
+          "cpu": 42
+        },
+        {
+          "id": "h07",
+          "name": "node-07",
+          "status": "online",
+          "parent": null,
+          "cpu": 49
+        },
+        {
+          "id": "h08",
+          "name": "node-08",
+          "status": "online",
+          "parent": null,
+          "cpu": 56
+        },
+        {
+          "id": "h09",
+          "name": "node-09",
+          "status": "online",
+          "parent": null,
+          "cpu": 63
+        },
+        {
+          "id": "h10",
+          "name": "node-10",
+          "status": "online",
+          "parent": null,
+          "cpu": 70
+        },
+        {
+          "id": "h11",
+          "name": "node-11",
+          "status": "online",
+          "parent": null,
+          "cpu": 77
+        },
+        {
+          "id": "h12",
+          "name": "node-12",
+          "status": "online",
+          "parent": null,
+          "cpu": 5
+        },
+        {
+          "id": "g01",
+          "name": "guest-one",
+          "status": "online",
+          "parent": "h01",
+          "cpu": 12
+        },
+        {
+          "id": "g02",
+          "name": "guest-two",
+          "status": "online",
+          "parent": "h02",
+          "cpu": 23
+        },
+        {
+          "id": "z01",
+          "name": "zeta<&\"'",
+          "status": "offline",
+          "parent": null,
+          "cpu": null
+        },
+        {
+          "id": "z02",
+          "name": "zeta-stale",
+          "status": "stale",
+          "parent": null,
+          "cpu": 2
+        }
+      ]
+    },
+    {
+      "kind": "page",
+      "text": "",
+      "n": 0,
+      "hosts": []
+    }
+  ]
+}
