@@ -1,0 +1,260 @@
+{
+  "pinned_execution_sha": "7610df80f6ffbfb2e0864b941f765f176e675cce2a3b62a9e520ba7b4e2047bb",
+  "arms": [
+    {
+      "case": "fixture",
+      "arm": "A",
+      "label": "original",
+      "image_sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+      "image_bytes": 7808,
+      "body_bytes": 7150,
+      "source_count": 2,
+      "symbol_count": 15,
+      "root_len": 48,
+      "root_symbol_count": 3,
+      "manifest_count": 1,
+      "actual_root_occurrences": 5,
+      "activation": false,
+      "manifest_sha": "aaf550606399ed5fb981887e6619540839b65958e6544d189db163bdbfeb6f69",
+      "manifest_rows": {
+        "f": 1
+      },
+      "decision": "held independent middle decoder",
+      "error": "name 'time' is not defined"
+    },
+    {
+      "case": "fixture",
+      "arm": "B",
+      "label": "original",
+      "image_sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+      "image_bytes": 8225,
+      "body_bytes": 7377,
+      "source_count": 2,
+      "symbol_count": 15,
+      "root_len": 86,
+      "root_symbol_count": 3,
+      "manifest_count": 1,
+      "actual_root_occurrences": 6,
+      "activation": false,
+      "manifest_sha": "9e701af3e090fdf79fca5706cc804abfe60eacecdfc92b1a2e2b8adb5e43ccc1",
+      "manifest_rows": {
+        "f": 1
+      },
+      "decision": "held independent middle decoder",
+      "error": "name 'time' is not defined"
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "initial-negative",
+      "image_sha": "ece8165623c566dcb69d76ba517676fb9b1831793a63d4db054c091f661d9794",
+      "image_bytes": 2017,
+      "body_bytes": 1594,
+      "source_count": 2,
+      "symbol_count": 2,
+      "root_len": 47,
+      "root_symbol_count": 1,
+      "manifest_count": 1,
+      "actual_root_occurrences": 1,
+      "activation": false,
+      "manifest_sha": "0f908732dc169751926fb81e1cf09673ea5c13b233b365056a4eeef36f7879b0",
+      "manifest_rows": {
+        "-": 1,
+        "f": 1
+      },
+      "decision": "held independent middle decoder",
+      "error": "name 'time' is not defined"
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-other",
+      "image_sha": "5b69802ca95fc74312b6df10b6871203075ed329662388099d10362ecbbdda6c",
+      "image_bytes": 2008,
+      "body_bytes": 1593,
+      "source_count": 2,
+      "symbol_count": 2,
+      "root_len": 47,
+      "root_symbol_count": 1,
+      "manifest_count": 0,
+      "actual_root_occurrences": 1,
+      "activation": false,
+      "decision": "held original manifest snapshot absent after same-key overwrite",
+      "header_sources": [
+        "<scratch>/lookup/A/entry.xsh",
+        "<scratch>/lookup/A/choice.xsh"
+      ],
+      "root_names": [
+        "<scratch>/lookup/A/other/choice.xsh"
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "A",
+      "label": "symlink-retarget",
+      "image_sha": "0367cb9260de3ad0ec7a4437bc9d2f27b10d17ce8a817b4f8aea18444e208eaa",
+      "image_bytes": 2010,
+      "body_bytes": 1594,
+      "source_count": 2,
+      "symbol_count": 2,
+      "root_len": 47,
+      "root_symbol_count": 1,
+      "manifest_count": 0,
+      "actual_root_occurrences": 1,
+      "activation": false,
+      "decision": "held original manifest snapshot absent after same-key overwrite",
+      "header_sources": [
+        "<scratch>/lookup/A/entry.xsh",
+        "<scratch>/lookup/A/choice.xsh"
+      ],
+      "root_names": [
+        "<scratch>/lookup/A/search/choice.xsh"
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "initial-negative",
+      "image_sha": "8be83b7455db164132b7e4e271f54a124e325ea7e10d1d45f6716da965255a7c",
+      "image_bytes": 2169,
+      "body_bytes": 1632,
+      "source_count": 2,
+      "symbol_count": 2,
+      "root_len": 85,
+      "root_symbol_count": 1,
+      "manifest_count": 1,
+      "actual_root_occurrences": 1,
+      "activation": false,
+      "manifest_sha": "9b8ec622efb3828074f2ca40541a16408689bd05de1ef0dc64857c091acac0ff",
+      "manifest_rows": {
+        "-": 1,
+        "f": 1
+      },
+      "decision": "held independent middle decoder",
+      "error": "name 'time' is not defined"
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-other",
+      "image_sha": "6793c94e7d022cda6a54d4b01243eae9a9a704e040f65f52854ca919229f4b5c",
+      "image_bytes": 2160,
+      "body_bytes": 1631,
+      "source_count": 2,
+      "symbol_count": 2,
+      "root_len": 85,
+      "root_symbol_count": 1,
+      "manifest_count": 0,
+      "actual_root_occurrences": 1,
+      "activation": false,
+      "decision": "held original manifest snapshot absent after same-key overwrite",
+      "header_sources": [
+        "<scratch>/lookup/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh",
+        "<scratch>/lookup/B-unequal-origin-abcdefghijklmnopqrstuv/choice.xsh"
+      ],
+      "root_names": [
+        "<scratch>/lookup/B-unequal-origin-abcdefghijklmnopqrstuv/other/choice.xsh"
+      ]
+    },
+    {
+      "case": "lookup",
+      "arm": "B",
+      "label": "symlink-retarget",
+      "image_sha": "36a7bee9725d3419f20783daef1aa20dea8aa6b725c5e2b5a1a656e4a8357556",
+      "image_bytes": 2162,
+      "body_bytes": 1632,
+      "source_count": 2,
+      "symbol_count": 2,
+      "root_len": 85,
+      "root_symbol_count": 1,
+      "manifest_count": 0,
+      "actual_root_occurrences": 1,
+      "activation": false,
+      "decision": "held original manifest snapshot absent after same-key overwrite",
+      "header_sources": [
+        "<scratch>/lookup/B-unequal-origin-abcdefghijklmnopqrstuv/entry.xsh",
+        "<scratch>/lookup/B-unequal-origin-abcdefghijklmnopqrstuv/choice.xsh"
+      ],
+      "root_names": [
+        "<scratch>/lookup/B-unequal-origin-abcdefghijklmnopqrstuv/search/choice.xsh"
+      ]
+    },
+    {
+      "case": "xts",
+      "arm": "A",
+      "label": "scanner",
+      "image_sha": "00715dfb4b296897422863f00d605bb4b6a8de48d9837592819792b2e88ba8e9",
+      "image_bytes": 12650663,
+      "body_bytes": 12631403,
+      "source_count": 12,
+      "symbol_count": 994,
+      "root_len": 44,
+      "root_symbol_count": 54,
+      "manifest_count": 1,
+      "actual_root_occurrences": 147,
+      "activation": false,
+      "manifest_sha": "2d952259b207bb1e64982f2a53c56d08cfeaa92cdb6609139c2986ed0742ac34",
+      "manifest_rows": {
+        "-": 17,
+        "f": 9,
+        "s": 2,
+        "a": 9
+      },
+      "decision": "held independent middle decoder",
+      "error": "name 'time' is not defined"
+    },
+    {
+      "case": "xts",
+      "arm": "B",
+      "label": "scanner",
+      "image_sha": "43e8344852b943b71f92d27b44c95a1168b3dcc3e842dcf002fdde75c7b19e1a",
+      "image_bytes": 12658681,
+      "body_bytes": 12636989,
+      "source_count": 12,
+      "symbol_count": 994,
+      "root_len": 82,
+      "root_symbol_count": 54,
+      "manifest_count": 1,
+      "actual_root_occurrences": 147,
+      "activation": false,
+      "manifest_sha": "1fde837b98889feaf5aaec698660b738548483b64a64c7fbaaa3d7f04f4d6613",
+      "manifest_rows": {
+        "-": 17,
+        "f": 9,
+        "s": 2,
+        "a": 9
+      },
+      "decision": "held independent middle decoder",
+      "error": "name 'time' is not defined"
+    }
+  ],
+  "pairs": {
+    "fixture": {
+      "root_len_delta": 38,
+      "body_size_delta": 227,
+      "both_plan_decoded": false,
+      "decisions": [
+        "held independent middle decoder",
+        "held independent middle decoder"
+      ]
+    },
+    "lookup": {
+      "root_len_delta": 38,
+      "body_size_delta": 38,
+      "both_plan_decoded": false,
+      "decisions": [
+        "held independent middle decoder",
+        "held independent middle decoder"
+      ]
+    },
+    "xts": {
+      "root_len_delta": 38,
+      "body_size_delta": 5586,
+      "both_plan_decoded": false,
+      "decisions": [
+        "held independent middle decoder",
+        "held independent middle decoder"
+      ]
+    }
+  }
+}
