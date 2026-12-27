@@ -25,7 +25,7 @@ pure ident(text: Str) -> Bool {
 }
 
 pure atom(t: lexer.Token) -> Bool {
-  return true when t.tag == 12 or t.tag == 6
+  return true when t.tag in [12, 6, 13]
   return ident(t.lexeme) or schemas.type_name(t.lexeme) when t.tag == 0
   if t.tag == 3 {
     for i in range(t.lexeme.byte_len()) {
@@ -38,6 +38,7 @@ pure atom(t: lexer.Token) -> Bool {
 }
 
 pure power(op: Str) -> Int {
+  return 0 when op == "|>"
   return 1 when op in ["??", "or"]
   return 2 when op == "and"
   return 3 when op in ["==", "!="]
@@ -114,7 +115,7 @@ pure prefix(tokens: List[lexer.Token], at: Int, depth: Int) -> Parsed {
     }
     return Parsed(true,next,[node("qualified",name,t.start,tokens[next - 1].end,arity)] + args)
   }
-  return Parsed(true, at + 1, [node(if t.tag == 12 { "bytes" } else if t.tag == 6 { "text" } else { "atom" }, t.lexeme, t.start, t.end, 0)]) when atom(t)
+  return Parsed(true, at + 1, [node(if t.tag == 12 { "bytes" } else if t.tag == 6 { "text" } else if t.tag == 13 { "regex" } else { "atom" }, t.lexeme, t.start, t.end, 0)]) when atom(t)
   if t.lexeme in ["!", "-"] {
     let right = expression(tokens, at + 1, 9, depth + 1)
     return right unless right.ok
@@ -178,8 +179,16 @@ pure call_suffix(tokens: List[lexer.Token], left: Parsed, depth: Int, opening: I
   var children = left.nodes
   var arity = 1
   while at < tokens.len() and tokens[at].lexeme != ")" {
+    var label = ""
+    let label_at = at
+    if at + 1 < tokens.len() and tokens[at + 1].lexeme == ":" {
+      return failed(at) unless method == "byte_slice" and arity == 2 and tokens[at].lexeme == "length"
+      label = tokens[at].lexeme
+      at += 2
+    }
     let arg = expression(tokens, at, 0, depth + 1)
     return arg unless arg.ok
+    if label != "" { children += [node("named-argument", label, tokens[label_at].start, arg.nodes[0].end, 1)] }
     children += arg.nodes
     arity += 1
     at = arg.next
@@ -222,7 +231,7 @@ pure expression(tokens: List[lexer.Token], at: Int, minimum: Int, depth: Int) ->
         left = Parsed(true, suffix_at + 2, [node("field", field.lexeme, left.nodes[0].start, field.end, 1)] + left.nodes)
         continue
       }
-      return failed(suffix_at) when suffix_at + 2 >= tokens.len() or tokens[suffix_at + 1].lexeme not in ["byte_at", "len"] or tokens[suffix_at + 2].lexeme != "("
+      return failed(suffix_at) when suffix_at + 2 >= tokens.len() or tokens[suffix_at + 1].lexeme not in ["byte_at", "len", "byte_len", "byte_slice", "parse_int", "matches"] or tokens[suffix_at + 2].lexeme != "("
       return failed(suffix_at) unless left.nodes[0].end == t.start and t.end == tokens[suffix_at + 1].start and tokens[suffix_at + 1].end == tokens[suffix_at + 2].start
       left = call_suffix(tokens, left, depth, suffix_at + 2, tokens[suffix_at + 1].lexeme)
       return left unless left.ok

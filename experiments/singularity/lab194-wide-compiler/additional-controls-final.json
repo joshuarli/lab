@@ -1,0 +1,346 @@
+[
+  {
+    "id": "concat-utf8",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"é\" + \"雪\" == \"é雪\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "concat-empty",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"\" + \"a\" == \"a\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "concat-false",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"a\" + \"b\" == \"ba\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "concat-wrong-type",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"a\" + 1 == \"a1\" }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "byte-len-utf8",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"é雪\".byte_len() == 5 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "byte-len-empty",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"\".byte_len() == 0 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "byte-len-false",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"é\".byte_len() == 1 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "byte-len-arity",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"a\".byte_len(0) == 1 }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "slice-named",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"é雪\".byte_slice(2, length: 99) == \"雪\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "slice-empty",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(3, length: 0) == \"\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "slice-positional",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(1, 1) == \"b\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "slice-rest",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(1) == \"bc\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "slice-false",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(1, 1) == \"c\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "slice-label",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(1, unknown: 1) == \"b\" }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "slice-length-string",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(1, length: \"n\") == \"b\" }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "slice-split-scalar",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"é\".byte_slice(1,1) == \"\" }\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "text-byte-slice"
+  },
+  {
+    "id": "slice-negative-offset",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(- 1, 1) == \"\" }\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "text-byte-slice"
+  },
+  {
+    "id": "slice-past-end",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(4, 1) == \"\" }\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "text-byte-slice"
+  },
+  {
+    "id": "slice-negative-length",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"abc\".byte_slice(1, - 1) == \"\" }\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "text-byte-slice"
+  },
+  {
+    "id": "parse-int-valid",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { (\"  +0x10 \".parse_int() ?? 0) == 16 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "parse-int-invalid",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { (\"nope\".parse_int() ?? 17) == 17 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "parse-int-overflow",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { (\"9223372036854775808\".parse_int() ?? 19) == 19 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "parse-int-false",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { (\"12\".parse_int() ?? 0) == 13 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "parse-int-arity",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { (\"12\".parse_int(1) ?? 0) == 12 }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "parse-int-wrong-fallback",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { (\"12\".parse_int() ?? \"nope\") == \"12\" }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "regex-match-unrelated",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { rx\"^a[bc]+$\".matches(\"abbc\") }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "regex-match-false",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { rx\"^a[bc]+$\".matches(\"abx\") }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "regex-empty-match",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { rx\"^$\".matches(\"\") }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "regex-receiver",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { \"a\".matches(\"a\") }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "regex-argument",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { rx\"a\".matches(1) }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "optional-list-some",
+    "source": "type Witness = {value: Str}\npure pick(flag: Bool) -> List[Int]? { return null when !flag; [2] }\npure main() -> Bool { pick(true) == [2] }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "optional-list-none",
+    "source": "type Witness = {value: Str}\npure pick(flag: Bool) -> List[Int]? { return null when !flag; [2] }\npure main() -> Bool { pick(false) == null }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "optional-list-false",
+    "source": "type Witness = {value: Str}\npure pick() -> List[Int]? { null }\npure main() -> Bool { pick() == [] }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "optional-list-empty",
+    "source": "type Witness = {value: Str}\npure pick() -> List[Int]? { [] }\npure main() -> Bool { pick() != null }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "optional-list-pass",
+    "source": "type Witness = {value: Str}\npure take(value: List[Int]?) -> Bool { value == [1] }\npure main() -> Bool { take([1]) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "optional-wrong-operand",
+    "source": "type Witness = {value: Str}\npure main() -> Bool { let x = 1; x == null }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "pipe-unary",
+    "source": "type Witness = {value: Str}\npure inc(i: Int) -> Int { i + 1 }\npure main() -> Bool { (1 |> inc(_)) == 2 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "pipe-first",
+    "source": "type Witness = {value: Str}\npure plus(a: Int, b: Int) -> Int { a + b }\npure main() -> Bool { (1 |> plus(_, 2)) == 3 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "pipe-false",
+    "source": "type Witness = {value: Str}\npure plus(a: Int, b: Int) -> Int { a + b }\npure main() -> Bool { (1 |> plus(_, 2)) == 4 }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "pipe-duplicate",
+    "source": "type Witness = {value: Str}\npure plus(a: Int,b: Int) -> Int { a + b }\npure main() -> Bool { (1 |> plus(_, _)) == 2 }\nprint main()\n",
+    "oracle": "refuse",
+    "reference_status": 2,
+    "reference_stdout": "",
+    "reference_error": "checker"
+  },
+  {
+    "id": "tail-if-then",
+    "source": "type Witness = {value: Str}\npure f(flag: Bool) -> Str { if flag { \"a\" } else { \"b\" } }\npure main() -> Bool { f(true) == \"a\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tail-if-else",
+    "source": "type Witness = {value: Str}\npure f(flag: Bool) -> Str { if flag { \"a\" } else { \"b\" } }\npure main() -> Bool { f(false) == \"b\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "tail-if-false",
+    "source": "type Witness = {value: Str}\npure f(flag: Bool) -> Str { if flag { \"a\" } else { \"b\" } }\npure main() -> Bool { f(false) == \"a\" }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  }
+]
