@@ -54,3 +54,7 @@ no changes to model.
 
 V2 also checker-rejected (exit 2) at detached `else`; V3 joins the `} else`
 on one line, otherwise exact same source and expectations. No execution yet.
+
+V3 check also rejected direct `.size` access on narrowed error (exit 2). V4
+uses the documented exact error payload pattern `Err(RowError.Partial {size})`
+and the same payload assertion. No runtime trial yet; no altered prediction.
