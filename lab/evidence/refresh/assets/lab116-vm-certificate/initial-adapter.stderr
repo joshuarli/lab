@@ -1,0 +1,24 @@
+err[parse.expected-expression]: expected expression
+  export.xsh:6:45
+    print ${json.encode({id: case.id, program:, verified: pipeline.verify_program(program)})?}
+                                              ^ expected expression
+
+err[parse.expected-token]: expected `)` after call arguments
+  export.xsh:6:45
+    print ${json.encode({id: case.id, program:, verified: pipeline.verify_program(program)})?}
+                                              ^ expected `)` after call arguments
+
+err[parse.expected-token]: expected `}` after interpolation
+  export.xsh:6:45
+    print ${json.encode({id: case.id, program:, verified: pipeline.verify_program(program)})?}
+                                              ^ expected `}` after interpolation
+
+err[parse.expected-expression]: expected expression
+  export.xsh:6:90
+    print ${json.encode({id: case.id, program:, verified: pipeline.verify_program(program)})?}
+                                                                                           ^ expected expression
+
+err[parse.expected-expression]: expected expression
+  export.xsh:7:1
+  }
+  ^ expected expression
