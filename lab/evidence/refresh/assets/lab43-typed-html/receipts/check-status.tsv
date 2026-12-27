@@ -1,0 +1,12 @@
+case	status
+adverse	0
+category-forged	0
+category-raw	2
+category-required	0
+category-structural	2
+category-valid	0
+category-wrong	2
+donor	0
+missing-field	2
+typed-template	0
+wrong-field-type	2

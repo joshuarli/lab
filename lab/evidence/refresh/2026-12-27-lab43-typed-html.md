@@ -106,3 +106,138 @@ escaping/safe constructors over new syntax. If type boundaries cannot
 express a necessary invariant, describe the missing mechanism narrowly,
 do not invent a generalized framework or claim HTML/URL safety outside
 these exact contexts.
+
+## Results
+
+Exact prereg pushed `ebb2822734484def5aea0a1cbc863845bbd56e0f` before
+all XSH checking and execution. **11/11 checker expectations, 12/12
+actual runtime arms exit0**, all normal/forced pairs byte-identical
+(stdout/stderr; all empty stderr). No fixture repairs, no browser,
+compiler build, real frontend/consumer code execution, network access
+from fixture, author models or production changes.
+
+### Actual Stuff fragment: ordinary typed code suffices
+
+Eight original golden search-result li rows, **1789 bytes including
+one print newline**, match byte-for-byte in both execution modes:
+SHA-256 `8c3d3d341f41c6b5c81db6192dbaebfa75eab432894832b762e838733a34e7c7`.
+Four independent adverse rows, **1069 bytes**, likewise exact in both:
+`ecb57d8647889e0c14da09737bac4b51f42bc7837a14734187cbc021f02dd312`.
+
+The actual donor index and catalog source SHA-256 are respectively
+`a1340410447e4ce0fbcad1a2a8ab7b19a85cf4adf3f9fe02a18a39dd7bbfe205` and
+`9035df6aed90b78574a671fd4d05af5913ec8050430a3eb36ddff84a40b95ba9`.
+Input projection SHA `1c96a08c9464b106547b495bf9ee51b01ab1d15be2ac70159b47d204a7e0c536`;
+adverse data SHA `396a1ac01248681b4c9101af8bf22d49e921df39b36a67b6951f66f564169529`.
+The source-independent reference uses the original golden literal capture
+for actual rows and Python's html.escape/urllib.parse.quote for the
+separately authored adverse rows. A portable verifier reproduced all
+frozen oracle bytes; the XSH candidate does not derive output from
+either reference. Real source owner code was not run.
+
+The 30-line pure row renderer takes typed record data, preserves ordering,
+escapes all five HTML characters, and deliberately percent-encodes
+fragment UTF-8 bytes *before* HTML attribute escaping. In this donor
+quoted-attribute and text contexts use the same five character escape
+policy, but their semantic contexts remain distinct from URLs. Source
+null versus empty string remains distinct in note and fragment; e.g.
+missing source gives #cargo/@scope/a:~._- and plain Cargo, whereas empty
+source retains #cargo//empty and the Cargo · note. The already entity-like
+input "&amp;" is escaped as "&amp;amp;" to preserve its literal text,
+not trusted or decoded. Non-ASCII UTF-8, percent, space, markup and quotes
+inside source/name and HTML delimiters match exact independent expected
+bytes. This is a small actual rendered fragment, not full Stuff page,
+registry validator or frontend port/performance result.
+
+### What existing type checking guarantees (and does not)
+
+| Case | Check status | Evidence |
+| --- | ---: | --- |
+| valid nominal typed wrapper call | 0 | exact escaped span |
+| swapped EscapedText and QuotedAttr carrying equal record shape | 2 | two check.type-mismatch diagnostics |
+| raw Str passed as EscapedText | 2 | check.type-mismatch |
+| ordinary same-shape record passed as EscapedText | 2 | check.type-mismatch |
+| direct EscapedText constructor containing raw markup | 0 | exact inert output includes raw markup |
+| Any record explicitly require(EscapedText) containing raw markup | 0 | same raw output |
+| unknown field of typed record | 2 | check.unknown-field, named missing field |
+| typed constructor given Int instead of Str | 2 | check.type-mismatch |
+
+The valid category control's stdout is
+`<span title="&quot;&amp;">&lt;x&gt;</span>\n` (SHA
+`9d05130794b4914492b66ad0c8be588f0e1046f0bcf40e8fb1f943024a265df8`).
+Both forged provenance controls print
+`<span title="&quot;&amp;"><x></span>\n` (SHA
+`70ea9e741271a301c4fc377ed7ca12c2ebf69463cdaa9a6243e4b69527805dba`).
+These are correct nominal-type semantics, not a language defect or
+demonstrated exploit: the explicit constructor and shape-only require
+convey nominal identity without proving the escaped-content property.
+No output was inserted into a page or interpreted by a browser.
+
+### Existing template.render is a text renderer, not HTML proof
+
+The actual typed Model input is accepted at the Any API boundary.
+Template render itself accepts checked source syntax and locates runtime
+errors; ordinary dynamic fields are not statically verified despite
+the typed input. The exact bytes (both routes) from the tiny
+template control show unescaped "<x>" and double quotes in text and
+the quoted attribute; using quote still introduces JSON backslash
+escaping, which does not become HTML escaping. The two independent
+failures report:
+
+    template:2:5: missing field `missing`
+    template:1:15: unknown function `unknown`
+
+See exact raw output. Syntax check of an unreachable
+template branch still fails at parse time as designed, while missing
+typed record fields are caught by the XSH checker in the ordinary
+expression form. The template output SHA-256 is
+`d5dca0d624dd13b7eba95a76f02c5848974ede758f779ddaaea4cfac3e2b8c0d`.
+Do not change the generic template's existing raw text contract or call
+this a regression.
+
+## Decision
+
+Existing typed records and pure XSH rendering functions suffice for the
+measured actual fragment. **No grammar/language extension or frontend
+framework is justified by these experiments.** For repeat callers,
+library-level narrowly contextual serialization is the first opportunity:
+take ordinary raw values, handle text and quoted attributes explicitly,
+apply domain-specific fragment encoding before attribute serialization,
+and keep static markup separate. Escape at the rendering boundary rather
+than trust nominal wrapper names or Any/require conversion. Distinct
+nominal argument categories can catch accidental static mistakes but not
+establish safety as long as a caller can construct/require the raw
+record; an opaque/validated escape provenance contract would need a
+separate actual module-boundary qualification before promising it, so
+do not invent one here. Prefer the simple existing typed input and
+escaping functions when they already work.
+
+Scope limits: exact HTML text and double-quoted attribute entities,
+relative fragment policy and deterministic ordering only. No tag or
+attribute name injection, NUL/control normalization, event attributes,
+CSS, JavaScript, raw trusted HTML, arbitrary URL scheme validation,
+browser parsing, DOM, accessibility, dynamic rendering, load,
+performance, frontend author throughput or general sanitization
+qualification. No production integration proposal based solely on these
+small controls.
+
+## Evidence and reproduction
+
+[Assets](assets/lab43-typed-html/) freeze all 11 checker fixtures, two
+inputs and both output oracles, statuses, exact diagnostic stdout,
+all runtime stdout/stderr, and raw checksum ledger (checker timing
+stderr hashes only; no timing claim). The prereg manifest remains valid.
+Final archive SHA256SUMS digest
+`1385246f019b7bf05a50564d994b1676f8e571944d3d75f3eb015fc6b7af5efa`
+(59 entries), verified. The included verify-oracles.py reproduces
+the prereg donor extraction and independently calculated adverse oracle
+using the exact frozen donor directory, not XSH or real product code.
+
+To reproduce: verify both XSH binary digests, then copy exact controls
+to private scratch, verify PREREG-SHA256SUMS, use
+`XSH_PREPARED_CACHE=off xsht check --format json FILE` with each source
+(30s maximum). For the six accepted synthetic/data-driven controls only,
+`XSH_PREPARED_CACHE=off xsh FILE`, normal and forced frames using
+XSH_INTERNAL_TEST_FORCE_FRAMES=1, private module path/cwd. Compare actual
+outputs byte-for-byte with fixtures and raw receipts. No real code,
+HTML or author program execution.
