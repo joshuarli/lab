@@ -1,0 +1,177 @@
+[
+  {
+    "id": "record-constant",
+    "source": "type Count = {major: Int, minor: Int}\nconst ZERO = {major: 0, minor: 0}\npure main() -> Int {\n  ZERO.major+ZERO.minor\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "typed-tail-if-else-if",
+    "source": "type Count = {major: Int, minor: Int}\npure main() -> Int {\n  if false { -1 } else if true { 0 } else { 1 }\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "actual-compare-alone",
+    "source": "type Count = {major: Int, minor: Int}\npure compare(a: Count, b: Count) -> Int {\n  if a.major < b.major or (a.major == b.major and a.minor < b.minor) { -1 } else if a == b { 0 } else { 1 }\n}\npure main() -> Int {\n  compare({major: 3, minor: 4}, {major: 3, minor: 4})\n}\nprint main()\n",
+    "expected": 0,
+    "oracle": "success"
+  },
+  {
+    "id": "actual-subtract-alone",
+    "source": "type Count = {major: Int, minor: Int}\npure subtract(a: Count, b: Count) -> Count {\n  let borrow = if a.minor < b.minor { 1 } else { 0 }\n  {major: a.major - b.major - borrow, minor: a.minor - b.minor + borrow * 1000000000}\n}\npure main() -> Count {\n  subtract({major: 1, minor: 0}, {major: 0, minor: 1})\n}\nprint (json.encode(main())?)\n",
+    "expected": {
+      "major": 0,
+      "minor": 999999999
+    },
+    "oracle": "success"
+  },
+  {
+    "id": "constant-field-wrong",
+    "source": "type Count = {major: Int, minor: Int}\nconst ZERO = {major: 0, minor: 0}\npure main() -> Int {\n  ZERO.other\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "conditional-wrong-kind",
+    "source": "pure main() -> Int {\n  let n: Int = if true { 1 } else { \"bad\" }\n  n\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "constant-ordinary",
+    "source": "const TWO = 2\npure main() -> Int {\n  TWO+1\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "scope-hold"
+  },
+  {
+    "id": "int-if-expression",
+    "source": "pure main() -> Int {\n  let n = if true { 1 } else { 2 }\n  n\n}\nprint main()\n",
+    "expected": 1,
+    "oracle": "scope-hold"
+  },
+  {
+    "id": "int-if-expression-false",
+    "source": "pure main() -> Int {\n  let n = if false { 1 } else { 2 }\n  n\n}\nprint main()\n",
+    "expected": 2,
+    "oracle": "scope-hold"
+  },
+  {
+    "id": "stage3-record-constant-permuted-twice",
+    "source": "type Count = {major: Int, minor: Int}\nconst OFFSET = {minor: 7, major: 2}\npure main() -> Int {\n  OFFSET.major*100+OFFSET.minor + OFFSET.major\n}\nprint main()\n",
+    "expected": 209,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-constant-local-shadow",
+    "source": "type Count = {major: Int, minor: Int}\nconst origin = {major: 6, minor: 9}\npure main() -> Int {\n  let origin = {major: 1, minor: 4}\n  origin.major*100+origin.minor\n}\nprint main()\n",
+    "expected": 104,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-compare-less",
+    "source": "type Count = {major: Int, minor: Int}\npure compare(a: Count, b: Count) -> Int {\n  if a.major < b.major or (a.major == b.major and a.minor < b.minor) { -1 } else if a == b { 0 } else { 1 }\n}\npure main() -> Int {\n  compare({major: 0, minor: 1}, {major: 1, minor: 0})\n}\nprint main()\n",
+    "expected": -1,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-compare-greater",
+    "source": "type Count = {major: Int, minor: Int}\npure compare(a: Count, b: Count) -> Int {\n  if a.major < b.major or (a.major == b.major and a.minor < b.minor) { -1 } else if a == b { 0 } else { 1 }\n}\npure main() -> Int {\n  compare({major: 2, minor: 0}, {major: 1, minor: 999999999})\n}\nprint main()\n",
+    "expected": 1,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-subtract-no-borrow",
+    "source": "type Count = {major: Int, minor: Int}\npure subtract(a: Count, b: Count) -> Count {\n  let borrow = if a.minor < b.minor { 1 } else { 0 }\n  {major: a.major - b.major - borrow, minor: a.minor - b.minor + borrow * 1000000000}\n}\npure main() -> Count {\n  subtract({major: 3, minor: 8}, {major: 1, minor: 4})\n}\nprint (json.encode(main())?)\n",
+    "expected": {
+      "major": 2,
+      "minor": 4
+    },
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-lazy-true",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count, b: Count) -> Int {\n  let n = if a.minor < b.minor { 7 } else { 10 / a.major }\n  n\n}\npure main() -> Int {\n  pick({major: 0, minor: 1}, {major: 0, minor: 2})\n}\nprint main()\n",
+    "expected": 7,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-lazy-false",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count, b: Count) -> Int {\n  let n = if a.minor < b.minor { 10 / a.major } else { 8 }\n  n\n}\npure main() -> Int {\n  pick({major: 0, minor: 5}, {major: 0, minor: 2})\n}\nprint main()\n",
+    "expected": 8,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-selected-branch-division-fault",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count, b: Count) -> Int {\n  let n = if a.minor < b.minor { 10 / a.major } else { 8 }\n  n\n}\npure main() -> Int {\n  pick({major: 0, minor: 1}, {major: 0, minor: 2})\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "runtime",
+    "reference_error": "division-by-zero"
+  },
+  {
+    "id": "stage3-tail-chain-lazy-equal",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count, b: Count) -> Int {\n  if a.minor < b.minor { 1 } else if a.minor == b.minor { 2 } else { 10 / a.major }\n}\npure main() -> Int {\n  pick({major: 0, minor: 2}, {major: 0, minor: 2})\n}\nprint main()\n",
+    "expected": 2,
+    "oracle": "success"
+  },
+  {
+    "id": "stage3-if-condition-int",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count, b: Count) -> Int {\n  let n = if a.minor { 1 } else { 2 }\n  n\n}\npure main() -> Int {\n  pick({major: 0, minor: 1}, {major: 0, minor: 2})\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-if-branch-mismatch",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count, b: Count) -> Int {\n  let n = if a.minor < b.minor { 1 } else { false }\n  n\n}\npure main() -> Int {\n  pick({major: 0, minor: 1}, {major: 0, minor: 2})\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-if-missing-else",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count) -> Int {\n  let n = if a.minor == 1 { 1 }\n  n\n}\npure main() -> Int {\n  pick({major: 0, minor: 1})\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-tail-chain-branch-mismatch",
+    "source": "type Count = {major: Int, minor: Int}\npure pick(a: Count) -> Int {\n  if a.minor < 2 { 1 } else if a.minor == 2 { false } else { 3 }\n}\npure main() -> Int {\n  pick({major: 0, minor: 1})\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-constant-wrong-field-kind",
+    "source": "type Count = {major: Int, minor: Int}\nconst OFFSET = {major: 0, minor: false}\npure main() -> Int {\n  OFFSET.major+OFFSET.minor\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-constant-assignment",
+    "source": "type Count = {major: Int, minor: Int}\nconst OFFSET = {major: 1, minor: 3}\npure main() -> Int {\n  OFFSET = {major: 2, minor: 4}\n  OFFSET.minor\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-constant-duplicate",
+    "source": "type Count = {major: Int, minor: Int}\nconst OFFSET = {major: 1, minor: 3}\nconst OFFSET = {major: 2, minor: 4}\npure main() -> Int {\n  OFFSET.minor\n}\nprint main()\n",
+    "expected": null,
+    "oracle": "refuse"
+  },
+  {
+    "id": "stage3-schema-scalar-constant-held",
+    "source": "type Count = {major: Int, minor: Int}\nconst OFFSET = 2\npure main() -> Int {\n  OFFSET+1\n}\nprint main()\n",
+    "expected": 3,
+    "oracle": "scope-hold"
+  },
+  {
+    "id": "stage3-nonliteral-record-constant-held",
+    "source": "type Count = {major: Int, minor: Int}\nconst OFFSET = {major: 1+1, minor: 3}\npure main() -> Int {\n  OFFSET.major+OFFSET.minor\n}\nprint main()\n",
+    "expected": 5,
+    "oracle": "scope-hold"
+  },
+  {
+    "id": "stage3-ambiguous-record-constant-held",
+    "source": "type Count = {major: Int, minor: Int}\ntype Other = {major: Int, minor: Int}\nconst OFFSET = {major: 1, minor: 2}\npure main() -> Int {\n  OFFSET.minor\n}\nprint main()\n",
+    "expected": 2,
+    "oracle": "scope-hold"
+  }
+]

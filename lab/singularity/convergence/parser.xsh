@@ -314,8 +314,51 @@ pure widened_list(tokens: List[lexer.Token], nodes: List[Node]) -> Int {
   -1
 }
 
+# Direct bounded conditional initializer only. Each slice uses the same
+# ordinary Pratt parser and the original total preframed budget.
+pure conditional_close(tokens: List[lexer.Token], open: Int) -> Int {
+  var depth = 0
+  for i in range(open,tokens.len()) {
+    if tokens[i].lexeme == "{" { depth += 1 }
+    if tokens[i].lexeme == "}" {
+      depth -= 1
+      return i when depth == 0
+    }
+  }
+  -1
+}
+pure int_value_if(tokens: List[lexer.Token]) -> ParseResult {
+  return refuse("conditional-budget") when tokens.len() > 96 or [t for t in tokens if t.lexeme in ["(","[","{"]].len() > 16 or [t for t in tokens if power(t.lexeme) >= 0].len() > 24
+  var first = -1
+  var groups = 0
+  for i in range(1,tokens.len()) {
+    let t = tokens[i].lexeme
+    if t == "{" and groups == 0 { first = i; break }
+    if t in ["(","["] { groups += 1 }
+    if t in [")","]"] { groups -= 1 }
+    return refuse("conditional-syntax") when groups < 0
+  }
+  return refuse("conditional-syntax") when first <= 1
+  let yes_end = conditional_close(tokens,first)
+  return refuse("conditional-syntax") when yes_end <= first + 1 or yes_end + 2 >= tokens.len() or tokens[yes_end + 1].lexeme != "else" or tokens[yes_end + 2].lexeme != "{"
+  let no_start = yes_end + 2
+  let no_end = conditional_close(tokens,no_start)
+  return refuse("conditional-syntax") when no_end <= no_start + 1 or no_end != tokens.len() - 1
+  let condition_tokens = tokens[1..first]
+  let yes_tokens = tokens[first + 1..yes_end]
+  let no_tokens = tokens[no_start + 1..no_end]
+  return refuse("conditional-scope") unless ordinary_slice(condition_tokens) and ordinary_slice(yes_tokens) and ordinary_slice(no_tokens)
+  let condition = expression(condition_tokens,0,0,0)
+  let yes = expression(yes_tokens,0,0,0)
+  let no = expression(no_tokens,0,0,0)
+  return refuse("conditional-syntax") unless condition.ok and yes.ok and no.ok and condition.next == condition_tokens.len() and yes.next == yes_tokens.len() and no.next == no_tokens.len()
+  let head = node("int-if-value","if",tokens[0].start,tokens[-1].end,3)
+  ParseResult(true,"",[head] + condition.nodes + yes.nodes + no.nodes)
+}
+
 ## Parse a complete preframed expression token slice retaining original source offsets.
-export pure parse_tokens(tokens: List[lexer.Token], allow_record_lists = false) -> ParseResult {
+export pure parse_tokens(tokens: List[lexer.Token], allow_record_lists = false, allow_conditionals = false) -> ParseResult {
+  return int_value_if(tokens) when allow_conditionals and !tokens.is_empty() and tokens[0].lexeme == "if"
   if ordinary_slice(tokens) {
     let parsed = expression(tokens, 0, 0, 0)
     return refuse("syntax") unless parsed.ok and parsed.next == tokens.len()

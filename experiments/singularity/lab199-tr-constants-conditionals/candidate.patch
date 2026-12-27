@@ -1,0 +1,560 @@
+--- a/pipeline.xsh
++++ b/pipeline.xsh
+@@ -17,6 +17,8 @@
+ ## Execution result with explicit semantic error class, no partial output.
+ export type Execution = {ok: Bool, error: Str, value: Value}
+ 
++# Closed constants are source-local typed literal IR, never a runtime store.
++type Constant = {name: Str, kind: Str, code: List[Instruction]}
+ type Local = {name: Str, kind: Str, mutable: Bool, slot: Int}
+ type Expr = {ok: Bool, reason: Str, next: Int, kind: Str, code: List[Instruction]}
+ const max_int = 9223372036854775807
+@@ -87,13 +89,13 @@
+   }
+   null
+ }
+-pure variant_expression(nodes: List[parser.Node], next_at: Int, arity: Int, owner: Int, variant: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema]) -> Expr {
++pure variant_expression(nodes: List[parser.Node], next_at: Int, arity: Int, owner: Int, variant: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], constants: List[Constant] = []) -> Expr {
+   let fs=all[owner].variants[variant].fields
+   return expr_fail("variant-arity",next_at) unless arity==fs.len()
+   var next=next_at
+   var code: List[Instruction] = []
+   for f in fs {
+-    let value=expression(nodes,next,locals,functions,all,f.kind)
++    let value=expression(nodes,next,locals,functions,all,f.kind, constants: constants)
+     return value unless value.ok
+     return expr_fail("variant-field-type",next_at) unless value.kind==f.kind
+     next=value.next
+@@ -104,14 +106,27 @@
+ # Optional List values retain the same payload layout and a separate present
+ # bit. Contextual lifts are explicit typed instructions; old nonoptional IR
+ # stays byte-identical.
+-pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected = "") -> Expr {
+-  let value = expression_raw(nodes, at, locals, functions, all, expected)
++pure expression(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected = "", constants: List[Constant] = []) -> Expr {
++  let value = expression_raw(nodes, at, locals, functions, all, expected, constants: constants)
+   return expr_ok(value.next, "List[Int]?", value.code + [instruction("optional-list-some")]) when value.ok and expected == "List[Int]?" and value.kind == "List[Int]"
+   value
+ }
+-pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected: Str) -> Expr {
++pure expression_raw(nodes: List[parser.Node], at: Int, locals: List[Local], functions: List[Compiled], all: List[schemas.Schema], expected: Str, constants: List[Constant]) -> Expr {
+   return expr_fail("tree", at) when at >= nodes.len()
+   let node = nodes[at]
++  if node.kind == "int-if-value" {
++    return expr_fail("conditional-scope", at) when [s for s in all if s.kind == "record"].is_empty() or node.arity != 3
++    let condition = expression(nodes, at + 1, locals, functions, all, "Bool", constants:constants)
++    return condition unless condition.ok
++    return expr_fail("condition-type", at) unless condition.kind == "Bool"
++    let yes = expression(nodes, condition.next, locals, functions, all, "Int", constants:constants)
++    return yes unless yes.ok
++    let no = expression(nodes, yes.next, locals, functions, all, "Int", constants:constants)
++    return no unless no.ok
++    return expr_fail("conditional-branch-type", at) unless yes.kind == "Int" and no.kind == "Int"
++    let code = condition.code + [instruction("jump-false-pop", yes.code.len() + 2)] + yes.code + [instruction("jump", no.code.len() + 1)] + no.code
++    return expr_ok(no.next, "Int", code)
++  }
+   if node.kind in ["list", "wide-list"] {
+     let owner = schemas.record_list_owner(all, expected)
+     if owner >= 0 {
+@@ -120,7 +135,7 @@
+       var next = at + 1
+       var code: List[Instruction] = []
+       for _ in range(node.arity) {
+-        let item = expression(nodes, next, locals, functions, all, all[owner].name)
++        let item = expression(nodes, next, locals, functions, all, all[owner].name, constants: constants)
+         return item unless item.ok
+         return expr_fail("record-list-element-type", at) unless item.kind == all[owner].name
+         next = item.next
+@@ -133,7 +148,7 @@
+     var next = at + 1
+     var code: List[Instruction] = []
+     for _ in range(node.arity) {
+-      let item = expression(nodes, next, locals, functions, all)
++      let item = expression(nodes, next, locals, functions, all, constants: constants)
+       return item unless item.ok
+       return expr_fail("list-element-type", at) unless item.kind == "Int"
+       next = item.next
+@@ -174,7 +189,7 @@
+     let order: List[Int] = collect {
+       for i in range(names.len()) {
+         let f = schemas.field_at(schema.fields, names[i])
+-        let child = expression(nodes, starts[i], locals, functions, all, schema.fields[f].kind)
++        let child = expression(nodes, starts[i], locals, functions, all, schema.fields[f].kind, constants: constants)
+         return child unless child.ok
+         return expr_fail("record-field-type", at) unless child.kind == schema.fields[f].kind and child.next == tree_end(
+           nodes,
+@@ -192,7 +207,7 @@
+     return expr_fail("qualified-error-family",at) when owner<0 or all[owner].kind!="error"
+     let v=schemas.variant_at(all[owner],parts[1])
+     return expr_fail("unknown-error-variant",at) when v<0
+-    return variant_expression(nodes,at+1,node.arity,owner,v,locals,functions,all)
++    return variant_expression(nodes,at+1,node.arity,owner,v,locals,functions,all, constants: constants)
+   }
+   if node.kind=="text" {
+     return expr_fail("text-scope",at) when all.is_empty()
+@@ -213,10 +228,13 @@
+     if node.text == "null" and expected == "List[Int]?" { return expr_ok(at + 1, "List[Int]?", [instruction("optional-list-none")]) }
+     if node.text in ["true", "false"] { return expr_ok(at + 1, "Bool", [instruction("bool", if node.text == "true" { 1 } else { 0 })]) }
+     if let resolved=enum_lookup(all,node.text) {
+-      return variant_expression(nodes,at+1,0,resolved.schema_index,resolved.variant_index,locals,functions,all)
++      return variant_expression(nodes,at+1,0,resolved.schema_index,resolved.variant_index,locals,functions,all, constants: constants)
+     }
+     let loc = local_index(node.text, locals)
+     return expr_ok(at + 1, locals[loc].kind, [instruction("load", locals[loc].slot)]) when loc >= 0
++    for binding in constants {
++      return expr_ok(at + 1, binding.kind, binding.code) when binding.name == node.text
++    }
+     let first = node.text.byte_at(0) ?? -1
+     return expr_fail("unknown-name", at) when first < 48 or first > 57
+     guard let value = node.text.parse_int() else { return expr_fail("integer-literal", at) }
+@@ -228,14 +246,14 @@
+     if name in ["Ok","Err"] {
+       return expr_fail("result-arity",at) unless node.arity==2
+       guard let target=schemas.result_parts(expected) else { return expr_fail("result-context",at) }
+-      let value=expression(nodes,at+2,locals,functions,all,if name=="Ok" { target.value } else { target.error })
++      let value=expression(nodes,at+2,locals,functions,all,if name=="Ok" { target.value } else { target.error }, constants: constants)
+       return value unless value.ok
+       let compatible=if name=="Ok" { value.kind==target.value } else { schemas.compatible_error(all,value.kind,target.error) }
+       return expr_fail("result-payload-type",at) unless compatible
+       return expr_ok(value.next,expected,value.code+[instruction(if name=="Ok" { "result-ok" } else { "result-err" },kind:expected)])
+     }
+     if let resolved=enum_lookup(all,name) {
+-      return variant_expression(nodes,at+2,node.arity - 1,resolved.schema_index,resolved.variant_index,locals,functions,all)
++      return variant_expression(nodes,at+2,node.arity - 1,resolved.schema_index,resolved.variant_index,locals,functions,all, constants: constants)
+     }
+     let index = function_index(name, functions)
+     return expr_fail("unknown-or-forward-call", at) when index < 0
+@@ -244,7 +262,7 @@
+     var next = at + 2
+     var code: List[Instruction] = []
+     for kind in fn.params {
+-      let value = expression(nodes, next, locals, functions, all, kind)
++      let value = expression(nodes, next, locals, functions, all, kind, constants: constants)
+       return value unless value.ok
+       return expr_fail("argument-type", at) unless value.kind == kind
+       next = value.next
+@@ -262,7 +280,7 @@
+     return expr_fail("pipe-call", at) when index < 0
+     let fn = functions[index]
+     return expr_fail("pipe-arity", at) when fn.params.is_empty() or nodes[rhs].arity != fn.params.len() + 1
+-    let left = expression(nodes, at + 1, locals, functions, all, fn.params[0])
++    let left = expression(nodes, at + 1, locals, functions, all, fn.params[0], constants: constants)
+     return left unless left.ok
+     return expr_fail("pipe-argument-type", at) unless left.next == rhs and left.kind == fn.params[0]
+     var code = left.code
+@@ -270,7 +288,7 @@
+     for i in range(1, fn.params.len()) {
+       let end = tree_end(nodes, next)
+       return expr_fail("pipe-placeholder", at) when end < 0 or ![n for n in nodes[next..end] if n.kind == "atom" and n.text == "_"].is_empty()
+-      let value = expression(nodes, next, locals, functions, all, fn.params[i])
++      let value = expression(nodes, next, locals, functions, all, fn.params[i], constants: constants)
+       return value unless value.ok
+       return expr_fail("pipe-argument-type", at) unless value.kind == fn.params[i] and value.next == end
+       next = value.next
+@@ -281,7 +299,7 @@
+   # A bare null on the left of equality has no standalone type. Resolve
+   # the right's optional-list context without changing runtime order.
+   if node.kind == "binary" and node.text in ["==", "!="] and at + 1 < nodes.len() and nodes[at + 1].kind == "atom" and nodes[at + 1].text == "null" {
+-    let other = expression(nodes, at + 2, locals, functions, all)
++    let other = expression(nodes, at + 2, locals, functions, all, constants: constants)
+     return other unless other.ok
+     return expr_fail("equality-type", at) unless other.kind == "List[Int]?"
+     return expr_ok(other.next, "Bool", [instruction("optional-list-none")] + other.code + [instruction(node.text)])
+@@ -298,13 +316,13 @@
+     let pattern = raw.byte_slice(3, raw.byte_len() - 4)
+     return expr_fail("regex-limit", at) when pattern.byte_len() > 1024
+     return expr_fail("regex-literal", at) when regex.compile(pattern) is Err(_)
+-    let value = expression(nodes, at + 2, locals, functions, all)
++    let value = expression(nodes, at + 2, locals, functions, all, constants: constants)
+     return value unless value.ok
+     return expr_fail("regex-argument", at) unless value.kind == "Str"
+     let bytes = bytes.from_text(pattern)
+     return expr_ok(value.next, "Bool", value.code + [instruction("regex-match", data: [bytes.byte_at(i) ?? 0 for i in range(bytes.len())])])
+   }
+-  let left = expression(nodes, at + 1, locals, functions, all, if node.kind=="group" { expected } else { "" })
++  let left = expression(nodes, at + 1, locals, functions, all, if node.kind=="group" { expected } else { "" }, constants: constants)
+   return left unless left.ok
+   return left when node.kind == "group"
+   if node.kind == "result-try" {
+@@ -319,13 +337,13 @@
+     let owner = schemas.record_list_owner(all, left.kind)
+     if owner >= 0 {
+       guard let stride = schemas.record_rows(all, owner) else { return expr_fail("record-list-schema", at) }
+-      let index = expression(nodes, left.next, locals, functions, all)
++      let index = expression(nodes, left.next, locals, functions, all, constants: constants)
+       return index unless index.ok
+       return expr_fail("list-index-type", at) unless index.kind == "Int"
+       return expr_ok(index.next, all[owner].name, left.code + index.code + [instruction(if node.text == "from-end" { "record-list-index-end" } else { "record-list-index" }, owner, data:[stride])])
+     }
+     return expr_fail("list-receiver", at) unless left.kind == "List[Int]"
+-    let index = expression(nodes, left.next, locals, functions, all)
++    let index = expression(nodes, left.next, locals, functions, all, constants: constants)
+     return index unless index.ok
+     return expr_fail("list-index-type", at) unless index.kind == "Int"
+     if node.text == "from-end" and nodes[at + 1].kind == "list" {
+@@ -348,7 +366,7 @@
+         return expr_ok(left.next, if node.text == "byte_len" { "Int" } else { "ParsedInt" }, left.code + [instruction(if node.text == "byte_len" { "str-byte-len" } else { "str-parse-int" })])
+       }
+       return expr_fail("method-receiver", at) unless node.text == "byte_slice" and node.arity in [2, 3]
+-      let offset = expression(nodes, left.next, locals, functions, all)
++      let offset = expression(nodes, left.next, locals, functions, all, constants: constants)
+       return offset unless offset.ok
+       return expr_fail("str-offset-type", at) unless offset.kind == "Int"
+       return expr_ok(offset.next, "Str", left.code + offset.code + [instruction("str-slice-rest")]) when node.arity == 2
+@@ -357,7 +375,7 @@
+         return expr_fail("str-length-label", at) unless nodes[length_at].text == "length" and nodes[length_at].arity == 1
+         length_at += 1
+       }
+-      let length = expression(nodes, length_at, locals, functions, all)
++      let length = expression(nodes, length_at, locals, functions, all, constants: constants)
+       return length unless length.ok
+       return expr_fail("str-length-type", at) unless length.kind == "Int"
+       return expr_ok(length.next, "Str", left.code + offset.code + length.code + [instruction("str-slice")])
+@@ -375,7 +393,7 @@
+       return expr_ok(left.next, "Int", left.code + [instruction(if left.kind == "Bytes" { "byte-len" } else { "list-len" })])
+     }
+     return expr_fail("method-arity", at) unless node.text == "byte_at" and node.arity == 2 and left.kind == "Bytes"
+-    let index = expression(nodes, left.next, locals, functions, all)
++    let index = expression(nodes, left.next, locals, functions, all, constants: constants)
+     return index unless index.ok
+     return expr_fail("byte-index-type", at) unless index.kind == "Int"
+     return expr_ok(index.next, "OptionalInt", left.code + index.code + [instruction("byte-at")])
+@@ -385,7 +403,7 @@
+     return expr_ok(left.next, left.kind, left.code + [instruction(if node.text == "-" { "neg" } else { "not" })])
+   }
+   return expr_fail("unknown-node", at) unless node.kind == "binary"
+-  let right = expression(nodes, left.next, locals, functions, all, if node.text in ["==","!="] { left.kind } else { "" })
++  let right = expression(nodes, left.next, locals, functions, all, if node.text in ["==","!="] { left.kind } else { "" }, constants: constants)
+   return right unless right.ok
+   let op = node.text
+   if op == "??" {
+@@ -427,7 +445,7 @@
+   [if code[i].op == "break-placeholder" { instruction("jump", code.len() + suffix - i) } else { code[i] } for i in range(code.len())]
+ }
+ 
+-pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], all: List[schemas.Schema], return_type: Str, top: Bool, tail = false) -> LowerBlock {
++pure lower_block(nodes: List[control_parser.Node], inherited: List[Local], initial_types: List[Str], functions: List[Compiled], all: List[schemas.Schema], return_type: Str, top: Bool, tail = false, constants: List[Constant] = []) -> LowerBlock {
+   var locals = inherited
+   var slot_types = initial_types
+   let scope_start = if top { 0 } else { inherited.len() }
+@@ -447,7 +465,7 @@
+       let found=local_index(stmt.target,locals)
+       if found>=0 { expected=locals[found].kind }
+     }
+-    let value = expression(stmt.tree, 0, locals, functions, all,expected)
++    let value = expression(stmt.tree, 0, locals, functions, all,expected, constants: constants)
+     return block_fail(value.reason) unless value.ok
+     return block_fail("partial-expression") unless value.next == stmt.tree.len()
+     if stmt.kind == "break-when" {
+@@ -468,7 +486,7 @@
+       let item = snapshot + 3
+       slot_types += [value.kind,"Int","Int",item_kind]
+       let binding = Local(name:stmt.target,kind:item_kind,mutable:false,slot:item)
+-      let body = lower_block(nodes[at + 1..next],locals + [binding],slot_types,functions,all,return_type,false)
++      let body = lower_block(nodes[at + 1..next],locals + [binding],slot_types,functions,all,return_type,false, constants: constants)
+       return body unless body.ok
+       slot_types = body.slot_types
+       # Preserve evaluated iterable and length once; the loop binding is lexical.
+@@ -486,7 +504,7 @@
+       let index = bound + 1
+       slot_types += ["Int", "Int"]
+       let binding = Local(name: stmt.target, kind: "Int", mutable: false, slot: index)
+-      let body = lower_block(nodes[at + 1..next], locals + [binding], slot_types, functions, all, return_type, false)
++      let body = lower_block(nodes[at + 1..next], locals + [binding], slot_types, functions, all, return_type, false, constants: constants)
+       return body unless body.ok
+       slot_types = body.slot_types
+       code += value.code
+@@ -498,14 +516,17 @@
+       code += resolve_break(body.code, step.len() + (if body.terminal { 0 } else { 1 }))
+       code += step
+       if !body.terminal { code += [instruction("jump", 0 - condition.len() - body.code.len() - step.len() - 1)] }
+-    } else if stmt.kind in ["if", "while"] {
++    } else if stmt.kind in ["if", "if-chain", "while"] {
+       return block_fail("condition-type") unless value.kind == "Bool"
+-      let tail_if = return_type == "Str" and stmt.kind == "if" and row.has_else and last and (top or tail)
+-      let yes = lower_block(nodes[at + 1..at + 1 + row.first_count], locals, slot_types, functions, all, return_type, false, tail_if)
++      let int_chain = return_type == "Int" and ![s for s in all if s.kind == "record"].is_empty() and (stmt.kind == "if-chain" or tail)
++      let chain_tail = int_chain and row.has_else and last and (top or tail)
++      return block_fail("conditional-chain-scope") when stmt.kind == "if-chain" and !chain_tail
++      let tail_if = row.has_else and last and (top or tail) and ((return_type == "Str" and stmt.kind == "if") or (int_chain and stmt.kind in ["if", "if-chain"]))
++      let yes = lower_block(nodes[at + 1..at + 1 + row.first_count], locals, slot_types, functions, all, return_type, false, tail_if, constants: constants)
+       return yes unless yes.ok
+       slot_types = yes.slot_types
+-      if stmt.kind == "if" {
+-        let no = lower_block(nodes[at + 1 + row.first_count..next], locals, slot_types, functions, all, return_type, false, tail_if)
++      if stmt.kind in ["if", "if-chain"] {
++        let no = lower_block(nodes[at + 1 + row.first_count..next], locals, slot_types, functions, all, return_type, false, tail_if, constants: constants)
+         return no unless no.ok
+         slot_types = no.slot_types
+         let skip = row.has_else and !yes.terminal
+@@ -515,6 +536,7 @@
+         if skip { code += [instruction("jump", no.code.len() + 1)] }
+         code += no.code
+         terminal = row.has_else and yes.terminal and no.terminal
++        return block_fail("conditional-chain-terminal") when stmt.kind == "if-chain" and !terminal
+       } else {
+         code += value.code
+         code += [instruction("jump-false-pop", yes.code.len() + (if yes.terminal { 1 } else { 2 }))]
+@@ -534,7 +556,7 @@
+       let binding = locals[local]
+       return block_fail("immutable-assignment") unless binding.mutable
+       return block_fail("indexed-assignment-type") unless binding.kind == "List[Int]" and value.kind == "Int"
+-      let index = expression(row.index_tree, 0, locals, functions, all)
++      let index = expression(row.index_tree, 0, locals, functions, all, constants: constants)
+       return block_fail("index-type") unless index.ok and index.kind == "Int" and index.next == row.index_tree.len()
+       code += [instruction("load", binding.slot)] + index.code + value.code + [instruction("list-set"), instruction("store", binding.slot)]
+     } else if stmt.kind == "assign" {
+@@ -565,11 +587,11 @@
+   LowerBlock(ok: true, reason: "", terminal:, slot_types:, code:)
+ }
+ 
+-pure lower(decl: control_parser.Function, functions: List[Compiled], all: List[schemas.Schema]) -> Lowered {
++pure lower(decl: control_parser.Function, functions: List[Compiled], all: List[schemas.Schema], constants: List[Constant] = []) -> Lowered {
+   let head = decl.header
+   return lower_fail("declaration-kind") unless head.kind == "pure"
+   return lower_fail("return-type") unless schemas.valid_type(all,head.return_type) and (head.return_type in ["Int","Bool","List[Int]"] or !all.is_empty()) and head.return_type not in ["OptionalInt", "ParsedInt"]
+-  return lower_fail("duplicate-function") when function_index(head.name, functions) >= 0
++  return lower_fail("duplicate-function") when function_index(head.name, functions) >= 0 or ![c for c in constants if c.name == head.name].is_empty()
+   var locals: List[Local] = []
+   for p in head.params {
+     return lower_fail("parameter-type") unless schemas.valid_type(all,p.type_name) and (p.type_name in ["Int","Bool","Bytes","List[Int]"] or !all.is_empty()) and p.type_name not in ["OptionalInt", "ParsedInt"]
+@@ -577,7 +599,7 @@
+     locals += [Local(name: p.name, kind: p.type_name, mutable: false, slot: locals.len())]
+   }
+   let params = [p.type_name for p in head.params]
+-  let block = lower_block(decl.nodes, locals, params, functions, all, head.return_type, true)
++  let block = lower_block(decl.nodes, locals, params, functions, all, head.return_type, true, constants: constants)
+   return lower_fail(block.reason) unless block.ok
+   return lower_fail("missing-terminal") unless block.terminal
+   Lowered(true, "", Compiled(name: head.name, params:, return_type: head.return_type, slots: block.slot_types.len(), slot_types: block.slot_types, code: block.code))
+@@ -818,6 +840,30 @@
+   view
+ }
+ 
++# Literal-only, closed flat record constants; there is no evaluation of
++# arbitrary source and no dynamic lookup of other declarations.
++pure literal_record_tree(nodes: List[parser.Node]) -> Bool {
++  return false when nodes.is_empty() or nodes[0].kind != "record"
++  var next = 1
++  for _ in range(nodes[0].arity) {
++    return false when next >= nodes.len() or nodes[next].kind != "record-field" or nodes[next].arity != 1
++    next += 1
++    return false when next >= nodes.len()
++    let value = nodes[next]
++    if value.kind == "text" or (value.kind == "atom" and value.text in ["true", "false"]) {
++      next += 1
++      continue
++    }
++    if value.kind == "unary" and value.text == "-" and value.arity == 1 { next += 1 }
++    return false when next >= nodes.len()
++    let number = nodes[next]
++    let first = number.text.byte_at(0) ?? -1
++    return false when number.kind != "atom" or first < 48 or first > 57 or number.text.parse_int() is Err(_)
++    next += 1
++  }
++  next == nodes.len()
++}
++
+ ## Compile the complete source program, including its fixed one-line scalar entry.
+ export pure compile(source: Str) -> Program {
+   return refused("source-limit") when source.byte_len() > 8192
+@@ -836,6 +882,39 @@
+     return refused("invalid-schema") unless schemas.valid(all)
+     at=parsed.next
+   }
++  let record_context = ![s for s in all if s.kind == "record"].is_empty()
++  var constants: List[Constant] = []
++  # Constants are only the closed literal record prefix of a schema-backed
++  # source. Leave the old no-schema entry/refusal behavior untouched.
++  while record_context and at < n {
++    if tokens[at].tag in [14, 15] { at += 1; continue }
++    break when tokens[at].lexeme != "const"
++    return refused("constant-header") when at + 3 >= n or tokens[at + 1].tag != 0 or tokens[at + 2].lexeme != "="
++    let name = tokens[at + 1].lexeme
++    return refused("constant-name") unless schemas.type_name(name) or schemas.field_name(name)
++    return refused("constant-duplicate") when name in [c.name for c in constants] or schemas.find(all,name) >= 0 or enum_lookup(all,name) != null
++    let begin = at + 3
++    var end = begin
++    var depth = 0
++    while end < n {
++      let t = tokens[end]
++      break when depth == 0 and t.tag in [14, 15, 24]
++      if t.lexeme in ["{", "[", "("] { depth += 1 }
++      if t.lexeme in ["}", "]", ")"] { depth -= 1 }
++      return refused("constant-boundary") when depth < 0
++      end += 1
++    }
++    return refused("constant-boundary") when depth != 0 or end == begin or end >= n
++    let parsed = parser.parse_tokens([t for t in tokens[begin..end] if t.tag not in [14,15]])
++    return refused("constant-literal") unless parsed.admitted and literal_record_tree(parsed.nodes)
++    let value = expression(parsed.nodes, 0, [], [], all)
++    return refused(value.reason) unless value.ok
++    let owner = schemas.find(all,value.kind)
++    return refused("constant-scope") when value.next != parsed.nodes.len() or owner < 0 or all[owner].kind != "record" or ![f for f in all[owner].fields if f.kind not in ["Int","Bool","Str"]].is_empty()
++    constants += [Constant(name:,kind:value.kind,code:value.code)]
++    return refused("constant-limit") when constants.len() > 16
++    at = end + 1
++  }
+   var functions: List[Compiled] = []
+   while at < n {
+     if tokens[at].tag in [14, 15] { at += 1; continue }
+@@ -853,9 +932,9 @@
+     }
+     return refused("declaration-boundary") when end < at
+     guard let view = source_token_view(source, tokens, at, end) else { return refused("frontend:token-view") }
+-    let parsed = control_parser.parse_local_tokens(view, tokens[end].end - start, allow_record_lists: ![s for s in all if s.kind == "record"].is_empty(), allow_foreach: true)
++    let parsed = control_parser.parse_local_tokens(view, tokens[end].end - start, allow_record_lists: record_context, allow_foreach: true, allow_conditionals: record_context)
+     guard let decl = parsed.declaration else { return refused("frontend:" + parsed.reason) }
+-    let lowered = lower(decl, functions, all)
++    let lowered = lower(decl, functions, all, constants: constants)
+     guard let fn = lowered.function else { return refused(lowered.reason) }
+     functions += [fn]
+     return refused("function-limit") when functions.len() > 16
+--- a/parser.xsh
++++ b/parser.xsh
+@@ -314,8 +314,51 @@
+   -1
+ }
+ 
++# Direct bounded conditional initializer only. Each slice uses the same
++# ordinary Pratt parser and the original total preframed budget.
++pure conditional_close(tokens: List[lexer.Token], open: Int) -> Int {
++  var depth = 0
++  for i in range(open,tokens.len()) {
++    if tokens[i].lexeme == "{" { depth += 1 }
++    if tokens[i].lexeme == "}" {
++      depth -= 1
++      return i when depth == 0
++    }
++  }
++  -1
++}
++pure int_value_if(tokens: List[lexer.Token]) -> ParseResult {
++  return refuse("conditional-budget") when tokens.len() > 96 or [t for t in tokens if t.lexeme in ["(","[","{"]].len() > 16 or [t for t in tokens if power(t.lexeme) >= 0].len() > 24
++  var first = -1
++  var groups = 0
++  for i in range(1,tokens.len()) {
++    let t = tokens[i].lexeme
++    if t == "{" and groups == 0 { first = i; break }
++    if t in ["(","["] { groups += 1 }
++    if t in [")","]"] { groups -= 1 }
++    return refuse("conditional-syntax") when groups < 0
++  }
++  return refuse("conditional-syntax") when first <= 1
++  let yes_end = conditional_close(tokens,first)
++  return refuse("conditional-syntax") when yes_end <= first + 1 or yes_end + 2 >= tokens.len() or tokens[yes_end + 1].lexeme != "else" or tokens[yes_end + 2].lexeme != "{"
++  let no_start = yes_end + 2
++  let no_end = conditional_close(tokens,no_start)
++  return refuse("conditional-syntax") when no_end <= no_start + 1 or no_end != tokens.len() - 1
++  let condition_tokens = tokens[1..first]
++  let yes_tokens = tokens[first + 1..yes_end]
++  let no_tokens = tokens[no_start + 1..no_end]
++  return refuse("conditional-scope") unless ordinary_slice(condition_tokens) and ordinary_slice(yes_tokens) and ordinary_slice(no_tokens)
++  let condition = expression(condition_tokens,0,0,0)
++  let yes = expression(yes_tokens,0,0,0)
++  let no = expression(no_tokens,0,0,0)
++  return refuse("conditional-syntax") unless condition.ok and yes.ok and no.ok and condition.next == condition_tokens.len() and yes.next == yes_tokens.len() and no.next == no_tokens.len()
++  let head = node("int-if-value","if",tokens[0].start,tokens[-1].end,3)
++  ParseResult(true,"",[head] + condition.nodes + yes.nodes + no.nodes)
++}
++
+ ## Parse a complete preframed expression token slice retaining original source offsets.
+-export pure parse_tokens(tokens: List[lexer.Token], allow_record_lists = false) -> ParseResult {
++export pure parse_tokens(tokens: List[lexer.Token], allow_record_lists = false, allow_conditionals = false) -> ParseResult {
++  return int_value_if(tokens) when allow_conditionals and !tokens.is_empty() and tokens[0].lexeme == "if"
+   if ordinary_slice(tokens) {
+     let parsed = expression(tokens, 0, 0, 0)
+     return refuse("syntax") unless parsed.ok and parsed.next == tokens.len()
+--- a/function_parser.xsh
++++ b/function_parser.xsh
+@@ -54,7 +54,7 @@
+ }
+ 
+ ## Parse one previously qualified source-framed simple statement.
+-export pure statement(tokens: List[lexer.Token], allow_record_lists = false) -> Statement? {
++export pure statement(tokens: List[lexer.Token], allow_record_lists = false, allow_conditionals = false) -> Statement? {
+   let n = tokens.len()
+   return null when n == 0
+   let first = tokens[0]
+@@ -84,7 +84,7 @@
+   }
+   var tree: List[parser.Node] = []
+   if at < n {
+-    let parsed = parser.parse_tokens(tokens[at..],allow_record_lists)
++    let parsed = parser.parse_tokens(tokens[at..],allow_record_lists, allow_conditionals: allow_conditionals and kind in ["let","var"])
+     return null unless parsed.admitted
+     tree = parsed.nodes
+   } else {
+--- a/control_parser.xsh
++++ b/control_parser.xsh
+@@ -34,11 +34,11 @@
+   Node(value:, first_count: 0, second_count: 0, has_else: false, index_tree: index.nodes)
+ }
+ 
+-pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int, allow_record_lists = false, allow_foreach = false) -> Block {
++pure parse_block(tokens: List[lexer.Token], start: Int, depth: Int, allow_record_lists = false, allow_foreach = false, allow_conditionals = false, single_if = false) -> Block {
+   return failed("block-depth", start) when depth > 6
+   let n = tokens.len()
+-  return failed("block-open", start) when start >= n or tokens[start].lexeme != "{"
+-  var at = start + 1
++  return failed("block-open", start) when start >= n or tokens[start].lexeme != (if single_if { "if" } else { "{" })
++  var at = if single_if { start } else { start + 1 }
+   var nodes: List[Node] = []
+   while at < n {
+     let first = tokens[at]
+@@ -92,23 +92,29 @@
+       let bound_end = if first.lexeme == "for" and !foreach { body - 1 } else { body }
+       let condition = parser.parse_tokens(tokens[bound_start..bound_end], allow_record_lists)
+       return failed("condition:" + condition.reason, at) unless condition.admitted
+-      let yes = parse_block(tokens, body, depth + 1, allow_record_lists, allow_foreach)
++      let yes = parse_block(tokens, body, depth + 1, allow_record_lists, allow_foreach, allow_conditionals)
+       return yes unless yes.ok
+       var no: List[Node] = []
+       var has_else = false
++      var chain = false
+       at = yes.next
+       if first.lexeme == "if" and at < n and tokens[at].lexeme == "else" {
+-        let otherwise = parse_block(tokens, at + 1, depth + 1, allow_record_lists, allow_foreach)
++        chain = allow_conditionals and at + 1 < n and tokens[at + 1].lexeme == "if"
++        let otherwise = parse_block(tokens, at + 1, depth + 1, allow_record_lists, allow_foreach, allow_conditionals, single_if:chain)
+         return otherwise unless otherwise.ok
+         no = otherwise.nodes
+         has_else = true
+         at = otherwise.next
+       }
+       return failed("control-terminator", at) when at < n and tokens[at].tag not in [14, 15, 24] and tokens[at].lexeme != "}"
+-      let value = function_parser.Statement(kind: if foreach { "foreach" } else { first.lexeme }, target:, op: "", start: first.start, end: tokens[at - 1].end, tree: condition.nodes)
++      let value = function_parser.Statement(kind: if foreach { "foreach" } else if chain { "if-chain" } else { first.lexeme }, target:, op: "", start: first.start, end: tokens[at - 1].end, tree: condition.nodes)
+       nodes += [Node(value:, first_count: yes.nodes.len(), second_count: no.len(), has_else:, index_tree: [])]
+       nodes += yes.nodes
+       nodes += no
++      if single_if {
++        return failed("statement-limit", at) when nodes.len() > 64
++        return Block(true,"",at,nodes)
++      }
+     } else {
+       var stop = at
+       var groups = 0
+@@ -147,7 +153,7 @@
+         at = stop
+         continue
+       }
+-      guard let value = function_parser.statement(part,allow_record_lists) else { return failed("statement", at) }
++      guard let value = function_parser.statement(part,allow_record_lists,allow_conditionals) else { return failed("statement", at) }
+       if guard_at >= 0 {
+         let condition = parser.parse_tokens([t for t in tokens[guard_at + 1..stop] if t.tag not in [14, 15]], allow_record_lists)
+         return failed("guard-condition:" + condition.reason, at) unless condition.admitted
+@@ -173,11 +179,11 @@
+ 
+ ## Parse local-offset syntax tokens, not an authenticated source or Program.
+ ## The source-only compiler constructs its own bounded view of its fresh scan.
+-export pure parse_local_tokens(tokens: List[lexer.Token], byte_len: Int, allow_record_lists = false, allow_foreach = false) -> Parsed {
++export pure parse_local_tokens(tokens: List[lexer.Token], byte_len: Int, allow_record_lists = false, allow_foreach = false, allow_conditionals = false) -> Parsed {
+   return refused("function-source-limit") when byte_len > 4096
+   return refused("function-token-limit") when tokens.len() > 512
+   guard let header = function_parser.head(tokens) else { return refused("header") }
+-  let body = parse_block(tokens, header.body_at, 0, allow_record_lists, allow_foreach)
++  let body = parse_block(tokens, header.body_at, 0, allow_record_lists, allow_foreach, allow_conditionals)
+   return refused(body.reason) unless body.ok
+   return refused("trailing-function-source") unless body.next == tokens.len() and tokens[0].start == 0 and tokens[-1].end == byte_len
+   Parsed(true, "", Function(header:, nodes: body.nodes))
