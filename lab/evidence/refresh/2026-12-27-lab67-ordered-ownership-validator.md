@@ -116,3 +116,20 @@ only own child). This is a readiness handshake not fixed delay and not a
 performance timing; same predicted outputs and cleanup, short must not
 create marker. If corrected readiness or cancellation fails, hold explicit
 external-signal gate; no further retry.
+
+## Additional validator boundary hardening (before rerun)
+
+V1 actual bounded model passed 3,027 cases and three admitted rules with zero
+divergence, 12 refused all counterexamples. Inspection found a prototype
+boundary issue: generator ignored extraneous plan fields and truthy certificate
+premises. V2 adds closed schema validation, exact Boolean field/premise typing,
+unknown kind/strategy/field refusal. Missing premise stays false/not admitted.
+Freeze seven malformed/missing controls before rerun: unknown field, mistyped
+plan flag, unknown strategy, mistyped premise, unknown premise, missing
+allocationTotal, unknown kind. All must refuse. Add explicit unordered facet
+join control: pred→consume and consume→pred have same joined facet set but
+ordered summaries differ. Existing 15-plan reference/candidate simulator,
+case enumeration, expected classifications and all actual XSH witnesses
+unchanged. V2 actual model output must match original 15 rows byte-equivalent
+after decoding, 7 refused schema controls, same-join/different-order true.
+No new compiler or product experiment.
