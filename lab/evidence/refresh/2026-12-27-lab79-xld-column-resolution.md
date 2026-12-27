@@ -99,3 +99,11 @@ always costly. If this source implementation misses gates, preserve
 negative result and prescriptive lowering packet, no new speculative
 tuning or source changes. All changes isolated in Lab, no native/core
 build or product edit/promotion, no model/sealed/xinfer.
+
+## Prospectively frozen extra actual resolver tests
+The original ELF/reloc/emit 225 IDs do not exercise enough resolver-specific
+behavior. Before any execution, freeze exact 108 test IDs from pristine
+tests/resolve/*_test.xsh and tests/linker/versioning_test.xsh, selected by
+actual test declarations. Run them on the restored-row adapter in both
+routes along with the original 225 if resource budget permits. These test
+the actual full-row API boundary, not sustained native or full-link columns.
