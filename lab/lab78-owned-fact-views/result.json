@@ -1,0 +1,268 @@
+{
+  "contexts": {
+    "Bytes": {
+      "eager": {
+        "diag_appends": 4767,
+        "map_inserts": 16733,
+        "ref_unions": 3,
+        "row_visits": 22715
+      },
+      "prefix": {
+        "eager_extension_rows": 221,
+        "immutable_layer_rows": 221,
+        "later_replace_control": true,
+        "snapshots": 73
+      },
+      "retained_snapshot": true,
+      "shared_view_model": {
+        "collision_groups_examined": 1095,
+        "distinct_index_keys": 1023,
+        "global_collision_groups": 15,
+        "index_postings": 1123,
+        "query_postings": 85873,
+        "raw_owner_rows": 1417,
+        "validation_postings": 8395,
+        "view_membership_refs": 1190
+      },
+      "views": 73
+    },
+    "Str": {
+      "eager": {
+        "diag_appends": 4767,
+        "map_inserts": 16733,
+        "ref_unions": 3,
+        "row_visits": 22715
+      },
+      "prefix": {
+        "eager_extension_rows": 221,
+        "immutable_layer_rows": 221,
+        "later_replace_control": true,
+        "snapshots": 73
+      },
+      "retained_snapshot": true,
+      "shared_view_model": {
+        "collision_groups_examined": 1095,
+        "distinct_index_keys": 1023,
+        "global_collision_groups": 15,
+        "index_postings": 1123,
+        "query_postings": 85873,
+        "raw_owner_rows": 1417,
+        "validation_postings": 8395,
+        "view_membership_refs": 1190
+      },
+      "views": 73
+    }
+  },
+  "controls": {
+    "Bytes": {
+      "root_args_first_namespace": 1,
+      "root_diagnostics": 294,
+      "root_unique_diagnostics": 219,
+      "scope_units": 1190,
+      "shared_refs": [
+        [
+          [
+            7,
+            4,
+            5
+          ],
+          "value",
+          4
+        ],
+        [
+          [
+            7,
+            5,
+            6
+          ],
+          "args_view",
+          5
+        ],
+        [
+          [
+            7,
+            9,
+            10
+          ],
+          "extra",
+          9
+        ]
+      ]
+    },
+    "Str": {
+      "root_args_first_namespace": 1,
+      "root_diagnostics": 294,
+      "root_unique_diagnostics": 219,
+      "scope_units": 1190,
+      "shared_refs": [
+        [
+          [
+            7,
+            4,
+            5
+          ],
+          "value",
+          4
+        ],
+        [
+          [
+            7,
+            5,
+            6
+          ],
+          "args_view",
+          5
+        ],
+        [
+          [
+            7,
+            9,
+            10
+          ],
+          "extra",
+          9
+        ]
+      ]
+    }
+  },
+  "duplicate_import_dedup": true,
+  "graph": {
+    "closure_incidence": 1190,
+    "edges": 544,
+    "nodes": 73
+  },
+  "mutants": {
+    "diagnostic_dedup_rejected": true,
+    "last_args_namespace_rejected": true,
+    "prefix_first_wins_rejected": true,
+    "ref_concat_rejected": true,
+    "unchecked_first_wins_conflicts_rejected": true
+  },
+  "rejections": [
+    {
+      "candidate": "args declaration conflict",
+      "case": "args-name",
+      "reference": "args declaration conflict"
+    },
+    {
+      "candidate": "args declaration conflict",
+      "case": "args-span",
+      "reference": "args declaration conflict"
+    },
+    {
+      "candidate": "args declaration conflict",
+      "case": "args-kind",
+      "reference": "args declaration conflict"
+    },
+    {
+      "candidate": "args declaration conflict",
+      "case": "args-global",
+      "reference": "args declaration conflict"
+    },
+    {
+      "candidate": "args declaration conflict",
+      "case": "args-exported",
+      "reference": "args declaration conflict"
+    },
+    {
+      "candidate": "decl conflict",
+      "case": "ordinary-decl",
+      "reference": "decl conflict"
+    },
+    {
+      "candidate": "binding conflict",
+      "case": "binding",
+      "reference": "binding conflict"
+    },
+    {
+      "candidate": "assignment conflict",
+      "case": "assignment-complete",
+      "reference": "assignment conflict"
+    },
+    {
+      "candidate": "instance conflict",
+      "case": "ctor-instance",
+      "reference": "instance conflict"
+    },
+    {
+      "candidate": "ctor_def conflict",
+      "case": "ctor-definition",
+      "reference": "ctor_def conflict"
+    },
+    {
+      "candidate": "const conflict",
+      "case": "constant-int-bool",
+      "reference": "const conflict"
+    },
+    {
+      "candidate": "const conflict",
+      "case": "checked-structural-origin",
+      "reference": "const conflict"
+    },
+    {
+      "candidate": "wire conflict",
+      "case": "wire",
+      "reference": "wire conflict"
+    },
+    {
+      "candidate": "foreign arena/domain/options",
+      "case": "foreign-arena",
+      "reference": "foreign arena/domain/options"
+    },
+    {
+      "candidate": "foreign arena/domain/options",
+      "case": "foreign-domain",
+      "reference": "foreign arena/domain/options"
+    },
+    {
+      "candidate": "foreign view context",
+      "case": "foreign-view",
+      "reference": "foreign view context"
+    },
+    {
+      "candidate": "foreign arena/domain/options",
+      "case": "foreign-options",
+      "reference": "foreign arena/domain/options"
+    },
+    {
+      "candidate": "owner role mismatch",
+      "case": "wrong-role",
+      "reference": "owner role mismatch"
+    },
+    {
+      "candidate": "active local state",
+      "case": "active-local",
+      "reference": "active local state"
+    },
+    {
+      "candidate": "unsupported family",
+      "case": "unsupported-family",
+      "reference": "unsupported family"
+    },
+    {
+      "candidate": "unsupported literal",
+      "case": "unsupported-literal",
+      "reference": "unsupported literal"
+    },
+    {
+      "candidate": "foreign source origin",
+      "case": "foreign-source",
+      "reference": "foreign source origin"
+    },
+    {
+      "candidate": "row source mismatch",
+      "case": "malformed-row-source",
+      "reference": "row source mismatch"
+    },
+    {
+      "candidate": "duplicate owner map key",
+      "case": "duplicate-owner-key",
+      "reference": "duplicate owner map key"
+    },
+    {
+      "candidate": "incomplete owner inventory",
+      "case": "missing-owner",
+      "reference": "incomplete owner inventory"
+    }
+  ]
+}
