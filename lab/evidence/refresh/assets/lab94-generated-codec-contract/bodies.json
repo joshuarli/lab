@@ -1,0 +1,135 @@
+{
+  "synthetic": {
+    "exact": true,
+    "wrong_owner": true,
+    "wrong_flags": true,
+    "overlap": true,
+    "count": true,
+    "wrong_instruction_category": true,
+    "instruction_out_of_bounds": true,
+    "truncated": true,
+    "unexpected_result": true
+  },
+  "pairs": {
+    "lab73-fixture": {
+      "A": {
+        "image_sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+        "functions": 3,
+        "prior_visited_words": 249,
+        "function_body_words": 6,
+        "function_body_count_words": 3,
+        "function_body_statement_words": 3,
+        "all_extra_words": 255,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      },
+      "B": {
+        "image_sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+        "functions": 3,
+        "prior_visited_words": 249,
+        "function_body_words": 6,
+        "function_body_count_words": 3,
+        "function_body_statement_words": 3,
+        "all_extra_words": 255,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      }
+    },
+    "lab73-lookup": {
+      "A": {
+        "image_sha": "ece8165623c566dcb69d76ba517676fb9b1831793a63d4db054c091f661d9794",
+        "functions": 1,
+        "prior_visited_words": 29,
+        "function_body_words": 2,
+        "function_body_count_words": 1,
+        "function_body_statement_words": 1,
+        "all_extra_words": 31,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      },
+      "B": {
+        "image_sha": "8be83b7455db164132b7e4e271f54a124e325ea7e10d1d45f6716da965255a7c",
+        "functions": 1,
+        "prior_visited_words": 29,
+        "function_body_words": 2,
+        "function_body_count_words": 1,
+        "function_body_statement_words": 1,
+        "all_extra_words": 31,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      }
+    },
+    "lab73-xts": {
+      "A": {
+        "image_sha": "00715dfb4b296897422863f00d605bb4b6a8de48d9837592819792b2e88ba8e9",
+        "functions": 619,
+        "prior_visited_words": 265897,
+        "function_body_words": 3964,
+        "function_body_count_words": 619,
+        "function_body_statement_words": 3345,
+        "all_extra_words": 269861,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      },
+      "B": {
+        "image_sha": "43e8344852b943b71f92d27b44c95a1168b3dcc3e842dcf002fdde75c7b19e1a",
+        "functions": 619,
+        "prior_visited_words": 265897,
+        "function_body_words": 3964,
+        "function_body_count_words": 619,
+        "function_body_statement_words": 3345,
+        "all_extra_words": 269861,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      }
+    },
+    "lab65-xts": {
+      "A": {
+        "image_sha": "03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9",
+        "functions": 1113,
+        "prior_visited_words": 443673,
+        "function_body_words": 6789,
+        "function_body_count_words": 1113,
+        "function_body_statement_words": 5676,
+        "all_extra_words": 450462,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      },
+      "B": {
+        "image_sha": "fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f",
+        "functions": 1113,
+        "prior_visited_words": 443673,
+        "function_body_words": 6789,
+        "function_body_count_words": 1113,
+        "function_body_statement_words": 5676,
+        "all_extra_words": 450462,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      }
+    },
+    "lab65-xld": {
+      "A": {
+        "image_sha": "127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b",
+        "functions": 1383,
+        "prior_visited_words": 384483,
+        "function_body_words": 8137,
+        "function_body_count_words": 1383,
+        "function_body_statement_words": 6754,
+        "all_extra_words": 392620,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      },
+      "B": {
+        "image_sha": "2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57",
+        "functions": 1383,
+        "prior_visited_words": 384483,
+        "function_body_words": 8137,
+        "function_body_count_words": 1383,
+        "function_body_statement_words": 6754,
+        "all_extra_words": 392620,
+        "still_unvisited_words": 0,
+        "combined_full_frame_roles": true
+      }
+    }
+  }
+}
