@@ -70,3 +70,30 @@ resource effect proofs, actual unmodified XTS/XLD qualification on
 larger host. No product edits, heavy compiler build, repin, deployment,
 model/sealed/xinfer. Continuous substrate through qualified next
 mechanisms; explicitly fail closed if not represented.
+
+## Prospective certificate audit amendment before second implementation
+
+During first source replay (pipeline SHA
+9a192a7d4ea6fe6458d296689338be7f6af5cc8771503a8e6f8b5599936544e2),
+independent scrutiny identified a certificate-boundary gap:
+`derive_init` rejects unreachable PCs, but verifier's all-row
+`reached` test alone could trust a forged reachability bit for an
+unreachable unknown opcode since the original typed verifier checks
+reachable instructions only. Do not conflate generated certificate
+success with arbitrary certificate authentication. Preserve first
+actual cohort under this exact SHA; do not count it as final proof.
+
+Next exact correction: independent source CFG reachability walk
+starting at PC0, marking only actual valid successor targets, then
+require every code row visited before local certificate check. No
+reachability claim from certificate input or trusting admitted flag.
+Keep existing initialization fixed-point generator and local
+inductivity checks. For independent banked route also require original
+typed verifier and complete reach walk before any execution; runtime
+uninit guard remains. Add explicit forged-dead all-true certificate
+control on CI116 unknown-dead bytecode, nonempty valid slots and
+parameter-prefix/tamper checks. It must fail without executing any
+malformed bytecode. Repeat exact 11 mutant, 35 actual 4-mode default/
+forced and full 1,285 cases under final source. Previous evidence
+remains distinct. Same semantics/slot layout; no optimization gate
+relaxation.
