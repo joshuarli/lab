@@ -1,0 +1,1 @@
+Pre-run xsht check and lint both clean (two files each). Source and independent selector frozen; no implementation corrections needed. Prior derived selectors intentionally retain LAB47 supportedTag/Diag, while only full row projection uses byte-aware wrappers.
