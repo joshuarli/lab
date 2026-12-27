@@ -1,5 +1,5 @@
 # LAB-13: Should XSH infer and check the set of errors a function can return?
-Status: accepted
+Status: completed
 Priority: P0
 Effort: M
 
@@ -189,4 +189,21 @@ let r: Result[Int, Union[NetE, CacheE]] = inferred(1)
   `Error` that carries a facet?
 
 ## Decision
-Pending.
+**Refine** the independently justified P2/P4 pattern/diagnostic rules on paper;
+**reject** the inference prototype under the registered threshold. Do not change
+statement coverage on this evidence. See the [registered paper study and
+receipts](../../lab/evidence/refresh/2026-12-27-lab13-failure-sets.md).
+
+The 4201 published checker reproduced all five observations; a genuine P3
+late failure and corrected P1 control are reproducible. Pin f23d8dd master
+has identical relevant checker and SPEC source. The fleet lexical screen of
+6,165 Result-shaped groups showed one deliberate missing-variant test trap,
+not a verified production failure; it is not a complete typed inventory.
+All five preregistered real callers' contracts reach open Error, and zero
+would change handling with inferred sets. Public read_state's set is not
+finite under the current host API. Keep widening, no prototype, no shipping
+change. Reopen statement coverage on a checked complete inventory or a real
+unintended fleet failure; reopen inference on at least two demonstrated changed
+caller actions with finite sets. P2 and P4 can be considered as separate focused
+RFC refinements preserving negative controls, pending owner decision. No model
+calls or agent-gain claims.
