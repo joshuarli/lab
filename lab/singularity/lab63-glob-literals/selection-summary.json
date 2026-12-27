@@ -1,0 +1,808 @@
+{
+  "artifact_full_rows": 44559,
+  "exact_prior_full_rows": 24918,
+  "exact_prior_derived": 447,
+  "all_unique_identities": 25388,
+  "full_eligible_increase": 203,
+  "derived": 470,
+  "new_derived": 23,
+  "new_derived_distinct_source": 18,
+  "globMetrics": {
+    "values": 215,
+    "bytes": 334,
+    "star": 9,
+    "globstar": 3,
+    "question": 0,
+    "bracket": 0,
+    "brace": 3,
+    "slash": 8,
+    "leadingDot": 0,
+    "unicode": 0,
+    "backslashStar": 0,
+    "triple": 2,
+    "distinctTexts": 7
+  },
+  "groups": [
+    {
+      "group": "block-blank-line",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-crlf",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 1,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-invalid-margin",
+      "rows": 7,
+      "eligible": 0,
+      "ineligible": 7,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-nonempty-margin",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-partial-blank-margin",
+      "rows": 7,
+      "eligible": 7,
+      "ineligible": 0,
+      "checked_text": 7,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-tab-margin",
+      "rows": 2,
+      "eligible": 2,
+      "ineligible": 0,
+      "checked_text": 2,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-unicode-blank",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 1,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "block-zero-margin",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-dollar",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-eof",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-ff",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-hex",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-high",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-invalid-dollar",
+      "rows": 2,
+      "eligible": 0,
+      "ineligible": 2,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-invalid-other",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-invalid-unicode",
+      "rows": 5,
+      "eligible": 0,
+      "ineligible": 5,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-newline",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-nonutf8",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-nul",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-simple",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-source-unicode",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-triple",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 8,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "bytes-triple-layout",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 1,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "edge",
+      "rows": 122,
+      "eligible": 58,
+      "ineligible": 64,
+      "checked_text": 14,
+      "checked_bytes": 3,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "escaped-backslash",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "escaped-dollar",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "explicit-awk",
+      "rows": 1,
+      "eligible": 0,
+      "ineligible": 1,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "glob-brace",
+      "rows": 2,
+      "eligible": 2,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 2
+    },
+    {
+      "group": "glob-eof",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "glob-globstar",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 1
+    },
+    {
+      "group": "glob-invalid-star",
+      "rows": 1,
+      "eligible": 0,
+      "ineligible": 1,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "glob-newline",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "glob-slash",
+      "rows": 4,
+      "eligible": 4,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 4
+    },
+    {
+      "group": "glob-star",
+      "rows": 4,
+      "eligible": 4,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 4
+    },
+    {
+      "group": "glob-triple",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 1
+    },
+    {
+      "group": "glob-triple-eof",
+      "rows": 1,
+      "eligible": 1,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "hex-high-byte",
+      "rows": 2,
+      "eligible": 2,
+      "ineligible": 0,
+      "checked_text": 2,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "interpolation-control",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "invalid-utf8",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "mutation",
+      "rows": 64,
+      "eligible": 27,
+      "ineligible": 37,
+      "checked_text": 12,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "nested",
+      "rows": 18,
+      "eligible": 0,
+      "ineligible": 18,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "ordinary",
+      "rows": 64,
+      "eligible": 22,
+      "ineligible": 42,
+      "checked_text": 22,
+      "checked_bytes": 0,
+      "checked_paths": 3,
+      "checked_globs": 0
+    },
+    {
+      "group": "ordinary-eof",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "ordinary-newline",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "pair",
+      "rows": 24649,
+      "eligible": 23308,
+      "ineligible": 1341,
+      "checked_text": 1408,
+      "checked_bytes": 203,
+      "checked_paths": 203,
+      "checked_globs": 203
+    },
+    {
+      "group": "path-absolute",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-dot",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-dotdot",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-eof",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-escaped-backslash",
+      "rows": 5,
+      "eligible": 5,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 5,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-escaped-dollar",
+      "rows": 2,
+      "eligible": 2,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 2,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-interpolation-mask",
+      "rows": 4,
+      "eligible": 0,
+      "ineligible": 4,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-interpolation-parser",
+      "rows": 4,
+      "eligible": 0,
+      "ineligible": 4,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-invalid-escape",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-invalid-utf8",
+      "rows": 1,
+      "eligible": 0,
+      "ineligible": 1,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-literal-dollar",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-newline",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-relative",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-repeated-separator",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-space",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-trailing-slash",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-triple",
+      "rows": 5,
+      "eligible": 5,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 5,
+      "checked_globs": 0
+    },
+    {
+      "group": "path-unicode",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 8,
+      "checked_globs": 0
+    },
+    {
+      "group": "raw-eof",
+      "rows": 16,
+      "eligible": 16,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "raw-newline",
+      "rows": 16,
+      "eligible": 16,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-eof",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-escaped",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-inline",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 12,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-interpolation",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-invalid-escape",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-invalid-utf8",
+      "rows": 6,
+      "eligible": 0,
+      "ineligible": 6,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "triple-suffix",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "unicode-scalar",
+      "rows": 8,
+      "eligible": 8,
+      "ineligible": 0,
+      "checked_text": 8,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "unknown-escape",
+      "rows": 8,
+      "eligible": 0,
+      "ineligible": 8,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    },
+    {
+      "group": "utf8-comment",
+      "rows": 32,
+      "eligible": 32,
+      "ineligible": 0,
+      "checked_text": 0,
+      "checked_bytes": 0,
+      "checked_paths": 0,
+      "checked_globs": 0
+    }
+  ],
+  "overlap": [
+    {
+      "source_sha256": "e12a26ca34e43ad0fb5cba7ab2550df501a3c37c1562fae18085a042c26fcf9b",
+      "groups": [
+        "glob-star",
+        "glob-slash"
+      ]
+    },
+    {
+      "source_sha256": "ee53c451c1906044747f125246996e66be0503157db83da08a7e7766dec83a2d",
+      "groups": [
+        "glob-star",
+        "glob-globstar",
+        "glob-slash"
+      ]
+    },
+    {
+      "source_sha256": "4af4efd0e8a38342aaeb2023f3d56c699f200dbdd9a4ce8473c0b076695cac69",
+      "groups": [
+        "glob-star",
+        "glob-slash"
+      ]
+    },
+    {
+      "source_sha256": "a9c0307e08ff363eaa480f50b7ed4fa0c0a6c498e2943f1102d6aa0d85ed1e5d",
+      "groups": [
+        "glob-star",
+        "glob-brace"
+      ]
+    }
+  ]
+}
