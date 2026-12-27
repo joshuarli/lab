@@ -507,11 +507,124 @@ pure binary(op: Str, left: Value, right: Value) -> Execution {
 }
 
 
-type FuelResult = {result: Execution, remaining: Int}
+## Finite initialized-slot facts attached to the exact typed function CFG.
+export type InitRow = {reached: Bool, initialized: List[Bool]}
+export type InitCertificate = {functions: List[List[InitRow]]}
 
-pure execute_function(functions: List[Compiled], index: Int, args: List[Value], fuel: Int) -> FuelResult {
+pure successors(fn: Compiled, at: Int) -> List[Int] {
+  let row = fn.code[at]
+  return [] when row.op == "return"
+  return [at + row.arg] when row.op == "jump"
+  return [at + 1, at + row.arg] when row.op in ["jump-false-pop", "and-skip", "or-skip", "fallback-skip"]
+  [at + 1]
+}
+
+pure after_init(fn: Compiled, at: Int, before: List[Bool]) -> List[Bool] {
+  var next = before
+  if fn.code[at].op == "store" { next[fn.code[at].arg] = true }
+  next
+}
+
+pure derive_init(fn: Compiled) -> List[InitRow] {
+  var rows = [InitRow(false, []) for _ in range(fn.code.len())]
+  rows[0] = InitRow(true, [i < fn.params.len() for i in range(fn.slots)])
+  var queue = [0]
+  var cursor = 0
+  while cursor < queue.len() {
+    let at = queue[cursor]
+    cursor += 1
+    let post = after_init(fn, at, rows[at].initialized)
+    for target in successors(fn, at) {
+      let old = rows[target]
+      let next = if old.reached { [old.initialized[i] and post[i] for i in range(fn.slots)] } else { post }
+      if !old.reached or next != old.initialized {
+        rows[target] = InitRow(true, next)
+        queue += [target]
+      }
+    }
+  }
+  rows
+}
+
+pure entry_abi(program: Program) -> Bool {
+  program.admitted and !program.functions.is_empty() and program.functions[-1].name == "main" and program.functions[-1].params.is_empty()
+}
+
+## Construct facts, not authority: the consumer validates independently.
+export pure generate_init(program: Program) -> InitCertificate? {
+  return null unless entry_abi(program) and verify_program(program)
+  InitCertificate([derive_init(fn) for fn in program.functions])
+}
+
+## Independent local inductive check of actual typed bytecode successors and loads.
+export pure verify_init(program: Program, certificate: InitCertificate) -> Bool {
+  return false unless entry_abi(program) and verify_program(program) and certificate.functions.len() == program.functions.len()
+  for fi in range(program.functions.len()) {
+    let fn = program.functions[fi]
+    let rows = certificate.functions[fi]
+    return false unless rows.len() == fn.code.len()
+    return false unless rows[0].reached and rows[0].initialized.len() == fn.slots
+    for i in range(fn.slots) { return false when rows[0].initialized[i] and i >= fn.params.len() }
+    for at in range(rows.len()) {
+      let row = rows[at]
+      # No orphan/untyped dead sections hidden by the certificate.
+      return false unless row.reached and row.initialized.len() == fn.slots
+      let inst = fn.code[at]
+      return false when inst.op == "load" and !row.initialized[inst.arg]
+      let post = after_init(fn, at, row.initialized)
+      for target in successors(fn, at) {
+        return false when target < 0 or target >= rows.len()
+        let succ = rows[target]
+        return false unless succ.reached and succ.initialized.len() == fn.slots
+        for i in range(fn.slots) { return false when succ.initialized[i] and !post[i] }
+      }
+    }
+  }
+  true
+}
+
+type SlotAddress = {kind: Str, column: Int}
+type SlotLayout = {address: List[SlotAddress], ints: Int, bools: Int, aggregates: Int}
+
+pure slot_layout(fn: Compiled) -> SlotLayout {
+  var ints = 0
+  var bools = 0
+  var aggregates = 0
+  var address: List[SlotAddress] = []
+  for kind in fn.slot_types {
+    if kind == "Int" { address += [SlotAddress(kind, ints)]; ints += 1 }
+    else if kind == "Bool" { address += [SlotAddress(kind, bools)]; bools += 1 }
+    else { address += [SlotAddress(kind, aggregates)]; aggregates += 1 }
+  }
+  SlotLayout(address, ints, bools, aggregates)
+}
+
+## Every arm has the same logical instructions and fuel; only frame storage differs.
+export type FuelResult = {result: Execution, remaining: Int}
+type Route = {banked: Bool, checked_loads: Bool, layouts: List[SlotLayout]}
+const boxed_route = Route(false, false, [])
+
+
+pure execute_function(functions: List[Compiled], index: Int, args: List[Value], fuel: Int, route: Route) -> FuelResult {
   let fn = functions[index]
-  var slots = args + [int_value(0) for _ in range(fn.slots - args.len())]
+  var slots = if route.banked { [] } else { args + [int_value(0) for _ in range(fn.slots - args.len())] }
+  var int_slots: List[Int] = []
+  var bool_slots: List[Bool] = []
+  var aggregates: List[Value] = []
+  var initialized: List[Bool] = []
+  if route.banked {
+    let layout = route.layouts[index]
+    int_slots = [0 for _ in range(layout.ints)]
+    bool_slots = [false for _ in range(layout.bools)]
+    aggregates = [int_value(0) for _ in range(layout.aggregates)]
+    if route.checked_loads { initialized = [i < args.len() for i in range(fn.slots)] }
+    for i in range(args.len()) {
+      let address = layout.address[i]
+      if address.kind == "Int" { int_slots[address.column] = args[i].integer }
+      else if address.kind == "Bool" { bool_slots[address.column] = args[i].boolean }
+      else { aggregates[address.column] = args[i] }
+    }
+  }
   var stack: List[Value] = []
   var ip = 0
   var remaining = fuel
@@ -569,9 +682,27 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
         continue
       }
       stack = stack[..n - 1]
-    } else if op == "int" { stack += [int_value(inst.arg)] } else if op == "bool" { stack += [bool_value(inst.arg == 1)] } else if op == "load" { stack += [slots[inst.arg]] } else if op == "store" { slots[inst.arg] = stack[n - 1]; stack = stack[..n - 1] } else if op == "return" { return FuelResult(success(stack[n - 1]), remaining) } else if op == "call" {
+    } else if op == "int" { stack += [int_value(inst.arg)] } else if op == "bool" { stack += [bool_value(inst.arg == 1)] } else if op == "load" {
+      if route.banked {
+        return FuelResult(failure("uninitialized-slot"), remaining) when route.checked_loads and !initialized[inst.arg]
+        let address = route.layouts[index].address[inst.arg]
+        let item = if address.kind == "Int" { int_value(int_slots[address.column]) }
+          else if address.kind == "Bool" { bool_value(bool_slots[address.column]) }
+          else { aggregates[address.column] }
+        stack += [item]
+      } else { stack += [slots[inst.arg]] }
+    } else if op == "store" {
+      if route.banked {
+        let address = route.layouts[index].address[inst.arg]
+        if address.kind == "Int" { int_slots[address.column] = stack[n - 1].integer }
+        else if address.kind == "Bool" { bool_slots[address.column] = stack[n - 1].boolean }
+        else { aggregates[address.column] = stack[n - 1] }
+        if route.checked_loads { initialized[inst.arg] = true }
+      } else { slots[inst.arg] = stack[n - 1] }
+      stack = stack[..n - 1]
+    } else if op == "return" { return FuelResult(success(stack[n - 1]), remaining) } else if op == "call" {
       let start = n - functions[inst.arg].params.len()
-      let call = execute_function(functions, inst.arg, stack[start..], remaining)
+      let call = execute_function(functions, inst.arg, stack[start..], remaining, route)
       return call unless call.result.ok
       remaining = call.remaining
       stack = stack[..start] + [call.result.value]
@@ -605,7 +736,26 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
 ## Execute only program IR produced and checked by the compiler, under a total step budget.
 export pure execute(program: Program) -> Execution {
   return failure("not-compiled") unless program.admitted
-  execute_function(program.functions, program.functions.len() - 1, [], max_steps).result
+  execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route).result
+}
+
+## Independently selectable source-bound arms. No external unverifiable route or certificate accepted.
+export pure execute_mode(program: Program, mode: Str) -> FuelResult {
+  return FuelResult(failure("not-compiled"), max_steps) unless entry_abi(program)
+  return FuelResult(failure("unknown-mode"), max_steps) unless mode in ["baseline", "cert", "banked", "combined"]
+  if mode == "baseline" {
+    return execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route)
+  }
+  if mode in ["cert", "combined"] {
+    guard let certificate = generate_init(program) else { return FuelResult(failure("invalid-certificate"), max_steps) }
+    return FuelResult(failure("invalid-certificate"), max_steps) unless verify_init(program, certificate)
+  } else {
+    return FuelResult(failure("invalid-ir"), max_steps) unless verify_program(program)
+  }
+  let route = if mode == "cert" { boxed_route } else {
+    Route(true, mode == "banked", [slot_layout(fn) for fn in program.functions])
+  }
+  execute_function(program.functions, program.functions.len() - 1, [], max_steps, route)
 }
 
 ## Render only scalar or fully typed aggregate entry results using a fixed adapter.
