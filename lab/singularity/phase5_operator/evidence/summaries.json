@@ -1,0 +1,1954 @@
+[
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "lab30-diagnostics.xsh"
+    ],
+    "cpu": 7.792955999999993,
+    "load": [
+      1.95654296875,
+      1.3291015625,
+      1.02587890625
+    ],
+    "name": "diagnostics-A",
+    "original_summary_sha256": "9f6de3ba7dcfa83b5739ee225094063c922c8bec2358d568f3401b0e64af20e5",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "6e55af1827f15d82e1e1586ba897c2ae3028b2f486c112714d3a3a0421a8a597",
+    "wall": 7.726976377
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "lab30-diagnostics.xsh"
+    ],
+    "cpu": 7.081228000000017,
+    "load": [
+      1.9638671875,
+      1.3515625,
+      1.03662109375
+    ],
+    "name": "diagnostics-B",
+    "original_summary_sha256": "c83baaf2ad342991719abe021b53da5b947677ea77aab360a27c4a09242d583c",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "6e55af1827f15d82e1e1586ba897c2ae3028b2f486c112714d3a3a0421a8a597",
+    "wall": 7.034089738
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "tests/forms.xsh"
+    ],
+    "cpu": 23.492235,
+    "load": [
+      1.447265625,
+      1.166015625,
+      0.95703125
+    ],
+    "name": "forms-A",
+    "original_summary_sha256": "536278826f055f708e052f9e26630e822bb34c20f9f57d8fb23642f36d716388",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "c6c964f443dceab3655a9087e152c4877dc4efa4b988ddd676f18c3da5447acb",
+    "wall": 23.594162814
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "tests/forms.xsh"
+    ],
+    "cpu": 25.35256900000001,
+    "load": [
+      1.3740234375,
+      1.16845703125,
+      0.96484375
+    ],
+    "name": "forms-B",
+    "original_summary_sha256": "eef77b42793e730b79890ad9c8f3a65a002179902f992f30540024c86ede7a3a",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "c6c964f443dceab3655a9087e152c4877dc4efa4b988ddd676f18c3da5447acb",
+    "wall": 25.377921252
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "tests/operators.xsh"
+    ],
+    "cpu": 13.540241999999997,
+    "load": [
+      1.6669921875,
+      1.24267578125,
+      0.9931640625
+    ],
+    "name": "operators-A",
+    "original_summary_sha256": "4c9ed60d6642e76c7f99ed94b3a6642f0c001a9c42e93a753f57383e9503a186",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "1d28a85f12cf992943b957b5e650c2346e047809a6a4bd87620aa6bce840e325",
+    "wall": 13.499858924
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "tests/operators.xsh"
+    ],
+    "cpu": 9.460893999999996,
+    "load": [
+      1.95263671875,
+      1.3173828125,
+      1.0205078125
+    ],
+    "name": "operators-B",
+    "original_summary_sha256": "c3f315c9c8de6bd9b7af7ce7510bcf5c49dbe6b7527a083a1d28832c42c72428",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "1d28a85f12cf992943b957b5e650c2346e047809a6a4bd87620aa6bce840e325",
+    "wall": 9.402894227
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "tests/parser.xsh"
+    ],
+    "cpu": 17.37106,
+    "load": [
+      0.86962890625,
+      1.0458984375,
+      0.90966796875
+    ],
+    "name": "parser-A",
+    "original_summary_sha256": "12d7e1eed24486665c649b4087f42319ae1448b12f3e967bd4a2fb2ffedee1aa",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "d6cf992e070ce4c7cffae608c201fb1b70f2885a7a07d68d05094841b9ec9ca1",
+    "wall": 17.382195601
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "tests/parser.xsh"
+    ],
+    "cpu": 20.239547999999996,
+    "load": [
+      0.98779296875,
+      1.05908203125,
+      0.9169921875
+    ],
+    "name": "parser-B",
+    "original_summary_sha256": "9cb152f402ae21bf9de3be3006925aaddc204a0106c53405053aae1df9706912",
+    "outputs": {},
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "d6cf992e070ce4c7cffae608c201fb1b70f2885a7a07d68d05094841b9ec9ca1",
+    "wall": 20.120634797
+  },
+  {
+    "archive": "profile-diagnostics-0-A.json.gz",
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-diagnostics-0-A/profile.json",
+      "--quiet",
+      "lab30-diagnostics.xsh"
+    ],
+    "cpu": 7.578142999999996,
+    "load": [
+      1.837890625,
+      1.4345703125,
+      1.08837890625
+    ],
+    "name": "profile-diagnostics-0-A",
+    "original_summary_sha256": "9023261b108e8ff40e0d1c9fadcfd22b6367258625b1f35fa1c72cc1edc4d84b",
+    "outputs": {},
+    "raw_profile_sha256": "0badd9af06077ab3d5306cb5aaf4937d2396936c7b593e8e25fcfa864f2dbc0a",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 6235436,
+        "alloc_count": 20422,
+        "calls": 2231,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 19
+      },
+      "parse": {
+        "alloc_bytes": 90760202,
+        "alloc_count": 576390,
+        "calls": 27,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 102767326,
+        "alloc_count": 680278,
+        "calls": 27,
+        "files": [
+          "lab30-diagnostics.xsh"
+        ],
+        "n": 2
+      },
+      "selected": {
+        "alloc_bytes": 3119824,
+        "alloc_count": 8861,
+        "calls": 988,
+        "details": [
+          {
+            "alloc_bytes": 1888496,
+            "alloc_count": 4449,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 277661,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 277645
+            },
+            "calls": 495,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 2603960,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 2644061,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          },
+          {
+            "alloc_bytes": 1231328,
+            "alloc_count": 4412,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 278080,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 278064
+            },
+            "calls": 493,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 1657260,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 1698943,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          }
+        ]
+      },
+      "transpile": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "6e55af1827f15d82e1e1586ba897c2ae3028b2f486c112714d3a3a0421a8a597",
+    "wall": 7.571061597
+  },
+  {
+    "archive": "profile-diagnostics-1-B.json.gz",
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-diagnostics-1-B/profile.json",
+      "--quiet",
+      "lab30-diagnostics.xsh"
+    ],
+    "cpu": 7.962724000000004,
+    "load": [
+      1.7705078125,
+      1.42724609375,
+      1.087890625
+    ],
+    "name": "profile-diagnostics-1-B",
+    "original_summary_sha256": "f33d795f985928172c5bc821cc5930d18d53cc0188d353c055c628cb48f79db1",
+    "outputs": {},
+    "raw_profile_sha256": "4035ea3d489d2e5a933eb14198f6ed2d8d9284661ca85d37e278acb0d5caf650",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 3115612,
+        "alloc_count": 11561,
+        "calls": 1243,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 17
+      },
+      "parse": {
+        "alloc_bytes": 88201178,
+        "alloc_count": 565555,
+        "calls": 27,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 100208278,
+        "alloc_count": 669442,
+        "calls": 27,
+        "files": [
+          "lab30-diagnostics.xsh"
+        ],
+        "n": 2
+      },
+      "selected": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "details": []
+      },
+      "transpile": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "6e55af1827f15d82e1e1586ba897c2ae3028b2f486c112714d3a3a0421a8a597",
+    "wall": 7.914864162
+  },
+  {
+    "archive": "profile-diagnostics-2-B.json.gz",
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-diagnostics-2-B/profile.json",
+      "--quiet",
+      "lab30-diagnostics.xsh"
+    ],
+    "cpu": 1.4219399999999958,
+    "load": [
+      1.70849609375,
+      1.419921875,
+      1.08740234375
+    ],
+    "name": "profile-diagnostics-2-B",
+    "original_summary_sha256": "9356e8d52ea0b53802164f888dc9fa14e850101e2c177b015191cc63d94571da",
+    "outputs": {},
+    "raw_profile_sha256": "17b5ca8e06908814769def21a624e8ca7374de8fa80063fed56f8f42d9d6fdc2",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 3115612,
+        "alloc_count": 11561,
+        "calls": 1243,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 17
+      },
+      "parse": {
+        "alloc_bytes": 88225466,
+        "alloc_count": 565556,
+        "calls": 27,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 100232566,
+        "alloc_count": 669443,
+        "calls": 27,
+        "files": [
+          "lab30-diagnostics.xsh"
+        ],
+        "n": 2
+      },
+      "selected": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "details": []
+      },
+      "transpile": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "6e55af1827f15d82e1e1586ba897c2ae3028b2f486c112714d3a3a0421a8a597",
+    "wall": 1.408899693
+  },
+  {
+    "archive": "profile-diagnostics-3-A.json.gz",
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-diagnostics-3-A/profile.json",
+      "--quiet",
+      "lab30-diagnostics.xsh"
+    ],
+    "cpu": 1.1582389999999982,
+    "load": [
+      1.70849609375,
+      1.419921875,
+      1.08740234375
+    ],
+    "name": "profile-diagnostics-3-A",
+    "original_summary_sha256": "19cdb004ab627be80091d0129f577b271258cebfebc37e59ebd3aec4b2797467",
+    "outputs": {},
+    "raw_profile_sha256": "d4abb543e615cbced6864679fe90f5fb08a0b63e96e93cd42ae8857877b539e7",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 6235436,
+        "alloc_count": 20422,
+        "calls": 2231,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 19
+      },
+      "parse": {
+        "alloc_bytes": 90784442,
+        "alloc_count": 576389,
+        "calls": 27,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 102791542,
+        "alloc_count": 680276,
+        "calls": 27,
+        "files": [
+          "lab30-diagnostics.xsh"
+        ],
+        "n": 2
+      },
+      "selected": {
+        "alloc_bytes": 3119824,
+        "alloc_count": 8861,
+        "calls": 988,
+        "details": [
+          {
+            "alloc_bytes": 1888496,
+            "alloc_count": 4449,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 277661,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 277645
+            },
+            "calls": 495,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 2439210,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 2480136,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          },
+          {
+            "alloc_bytes": 1231328,
+            "alloc_count": 4412,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 278080,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 278064
+            },
+            "calls": 493,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 1983536,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 2021683,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          }
+        ]
+      },
+      "transpile": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "6e55af1827f15d82e1e1586ba897c2ae3028b2f486c112714d3a3a0421a8a597",
+    "wall": 1.149608794
+  },
+  {
+    "archive": "profile-transpile-0-A.json.gz",
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-transpile-0-A/profile.json",
+      "--quiet",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 10.091087,
+    "load": [
+      1.88525390625,
+      1.4130859375,
+      1.07275390625
+    ],
+    "name": "profile-transpile-0-A",
+    "original_summary_sha256": "1b730142ab7a3824783827e6992fb11abeee4621cece79cab40fdb7e017cab08",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "raw_profile_sha256": "0248e4a7fed34e060370c0776e2b1ae4e6be70dbfabbb755909bd598199924bd",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 4947168,
+        "alloc_count": 17026,
+        "calls": 1927,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 11
+      },
+      "parse": {
+        "alloc_bytes": 80245024,
+        "alloc_count": 505208,
+        "calls": 7,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      },
+      "selected": {
+        "alloc_bytes": 2248704,
+        "alloc_count": 7740,
+        "calls": 878,
+        "details": [
+          {
+            "alloc_bytes": 1124800,
+            "alloc_count": 3874,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 277661,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 277645
+            },
+            "calls": 439,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 1438894,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 1474013,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          },
+          {
+            "alloc_bytes": 1123904,
+            "alloc_count": 3866,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 278080,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 278064
+            },
+            "calls": 439,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 1550526,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 1584903,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          }
+        ]
+      },
+      "transpile": {
+        "alloc_bytes": 96096077,
+        "alloc_count": 644886,
+        "calls": 1,
+        "files": [
+          "/src/project/library.xsh"
+        ],
+        "n": 1
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 10.017373789
+  },
+  {
+    "archive": "profile-transpile-1-B.json.gz",
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-transpile-1-B/profile.json",
+      "--quiet",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 9.659596,
+    "load": [
+      1.9033203125,
+      1.4326171875,
+      1.08349609375
+    ],
+    "name": "profile-transpile-1-B",
+    "original_summary_sha256": "17e1da6ff1531a42c07ec3327377eb95c96b3fbfaeac42af78f4c7f391b90924",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "raw_profile_sha256": "2935406a5ad2c28f9eee3b668038658ac8fa612cc4b4f9bd88bb6ad0f9724972",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 2698464,
+        "alloc_count": 9286,
+        "calls": 1049,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 9
+      },
+      "parse": {
+        "alloc_bytes": 77892784,
+        "alloc_count": 494899,
+        "calls": 7,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      },
+      "selected": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "details": []
+      },
+      "transpile": {
+        "alloc_bytes": 93743885,
+        "alloc_count": 634579,
+        "calls": 1,
+        "files": [
+          "/src/project/library.xsh"
+        ],
+        "n": 1
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 9.602817871
+  },
+  {
+    "archive": "profile-transpile-2-B.json.gz",
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-transpile-2-B/profile.json",
+      "--quiet",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.6390469999999988,
+    "load": [
+      1.9033203125,
+      1.4326171875,
+      1.08349609375
+    ],
+    "name": "profile-transpile-2-B",
+    "original_summary_sha256": "b1a311e08ee2213dd20708b58b1c8ac385a304bfb86489a010216cfec05539e6",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "raw_profile_sha256": "57d572aa75ce33863a9d0229c8b4a7c3b0dbe13dd81f97299c89e7299c1bf7f7",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 2698464,
+        "alloc_count": 9286,
+        "calls": 1049,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 9
+      },
+      "parse": {
+        "alloc_bytes": 77925352,
+        "alloc_count": 494901,
+        "calls": 7,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      },
+      "selected": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "details": []
+      },
+      "transpile": {
+        "alloc_bytes": 93776477,
+        "alloc_count": 634582,
+        "calls": 1,
+        "files": [
+          "/src/project/library.xsh"
+        ],
+        "n": 1
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.61611089
+  },
+  {
+    "archive": "profile-transpile-3-A.json.gz",
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsht",
+      "profile",
+      "--json",
+      "/tmp/lab16-full-xts.PzmMFM/lab30/receipt/profile-transpile-3-A/profile.json",
+      "--quiet",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.600239000000002,
+    "load": [
+      1.9033203125,
+      1.4326171875,
+      1.08349609375
+    ],
+    "name": "profile-transpile-3-A",
+    "original_summary_sha256": "fcd5776467f4fdb8f5ab48f156819171b12db729c072ef487c76e20fd61059fa",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "raw_profile_sha256": "c3cf22f4cb413c20d2e97a167a6f759ada071ca949e9f7b869b82fc5f67b078b",
+    "rc": 0,
+    "sites": {
+      "operator_text": {
+        "alloc_bytes": 4947168,
+        "alloc_count": 17026,
+        "calls": 1927,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 11
+      },
+      "parse": {
+        "alloc_bytes": 80258008,
+        "alloc_count": 504394,
+        "calls": 7,
+        "files": [
+          "/src/parser/parser.xsh"
+        ],
+        "n": 1
+      },
+      "parse_one": {
+        "alloc_bytes": 0,
+        "alloc_count": 0,
+        "calls": 0,
+        "files": [],
+        "n": 0
+      },
+      "selected": {
+        "alloc_bytes": 2248704,
+        "alloc_count": 7740,
+        "calls": 878,
+        "details": [
+          {
+            "alloc_bytes": 1124800,
+            "alloc_count": 3874,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 277661,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 277645
+            },
+            "calls": 439,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 1755335,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 1899288,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          },
+          {
+            "alloc_bytes": 1123904,
+            "alloc_count": 3866,
+            "blocked_ns": 0,
+            "call_site_span": {
+              "end": 278080,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 278064
+            },
+            "calls": 439,
+            "definition_span": {
+              "end": 152808,
+              "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+              "start": 151392
+            },
+            "exclusive_ns": 1538253,
+            "file": "/tmp/lab16-full-xts.PzmMFM/lab30/A/src/parser/parser.xsh",
+            "inclusive_ns": 1573727,
+            "kind": "pure",
+            "line": 3417,
+            "name": "operator_text",
+            "scalar_plan_calls": 0
+          }
+        ]
+      },
+      "transpile": {
+        "alloc_bytes": 96109133,
+        "alloc_count": 644075,
+        "calls": 1,
+        "files": [
+          "/src/project/library.xsh"
+        ],
+        "n": 1
+      }
+    },
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.58450463
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.7568040000000003,
+    "load": [
+      1.18798828125,
+      1.31591796875,
+      1.06298828125
+    ],
+    "name": "timing-AA-0-0-A",
+    "original_summary_sha256": "188f747e09997ef7e072fb927118ab8fd46e6c8408b3a7c71e1e69511f668013",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.75890718
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.9783659999999994,
+    "load": [
+      1.18798828125,
+      1.31591796875,
+      1.06298828125
+    ],
+    "name": "timing-AA-0-1-A",
+    "original_summary_sha256": "09722a31c89a1a33d67727729e3062e1308f9f4beed18b04bf27a25aa022e093",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.979764671
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.6517380000000017,
+    "load": [
+      1.33349609375,
+      1.34423828125,
+      1.07373046875
+    ],
+    "name": "timing-AA-1-0-A",
+    "original_summary_sha256": "cd44a2463e5fd07fcb04c02fe2071e4c9a5db4630161e841a1cc6f2723de191e",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.651039257
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.9959630000000006,
+    "load": [
+      1.33349609375,
+      1.34423828125,
+      1.07373046875
+    ],
+    "name": "timing-AA-1-1-A",
+    "original_summary_sha256": "8d53bd6abac74045375b1c3fc5b5bf2c9bf7aecf17e11812ca20fb040ce975e6",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.004880631
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.9839210000000005,
+    "load": [
+      1.20458984375,
+      1.3212890625,
+      1.0634765625
+    ],
+    "name": "timing-AA-2-0-A",
+    "original_summary_sha256": "97c2b39972220774f213e7014c84ce835e8f6d7828cd77a80f8e4b9e37b026d3",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.989057468
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.082519,
+    "load": [
+      1.18798828125,
+      1.31591796875,
+      1.06298828125
+    ],
+    "name": "timing-AA-2-1-A",
+    "original_summary_sha256": "45a55b071b51f1db2305f17ecc9180a4e9b447fb03342baac6fd4a87464596f1",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.091131719
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.7925819999999999,
+    "load": [
+      1.18798828125,
+      1.31591796875,
+      1.06298828125
+    ],
+    "name": "timing-AA-3-0-A",
+    "original_summary_sha256": "3c98ed359623936d376a45df0441f135313db697a8c64be6f2858a0bac876cdf",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.777650286
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.7657529999999992,
+    "load": [
+      1.33349609375,
+      1.34423828125,
+      1.07373046875
+    ],
+    "name": "timing-AA-3-1-A",
+    "original_summary_sha256": "f3926b6fdf92cc3a799b19f3961737992e4b8fb14f8490c3c711de8767d3688d",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.766082708
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.8861709999999992,
+    "load": [
+      1.33349609375,
+      1.34423828125,
+      1.07373046875
+    ],
+    "name": "timing-AA-4-0-A",
+    "original_summary_sha256": "86b11fae25904d9b24061472a6efd9afa46b4a05dd4133c4348654acd70eb5bc",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.887327612
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.0548430000000004,
+    "load": [
+      1.306640625,
+      1.33837890625,
+      1.0732421875
+    ],
+    "name": "timing-AA-4-1-A",
+    "original_summary_sha256": "906129c8bf1bd4b3d48ee285d1e1f1a4c6f79bc66f18b0fb34f84bad595e8f41",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.06401224
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.697680000000001,
+    "load": [
+      1.3623046875,
+      1.349609375,
+      1.07861328125
+    ],
+    "name": "timing-AA-5-0-A",
+    "original_summary_sha256": "74fd342133de61591bb31e5fd63cf52d27333b28e23b214cd7ab335657dc8165",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.699060451
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.0433519999999987,
+    "load": [
+      1.3623046875,
+      1.349609375,
+      1.07861328125
+    ],
+    "name": "timing-AA-5-1-A",
+    "original_summary_sha256": "fa4303ac4dd0a782a7b87d4d9de51f5ef326925dff96797422de56d1e6af9f3a",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.049044847
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.0901100000000001,
+    "load": [
+      1.33349609375,
+      1.34423828125,
+      1.07373046875
+    ],
+    "name": "timing-AB-0-0-A",
+    "original_summary_sha256": "96fc9d2e5f2798c985d180c5bc534a5829e8f94e6e3b38894f767fba619a0444",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.091414484
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.871492999999997,
+    "load": [
+      1.33349609375,
+      1.34423828125,
+      1.07373046875
+    ],
+    "name": "timing-AB-0-1-B",
+    "original_summary_sha256": "80cbe6510f1547baa8d77eb47c0d0615d14bcca8b88bbff4482701e764d056dd",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.877532717
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.4264640000000002,
+    "load": [
+      1.306640625,
+      1.33837890625,
+      1.0732421875
+    ],
+    "name": "timing-AB-1-0-A",
+    "original_summary_sha256": "cde33cfa72957782681c9168ccf6c4c283d268a0959947c5b646aea3311f8db1",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.383437202
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.8842609999999982,
+    "load": [
+      1.306640625,
+      1.33837890625,
+      1.0732421875
+    ],
+    "name": "timing-AB-1-1-B",
+    "original_summary_sha256": "f64ffd2df361373724e98388e92e594ef9b6e1c594e72772a2286141f2984291",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.917107267
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 2.1602559999999995,
+    "load": [
+      1.22265625,
+      1.3271484375,
+      1.06396484375
+    ],
+    "name": "timing-AB-2-0-B",
+    "original_summary_sha256": "44a669564e50da750c5dc929ff38197261d8378ba0603cae80fdaf26e58736ab",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 2.139286718
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 2.7579949999999998,
+    "load": [
+      1.20458984375,
+      1.3212890625,
+      1.0634765625
+    ],
+    "name": "timing-AB-2-1-A",
+    "original_summary_sha256": "d2a45f156887ad3301988b3755336a7f24b1236eb1aebb4303ba022c96a86694",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 2.692294419
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.6632570000000007,
+    "load": [
+      1.20458984375,
+      1.3212890625,
+      1.0634765625
+    ],
+    "name": "timing-AB-3-0-B",
+    "original_summary_sha256": "3f0d7dd393775062a62e34372329744e50a4b7f8e68d3366ffca35cbdc00eeb7",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.66740873
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 1.202424,
+    "load": [
+      1.20458984375,
+      1.3212890625,
+      1.0634765625
+    ],
+    "name": "timing-AB-3-1-A",
+    "original_summary_sha256": "0a074c0b742faff902941cd31ed4346bbbeb68bb9c6b4c6b8767c29712f49055",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 1.220397969
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.8353180000000018,
+    "load": [
+      1.306640625,
+      1.33837890625,
+      1.0732421875
+    ],
+    "name": "timing-AB-4-0-B",
+    "original_summary_sha256": "719df5501bdbf305dc21a2dc09dc17a4735fbe87292b4c96072f5482c709f6c7",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.834750035
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.9744549999999985,
+    "load": [
+      1.306640625,
+      1.33837890625,
+      1.0732421875
+    ],
+    "name": "timing-AB-4-1-A",
+    "original_summary_sha256": "2cc69971294a14f7229eacdbb294ccb70cf107f0a213605526370751bcdec18c",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.984158814
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.6584959999999995,
+    "load": [
+      1.18798828125,
+      1.31591796875,
+      1.06298828125
+    ],
+    "name": "timing-AB-5-0-A",
+    "original_summary_sha256": "0448c3743c0a13d4165a3f55540d862968e3c1015c7689786ac9b2123095f899",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.66237816
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 0.744256,
+    "load": [
+      1.18798828125,
+      1.31591796875,
+      1.06298828125
+    ],
+    "name": "timing-AB-5-1-B",
+    "original_summary_sha256": "4a35390feed9952ae9b02f6dafd1236e5b30d40096df32487c89dcedb3e2ab2e",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 0.745181071
+  },
+  {
+    "arm": "A",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 6.980045000000008,
+    "load": [
+      1.966796875,
+      1.36279296875,
+      1.0419921875
+    ],
+    "name": "transpile-A",
+    "original_summary_sha256": "75b94e91638a903165a11b37b94315fb081a38980dc739baf6e66a7d00e6ab09",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 6.883451885
+  },
+  {
+    "arm": "B",
+    "command": [
+      "/workspace/scratch/6e35abd95a32/singularity-b-qual/xts-bin/xsh",
+      "src/xts.xsh",
+      "transpile",
+      "tests/external/tinyspy",
+      "scratch-output",
+      "src/constants.ts",
+      "src/index.ts",
+      "src/internal.ts",
+      "src/restoreAll.ts",
+      "src/spy.ts",
+      "src/spyOn.ts",
+      "src/utils.ts"
+    ],
+    "cpu": 9.698653999999987,
+    "load": [
+      1.97216796875,
+      1.38427734375,
+      1.052734375
+    ],
+    "name": "transpile-B",
+    "original_summary_sha256": "c763278e492a6abe956664bbe72f469eb9bcc579b9094d1f9f88edc5fab6e225",
+    "outputs": {
+      "src/constants.js": "058f32f708762303f1c8ad5f65841a72ac2a1f2019df9e4f7f5b3d4bdfab3b17",
+      "src/index.js": "3483ebf6a261fb6b3b42a3bc98caa5f940c907dfb955180d88eeabe1fcc18d69",
+      "src/internal.js": "b7a89193556045e6303b036df774e84f903d5034b785c675a4f4264a4da5b310",
+      "src/restoreAll.js": "c5c064995586fd30a121a32237982850a0121d49419295669235698d26ad0b94",
+      "src/spy.js": "5cdf9b6655a7b653ba0e908cbca90de776aa8b5be5e301552842de2aa7479816",
+      "src/spyOn.js": "2a30530a9aba4ef0a0cb9ae1808cb8a6f480bd498b98f9abd09356897be7133a",
+      "src/utils.js": "eb024b37fa4d6932cd1eedd2bc9a421b334f668f50423b1f9c109e358235d335"
+    },
+    "rc": 0,
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+    "wall": 9.701656731
+  }
+]
