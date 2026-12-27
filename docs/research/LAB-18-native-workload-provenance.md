@@ -1,6 +1,6 @@
 # LAB-18: Recover the Phase IV native-workload provenance
 
-Status: accepted
+Status: completed
 Priority: P1 (recovery, independent of production delivery)
 Effort: S
 
@@ -78,4 +78,4 @@ oracle and raw timings are missing in the reviewed archive.
 
 ## Decision
 
-Pending. Record evidence and exact limitations; this is not promotion authority.
+**Refine/defer the historical claim.** The preregistered bounded search is complete: [evidence and regeneration recipe](../../lab/evidence/refresh/2026-12-26-lab18-provenance.md). Original generated package, XLD revision/41-object manifest, matching toolchain and original output/timing digests were not recovered from the enumerated Git history/PR/runs or current environment. Current pinned XTS CLI and XLD package/control evidence is reproducible separately; the full XLD musl fixture has exact 1,217/1,309-object manifests, not the historical 41 objects. LAB-14's separate supplementary GNU archive census is [Lab #22](https://github.com/joshuarli/lab/pull/22), not full fixture qualification. Do not promote historical numbers or the held Trust policy. Reopen only on originating environment/authorized archive with complete provenance or a newly preregistered matched full native product test. Delivery remains with the existing XSH native owner; no XSH edits, releases, new benchmarks or production qualification were undertaken in this recovery.
