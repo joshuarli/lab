@@ -121,3 +121,148 @@ execution/performance or producer replacement. Keep existing roadmap holds.
 - The resumed jq per-source offset map also spent too much time projecting large early source rows. Stopped after 792 more complete full rows and 3 derived UTF-8 fragments (795 complete records, prefix SHA-256 `1e0b7adf4bccb6a6f4a14922978359f3786b8a182cbe7dcefdc77174f0ea95dd`), still before any candidate execution. Use the existing host Node v24.24.0 binary SHA-256 `564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd` only as independent data projector; direct Buffer byte slices preserve exact source bytes rather than repeatedly scanning Unicode codepoints. No production Node dependency or candidate language change. Restart deterministic selection from source row0 (same exact mask/counters/controls); require semantic equality of the complete 2,008 previously projected records to matching prefix of new output, then proceed. This replaces a slow projection implementation under existing time/resource limit, not changing the registered sample or reading candidate outcomes.
 
 - The first Buffer selector launch used Node readline, whose logical line framing split a corpus row containing Unicode line separators, producing a JSON parse failure before candidate execution. Replace only input framing with streaming binary LF-byte splitting (the Rust corpus writer uses one literal LF per JSON row and escapes in-string ASCII control LF). Preserve U+2028/U+2029 inside valid JSON/source data, no row normalization. Candidate and admission criteria unchanged; require prior complete prefix semantic equivalence and full row count. No source programs executed.
+
+
+## Results — completed
+
+Exact verified existing corpus reused, no re-download or large artifact
+duplication. The final binary-LF framed Buffer selector streamed all
+44,559 official JSONL rows. All **2,008** complete earlier independently
+jq-projected records compare semantically byte-identical as canonical
+JSON to the final prefix; all 24,918 full-source original ordinals
+independently compared byte-identical to LAB-27 selected full ordinals.
+All new case identities unique by (ordinal, origin_start, group).
+This validates the projection resource/framing corrections without
+changing the selected sample or looking at candidate output.
+
+[Actual selector](../../singularity/lab33-raw-quotes/select.mjs)
+SHA-256 `ae081ed98cfb313c0bc9631ab407639b9310901e8d9603de19fd598ec41955fd`;
+complete selected stream SHA-256
+`ed45a78b8a81be7f9763712881d97db17ea88ae5b511ac2622ef52d9feb3ef66`;
+actual typed cases SHA-256
+`b7678c22edfda589f626653c8f32d66235241237598509a4f7c444a1fefc7064`;
+[selection summary](../../singularity/lab33-raw-quotes/selection-summary.json)
+SHA-256 `0533bc5f13408ff4e792786f8a1e09b8d711efb3a5da116783c969b1c6a74393`.
+
+| Group | Selected | Eligible and actually admitted | Ineligible and actually refused |
+| --- | ---: | ---: | ---: |
+| Ordinary repository source | 64 | 9 | 55 |
+| Existing mutated source | 64 | 12 | 52 |
+| Existing edge cases | 122 | 41 | 81 |
+| Representative token pairs | 24,649 | 21,316 | 3,333 |
+| Nested quote/interpolation cases | 18 | 0 | 18 |
+| Explicit awk source | 1 | 0 | 1 |
+| **Full-source subtotal** | **24,918** | **21,378** | **3,540** |
+| UTF-8 comment fragments (derived) | 32 | 32 | 0 |
+| Raw newline-terminated diagnostic fragments (derived) | 16 | 16 | 0 |
+| Raw EOF diagnostic fragments (derived) | 16 | 16 | 0 |
+| **Total** | **24,982** | **21,442** | **3,540** |
+
+Derived controls are exact literal slices of existing official oracle
+comments or top-level raw unterminated diagnostics, with actual adjacent
+newline where present, rebased spans and EOF; not full repository
+programs nor newly generated corpus programs. UTF-8 comments came from
+16 distinct source row names; each malformed-raw class came from 16
+distinct source names. Exact source ordinal/start, fragment source bytes
+and SHA-256, expected token/spans and diagnostics in
+[derived provenance manifest](../../singularity/lab33-raw-quotes/derived-manifest.jsonl)
+22,894B, 64 rows, SHA-256
+`06e297314bf5ae4eb621b54bed433d2af097f3e9ee80d4a6f21f8193f4552076`.
+Complete source projections remain reproducible from exact archived
+official artifact; no full-corpus/raw source duplication.
+
+### Actual composed source-start XSH result
+
+[quoted-lexer.xsh](../../singularity/lab33-raw-quotes/quoted-lexer.xsh)
+SHA-256 `cb2184fe3a8e14717d801bb493404423d930cc84453646c22891c54b633bfdd6`;
+[numeric.xsh](../../singularity/lab33-raw-quotes/numeric.xsh) exact prior
+LAB-27 SHA `1655eff080a18e8eddb2cd660c31f3304c583e31274f768ee43ad54b6dfc8343`.
+Actual pinned Crabc4201 XSH/XSHT exact binaries verified before/after;
+source checks and lint pass. Candidate discovers every supported token
+start from byte0, extends only raw-family quote dispatch, keeps explicit
+refusal for unsupported input and exact prior numeric/flat behavior.
+
+- All **53,763** expected whole-input token rows exactly matched tag,
+  keyword, UTF-8 byte start/end, spelling and EOF, plus **185** lexical
+  diagnostic instances in order (152 numeric, 33 unterminated raw).
+  Zero token-count/tag/keyword/span/lexeme/diagnostic differences, false
+  admissions, false refusals or malformed refusal rows.
+- All 44 keywords and all 46 supported tags observed. Raw text195,
+  raw regex194, raw environment197 =586 raw tokens; 581 single delimiters,
+  5 triple. 3 actual raw token lexemes contain backslash; no positive raw
+  token lexeme contains dollar, so actual raw-dollar-literal coverage is
+  absent (not claimed). All 16 newline diagnostics and 17 EOF diagnostics
+  incl 32 actual derived controls matched exact code/span.
+- 32 actual derived multibyte comment fragments matched complete source
+  lexical spans/newline/EOF. This fills the narrow LAB-27 UTF-8 comment
+  control gap; does not establish full unmodified UTF-8 program coverage.
+- Refusal reasons: 2,611 quote, 913 interpolation/dollar, 11 continuation,
+  5 unexpected-byte, zero numeric contract failure, all 18 known nested
+  quote/interpolation rows refuse. Every refused result had in-range
+  byte offset/nonempty reason and no partial tokens/diagnostics.
+- +571 independently eligible full-source rows vs LAB-27 (mostly pairs;
+  actual ordinary/mutated full sources accepted =21, not 21,378 realistic
+  complete programs). This is lexical behavior only, not parser decoded
+  raw values, regex execution or semantic environment name validity.
+
+Actual process exit0, empty stderr, elapsed9.858s (descriptive only).
+[Positive stdout](../../singularity/lab33-raw-quotes/parity.stdout)
+SHA-256 `a856348b395d01e081da4531267062122beb8c45b9e44e7593c8e6f67a537a83`.
+
+### Independent negative controls
+
+Both separately mutated source candidates type-checked, ran on exactly
+the same unchanged source cases, returned exit1 and empty stderr;
+original source/selector/cases/pinned binaries unchanged.
+
+- Force delimiter length1 instead of checking opening triple, SHA
+  `5fa244abf1f68e98d563be0eb7addb2ed7d59c8cd9aa2681b897ed4cca9c9263`:
+  8 false refusals (5 actual complete raw triple-token rows and 3
+  derived EOF diagnostic controls), triple_control=5. No false admission.
+  [Triple mutant stdout](../../singularity/lab33-raw-quotes/triple-mutant.stdout)
+  SHA `7ca5a5e4931a0512e8af317b20b4c075d4ab22dd63989b2d43b38bc6aa50f036`.
+- Remove single CR/LF termination branch, SHA
+  `4ab872df2ba5331d7cc27d12599d741b6aaf7e8b484061cba5639ca0285943c7`:
+  16 differing rows, all 16 observed raw-newline controls detected,
+  each wrong token count/tag/byte span/lexeme and diagnostic, newline_control=16.
+  [Newline mutant stdout](../../singularity/lab33-raw-quotes/newline-mutant.stdout)
+  SHA `47cf71743c3f9d9537d6506e002b50b44fa6770a65a1c43312a602102538351b`.
+- All stderr SHA-256 empty string
+  `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+  Positive + two negative actual interpreter executions ~31.1s sum wall,
+  preceded by bounded projection correction attempts with no candidate
+  output and one final streaming selector. No compiler/link or source
+  program evaluation.
+
+### Replay
+
+Use exact checked corpus ZIP, existing host Node v24.24.0 in this research
+environment (binary pin above; independent data projector only), pinned
+published XSH/XSHT, in fresh scratch. Copy the three stored source files
+and selector. The candidate is XSH; the read-only independent oracle
+projection is JS Buffer to preserve byte indices without quadratic
+Unicode rescans. Node is not a product dependency.
+
+```sh
+unzip -p "$ZIP" lexer-corpus.jsonl | node select.mjs > selection-complete.ndjson
+jq -s '[.[]|select(.selected)|.case]' selection-complete.ndjson > cases.json
+export XSH_MODULE_PATH="$PWD" XSH_PREPARED_CACHE=off
+"$XSHT" check quoted-lexer.xsh numeric.xsh
+"$XSHT" lint quoted-lexer.xsh numeric.xsh
+"$XSH" quoted-lexer.xsh cases.json
+sed 's/^  let delimiter = if numeric.prefix_at(source, quote, .*) { 3 } else { 1 }$/  let delimiter = 1/' quoted-lexer.xsh > quoted-lexer-triple-mutant.xsh
+sed '/^    return raw_unterminated(start, at) when delimiter == 1 and b in \[10, 13\]$/d' quoted-lexer.xsh > quoted-lexer-newline-mutant.xsh
+"$XSHT" check quoted-lexer-triple-mutant.xsh
+"$XSHT" check quoted-lexer-newline-mutant.xsh
+"$XSH" quoted-lexer-triple-mutant.xsh cases.json  # expected exit1
+"$XSH" quoted-lexer-newline-mutant.xsh cases.json # expected exit1
+```
+
+**Decision: refine.** Real source-start raw quote family plus comment
+provenance feasibility demonstrated for the stated subset, malformed raw
+termination code/spans and conservative unsupported-input refusal. Next
+separate quoted escape/string subroutine research must tackle actual
+escaped bytes, UTF-8 validation, decoded values and exact error rendering,
+before interpolation and nested literal semantics compose. No duplicate
+production lexer or full frontend/native speed/bootstrap claims; owner
+holds and independent Rust/Lean production oracles remain.
