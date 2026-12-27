@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mixed-pair-permuted",
+    "source": "type Mixed = {n: Int, flag: Bool}\npure both(a: Mixed, b: Mixed) -> Bool { (a.flag == b.flag) == (a.n == b.n) }\npure main() -> Bool { both({flag: true, n: 3}, {n: 9, flag: false}) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "true\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "mixed-bool-return",
+    "source": "type Mixed = {n: Int, flag: Bool}\npure flag(p: Mixed) -> Bool { p.flag }\npure main() -> Bool { flag({n: 7, flag: false}) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "false\n",
+    "reference_error": "success"
+  },
+  {
+    "id": "mixed-checked-overflow",
+    "source": "type Mixed = {n: Int, flag: Bool}\npure overflow(p: Mixed) -> Int {\n  let observed = p.flag == false\n  p.n + 1\n}\npure main() -> Int { overflow({flag: true, n: 9223372036854775807}) }\nprint main()\n",
+    "oracle": "runtime",
+    "reference_status": 3,
+    "reference_stdout": "",
+    "reference_error": "integer-overflow"
+  },
+  {
+    "id": "mixed-branch-fallback",
+    "source": "type Mixed = {n: Int, flag: Bool}\npure choose(p: Mixed) -> Int {\n  if p.flag { return p.n }\n  0\n}\npure main() -> Int { choose({flag: true, n: 8}) }\nprint main()\n",
+    "oracle": "success",
+    "reference_status": 0,
+    "reference_stdout": "8\n",
+    "reference_error": "success"
+  }
+]

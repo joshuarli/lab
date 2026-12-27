@@ -683,3 +683,21 @@ claims. Reject/park if real economic gain not shown, no speculative
 bank optimization or unrelated corpus fetch. Resource guard
 MemAvailable≥1.5GiB max180s per process, coordinate other active
 lanes.
+
+### Prospectively frozen owned mixed scalar controls
+
+Actual final plan export of the original 156 sources showed all 342
+selected literal fields Int, not Bool. This supplement is independent
+of the original 89 sites and 32 real-data pairs and leaves exact
+a8b3911e940e89ffeda4831e2c86aa0f4bc58156 pipeline unchanged.
+Four new owned source controls: mixed pair true/false with differing
+Int and field permutation, direct false Bool return, checked callee
+Int overflow after the Bool projection, branch-callee ordinary
+fallback. Freeze exact sources/status/render/error and expected
+eligible build reaches (2,1,1,0) in projection-bool4*.json before
+their first run. Require independent original source references on
+both actual pinned routes, actual plan/IR source identity and
+cert/probe/replacement full typed results, all executed logical
+budgets and reached-build counts. Any discrepancy holds the Bool
+domain of the candidate; no tuning after results or counting these
+as LAB151 prior controls.
