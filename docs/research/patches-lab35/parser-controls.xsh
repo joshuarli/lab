@@ -22,7 +22,7 @@ let cases = [
   Case(id: "inherited-conditional", text: "function* f() { var x = 1 ? yield 1 : yield 2; }\nexport {};\n", required: "ok"),
 ]
 pure category(kind: model.Category) -> Str {
-  match kind { .Syntax => "syntax", .Semantic => "semantic", .Unsupported => "unsupported", .Internal => "internal" }
+  match kind { model.Syntax => "syntax", model.Semantic => "semantic", model.Unsupported => "unsupported", model.Internal => "internal" }
 }
 for c in cases {
   let parsed = parser.parse(model.Source(id: model.FileId(0), name: "test.ts", text: c.text))
