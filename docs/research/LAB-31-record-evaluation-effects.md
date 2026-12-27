@@ -1,5 +1,5 @@
 # LAB-31: Separate record storage liveness from operand evaluation effects
-Status: accepted
+Status: completed
 Priority: P0
 Effort: M
 
@@ -74,4 +74,4 @@ necessary contract; source fixture tests cannot prove allocation or
 runtime compiler correspondence.
 
 ## Decision
-Pending.
+**Refine the local ordered-evaluation/final-storage contract; reject naive reorder, overwritten-operand elision, and partial publication.** [Actual result](../../lab/evidence/refresh/2026-12-27-lab31-record-evaluation-effects.md#actual-result--2026-12-27-utc): 68/68 independently checked source-control invocations, 34/34 exact cross-mode parity (forced frames requested, no native route marker), 22 intended negative divergences. Current ScalarRecordReturn already evaluates in source order before sorted storage; no new native admission or measured remaining cost is established. Defer direct private scalar placement implementation until actual hot-row cost and verifier/observation/interrupt/ownership qualification justify it. No compiler build, production change or performance claim.
