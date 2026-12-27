@@ -846,23 +846,62 @@ export pure execute(program: Program) -> Execution {
   execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route()).result
 }
 
-## Independently selectable source-bound arms. No external unverifiable route or certificate accepted.
-export pure execute_mode(program: Program, mode: Str) -> FuelResult {
-  return FuelResult(failure("not-compiled"), max_steps) unless entry_abi(program)
-  return FuelResult(failure("unknown-mode"), max_steps) unless mode in ["baseline", "cert", "banked", "combined"]
-  if mode == "baseline" {
-    return execute_function(program.functions, program.functions.len() - 1, [], max_steps, boxed_route())
-  }
+# This capability is private and scoped to the same immutable Program
+# value for the duration of one pure source batch; never deserialize it.
+type PreparedMode = {route: Route?, error: Str}
+
+pure rejected_mode(error: Str) -> PreparedMode { PreparedMode(null, error) }
+
+pure prepare_mode(program: Program, mode: Str) -> PreparedMode {
+  return rejected_mode("not-compiled") unless entry_abi(program)
+  return rejected_mode("unknown-mode") unless mode in ["baseline", "cert", "banked", "combined"]
+  if mode == "baseline" { return PreparedMode(boxed_route(), "") }
   if mode in ["cert", "combined"] {
-    guard let certificate = generate_init(program) else { return FuelResult(failure("invalid-certificate"), max_steps) }
-    return FuelResult(failure("invalid-certificate"), max_steps) unless verify_init(program, certificate)
+    guard let certificate = generate_init(program) else { return rejected_mode("invalid-certificate") }
+    return rejected_mode("invalid-certificate") unless verify_init(program, certificate)
   } else {
-    return FuelResult(failure("invalid-ir"), max_steps) unless authenticate_shape(program)
+    return rejected_mode("invalid-ir") unless authenticate_shape(program)
   }
   let route = if mode == "cert" { boxed_route() } else {
     Route(banked: true, checked_loads: mode == "banked", layouts: [slot_layout(fn) for fn in program.functions])
   }
+  PreparedMode(route, "")
+}
+
+pure run_prepared(program: Program, prepared: PreparedMode) -> FuelResult {
+  guard let route = prepared.route else { return FuelResult(failure(prepared.error), max_steps) }
+  # execute_function allocates fresh frame, stack and initialized state
+  # and receives the same initial logical fuel on every invocation.
   execute_function(program.functions, program.functions.len() - 1, [], max_steps, route)
+}
+
+## Independently selectable source-bound arms. No external unverifiable route or certificate accepted.
+export pure execute_mode(program: Program, mode: Str) -> FuelResult {
+  run_prepared(program, prepare_mode(program, mode))
+}
+
+## Batch result carries only observations and declared shape, never a reusable authority.
+export type BatchResult = {admitted: Bool, reason: Str, slots: Int, scalar_slots: Int, results: List[FuelResult]}
+
+## Compile the same source once, authenticate once or each call.
+## All route state is private to this pure call and every VM frame is fresh.
+export pure execute_source_batch(source: Str, mode: Str, repetitions: Int, prepare_once: Bool) -> BatchResult {
+  return BatchResult(admitted: false, reason: "repeat-limit", slots: 0, scalar_slots: 0, results: []) when repetitions < 1 or repetitions > 8
+  let program = compile(source)
+  var slots = 0
+  var scalar_slots = 0
+  for fn in program.functions {
+    slots += fn.slots
+    for kind in fn.slot_types { if kind in ["Int", "Bool"] { scalar_slots += 1 } }
+  }
+  var results: List[FuelResult] = []
+  if prepare_once {
+    let prepared = prepare_mode(program, mode)
+    for _ in range(repetitions) { results += [run_prepared(program, prepared)] }
+  } else {
+    for _ in range(repetitions) { results += [execute_mode(program, mode)] }
+  }
+  BatchResult(admitted: program.admitted, reason: program.reason, slots:, scalar_slots:, results:)
 }
 
 ## Render only scalar or fully typed aggregate entry results using a fixed adapter.
