@@ -1,5 +1,5 @@
 # LAB-26: Canonicalize command argument splicing
-Status: accepted
+Status: completed
 Priority: P0
 Effort: M
 
@@ -58,4 +58,4 @@ Registered evidence, inventory/limitations, exact semantic contract, actual
 before/after source examples and recommendation. No production PR.
 
 ## Decision
-Pending.
+**Defer prototype; paper inventory complete.** [Evidence and handoff](../../lab/evidence/refresh/2026-12-27-lab26-command-splice.md) classify 217 command syntax and 1,276 noncommand sites with exact parser-backed reverse equality, 6 keyword-only sites, and 42 unresolved sites in one file. This is not direct AST or checked argv admission. Preserve the frozen read-only inspector and seven role/span controls for an exact matching larger-host build; the current shared library lacks matching full metadata and recovery SVH is wrong. Require exact AST and checked valid command migration and independently authored argv/error controls before proposing a separate prototype. No production change, new Luna run, or claimed agent/performance gain.
