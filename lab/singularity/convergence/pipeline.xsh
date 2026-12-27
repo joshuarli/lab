@@ -592,9 +592,7 @@ pure slot_layout(fn: Compiled) -> SlotLayout {
   var aggregates = 0
   var address: List[SlotAddress] = []
   for kind in fn.slot_types {
-    if kind == "Int" { address += [SlotAddress(kind, ints)]; ints += 1 }
-    else if kind == "Bool" { address += [SlotAddress(kind, bools)]; bools += 1 }
-    else { address += [SlotAddress(kind, aggregates)]; aggregates += 1 }
+    if kind == "Int" { address += [SlotAddress(kind, ints)]; ints += 1 } else if kind == "Bool" { address += [SlotAddress(kind, bools)]; bools += 1 } else { address += [SlotAddress(kind, aggregates)]; aggregates += 1 }
   }
   SlotLayout(address, ints, bools, aggregates)
 }
@@ -620,9 +618,7 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
     if route.checked_loads { initialized = [i < args.len() for i in range(fn.slots)] }
     for i in range(args.len()) {
       let address = layout.address[i]
-      if address.kind == "Int" { int_slots[address.column] = args[i].integer }
-      else if address.kind == "Bool" { bool_slots[address.column] = args[i].boolean }
-      else { aggregates[address.column] = args[i] }
+      if address.kind == "Int" { int_slots[address.column] = args[i].integer } else if address.kind == "Bool" { bool_slots[address.column] = args[i].boolean } else { aggregates[address.column] = args[i] }
     }
   }
   var stack: List[Value] = []
@@ -686,17 +682,13 @@ pure execute_function(functions: List[Compiled], index: Int, args: List[Value], 
       if route.banked {
         return FuelResult(failure("uninitialized-slot"), remaining) when route.checked_loads and !initialized[inst.arg]
         let address = route.layouts[index].address[inst.arg]
-        let item = if address.kind == "Int" { int_value(int_slots[address.column]) }
-          else if address.kind == "Bool" { bool_value(bool_slots[address.column]) }
-          else { aggregates[address.column] }
+        let item = if address.kind == "Int" { int_value(int_slots[address.column]) } else if address.kind == "Bool" { bool_value(bool_slots[address.column]) } else { aggregates[address.column] }
         stack += [item]
       } else { stack += [slots[inst.arg]] }
     } else if op == "store" {
       if route.banked {
         let address = route.layouts[index].address[inst.arg]
-        if address.kind == "Int" { int_slots[address.column] = stack[n - 1].integer }
-        else if address.kind == "Bool" { bool_slots[address.column] = stack[n - 1].boolean }
-        else { aggregates[address.column] = stack[n - 1] }
+        if address.kind == "Int" { int_slots[address.column] = stack[n - 1].integer } else if address.kind == "Bool" { bool_slots[address.column] = stack[n - 1].boolean } else { aggregates[address.column] = stack[n - 1] }
         if route.checked_loads { initialized[inst.arg] = true }
       } else { slots[inst.arg] = stack[n - 1] }
       stack = stack[..n - 1]
