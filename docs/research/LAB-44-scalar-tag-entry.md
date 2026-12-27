@@ -1,5 +1,5 @@
 # LAB-44: Which scalar call route actually refuses fieldless tag transitions?
-Status: accepted
+Status: completed
 Priority: P0
 Effort: M
 
@@ -58,4 +58,4 @@ plan entries, not all fast routes or frame allocations.
   product-economics/observer/interrupt qualification.
 
 ## Decision
-Pending.
+**Defer standalone fieldless-tag scalar plan.** [Actual result](../../lab/evidence/refresh/2026-12-27-lab44-scalar-tag-entry.md#actual-result--2026-12-27-utc): eight complete observed route runs all preserve source/output/call counts, simple Int 25/25 scalar in ordinary and 0 forced, supplied Int default1/1 versus omitted0/1. Both preregistered computed-Bool and current nested integer-rank positives actually had zero scalar entries; all tag cases zero. Two 4201 trace pairs exactly preserve ordered identities, including eager tracked argument and fatal second argument before callee. The existing counter works, so no new investigator patch. Actual Tag header/representation, early-return/control budget and direct caller-shape gates are separate; no claim of exact nested refusal reason without row evidence. Preserve native/ordinary owner boundary, nominal identity, value/evaluation and observer/interrupt semantics; reopen only actual prepared-row admission proof, exact real XTS route/economics and independent qualification. No compiler or product changes.
