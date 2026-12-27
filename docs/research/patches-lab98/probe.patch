@@ -1,0 +1,44 @@
+--- a/src/rel/operators/window.xsh
++++ b/src/rel/operators/window.xsh
+@@ -835,3 +835,41 @@
+     }
+   }
+ }
++
++pure lab98_partition_frames(rows: List[List[value.Value]], prepared: Prepared) -> Result[List[List[Int]], failure.DbError] {
++  if rows.len() == 0 { return Ok([]) }
++  let layout = build_layout(rows, prepared.orders)
++  var active = prepared
++  if prepared.uses_frame {
++    let resolved = normalize_frame_offsets(prepared.frame)?
++    active = Prepared(partitions: prepared.partitions, orders: prepared.orders, frame: resolved, calls: prepared.calls, columns: prepared.columns, uses_frame: true)
++  }
++  var out: List[List[Int]] = []
++  for i in range(0, rows.len()) {
++    let frame = if prepared.uses_frame { frame_indices(i, rows.len(), rows, active, layout) } else { [] }
++    out += [frame]
++  }
++  Ok(out)
++}
++
++export pure lab98_frames(rows: List[List[value.Value]], spec: WindowSpec, calls: List[WindowCall], limits: transaction.Limits) -> Result[List[List[List[Int]]], failure.DbError] {
++  let prepared = prepare(spec, calls)?
++  var partition: List[List[value.Value]] = []
++  var out: List[List[List[Int]]] = []
++  for row in rows {
++    let _width = check_row_width(row, prepared.columns)?
++    if partition.len() == 0 {
++      let _capacity = check_capacity(0, limits)?
++      partition = [row]
++    } else if same_partition(partition[0], row, prepared.partitions) {
++      let _capacity = check_capacity(partition.len(), limits)?
++      partition += [row]
++    } else {
++      out += [lab98_partition_frames(partition, prepared)?]
++      let _capacity = check_capacity(0, limits)?
++      partition = [row]
++    }
++  }
++  if partition.len() > 0 { out += [lab98_partition_frames(partition, prepared)?] }
++  Ok(out)
++}
