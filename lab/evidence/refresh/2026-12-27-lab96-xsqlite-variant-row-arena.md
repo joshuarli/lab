@@ -116,3 +116,7 @@ Initial C parser refused inline anonymous record return declaration in
 payload count helper (no actual semantic execution). Preserve receipt.
 Name exactly identical typed count record, no change to counts,
 arena, original consumer or oracle. Rerun full C/A/B acceptance.
+
+Next C module parser refused unparenthesized command expression for the
+exact original bit-display joined output. Preserve receipt and add required
+parentheses only; no output values or consumer change.

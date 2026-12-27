@@ -101,7 +101,7 @@ export pure same_rows(left: List[List[value.Value]], right: List[List[value.Valu
 ## Emit every original sorted projected key using exact class/bit witness.
 export proc emit(input: Stream[List[value.Value]], keys: List[sort.SortKey]) -> Result[Unit, failure.DbError] {
   for row in sort.sort(input,keys,limits()) {
-    print [show_value(cell) for cell in row].join("|")
+    print ([show_value(cell) for cell in row].join("|"))
   }
   Ok(())
 }
