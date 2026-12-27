@@ -1,0 +1,22 @@
+--- a/tests/reloc/arm64_test.xsh
++++ b/tests/reloc/arm64_test.xsh
+@@ -15,7 +15,7 @@
+   match arm64.encode(kind, field, relocation.Operands(symbol: symbol, addend: addend, place: PLACE)) {
+     Ok(result) => result.hex()
+     Err(relocation.EncodeError.OutOfRange {..}) => "out-of-range"
+-    Err(_) => "misaligned"
++    Err(relocation.EncodeError.Misaligned {..}) => "misaligned"
+   }
+ }
+ 
+--- a/tests/reloc/vectors.xsh
++++ b/tests/reloc/vectors.xsh
+@@ -16,7 +16,7 @@
+   match result {
+     Ok(field) => field.hex()
+     Err(relocation.EncodeError.OutOfRange {..}) => "out-of-range"
+-    Err(_) => "misaligned"
++    Err(relocation.EncodeError.Misaligned {..}) => "misaligned"
+   }
+ }
+ 

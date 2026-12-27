@@ -1,0 +1,41 @@
+--- a/src/reloc/apply.xsh
++++ b/src/reloc/apply.xsh
+@@ -391,7 +391,7 @@
+         let name = unit.symbols[entry.symbol].name
+         let detail = match problem {
+           relocation.EncodeError.OutOfRange {..} => f"relocation {relocation_name(machine, kind)} against {name} out of range: {problem.message}"
+-          else => f"relocation type {kind} against {name}: {problem.message}"
++          relocation.EncodeError.Misaligned {..} => f"relocation type {kind} against {name}: {problem.message}"
+         }
+         return Err(failure.LinkError.Overflow(input: unit.name, section: section.name, offset: entry.offset, message: f"{unit.name}:({section.name}): {detail}"))
+       }
+--- a/tests/reloc/arm64_test.xsh
++++ b/tests/reloc/arm64_test.xsh
+@@ -14,8 +14,10 @@
+   let field = bytes.from_ints(before) ?? bytes.from_ints([])?
+   match arm64.encode(kind, field, relocation.Operands(symbol: symbol, addend: addend, place: PLACE)) {
+     Ok(result) => result.hex()
+-    Err(relocation.EncodeError.OutOfRange {..}) => "out-of-range"
+-    Err(_) => "misaligned"
++    Err(problem) => match problem {
++      relocation.EncodeError.OutOfRange {..} => "out-of-range"
++      relocation.EncodeError.Misaligned {..} => "misaligned"
++    }
+   }
+ }
+ 
+--- a/tests/reloc/vectors.xsh
++++ b/tests/reloc/vectors.xsh
+@@ -15,8 +15,10 @@
+   let result = if machine == "x86_64" { amd64.encode(kind, before, operands) } else { arm64.encode(kind, before, operands) }
+   match result {
+     Ok(field) => field.hex()
+-    Err(relocation.EncodeError.OutOfRange {..}) => "out-of-range"
+-    Err(_) => "misaligned"
++    Err(problem) => match problem {
++      relocation.EncodeError.OutOfRange {..} => "out-of-range"
++      relocation.EncodeError.Misaligned {..} => "misaligned"
++    }
+   }
+ }
+ 
