@@ -1,0 +1,25 @@
+--- a/screen.xsh
++++ b/screen.xsh
+@@ -512,6 +512,22 @@
+   let built = build_calls(plans)
+   let extended = extend_rows(rows, built.extras)
+   let sorted = collect_sorted(extended, native_sort_keys(spec.partition_by, spec.order_by), limits(1000))?
++  let sequences = window.lab98_frames(sorted, spec, built.calls, limits(1000))?
++  var aggregate_count = 0
++  for call in built.calls {
++    match call.kind {
++      window.Aggregate(_) => { aggregate_count += 1 },
++      else => (),
++    }
++  }
++  print f"aggregates={aggregate_count} calls={built.calls.len()}"
++  for partition in sequences {
++    print "partition"
++    for frame in partition {
++      let rendered = [f"{item}" for item in frame].join(",")
++      print f"frame:{rendered}"
++    }
++  }
+   let output = collect_window(sorted, spec, built.calls, limits(1000))?
+   let start = 5 + built.extras.len()
+   var native_result: List[List[value.Value]] = []
