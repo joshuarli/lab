@@ -129,3 +129,25 @@ allocation overhead from source parity. No native product changes.
 ## Result
 
 Pending.
+
+### One bounded fixture spelling correction (before runtime)
+
+Both b293 parser-control checkers rejected four identical
+parse.inferred-variant-arm diagnostics at line25: `.Syntax`, `.Semantic`,
+`.Unsupported` and `.Internal` cannot head a match arm. The exact
+checker prescribes a qualified variant. Change those four heads only to
+`model.Syntax`, `model.Semantic`, `model.Unsupported` and
+`model.Internal`; labels, cases, comparisons and source patch unchanged.
+Original fixture SHA-256
+`470c4d2d01fb066bc67f375c968fb64da424f90872afa9c5ca6d05ff0dc23d48`.
+The independent legality fixture already passed exact 4201 checker.
+No runtime arms have executed. One corrected parser check per arm;
+stop if an additional discrepancy is exposed.
+
+The exact private source copies are identical except the one registered
+line in parser.xsh (A SHA as above, B SHA
+`40bc2e6b805329d36081be1dc5804d3c1e5d8235d8005a391439b47bfdf4395b`).
+Patch SHA
+`adfe4d86ce59107a7effb813830a03ec799b74605e3a0b2b64b0eb18dc1f1a9b`.
+Independent legality fixture SHA
+`fcccef646ba03052cacd54dd485fdf6189a22e05ee70be7a30f2a6bddd0f8ee2`.
