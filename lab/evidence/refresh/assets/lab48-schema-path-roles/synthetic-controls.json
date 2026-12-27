@@ -1,0 +1,18 @@
+{
+  "nominal_literal_distinct": true,
+  "utf8_byte_length": true,
+  "utf8_truncated": true,
+  "defaults_unknown_tag": true,
+  "defaults_bad_collection_count": true,
+  "defaults_truncated_tag": true,
+  "malformed_option": true,
+  "malformed_enum": true,
+  "malformed_vector": true,
+  "duplicate_map": true,
+  "type_nested": true,
+  "truncated_type": true,
+  "zero_id": true,
+  "none_distinct": true,
+  "one_based_first_last": true,
+  "error_bad_id": true
+}
