@@ -1,0 +1,948 @@
+{
+  "passed": 597,
+  "total": 597,
+  "killed": 4,
+  "mutants": 4,
+  "metrics": {
+    "count": 582,
+    "rows": 92065,
+    "normalizations": 97532,
+    "inputTerms": 99842,
+    "peakTerms": 2,
+    "peakAtoms": 2,
+    "andPairs": 15860,
+    "subsumptionChecks": 2576,
+    "substitutions": 8409,
+    "guardCalls": 323,
+    "capRefusals": 0,
+    "inclusionChecks": 805
+  },
+  "caps": [
+    {
+      "name": "latent construction",
+      "actual": {
+        "ok": false,
+        "diagnostic": {
+          "code": "I_ROW_COMPLEXITY",
+          "message": "row disjunction exceeds 64 canonical terms",
+          "line": 1,
+          "column": 249
+        }
+      },
+      "metrics": {
+        "rows": 193,
+        "normalizations": 343,
+        "inputTerms": 1023,
+        "peakTerms": 60,
+        "peakAtoms": 5,
+        "andPairs": 312,
+        "subsumptionChecks": 10854,
+        "substitutions": 14,
+        "guardCalls": 5,
+        "capRefusals": 1,
+        "inclusionChecks": 0,
+        "universe": 3
+      }
+    },
+    {
+      "name": "latent substitution",
+      "actual": {
+        "ok": false,
+        "diagnostic": {
+          "code": "I_ROW_COMPLEXITY",
+          "message": "row disjunction exceeds 64 canonical terms",
+          "line": 3,
+          "column": 129
+        }
+      },
+      "metrics": {
+        "rows": 199,
+        "normalizations": 347,
+        "inputTerms": 1021,
+        "peakTerms": 60,
+        "peakAtoms": 5,
+        "andPairs": 315,
+        "subsumptionChecks": 10848,
+        "substitutions": 14,
+        "guardCalls": 6,
+        "capRefusals": 1,
+        "inclusionChecks": 0,
+        "universe": 3
+      }
+    }
+  ],
+  "baselineStoredBytes": {
+    "recordBytes": 9199,
+    "capturedBytes": 8943
+  },
+  "symbolic": {
+    "ok": true,
+    "signatures": {
+      "gather": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"gather/r1\",\"except\":[]}]}",
+          "['a]"
+        ],
+        "result": "[Captured['b,!{\"labels\":[],\"tails\":[{\"variable\":\"gather/r1\",\"except\":[]}]}]]",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": []
+        }
+      },
+      "replay": {
+        "params": [
+          "Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"replay/r1\",\"except\":[]}]}]"
+        ],
+        "result": "'a",
+        "quantified": [
+          "'a"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "replay/r1",
+              "except": []
+            }
+          ]
+        }
+      },
+      "replayAll": {
+        "params": [
+          "[Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"replayAll/r2\",\"except\":[]}]}]]"
+        ],
+        "result": "['a]",
+        "quantified": [
+          "'a"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "replayAll/r2",
+              "except": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "conditional": {
+    "ok": true,
+    "signatures": {
+      "gather": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"gather/r1\",\"except\":[]}]}",
+          "['a]"
+        ],
+        "result": "[Captured['b,!{\"labels\":[],\"tails\":[{\"variable\":\"gather/r1\",\"except\":[]}]}]]",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": []
+        }
+      },
+      "replay": {
+        "params": [
+          "Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"replay/r1\",\"except\":[]}]}]"
+        ],
+        "result": "'a",
+        "quantified": [
+          "'a"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "replay/r1",
+              "except": []
+            }
+          ]
+        }
+      },
+      "replayAll": {
+        "params": [
+          "[Captured['a,!{\"labels\":[],\"tails\":[{\"variable\":\"replayAll/r2\",\"except\":[]}]}]]"
+        ],
+        "result": "['a]",
+        "quantified": [
+          "'a"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "replayAll/r2",
+              "except": []
+            }
+          ]
+        }
+      },
+      "conditional": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"conditional/r1\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"conditional/r2\",\"except\":[]}]}",
+          "'a"
+        ],
+        "result": "'b",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": [
+            {
+              "variable": "conditional/r1",
+              "except": [
+                "Data.A"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "label": "Data.A",
+              "terms": [
+                [
+                  {
+                    "variable": "conditional/r1",
+                    "label": "Data.A"
+                  },
+                  {
+                    "variable": "conditional/r2",
+                    "label": "Data.A"
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Data.B",
+              "terms": [
+                [
+                  {
+                    "variable": "conditional/r1",
+                    "label": "Data.A"
+                  },
+                  {
+                    "variable": "conditional/r2",
+                    "label": "Data.B"
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Data.C",
+              "terms": [
+                [
+                  {
+                    "variable": "conditional/r1",
+                    "label": "Data.A"
+                  },
+                  {
+                    "variable": "conditional/r2",
+                    "label": "Data.C"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "capBoth": {
+        "params": [
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"capBoth/r3\",\"except\":[]}]}",
+          "('a)->'b!{\"labels\":[],\"tails\":[{\"variable\":\"capBoth/r4\",\"except\":[]}]}",
+          "'a"
+        ],
+        "result": "{held:[Captured['b,!{\"labels\":[],\"tails\":[{\"variable\":\"capBoth/r3\",\"except\":[\"Data.A\"]}],\"conditions\":[{\"label\":\"Data.A\",\"terms\":[[{\"variable\":\"capBoth/r3\",\"label\":\"Data.A\"},{\"variable\":\"capBoth/r4\",\"label\":\"Data.A\"}]]},{\"label\":\"Data.B\",\"terms\":[[{\"variable\":\"capBoth/r3\",\"label\":\"Data.A\"},{\"variable\":\"capBoth/r4\",\"label\":\"Data.B\"}]]},{\"label\":\"Data.C\",\"terms\":[[{\"variable\":\"capBoth/r3\",\"label\":\"Data.A\"},{\"variable\":\"capBoth/r4\",\"label\":\"Data.C\"}]]}]}]]}",
+        "quantified": [
+          "'a",
+          "'b"
+        ],
+        "row": {
+          "labels": [],
+          "tails": []
+        }
+      },
+      "restore": {
+        "params": [
+          "{held:[Captured[Int,!{\"labels\":[\"Data.A\",\"Data.B\",\"Data.C\"],\"tails\":[]}]]}"
+        ],
+        "result": "[Int]",
+        "quantified": [],
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B",
+            "Data.C"
+          ],
+          "tails": []
+        }
+      }
+    }
+  },
+  "mutationResults": [
+    {
+      "mode": "dropCaptureSubstitution",
+      "killed": true,
+      "actual": {
+        "ok": false,
+        "diagnostic": {
+          "code": "I_ROW_ESCAPE",
+          "message": "row not determined by a callback parameter",
+          "line": 5,
+          "column": 1
+        }
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Data.A"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick"
+        ]
+      }
+    },
+    {
+      "mode": "dropJoin",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            "5",
+            "5"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.A"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            "5",
+            "5"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      }
+    },
+    {
+      "mode": "unsafeNarrow",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.B",
+          "payload": "2"
+        },
+        "row": {
+          "labels": [
+            "Data.A"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": false,
+        "diagnostic": {
+          "code": "T_CAPTURE_NARROW"
+        }
+      }
+    },
+    {
+      "mode": "dropLatent",
+      "killed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.B",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.B",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick"
+        ]
+      }
+    }
+  ],
+  "canonicalCases": [
+    {
+      "name": "generic stored 3 int",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "outcome",
+                "label": "Data.A",
+                "payload": "0"
+              }
+            },
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "outcome",
+                "label": "Data.B",
+                "payload": "1"
+              }
+            },
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "success",
+                "value": "2"
+              }
+            },
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "success",
+                "value": "9"
+              }
+            }
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick",
+          "pick",
+          "pick"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "outcome",
+                "label": "Data.A",
+                "payload": "0"
+              }
+            },
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "outcome",
+                "label": "Data.B",
+                "payload": "1"
+              }
+            },
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "success",
+                "value": "2"
+              }
+            },
+            {
+              "kind": "captured",
+              "result": {
+                "kind": "success",
+                "value": "9"
+              }
+            }
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick",
+          "pick",
+          "pick"
+        ]
+      }
+    },
+    {
+      "name": "generic replay 3 text",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick",
+          "pick",
+          "pick"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.A",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "pick",
+          "pick",
+          "pick",
+          "pick"
+        ]
+      }
+    },
+    {
+      "name": "list least union 1,2",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            "5",
+            "5"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            "5",
+            "5"
+          ]
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      }
+    },
+    {
+      "name": "annotated unsafe narrowing 1,2",
+      "passed": true,
+      "actual": "T_CAPTURE_NARROW",
+      "expected": "T_CAPTURE_NARROW"
+    },
+    {
+      "name": "annotated wider bound 1,3",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "5"
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first"
+        ]
+      }
+    },
+    {
+      "name": "conditional latent raw 1,4",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "held": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.C",
+                  "payload": "0"
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "held": [
+              {
+                "kind": "captured",
+                "result": {
+                  "kind": "outcome",
+                  "label": "Data.C",
+                  "payload": "0"
+                }
+              }
+            ]
+          }
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      }
+    },
+    {
+      "name": "conditional latent resume 1,4",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.C",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Data.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Data.C",
+          "payload": "0"
+        },
+        "row": {
+          "labels": [
+            "Data.C"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      }
+    },
+    {
+      "name": "nested immutable join",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "after": [
+              "5"
+            ],
+            "before": [
+              "5"
+            ]
+          }
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": {
+            "before": [
+              "5"
+            ],
+            "after": [
+              "5"
+            ]
+          }
+        },
+        "row": {
+          "labels": [
+            "Data.A",
+            "Data.B"
+          ],
+          "tails": []
+        },
+        "trace": [
+          "first",
+          "second"
+        ]
+      }
+    },
+    {
+      "name": "captured typed payload exact nested retransfer",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Outer.Inner",
+          "payload": "9"
+        },
+        "row": {
+          "labels": [
+            "Outer.Inner"
+          ],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "outcome",
+          "label": "Outer.Inner",
+          "payload": "9"
+        },
+        "row": {
+          "labels": [
+            "Outer.Inner"
+          ],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    {
+      "name": "refuse unsafe narrow",
+      "passed": true,
+      "actual": "T_CAPTURE_NARROW",
+      "expected": "T_CAPTURE_NARROW"
+    },
+    {
+      "name": "refuse mixed ordinary success",
+      "passed": true,
+      "actual": "I_TYPE",
+      "expected": "I_TYPE"
+    },
+    {
+      "name": "refuse unknown existential input",
+      "passed": true,
+      "actual": "T_ROW_UNBOUND",
+      "expected": "T_ROW_UNBOUND"
+    },
+    {
+      "name": "refuse escaped row-polymorphic function",
+      "passed": true,
+      "actual": "T_POLYMORPHIC_VALUE",
+      "expected": "T_POLYMORPHIC_VALUE"
+    },
+    {
+      "name": "refuse unknown successful type",
+      "passed": true,
+      "actual": "I_AMBIGUOUS_ENTRY",
+      "expected": "I_AMBIGUOUS_ENTRY"
+    },
+    {
+      "name": "refuse forged captured record",
+      "passed": true,
+      "actual": "T_CAPTURE_TYPE",
+      "expected": "T_CAPTURE_TYPE"
+    },
+    {
+      "name": "refuse mixed captured annotation row",
+      "passed": true,
+      "actual": "T_CAPTURE_ROW_SHAPE",
+      "expected": "T_CAPTURE_ROW_SHAPE"
+    },
+    {
+      "name": "refuse unbound captured annotation",
+      "passed": true,
+      "actual": "T_CAPTURE_ROW_VAR",
+      "expected": "T_CAPTURE_ROW_VAR"
+    },
+    {
+      "name": "refuse open narrowing absent proof",
+      "passed": true,
+      "actual": "T_CAPTURE_NARROW",
+      "expected": "T_CAPTURE_NARROW"
+    },
+    {
+      "name": "refuse wrong typed payload",
+      "passed": true,
+      "actual": "I_TYPE",
+      "expected": "I_TYPE"
+    },
+    {
+      "name": "guide exact executable",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            "1",
+            "2"
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": [
+            "1",
+            "2"
+          ]
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    }
+  ]
+}
