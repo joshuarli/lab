@@ -1,0 +1,1436 @@
+{
+  "rows": [
+    {
+      "id": "sink-all",
+      "admitted": true,
+      "cases": 271,
+      "divergences": 0,
+      "firstWitness": null
+    },
+    {
+      "id": "sink-short",
+      "admitted": false,
+      "cases": 271,
+      "divergences": 72,
+      "firstWitness": {
+        "env": {
+          "items": [
+            1,
+            0
+          ],
+          "fault": null,
+          "cancel": null
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": true,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "item:0"
+            ],
+            [
+              "enter",
+              "predicate",
+              0
+            ],
+            [
+              "acquire",
+              "h:0"
+            ],
+            [
+              "pred",
+              0,
+              1
+            ],
+            [
+              "cleanup",
+              "h:0",
+              1
+            ],
+            [
+              "release",
+              "h:0"
+            ],
+            [
+              "poll",
+              "item:1"
+            ],
+            [
+              "enter",
+              "predicate",
+              1
+            ],
+            [
+              "acquire",
+              "h:1"
+            ],
+            [
+              "pred",
+              1,
+              0
+            ],
+            [
+              "cleanup",
+              "h:1",
+              0
+            ],
+            [
+              "release",
+              "h:1"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              true
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": true,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "item:0"
+            ],
+            [
+              "enter",
+              "predicate",
+              0
+            ],
+            [
+              "acquire",
+              "h:0"
+            ],
+            [
+              "pred",
+              0,
+              1
+            ],
+            [
+              "cleanup",
+              "h:0",
+              1
+            ],
+            [
+              "release",
+              "h:0"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              true
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "drop-poll",
+      "admitted": false,
+      "cases": 271,
+      "divergences": 220,
+      "firstWitness": {
+        "env": {
+          "items": [
+            0
+          ],
+          "fault": null,
+          "cancel": null
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "item:0"
+            ],
+            [
+              "enter",
+              "predicate",
+              0
+            ],
+            [
+              "acquire",
+              "h:0"
+            ],
+            [
+              "pred",
+              0,
+              0
+            ],
+            [
+              "cleanup",
+              "h:0",
+              0
+            ],
+            [
+              "release",
+              "h:0"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "enter",
+              "predicate",
+              0
+            ],
+            [
+              "acquire",
+              "h:0"
+            ],
+            [
+              "pred",
+              0,
+              0
+            ],
+            [
+              "cleanup",
+              "h:0",
+              0
+            ],
+            [
+              "release",
+              "h:0"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "publish-early",
+      "admitted": false,
+      "cases": 271,
+      "divergences": 222,
+      "firstWitness": {
+        "env": {
+          "items": [],
+          "fault": null,
+          "cancel": null
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "publish",
+              "premature",
+              false
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "drop-cleanup",
+      "admitted": false,
+      "cases": 271,
+      "divergences": 172,
+      "firstWitness": {
+        "env": {
+          "items": [
+            0
+          ],
+          "fault": null,
+          "cancel": null
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "item:0"
+            ],
+            [
+              "enter",
+              "predicate",
+              0
+            ],
+            [
+              "acquire",
+              "h:0"
+            ],
+            [
+              "pred",
+              0,
+              0
+            ],
+            [
+              "cleanup",
+              "h:0",
+              0
+            ],
+            [
+              "release",
+              "h:0"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "item:0"
+            ],
+            [
+              "enter",
+              "predicate",
+              0
+            ],
+            [
+              "acquire",
+              "h:0"
+            ],
+            [
+              "pred",
+              0,
+              0
+            ],
+            [
+              "release",
+              "h:0"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "allocation-unproved",
+      "admitted": false,
+      "cases": 271,
+      "divergences": 222,
+      "firstWitness": {
+        "env": {
+          "items": [],
+          "fault": null,
+          "cancel": null,
+          "allocFail": true
+        },
+        "reference": {
+          "terminal": {
+            "kind": "allocation",
+            "where": "temp"
+          },
+          "value": null,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "temp-escaped",
+      "admitted": false,
+      "cases": 271,
+      "divergences": 15,
+      "firstWitness": {
+        "env": {
+          "items": [],
+          "fault": null,
+          "cancel": null,
+          "retainedTemp": true
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "retained-list",
+              []
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": false,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "start"
+            ],
+            [
+              "poll",
+              "end"
+            ],
+            [
+              "publish",
+              false
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "stage-self",
+      "admitted": true,
+      "cases": 511,
+      "divergences": 0,
+      "firstWitness": null
+    },
+    {
+      "id": "stage-interleave",
+      "admitted": false,
+      "cases": 511,
+      "divergences": 352,
+      "firstWitness": {
+        "env": {
+          "items": [
+            0,
+            0
+          ],
+          "fault": null,
+          "cancel": null
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 2,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "producer:0"
+            ],
+            [
+              "produce",
+              0,
+              0
+            ],
+            [
+              "poll",
+              "producer:1"
+            ],
+            [
+              "produce",
+              1,
+              0
+            ],
+            [
+              "poll",
+              "consumer:0"
+            ],
+            [
+              "consume",
+              0,
+              1
+            ],
+            [
+              "poll",
+              "consumer:1"
+            ],
+            [
+              "consume",
+              1,
+              1
+            ],
+            [
+              "publish",
+              2
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 2,
+          "trace": [
+            [
+              "enter",
+              "outer"
+            ],
+            [
+              "poll",
+              "producer:0"
+            ],
+            [
+              "produce",
+              0,
+              0
+            ],
+            [
+              "poll",
+              "consumer:0"
+            ],
+            [
+              "consume",
+              0,
+              1
+            ],
+            [
+              "poll",
+              "producer:1"
+            ],
+            [
+              "produce",
+              1,
+              0
+            ],
+            [
+              "poll",
+              "consumer:1"
+            ],
+            [
+              "consume",
+              1,
+              1
+            ],
+            [
+              "publish",
+              2
+            ],
+            [
+              "cleanup",
+              "outer"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "unique-record",
+      "admitted": true,
+      "cases": 18,
+      "divergences": 0,
+      "firstWitness": null
+    },
+    {
+      "id": "record-alias",
+      "admitted": false,
+      "cases": 18,
+      "divergences": 6,
+      "firstWitness": {
+        "env": {
+          "n": 0,
+          "fault": null,
+          "cancel": null,
+          "alias": true
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "retained-read",
+              0
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "retained-read",
+              1
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "record-defer",
+      "admitted": false,
+      "cases": 18,
+      "divergences": 6,
+      "firstWitness": {
+        "env": {
+          "n": 0,
+          "fault": null,
+          "cancel": null,
+          "deferRead": true
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup-read",
+              0
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup-read",
+              1
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "record-identity",
+      "admitted": false,
+      "cases": 18,
+      "divergences": 6,
+      "firstWitness": {
+        "env": {
+          "n": 0,
+          "fault": null,
+          "cancel": null,
+          "identity": true
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "observed-storage",
+              "new"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "observed-storage",
+              "old"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "record-alloc",
+      "admitted": false,
+      "cases": 18,
+      "divergences": 12,
+      "firstWitness": {
+        "env": {
+          "n": 0,
+          "fault": null,
+          "cancel": null,
+          "allocFail": true
+        },
+        "reference": {
+          "terminal": {
+            "kind": "allocation",
+            "where": "record-copy"
+          },
+          "value": null,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    },
+    {
+      "id": "record-early-release",
+      "admitted": false,
+      "cases": 18,
+      "divergences": 6,
+      "firstWitness": {
+        "env": {
+          "n": 0,
+          "fault": null,
+          "cancel": null
+        },
+        "reference": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ]
+          ],
+          "owners": []
+        },
+        "candidate": {
+          "terminal": {
+            "kind": "ok"
+          },
+          "value": 1,
+          "trace": [
+            [
+              "enter",
+              "region"
+            ],
+            [
+              "poll",
+              "before-update"
+            ],
+            [
+              "release",
+              "logical-owner"
+            ],
+            [
+              "poll",
+              "before-publish"
+            ],
+            [
+              "publish",
+              1
+            ],
+            [
+              "cleanup",
+              "region"
+            ]
+          ],
+          "owners": []
+        }
+      }
+    }
+  ],
+  "schemaControls": [
+    {
+      "id": "unknown-plan-field",
+      "admitted": false,
+      "reason": "unknown or mistyped plan field"
+    },
+    {
+      "id": "mistyped-plan-field",
+      "admitted": false,
+      "reason": "unknown or mistyped plan field"
+    },
+    {
+      "id": "unknown-strategy",
+      "admitted": false,
+      "reason": "unknown strategy"
+    },
+    {
+      "id": "mistyped-premise",
+      "admitted": false,
+      "reason": "unknown or mistyped premise"
+    },
+    {
+      "id": "unknown-premise",
+      "admitted": false,
+      "reason": "unknown or mistyped premise"
+    },
+    {
+      "id": "missing-premise",
+      "admitted": false,
+      "before": {
+        "seq": [
+          {
+            "op": "enter",
+            "args": [
+              "outer"
+            ]
+          },
+          {
+            "op": "register",
+            "args": [
+              "outer"
+            ]
+          },
+          {
+            "op": "poll",
+            "args": [
+              "start"
+            ]
+          },
+          {
+            "op": "private-alloc",
+            "args": [
+              "temp"
+            ]
+          },
+          {
+            "each": "all",
+            "body": {
+              "seq": [
+                {
+                  "op": "poll",
+                  "args": [
+                    "item"
+                  ]
+                },
+                {
+                  "op": "enter",
+                  "args": [
+                    "predicate"
+                  ]
+                },
+                {
+                  "op": "acquire",
+                  "args": [
+                    "h"
+                  ]
+                },
+                {
+                  "op": "register",
+                  "args": [
+                    "read h"
+                  ]
+                },
+                {
+                  "op": "pred",
+                  "args": [
+                    "p",
+                    "checked-first"
+                  ]
+                },
+                {
+                  "op": "cleanup",
+                  "args": [
+                    "read h"
+                  ]
+                },
+                {
+                  "op": "release",
+                  "args": [
+                    "h"
+                  ]
+                },
+                {
+                  "op": "private-list-append",
+                  "args": [
+                    "selected"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "poll",
+            "args": [
+              "end"
+            ]
+          },
+          {
+            "op": "private-drop",
+            "args": [
+              "temp"
+            ]
+          },
+          {
+            "op": "publish",
+            "args": [
+              "nonempty"
+            ]
+          },
+          {
+            "op": "cleanup",
+            "args": [
+              "outer"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "seq": [
+          {
+            "op": "enter",
+            "args": [
+              "outer"
+            ]
+          },
+          {
+            "op": "register",
+            "args": [
+              "outer"
+            ]
+          },
+          {
+            "op": "poll",
+            "args": [
+              "start"
+            ]
+          },
+          {
+            "each": "all",
+            "body": {
+              "seq": [
+                {
+                  "op": "poll",
+                  "args": [
+                    "item"
+                  ]
+                },
+                {
+                  "op": "enter",
+                  "args": [
+                    "predicate"
+                  ]
+                },
+                {
+                  "op": "acquire",
+                  "args": [
+                    "h"
+                  ]
+                },
+                {
+                  "op": "register",
+                  "args": [
+                    "read h"
+                  ]
+                },
+                {
+                  "op": "pred",
+                  "args": [
+                    "p",
+                    "checked-first"
+                  ]
+                },
+                {
+                  "op": "cleanup",
+                  "args": [
+                    "read h"
+                  ]
+                },
+                {
+                  "op": "release",
+                  "args": [
+                    "h"
+                  ]
+                },
+                {
+                  "op": "private-flag-update",
+                  "args": [
+                    "selected"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "poll",
+            "args": [
+              "end"
+            ]
+          },
+          {
+            "op": "publish",
+            "args": [
+              "nonempty"
+            ]
+          },
+          {
+            "op": "cleanup",
+            "args": [
+              "outer"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-kind",
+      "admitted": false,
+      "reason": "unknown kind or nonrecord"
+    }
+  ],
+  "effectJoinControl": {
+    "sameUnordered": true,
+    "differentOrdered": true,
+    "facets": [
+      "fault",
+      "observe",
+      "read",
+      "write"
+    ]
+  },
+  "totals": {
+    "cases": 3027,
+    "admitted": 3,
+    "refused": 12,
+    "divergences": 1311
+  }
+}
