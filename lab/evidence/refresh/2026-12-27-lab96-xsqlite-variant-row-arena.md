@@ -127,3 +127,7 @@ Use general Error Result for these experimental wrappers, preserving the
 original runtime Error object untouched rather than converting/discarding
 it; existing comparison still demands actual identical original error
 values. No change to underlying original storage/sort, payload or guards.
+
+Next checker explicitly required spelling public broad Result error type
+already inferred. Preserve receipt; spell Error with no change to
+underlying payload/behavior or comparison.
