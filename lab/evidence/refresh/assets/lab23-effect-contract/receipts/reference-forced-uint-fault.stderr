@@ -1,0 +1,7 @@
+err[runtime.error]: assignment violates UInt constraint in UInt
+  nested-store-effects.xsh:48:3
+    out.leaf.value += delta
+    ^^^^^^^^^^^^^^^^^^^^^^^
+err: type-error: assignment violates UInt constraint in UInt
+executable: <PINNED-XSH>
+at nested-store-effects.xsh:48:3-49:1

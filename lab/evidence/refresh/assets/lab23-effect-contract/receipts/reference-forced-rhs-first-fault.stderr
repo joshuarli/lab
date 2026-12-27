@@ -1,0 +1,7 @@
+err[runtime.error]: division by zero
+  nested-store-effects.xsh:17:21
+    out.leaf.value += delta / divisor
+                      ^^^^^^^^^^^^^^^
+err: division-by-zero: division by zero
+executable: <PINNED-XSH>
+at nested-store-effects.xsh:17:21-17:36

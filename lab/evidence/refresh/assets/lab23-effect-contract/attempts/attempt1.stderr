@@ -1,0 +1,8 @@
+err[parse.quoted-field-label]: a field label that is an identifier is written without quotes
+  nested-store-effects.xsh:122:47
+      let blobs: Map[Str, Int] = if nonempty { {"kept": b} } else { {} }
+                                                ^^^^^^ write the label bare
+note: write `kept: b`
+note: the rule: a label that is an identifier is written bare and still names the key "kept"; quotes are only for labels that are not identifiers, such as `"a-b": 1`
+help: write the label bare -> kept
+help: the line becomes: `let blobs: Map[Str, Int] = if nonempty { {kept: b} } else { {} }`
