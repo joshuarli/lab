@@ -1,5 +1,5 @@
 # LAB-198: Can the common prefix-test iterator be removed without changing byte semantics?
-Status: accepted
+Status: completed
 Priority: P1 (assumed)
 Effort: S
 
@@ -33,10 +33,16 @@ measured residual evidence warrants it. No new layout/ownership or
 preparation work; keep prior rejected hypotheses closed.
 
 ## Open questions
-Actual causal allocation mechanism, resulting economics and semantic
-qualification of candidate remain unknown until this trial. Only the
-common numeric helper may change, source owner and resource-slot coordination
-with active LAB194/LAB197 required.
+The isolated experiment and current-compiler composed semantic
+replay now pass. The economic effect is limited to original post190
+requested-byte traffic; native/consumer and combined allocation economics
+remain unmeasured. No further factor is included.
 
 ## Decision
-Pending registered experiment. No production/native/latency claim.
+Adopt the registered numeric-only factor on the research compiler.
+[Isolated result](../../experiments/singularity/lab198-prefix-iterator/RESULTS.md)
+records WC10 −12.85916%, Count32 −14.95023% and Schema35 −14.92448%
+whole allocation request bytes within the tracked peak gates.
+[Composition result](../../experiments/singularity/lab198-prefix-iterator/COMPOSITION-RESULTS.md)
+qualifies the exact current LAB194 compiler semantically, not economically.
+No production/native/latency/RSS claim.

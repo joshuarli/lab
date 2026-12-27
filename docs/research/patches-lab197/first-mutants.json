@@ -1,0 +1,249 @@
+{
+  "firstGuard": {
+    "c": {
+      "f": 2,
+      "g": 1,
+      "n": 0,
+      "mode": "dispatch"
+    },
+    "got": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "ordinary"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "ordinary"
+      },
+      "row": {
+        "labels": [
+          "E.R"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    }
+  },
+  "unconditionalGuard": {
+    "c": {
+      "f": 0,
+      "g": 1,
+      "n": 0,
+      "mode": "dispatch"
+    },
+    "got": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "ordinary"
+      },
+      "row": {
+        "labels": [
+          "E.R"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "ordinary"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    }
+  },
+  "firstMember": {
+    "c": {
+      "f": 2,
+      "g": 0,
+      "n": 2,
+      "mode": "dispatch"
+    },
+    "got": {
+      "ok": true,
+      "result": {
+        "kind": "outcome",
+        "label": "E.B",
+        "payload": "beta"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "E.B:beta"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f",
+        "route:E.B",
+        "g:E.B"
+      ]
+    }
+  },
+  "firstWitness": {
+    "c": {
+      "f": 2,
+      "g": 0,
+      "n": 2,
+      "mode": "dispatch"
+    },
+    "got": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "E.A:beta"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f",
+        "route:E.A",
+        "g:E.A"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "E.B:beta"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f",
+        "route:E.B",
+        "g:E.B"
+      ]
+    }
+  },
+  "dropResidual": {
+    "c": {
+      "f": 4,
+      "g": 0,
+      "n": 0,
+      "mode": "dispatch"
+    },
+    "got": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "ordinary"
+      },
+      "row": {
+        "labels": [],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    },
+    "want": {
+      "ok": true,
+      "result": {
+        "kind": "success",
+        "value": "ordinary"
+      },
+      "row": {
+        "labels": [
+          "E.C"
+        ],
+        "tails": []
+      },
+      "trace": [
+        "f"
+      ]
+    }
+  },
+  "skipPayloadCheck": {
+    "nameRef": "heterogeneous",
+    "got": {
+      "accepted": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "recovered"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    "want": "T_GROUP_PAYLOAD"
+  },
+  "ignoreOverlap": {
+    "nameRef": "overlap",
+    "got": {
+      "accepted": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "a"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    "want": "T_DUP_ARM"
+  },
+  "skipPossible": {
+    "nameRef": "absent-member",
+    "got": {
+      "accepted": {
+        "ok": true,
+        "result": {
+          "kind": "success",
+          "value": "a"
+        },
+        "row": {
+          "labels": [],
+          "tails": []
+        },
+        "trace": []
+      }
+    },
+    "want": "T_UNUSED_ARM"
+  }
+}

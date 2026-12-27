@@ -28,8 +28,11 @@ pure name_end(source: Str, start: Int) -> Int {
 
 ## Match a byte prefix at the given offset.
 export pure prefix_at(source: Str, at: Int, suffix: Str) -> Bool {
-  for i in range(suffix.byte_len()) {
+  let count = suffix.byte_len()
+  var i = 0
+  while i < count {
     return false when peek(source, at + i) != peek(suffix, i)
+    i += 1
   }
   true
 }

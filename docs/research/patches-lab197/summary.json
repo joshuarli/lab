@@ -1,0 +1,102 @@
+{
+  "checks": 2397,
+  "fail": 0,
+  "counts": {
+    "graphRaw": {
+      "total": 552,
+      "passed": 552
+    },
+    "graphReport": {
+      "total": 828,
+      "passed": 828
+    },
+    "graphWire": {
+      "total": 3,
+      "passed": 3
+    },
+    "catalog": {
+      "total": 220,
+      "passed": 220
+    },
+    "catalogStatic": {
+      "total": 2,
+      "passed": 2
+    },
+    "generic": {
+      "total": 768,
+      "passed": 768
+    },
+    "genericStatic": {
+      "total": 1,
+      "passed": 1
+    },
+    "record": {
+      "total": 1,
+      "passed": 1
+    },
+    "refusal": {
+      "total": 11,
+      "passed": 11
+    },
+    "oldRefusal": {
+      "total": 3,
+      "passed": 3
+    },
+    "mutant": {
+      "total": 8,
+      "passed": 8
+    }
+  },
+  "graphs": 276,
+  "catalogs": 55,
+  "generic": 384,
+  "kills": {
+    "firstGuard": 24,
+    "unconditionalGuard": 24,
+    "firstMember": 16,
+    "firstWitness": 16,
+    "dropResidual": 64,
+    "skipPayloadCheck": 2,
+    "ignoreOverlap": 2,
+    "skipPossible": 1
+  },
+  "sizes": {
+    "graphBase": {
+      "bytes": 3443,
+      "words": 232
+    },
+    "historical": {
+      "bytes": 1051,
+      "words": 19
+    },
+    "factoredReport": {
+      "bytes": 814,
+      "words": 21
+    },
+    "groupedReport": {
+      "bytes": 597,
+      "words": 17
+    },
+    "fullHistorical": {
+      "bytes": 4494,
+      "words": 251
+    },
+    "fullFactored": {
+      "bytes": 4257,
+      "words": 253
+    },
+    "fullGrouped": {
+      "bytes": 4040,
+      "words": 249
+    },
+    "singleGeneric": {
+      "bytes": 340,
+      "words": 27
+    },
+    "groupGeneric": {
+      "bytes": 303,
+      "words": 25
+    }
+  },
+  "firstFailures": {}
+}
