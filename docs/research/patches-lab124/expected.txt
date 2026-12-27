@@ -1,0 +1,7 @@
+schedule|ok|current:a,change:b,deferred:c,current:d,change:e,deferred:f,current:g,change:h
+invalid|fail|Plan.Invalid|i
+stopped|cancel|Plan.Stopped|j
+empty-plan|ok|
+reconcile|ok|4|edit:b,edit:c,edit:b,edit:f
+conflict|fail|Diff.Conflict|c
+empty-diff|ok|0|
