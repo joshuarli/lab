@@ -1,0 +1,14 @@
+[
+  {
+    "archive": "frozen-inputs.tar.gz",
+    "sha256": "337f220f72e67a5b7e536a09a8b7d6b4bc4a6ab808d9f08fb9efc8f097761625",
+    "bytes": 119560,
+    "parts": 10
+  },
+  {
+    "archive": "normalized-receipts.tar.gz",
+    "sha256": "f94f0a3c9f37d304a483221d2ce312537f0c331c4306d2bb4d8f5fac59a9af52",
+    "bytes": 9894,
+    "parts": 1
+  }
+]

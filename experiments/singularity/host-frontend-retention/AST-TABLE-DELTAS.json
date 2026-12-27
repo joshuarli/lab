@@ -1,0 +1,54 @@
+{
+  "S1-S2": [
+    {
+      "name": "expr_span_source_overrides",
+      "items_before": 15342,
+      "items_after": 16649,
+      "reported_bytes_before": 131072,
+      "reported_bytes_after": 262144,
+      "delta": 131072
+    }
+  ],
+  "S2-S3": [
+    {
+      "name": "expr_tags",
+      "items_before": 16698,
+      "items_after": 17673,
+      "reported_bytes_before": 17664,
+      "reported_bytes_after": 35328,
+      "delta": 17664
+    },
+    {
+      "name": "expr_data",
+      "items_before": 16698,
+      "items_after": 17673,
+      "reported_bytes_before": 141312,
+      "reported_bytes_after": 282624,
+      "delta": 141312
+    },
+    {
+      "name": "expr_spans",
+      "items_before": 16698,
+      "items_after": 17673,
+      "reported_bytes_before": 141312,
+      "reported_bytes_after": 282624,
+      "delta": 141312
+    },
+    {
+      "name": "sugar_operands",
+      "items_before": 982,
+      "items_after": 1052,
+      "reported_bytes_before": 8216,
+      "reported_bytes_after": 16408,
+      "delta": 8192
+    },
+    {
+      "name": "sugar_expansions",
+      "items_before": 491,
+      "items_after": 526,
+      "reported_bytes_before": 12312,
+      "reported_bytes_after": 24600,
+      "delta": 12288
+    }
+  ]
+}
