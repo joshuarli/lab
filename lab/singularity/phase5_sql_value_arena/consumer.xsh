@@ -44,14 +44,14 @@ export stream packed(input: rows.Arena, table: Str) -> Stream[List[value.Value]]
 }
 
 ## Collect original sort or raw projected rows (original stream error propagation).
-export proc collect(input: Stream[List[value.Value]]) -> Result[List[List[value.Value]], failure.DbError] {
+export proc collect(input: Stream[List[value.Value]]) -> Result[List[List[value.Value]]] {
   var out: List[List[value.Value]] = []
   for row in input { out += [row] }
   Ok(out)
 }
 
 ## Full actual stored table row snapshot.
-export proc collect_table(input: Stream[schema.Row]) -> Result[List[schema.Row], failure.DbError] {
+export proc collect_table(input: Stream[schema.Row]) -> Result[List[schema.Row]] {
   var out: List[schema.Row] = []
   for row in input { out += [row] }
   Ok(out)
@@ -99,7 +99,7 @@ export pure same_rows(left: List[List[value.Value]], right: List[List[value.Valu
 }
 
 ## Emit every original sorted projected key using exact class/bit witness.
-export proc emit(input: Stream[List[value.Value]], keys: List[sort.SortKey]) -> Result[Unit, failure.DbError] {
+export proc emit(input: Stream[List[value.Value]], keys: List[sort.SortKey]) -> Result[Unit] {
   for row in sort.sort(input,keys,limits()) {
     print ([show_value(cell) for cell in row].join("|"))
   }

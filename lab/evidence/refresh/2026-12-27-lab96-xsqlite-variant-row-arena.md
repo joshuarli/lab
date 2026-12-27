@@ -120,3 +120,10 @@ arena, original consumer or oracle. Rerun full C/A/B acceptance.
 Next C module parser refused unparenthesized command expression for the
 exact original bit-display joined output. Preserve receipt and add required
 parentheses only; no output values or consumer change.
+
+Pinned checker refused typed DbError result annotation on wrappers pulling
+Stream (which propagates general Error). Preserve full checker receipt.
+Use general Error Result for these experimental wrappers, preserving the
+original runtime Error object untouched rather than converting/discarding
+it; existing comparison still demands actual identical original error
+values. No change to underlying original storage/sort, payload or guards.

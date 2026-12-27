@@ -12,7 +12,7 @@ export type Arena = {width: Int, rowids: List[Int?], tags: List[Tag], ordinals: 
 export enum Table { Packed(Arena), Boxed(List[schema.Row]) }
 
 ## Trusted catalog fixed-width stream; privately append exact typed cells.
-export proc pack_known(rows: Stream[schema.Row], width: Int) -> Result[Arena, failure.DbError] {
+export proc pack_known(rows: Stream[schema.Row], width: Int) -> Result[Arena] {
   var rowids: List[Int?] = []
   var tags: List[Tag] = []
   var ordinals: List[Int] = []
@@ -42,7 +42,7 @@ stream list_rows(rows: List[schema.Row]) -> Stream[schema.Row] {
 }
 
 ## Separate known snapshot admission; ragged or unknown width stays boxed.
-export proc pack_snapshot(rows: List[schema.Row], width: Int?) -> Result[Table, failure.DbError] {
+export proc pack_snapshot(rows: List[schema.Row], width: Int?) -> Result[Table] {
   if width == null or width < 0 { return Ok(Boxed(rows)) }
   let exact = width ?? 0
   for row in rows {
