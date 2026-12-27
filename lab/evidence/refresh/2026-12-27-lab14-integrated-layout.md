@@ -103,3 +103,47 @@ from the missing executable. The accepted existing LAB-14 all64 parser census
 and standalone measured codec model, plus the separately recorded actual XLD
 link refusal, remain valid within their stated limits. Full product threshold
 remains unfulfilled. No XSH product branch, release, or promotion changed.
+
+## Shared artifact metadata preservation limitation
+
+The stopped core attempt replaced/deleted the original B full .rmeta sibling.
+The independently preserved exact B rlib was compiled with
+`-Z embed-metadata=no` and includes only a metadata stub, not a full standalone
+Rust metadata library. A later authorized tiny emitter link against this copy
+failed before producing an executable: `only metadata stub found for rlib dependency xsh. Please provide path to corresponding .rmeta file with full metadata`.
+Original failure stderr SHA256 `7dfd6627be5d7c3b90d9bc8d66c084176d67d146f2d8df1db155121ab08674e5`.
+Scoped artifact search found no original B full .rmeta. Candidate metadata is
+different and forbidden. Preserve full .rmeta siblings with retained libraries
+in future.
+
+### Prospective one-shot metadata-only artifact recovery
+
+Coordinator approved one bounded **metadata-only** operation, not core codegen,
+Cargo or a new library/product. Exact original 491-token rustc invocation
+(NUL-separated SHA256 `e85619c5c9a26ca22e3948b6d6a4813135c06c64c2c1c06f37f13e040dc393d9`,
+original build log SHA256 `b17d45bd665e2274d5d2c276e377aecf7b57350475af056115182c2707b61c8c`)
+at exact original source pathname restored to B+alias after freezing both
+patch files. Only change `--emit=dep-info,metadata,link` to
+`--emit=metadata` and `--out-dir` to fresh isolated output. Restore exact
+original Cargo environment used for embedded sources, OUT_DIR generated
+symbols SHA256 `cabcc83c2dc44a0a06d74d80cb217ddd3bf2e1fd2abb2a2dac51dd85ce2d75b2`,
+original metadata identity `375d5dbbc147643b` and extra filename
+`-b3c7476f44ef93d9`, all existing exact extern files and search flags.
+One unused host-side xsh search directory is absent; no explicit extern file
+is missing. Do not invent a dependency, substitute another metadata file, or
+change a search flag; compiler failure stops the attempt. Same pinned rustc,
+10m cap, unchanged 1.5GB memory guard.
+
+Independent identity witness: exact rustc commit
+[`5b7b37ae` metadata layout](https://github.com/rust-lang/rust/blob/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/compiler/rustc_metadata/src/rmeta/mod.rs#L81-L93)
+and [encoder](https://github.com/rust-lang/rust/blob/5b7b37aefcb5b2fba3c2392bc9065b9e4602d494/compiler/rustc_metadata/src/rmeta/encoder.rs)
+show that default crate hash is derived from the encoded full metadata and
+then stored in the stub header. The independently verified B rlib's
+`ar p lib.rmeta` ELF has a unique Rust metadata header at offset96,
+version0x0c; original 16-byte SVH at header +24 is
+`8b51e5f09d7ad4e370fa1d673d084c66`. Recovered full metadata must contain this
+exact original SVH and exact target/identity, unlike the candidate metadata
+SVH `1e1243f88d87c95ba736f295284234bb`. Require actual rustc dependency
+acceptance against the preserved B rlib; any mismatch, guard, timeout or
+missing explicit dep stops with no second attempt. This recovers only the
+original pre-LAB14 B artifact identity, not candidate qualification.
