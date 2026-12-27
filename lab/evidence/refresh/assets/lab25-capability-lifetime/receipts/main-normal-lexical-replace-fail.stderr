@@ -1,0 +1,3 @@
+err: validation: body-first
+executable: <PINNED-XSH>
+at <FIXTURE>/capability-controls.xsh:155:11-155:19

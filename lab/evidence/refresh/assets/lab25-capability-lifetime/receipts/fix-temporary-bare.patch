@@ -1,0 +1,10 @@
+--- lint/temporary-bare.xsh
++++ lint-fixed/temporary-bare.xsh
+@@ -1,7 +1,6 @@
+ # Isolated proof fixture; no input path, only fresh cwd scratch.
+ proc displaced(base: Path) [fs, error] -> Result[Int, Error] {
+   let root = fs.tempdir_in(base)?
+-  defer root.close()
+   let cached = root.host_path()?
+   root.write(p"owned-marker", "original")
+   fp"{base}/registry".write(cached.name())

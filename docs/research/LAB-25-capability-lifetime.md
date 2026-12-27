@@ -1,5 +1,5 @@
 # LAB-25: Can existing rooted capability ownership replace manual cleanup?
-Status: running
+Status: completed
 Priority: P1
 Effort: S
 
@@ -54,4 +54,15 @@ No claim that safely confined code must never use a host Path for an external
 tool; the distinction is which identity grants publication and cleanup.
 
 ## Decision
-Pending.
+**Refine** existing guide; reject unconditional deferred-close deletion and
+ambient path removal for a rooted temporary directory. Fifty-eight actual
+normal/forced interpreter runs plus exact lint/fix/check controls and
+independent fresh replay establish the ordinary/checked release distinctions.
+An actual auto-fix erases an observable temporary-root release error:
+[XSH #1712](https://github.com/laputa-systems/xsh/issues/1712), filed
+unclaimed with complete confined repro. See the
+[actual result](../../lab/evidence/refresh/2026-12-27-lab25-capability-lifetime.md#result-2026-12-27-utc).
+Existing primitives suffice for the bounded patterns; no new lifecycle
+syntax, production edit, live publication or performance claim. Reopen
+for actual unmet receiving-project authority/lifetime demand, not generic
+capability speculation.

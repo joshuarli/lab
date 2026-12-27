@@ -1,0 +1,6 @@
+normal explicit 3
+normal lexical 3
+normal with 3
+forced explicit 3
+forced lexical 3
+forced with 3
