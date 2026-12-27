@@ -1,5 +1,5 @@
 # LAB-72: Can an exact symbol column producer avoid post-parse transposition?
-Status: registered
+Status: completed
 Priority: P0
 Effort: M
 
@@ -22,4 +22,4 @@ consumer via restored public linker boundary. No compiler, native or
 production claim.
 
 ## Decision
-Pending.
+**Refine independent direct producer; hold production.** Exact all64 complete Object/column/rank parity and 225+225 restored-row gates, actual memory vs pristine A -24.19% incremental private/PSS, -10.42% tracked peak, -4.65% events, -1.21% requested bytes. Direct vs matched transpose B -3.86% requested bytes misses separate preregistered >=5% gate. No whole link, automatic compiler, native or speed claim.

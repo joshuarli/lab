@@ -1,0 +1,155 @@
+--- a/src/elf/object.xsh
++++ b/src/elf/lab72_direct_reader.xsh
+@@ -8,6 +8,7 @@
+ use src.codec.inflate
+ use src.codec.zstd
+ use src.elf.names
++use lab66_layout as columns
+ 
+ type Header = {name: Int, kind: Int, flags: Int, offset: Int, size: Int, link: Int, info: Int, align: Int, entry_size: Int}
+ 
+@@ -73,9 +74,18 @@
+   Ok(Numbering(count: total, names_index: if names_index == abi.SHN_XINDEX { first.link } else { names_index }))
+ }
+ 
+-pure read_symbols(name: Str, table: Bytes, strings: Bytes, section_count: Int, extended: Bytes?) -> Result[List[object.Symbol], failure.LinkError] {
++pure read_symbols(name: Str, table: Bytes, strings: Bytes, section_count: Int, extended: Bytes?) -> Result[columns.Columns, failure.LinkError] {
+   if table.len() % SYMBOL_SIZE != 0 { return Err(failure.malformed(name, "symbol table size is not a multiple of 24")) }
+-  var symbols: List[object.Symbol] = []
++  var col_name: List[Str] = []
++  var col_value: List[Int] = []
++  var col_size: List[Int] = []
++  var col_bind: List[Int] = []
++  var col_kind: List[Int] = []
++  var col_visibility: List[Int] = []
++  var col_place: List[object.Place] = []
++  var col_suffix: List[Str] = []
++  var col_variant: List[Bool] = []
++  var col_discarded: List[Int?] = []
+   for index in range(table.len() / SYMBOL_SIZE) {
+     let at = index * SYMBOL_SIZE
+     let info = table.byte_at(at + 4) ?? 0
+@@ -96,18 +106,29 @@
+     } else if section >= abi.SHN_LORESERVE or section >= section_count {
+       return Err(failure.malformed(name, f"symbol {index} names section {section}"))
+     }
+-    symbols += [object.Symbol(
+-      name: text_at(name, strings, bytes.read_le(table, 4, at) ?? -1)?,
+-      value: bytes.read_le(table, 8, at + 8) ?? 0,
+-      size: bytes.read_le(table, 8, at + 16) ?? 0,
+-      bind: info / 16,
+-      kind: info % 16,
+-      visibility: other % 4,
+-      place: place,
+-      variant_pcs: other.word_and(128) != 0,
+-    )]
+-  }
+-  Ok(symbols)
++    # Evaluate original named fields in original order before any append.
++    let sym_name = text_at(name, strings, bytes.read_le(table, 4, at) ?? -1)?
++    let sym_value = bytes.read_le(table, 8, at + 8) ?? 0
++    let sym_size = bytes.read_le(table, 8, at + 16) ?? 0
++    let sym_bind = info / 16
++    let sym_kind = info % 16
++    let sym_visibility = other % 4
++    let sym_variant = other.word_and(128) != 0
++    # Private append-only columns; nothing is observable before successful return.
++    col_name += [sym_name]
++    col_value += [sym_value]
++    col_size += [sym_size]
++    col_bind += [sym_bind]
++    col_kind += [sym_kind]
++    col_visibility += [sym_visibility]
++    col_place += [place]
++    col_suffix += [""]
++    col_variant += [sym_variant]
++    col_discarded += [null]
++  }
++  Ok(columns.Columns(name: col_name, value: col_value, size: col_size,
++    bind: col_bind, kind: col_kind, visibility: col_visibility, place: col_place,
++    suffix: col_suffix, variant_pcs: col_variant, discarded_from: col_discarded))
+ }
+ 
+ pure read_relocations(name: Str, table: Bytes, symbol_count: Int, target_size: Int) -> Result[List[object.Relocation], failure.LinkError] {
+@@ -253,11 +274,11 @@
+ }
+ 
+ # The signature is the name of symbol info; a section symbol stands for the name of its section.
+-pure read_group(name: Str, index: Int, sections: List[object.Section], symbols: List[object.Symbol], symbol_table: Int?) -> Result[object.Group, failure.LinkError] {
++pure read_group(name: Str, index: Int, sections: List[object.Section], symbols: columns.Columns, symbol_table: Int?) -> Result[object.Group, failure.LinkError] {
+   let section = sections[index]
+   if section.link != symbol_table { return Err(failure.malformed(name, f"group section {index} names a missing symbol table")) }
+   if section.size < 4 or section.size % 4 != 0 { return Err(failure.malformed(name, f"group section {index} has size {section.size}")) }
+-  if section.info >= symbols.len() { return Err(failure.malformed(name, f"group section {index} names symbol {section.info}")) }
++  if section.info >= symbols.name.len() { return Err(failure.malformed(name, f"group section {index} names symbol {section.info}")) }
+   let flags = fields.u32(name, section.data, 0)?
+   if flags != 0 and flags != GRP_COMDAT { return Err(failure.unsupported(f"{name}: section group flags {flags}")) }
+   var members: List[Int] = []
+@@ -266,10 +287,9 @@
+     if member == 0 or member >= sections.len() or member == index { return Err(failure.malformed(name, f"group section {index} names section {member}")) }
+     members += [member]
+   }
+-  let symbol = symbols[section.info]
+-  let signature = match symbol.place {
+-    object.InSection(target) => if symbol.kind == abi.STT_SECTION { sections[target].name } else { symbol.name }
+-    else => symbol.name
++  let signature = match symbols.place[section.info] {
++    object.InSection(target) => if symbols.kind[section.info] == abi.STT_SECTION { sections[target].name } else { symbols.name[section.info] }
++    else => symbols.name[section.info]
+   }
+   if signature == "" { return Err(failure.malformed(name, f"group section {index} has no signature")) }
+   Ok(object.Group(signature: signature, comdat: flags == GRP_COMDAT, members: members))
+@@ -314,7 +334,7 @@
+ }
+ 
+ ## Parses one object. name is only used in messages. Nothing in data is trusted.
+-export pure parse(name: Str, data: Bytes, limits: request.Limits) -> Result[object.Object, failure.LinkError] {
++export pure parse_direct(name: Str, data: Bytes, limits: request.Limits) -> Result[columns.Packed, failure.LinkError] {
+   let machine = machine_of(name, data)?
+   let table_offset = fields.u64(name, data, 40)?
+   if fields.u16(name, data, 58)? != SECTION_HEADER_SIZE { return Err(failure.malformed(name, "section header size is not 64")) }
+@@ -375,7 +395,8 @@
+     )]
+   }
+ 
+-  var symbols: List[object.Symbol] = []
++  var symbols = columns.Columns(name: [], value: [], size: [], bind: [], kind: [],
++    visibility: [], place: [], suffix: [], variant_pcs: [], discarded_from: [])
+   var first_global = 0
+   if symbol_table != null {
+     let symtab = sections[symbol_table]
+@@ -389,7 +410,7 @@
+     }
+     symbols = read_symbols(name, symtab.data, sections[symtab.link].data, count, extended)?
+     first_global = symtab.info
+-    if first_global > symbols.len() { return Err(failure.malformed(name, "the first global symbol is out of range")) }
++    if first_global > symbols.name.len() { return Err(failure.malformed(name, "the first global symbol is out of range")) }
+   } else if extended_table != null {
+     return Err(failure.malformed(name, "extended section indices without a symbol table"))
+   }
+@@ -401,7 +422,7 @@
+     if section.kind == SHT_CREL {
+       if section.info >= count { return Err(failure.malformed(name, "a relocation section names a missing section")) }
+       if section.link != symbol_table { return Err(failure.malformed(name, "a relocation section names a missing symbol table")) }
+-      relocations[section.info] = relocations[section.info] + read_crel(name, section.data, symbols.len(), sections[section.info].size, limits.relocations)?
++      relocations[section.info] = relocations[section.info] + read_crel(name, section.data, symbols.name.len(), sections[section.info].size, limits.relocations)?
+       sections[index] = {...section, kind: abi.SHT_RELA}
+       continue
+     }
+@@ -409,8 +430,14 @@
+     if section.info >= count { return Err(failure.malformed(name, "a relocation section names a missing section")) }
+     if section.link != symbol_table { return Err(failure.malformed(name, "a relocation section names a missing symbol table")) }
+     if section.size / RELA_SIZE > limits.relocations { return Err(failure.LinkError.Limit(limit: "relocations", message: f"{name}: too many relocations")) }
+-    relocations[section.info] = relocations[section.info] + read_relocations(name, section.data, symbols.len(), sections[section.info].size)?
++    relocations[section.info] = relocations[section.info] + read_relocations(name, section.data, symbols.name.len(), sections[section.info].size)?
+   }
+   let is_rust = [section for section in sections if section.name == ".comment" and section.data.starts_with(b"rustc ")].len() > 0
+-  Ok(object.Object(name: name, machine: machine, sections: sections, symbols: symbols, first_global: first_global, relocations: relocations, groups: groups, is_rust: is_rust))
++  Ok(columns.Packed(shell: object.Object(name: name, machine: machine, sections: sections, symbols: [], first_global: first_global, relocations: relocations, groups: groups, is_rust: is_rust), fields: symbols))
++}
++
++
++## Compatibility adapter for actual escaping full-row consumer.
++export pure parse(name: Str, data: Bytes, limits: request.Limits) -> Result[object.Object, failure.LinkError] {
++  Ok(columns.restore(parse_direct(name, data, limits)?))
+ }
