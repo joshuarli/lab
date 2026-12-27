@@ -1,5 +1,5 @@
 # LAB-33: Compose raw quoted literals into the XSH flat lexer
-Status: running
+Status: completed
 Priority: P1
 Effort: M
 
@@ -35,4 +35,4 @@ literal decoding, nested interpolation, parser and native qualification
 remain separate and held.
 
 ## Decision
-Pending.
+**Refine.** Real source-start flat+raw scanner passes all 21,442 eligible whole-source/derived rows and correctly refuses 3,540 ineligible with no partial state. 53,763 exact token/span/keyword/provenance rows, 185 lexical diagnostics, 44 keywords,46 supported tags; 586 raw tokens across all three forms, 5 triples, 33 raw malformed diagnostics, all 64 independently derived UTF-8 comment/newline/EOF controls. Both distinct mutants rejected (8 false refusals and 16 newline lexical/diagnostic mismatches). Actual source check/lint and exact published static Crabc4201 execution. [Evidence, actual implementation and independent byte projector](../../lab/evidence/refresh/2026-12-27-lab33-raw-quotes.md#results--completed). No decoded values, raw-dollar-positive gap, no escaped/complex nested string lexer, parser or native/production claim. Next separately qualify actual escaping/decoded literal families and preserve conservative composition; no duplicate product frontend.
