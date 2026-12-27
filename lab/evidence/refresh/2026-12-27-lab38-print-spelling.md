@@ -99,3 +99,12 @@ another spelling that lint discourages. Inference or permitting bare
 bindings would introduce semantic/scope ambiguity and is outside scope.
 If actual current diagnostic offers an unsafe suggestion for a literal,
 classify separately, no product changes.
+
+## Supplemental syntax-only registration
+
+Both initial explicit composite fixtures rejected before checking due to
+an invalid padding format spec `:04d` (parse.fmt-spec; only `:>N`,
+`:<N`, or `:0N` supported). Neither was executed. Preserve initial
+sources and diagnostics and permit a single replay of precisely the two
+corrected inputs: `:04d` becomes `:04`. This does not change the
+paired semantic oracle or sample. No other changes/retries.
