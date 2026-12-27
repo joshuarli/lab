@@ -1,5 +1,5 @@
 # LAB-201: Does ordered fixed-token first-byte filtering remove material work?
-Status: accepted
+Status: completed
 Priority: P1 (assumed)
 Effort: S
 
@@ -16,4 +16,8 @@ justifies a single test, not a forecast. No production, native or
 latency claim.
 
 ## Decision
-Pending one registered candidate, qualified only if every gate passes.
+Adopt the one registered common lexer helper on the research compiler.
+[Actual result](../../experiments/singularity/lab201-fixed-first-byte/RESULTS.md)
+records fresh current whole requested-byte reductions of WC10 43.42579%,
+Count32 58.27686%, Schema35 57.33847% and all semantic/peak gates.
+No production/native/latency/RSS claim.

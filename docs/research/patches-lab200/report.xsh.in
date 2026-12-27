@@ -1,0 +1,29 @@
+type Report = {kind: Str, label: Str, words: List[Str], nums: List[Int], flags: List[Bool]}
+pure shown(kind: Str,label: Str,words: List[Str],nums: List[Int],flags: List[Bool]) -> Report {
+  Report(kind:kind,label:label,words:words,nums:nums,flags:flags)
+}
+pure classify(r: Result[Assignment,SolveError]) -> Report {
+  match r {
+    Ok(d) => shown("ok","",[],[d.a,d.b,d.c],[])
+    Err(e) => match e {
+      x is InputFault => match x {
+        InputFault.Bad {code,pkg,v,target,lo,hi} => shown("invalid","Input.Bad",[code,pkg,target],[v,lo,hi],[])
+      }
+      x is Reject => match x {
+        Reject.Missing {pkg,v} => shown("unresolved","Reject.Missing",[pkg],[v],[])
+        Reject.Root {v,lo,hi} => shown("unresolved","Reject.Root",[],[v,lo,hi],[])
+        Reject.Required {owner,ownerVersion,target,lo,hi} => shown("unresolved","Reject.Required",[owner,target],[ownerVersion,lo,hi],[])
+        Reject.Range {owner,ownerVersion,target,v,lo,hi,optional} => shown("unresolved","Reject.Range",[owner,target],[ownerVersion,v,lo,hi],[optional])
+      }
+    }
+  }
+}
+let problems: List[Problem] = __FIXTURES__
+for q in problems {
+  let observed = resolve(q)
+  let saved = observed.result
+  let r = classify(saved)
+  let nums = [f"{n}" for n in r.nums]
+  let flags = [f"{b}" for b in r.flags]
+  print f"{q.id}|{r.kind}|{r.label}|{r.words.join(",")}|{nums.join(",")}|{flags.join(",")}|{observed.trace.join(",")}"
+}

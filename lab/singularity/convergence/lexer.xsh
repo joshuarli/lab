@@ -32,8 +32,12 @@ pure keyword_id(word: Str) -> Int {
 }
 
 pure fixed_at(source: Str, at: Int, specs: List[Fixed]) -> Fixed? {
+  let first = numeric.peek(source, at)
   for item in specs {
-    return item when numeric.prefix_at(source, at, item.text)
+    let item_first = numeric.peek(item.text, 0)
+    if item_first < 0 or first == item_first {
+      return item when numeric.prefix_at(source, at, item.text)
+    }
   }
   null
 }
