@@ -1,0 +1,44 @@
+{
+  "all": 44559,
+  "selected": 1696,
+  "excluded": [
+    {
+      "reason": "no-numeric",
+      "rows": 30590
+    },
+    {
+      "reason": "oversize",
+      "rows": 1
+    },
+    {
+      "reason": "refused",
+      "rows": 8
+    },
+    {
+      "reason": "unselected",
+      "rows": 12264
+    }
+  ],
+  "groups": [
+    {
+      "group": "edge",
+      "rows": 37
+    },
+    {
+      "group": "explicit-awk",
+      "rows": 1
+    },
+    {
+      "group": "mutation",
+      "rows": 64
+    },
+    {
+      "group": "ordinary",
+      "rows": 64
+    },
+    {
+      "group": "pair",
+      "rows": 1530
+    }
+  ]
+}
