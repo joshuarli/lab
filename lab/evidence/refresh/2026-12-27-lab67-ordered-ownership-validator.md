@@ -95,3 +95,24 @@ witnesses, then refine only a narrow verified shape. Model acceptance does
 not prove actual checkpoint mapping, allocation totality, full ownership
 or API/observer equivalence; unknowns require refusal, independent real
 candidate proof, full product and benefit before promotion.
+
+## Environment and signal correction (before retry)
+
+Initial combined XTS check failed unknown namespaces via symlink because
+original repo `xsht-config.ini` (`module_path = .`) was not copied. Separate
+controls checker exit0; copied exact existing config into scratch, unchanged
+XTS wrapper checker exit0 and both actual runs pass. No source fix or input
+change.
+
+Initial frozen stdout-based signal attempt actually produced zero streaming
+stdout in four long children; 5s watchdog killed all four SIGKILL before
+ready could be read, no SIGTERM sent, no actual cancellation evidence.
+Both short mutants exited 0 without readiness. Preserve adverse attempt;
+not a language cancellation failure. One corrected attempt frozen in
+`signal-controls.xsh` (only additional ready file write inside late callback,
+same print and sleep) and `signal-file.mjs` (fresh private child cwd, poll
+actual marker contents "ready", then SIGTERM that exact child, timeout kill
+only own child). This is a readiness handshake not fixed delay and not a
+performance timing; same predicted outputs and cleanup, short must not
+create marker. If corrected readiness or cancellation fails, hold explicit
+external-signal gate; no further retry.
