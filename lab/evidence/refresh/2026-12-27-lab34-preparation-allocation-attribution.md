@@ -45,3 +45,25 @@ Existing logical work counters, not ordinary runner phase attribution: exact cur
 ### Optional bounded logical-counter admission (not yet executed; requires coordinator approval)
 
 One command only, exact already published Crabc XSH4201 xsht SHA 07bf3fba9a1a14a4ba398d06ae77c4a4a26284f6e99fe10d92cece77516520d9, version 4201fdd5ccafb958839a81aa25558a671ed31d9c. Existing XTS archive/manifest fixed above, verify source bytes and fresh private root. Input actual repository dev/scanner-oracle.xsh SHA-256 409f6e22b30ae2b825af8f95b198a158999f736eb0c2160aa4f494808f6fbc9a (863B, includes real scanner module/import closure). Run XSH_MODULE_PATH=. XSH_PREPARED_CACHE=off TMPDIR=<private> <exact-xsht> frontend-stats --json dev/scanner-oracle.xsh from that source root. No execution of scanner workload, no source edits, no timing record, no other corpus or repeated trials; timeout60s, abort if MemAvailable <1.5GiB or resource overlap. Record status/stderr raw JSON and hash. Require status0, empty stderr, one exact entry-root file, diagnostics==0, tracking_active=true and exact nonnegative (integer <2^53) effect_edge_visits, function_body_check_entries, output_type_nodes, evidence_nodes, generalization_binding_clones and schema/scheme counters. If report diagnostics/nonadmission, stop and leave inconclusive. These counters only establish logical activity in this distinct diagnostic route; zero or nonzero may guide observation but no claim of repeated work, ordinary phase speed or allocation distribution. Never divide body count by lower_function_count (different scopes). No parser/LLVM/core build, no XSQLite tuning. Wait for separate approval before this small control; main 2+2 actual phase gate still independently held for exact release3aa4.
+
+
+### Optional logical-counter control result
+
+Coordinator approved exact single bounded command after prereg cdf3c20b798f48c7e237f7f45b4e94a6f47a8c17. Archive, manifest, binary digests matched. First *preflight only* rejected the authored expected version spelling "xsht 4201fdd5..." because actual exact published binary reports "xsht 0.0.1 (4201fdd5ccafb958839a81aa25558a671ed31d9c)"; no extraction/profile/runtime command occurred. Corrected display spelling, unchanged hashes/scope/gate. Root-stripped fresh archive verified all file counts, SHA-256, modes against historical manifest, no symlinks, entry hash above. Single actual frontend-stats process completed within bound, status0, empty stderr, exact one file dev/scanner-oracle.xsh (863B), diagnostics0, tracking_active=true, all required and all reported inference counters valid nonnegative exact integers. Guard start 5,340,744KiB / end 5,325,436KiB, threshold1,572,864KiB, no abort. jq1.7 report gate true. No second run.
+
+| Logical counter, this diagnostic route only | Value |
+|---|---:|
+| function_body_check_entries | 64 |
+| effect_edge_visits | 0 |
+| generated_constraints / unifications / worklist_wakeups | 348 each |
+| scheme_instantiations | 163 |
+| generalization_type_visits | 11,485 |
+| instantiation_type_visits | 10,500 |
+| output_type_nodes | 31,924 |
+| evidence_nodes | 2,698 |
+| generalization_binding_clones | 0 |
+| schema_argument_visits | 0 |
+
+These counts confirm instrument availability and type/evidence work for the actual scanner oracle frontend diagnostic route; zero counted effect edge visits is a negative signal for that route only. It neither proves no effect summary prefix copies nor establishes repetition of body checks or allocation share in ordinary selected CLI. Additional diagnostic lower work intentionally differs from ordinary script preparation. No timing, allocation-distribution, speed, or per-site physical retained claim. Do not optimize a mechanism based on logical count alone. Main phase-capable published-release gate remains held.
+
+Raw receipts are in [frontend report directory](../../lab34-preparation-allocation-attribution/frontend/): report.json 20,598B SHA-256 9b13f5c3e95d3be93bc7b1694ddd6e9f158ea9fa9585e3fd1f0430726d66b2e7; stderr empty e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; guard 52b46489b21ffac23f298f724738c77e71c64f23c4d95b8b7d4558f79a90d034; status 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa. No binaries, private source or private data in receipts.
