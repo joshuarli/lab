@@ -1,0 +1,131 @@
+# LAB-35 — one positive yield call guard
+
+[Task](../../../docs/research/LAB-35-guard-call.md), frozen Lab input
+`d3e2e98160569c77b62d8710fdb886188c950c7e`. Distinct from LAB30
+operator_text reuse, LAB19 invariant reuse, LAB23 ownership and LAB34
+generic preparation. Low-cost correctness only; coordinate with LAB30
+quiet timing and do not claim timings.
+
+## Registered evidence and hypothesis before execution
+
+Exact clean XTS `da7241273b4f8fc5f8f86f0f6dad70dd20646851`,
+parser.xsh SHA-256 `7ccf24f70feaee5a87478e6767d8e55df1762d0c6da5fe343064919cbf7156bd`,
+scanner.xsh SHA-256 `ad0f0f7b231a3daed269429e6ccf865c51d1c6a35b7cbf72206be2490c9ad509`.
+Current tools.toml pins published XSH `b29303014216eda9e3ec3625f37d1b89d9003c34`;
+x86 static xsh SHA-256
+`4c98d578490d755316c8922bc7d582004b96dd26af490d204b3b36361b0b016f`,
+xsht `8083ce60ddf32bf51e7036a4b2a30a996f99e1eebede9d4e1d82bdfced582fa7`.
+Use that exact pair for XTS controls, same published release as profile.
+Additionally use current published 4201fdd5ccafb958839a81aa25558a671ed31d9c
+xsh and xsht for small independent legality controls only,
+SHA-256 67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d
+and 07bf3fba9a1a14a4ba398d06ae77c4a4a26284f6e99fe10d92cece77516520d9.
+
+Frozen prior independent LAB16 attribution baseline
+`lab/singularity/phase5_zero_cost/full_xts/evidence/profile-transpile-0-A.json.gz`
+(uncompressed SHA-256
+`02f588e1b0d831608d509c967df85029c1d8e7475bc0ace4ab8ef8b8653a0c02`,
+668,582 bytes). Native xsht-profile/1 complete true, status0,
+dropped0, omitted0, no opaque regions. Exact previous command
+`xsht profile --json <profile> --quiet src/xts.xsh transpile tests/external/tinyspy scratch-output src/constants.ts src/index.ts src/internal.ts src/restoreAll.ts src/spy.ts src/spyOn.ts src/utils.ts`.
+Clean current parser bytes equal actual baseline A source. Definition span
+155127..155497 and callsite byte spans match exact source:
+- site318 positive `yield_follows(s)` at 251720..251736, line5629:
+  332 calls, 2,577 alloc requests, 911,768 attributed allocation bytes,
+  1,537,186 exclusive and inclusive ns, scalar_plan_calls0.
+- site316 preceding negative call 251464..251480, line5624:
+  245 calls, 1,960 requests, 674,240 bytes, 1,235,758ns. **Out of scope.**
+- unique parent transpile 96,114,989 attributed allocation bytes,
+  793,692,644 inclusive ns. Selected site represents 0.9486% of this parent
+  allocation attribution and 0.1937% of its inclusive time.
+  No branch-outcome counts; no evidence all calls return false.
+  Site time and allocation attribution are historical context, not
+  matched optimization gains or a hard upper bound on new call cost.
+
+Exact selected helper begins with
+`return false unless state.kind == .Word and state.text == "yield"`,
+then reads context and may call scanner.peek.
+The actual callsite evaluates only `minimum == 0 and yield_follows(s)`
+after all earlier branches. The candidate one-line source analogy in
+[yield-guard.patch](../../../docs/research/patches-lab35/yield-guard.patch)
+(blob 875eeb4b32dc3e26a8b1434d36300756ade2ecc6) inserts
+`s.kind == .Word and s.text == "yield"` after minimum guard and before
+the exact unchanged call; do not move or alter earlier branches.
+If false, skip call and return false equivalent; if true, call same
+snapshot, duplicate total guard only. Actual Cursor is a concrete checked
+record, kind enum and text Str fields. A bare slot evaluated once at this
+specific location has no intervening mutation, no other call operands or
+selector side effects. This is not permission to duplicate full
+expressions, change version, move across argument evaluation, or claim
+field projection total on erased records/Any/unknown or malformed values.
+Skipping a call can alter checkpoint/observer/trace even if a false
+branch returns the same Bool; no native or poll claim from source analogues.
+
+## Frozen controls and method
+
+1. Two independent local copies of exact XTS src only with one parser patch
+   applied on B, all other files byte-identical. Source-only run, no source
+   product write or checkout owner interference.
+   [parser-controls.xsh](../../../docs/research/patches-lab35/parser-controls.xsh)
+   blob 137258f9e1c5a65b212249825b44b340708a1df5: 14 tiny actual TS texts
+   passed as parser text, not executed. The last four use existing pinned
+   parser regression cases, explicitly inherited; ten selected fresh texts
+   cover normal word, quoted yield (kind not Word), arrow identifier,
+   generator/yield*/newline/empty/escaped and non-generator cases. Two
+   inherited exact negative diagnostic assertions (TS1005/TS1109 spans and
+   messages), six required no diagnostic cases. Compare exit, stdout
+   JSON rows and stderr byte-for-byte for original and one-site candidate.
+   Projection includes diagnostics code/category/message/span, statement
+   count, emit success/code/source mappings, flags and selected side
+   table counts; **not** full internal AST or emission-error provenance.
+   Run checker and fixture in both copies using b293 pinned pair, ordinary
+   and forced-frame requested. Expected 14 rows per run, status0, empty
+   stderr, all assertions; exact B/A and cross-mode parity. No performance
+   run, no Tinyspy execution or whole consumer suite.
+2. [legality-controls.xsh](../../../docs/research/patches-lab35/legality-controls.xsh)
+   blob a781619b92b3c004d239d70db797a6411887a92e: independent typed tiny
+   Cursor analogue with actual empty/retained/mutated list field and
+   failure controls. Run current 4201 checker, then 11 modes in ordinary
+   and forced-frame requested, fresh cwd, hard timeout10s. No network,
+   external fixture commands or owner file mutation. Explicit negative
+   oracle below. The actual input is independently authored, not agent
+   outputs or sealed tasks.
+3. Use exact commands/checker first; if a source spelling fails, append
+   bounded checker-directed correction before runtime, never weaken
+   assertions/oracle. One bounded correction per fixture; otherwise stop.
+   Record the actual mode if no marker is emitted as requested only.
+   Coordination: no CPU timings or concurrent work during another lane's
+   measured window; pause rather than expand.
+
+| Independent mode | Expected outcome |
+| --- | --- |
+| total | rc0, exact `7 paired values; retained 7; updated 8` |
+| bad-original, bad-specialized | rc3, index-out-of-range at state.history[0], no stdout |
+| arg-original-off | false, then arg,second |
+| arg-naive-off | false, then arg |
+| arg-original-on | true, then arg,second |
+| arg-naive-on | true, then arg,arg,arg,second |
+| checked-original | failure trace arg,failure,defer then error |
+| checked-naive | trace arg then success |
+| fatal-original 0 | rc3 division-by-zero at later argument, no stdout |
+| fatal-naive 0 | rc0 false |
+
+All nonfatal rows status0, empty stderr; each stdout entry line-terminated.
+The original argument calls happen before the callee guard, including
+later argument failure even when the guard would false-return.
+A mere caller precondition is not a general license to evaluate an
+argument zero or multiple times.
+
+Decision: **refine legality only** if the full fixed controls pass and
+actual one-line candidate matches the projected parser/emit outputs.
+Reject generalized duplicate/skip motion. Existing historical site share
+is small with unknown branch frequency, so do not prioritize a
+specialized standalone compiler patch. Reopen only integrated guard-entry
+optimization with compiler-verified typed slot/dominance and
+noncompletion/observer/poll/failure/ownership admission, actual false
+frequency and matched end-to-end economics. Do not infer no poll or
+allocation overhead from source parity. No native product changes.
+
+## Result
+
+Pending.
