@@ -1,0 +1,52 @@
+{
+  "all": 44559,
+  "selected": 24918,
+  "excluded": [
+    {
+      "reason": "oversize",
+      "rows": 1
+    },
+    {
+      "reason": "unselected",
+      "rows": 19640
+    }
+  ],
+  "groups": [
+    {
+      "group": "edge",
+      "rows": 122,
+      "eligible": 38,
+      "ineligible": 84
+    },
+    {
+      "group": "explicit-awk",
+      "rows": 1,
+      "eligible": 0,
+      "ineligible": 1
+    },
+    {
+      "group": "mutation",
+      "rows": 64,
+      "eligible": 11,
+      "ineligible": 53
+    },
+    {
+      "group": "nested",
+      "rows": 18,
+      "eligible": 0,
+      "ineligible": 18
+    },
+    {
+      "group": "ordinary",
+      "rows": 64,
+      "eligible": 9,
+      "ineligible": 55
+    },
+    {
+      "group": "pair",
+      "rows": 24649,
+      "eligible": 20749,
+      "ineligible": 3900
+    }
+  ]
+}
