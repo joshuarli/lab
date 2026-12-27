@@ -1,0 +1,26 @@
+{
+  "generic.xsh": {
+    "bytes": 101,
+    "sha256": "06f76948687b7cfe4d765f0f006550ede01e460888def869bde9b45aeb40add5"
+  },
+  "mono.xsh": {
+    "bytes": 113,
+    "sha256": "7c5015b0165739ca181e2f9d7f3f23fe0c66aca3254fb51225508cccf2ddd213"
+  },
+  "root32.xsh": {
+    "bytes": 1793,
+    "sha256": "a4873dad67f8f26bdc8d6770ba4009c8f663b0fcbe854b082d543580e0dbc7ab"
+  },
+  "expected32.stdout": {
+    "bytes": 96,
+    "sha256": "2d8361014446f19333a1ec2f1e29b050d84e98255d6ee8b05bfb64955e815a03"
+  },
+  "root256.xsh": {
+    "bytes": 14651,
+    "sha256": "bf44dce8df952e62de03a1fab160eaa80af43707fc923df3cf904a658dc6083f"
+  },
+  "expected256.stdout": {
+    "bytes": 768,
+    "sha256": "5588275f6800dc54a9d1df14f4bc8492894fb15b061411bfaf79c3999c508fdc"
+  }
+}
