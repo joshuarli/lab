@@ -106,3 +106,15 @@ above noise. No such experiment on this host.
 ## Results
 
 Pending.
+
+### Bounded syntax correction before any runtime execution
+
+The initial checker exited 2, exactly three check.bare-print-ident diagnostics:
+lines 91 `print e.message`, 172 `print row.z`, 179 `print base.z`.
+The text lacks required dollar shorthand for bare print field access.
+Original fixture SHA-256
+`60281ccc99af306367622a8a8176a504b13dc2f7449a3ddde77dd8cb5d76dc94`.
+Change only these three expressions to `print $e.message`,
+`print $row.z`, and `print $base.z`, as the checker explicitly recommends;
+no oracle, operation, order or runtime behavior change. No runtime arm has
+run. Check exact corrected source once before execution.
