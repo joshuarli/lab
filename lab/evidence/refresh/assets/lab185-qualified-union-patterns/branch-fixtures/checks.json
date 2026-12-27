@@ -1,0 +1,26 @@
+[
+  {
+    "file": "if-let-payload.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Direct qualified payload-binding condition; candidate only runtime 7/0/0."
+  },
+  {
+    "file": "if-let-no-true-narrowing.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "No new union subject typing in true branch, even though payload is checked."
+  },
+  {
+    "file": "if-let-no-false-subtraction.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "A.Missing remains on rejected branch, cannot claim B only."
+  },
+  {
+    "file": "early-return-match.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "All arms return, exact known union source flow proof. Candidate runtime expected original four lines."
+  }
+]
