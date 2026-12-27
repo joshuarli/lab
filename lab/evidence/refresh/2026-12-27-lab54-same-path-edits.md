@@ -25,3 +25,38 @@ Coordinate no timing contention. One scratch source checkout, one fresh private 
 4. write comment only, off; 5. comment cached (miss/store distinct whole-image); 6. comment repeated (hit same variant); 7. restore original, cached (hit original image expected). Validate exact source manifest restored.
 8. write semantic leaf only, off; 9. semantic cached (miss/store third whole-image); 10. semantic repeated (hit same); 11. restore original cached (hit original image expected). Validate exact source manifest final.
 After each capture receipt v1, status, stdout/stderr, guard and cache snapshots names/hash/byte sizes, no binary uploads. Before/after each leaf mutation record exact SHA, size, mode, inode/dev, mtime/ctime and line count; compare original stat mtime/mode/inode/size, ctime only observed. Use trap to restore original scratch if interrupted; verify no user/source changes. Preserved source and cache image sets: after original cold one manifest and whole; changed valid variants each adds exact distinct whole image and may add proof/fingerprint on first hit; same original manifest expected if source layout unchanged, old image hashes immutable, no image rewrite or eviction (fits budget); restoration no new image and exact old hash. Compare expected proof policy and module/unit/entry-count receipts where applicable (complete scope ordinary, no dynamic modules). All cached variant and repeated outputs must equal admitted off exact counterpart. No timing or cache fingerprint relaxation. No code patch or optimization until measured evidence; a successful result means actual existing content identity and restoration already correct for these controls, not a claim of low granularity recheck or all possible valid edits.
+
+
+## Result — valid edits invalidate, repeat and restore reuse existing whole images
+
+Preregistered ead7952925f2e5b785417585afc834931d152f93. Exact binary/archive/manifest and entry/source SHA verified; version xsh 0.0.1 (4201fdd5ccafb958839a81aa25558a671ed31d9c). All 11 fixed controls executed once in order, no timing, no guard abort (22 sampled start/end entries min 4,766,836KiB vs threshold1,572,864). In-place source edits verified exact intended preimage, resulting variant SHA, fixed line counts. Source table identifier dev65040 inode749560 mode644 10427B/168 lines, identity leaf dev65040 inode749558 mode644 14184B/252 lines; exact nanosecond mtime both 2026-12-26 12:45:43.000000000 -0800 unchanged before/after each edit. ctime advanced normally and is recorded, not forced. All 325 source manifest paths/modes/hashes verified on original, comment variant, restored original, semantic variant, restored original and final; only expected valid variant bytes differed, exact source restored.
+
+| Actual control | XLD version output SHA prefix | Entry lookup / store / proof |
+|---|---|---|
+| original off | 3b24dedd | disabled / none / none |
+| original cold | 3b24dedd | miss / stored / none |
+| original repeat | 3b24dedd | hit / none / promoted |
+| comment off | 3b24dedd | disabled / none / none |
+| comment cold | 3b24dedd | miss / stored / none |
+| comment repeat | 3b24dedd | hit / none / promoted |
+| comment restored | 3b24dedd | hit / none / trusted |
+| semantic off | 0dc8c04d | disabled / none / none |
+| semantic cold | 0dc8c04d | miss / stored / none |
+| semantic repeat | 0dc8c04d | hit / none / promoted |
+| semantic restored | 3b24dedd | hit / none / trusted |
+
+Every process rc0/stderr empty/78B exact expected stdout, cached bytes and status identical to independent off variant, semantic version output changed exactly one digit and both restores returned original. All receipt version1 single entry/no preparations array or canceled, module/unit counters zero. Per-case stdout SHA original and comment/restored 3b24deddb4718cc50530c17a5361f5bba1209b8145dac87675aa98798a74368b; semantic changed0dc8c04da62eb073047bd3d1e942c7a6b0803f20e616667a9a2e87c2b01386ac. No stale version output.
+
+One manifest identity/bytes remained (62440b1b9bbeb4494d94f954fae8a62354e92aae5355270b9a3c8f3587d75bb1.manifest.xshprep 80,350B SHA d1c41a7ea0f47e52f55056018d1274f623da08763414570582f1aea0f751cf75). Three actual distinct whole images, all 10,345,181B, immutable across subsequent steps:
+
+| Variant | Whole key | SHA256 |
+|---|---|---|
+| original | c25f5ac978a3fcacec43d13ef121a8ac01ee0634c7f3f3c28833b7b42c0f962c | 1b04df3fd33793b1dbdf5e46f8ead87959352f0b9d7a8c40d5b6bbb6d44d3f0c |
+| valid comment | 2447e90b63d0505a8aac4a3ce555e18bffc722d4adf925424c71afb61faf6566 | 385d66e5aa0456fcf65f7cd925a5f82a1e9d4428cad6e19e19a50001fe9149f7 |
+| valid semantic | 0a35dc709982f2d8c5e7fd93cf5b97afb2cc9ea070dd3153cd6ebc8019c15183 | 07bb03b009ffa2b0784cd06db5fd5e4e4dbe96f5b9c67f539a9fce10633367eb |
+
+Each first hit published its ordinary proof (782,269B each) and initial executable fingerprint marker; no unexpected image or manifest, existing whole images unchanged. Restoration exact content hits trusted original product without a new image store or source checker path per source, not measured function count. Changed comment **does** incur whole image miss despite unchanged visible output; safe current content identity behavior. No semantic equivalence shortcut inferred from one version output or similar image size, no cache-key/proof relaxation, no timing or incremental recheck-granularity claim. Semantic changed edit also miss then reuse, correct.
+
+Decision: existing valid content invalidation and exact restored-image reuse confirmed in this fixed real entry. Negative opportunity for a bug fix or restoration-cache enhancement in this case. Further incremental reuse beyond whole image after valid changed source would need independent verified source-semantic contracts and measuring actual ordinary check work; not authorized/proven here. Original LAB34 phase release remains held.
+
+[Raw receipt archive](../../lab54-same-path-edits/raw-receipts.json) blob7c0fa2017c440c4db557ab89b5dfacc9ceddf47c (remote fetched byte-identical), 72 exact UTF8 files, 24,716 raw bytes, including original71 raw receipts and receipt manifest SHA efdd65f2d1ce824ce057ff41c1d041bd9596e2547727069ef3020e871b0928a1. Per-file size/hash/text, reconstruct exact original bytes and verify. Includes edit device/inode/mtime/ctime/path/hash/line rows, exact stdout/stderr/status, guard, cache snapshots, source verification. No binaries or source repo publication.
