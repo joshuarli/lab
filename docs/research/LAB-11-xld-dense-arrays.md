@@ -143,3 +143,22 @@ plain + 2 `XLD_TIMING` + 1 `runtime-stats`; raw
   tables (~3 MB at 32 B/cell); the 452 MB peak is records (symbols,
   relocations) and emit buffers. The xld lever is P2/P3 relocation-side
   byte APIs and xld-side table adoption, not runtime-only dense lists.
+
+### Addendum (2026-12-27): XSH-717 dense image landings
+
+XSH PR #1741 merged at master `ad9f3655c` (branch `3484bf323`):
+`LoweredValue::DenseList` is a tagged prepared-image value
+(`FullValueTag::DenseList = 20`, kind-tagged `DenseListPayload` with an
+8-byte width word and a presence-bitmap length that decode, `verify` and
+the structural pass refuse when wrong; prepared-constant tags 15/16 carry
+the same checks), and `lower_prepared_literal` builds 16+ element `Int` /
+`Int?` constant literals dense through `lowered_constant_list`. Old images
+(plain `List` alias) still decode as lists. Measured in the counting-allocator
+test over 20,000 cells: a 20,000-`Int` constant image is 160,009 B dense
+against 180,005 B plain (−11.1%) and decodes into 160,040 B against
+720,040 B (4.5× less); 500 × 40 `Int?` rows (one third null) are 170,505 B
+against 129,169 B (+32.0%) and decode into 212,040 B against 678,472 B
+(3.2× less). The reviewer kept the dense encoding for `OptInts` as well: the
+image is a write-once cache artifact and warm-hit decode allocation and
+retained memory are the figures that matter. Evidence:
+`lab/evidence/refresh/2026-12-27-xsh717-dense-image.md`.
