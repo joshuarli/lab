@@ -18,8 +18,9 @@ pure same_table(original: List[schema.Row], packed: arena.Arena) -> Bool {
   }
   true
 }
-pure payload_count(table: arena.Arena) -> {nulls: Int, integers: Int, reals: Int, texts: Int, blobs: Int} {
-  var counts = {nulls: 0, integers: 0, reals: 0, texts: 0, blobs: 0}
+type Counts = {nulls: Int, integers: Int, reals: Int, texts: Int, blobs: Int}
+pure payload_count(table: arena.Arena) -> Counts {
+  var counts = Counts(nulls: 0, integers: 0, reals: 0, texts: 0, blobs: 0)
   for tag in table.tags {
     match tag {
       arena.NullValue => counts.nulls += 1,

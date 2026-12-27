@@ -111,3 +111,8 @@ Only move identical private lifecycle statements to top-level, keeping
 the original build and whole walk helper bodies byte-identical, exact
 same fixture/input/oracle unchanged. Run bounded fixture phase again,
 no alternate runtime or weakened acceptance.
+
+Initial C parser refused inline anonymous record return declaration in
+payload count helper (no actual semantic execution). Preserve receipt.
+Name exactly identical typed count record, no change to counts,
+arena, original consumer or oracle. Rerun full C/A/B acceptance.
