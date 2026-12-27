@@ -1,0 +1,444 @@
+{
+  "synthetic": {
+    "zero_string": true,
+    "out_of_range": true,
+    "none_required": true,
+    "none_optional": true,
+    "zero_index_valid": true,
+    "same_number_distinct_domains": true,
+    "nonfield_none": true,
+    "nonfield_string_refused": true,
+    "unknown_component_tag": true,
+    "owner_overlap": true,
+    "owner_outside": true,
+    "canonical_spelling_order": true,
+    "duplicate_spelling": true,
+    "truncated": true
+  },
+  "pairs": {
+    "lab73-fixture": {
+      "A": {
+        "image_sha": "0509f00bf717093790faebd6145e0f19d0327693267d1123c328336c02079606",
+        "string_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.name": 7,
+          "FunctionMetadata.owner": 3,
+          "DriverSync.name": 9,
+          "DriverSlot.name": 9,
+          "FullFunction.name": 3,
+          "FullCapture.name": 3,
+          "FullSchemeSchemaChild.field": 3
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 7,
+          "FullCapture.owner": 3,
+          "FullSchemeSchemaChild.absent_name": 1
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 1,
+          "FunctionMetadata.owner": 3
+        },
+        "typed_string_sites": 49,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 27,
+          "FullBlock.function_owner": 7,
+          "FullBlock.driver_owner": 20,
+          "function_instruction_starts": 3,
+          "slot_type_facts": 4
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "3f974fbe919c352e43af6f4445b9ee206a711927939c8300127403c8dc880e95"
+      },
+      "B": {
+        "image_sha": "06c1d2fdb9d9bcd9fde0c08852a54bd90fafc46782f6ca6efcd7f34f61dd6fed",
+        "string_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.name": 7,
+          "FunctionMetadata.owner": 3,
+          "DriverSync.name": 9,
+          "DriverSlot.name": 9,
+          "FullFunction.name": 3,
+          "FullCapture.name": 3,
+          "FullSchemeSchemaChild.field": 3
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 7,
+          "FullCapture.owner": 3,
+          "FullSchemeSchemaChild.absent_name": 1
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 1,
+          "FunctionMetadata.owner": 3
+        },
+        "typed_string_sites": 49,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 27,
+          "FullBlock.function_owner": 7,
+          "FullBlock.driver_owner": 20,
+          "function_instruction_starts": 3,
+          "slot_type_facts": 4
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "3f974fbe919c352e43af6f4445b9ee206a711927939c8300127403c8dc880e95"
+      },
+      "semantic_role_mismatches": [],
+      "selected_semantic_equal": true,
+      "id_check_count_equal": true
+    },
+    "lab73-lookup": {
+      "A": {
+        "image_sha": "ece8165623c566dcb69d76ba517676fb9b1831793a63d4db054c091f661d9794",
+        "string_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.name": 2,
+          "FunctionMetadata.owner": 1,
+          "DriverSync.name": 1,
+          "DriverSlot.name": 1,
+          "FullFunction.name": 1,
+          "FullCapture.name": 1
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 2,
+          "FullCapture.owner": 1
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 1,
+          "FunctionMetadata.owner": 1
+        },
+        "typed_string_sites": 12,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 5,
+          "FullBlock.function_owner": 1,
+          "FullBlock.driver_owner": 4,
+          "function_instruction_starts": 1,
+          "slot_type_facts": 1
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "2c26c46c6adaca75a40ec474626f569b1bdbfd066d89d6f7fa051a87919134e8"
+      },
+      "B": {
+        "image_sha": "8be83b7455db164132b7e4e271f54a124e325ea7e10d1d45f6716da965255a7c",
+        "string_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.name": 2,
+          "FunctionMetadata.owner": 1,
+          "DriverSync.name": 1,
+          "DriverSlot.name": 1,
+          "FullFunction.name": 1,
+          "FullCapture.name": 1
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 2,
+          "FullCapture.owner": 1
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 1,
+          "FunctionMetadata.owner": 1
+        },
+        "typed_string_sites": 12,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 5,
+          "FullBlock.function_owner": 1,
+          "FullBlock.driver_owner": 4,
+          "function_instruction_starts": 1,
+          "slot_type_facts": 1
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "2c26c46c6adaca75a40ec474626f569b1bdbfd066d89d6f7fa051a87919134e8"
+      },
+      "semantic_role_mismatches": [],
+      "selected_semantic_equal": true,
+      "id_check_count_equal": true
+    },
+    "lab73-xts": {
+      "A": {
+        "image_sha": "00715dfb4b296897422863f00d605bb4b6a8de48d9837592819792b2e88ba8e9",
+        "string_role_counts": {
+          "DriverProgram.owner": 18,
+          "BindingIdentity.name": 167,
+          "BindingIdentity.owner": 93,
+          "FunctionMetadata.owner": 618,
+          "DriverSync.name": 207,
+          "DriverSlot.name": 247,
+          "FullFunction.name": 619,
+          "FullParam.name": 1147,
+          "FullCapture.name": 900,
+          "FullCapture.owner": 279,
+          "FullValidation.diagnostic_name": 592,
+          "FullSchemeSchemaChild.field": 97951
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 74,
+          "FunctionMetadata.owner": 1,
+          "DriverSlot.name": 40,
+          "FullCapture.owner": 621,
+          "FullSchemeSchemaChild.absent_name": 30405
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 18,
+          "BindingIdentity.owner": 93,
+          "FunctionMetadata.owner": 585,
+          "FullCapture.owner": 279
+        },
+        "typed_string_sites": 103575,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 21774,
+          "FullBlock.function_owner": 21308,
+          "FullBlock.driver_owner": 465,
+          "function_instruction_starts": 619,
+          "FullParamCold.indexes": 1953,
+          "slot_type_facts": 6459
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "481f05e60f19f4876de215a45898c759b0a46d16a4a825b3f9a8ee87157432b4"
+      },
+      "B": {
+        "image_sha": "43e8344852b943b71f92d27b44c95a1168b3dcc3e842dcf002fdde75c7b19e1a",
+        "string_role_counts": {
+          "DriverProgram.owner": 18,
+          "BindingIdentity.name": 167,
+          "BindingIdentity.owner": 93,
+          "FunctionMetadata.owner": 618,
+          "DriverSync.name": 207,
+          "DriverSlot.name": 247,
+          "FullFunction.name": 619,
+          "FullParam.name": 1147,
+          "FullCapture.name": 900,
+          "FullCapture.owner": 279,
+          "FullValidation.diagnostic_name": 592,
+          "FullSchemeSchemaChild.field": 97951
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 74,
+          "FunctionMetadata.owner": 1,
+          "DriverSlot.name": 40,
+          "FullCapture.owner": 621,
+          "FullSchemeSchemaChild.absent_name": 30405
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 18,
+          "BindingIdentity.owner": 93,
+          "FunctionMetadata.owner": 585,
+          "FullCapture.owner": 279
+        },
+        "typed_string_sites": 103575,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 21774,
+          "FullBlock.function_owner": 21308,
+          "FullBlock.driver_owner": 465,
+          "function_instruction_starts": 619,
+          "FullParamCold.indexes": 1953,
+          "slot_type_facts": 6459
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "481f05e60f19f4876de215a45898c759b0a46d16a4a825b3f9a8ee87157432b4"
+      },
+      "semantic_role_mismatches": [],
+      "selected_semantic_equal": true,
+      "id_check_count_equal": true
+    },
+    "lab65-xts": {
+      "A": {
+        "image_sha": "03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9",
+        "string_role_counts": {
+          "DriverProgram.owner": 67,
+          "BindingIdentity.name": 201,
+          "BindingIdentity.owner": 188,
+          "FunctionMetadata.owner": 1111,
+          "DriverSync.name": 31,
+          "DriverSlot.name": 33,
+          "FullFunction.name": 1113,
+          "FullParam.name": 2258,
+          "FullCapture.name": 1555,
+          "FullCapture.owner": 441,
+          "FullValidation.diagnostic_name": 1283,
+          "FullSchemeSchemaChild.field": 110781
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 13,
+          "FunctionMetadata.owner": 2,
+          "DriverSlot.name": 31,
+          "FullCapture.owner": 1114,
+          "FullSchemeSchemaChild.absent_name": 33428
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 67,
+          "BindingIdentity.owner": 188,
+          "FunctionMetadata.owner": 1078,
+          "FullCapture.owner": 441
+        },
+        "typed_string_sites": 120223,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 39636,
+          "FullBlock.function_owner": 39341,
+          "FullBlock.driver_owner": 282,
+          "function_instruction_starts": 1113,
+          "FullParamCold.indexes": 4077,
+          "slot_type_facts": 12566
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "3bad72acdcb89c7322b1434ec30b6fc6c8e67b83c452f6dd9846bf7e69cfe1a0"
+      },
+      "B": {
+        "image_sha": "fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f",
+        "string_role_counts": {
+          "DriverProgram.owner": 67,
+          "BindingIdentity.name": 201,
+          "BindingIdentity.owner": 188,
+          "FunctionMetadata.owner": 1111,
+          "DriverSync.name": 31,
+          "DriverSlot.name": 33,
+          "FullFunction.name": 1113,
+          "FullParam.name": 2258,
+          "FullCapture.name": 1555,
+          "FullCapture.owner": 441,
+          "FullValidation.diagnostic_name": 1283,
+          "FullSchemeSchemaChild.field": 110781
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 13,
+          "FunctionMetadata.owner": 2,
+          "DriverSlot.name": 31,
+          "FullCapture.owner": 1114,
+          "FullSchemeSchemaChild.absent_name": 33428
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 67,
+          "BindingIdentity.owner": 188,
+          "FunctionMetadata.owner": 1078,
+          "FullCapture.owner": 441
+        },
+        "typed_string_sites": 120223,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 39636,
+          "FullBlock.function_owner": 39341,
+          "FullBlock.driver_owner": 282,
+          "function_instruction_starts": 1113,
+          "FullParamCold.indexes": 4077,
+          "slot_type_facts": 12566
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "3bad72acdcb89c7322b1434ec30b6fc6c8e67b83c452f6dd9846bf7e69cfe1a0"
+      },
+      "semantic_role_mismatches": [],
+      "selected_semantic_equal": true,
+      "id_check_count_equal": true
+    },
+    "lab65-xld": {
+      "A": {
+        "image_sha": "127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b",
+        "string_role_counts": {
+          "DriverProgram.owner": 653,
+          "BindingIdentity.name": 1601,
+          "BindingIdentity.owner": 1594,
+          "FunctionMetadata.owner": 1380,
+          "DriverSync.name": 69,
+          "DriverSlot.name": 101,
+          "FullFunction.name": 1383,
+          "FullParam.name": 3224,
+          "FullCapture.name": 2634,
+          "FullCapture.owner": 1246,
+          "FullValidation.diagnostic_name": 1554,
+          "FullSchemeSchemaChild.field": 39928
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 7,
+          "FunctionMetadata.owner": 3,
+          "FullCapture.owner": 1388,
+          "FullSchemeSchemaChild.absent_name": 12436
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 653,
+          "BindingIdentity.owner": 1594,
+          "FunctionMetadata.owner": 1347,
+          "FullCapture.owner": 1246
+        },
+        "typed_string_sites": 56766,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 30274,
+          "FullBlock.function_owner": 28947,
+          "FullBlock.driver_owner": 1306,
+          "function_instruction_starts": 1383,
+          "FullParamCold.indexes": 4842,
+          "slot_type_facts": 14370
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "7c03af757c88edfb2a31673caa5a517f912c6af5dad6f105557fdaeaf22430a9"
+      },
+      "B": {
+        "image_sha": "2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57",
+        "string_role_counts": {
+          "DriverProgram.owner": 653,
+          "BindingIdentity.name": 1601,
+          "BindingIdentity.owner": 1594,
+          "FunctionMetadata.owner": 1380,
+          "DriverSync.name": 69,
+          "DriverSlot.name": 101,
+          "FullFunction.name": 1383,
+          "FullParam.name": 3224,
+          "FullCapture.name": 2634,
+          "FullCapture.owner": 1246,
+          "FullValidation.diagnostic_name": 1554,
+          "FullSchemeSchemaChild.field": 39928
+        },
+        "absent_role_counts": {
+          "DriverProgram.owner": 1,
+          "BindingIdentity.owner": 7,
+          "FunctionMetadata.owner": 3,
+          "FullCapture.owner": 1388,
+          "FullSchemeSchemaChild.absent_name": 12436
+        },
+        "root_owner_role_counts": {
+          "DriverProgram.owner": 653,
+          "BindingIdentity.owner": 1594,
+          "FunctionMetadata.owner": 1347,
+          "FullCapture.owner": 1246
+        },
+        "typed_string_sites": 56766,
+        "selected_dependent_id_checks": {
+          "driver_root": 1,
+          "FullBlock.result_NONE": 30274,
+          "FullBlock.function_owner": 28947,
+          "FullBlock.driver_owner": 1306,
+          "function_instruction_starts": 1383,
+          "FullParamCold.indexes": 4842,
+          "slot_type_facts": 14370
+        },
+        "scheme_node_tag_counts": {},
+        "scheme_operation_tag_counts": {},
+        "semantic_value_sha": "7c03af757c88edfb2a31673caa5a517f912c6af5dad6f105557fdaeaf22430a9"
+      },
+      "semantic_role_mismatches": [],
+      "selected_semantic_equal": true,
+      "id_check_count_equal": true
+    }
+  },
+  "activation": false
+}
