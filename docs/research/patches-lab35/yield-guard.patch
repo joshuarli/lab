@@ -1,7 +1,7 @@
 diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
 --- a/src/parser/parser.xsh
 +++ b/src/parser/parser.xsh
-@@ -5626,7 +5626,7 @@
+@@ -5627,6 +5627,6 @@
      s = single.cursor
      arrow_done = true
 -  } else if minimum == 0 and yield_follows(s) {
