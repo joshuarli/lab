@@ -139,3 +139,103 @@ self-signed claim). Preserve current raw records and adverse runs.
 No speculative optimizer correctness from typed Result alone; further
 ownership/fusion remains blocked until actual IR authenticates
 all effects/roots. Larger host packet defines actual source owner.
+
+## First arm completed: actual selectable convergence substrate
+
+Source final e12ffad pipeline SHA
+065082909231fed15fbba6943151fe26236f63ce7c59678c6c83650403a7297c;
+the exact complete old source first-arm SHA9a192a7d…44e2 remained
+frozen during its own actual runs. Prior syntax/missing-names and
+ground producer lower errors and certificate export parse error
+preserved, corrected prospectively, final actual XSHT check green.
+No weakened gate. Certificate path is actual source-derived typed
+stack/slot CFG with finite initialization facts, independent
+reachability and inductive validation; no proof claim for production.
+Banked-only guards every loaded slot; combined authenticates
+certificate and uses same typed bytecode/fuel with the guarded static
+slot layout. Native scalar emit already unboxes actual Rust Int/Bool;
+this is mini-VM frame storage only.
+
+* First pre-reach arm and final reach-fixed independently each:
+  1,285 entire default frozen cases, 1,084 complete successes,
+  162 expected faults, two fuel budgets, 37 refusals, zero holds,
+  **3,744 exact mode comparisons** including full typed Value,
+  status/error and remaining fuel; zero mismatches. Frozen prior
+  47+605+35+320 and actual shuf278, no cherry-picked cases.
+* Final 35 independently selected real prior source controls normal and
+  forced each: 25 successes, 3 faults, 1 budget, 6 refusals; 87 exact
+  mode comparisons per route, byte-identical summaries and empty stderr.
+  11 independent CI116 mutations check-only both routes, all five old
+  unsafe accepts correctly rejected; two positive controls and four
+  existing rejects preserved. Added forged reached=true hidden-opcode
+  certificate rejected both routes. No malformed bytecode executed.
+* Actual emitted 35 Program+InitCertificate JSONL SHA
+  1730f0877ee199cc57f7b8a11515047b5caa5ec7d281b54b8537956f2b702159
+  identical pre/final. Independent LAB121 audit compared six refused
+  null/empty code and 29 admitted source IRs, all 107 functions,
+  4,296 PCs, 4,461 edges, 71 backedges, exact Bool initialization
+  vectors versus independently computed typed-stack fixed points.
+  LAB125 independently inspected actual frame layout from isolated
+  observation-only adapter: 440 slots (295 Int, 1 Bool, 144
+  aggregate), all accesses/args match logical mapping; separate
+  actual compiled mixed-frame Bool loads/stores control and 13
+  check-only perturbations reject. This is not a producer theorem.
+* Actual complete captured real XTS tests/multiple source bytes from
+  exact da724, four original files totaling 531 bytes; 10 ordered
+  contiguous <=64B chunks, no missing bytes, all ASCII verified;
+  unchanged actual WC continuation/byte_in_range/sequence_width body,
+  added owned count_scalars adapter scans every input byte in original
+  order. No arbitrary TS execution. 20 direct actual reference calls
+  ordinary/forced all exact independent UTF-8 counts; 10 common
+  mode cases each route, all 30 mode comparisons exact. The adapter
+  tests a complete real data input and repeated helper calls, not
+  whole wc CLI or full XTS compiler. Every arm output 531 scalars/23,297
+  remaining steps (once), 1,593/69,891 (three times). All 150 declared
+  frame-slot cells, 110 scalar across these ten compiled programs.
+
+### Actual interpreted-mini-VM economics (no timing inference)
+
+All eight exact product-pinned `xsht runtime-stats` invocations
+successful, no worker allocations, exact stdout/status and remaining
+fuel matched per repeat; same compile once per chunk and selected
+mode per repeat. Allocation bytes/count track requests, execution peak
+thread-local balance not process RSS or retained memory. Construction is
+~66.10 MB requested, 261,282 events each, 13.54 MB tracked peak; below
+table shows actual execution (includes source compiler, route auth and
+result formatting). Actual layout uses ordinary typed XSH lists, not
+proof of physically unboxed arrays.
+
+| repeat | mode | allocation events | requested bytes | tracked peak bytes |
+| --- | --- | ---: | ---: | ---: |
+| 1 | baseline | 4,891,126 | 1,147,068,026 | 780,400 |
+| 1 | cert | 5,175,861 | 1,166,770,946 | 798,688 |
+| 1 | banked | 5,097,752 | 1,172,676,864 | 788,072 |
+| 1 | combined | 5,266,521 | 1,184,332,014 | 801,424 |
+| 3 | baseline | 5,263,841 | 1,193,212,965 | 780,504 |
+| 3 | cert | 6,117,255 | 1,252,256,181 | 798,904 |
+| 3 | banked | 5,883,511 | 1,270,019,019 | 787,952 |
+| 3 | combined | 6,389,400 | 1,304,939,241 | 801,848 |
+
+One/three-repeat requested-byte overhead cert +1.72%/+4.95%, banked
++2.23%/+6.44%, combined +3.25%/+9.36%; events +5.82%/+16.21%,
++4.22%/+11.77%, +7.68%/+21.38%. Execution tracked-peak overhead
+~0.95–2.73%. Per-invocation auth plus scalar boxing at read and dispatch
+are present implementation costs, not isolated causal attribution.
+**Reject bank layout as a demonstrated economic improvement**; retain
+only independently selectable authenticated semantic reference for
+larger actual frame/aggregate qualification. Cert is valuable
+correctness boundary but its cost must eventually amortize on
+authenticated prepared program; no further speculative scalar banking
+optimization solely from these negative numbers. Keep safe default
+boxed, hold product/native merge; no performance/noninferiority claim.
+
+Raw phase manifests: [pre-correction](../../singularity/convergence/evidence/first-arm/manifest.tsv),
+[reach-fixed exact](../../singularity/convergence/evidence/reach-fixed/manifest.tsv).
+Reproduce on pinned pair using `freeze_batches.py PRIVATE_BATCH_DIR`,
+`guard.py` per manifest ordered batch, then `freeze_fleet_bytes.py`
+and `run_fleet_bytes.py`. All executed source adapters and true input
+identities recorded; full larger-host [implementation packet](../../singularity/convergence/LARGER-HOST.md).
+Next exact LAB114 and subsequent independently qualified schema
+integration should reuse this toolchain/VM, with new actual ABI
+certificate checks and same historical corpus. No unverified feature
+or production language claims.
