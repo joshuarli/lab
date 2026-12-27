@@ -1,0 +1,16 @@
+case	status
+bare-field	2
+bound-word	2
+dotted-literal	2
+explicit-field	0
+explicit-grouped	2
+explicit-shorthand	2
+hyphen-word	2
+list-fstring	2
+list-grouped	2
+list-shorthand	2
+mixed-fstring	0
+mixed-word	0
+quoted-literals	0
+record-grouped	2
+unbound-word	0

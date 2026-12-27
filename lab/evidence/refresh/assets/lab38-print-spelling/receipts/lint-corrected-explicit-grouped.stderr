@@ -1,0 +1,64 @@
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-grouped.xsh:1:1
+  let n = 42
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-grouped.xsh:2:1
+  let row = {name: "a b", size: 3}
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-grouped.xsh:3:1
+  let values = [10, 20]
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-grouped.xsh:4:1
+  let path = p"a/../b"
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.redundant-tail-return]: tail return can supply its value implicitly
+  explicit-grouped.xsh:7:3
+    return value
+    ^^^^^^^ remove the tail return
+help: use the tail value
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:9:7
+  print (n) (row.name) (row.size) (values[1]) (path)
+        --- a name or field path takes `$`
+help: write it with `$` -> $n
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:9:11
+  print (n) (row.name) (row.size) (values[1]) (path)
+            ---------- a name or field path takes `$`
+help: write it with `$` -> $row.name
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:9:22
+  print (n) (row.name) (row.size) (values[1]) (path)
+                       ---------- a name or field path takes `$`
+help: write it with `$` -> $row.size
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:9:45
+  print (n) (row.name) (row.size) (values[1]) (path)
+                                              ------ a name or field path takes `$`
+help: write it with `$` -> $path
+warn[lint.redundant-fmt-wrapper]: redundant `()` around f-string
+  explicit-grouped.xsh:11:7
+help: remove the `()` wrapper -> f"pad={n:04}"
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:14:8
+  eprint (row.name) (n)
+         ---------- a name or field path takes `$`
+help: write it with `$` -> $row.name
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:14:19
+  eprint (row.name) (n)
+                    --- a name or field path takes `$`
+help: write it with `$` -> $n
+warn[lint.command-value]: redundant parentheses around a command value
+  explicit-grouped.xsh:15:15
+  print --flush (n)
+                --- a name or field path takes `$`
+help: write it with `$` -> $n
+xsht lint: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lint 0.00s)

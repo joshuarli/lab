@@ -1,0 +1,41 @@
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-shorthand.xsh:1:1
+  let n = 42
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-shorthand.xsh:2:1
+  let row = {name: "a b", size: 3}
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-shorthand.xsh:3:1
+  let values = [10, 20]
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.prefer-const]: module data can be declared as const
+  explicit-shorthand.xsh:4:1
+  let path = p"a/../b"
+  --- this initializer is inert and can be prepared
+help: declare prepared immutable data -> const
+warn[lint.redundant-tail-return]: tail return can supply its value implicitly
+  explicit-shorthand.xsh:7:3
+    return value
+    ^^^^^^^ remove the tail return
+help: use the tail value
+warn[lint.redundant-command-interpolation]: command args can use expression syntax directly
+  explicit-shorthand.xsh:9:30
+  print $n $row.name $row.size ${values[1]} $path
+                               ------------ this interpolation is unnecessary
+help: use the expression directly -> values[1]
+warn[lint.redundant-command-interpolation]: command args can use expression syntax directly
+  explicit-shorthand.xsh:12:7
+  print ${mark(1)} ${mark(2)}
+        ---------- this interpolation is unnecessary
+help: use the expression directly -> mark(1)
+warn[lint.redundant-command-interpolation]: command args can use expression syntax directly
+  explicit-shorthand.xsh:12:18
+  print ${mark(1)} ${mark(2)}
+                   ---------- this interpolation is unnecessary
+help: use the expression directly -> mark(2)
+xsht lint: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lint 0.00s)

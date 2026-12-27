@@ -108,3 +108,153 @@ an invalid padding format spec `:04d` (parse.fmt-spec; only `:>N`,
 sources and diagnostics and permit a single replay of precisely the two
 corrected inputs: `:04d` becomes `:04`. This does not change the
 paired semantic oracle or sample. No other changes/retries.
+
+## Results
+
+Exact prereg pushed at `537277b7f243cc8c3bb271b0b2343a812efc8dd7`;
+syntax-only supplemental registration at
+`e4ce70bfae7974edd2c352f278e1c1ff8797956a`.
+All execution is released 4201 x86-64 Crabc only. No consumer/service,
+model-authored program, external process, network or filesystem operation
+from any synthetic program; no compiler build, product modification
+or new author task.
+
+### Exposed corpus: recurring correctable error, not evidence of excess grammar
+
+26 checks: all 13 exact submitted programs exit2, all 13 exact accepted
+programs exit0. All 15 original bare-print diagnostics still appear;
+six submitted programs have only this code. Current message/spans and
+source words are in
+[bare-print-words.tsv](assets/lab38-print-spelling/receipts/bare-print-words.tsv).
+Thirteen are bare bound identifiers, two are dotted field paths.
+Observed words, preserving multiplicity:
+`joined, m, fail_kind, text, msg, primary, leak, failure, c.text,
+line, e.message, text, out, err, line`. All 15 emitted replacements
+are the same argument text prefixed with $; no literal-only diagnostic
+occurred in this selected author set. The accepted program contains a
+direct print/eprint use of the suggested spelling at 11 of these 15
+sites (four larger rewrites lack the matching line). This is descriptive
+matching of existing source, not auto-fixing, causal repair isolation or
+throughput measurement. All cited source digests and five present
+service-module case hashes matched the registration; no service code
+executed.
+
+### Synthetic: existing compositional expressions work, but not a clean sole form
+
+15 original checker invocations, two corrected composite checks.
+Original composite pair was invalid format syntax, both corrected cases
+check0 without any other change. Outcome for every other original case:
+
+| Case | Status / meaning |
+| --- | --- |
+| unbound-word | 0, prints literal label |
+| bound-word | 2, same bare word after binding is ambiguous; suggests $label |
+| hyphen-word | 2, quote literal; suggests "alpha-beta" |
+| dotted-literal | 2, suggests $report.txt even without root binding |
+| bare-field / explicit-field | 2 / 0, suggests $row.name, explicit prints a b |
+| quoted-literals | 0, prints exact report.txt alpha-beta label |
+| list-shorthand/grouped/fstring | 2 / 2 / 2, display conversion rejects all three |
+| record-grouped | 2, record display conversion |
+| mixed-word / mixed-fstring | 0 / 0, exact byte-identical output |
+
+The last two list spellings clarify the distinction between shared
+command-mode splicing and the stricter print display operation. They do
+not establish general command argv list semantics.
+
+All seven accepted synthetic sources ran in both normal and forced
+frames: 14/14 exit0, same stdout/stderr across both routes. The full
+typed-value shorthand/grouped pair has identical stdout SHA-256
+`13f5f57e9fb86d332c9cfe4b0cebf3b717e1c9a12695a0ba430e784487455610` and
+stderr `51669608b058cd4615fdb4764382328661f49439cdbda39b836a45b1282789ed`.
+Captured stdout (the second line has two spaces for an empty argument):
+
+    42 a b 3 20 a/../b
+    plain  7 true
+    pad=0042
+    mark 1
+    mark 2
+    1 2
+    42
+    --flush
+    finished
+
+Separate stderr is `a b 42\n`. The guarded print absent; actual
+effectful argument order within stdout preserved. --flush is retained
+exactly in both programs; quoted/grouped "--flush" is data, not modifier.
+This does not establish cross-stream ordering or timing of inherited
+flush visibility, nor child-output ordering (no child was run).
+Mixed word / grouped f-string exact output `prefix=a b\n`, SHA
+`ae144df3270780f7b3786928df92cebe87b4a09a082c1c6e57d2e8a217932ed4`.
+A single f-string cannot generally replace print's distinct argument
+contracts and special flush mode by mere substitution.
+
+Lint attempts initially used an unsupported flag, `xsht lint --format
+json FILE` (exit2, `--format requires --list`); no lint was performed.
+Parent approved exactly one corrected read-only `xsht lint FILE` per
+input (no fix). Both exit1 with warnings. Grouped composite: seven
+`lint.command-value` for names/fields; one `lint.redundant-fmt-wrapper`.
+Shorthand composite: three `lint.redundant-command-interpolation` for
+the compound indexed/call expressions (suggest direct expression syntax).
+Both share four prefer-const and one redundant-tail-return warnings.
+Thus choosing grouping everywhere simply violates existing lint policy,
+and choosing interpolation everywhere does likewise. No single *existing*
+argument spelling is clean across the tested cases under the current
+lint contract. This is consistent with SPEC 10.2, agent-context guide
+and D08-adjacent SYNTAX-AUDIT: names/fields explicit $, complex ordinary
+expressions directly where syntactically admissible, grouped expressions
+where needed, and quoted/f-string text.
+
+### Narrow diagnostic evidence
+
+`print report.txt` emits structured fix replacement `$report.txt`
+despite absent binding. No proposed repair was applied or executed.
+The exact source branch chooses dereference based only on presence of
+dot/bracket, not root binding. This is a diagnostic precision defect,
+not an argument for accepting bare dotted words, lexical guessing or
+silently substituting quotes. The bound-field counterexample preserves
+the correct $ suggestion. Four exact/scoped issue searches and three PR
+searches found no overlapping issue, two unrelated closed PR results.
+Filed unclaimed [XSH #1715](https://github.com/laputa-systems/xsh/issues/1715)
+as a minimal diagnostic-only follow-up. Require verified root/value
+corroboration for a concrete dereference suggestion; otherwise explain
+literal versus value intent without a machine-actionable wrong fix.
+No product or guide changes.
+
+## Decision
+
+Reject a print-grammar reduction on this evidence. The frequent failure
+is already forbidden and all actual selected corpus diagnostics recommend
+the appropriate existing explicit value form. The grouped alternative
+is semantically effective for tested values but conflicts with the
+existing lint and cannot replace flush syntax by expression alone.
+Unknown unbound bare words remain intentional literal behavior, so
+interpreting every bare word as a variable would alter meaning based on
+scope. Teach the existing simple compositional rule:
+**names/fields as $ values, string literals quoted, ordinary complex
+expressions directly or grouped as required, f-strings for text**.
+This rule is essentially the current guide. No new syntax, permanent
+global rule, blanket rewrite or language/compiler patch is justified by
+the 13 exposed cases; a narrow diagnostic precision issue is actionable.
+
+## Reproduction
+
+[Assets](assets/lab38-print-spelling/) contain exact sources, initial
+invalid and corrected fixtures, original selection digests, all status
+TSVs, stdout, synthetic runtime stderr and lint diagnostics (only
+disposable absolute path prefixes normalized; stage timing in lint
+stderr is raw and nondeterministic). Raw SHA-256 ledger includes omitted
+checker timing stderr. Archive checksum manifest digest
+`36c6f1ba9166e6c3f71084ef63101ea6ecbe7409b8fbc755020f46d717da7717`
+(105 entries; checksum verified).
+
+Verify release binaries and corpus-selection hashes. For each case and
+arm, private cwd with exact submitted/accepted source copied as main.xsh,
+optional module svc.xsh as registered, XSH_MODULE_PATH=private cwd and
+XSH_PREPARED_CACHE=off; run only xsht check --format json main.xsh,
+30s maximum. For handwritten fixtures use the exact same filename and
+checker in isolated private cwd, then run xsh FILE with cache off for
+accepted controls alone, default and XSH_INTERNAL_TEST_FORCE_FRAMES=1.
+Corrected composite sources are in corrected/; original invalid sources
+are not executed. Read-only xsht lint FILE on the two corrected files
+checks existing lint stance. Compare bytes/status or diagnostic code and
+span, not nondeterministic stage timing. Never execute author programs.

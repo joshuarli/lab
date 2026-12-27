@@ -1,0 +1,15 @@
+case	arm	status
+explicit-field	normal	0
+explicit-field	forced	0
+mixed-fstring	normal	0
+mixed-fstring	forced	0
+mixed-word	normal	0
+mixed-word	forced	0
+quoted-literals	normal	0
+quoted-literals	forced	0
+unbound-word	normal	0
+unbound-word	forced	0
+explicit-grouped	normal	0
+explicit-grouped	forced	0
+explicit-shorthand	normal	0
+explicit-shorthand	forced	0

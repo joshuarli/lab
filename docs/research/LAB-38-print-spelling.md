@@ -1,5 +1,5 @@
 # LAB-38: Can print use one compositional explicit argument form?
-Status: running
+Status: completed
 Priority: P1
 Effort: S
 
@@ -16,4 +16,14 @@ isolated synthetic behavior controls. No author program execution, models,
 sealed cases, compiler rebuild or fleet changes.
 
 ## Decision
-Pending.
+Reject print grammar subtraction on current evidence. Exact 26 exposed
+checker replays confirm 15 correctable bare-name/field diagnostics; 14
+handwritten normal/forced runtime arms preserve exact outputs for tested
+explicit forms. Grouped expressions work but existing lint discourages
+simple grouped names, while compound interpolation is also linted:
+there is no single clean surviving form under the current contract.
+Prefer current simple explicit argument guidance. A confirmed misleading
+fix suggestion for an unbound dotted literal is a separate narrow
+[XSH #1715](https://github.com/laputa-systems/xsh/issues/1715) diagnostic
+issue, not a grammar change. The [receipt](../../lab/evidence/refresh/2026-12-27-lab38-print-spelling.md)
+preserves actual code, diagnostics, raw outputs and source pins.
