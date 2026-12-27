@@ -1,5 +1,5 @@
 # LAB-42: Can an already validated ELF64 header row avoid repeated checked field wrappers?
-Status: running
+Status: completed
 Priority: P0
 Effort: M
 
@@ -13,4 +13,4 @@ The current parser validates the entire section header table or one 64-byte exte
 [Exact preregistered profile gate, validated-row source proof, full typed Object equality and malformed controls](../../lab/evidence/refresh/2026-12-27-lab42-validated-elf-header-load.md). Compare same published4201 runtime, original archive+ordered manifest and exact XLD source. Baseline gate ≥5% actual observed parse-root allocation events/bytes. Candidate full independent Object results, 225 existing smaller ELF/reloc/emit gates, actual small link and failure fixtures, exact default/forced and cumulative allocation evidence. No full-cohort link, native, interruption or shipping claims.
 
 ## Decision
-Pending.
+**Refine allocation reduction, hold production/native.** [Actual full outcome](../../lab/evidence/refresh/2026-12-27-lab42-validated-elf-header-load.md#outcome-substantial-measured-real-parsing-allocation-reduction-refine-hold-productionnative): complete actual all64 typed Objects and diagnostics equal both routes; 225+225 real smaller gates and four exact tiny-link arms pass. Real parse-census execution −16.61% allocation events/−6.96% requested bytes, unchanged tracked peak. No speed or native/full-link claims; root stopped noisy timing.

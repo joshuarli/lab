@@ -1,0 +1,3 @@
+xld: error: undefined symbol: answer
+>>> referenced by main.o:(.text)
+>>>               main.o

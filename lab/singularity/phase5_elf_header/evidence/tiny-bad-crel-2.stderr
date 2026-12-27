@@ -1,0 +1,1 @@
+xld: error: bad-crel-2.o: malformed: the symbol delta of CREL relocation 0 is truncated
