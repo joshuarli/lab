@@ -1,0 +1,19 @@
+{
+  "onebased-synthetic-controls": {
+    "wrong_magic": true,
+    "truncated_envelope": true,
+    "truncated_pool": true,
+    "overlap": true,
+    "duplicate": true,
+    "bad_utf8": true,
+    "bad_option": true,
+    "bad_count": true,
+    "bad_ref": true,
+    "mixed_role_not_exclusive": true,
+    "one_based_first_slot": true,
+    "one_based_last_slot": true,
+    "one_based_zero_refused": true,
+    "one_based_none_distinct": true,
+    "one_based_out_of_range": true
+  }
+}
