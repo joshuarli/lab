@@ -1,0 +1,23 @@
+[
+  {
+    "arm": "baseline",
+    "original_sha256": "fbb96561d889baf062f7421e79c0645db839390747fd8fed9e8c564a7c660e1d",
+    "exact_prefix_bytes": 12013,
+    "prefix_sha256": "995772a15b7f90b25e3915502e9e6dc54ac433d3c3ad10fcce1666dde1e4a6ef",
+    "driver_sha256": "bed7b6897065eddc3bbde603fd82d03ada040b30e94f0c36a68fd4acb353bb38"
+  },
+  {
+    "arm": "candidate",
+    "original_sha256": "6a2851ccbd19b9e8b631ccd0311285d67191f7d4107a817044c5b5a3024cdea8",
+    "exact_prefix_bytes": 18970,
+    "prefix_sha256": "f160a71cd98c7edf25f4a13901480b1ef6432d2b35be0f1057ecc91d10111842",
+    "driver_sha256": "27c9a7b186fcc0933eed2d5ae41f5e451c6d9cee5e7cc9b2c53de18471202e94"
+  },
+  {
+    "arm": "root-scoped",
+    "original_sha256": "36a76e093c7f816b0520983c79a9fb6659ef5810effbfa1848f3fc63f9f562f5",
+    "exact_prefix_bytes": 19379,
+    "prefix_sha256": "60623220429acadd698e0cafbd6cf1acec0f08e3bae3c71bed2229bbf71a8d3b",
+    "driver_sha256": "1e9e662fa6139a63ac596250adab30baa5565b12530a1b47c7b42606b56a90ec"
+  }
+]
