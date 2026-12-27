@@ -1,0 +1,610 @@
+{
+  "xts": {
+    "image_file_sha": [
+      "03721760c0f1cd75e94ee7e4247701fafbb4ca2914aff89025a75b8fb5e29cc9",
+      "fee52716fcbbbef1f90ff7c1ce5ebae5898571217453121197a83826b55f143f"
+    ],
+    "payload_sha": [
+      "2bd0e0dc83f9c9e6f89a98d90404fcd22c836afff69cd26ca7594dc7db1ede3c",
+      "06c3a6d7acc08c2956b5c5b6e0c1bffac8b21daaf7ce6ed78266a423f5627fe3"
+    ],
+    "executable_identity_equal": true,
+    "source_count": [
+      27,
+      27
+    ],
+    "source_names_different_positions": 25,
+    "normalized_source_vector_equal": true,
+    "source_digest_order_equal": true,
+    "symbols_count": [
+      1375,
+      1375
+    ],
+    "symbol_table_equal": false,
+    "normalized_symbol_table_equal": true,
+    "root_containing_symbol_count": [
+      93,
+      93
+    ],
+    "symbol_pair_diffs_normalized": [
+      [
+        "<checkout>/src/build/linker.xsh",
+        "<checkout>/src/build/linker.xsh"
+      ],
+      [
+        "<checkout>/src/build/modules.xsh",
+        "<checkout>/src/build/modules.xsh"
+      ],
+      [
+        "<checkout>/src/build/modules.xsh.BoundSetter",
+        "<checkout>/src/build/modules.xsh.BoundSetter"
+      ],
+      [
+        "<checkout>/src/build/modules.xsh.Initializer",
+        "<checkout>/src/build/modules.xsh.Initializer"
+      ],
+      [
+        "<checkout>/src/build/modules.xsh.LinkStatus",
+        "<checkout>/src/build/modules.xsh.LinkStatus"
+      ],
+      [
+        "<checkout>/src/checker/binder.xsh",
+        "<checkout>/src/checker/binder.xsh"
+      ],
+      [
+        "<checkout>/src/checker/checker.xsh",
+        "<checkout>/src/checker/checker.xsh"
+      ],
+      [
+        "<checkout>/src/checker/checker.xsh.ExportBinding",
+        "<checkout>/src/checker/checker.xsh.ExportBinding"
+      ],
+      [
+        "<checkout>/src/checker/edits.xsh",
+        "<checkout>/src/checker/edits.xsh"
+      ],
+      [
+        "<checkout>/src/checker/globals.xsh",
+        "<checkout>/src/checker/globals.xsh"
+      ],
+      [
+        "<checkout>/src/checker/relations.xsh",
+        "<checkout>/src/checker/relations.xsh"
+      ],
+      [
+        "<checkout>/src/checker/relations.xsh.Arena",
+        "<checkout>/src/checker/relations.xsh.Arena"
+      ],
+      [
+        "<checkout>/src/checker/relations.xsh.Defaults",
+        "<checkout>/src/checker/relations.xsh.Defaults"
+      ],
+      [
+        "<checkout>/src/checker/relations.xsh.Node",
+        "<checkout>/src/checker/relations.xsh.Node"
+      ],
+      [
+        "<checkout>/src/checker/relations.xsh.Pages",
+        "<checkout>/src/checker/relations.xsh.Pages"
+      ],
+      [
+        "<checkout>/src/checker/suggest.xsh",
+        "<checkout>/src/checker/suggest.xsh"
+      ],
+      [
+        "<checkout>/src/core/constants.xsh",
+        "<checkout>/src/core/constants.xsh"
+      ],
+      [
+        "<checkout>/src/core/locations.xsh",
+        "<checkout>/src/core/locations.xsh"
+      ],
+      [
+        "<checkout>/src/core/model.xsh",
+        "<checkout>/src/core/model.xsh"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.Argument",
+        "<checkout>/src/core/model.xsh.Argument"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.ArrowBody",
+        "<checkout>/src/core/model.xsh.ArrowBody"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.AssignmentOperator",
+        "<checkout>/src/core/model.xsh.AssignmentOperator"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.BinaryOperator",
+        "<checkout>/src/core/model.xsh.BinaryOperator"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.BodyStatement",
+        "<checkout>/src/core/model.xsh.BodyStatement"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.Category",
+        "<checkout>/src/core/model.xsh.Category"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.ClassMemberKind",
+        "<checkout>/src/core/model.xsh.ClassMemberKind"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.DirectiveKind",
+        "<checkout>/src/core/model.xsh.DirectiveKind"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.ElementKind",
+        "<checkout>/src/core/model.xsh.ElementKind"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.ElementName",
+        "<checkout>/src/core/model.xsh.ElementName"
+      ],
+      [
+        "<checkout>/src/core/model.xsh.EnumKind",
+        "<checkout>/src/core/model.xsh.EnumKind"
+      ]
+    ],
+    "body_after_source_and_symbols": {
+      "equal": false,
+      "len_A": 16695812,
+      "len_B": 16695812,
+      "sha_A": "9bb74aa81223a06c7b3cc951089dbd70f7bba309a7b700af31d96b12cb1bcf17",
+      "sha_B": "ed5c9cf0ced2dbdd411657711ae8ccac79c2d7089f6708faf98cd06582b46c62",
+      "same_position_diff_bytes": 268
+    },
+    "body_prefix_occurrences": [
+      268,
+      268
+    ],
+    "proof_file_sha": [
+      "e317999936e7514dc1453edec9712fec9c3cef917ea72fc622a342e5e8668ab2",
+      "4027e80d529fb593afa7c1b940ad7ae0393a4618665b0aacc9fb31c2b39dc2e9"
+    ],
+    "proof_exe_equal": true,
+    "proof_stored_image_digest_different": true,
+    "proof_symbol_count": [
+      13,
+      13
+    ],
+    "proof_symbols_equal": true,
+    "proof_normalized_symbols_equal": true,
+    "proof_body_after_binding_and_symbols": {
+      "equal": true,
+      "len_A": 850677,
+      "len_B": 850677,
+      "sha_A": "f70fa4c5cb9642aeec46f8312db23815cc55be83b7f265c3251a75848b40ba3e",
+      "sha_B": "f70fa4c5cb9642aeec46f8312db23815cc55be83b7f265c3251a75848b40ba3e",
+      "same_position_diff_bytes": 0
+    },
+    "supplementary": {
+      "identical_prefix_offsets": true,
+      "only_expected_prefix_bytes_differ": true,
+      "occurrence_count": 268,
+      "actual_diff_positions": 268,
+      "classified": {
+        "A": {
+          "counts": {
+            "known_source_name": 244,
+            "known_source_name_suffix": 0,
+            "other_string": 0,
+            "not_valid_length_prefixed_utf8": 24
+          },
+          "other_examples": [],
+          "normalized_spelling_counts": {
+            "<checkout>/src/core/locations.xsh": 1,
+            "<checkout>/src/core/model.xsh": 44,
+            "<checkout>/src/project/library.xsh": 2,
+            "<checkout>/src/emit/printer.xsh": 7,
+            "<checkout>/src/emit/lowering.xsh": 7,
+            "<checkout>/src/parser/parser.xsh": 70,
+            "<checkout>/src/scanner/scanner.xsh": 22,
+            "<checkout>/src/parser/regexp.xsh": 7,
+            "<checkout>/src/project/exports.xsh": 20,
+            "<checkout>/src/resolve/resolver.xsh": 11,
+            "<checkout>/src/project/linking.xsh": 14,
+            "<checkout>/src/project/program.xsh": 5,
+            "<checkout>/src/build/modules.xsh": 5,
+            "<checkout>/src/checker/checker.xsh": 9,
+            "<checkout>/src/checker/binder.xsh": 8,
+            "<checkout>/src/checker/edits.xsh": 5,
+            "<checkout>/src/checker/relations.xsh": 7
+          }
+        },
+        "B": {
+          "counts": {
+            "known_source_name": 244,
+            "known_source_name_suffix": 0,
+            "other_string": 0,
+            "not_valid_length_prefixed_utf8": 24
+          },
+          "other_examples": [],
+          "normalized_spelling_counts": {
+            "<checkout>/src/core/locations.xsh": 1,
+            "<checkout>/src/core/model.xsh": 44,
+            "<checkout>/src/project/library.xsh": 2,
+            "<checkout>/src/emit/printer.xsh": 7,
+            "<checkout>/src/emit/lowering.xsh": 7,
+            "<checkout>/src/parser/parser.xsh": 70,
+            "<checkout>/src/scanner/scanner.xsh": 22,
+            "<checkout>/src/parser/regexp.xsh": 7,
+            "<checkout>/src/project/exports.xsh": 20,
+            "<checkout>/src/resolve/resolver.xsh": 11,
+            "<checkout>/src/project/linking.xsh": 14,
+            "<checkout>/src/project/program.xsh": 5,
+            "<checkout>/src/build/modules.xsh": 5,
+            "<checkout>/src/checker/checker.xsh": 9,
+            "<checkout>/src/checker/binder.xsh": 8,
+            "<checkout>/src/checker/edits.xsh": 5,
+            "<checkout>/src/checker/relations.xsh": 7
+          }
+        }
+      }
+    }
+  },
+  "xld": {
+    "image_file_sha": [
+      "127d43e67d2100b4127d9ad0219d3e771aff4cae9cc5e1c605dab64eaf47c03b",
+      "2653c29f09433659b2f8f2dc7ada547bace4316476d4e91672c30cac8c2d2e57"
+    ],
+    "payload_sha": [
+      "3a0a759aac0a25456f33369c001187a69cdc994f916530e297c73d5ba4f36ac3",
+      "8997f3500f28b877e4042e520a7cb0b4ecfccc593baf8a7ce7284b493edabebc"
+    ],
+    "executable_identity_equal": true,
+    "source_count": [
+      125,
+      125
+    ],
+    "source_names_different_positions": 123,
+    "normalized_source_vector_equal": true,
+    "source_digest_order_equal": true,
+    "symbols_count": [
+      2291,
+      2291
+    ],
+    "symbol_table_equal": false,
+    "normalized_symbol_table_equal": true,
+    "root_containing_symbol_count": [
+      161,
+      161
+    ],
+    "symbol_pair_diffs_normalized": [
+      [
+        "<checkout>/src/archive/reader.xsh",
+        "<checkout>/src/archive/reader.xsh"
+      ],
+      [
+        "<checkout>/src/cli/arguments.xsh",
+        "<checkout>/src/cli/arguments.xsh"
+      ],
+      [
+        "<checkout>/src/cli/arguments.xsh.Action",
+        "<checkout>/src/cli/arguments.xsh.Action"
+      ],
+      [
+        "<checkout>/src/cli/identity.xsh",
+        "<checkout>/src/cli/identity.xsh"
+      ],
+      [
+        "<checkout>/src/cli/response.xsh",
+        "<checkout>/src/cli/response.xsh"
+      ],
+      [
+        "<checkout>/src/cli/table.xsh",
+        "<checkout>/src/cli/table.xsh"
+      ],
+      [
+        "<checkout>/src/cli/table.xsh.Form",
+        "<checkout>/src/cli/table.xsh.Form"
+      ],
+      [
+        "<checkout>/src/cli/values.xsh",
+        "<checkout>/src/cli/values.xsh"
+      ],
+      [
+        "<checkout>/src/codec/adler32.xsh",
+        "<checkout>/src/codec/adler32.xsh"
+      ],
+      [
+        "<checkout>/src/codec/deflate.xsh",
+        "<checkout>/src/codec/deflate.xsh"
+      ],
+      [
+        "<checkout>/src/codec/inflate.xsh",
+        "<checkout>/src/codec/inflate.xsh"
+      ],
+      [
+        "<checkout>/src/codec/xxh64.xsh",
+        "<checkout>/src/codec/xxh64.xsh"
+      ],
+      [
+        "<checkout>/src/codec/zstd.xsh",
+        "<checkout>/src/codec/zstd.xsh"
+      ],
+      [
+        "<checkout>/src/codec/zstd_format.xsh",
+        "<checkout>/src/codec/zstd_format.xsh"
+      ],
+      [
+        "<checkout>/src/codec/zstd_writer.xsh",
+        "<checkout>/src/codec/zstd_writer.xsh"
+      ],
+      [
+        "<checkout>/src/contracts/failure.xsh",
+        "<checkout>/src/contracts/failure.xsh"
+      ],
+      [
+        "<checkout>/src/contracts/failure.xsh.LinkError",
+        "<checkout>/src/contracts/failure.xsh.LinkError"
+      ],
+      [
+        "<checkout>/src/contracts/object.xsh.Place",
+        "<checkout>/src/contracts/object.xsh.Place"
+      ],
+      [
+        "<checkout>/src/contracts/relocation.xsh.EncodeError",
+        "<checkout>/src/contracts/relocation.xsh.EncodeError"
+      ],
+      [
+        "<checkout>/src/contracts/relocation.xsh.Reference",
+        "<checkout>/src/contracts/relocation.xsh.Reference"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.Bsymbolic",
+        "<checkout>/src/contracts/request.xsh.Bsymbolic"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.BuildId",
+        "<checkout>/src/contracts/request.xsh.BuildId"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.DebugCompression",
+        "<checkout>/src/contracts/request.xsh.DebugCompression"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.DefsymValue",
+        "<checkout>/src/contracts/request.xsh.DefsymValue"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.DynamicList",
+        "<checkout>/src/contracts/request.xsh.DynamicList"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.Gcs",
+        "<checkout>/src/contracts/request.xsh.Gcs"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.HashStyle",
+        "<checkout>/src/contracts/request.xsh.HashStyle"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.Icf",
+        "<checkout>/src/contracts/request.xsh.Icf"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.Input",
+        "<checkout>/src/contracts/request.xsh.Input"
+      ],
+      [
+        "<checkout>/src/contracts/request.xsh.InputState",
+        "<checkout>/src/contracts/request.xsh.InputState"
+      ]
+    ],
+    "body_after_source_and_symbols": {
+      "equal": false,
+      "len_A": 10282333,
+      "len_B": 10282333,
+      "sha_A": "51cb1e09ef9d0c281896e0c81c8b27480d72fe94d058feee3e6e0b92222fb30c",
+      "sha_B": "0cdbc2480ee3a74f780f000196e3211600d799643598f40dbbffcefeaefaa046",
+      "same_position_diff_bytes": 447
+    },
+    "body_prefix_occurrences": [
+      447,
+      447
+    ],
+    "proof_file_sha": [
+      "2bd5866ccf0c51194a226f7d873f4ff0b035bab81c2b69e66c7ec5d498c1f90b",
+      "229e434b4c840c4372bdfdeb28fe894723641f1d3cb1b15690a7ac3ebafed2ab"
+    ],
+    "proof_exe_equal": true,
+    "proof_stored_image_digest_different": true,
+    "proof_symbol_count": [
+      59,
+      59
+    ],
+    "proof_symbols_equal": true,
+    "proof_normalized_symbols_equal": true,
+    "proof_body_after_binding_and_symbols": {
+      "equal": true,
+      "len_A": 781363,
+      "len_B": 781363,
+      "sha_A": "70b2e85822ce20fe31a6d3f025acacf76a0f9020d2c847e084f7dff82357ffc4",
+      "sha_B": "70b2e85822ce20fe31a6d3f025acacf76a0f9020d2c847e084f7dff82357ffc4",
+      "same_position_diff_bytes": 0
+    },
+    "supplementary": {
+      "identical_prefix_offsets": true,
+      "only_expected_prefix_bytes_differ": true,
+      "occurrence_count": 447,
+      "actual_diff_positions": 447,
+      "classified": {
+        "A": {
+          "counts": {
+            "known_source_name": 305,
+            "known_source_name_suffix": 0,
+            "other_string": 0,
+            "not_valid_length_prefixed_utf8": 142
+          },
+          "other_examples": [],
+          "normalized_spelling_counts": {
+            "<checkout>/src/cli/arguments.xsh": 2,
+            "<checkout>/src/cli/table.xsh": 1,
+            "<checkout>/src/cli/values.xsh": 1,
+            "<checkout>/src/contracts/request.xsh": 3,
+            "<checkout>/src/version/pattern.xsh": 2,
+            "<checkout>/src/io/response_files.xsh": 2,
+            "<checkout>/src/io/repro.xsh": 2,
+            "<checkout>/src/link.xsh": 2,
+            "<checkout>/src/contracts/linker.xsh": 1,
+            "<checkout>/src/contracts/object.xsh": 6,
+            "<checkout>/src/contracts/plan.xsh": 7,
+            "<checkout>/src/debug/compact.xsh": 14,
+            "<checkout>/src/debug/index.xsh": 6,
+            "<checkout>/src/debug/dwarf.xsh": 9,
+            "<checkout>/src/debug/reader.xsh": 3,
+            "<checkout>/src/debug/words.xsh": 1,
+            "<checkout>/src/debug/inputs.xsh": 7,
+            "<checkout>/src/reloc/apply.xsh": 1,
+            "<checkout>/src/contracts/relocation.xsh": 1,
+            "<checkout>/src/layout/arrange.xsh": 3,
+            "<checkout>/src/layout/placement.xsh": 3,
+            "<checkout>/src/layout/segments.xsh": 3,
+            "<checkout>/src/linker/ehframe.xsh": 5,
+            "<checkout>/src/linker/property.xsh": 3,
+            "<checkout>/src/elf/gnu_note.xsh": 1,
+            "<checkout>/src/elf/shared.xsh": 4,
+            "<checkout>/src/layout/placed_thunks.xsh": 5,
+            "<checkout>/src/layout/thunks.xsh": 8,
+            "<checkout>/src/resolve/symbols.xsh": 2,
+            "<checkout>/src/demangle/cpp.xsh": 8,
+            "<checkout>/src/demangle/rust.xsh": 9,
+            "<checkout>/src/layout/thunk_layout.xsh": 2,
+            "<checkout>/src/linker/got.xsh": 1,
+            "<checkout>/src/reloc/tls.xsh": 2,
+            "<checkout>/src/dynamic/versions.xsh": 5,
+            "<checkout>/src/dynamic/hash.xsh": 1,
+            "<checkout>/src/emit/endbr.xsh": 1,
+            "<checkout>/src/emit/image.xsh": 3,
+            "<checkout>/src/codec/zstd_writer.xsh": 8,
+            "<checkout>/src/codec/zstd_format.xsh": 2,
+            "<checkout>/src/emit/relocs.xsh": 3,
+            "<checkout>/src/emit/sections.xsh": 3,
+            "<checkout>/src/emit/strtab.xsh": 1,
+            "<checkout>/src/emit/symbols.xsh": 5,
+            "<checkout>/src/emit/relocatable.xsh": 12,
+            "<checkout>/src/emit/separate_debug.xsh": 1,
+            "<checkout>/src/io/inputs.xsh": 4,
+            "<checkout>/src/archive/reader.xsh": 3,
+            "<checkout>/src/io/scripts.xsh": 5,
+            "<checkout>/src/script/expr.xsh": 1,
+            "<checkout>/src/script/tokens.xsh": 2,
+            "<checkout>/src/script/parse.xsh": 6,
+            "<checkout>/src/resolve/select.xsh": 4,
+            "<checkout>/src/elf/object.xsh": 4,
+            "<checkout>/src/codec/inflate.xsh": 2,
+            "<checkout>/src/codec/zstd.xsh": 13,
+            "<checkout>/src/codec/xxh64.xsh": 1,
+            "<checkout>/src/resolve/unresolved.xsh": 3,
+            "<checkout>/src/resolve/icf.xsh": 9,
+            "<checkout>/src/layout/merge.xsh": 6,
+            "<checkout>/src/linker/dynamicout.xsh": 15,
+            "<checkout>/src/dynamic/relr.xsh": 2,
+            "<checkout>/src/linker/dynamic.xsh": 3,
+            "<checkout>/src/linker/relative.xsh": 3,
+            "<checkout>/src/linker/versioning.xsh": 7,
+            "<checkout>/src/version/assign.xsh": 11,
+            "<checkout>/src/version/matcher.xsh": 6,
+            "<checkout>/src/version/versions.xsh": 7,
+            "<checkout>/src/io/timing.xsh": 1,
+            "<checkout>/src/linker/commons.xsh": 1,
+            "<checkout>/src/linker/provides.xsh": 2,
+            "<checkout>/src/report/mapfile.xsh": 1,
+            "<checkout>/src/resolve/comdat.xsh": 1,
+            "<checkout>/src/resolve/gc.xsh": 4,
+            "<checkout>/src/reloc/tlsrelax.xsh": 3
+          }
+        },
+        "B": {
+          "counts": {
+            "known_source_name": 305,
+            "known_source_name_suffix": 0,
+            "other_string": 0,
+            "not_valid_length_prefixed_utf8": 142
+          },
+          "other_examples": [],
+          "normalized_spelling_counts": {
+            "<checkout>/src/cli/arguments.xsh": 2,
+            "<checkout>/src/cli/table.xsh": 1,
+            "<checkout>/src/cli/values.xsh": 1,
+            "<checkout>/src/contracts/request.xsh": 3,
+            "<checkout>/src/version/pattern.xsh": 2,
+            "<checkout>/src/io/response_files.xsh": 2,
+            "<checkout>/src/io/repro.xsh": 2,
+            "<checkout>/src/link.xsh": 2,
+            "<checkout>/src/contracts/linker.xsh": 1,
+            "<checkout>/src/contracts/object.xsh": 6,
+            "<checkout>/src/contracts/plan.xsh": 7,
+            "<checkout>/src/debug/compact.xsh": 14,
+            "<checkout>/src/debug/index.xsh": 6,
+            "<checkout>/src/debug/dwarf.xsh": 9,
+            "<checkout>/src/debug/reader.xsh": 3,
+            "<checkout>/src/debug/words.xsh": 1,
+            "<checkout>/src/debug/inputs.xsh": 7,
+            "<checkout>/src/reloc/apply.xsh": 1,
+            "<checkout>/src/contracts/relocation.xsh": 1,
+            "<checkout>/src/layout/arrange.xsh": 3,
+            "<checkout>/src/layout/placement.xsh": 3,
+            "<checkout>/src/layout/segments.xsh": 3,
+            "<checkout>/src/linker/ehframe.xsh": 5,
+            "<checkout>/src/linker/property.xsh": 3,
+            "<checkout>/src/elf/gnu_note.xsh": 1,
+            "<checkout>/src/elf/shared.xsh": 4,
+            "<checkout>/src/layout/placed_thunks.xsh": 5,
+            "<checkout>/src/layout/thunks.xsh": 8,
+            "<checkout>/src/resolve/symbols.xsh": 2,
+            "<checkout>/src/demangle/cpp.xsh": 8,
+            "<checkout>/src/demangle/rust.xsh": 9,
+            "<checkout>/src/layout/thunk_layout.xsh": 2,
+            "<checkout>/src/linker/got.xsh": 1,
+            "<checkout>/src/reloc/tls.xsh": 2,
+            "<checkout>/src/dynamic/versions.xsh": 5,
+            "<checkout>/src/dynamic/hash.xsh": 1,
+            "<checkout>/src/emit/endbr.xsh": 1,
+            "<checkout>/src/emit/image.xsh": 3,
+            "<checkout>/src/codec/zstd_writer.xsh": 8,
+            "<checkout>/src/codec/zstd_format.xsh": 2,
+            "<checkout>/src/emit/relocs.xsh": 3,
+            "<checkout>/src/emit/sections.xsh": 3,
+            "<checkout>/src/emit/strtab.xsh": 1,
+            "<checkout>/src/emit/symbols.xsh": 5,
+            "<checkout>/src/emit/relocatable.xsh": 12,
+            "<checkout>/src/emit/separate_debug.xsh": 1,
+            "<checkout>/src/io/inputs.xsh": 4,
+            "<checkout>/src/archive/reader.xsh": 3,
+            "<checkout>/src/io/scripts.xsh": 5,
+            "<checkout>/src/script/expr.xsh": 1,
+            "<checkout>/src/script/tokens.xsh": 2,
+            "<checkout>/src/script/parse.xsh": 6,
+            "<checkout>/src/resolve/select.xsh": 4,
+            "<checkout>/src/elf/object.xsh": 4,
+            "<checkout>/src/codec/inflate.xsh": 2,
+            "<checkout>/src/codec/zstd.xsh": 13,
+            "<checkout>/src/codec/xxh64.xsh": 1,
+            "<checkout>/src/resolve/unresolved.xsh": 3,
+            "<checkout>/src/resolve/icf.xsh": 9,
+            "<checkout>/src/layout/merge.xsh": 6,
+            "<checkout>/src/linker/dynamicout.xsh": 15,
+            "<checkout>/src/dynamic/relr.xsh": 2,
+            "<checkout>/src/linker/dynamic.xsh": 3,
+            "<checkout>/src/linker/relative.xsh": 3,
+            "<checkout>/src/linker/versioning.xsh": 7,
+            "<checkout>/src/version/assign.xsh": 11,
+            "<checkout>/src/version/matcher.xsh": 6,
+            "<checkout>/src/version/versions.xsh": 7,
+            "<checkout>/src/io/timing.xsh": 1,
+            "<checkout>/src/linker/commons.xsh": 1,
+            "<checkout>/src/linker/provides.xsh": 2,
+            "<checkout>/src/report/mapfile.xsh": 1,
+            "<checkout>/src/resolve/comdat.xsh": 1,
+            "<checkout>/src/resolve/gc.xsh": 4,
+            "<checkout>/src/reloc/tlsrelax.xsh": 3
+          }
+        }
+      }
+    }
+  }
+}

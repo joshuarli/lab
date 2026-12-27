@@ -1,0 +1,44 @@
+{
+  "states": 4096,
+  "accepted": 2,
+  "refused": 4094,
+  "mismatches": 0,
+  "fields": [
+    "mtime",
+    "bytes",
+    "root-order",
+    "new-shadow",
+    "missing-winner",
+    "duplicate-slot",
+    "symlink",
+    "outside-root",
+    "wrong-exe",
+    "old-proof",
+    "wrong-artifact",
+    "unknown-role"
+  ],
+  "additional_refusals": {
+    "wrong-version": false,
+    "ambiguous-identity": false,
+    "missing-slot": false,
+    "unknown-source": false,
+    "foreign-proof": false
+  },
+  "typed_relocation_refusals": 4,
+  "relocation_A": {
+    "span": "/worktree/A/first/lib.xsh:7",
+    "literal": "/worktree/A/src/f.xsh",
+    "definition": [
+      "first/lib.xsh",
+      0
+    ]
+  },
+  "relocation_B": {
+    "span": "/worktree/B/first/lib.xsh:7",
+    "literal": "/worktree/A/src/f.xsh",
+    "definition": [
+      "first/lib.xsh",
+      0
+    ]
+  }
+}
