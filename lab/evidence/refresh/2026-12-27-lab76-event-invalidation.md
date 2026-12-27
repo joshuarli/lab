@@ -47,3 +47,28 @@ independent oracle (no changing frozen sample). All actual source and
 outputs kept portable, exact failures retained. No product changes,
 models, held-out work, browser, services, real author/consumer execution
 or new language syntax. No new Rust/core build.
+
+## Registered follow-up arm — root-only metric dependency
+
+Initial frozen candidate 7e05ce108d90b66f8c1d7e094b0f6925457c63c9 and
+original baseline both passed all 35 and 109 events, default and forced
+interpreter. All five preregistered mutation arms were rejected by
+independent validation. On the large trace initial candidate actually
+performed 33 sort and 38 page computations vs LAB68's 24 and 27;
+the final eight guest CPU-only writes trigger unnecessary sort/page
+body recomputation even though guest is not a sorted root.
+
+Before the second arm's implementation/run: add a persistent typed
+root-membership map, rebuilt only when placement computes (count
+every root entry inserted), probe only a CPU-changed signal when
+CPU sorting active (count every probe). Name/structure/filter/sort/page
+dependencies unchanged, root membership sourced from previous proven
+placement (if placement changes sorting is already dirty). Keep row
+payload update for visible guest, no scanning full root keys.
+Other fields, transition, patch and independent oracle unchanged.
+Require exact 35/109 parity normal/forced, all five existing negative
+modes rejected both routes, eight guest CPU changes do not cause sort/
+page recompute. Count root membership maintenance and probe work
+explicitly. Preserve initial candidate source and all receipts,
+including extra conservative recomputations; this arm is not a
+retroactive change to the original acceptance.
