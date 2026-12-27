@@ -1,0 +1,10 @@
+err[check.pattern-type]: type patterns require a dynamic value
+  /workspace/scratch/6e35abd95a32/lab29-xsqlite/oracle-identity.xsh:4:32
+    for cell in row { if cell is Str { print cell } }
+                                 ^^^ type patterns require a dynamic value
+
+err[check.bare-print-ident]: bare identifiers in print are ambiguous; use `$ident` to dereference or `"text"` for a literal
+  /workspace/scratch/6e35abd95a32/lab29-xsqlite/oracle-identity.xsh:4:44
+    for cell in row { if cell is Str { print cell } }
+                                             ^^^^ bare identifiers in print are ambiguous; use `$ident` to dereference or `"text"` for a literal
+help: use `$` shorthand -> $cell
