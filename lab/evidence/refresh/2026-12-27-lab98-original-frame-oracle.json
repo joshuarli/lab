@@ -1,0 +1,1544 @@
+[
+  {
+    "case": "default",
+    "probe_stdout": "aggregates=7 calls=12\npartition\nframe:0,1\nframe:0,1\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5,6,7,8\nframe:0,1,2,3,4,5,6,7,8\nframe:0,1,2,3,4,5,6,7,8\nframe:0,1,2,3,4,5,6,7,8,9\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\ndefault comparisons=169 mismatches=0\n",
+    "sha256": "5b83f38feed053cfea7bbf4f221a916ec674d9fe64d0a371c24d40471e9facca",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 7,
+    "eligible": true,
+    "expected_A_aggregate_calls": 84,
+    "expected_B_aggregate_calls": 35,
+    "expected_A_call_value": 144,
+    "expected_B_call_value": 95,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "ties",
+    "probe_stdout": "aggregates=4 calls=11\npartition\nframe:0\nframe:1\nframe:0,1,2\nframe:0,1,2,3\nframe:0,1,2,4\nframe:0,1,2,5\nframe:0,1,2,3,4,5,6\nframe:0,1,2,3,4,5,7\nframe:0,1,2,3,4,5,8\nframe:0,1,2,3,4,5,9\nframe:0,1,2,3,4,5,6,7,8,9,10\nframe:0,1,2,3,4,5,6,7,8,9,11\nties comparisons=157 mismatches=0\n",
+    "sha256": "33f214bd83100acbf170c6d6801ec9385a201ce8a05a47094f90788376ce9bae",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          9
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 0,
+    "eligible": true,
+    "expected_A_aggregate_calls": 48,
+    "expected_B_aggregate_calls": 48,
+    "expected_A_call_value": 132,
+    "expected_B_call_value": 132,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "groups",
+    "probe_stdout": "aggregates=4 calls=9\npartition\nframe:0,1\nframe:0,1,2,3,4,5\nframe:1,2,6\nframe:1,3,6\nframe:1,4,6\nframe:1,5,6\nframe:2,3,4,5,6,7,8,9\nframe:6,7,10\nframe:6,8,10\nframe:6,9,10\nframe:7,8,9,10,11\nframe:10,11\ngroups comparisons=133 mismatches=0\n",
+    "sha256": "35e549beb9b0627f2175d780a3e1ead2171a572e603f8675da4ec26739c2fd4e",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          1,
+          3,
+          6
+        ],
+        [
+          1,
+          4,
+          6
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          6,
+          7,
+          10
+        ],
+        [
+          6,
+          8,
+          10
+        ],
+        [
+          6,
+          9,
+          10
+        ],
+        [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 0,
+    "eligible": true,
+    "expected_A_aggregate_calls": 48,
+    "expected_B_aggregate_calls": 48,
+    "expected_A_call_value": 108,
+    "expected_B_call_value": 108,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "real",
+    "probe_stdout": "aggregates=2 calls=7\npartition\nframe:0,1\nframe:0,1\nframe:2,3,4,5,6,7,8,9\nframe:2,3,4,5,6,7,8,9\nframe:2,3,4,5,6,7,8,9\nframe:2,3,4,5,6,7,8,9\nframe:6,7,8,9,10,11\nframe:6,7,8,9,10,11\nframe:6,7,8,9,10,11\nframe:6,7,8,9,10,11\nframe:9,10,11\nframe:9,10,11\nreal comparisons=109 mismatches=0\n",
+    "sha256": "ea1d33f23e41dcdc7a1ea2d571c3f607dbb54e07bcdeddbc9cb018e62e84600a",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          9,
+          10,
+          11
+        ],
+        [
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 8,
+    "eligible": true,
+    "expected_A_aggregate_calls": 24,
+    "expected_B_aggregate_calls": 8,
+    "expected_A_call_value": 84,
+    "expected_B_call_value": 68,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "text",
+    "probe_stdout": "aggregates=2 calls=4\npartition\nframe:0\nframe:1\nframe:2\nframe:3\nframe:4,5,6\nframe:4,5,6\nframe:4,5,6\nframe:7\nframe:8,9\nframe:8,9\nframe:10\nframe:11\ntext comparisons=73 mismatches=0\n",
+    "sha256": "e00fb79f5c88783bd7b6c9782dd77fafe82b3b89d5ff5d0ee239c62340224d6e",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 3,
+    "eligible": true,
+    "expected_A_aggregate_calls": 24,
+    "expected_B_aggregate_calls": 18,
+    "expected_A_call_value": 48,
+    "expected_B_call_value": 42,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "mixeddesc",
+    "probe_stdout": "aggregates=2 calls=6\npartition\nframe:\nframe:\nframe:\nframe:4,5\nframe:3,5,6,7\nframe:4,6,7,8,9\nframe:5,7,8,9\nframe:5,6,8,9\nframe:7,9\nframe:7,8\nframe:11\nframe:10\nmixeddesc comparisons=97 mismatches=0\n",
+    "sha256": "b96f3a47a4d3b8c5ce3ebdce05bef2a2bf0f6498552c3f08432d0664ee18c02b",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [],
+        [],
+        [],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          5,
+          6,
+          7
+        ],
+        [
+          4,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          5,
+          7,
+          8,
+          9
+        ],
+        [
+          5,
+          6,
+          8,
+          9
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          11
+        ],
+        [
+          10
+        ]
+      ]
+    ],
+    "adjacent_hits": 2,
+    "eligible": true,
+    "expected_A_aggregate_calls": 24,
+    "expected_B_aggregate_calls": 20,
+    "expected_A_call_value": 72,
+    "expected_B_call_value": 68,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "filter",
+    "probe_stdout": "aggregates=6 calls=6\npartition\nframe:0,1\nframe:0,1\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5\nframe:0,1,2,3,4,5,6,7,8\nframe:0,1,2,3,4,5,6,7,8\nframe:0,1,2,3,4,5,6,7,8\nframe:0,1,2,3,4,5,6,7,8,9\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nfilter comparisons=97 mismatches=0\n",
+    "sha256": "bfe30c8527f832e14e80461ab2be42d60f10f512c23e28ec4777baecd6770f58",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 7,
+    "eligible": true,
+    "expected_A_aggregate_calls": 72,
+    "expected_B_aggregate_calls": 30,
+    "expected_A_call_value": 72,
+    "expected_B_call_value": 30,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "named",
+    "probe_stdout": "aggregates=2 calls=5\npartition\nframe:0,1\nframe:1\npartition\nframe:0,1,2,3,4\nframe:1,2,3,4\nframe:2,3,4\nframe:2,3,4\nframe:4\npartition\nframe:0,1,2\nframe:1,2\nframe:1,2\npartition\nframe:0,1\nframe:1\nnamed comparisons=85 mismatches=0\n",
+    "sha256": "70f6aadabb415f506808aece424dce01901e7295ef2d0e71975bb806fd4d104a",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    ],
+    "adjacent_hits": 2,
+    "eligible": true,
+    "expected_A_aggregate_calls": 24,
+    "expected_B_aggregate_calls": 20,
+    "expected_A_call_value": 60,
+    "expected_B_call_value": 56,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "whole",
+    "probe_stdout": "aggregates=12 calls=12\npartition\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nwhole comparisons=169 mismatches=0\n",
+    "sha256": "7a2735cde08222f99e4e86dde636300566ee4d02c23ae66b899bb63cbbc38f23",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 11,
+    "eligible": false,
+    "expected_A_aggregate_calls": 144,
+    "expected_B_aggregate_calls": 144,
+    "expected_A_call_value": 144,
+    "expected_B_call_value": 144,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "collation",
+    "probe_stdout": "aggregates=6 calls=6\npartition\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\ncollation comparisons=97 mismatches=0\n",
+    "sha256": "6b413db1c245ff2beecc9110cd5272d14e5ed01976c428d317cdad67e8b88f1a",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 11,
+    "eligible": false,
+    "expected_A_aggregate_calls": 72,
+    "expected_B_aggregate_calls": 72,
+    "expected_A_call_value": 72,
+    "expected_B_call_value": 72,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "nth",
+    "probe_stdout": "aggregates=0 calls=7\npartition\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nnth comparisons=109 mismatches=0\n",
+    "sha256": "325299b84fbde99a25ede2b404617c6b3bc7531f2ea2e3afee1882c5e28d043f",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 11,
+    "eligible": false,
+    "expected_A_aggregate_calls": 0,
+    "expected_B_aggregate_calls": 0,
+    "expected_A_call_value": 84,
+    "expected_B_call_value": 84,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "noorder",
+    "probe_stdout": "aggregates=2 calls=3\npartition\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nframe:0,1,2,3,4,5,6,7,8,9,10,11\nnoorder comparisons=61 mismatches=0\n",
+    "sha256": "5775fe6b0064830ef037f69e0322bb1191270e37bf8882a904a86071faf8b972",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    ],
+    "adjacent_hits": 11,
+    "eligible": false,
+    "expected_A_aggregate_calls": 24,
+    "expected_B_aggregate_calls": 24,
+    "expected_A_call_value": 36,
+    "expected_B_call_value": 36,
+    "expected_frame_calls": 12
+  },
+  {
+    "case": "lagonly",
+    "probe_stdout": "aggregates=0 calls=9\npartition\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nframe:\nlagonly comparisons=133 mismatches=0\n",
+    "sha256": "a5d1be57cd0c623cdc2310584c33e870f4f4e2645925411746c09a0af85bf0e3",
+    "status": 0,
+    "stderr": "",
+    "partitions": [
+      [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    ],
+    "adjacent_hits": 11,
+    "eligible": false,
+    "expected_A_aggregate_calls": 0,
+    "expected_B_aggregate_calls": 0,
+    "expected_A_call_value": 108,
+    "expected_B_call_value": 108,
+    "expected_frame_calls": 0
+  }
+]
