@@ -1,0 +1,32 @@
+# LAB121 — Checked-result VM certificate and convergence verification
+
+Status: completed (bounded LAB114 actual gate and LAB118 independent convergence certificate comparison passed; further integration/production held). Independent LAB116 checker lane; no compiler production or convergence implementation writes. Exact LAB114 candidate #136 frozen head e2827313df4d39e101499af821259e7a775a0069, tree1ea0e79ecc3539db9a85be9814a544b6e24715ff. Exact archive blobs verified locally before prereg:
+
+- `experiments/singularity/lab114-result-frontend/control_parser.xsh` e7013b19a4d62366ae827450c3751b0d87ca0b8a
+- `experiments/singularity/lab114-result-frontend/fixtures.json.gz.b64` 87623f31b86a413b9e554538e0d1a728b542f050
+- `experiments/singularity/lab114-result-frontend/function_parser.xsh` 5a84a1713119604376cdfd04a3dfd0e82a5d934a
+- `experiments/singularity/lab114-result-frontend/lexer.xsh` 22972d34b876d4f5c9a2522d2e73e9b59069c488
+- `experiments/singularity/lab114-result-frontend/numeric.xsh` eaac883b8720e997ee0def3a8649c0b69d454cff
+- `experiments/singularity/lab114-result-frontend/parser.xsh` 9be5d6294ad635464d35630724d50c83587df36e
+- `experiments/singularity/lab114-result-frontend/pipeline.xsh` 0f2961acd6fbc182c698136bf945a1a2a50e4b9e
+- `experiments/singularity/lab114-result-frontend/runner-cases.json.gz.b64` af563056ec5a35bb5211f38e5130e528a4eb498b
+
+LAB116 independent verifier source `audit-oracle-fixed.py` SHA df8c2340e84a314cb9bd959d3714ca32c79b316a5b0cc49443645a373c9473f2. Same published XSH4201fdd5 x86 static Crabc xsh SHA 67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d; only original owned LAB114 complete source fixtures, no historic author programs. Exact 25 selected IDs with 19 expected admits (16 success including returned Err; three runtime overflows), six complete source refusals:
+- octal-0-0, octal-20-0, start-upper-overflow, tandem-valid, tandem-first-invalid, tandem-second-invalid, tandem-real-overflow-first;
+- first-0-1, first-1-0, first-2-1, first-3-2, alias-err, alias-ok, inspect-err, inspect-ok, dead-checked-failure, guarded-nested-break, unicode-message, empty-message;
+- wrong-ok-payload, wrong-error-payload, wrong-inspection-type, propagation-nonresult, unsupported-bare-break, unsupported-pattern.
+
+Controller and manifest must be frozen before run. Manifest verifies common original source bytes independently in fixtures vs archived reference runner cases and records SHA256 + exact oracle/tag/error/stdout. Fresh copies six compiler modules and current source adapter only, cache off; actual compile and original verifier record. Derive previous typed/init fixed point with source-defined extensions from pipeline.xsh:
+- literal `tar-invalid`: byte list <=1024, valid UTF-8 (strict), tag TarError.Invalid; no alternate arbitrary error kind.
+- result-ok pops Int; result-err pops TarError.Invalid; both produce Result[Int]; status inspection pops Result[Int] produces Bool. Value constructors source-defined present flag, integer/bytes payload and tag.
+- result-try requires top Result[Int] and function return Result[Int]; Ok edge replaces top with Int and preserves lower stack/init; Err terminal edge returns same Result payload from current frame and discards prefix. Record terminal site independently, not ordinary PC successor. This verifies tag and return contract, not the exact execution behavior theorem.
+- Guarded break source resolves to ordinary `jump-false-pop` and `jump`; unresolved marker fails closed. Typed branch target/range/stack/init checked; lexical nearest break cannot be recovered from generic jump without source map. Actual nested-loop outcome serves bounded semantic gate.
+- Source compile admits Result[Int] args/returns, never raw TarError.Invalid or OptionalInt args/returns. Entry zero args, exact unique names, all PCs visited, earlier call ABI, typed/init joins, strict unused arg/payload zero/empty, malformed rejected. Unsupported handlers/other result kinds/general match/refinement not accepted. Fixed top-level trusted match only; no handler opcode.
+- 24 prereg check-only controls: valid Ok, Unicode Err, propagation with discarded prefix, both-arms Result init; wrong tags, UTF8/byte, status/try context, uninitialized local and partial branch/zero-loop, wrong entry/nominal error parameter, wrong callee ABI, unresolved break/target, reachable/hidden handler, noncanonical result arg/payload. Compare exact historical verifier with independent expected acceptance; no mutant execution. Any unexpected result fails closed.
+- Only genuine emitted outputs passing independent audit may run: a separate owned-source adapter recompiles exact original source, checks equality to prior certified Program and actual incumbent verifier, then executes that *fresh* compiler-produced program. Compare precise raw stdout/error class and Value.kind/present/int/UTF8 bytes with archived reference; normal and exact force-frames env XSH_INTERNAL_TEST_FORCE_FRAMES=1. Negative source refusals and all malformed check-only data never execute. No runtime result for held actual IR. Single serial invocations, 90s max each, no performance. No proof or native claim.
+
+Parallel integration: Tansu LAB118 maintains sole convergence writer. When exact source/output frozen, separately prereg and consume actual Program+InitCertificate JSON from that lane using independent LAB116 dataflow and exact candidate snapshots; no source edits or second compiler. Compare every reached slot membership/PC/stack/type where exposed and exact prior program shape; distinguish a conservative subset admissible vs equality to inferred maximal set; unsupported certificate shape/IR op fails closed. No theorem authenticates actual bytecode.
+
+## Actual disposition
+
+[Receipt](../../lab/evidence/refresh/2026-12-27-lab121-result-vm-certificate.md): 19/19 actual admitted LAB114 programs independently certified (50 functions,1700 PCs,1805 ordinary edges,40 backedges,16 checked terminal exits); six exact source refusals; 38 genuine source-compiled normal/forced case comparisons exact. Four valid and 20 malformed check-only controls independently classified; nine malformed forms pass original verifier. Actual LAB118 29/29 generated certificates exactly match independent per-PC facts (107 functions,4296 PCs,21601 init Boolean positions), six source refusals, six external certificate mutations rejected. No malformed bytecode executed, no product/core build or proof claim. Convergence sole writer receives actual verifier interface and detailed evidence.
