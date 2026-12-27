@@ -1,0 +1,1 @@
+[{"id":"unsupported-list","source":"pure main() -> Int {\n  [1, 2].len()\n}\nprint main()\n","oracle":"refuse","reference_status":0,"reference_stdout":"2\n","reference_error":"success"}]
