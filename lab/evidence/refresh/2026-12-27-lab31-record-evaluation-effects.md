@@ -118,3 +118,142 @@ Change only these three expressions to `print $e.message`,
 `print $row.z`, and `print $base.z`, as the checker explicitly recommends;
 no oracle, operation, order or runtime behavior change. No runtime arm has
 run. Check exact corrected source once before execution.
+
+### Actual result — 2026-12-27 UTC
+
+Corrected control Git blob `07b9f3d7fb3f1cc8f4caa4e6515d6003de78155b`,
+SHA-256 `5e96ab3d659a4acda4b19aa9794580bb214e9e85834c612e9f07e433ad960534`.
+Published checker exit 0 after the exact three diagnostic fixes. The
+actual 68-run source-only matrix completed with no timeout watchdog or
+unexpected process failures. An independent comparison against the
+registered literal expected stdout/status, fatal diagnostic kind and
+source operation/line, signal absence and scratch directory child count
+passed **68/68**. All 34 case identities matched byte-for-byte status,
+stdout, stderr and directory result between ordinary and requested
+forced-frame mode. Direct runs emit no route marker, so these are
+requested forced routes, not independent fast/native path witnesses.
+
+- Both total controls: 18 assertions in each mode.
+- 11 original/staged case pairs per mode preserve value and trace or the
+  expected first fatal operation; 22 deliberately naive transformations
+  (11 per mode) changed observable outcomes as predicted.
+- Fatal sort changes division-by-zero at `1 / zero` (line 22) to
+  integer-overflow at `maximum + one` (line 25); staged source retains
+  division at line 28, outer defer printed in all arms. No original compiler
+  span-preservation claim across different source snippets.
+- Mutation: original/staged row `1,1` with write,read;
+  sorted `1,0` with read,write.
+- Checked both fail: original/staged `z` first with z-body/z-defer and
+  outer-defer; sorted `a` first and never evaluates z. When only a fails,
+  same final error message but reordered/skipped z effects and cleanup
+  diverge. With both successful, equal record but reversed traces.
+- Last-writer elimination: final row remains `99,2`, but a dropped
+  overwritten marked operand loses an observation. Dropping a failing
+  overwritten division turns exit 3 into successful output 99. Retaining
+  original evaluation before final storage preserves the fault.
+- Functional update: original and staged failed replacement keep
+  `10,20`; a naive earlier partial write leaves `1,20` with identical
+  trace. A storage proof cannot authorize early root publication.
+- All six scoped-resource arms created two rooted temporary directories,
+  read the original contents during each defer, asserted both paths gone,
+  and left the private scratch directory empty. Naive sorting changed
+  resource/defer trace order.
+- All six actual cooperative deadline arms caught Timeout; original and
+  staged preserve slow:start,slow:defer and omit field a entirely;
+  naive sorted evaluates a before the deadline-triggering field.
+  This is not OS signal/complete checkpoint-route qualification.
+- Exactly ten fatal rows (five per mode), all expected, with the original
+  operation highlighted; remaining 58 status 0, including checked failure
+  and deadline cases captured at their declared boundary. No timings,
+  native compilation, allocator or product speed claims.
+
+The [path-normalized actual outcomes](2026-12-27-lab31-record-controls.jsonl)
+retain each mode, arguments, exit, signal, stdout, complete diagnostic
+with source location/expression, scratch child list and process error.
+68 JSONL rows, blob `4dc3f979b76c9ea5cfe3834a3ae811251279b52e`,
+SHA-256 `f4450a089cba4773e69ab516f6d4bc0317aabf3e0830b0c9cb263e18f8f639c3`.
+Unnormalized local raw receipt SHA-256
+`e96e70c96fa7b04b18d3901be99d9b081ca191417367ae1e4b4721bbdb3f94cd`.
+Only the scratch prefix and executable-location line were normalized.
+For reproduction, run each listed `args` in a fresh otherwise empty
+directory with exact script and release; normal clears and forced sets
+XSH_INTERNAL_TEST_FORCE_FRAMES=1. Resource modes check scratch contents;
+deadline retains the five-second outer watchdog. Do not interpret source
+rewrites as actual compiler-native optimized execution.
+
+### Current source and receiving decision
+
+Master `3aa4dcb9` full.rs exact inspected Git blob
+`db5ff84fc0b9e4da9ceb53a47741f0d2fdd6e84d`;
+`checked_record_field_writers` at line 13440 derives last writers in
+reverse source order for the type/fact verifier. Its call at 16459
+authenticates expected field producer types by those writers; it does not
+authenticate erasability of preceding expressions. Current
+lower/values.rs:400–477 preserves entry order in BuildExprRow::Record
+and update list. Current scalar_calls.rs:1038–1060 and 1830–1877
+explicitly segregate field schedule from sorted storage. `ExprRecord`
+and `ExprRecordUpdate` flags in schema.rs:998–1005 are zero but the
+child operand and frame-control contracts remain. The exact public
+EffectSet is a capability bitmask (effects.rs:207); the pure fatal fixture
+itself demonstrates that an empty capability bound is not totality.
+
+The source-backed minimal *local* legality contract for this single
+optimization is two independent vectors, not a new effect language:
+(1) retain source-ordered operand identities, including original error
+attributions, checkpoint/observer sequence, checked propagation target,
+and ownership/cleanup obligations; (2) a private final field-index map.
+A final-writer proof may constrain private materialization; it must not
+confer permission to reorder or remove evaluations. Keep the existing
+source order including prefix and child evaluation; a private direct
+all-Int placement candidate must authenticate exact static width,
+no duplicates, complete bijective output index, correct type, no
+ownership-bearing values or spreads and no root publication until all
+fields succeed. Do not insert new early allocation/failure/cleanup or
+change observation routes. Only a separately certified total,
+non-owning, immutable scalar read or literal is an erasable candidate,
+and even that still requires preserving all observations/checkpoints;
+this source experiment does not prove an erasable IR row contract.
+Unknown calls, partial arithmetic/indexing, mutable reads, lifetime
+operations, checked/fatal failure, cancellation, dynamic widths and
+resource scopes fail closed. Nested update root publication remains atomic.
+
+Actual pinned source anchors:
+
+- XTS scanner `first`, scanner.xsh:1075–1076: actual 11-field mixed
+  Cursor and nested CursorContext constructor. Not admitted by the
+  all-Int scalar RecordReturn path. Earlier layout work must keep
+  mixed capability/value lifetime and checked ordering intact.
+  Source SHA-256
+  `fab47733a0945e05dc84c56c60c101be78666e47215a17830d6ae7792b2da2ca`.
+- XTS parser.xsh:3279–3288 `unwrapped` returns two-Int
+  `model.Span(start:, end:)` after a loop;
+  parser.xsh:10605–10610 `function_declaration_name` instead constructs
+  the span with checked addition at the second written operand.
+  Even apparently read-only record fields need exact checked
+  provenance. Source SHA-256
+  `35760066ff3a3d6cfb29f20b16782ca69d169e2ec312f2112a8387f661af9cad`.
+- XLD elf/object.xsh:113–131 `read_relocations` builds Relocation with
+  four ordered reads, including checked offset arithmetic and nullable
+  fallbacks. The schema also has a default optional SourceRelocation
+  (contracts/object.xsh:26), so not all-Int scalar admission.
+  Source SHA-256
+  `f313ae9ea154a63a94c5dac4b145e74d8417287cb46769f99833a04a5b7f9a3c`.
+- XLD debug/reader.xsh:6 and 27–43 `Step` has two Int fields, but
+  occurs under Result construction in a bounds-checked reader; earlier
+  control and exact operand arithmetic must survive. Source SHA-256
+  `aa1064b601f700ebce89a468e989aa48ea86b0c504d082541a7448644d6eb34d`.
+
+None of these was modified or executed. There is no measured evidence of
+a hot, admitted, wider-than-eight scalar RecordReturn here. Existing
+SmallVec inline capacity is eight; eliminating its buffer might merely
+remove stack staging or a second pass for narrow records; for wider
+records premature destination allocation may itself alter behavior.
+The actual current scalar path already preserves the necessary scheduling
+distinction. The useful result is therefore a **refined legality contract
+and rejection of naive reorder/erase/partial publish**, not a new speed
+patch. Reopen a direct-placement implementation only when actual native
+or interpreter row attribution identifies a material remaining cost and
+the receiving representation owner can qualify exact execution,
+observer/error spans, all interruption paths, ownership and matched
+consumer results. No general algebra, new compiler build, language change,
+production PR or native coverage claim.
