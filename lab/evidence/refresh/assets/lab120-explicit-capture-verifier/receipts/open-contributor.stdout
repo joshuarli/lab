@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"open-contributor.xsh","start_line":13,"start_column":13,"end_line":13,"end_column":26,"labels":[{"style":"primary","file":"open-contributor.xsh","start_line":13,"start_column":13,"end_line":13,"end_column":26,"text":"expected Union[First, Second], found Error"}],"notes":[],"helps":[],"fixes":[]}

@@ -1,0 +1,1 @@
+{"code":"check.type-mismatch","severity":"error","message":"type mismatch","file":"assertion-union.xsh","start_line":11,"start_column":5,"end_line":12,"end_column":1,"labels":[{"style":"primary","file":"assertion-union.xsh","start_line":11,"start_column":5,"end_line":12,"end_column":1,"text":"expected Union[First, Second], found AssertionError"}],"notes":[],"helps":[],"fixes":[]}

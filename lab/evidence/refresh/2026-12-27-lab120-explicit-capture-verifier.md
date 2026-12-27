@@ -68,3 +68,29 @@ merge or production action without root verification.
 
 ## Results
 Pending.
+
+### Prospective product regression control registration
+
+Verified winning v2 Fleet connector fallback comment 8112935254, sole
+trusted MEMBER joshuarli author and claimed label, all-page twice;
+expiry11:32:53Z. Current XSH default35e375a9 green, open #1636
+shares full.rs only disjoint memory/schema hunks (no capture region).
+No other affected-file overlap. Product branch isolated sparse exact
+current default; initial no-checkout clone index looked deleted, reset
+only new empty own checkout to HEAD before edits, verified clean exact
+three preimage blobs. No force or shared ref change.
+
+Frozen owned native regression source extracts from exact new test
+body prior to any additional check-only run. On already verified
+published 3e03, runtime-direct expected checker exit2 with only
+compact.indexed-build nominal capture verifier failure; all five
+negative controls expected exit2 check.type-mismatch and no compact
+error (third, open, assertion, cleanup, inferred broad). This is a
+baseline check only; source fixture not executed. New product Rust
+tests and actual candidate compilation remain hosted/owner pending.
+
+Separate first reproduction literal prereg mismatch retained:
+broad-capture.xsh expected success due mislabeled fixture but really
+is a narrow Encode capture from open Error, exact prior LAB32
+negative; actual 3e03 reproduces type mismatch at 24:9–24:27.
+Do not alter prediction or oracle. All other 12 controls match.
