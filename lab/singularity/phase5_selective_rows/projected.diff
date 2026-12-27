@@ -1,0 +1,115 @@
+--- original/versioning.xsh
++++ projected/versioning.xsh
+@@ -14,6 +14,7 @@
+ use src.version.matcher
+ use src.version.names as symnames
+ use src.version.versions
++use lab66_layout as columns
+ 
+ ## The parsed version scripts and dynamic lists of a request.
+ export type Sources = {scripts: List[assign.Script], lists: List[assign.Listing]}
+@@ -249,30 +250,30 @@
+ # The assign inputs of the winning definitions, in object order, and whether each is weak.
+ type Collected = {symbols: List[assign.Symbol], weak: List[Bool]}
+ 
+-pure collect(objects: List[object.Object], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], exclude_libs: List[Str]) -> Collected {
++pure collect(objects: List[columns.Packed], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], exclude_libs: List[Str]) -> Collected {
+   let referenced = referenced_names(libraries)
+   var symbols: List[assign.Symbol] = []
+   var weak: List[Bool] = []
+   for object_index, unit in objects {
+-    for index in range(unit.first_global, unit.symbols.len()) {
+-      let symbol = unit.symbols[index]
+-      if symbol.place is object.Undefined or symbol.place is object.Common { continue }
+-      guard let site = sites.get(symbol.name) else { continue }
++    for index in range(unit.shell.first_global, unit.fields.name.len()) {
++      let symbol = unit.fields
++      if symbol.place[index] is object.Undefined or symbol.place[index] is object.Common { continue }
++      guard let site = sites.get(symbol.name[index]) else { continue }
+       if site.object != object_index or site.symbol != index { continue }
+-      let hidden = symbol.visibility == STV_INTERNAL or symbol.visibility == STV_HIDDEN
+-      let raw_name = symnames.raw(symbol)
++      let hidden = symbol.visibility[index] == STV_INTERNAL or symbol.visibility[index] == STV_HIDDEN
++      let raw_name = projected_raw(symbol,index)
+       symbols += [assign.Symbol(
+         name: raw_name,
+         demangled: demangled(raw_name),
+-        file: unit.name,
++        file: unit.shell.name,
+         object: object_index,
+-        place: place_of(symbol),
++        place: projected_place(symbol,index),
+         hidden: hidden,
+-        is_func: symbol.kind == STT_FUNC or symbol.kind == STT_GNU_IFUNC,
+-        exclude_libs: from_excluded_archive(unit.name, exclude_libs),
+-        referenced_by_shared: raw_name in referenced or symbol.name in referenced,
++        is_func: symbol.kind[index] == STT_FUNC or symbol.kind[index] == STT_GNU_IFUNC,
++        exclude_libs: from_excluded_archive(unit.shell.name, exclude_libs),
++        referenced_by_shared: raw_name in referenced or symbol.name[index] in referenced,
+       )]
+-      weak += [symbol.bind == abi.STB_WEAK]
++      weak += [symbol.bind[index] == abi.STB_WEAK]
+     }
+   }
+   Collected(symbols: symbols, weak: weak)
+@@ -317,26 +318,26 @@
+ 
+ # The exported map when no script, dynamic list or default version applies and every name is plain. Null when a
+ # versioned name or an option needs the full assignment.
+-pure plain_exports(objects: List[object.Object], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], wanted: request.Request, shared: Bool) -> Applied? {
++pure plain_exports(objects: List[columns.Packed], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], wanted: request.Request, shared: Bool) -> Applied? {
+   var referenced: Map[Bool] = {}
+   if !shared { referenced = referenced_names(libraries) }
+   var exported: Map[Bool] = {}
+   for object_index, unit in objects {
+-    for index in range(unit.first_global, unit.symbols.len()) {
+-      let symbol = unit.symbols[index]
+-      if symbol.place is object.Undefined or symbol.place is object.Common { continue }
+-      guard let site = sites.get(symbol.name) else { continue }
++    for index in range(unit.shell.first_global, unit.fields.name.len()) {
++      let symbol = unit.fields
++      if symbol.place[index] is object.Undefined or symbol.place[index] is object.Common { continue }
++      guard let site = sites.get(symbol.name[index]) else { continue }
+       if site.object != object_index or site.symbol != index { continue }
+-      if symbol.suffix != "" or symbol.name.find("@") != null { return null }
+-      let raw_name = symbol.name
+-      let hidden = symbol.visibility == STV_INTERNAL or symbol.visibility == STV_HIDDEN
++      if symbol.suffix[index] != "" or symbol.name[index].find("@") != null { return null }
++      let raw_name = symbol.name[index]
++      let hidden = symbol.visibility[index] == STV_INTERNAL or symbol.visibility[index] == STV_HIDDEN
+       var take = false
+       if !hidden {
+         if shared {
+           take = true
+-        } else if wanted.export_dynamic or (wanted.dynamic_list_data and symbol.kind != STT_FUNC and symbol.kind != STT_GNU_IFUNC) {
++        } else if wanted.export_dynamic or (wanted.dynamic_list_data and symbol.kind[index] != STT_FUNC and symbol.kind[index] != STT_GNU_IFUNC) {
+           take = true
+-        } else if raw_name in referenced or symbol.name in referenced {
++        } else if raw_name in referenced or symbol.name[index] in referenced {
+           take = true
+         }
+       }
+@@ -348,7 +349,7 @@
+ 
+ ## Decides versions and exports for the definitions of objects that won resolution. Anything the scripts decide is
+ ## checked here: an invalid pattern or a `.symver` name whose version is undefined fails the link.
+-export pure apply(objects: List[object.Object], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], wanted: request.Request, sources: Sources) -> Result[Applied, failure.LinkError] {
++export pure apply(objects: List[columns.Packed], sites: Map[plan.Site], libraries: List[inputs.DynamicInput], wanted: request.Request, sources: Sources) -> Result[Applied, failure.LinkError] {
+   if sources.scripts.is_empty() and sources.lists.is_empty() and !wanted.default_symver and wanted.exclude_libs.is_empty() and (wanted.output_kind is request.Shared or wanted.output_kind is request.Pie or wanted.output_kind is request.Exec) {
+     let plain = plain_exports(objects, sites, libraries, wanted, wanted.output_kind is request.Shared)
+     if plain != null { return Ok(plain ?? Applied(definitions: [], exported: {}, version: {}, hidden: {}, localized: {}, listed: {}, warnings: [])) }
+@@ -415,3 +416,14 @@
+     warnings: warnings,
+   ))
+ }
++
++# Original raw/place helpers projected, preserving checked arithmetic position.
++pure projected_raw(symbol: columns.Columns, index: Int) -> Str {
++  if symbol.suffix[index] == "" { symbol.name[index] } else { symbol.name[index] + symbol.suffix[index] }
++}
++pure projected_place(symbol: columns.Columns, at: Int) -> Int {
++  match symbol.place[at] {
++    object.InSection(index) => index * 4294967296 + symbol.value[at],
++    else => 0
++  }
++}
