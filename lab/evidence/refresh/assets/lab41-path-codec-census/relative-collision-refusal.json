@@ -1,0 +1,373 @@
+{
+  "onebased-prefix-diagnostic": {
+    "label": "collision-A",
+    "prefix_end": 2253,
+    "anchors": {
+      "function_definition_spans": [
+        0,
+        2,
+        44
+      ],
+      "statement_spans": [
+        44,
+        16,
+        364
+      ],
+      "tags": [
+        368,
+        16,
+        388
+      ],
+      "resource_transfers": [
+        388,
+        16,
+        408
+      ],
+      "checked_call_target_required": [
+        408,
+        16,
+        428
+      ],
+      "data": [
+        428,
+        16,
+        560
+      ],
+      "extra": [
+        560,
+        101,
+        968
+      ],
+      "patterns": [
+        968,
+        2,
+        974
+      ],
+      "pattern_data": [
+        974,
+        2,
+        994
+      ],
+      "stages": [
+        994,
+        0,
+        998
+      ],
+      "stage_data": [
+        998,
+        0,
+        1002
+      ],
+      "values": [
+        1002,
+        1,
+        1007
+      ],
+      "value_data": [
+        1007,
+        1,
+        1019
+      ],
+      "blocks": [
+        1019,
+        12,
+        1263
+      ],
+      "driver_steps": [
+        1263,
+        8,
+        1651
+      ],
+      "driver_slots": [
+        1651,
+        4,
+        1735
+      ],
+      "driver_writers": [
+        1735,
+        3,
+        1763
+      ],
+      "driver_sync": [
+        1763,
+        4,
+        1815
+      ],
+      "driver_regions": [
+        1815,
+        7,
+        1959
+      ],
+      "driver_programs": [
+        1959,
+        2,
+        2011
+      ],
+      "binding_identities": [
+        2011,
+        4,
+        2079
+      ],
+      "functions": [
+        2083,
+        2,
+        2177
+      ],
+      "slot_type_facts": [
+        2177,
+        2,
+        2189
+      ],
+      "checked_expr_types": [
+        2189,
+        0,
+        2193
+      ],
+      "checked_call_targets": [
+        2193,
+        2,
+        2213
+      ],
+      "checked_pattern_variants": [
+        2213,
+        0,
+        2217
+      ],
+      "declared_pattern_variants": [
+        2217,
+        0,
+        2221
+      ],
+      "function_instruction_starts": [
+        2221,
+        2,
+        2233
+      ],
+      "function_metadata": [
+        2233,
+        2,
+        2253
+      ]
+    },
+    "min_ref": 0,
+    "max_ref": 6,
+    "root_offsets": 1,
+    "ref_ids": 7,
+    "role_counts": {
+      "ExprStr.literal": 1,
+      "DriverUse.key": 1,
+      "DriverProgram.owner": 1,
+      "FunctionMetadata.owner": 2,
+      "DriverSlot.name": 4,
+      "DriverSync.name": 4,
+      "BindingIdentity.name": 4,
+      "FullFunction.name": 2
+    }
+  },
+  "onebased-discovery-diagnostic": {
+    "prefix_end": 2253,
+    "max_ref": 6,
+    "ref_ids": 7,
+    "root_offset_range": [
+      2820,
+      2820
+    ],
+    "filter_counts": {
+      "zero_window": 319,
+      "count": 20,
+      "count_bounds": 1,
+      "root_range": 1,
+      "first_contiguous": 1,
+      "last_contiguous": 1,
+      "string_pool_decoded": 1,
+      "byte_pool_decoded": 1,
+      "rejected:root Use key not a known source": 1
+    },
+    "sample": [
+      {
+        "at": 2745,
+        "count": 8,
+        "start": 2817,
+        "end": 2909,
+        "root_strings": 1
+      }
+    ],
+    "accepted_candidates": 0
+  },
+  "onebased-collision-runs": [
+    {
+      "tree": "A",
+      "step": "off",
+      "status": 0,
+      "out_sha": "ee92f5c89e958f481fd5a6f58544a4b1411c9f52426b441ee4deea910621829a",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "out": "<scratch>/trees/A/helper.xsh\n<scratch>/trees/A/helper.xsh\n7\n",
+      "stderr": "",
+      "receipt": {
+        "receipt": "xsh-prepared-cache",
+        "version": 1,
+        "pid": 6,
+        "policy": "off",
+        "entry": {
+          "lookup": "disabled",
+          "store": "none",
+          "proof": "none"
+        },
+        "modules": {
+          "disabled": 0,
+          "hit": 0,
+          "hit_checked": 0,
+          "miss": 0,
+          "rejected": 0,
+          "none": 0,
+          "stored": 0,
+          "store_failed": 0,
+          "store_declined": 0
+        },
+        "units": {
+          "shared": 0,
+          "hit": 0,
+          "built": 0,
+          "none": 0,
+          "stored": 0,
+          "store_failed": 0,
+          "store_declined": 0
+        },
+        "phases": {
+          "decode": {
+            "count": 0,
+            "ns": 0
+          },
+          "structure": {
+            "count": 0,
+            "ns": 0
+          },
+          "proof": {
+            "count": 0,
+            "ns": 0
+          },
+          "full": {
+            "count": 0,
+            "ns": 0
+          }
+        }
+      }
+    },
+    {
+      "tree": "A",
+      "step": "enabled",
+      "status": 0,
+      "out_sha": "ee92f5c89e958f481fd5a6f58544a4b1411c9f52426b441ee4deea910621829a",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "out": "<scratch>/trees/A/helper.xsh\n<scratch>/trees/A/helper.xsh\n7\n",
+      "stderr": "",
+      "receipt": {
+        "receipt": "xsh-prepared-cache",
+        "version": 1,
+        "pid": 9,
+        "policy": "directory",
+        "entry": {
+          "lookup": "miss",
+          "store": "stored",
+          "proof": "none"
+        },
+        "modules": {
+          "disabled": 0,
+          "hit": 0,
+          "hit_checked": 0,
+          "miss": 0,
+          "rejected": 0,
+          "none": 0,
+          "stored": 0,
+          "store_failed": 0,
+          "store_declined": 0
+        },
+        "units": {
+          "shared": 0,
+          "hit": 0,
+          "built": 0,
+          "none": 0,
+          "stored": 0,
+          "store_failed": 0,
+          "store_declined": 0
+        },
+        "phases": {
+          "decode": {
+            "count": 0,
+            "ns": 0
+          },
+          "structure": {
+            "count": 0,
+            "ns": 0
+          },
+          "proof": {
+            "count": 0,
+            "ns": 0
+          },
+          "full": {
+            "count": 0,
+            "ns": 0
+          }
+        }
+      }
+    },
+    {
+      "tree": "A",
+      "step": "repeat",
+      "status": 0,
+      "out_sha": "ee92f5c89e958f481fd5a6f58544a4b1411c9f52426b441ee4deea910621829a",
+      "stderr_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "out": "<scratch>/trees/A/helper.xsh\n<scratch>/trees/A/helper.xsh\n7\n",
+      "stderr": "",
+      "receipt": {
+        "receipt": "xsh-prepared-cache",
+        "version": 1,
+        "pid": 12,
+        "policy": "directory",
+        "entry": {
+          "lookup": "hit",
+          "store": "none",
+          "proof": "promoted"
+        },
+        "modules": {
+          "disabled": 0,
+          "hit": 0,
+          "hit_checked": 0,
+          "miss": 0,
+          "rejected": 0,
+          "none": 0,
+          "stored": 0,
+          "store_failed": 0,
+          "store_declined": 0
+        },
+        "units": {
+          "shared": 0,
+          "hit": 0,
+          "built": 0,
+          "none": 0,
+          "stored": 0,
+          "store_failed": 0,
+          "store_declined": 0
+        },
+        "phases": {
+          "decode": {
+            "count": 1,
+            "ns": 1786044
+          },
+          "structure": {
+            "count": 1,
+            "ns": 11419
+          },
+          "proof": {
+            "count": 0,
+            "ns": 0
+          },
+          "full": {
+            "count": 1,
+            "ns": 1065136
+          }
+        }
+      }
+    }
+  ]
+}
