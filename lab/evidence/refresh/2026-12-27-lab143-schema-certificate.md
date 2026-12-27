@@ -1,0 +1,46 @@
+# LAB143 first result — source-bound generalized schema certificate gate
+
+**Disposition: PASS original LAB123 compile-only independent certificate audit; actual integrated schema candidate still separately gated.** New actual source witnesses close the narrow previously unobserved checked-Err-with-nonempty-stack-prefix case. Existing original schema typed verifier has measurable check-only admission gaps; no malformed executable was run and no source miscompilation is implied.
+
+## Provenance
+
+Task preregistered at 196f3f43 and all source/controllers frozen at 3d0520cd before run. Exact LAB123 research archive #144 head fa2e5d8f627aca9e53605c7ba1757ca3e6a281a0 merged51091a32, independently reviewed remote/material blobs on that exact head. Seven compiler modules verified exact SHA before private copy; pipeline803f4bbc6d75996a4d2a5af02c20f228bdd997ed2d75e0009acfa08d968533ec, schemasdffe3fb633caec3417c1ab7745bafd06085c61168876aa529f7143aaeee30b13; all hashes in run.py. Actual published pinned XSH4201fdd5 static x86 Crabc SHA67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d. Independent schema checker source SHA9b3e01bf558af53ccebd02807d98ff911a0d4f553167c57df9d71fe449009cd0 is a scoped extension of prior LAB121 transfer/init checker, no compiler implementation. Controller run.py SHAd52897e2b29f619114874c72e64166b1050d99275f68f809e02cb1e9a2947d9f. Exact 35 fixture source corpus and 44 Program controls plus three binding pairs hashes recorded in prereg and verified in controller, no changed or hidden prior hypotheses. No historical author programs, new core, native build, product edits or timings.
+
+## Separate genuine direct-product source witnesses
+
+Four newly owned sources independently fixed expected bytes and source SHA before execution, and only these four genuine sources executed by original published XSH, normal+forced frames, cache off. **All eight** status0, stderr empty, exact raw stdout. Inputs source hashes and expected bytes in owned-reference.json. Observations:
+
+| ID | Actual output |
+|---|---|
+| observer-distinct-family | `{"message":"same","nominal":false,"ok":false}` |
+| observer-same-family | `{"message":"same","nominal":true,"ok":false}` |
+| nonempty-prefix-checked-widen-first | `{"message":"first","nominal":true,"ok":false}` |
+| nonempty-prefix-checked-success | `{"ok":true,"value":10}` |
+
+Each includes terminal newline. Same-shape qualified Fault/OtherFault distinct when broad Error observer intentionally checks Fault.Bad; false is valid semantics, never insist observer family is the returned one. Source first-error case has prior Int7 on stack, calls obtain() returning Result[Int,Fault] with Err, then `?` in Result[Int] frame widens Fault to Error and skips later overflowing addition. Success counterpart yields 7+3=10. The actual original schema compiler emits two such sites at main PC2, each inferred stack [Int,Result[Int,Fault]], Err-terminal certificate source_error Fault -> target_error Error, return Result[Int], discarded_prefix [Int]. This is actual compiled source static witness and direct-product reference behavior, **not execution of the LAB123 compiled VM for those new sources in this arm**. Later integrated candidate execution must match them.
+
+## Actual original schema compiler compile-only independent certificates
+
+Exact frozen 35 inputs: 23 archived LAB123 owned/actual Count fixtures + 8 archived payload controls + four new direct-product source witnesses above. Original actual compiler returns 28 admitted, all 28 independently certified; seven expected source refusals no schemas/functions/observer or code. No source admission discrepancy or held certificate. Actual compiler adapter called compile plus verify_program only; no pipeline.execute.
+
+Across admitted emitted programs: **118 functions, 1007 instruction PCs, 900 ordinary successor edges, 39 independently checked Err-terminal exits, two nonempty prefix exits**. No backedges in this selected schema corpus (existing prior LAB116/125 control-flow and bank backedge coverage separate). Actual opcode instances: 18 record-build, 18 record-field, 57 variant-build, 19 UTF8 text, 72 result-ok, 33 result-err, 39 result-try. Source-order permutation checks complete, record projection exact owner/field, variant owner specific and field types/arity canonical, exact normalized concrete Result type on constructors, success typed transfer and separate terminal Err compatibility with frame ABI. Ordered schema table finite and unique, distinct error families with same member spelling allowed, canonical enum positional fields and global bare constructor namespace; full typed parameter prefix, earlier-call identities, logical slot initialization and all PCs reachable. Observer checked against explicit direct output subset, JSON-compatible success leaf/flat record, all possible local returned error variants have Str message, intentional distinct observed family legal; non-Result observer empty. No arbitrary nested/imported schema, general match/handler, recursive type, effect, ownership, memory or soundness theorem claim.
+
+## Actual original check-only admission controls
+
+44 synthetic, exactly frozen Program objects passed **only original verify_program**. Independent verifier checks same input, expected old versus new dispositions all correct:
+
+- 7 valid accepted both (canonical record permutation, valid distinct/same family observers, internal enum Result, nonempty-prefix Err widening and record projection, exact nominal call, initialized both branch arms).
+- 19 malformed rejected both (schema duplication/field canonicality/enum namespace/leaf restrictions, record owner/permutation/field bounds, nominal projection/call mismatch, invalid variant/error family/type/text, noncanonical Result spelling, wrong error-family checked terminal and nonResult propagation context).
+- **18 malformed accepted by original typed verifier and rejected independently**: unused kind-on-int/field, unused Result arg, unused return data; missing/wrong observer family/variant, non-error observer, observer on scalar, insufficient error-family message closure, unsupported direct Result Bytes/enum/record Bytes, unsupported standalone Str main, uninitialized record slot, nonzero main parameter, raw OptionalInt return ABI, hidden unknown handler. These are arbitrary externally constructed Program admission gaps, not an assertion that original compiler emits or executes such IR.
+
+Three additional binding-only pairs have valid typed certificates on both sides: ordered same-shape schema table swap with referenced owner IDs remapped, observed family change, valid same-type record permutation changed. Full canonical Program SHA256 differs (including schema table/observer/code); comparing against original independently bound Program digest rejects each changed artifact. This illustrates external stale binding requirement, not production authentication or a requirement that the structural verifier reject separately valid programs having different source meaning. No mutated Program or authority executed. Existing LAB125 prior private-source capability and check-only malformed loader boundaries remain.
+
+## Exact receipts and next gate
+
+`lab/evidence/refresh/assets/lab143-schema-certificate/` holds source/prereg, controls and exact raw output archives. Decoded/decompressed results:
+- result.json 160429B SHA e6b630a512b0f161279ec1350d4480748b72d2b228a739f0cc349b56835f5280; encoded archive SHA cbde2fad9f0bcde0586654fd18853fb842f252c7e60da54d32b6cbbbb442f3ce.
+- export.xsh.stdout 75552B SHA68566756bd7e4e7a42485db81c4e3ab0599f5169ed997fce4322e5c24439470b, encoded SHA010446c9ac95d8760ee113cd2adcbd0d3f1aa01c96f0e0134e83e2a85411f735; actual compiler process exit0, stderr empty.
+- check.xsh.stdout 2172B SHA322f9a35ad7b352ceb630572371581b0b4dfa3d00cfbc332b2ae1b2e41a3eb03, encoded SHAca5d2a5ce0b55404caebfc18c562900da5eb5c202a4fcc5e69769e2293a88af8, actual check-only process exit0, stderr empty.
+- reference-result.json 1682B SHA71ab05210925c4e682c1a30498a97626fb8f97766c27c91fbcd46ffab2490bab, encoded SHAd4efaed69a3f398f3849f7fd9937669c5159e0d62d5a67a0cd34461b80390a09, every raw direct source stdout/stderr/status pair.
+
+Reproduction `python run.py EXACT_LAB123_SOURCE_DIR PINNED_XSH FROZEN_ASSET_DIR NEW_OUTPUT`, first decode compressed check-only/source-cohort JSON into their exact original filenames (base64 then gzip). Same expected SHA and fixed sources; no compiler/VM execution on check-only data. Sole convergence writer received exact 35/44 fixtures and actual archived Program refs before implementing schema integration. When exact candidate freezes, independently compare actual Program/ordered schema/observer with these exact reference outputs and cert states, actual generated init and private bank-layout output, existing compiled-VM normal/forced source executions from owner. Do not weaken old admission or require stale same-shape structural false absent exact binding. New source nonempty-prefix behavior should qualify actual runtime parity separately; no future candidate proof implied here.
