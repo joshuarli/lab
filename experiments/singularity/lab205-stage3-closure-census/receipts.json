@@ -1,0 +1,34 @@
+[
+  {
+    "route": "normal",
+    "program": "xsh",
+    "args": [
+      "family_census.xsh",
+      "--",
+      "cases.json"
+    ],
+    "status": 0,
+    "guard": null,
+    "min_available_kib": 4542092,
+    "stdout_b64": "eyJpZCI6Im93bmVkOmVtcHR5IiwicHJvZ3JhbSI6eyJhZG1pdHRlZCI6ZmFsc2UsImZ1bmN0aW9ucyI6W10sIm9ic2VydmVyIjoiIiwicmVhc29uIjoiZnJvbnRlbmQ6Y29uZGl0aW9uOnVuc3VwcG9ydGVkLXNjb3BlIiwic2NoZW1hcyI6W119fQp7ImlkIjoib3duZWQ6dmFsaWQtbWl4ZWQiLCJwcm9ncmFtIjp7ImFkbWl0dGVkIjpmYWxzZSwiZnVuY3Rpb25zIjpbXSwib2JzZXJ2ZXIiOiIiLCJyZWFzb24iOiJmcm9udGVuZDpjb25kaXRpb246dW5zdXBwb3J0ZWQtc2NvcGUiLCJzY2hlbWFzIjpbXX19CnsiaWQiOiJvd25lZDppbnZhbGlkLWJldHdlZW4iLCJwcm9ncmFtIjp7ImFkbWl0dGVkIjpmYWxzZSwiZnVuY3Rpb25zIjpbXSwib2JzZXJ2ZXIiOiIiLCJyZWFzb24iOiJmcm9udGVuZDpjb25kaXRpb246dW5zdXBwb3J0ZWQtc2NvcGUiLCJzY2hlbWFzIjpbXX19Cg==",
+    "stderr_b64": "",
+    "stdout_sha256": "63bcc1888490efe387e8cb7cff1cb382d0e77e4c93b2e830cf2ca0f2ef1c8b31",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "route": "forced",
+    "program": "xsh",
+    "args": [
+      "family_census.xsh",
+      "--",
+      "cases.json"
+    ],
+    "status": 0,
+    "guard": null,
+    "min_available_kib": 4527620,
+    "stdout_b64": "eyJpZCI6Im93bmVkOmVtcHR5IiwicHJvZ3JhbSI6eyJhZG1pdHRlZCI6ZmFsc2UsImZ1bmN0aW9ucyI6W10sIm9ic2VydmVyIjoiIiwicmVhc29uIjoiZnJvbnRlbmQ6Y29uZGl0aW9uOnVuc3VwcG9ydGVkLXNjb3BlIiwic2NoZW1hcyI6W119fQp7ImlkIjoib3duZWQ6dmFsaWQtbWl4ZWQiLCJwcm9ncmFtIjp7ImFkbWl0dGVkIjpmYWxzZSwiZnVuY3Rpb25zIjpbXSwib2JzZXJ2ZXIiOiIiLCJyZWFzb24iOiJmcm9udGVuZDpjb25kaXRpb246dW5zdXBwb3J0ZWQtc2NvcGUiLCJzY2hlbWFzIjpbXX19CnsiaWQiOiJvd25lZDppbnZhbGlkLWJldHdlZW4iLCJwcm9ncmFtIjp7ImFkbWl0dGVkIjpmYWxzZSwiZnVuY3Rpb25zIjpbXSwib2JzZXJ2ZXIiOiIiLCJyZWFzb24iOiJmcm9udGVuZDpjb25kaXRpb246dW5zdXBwb3J0ZWQtc2NvcGUiLCJzY2hlbWFzIjpbXX19Cg==",
+    "stderr_b64": "",
+    "stdout_sha256": "63bcc1888490efe387e8cb7cff1cb382d0e77e4c93b2e830cf2ca0f2ef1c8b31",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]
