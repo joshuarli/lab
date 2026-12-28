@@ -1,0 +1,87 @@
+err[check.unknown-module]: only standard modules can be imported
+  @ORIGINAL@/src/demangle/demangle.xsh:3:1
+  use src.demangle.cpp
+  ^^^^^^^^^^^^^^^^^^^^ unknown module
+  use src.demangle.cpp
+  -------------------- module search tried `@ORIGINAL@/src/demangle/src/demangle/cpp.xsh`
+
+err[check.unknown-module]: only standard modules can be imported
+  @ORIGINAL@/src/demangle/demangle.xsh:4:1
+  use src.demangle.rust
+  ^^^^^^^^^^^^^^^^^^^^^ unknown module
+  use src.demangle.rust
+  --------------------- module search tried `@ORIGINAL@/src/demangle/src/demangle/rust.xsh`
+
+err[check.unresolved-name]: unresolved name `rust`
+  @ORIGINAL@/src/demangle/demangle.xsh:10:18
+      return match rust.demangle_rust(name) {
+                   ^^^^ unresolved name
+
+err[check.match-value-exhaustive]: value-producing match must be exhaustive
+  @ORIGINAL@/src/demangle/demangle.xsh:10:12
+      return match rust.demangle_rust(name) {
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ value-producing match must be exhaustive
+note: end the match with `else => VALUE` for the values its arms leave out
+
+err[check.unresolved-name]: unresolved name `rust`
+  @ORIGINAL@/src/demangle/demangle.xsh:16:6
+    if rust.is_legacy_rust(name) {
+       ^^^^ unresolved name
+
+err[check.unresolved-name]: unresolved name `rust`
+  @ORIGINAL@/src/demangle/demangle.xsh:17:18
+      return match rust.demangle_rust(name) {
+                   ^^^^ unresolved name
+
+err[check.match-value-exhaustive]: value-producing match must be exhaustive
+  @ORIGINAL@/src/demangle/demangle.xsh:17:12
+      return match rust.demangle_rust(name) {
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ value-producing match must be exhaustive
+note: end the match with `else => VALUE` for the values its arms leave out
+
+err[check.unresolved-name]: unresolved name `cpp`
+  @ORIGINAL@/src/demangle/demangle.xsh:22:9
+    match cpp.demangle_cpp(name) {
+          ^^^ unresolved name
+
+err[check.match-value-exhaustive]: value-producing match must be exhaustive
+  @ORIGINAL@/src/demangle/demangle.xsh:22:9
+    match cpp.demangle_cpp(name) {
+          ^^^^^^^^^^^^^^^^^^^^^^ value-producing match must be exhaustive
+note: end the match with `else => VALUE` for the values its arms leave out
+
+err[check.unresolved-name]: unresolved name `cpp`
+  @ORIGINAL@/src/demangle/demangle.xsh:41:9
+    match cpp.demangle_cpp(name) {
+          ^^^ unresolved name
+
+err[check.match-value-exhaustive]: value-producing match must be exhaustive
+  @ORIGINAL@/src/demangle/demangle.xsh:41:9
+    match cpp.demangle_cpp(name) {
+          ^^^^^^^^^^^^^^^^^^^^^^ value-producing match must be exhaustive
+note: end the match with `else => VALUE` for the values its arms leave out
+
+err[check.unresolved-name]: unresolved name `rust`
+  @ORIGINAL@/src/demangle/demangle.xsh:49:9
+    match rust.demangle_rust(name) {
+          ^^^^ unresolved name
+
+err[check.match-value-exhaustive]: value-producing match must be exhaustive
+  @ORIGINAL@/src/demangle/demangle.xsh:49:9
+    match rust.demangle_rust(name) {
+          ^^^^^^^^^^^^^^^^^^^^^^^^ value-producing match must be exhaustive
+note: end the match with `else => VALUE` for the values its arms leave out
+
+err[check.unknown-module]: only standard modules can be imported
+  @ORIGINAL@/src/demangle/demangle.xsh:3:1
+  use src.demangle.cpp
+  ^^^^^^^^^^^^^^^^^^^^ unknown module
+  use src.demangle.cpp
+  -------------------- module search tried `@ORIGINAL@/src/demangle/src/demangle/cpp.xsh`
+
+err[check.unknown-module]: only standard modules can be imported
+  @ORIGINAL@/src/demangle/demangle.xsh:4:1
+  use src.demangle.rust
+  ^^^^^^^^^^^^^^^^^^^^^ unknown module
+  use src.demangle.rust
+  --------------------- module search tried `@ORIGINAL@/src/demangle/src/demangle/rust.xsh`
