@@ -1,0 +1,128 @@
+[
+  {
+    "kernel": "search",
+    "blocks": 4,
+    "seed": 1,
+    "expected_stdout": "2086410\n",
+    "logical_visits": 16384
+  },
+  {
+    "kernel": "listsum",
+    "blocks": 4,
+    "seed": 1,
+    "expected_stdout": "393216000\n",
+    "logical_visits": 65536
+  },
+  {
+    "kernel": "merge",
+    "blocks": 4,
+    "seed": 1,
+    "expected_stdout": "268238848\n",
+    "logical_visits": 131072
+  },
+  {
+    "kernel": "search",
+    "blocks": 256,
+    "seed": 1,
+    "expected_stdout": "133530240\n",
+    "logical_visits": 1048576
+  },
+  {
+    "kernel": "listsum",
+    "blocks": 256,
+    "seed": 1,
+    "expected_stdout": "25165824000\n",
+    "logical_visits": 4194304
+  },
+  {
+    "kernel": "merge",
+    "blocks": 256,
+    "seed": 1,
+    "expected_stdout": "17167286272\n",
+    "logical_visits": 8388608
+  },
+  {
+    "kernel": "search",
+    "blocks": 2048,
+    "seed": 1,
+    "expected_stdout": "1068241920\n",
+    "logical_visits": 8388608
+  },
+  {
+    "kernel": "listsum",
+    "blocks": 2048,
+    "seed": 1,
+    "expected_stdout": "201326592000\n",
+    "logical_visits": 33554432
+  },
+  {
+    "kernel": "merge",
+    "blocks": 2048,
+    "seed": 1,
+    "expected_stdout": "137338290176\n",
+    "logical_visits": 67108864
+  },
+  {
+    "kernel": "search",
+    "blocks": 4,
+    "seed": 6,
+    "expected_stdout": "2085390\n",
+    "logical_visits": 16384
+  },
+  {
+    "kernel": "listsum",
+    "blocks": 4,
+    "seed": 6,
+    "expected_stdout": "393412608\n",
+    "logical_visits": 65536
+  },
+  {
+    "kernel": "merge",
+    "blocks": 4,
+    "seed": 6,
+    "expected_stdout": "268369920\n",
+    "logical_visits": 131072
+  },
+  {
+    "kernel": "search",
+    "blocks": 256,
+    "seed": 6,
+    "expected_stdout": "133464960\n",
+    "logical_visits": 1048576
+  },
+  {
+    "kernel": "listsum",
+    "blocks": 256,
+    "seed": 6,
+    "expected_stdout": "25178406912\n",
+    "logical_visits": 4194304
+  },
+  {
+    "kernel": "merge",
+    "blocks": 256,
+    "seed": 6,
+    "expected_stdout": "17175674880\n",
+    "logical_visits": 8388608
+  },
+  {
+    "kernel": "search",
+    "blocks": 2048,
+    "seed": 6,
+    "expected_stdout": "1067719680\n",
+    "logical_visits": 8388608
+  },
+  {
+    "kernel": "listsum",
+    "blocks": 2048,
+    "seed": 6,
+    "expected_stdout": "201427255296\n",
+    "logical_visits": 33554432
+  },
+  {
+    "kernel": "merge",
+    "blocks": 2048,
+    "seed": 6,
+    "expected_stdout": "137405399040\n",
+    "logical_visits": 67108864
+  }
+]
