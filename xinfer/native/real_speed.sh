@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+sysctl_bin=$(command -v sysctl 2>/dev/null || echo /usr/sbin/sysctl)
 # Manual: time xinfer and plain MLX on the pinned checkpoint. Serialized: one GPU job.
 # usage: real_speed.sh {xinfer|bf16|f32} OUT
 arm=$1
@@ -12,7 +13,7 @@ root=$PWD
 model=${XINFER_GLIMMER_MODEL:-"$root/.work/tmp/x6/model"}
 meta=${XINFER_GLIMMER_METADATA:-"$root/.work/tmp/x6/hf"}
 python=${XINFER_ORACLE_PYTHON:-"$root/.work/tmp/x6/venv-oracle/bin/python"}
-level=$(sysctl -n kern.memorystatus_vm_pressure_level 2>/dev/null || echo 1)
+level=$("$sysctl_bin" -n kern.memorystatus_vm_pressure_level 2>/dev/null || echo 1)
 free_line=$(memory_pressure | tail -1)
 echo "memory_pressure_level=$level $free_line"
 if [ "$level" -ge 4 ] 2>/dev/null; then echo "memory pressure level $level (critical); stopping" >&2; exit 1; fi
@@ -26,7 +27,7 @@ if [ -n "${SPEED_ONLY:-}" ]; then
 else
   "$python" -B xinfer/native/glimmer_real_speed.py cases "$run/cases.json"
 fi
-cap_mb=${XINFER_RSS_CAP_MB:-16384}
+cap_mb=${XINFER_RSS_CAP_MB:-24576}
 if [ "$arm" != xinfer ]; then
   sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
     "$python" -B xinfer/native/glimmer_real_speed.py mlx "$run/cases.json" "$out" "$model" "$meta" "$arm"

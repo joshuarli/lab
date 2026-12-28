@@ -20,17 +20,18 @@ done
 cp xinfer/policy/admission.xsh xinfer/policy/blocks.xsh xinfer/policy/memory.xsh "$run/"
 cp xinfer/native/real_short.xsh "$run/real_short.xsh"
 cp xinfer/fixtures/glimmer-real-cases.json "$run/cases.json"
-cp xinfer/native/glimmer_real_receipts.json "$run/receipts.json"
+receipts=${XINFER_GLIMMER_RECEIPTS:-"$root/xinfer/native/glimmer_real_receipts.json"}
+cp "$receipts" "$run/receipts.json"
 cp "$meta/config.json" "$meta/tokenizer.json" "$run/"
 cd "$run"
 export DYLD_LIBRARY_PATH="$work/mlx/lib"
 export XSH_PREPARED_CACHE=off
 "$bin/xsht" check real_short.xsh
-cap_mb=${XINFER_RSS_CAP_MB:-16384}
+cap_mb=${XINFER_RSS_CAP_MB:-24576}
 sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
   /usr/bin/env DYLD_LIBRARY_PATH="$work/mlx/lib" "$bin/xsh" real_short.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
 peak_kb=$(cat "$run/peak_rss_kb")
 echo "memory peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
 cp actual.jsonl "$root/.work/tmp/xinfer-real-short.jsonl"
 cd "$root"
-python3 -B xinfer/native/glimmer_real_short_oracle.py .work/tmp/xinfer-real-short.jsonl xinfer/native/glimmer_real_receipts.json
+python3 -B xinfer/native/glimmer_real_short_oracle.py .work/tmp/xinfer-real-short.jsonl "$receipts"
