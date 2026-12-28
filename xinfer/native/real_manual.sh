@@ -32,7 +32,7 @@ export XSH_PREPARED_CACHE=off
 swap_before=$(sysctl -n vm.swapusage)
 cap_mb=${XINFER_RSS_CAP_MB:-16384}
 sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
-  "$bin/xsh" real_manual.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
+  /usr/bin/env DYLD_LIBRARY_PATH="$work/mlx/lib" "$bin/xsh" real_manual.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
 peak=$(cat "$run/peak_rss_kb")
 swap_after=$(sysctl -n vm.swapusage)
 pressure=$(memory_pressure | tail -1)

@@ -46,7 +46,7 @@ export XSH_PREPARED_CACHE=off
 cd "$run"
 "$bin/xsht" check real_speed.xsh
 sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
-  "$bin/xsh" real_speed.xsh gpu "$model" > actual.jsonl
+  /usr/bin/env DYLD_LIBRARY_PATH="$work/mlx/lib" "$bin/xsh" real_speed.xsh gpu "$model" > actual.jsonl
 peak_kb=$(cat "$run/peak_rss_kb")
 echo "memory peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
 cp actual.jsonl "$out"

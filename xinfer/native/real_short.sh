@@ -28,7 +28,7 @@ export XSH_PREPARED_CACHE=off
 "$bin/xsht" check real_short.xsh
 cap_mb=${XINFER_RSS_CAP_MB:-16384}
 sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
-  "$bin/xsh" real_short.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
+  /usr/bin/env DYLD_LIBRARY_PATH="$work/mlx/lib" "$bin/xsh" real_short.xsh "$device" "$model" > actual.jsonl 2> errors.txt || { cat errors.txt >&2; exit 1; }
 peak_kb=$(cat "$run/peak_rss_kb")
 echo "memory peak_rss_mb=$((peak_kb / 1024)) cap_mb=$cap_mb"
 cp actual.jsonl "$root/.work/tmp/xinfer-real-short.jsonl"

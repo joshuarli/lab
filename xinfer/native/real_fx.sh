@@ -55,7 +55,7 @@ export XSH_PREPARED_CACHE=off
 "$bin/xsht" check serve_glimmer.xsh
 cap_mb=${XINFER_RSS_CAP_MB:-16384}
 sh "$root/xinfer/native/rss_guard.sh" "$cap_mb" "$run/peak_rss_kb" \
-  "$bin/xsh" serve_glimmer.xsh "$device" "$model" 8000 1 100000000 > server.log 2> server.err &
+  /usr/bin/env DYLD_LIBRARY_PATH="$work/mlx/lib" "$bin/xsh" serve_glimmer.xsh "$device" "$model" 8000 1 100000000 > server.log 2> server.err &
 server_pid=$!
 cd "$root"
 i=0
