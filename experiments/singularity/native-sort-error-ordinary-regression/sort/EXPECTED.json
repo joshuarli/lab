@@ -1,0 +1,16 @@
+{
+  "fault": {
+    "rc": 3,
+    "span": "2:27-2:33",
+    "stdout": ""
+  },
+  "empty-fault": {
+    "rc": 3,
+    "span": "6:26-6:32",
+    "stdout": ""
+  },
+  "values": {
+    "rc": 0,
+    "stdout": "[2,1]\n[]\n"
+  }
+}
