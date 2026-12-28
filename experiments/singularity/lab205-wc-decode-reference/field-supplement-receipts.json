@@ -1,0 +1,32 @@
+[
+  {
+    "label": "check-only-field-supplement.xsh",
+    "program": "xsht",
+    "args": [
+      "check",
+      "check-only-field-supplement.xsh"
+    ],
+    "route": "normal",
+    "status": 2,
+    "source_sha256": "88043ffacf701d19eb111c963a7d7a3e553e0c6684101ff6fdc1273970ef7157",
+    "stdout_b64": "",
+    "stderr_b64": "ZXJyW2NoZWNrLnVua25vd24tZmllbGRdOiB1bmtub3duIGZpZWxkIGBub3RfYV9maWVsZGAgb24ga25vd24gcmVjb3JkIHR5cGUKICBjaGVjay1vbmx5LWZpZWxkLXN1cHBsZW1lbnQueHNoOjc3OjkKICBwcmludCAke3ZhbHVlLm5vdF9hX2ZpZWxkfQogICAgICAgICAgXl5eXl5eXl5eXl5eXl5eXl4gdW5rbm93biBmaWVsZCBvbiBrbm93biByZWNvcmQgdHlwZQp4c2h0IGNoZWNrOiAxIGZpbGUgaW4gMC4wMXMgKHRocmVhZCB0aW1lIGJ5IHN0YWdlOiBkaXNjb3ZlciAwLjAwcywgbG9hZCAwLjAwcywgY2hlY2sgMC4wMHMpCg==",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "3a883bdcaa47402cbe7ec0663a74aa7b766ed3636bab677a78d645833358636b"
+  },
+  {
+    "label": "check-only-field-supplement.xsh",
+    "program": "xsht",
+    "args": [
+      "check",
+      "check-only-field-supplement.xsh"
+    ],
+    "route": "forced",
+    "status": 2,
+    "source_sha256": "88043ffacf701d19eb111c963a7d7a3e553e0c6684101ff6fdc1273970ef7157",
+    "stdout_b64": "",
+    "stderr_b64": "ZXJyW2NoZWNrLnVua25vd24tZmllbGRdOiB1bmtub3duIGZpZWxkIGBub3RfYV9maWVsZGAgb24ga25vd24gcmVjb3JkIHR5cGUKICBjaGVjay1vbmx5LWZpZWxkLXN1cHBsZW1lbnQueHNoOjc3OjkKICBwcmludCAke3ZhbHVlLm5vdF9hX2ZpZWxkfQogICAgICAgICAgXl5eXl5eXl5eXl5eXl5eXl4gdW5rbm93biBmaWVsZCBvbiBrbm93biByZWNvcmQgdHlwZQp4c2h0IGNoZWNrOiAxIGZpbGUgaW4gMC4wMnMgKHRocmVhZCB0aW1lIGJ5IHN0YWdlOiBkaXNjb3ZlciAwLjAwcywgbG9hZCAwLjAxcywgY2hlY2sgMC4wMXMpCg==",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "febd138f7a24c2b898e2ceaf0fcf39be6356a43d2df93f43731b0910281aa24c"
+  }
+]
