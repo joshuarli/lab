@@ -1,0 +1,8 @@
+# Exact historic owner XLD c339547b2629f69368b261c33b997aadf7f3203a archived rc0 rows, XSH2797fea74, original kernels unchanged at b392fad3. This is prior output oracle, not current source runtime or timing.
+# kernel count expected_stdout_with_final_LF
+search	1000000	127497688
+adler	30	18042767160
+wordmix	1000000	-8004421374612835577
+listsum	1000	1534080000
+elfread	1000000	32123895952
+merge	10000	10465280000

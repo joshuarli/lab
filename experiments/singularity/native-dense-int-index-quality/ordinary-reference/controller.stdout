@@ -1,0 +1,36 @@
+success default exact
+success forced exact
+fault-0 default exact
+fault-0 forced exact
+fault-1 default exact
+fault-1 forced exact
+fault-2 default exact
+fault-2 forced exact
+fault-3 default exact
+fault-3 forced exact
+fault-4 default exact
+fault-4 forced exact
+order-base default exact
+order-base forced exact
+order-index default exact
+order-index forced exact
+shortcircuit default exact
+shortcircuit forced exact
+vary-search-1 default exact
+vary-search-1 forced exact
+vary-listsum-1 default exact
+vary-listsum-1 forced exact
+vary-merge-1 default exact
+vary-merge-1 forced exact
+vary-search-6 default exact
+vary-search-6 forced exact
+vary-listsum-6 default exact
+vary-listsum-6 forced exact
+vary-merge-6 default exact
+vary-merge-6 forced exact
+rust.search.1 exact
+rust.listsum.1 exact
+rust.merge.1 exact
+rust.search.6 exact
+rust.listsum.6 exact
+rust.merge.6 exact
