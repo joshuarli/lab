@@ -1,0 +1,50 @@
+[
+  {
+    "staged": {
+      "source_revision": "6674c6a0e960439d0032016a06f562ac29bfc81e",
+      "release_tag": "release-6674c6a0e960439d0032016a06f562ac29bfc81e",
+      "archive_url": "https://github.com/laputa-systems/buildlib/releases/download/release-6674c6a0e960439d0032016a06f562ac29bfc81e/buildlib-xsh.zip",
+      "state": "staged-only",
+      "archive_bytes": 148,
+      "archive_sha256": "cbd63816cf2bc3d060166dd456a66d746cbea666148c0836fbad03b58d8b10ba",
+      "library_lock_sha256": "b5353842ceaf99b252599464642219e3471457f9baed0302be102e5fb1e53426"
+    },
+    "combined": {
+      "source_revision": "6674c6a0e960439d0032016a06f562ac29bfc81e",
+      "release_tag": "release-6674c6a0e960439d0032016a06f562ac29bfc81e",
+      "archive_url": "https://github.com/laputa-systems/buildlib/releases/download/release-6674c6a0e960439d0032016a06f562ac29bfc81e/buildlib-xsh.zip",
+      "state": "staged-only",
+      "archive_bytes": 148,
+      "archive_sha256": "cbd63816cf2bc3d060166dd456a66d746cbea666148c0836fbad03b58d8b10ba",
+      "library_lock_sha256": "b5353842ceaf99b252599464642219e3471457f9baed0302be102e5fb1e53426",
+      "qualified_revision": "6674c6a0e960439d0032016a06f562ac29bfc81e",
+      "qualified_archive_sha256": "cbd63816cf2bc3d060166dd456a66d746cbea666148c0836fbad03b58d8b10ba",
+      "qualified_lock_sha256": "b5353842ceaf99b252599464642219e3471457f9baed0302be102e5fb1e53426",
+      "qualified": true
+    }
+  },
+  {
+    "staged": {
+      "source_revision": "68266af82203d20712bbd260c6700805d07fbde2",
+      "release_tag": "release-68266af82203d20712bbd260c6700805d07fbde2",
+      "archive_url": "https://github.com/laputa-systems/buildlib/releases/download/release-68266af82203d20712bbd260c6700805d07fbde2/buildlib-xsh.zip",
+      "state": "staged-only",
+      "archive_bytes": 148,
+      "archive_sha256": "951925a3a587223d98bf8cf4cbb981cc75621100a7841f5ef82a01424041a492",
+      "library_lock_sha256": "b4368db8ef50b7f45e03dc31638ba4f5d28868a2736ac24134796b5eb768a6fb"
+    },
+    "combined": {
+      "source_revision": "68266af82203d20712bbd260c6700805d07fbde2",
+      "release_tag": "release-68266af82203d20712bbd260c6700805d07fbde2",
+      "archive_url": "https://github.com/laputa-systems/buildlib/releases/download/release-68266af82203d20712bbd260c6700805d07fbde2/buildlib-xsh.zip",
+      "state": "staged-only",
+      "archive_bytes": 148,
+      "archive_sha256": "951925a3a587223d98bf8cf4cbb981cc75621100a7841f5ef82a01424041a492",
+      "library_lock_sha256": "b4368db8ef50b7f45e03dc31638ba4f5d28868a2736ac24134796b5eb768a6fb",
+      "qualified_revision": "68266af82203d20712bbd260c6700805d07fbde2",
+      "qualified_archive_sha256": "951925a3a587223d98bf8cf4cbb981cc75621100a7841f5ef82a01424041a492",
+      "qualified_lock_sha256": "b4368db8ef50b7f45e03dc31638ba4f5d28868a2736ac24134796b5eb768a6fb",
+      "qualified": true
+    }
+  }
+]

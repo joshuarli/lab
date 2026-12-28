@@ -1,0 +1,14 @@
+INPUTS.sha256 49 9186d1e8cebc54cbc3646877bb0b96ecf8350bbdd7fe07d2f7ce264fb57a54d3
+EVIDENCE.sha256 27 1fc043bce3188e10aaf444c026431f9548f38447a095b1b2c327cbf772f369b9
+INPUTS.sha256 64 8d939a239f638b1be18570db3224a9c4a1803dd98626d7ad7dc763f58ca94bfb
+amendment/INPUTS.sha256 17 5ecab742753959e3d2dea750a3330dd77e06ab57654aa0b83fa5845d5dd40cb6
+amendment/original-receipts.sha256 26 be008efec1163e82c739eaa25abbe0828f58bf7d45fb0851b95d930cbfda1cbf
+amendment2/INPUTS.sha256 4 a3b1027201871d1b036619ecc63c34303dda5d3b131d2ee08991bf1b4a7012cf
+amendment2/prior-amendment-receipts.sha256 44 9811c1c265ae46cbe5f17ec89d57022c100600eb2403333817a8aa40bfca508f
+original partial retained ['parse.expected-expression', 'parse.expected-token', 'parse.expected-expression', 'parse.expected-expression']
+incumbent-stage explicit output declarations 7 11 named field assignments [7, 11] one stage/attach definition/site each
+incumbent-one-sided-stage explicit output declarations 0 0; leading spread 1 each; named incoming assignments [3, 4] one stage/attach definition/site each
+exact changed observer only; fixed-shape named field counts not physical copies
+local stage 0 commit 6674c6a0e960439d0032016a06f562ac29bfc81e archive cbd63816cf2bc3d060166dd456a66d746cbea666148c0836fbad03b58d8b10ba lock b5353842ceaf99b252599464642219e3471457f9baed0302be102e5fb1e53426 module 578246112da9d7d033d3d10fb3165693d97eeddadd61e0654eee75fb046d267b exact keys 7 11
+local stage 1 commit 68266af82203d20712bbd260c6700805d07fbde2 archive 951925a3a587223d98bf8cf4cbb981cc75621100a7841f5ef82a01424041a492 lock b4368db8ef50b7f45e03dc31638ba4f5d28868a2736ac24134796b5eb768a6fb module a2944f33255a5f0090c8f32752cbd467df14c563a9e1c9d272dd23b48a747404 exact keys 7 11
+PASS both checker0 + 4 actual runtime routes x2 rows strict typed duplicate-key-checked JSON; identical 2520 dfeb99d531ab1d510a13b21075c0a2caa1b99575d2407a29b64531e5f294cf8d
