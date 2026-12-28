@@ -1,0 +1,982 @@
+{
+  "concat-original": [
+    {
+      "path": "evidence/positive-check.receipt.json",
+      "original_sha256": "d7df250e508f3d3e08e0955b02fec8d8592ce8f788f945b587cca6a8f15a7154",
+      "original_bytes": 753,
+      "normalized_sha256": "77b48813082e5c2ab3a7d0dce5a10e1aab9a7c52ad478c252307739554de8999",
+      "normalized_bytes": 533,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"${FIXTURE}/positive.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 2,\n  \"stdout_sha256\": \"9ef63d356ca58391009acd895b5a8b82846c5fa4b5deb215243f71e709b5957c\",\n  \"stderr_sha256\": \"0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/positive-check.stderr",
+      "original_sha256": "0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564",
+      "original_bytes": 92,
+      "normalized_sha256": "0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564",
+      "normalized_bytes": 92,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-check.stdout",
+      "original_sha256": "9ef63d356ca58391009acd895b5a8b82846c5fa4b5deb215243f71e709b5957c",
+      "original_bytes": 2918,
+      "normalized_sha256": "305f48d2337c990885dbd86d41f9b9c3db51e6db9cf276e61840e867e9a36ae4",
+      "normalized_bytes": 2246,
+      "text": "{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":31,\"end_line\":28,\"end_column\":35,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":31,\"end_line\":28,\"end_column\":35,\"text\":\"expected Int, found Null\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":27,\"end_line\":28,\"end_column\":36,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":27,\"end_line\":28,\"end_column\":36,\"text\":\"expected List[Int?], found List[Int]\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":35,\"end_line\":29,\"end_column\":36,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":35,\"end_line\":29,\"end_column\":36,\"text\":\"expected Null, found Int\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":28,\"end_line\":29,\"end_column\":37,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":28,\"end_line\":29,\"end_column\":37,\"text\":\"expected List[Int?], found List[Null]\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":46,\"end_line\":30,\"end_column\":47,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":46,\"end_line\":30,\"end_column\":47,\"text\":\"expected Null, found Int\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":27,\"end_line\":30,\"end_column\":48,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":27,\"end_line\":30,\"end_column\":48,\"text\":\"expected List[Int?], found List[Null]\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 12,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsh-version.receipt.json",
+      "original_sha256": "20e337f3599e59604d93204d7ab8c8012bd8fdfa76efcfe9b351a8b37be5b2b0",
+      "original_bytes": 641,
+      "normalized_sha256": "58f3c08bf9c8192c29ccfe3ec8db6c373d22370ef8e27b7e4d8aacef754c899d",
+      "normalized_bytes": 477,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"--version\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/xsh-version.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsh-version.stdout",
+      "original_sha256": "c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536",
+      "original_bytes": 53,
+      "normalized_sha256": "c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536",
+      "normalized_bytes": 53,
+      "text": "xsh 0.0.1 (35e375a971999a07faafd7267932d69277ee4d91)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsht-version.receipt.json",
+      "original_sha256": "3eae66470b78a6e071a9a1017c6f210c55c2534fc3305ae09b17348e02fc2992",
+      "original_bytes": 642,
+      "normalized_sha256": "4f0cb815469690d2499acb44dd992a961bd3b13b9ce17196af10d36d349b9bcb",
+      "normalized_bytes": 478,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"--version\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/xsht-version.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsht-version.stdout",
+      "original_sha256": "e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f",
+      "original_bytes": 54,
+      "normalized_sha256": "e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f",
+      "normalized_bytes": 54,
+      "text": "xsht 0.0.1 (35e375a971999a07faafd7267932d69277ee4d91)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "controller.log",
+      "original_sha256": "5b983387940f58a8b2cf40781a93c54e00212597442b1cfbcd8d110428d82dd8",
+      "original_bytes": 3865,
+      "normalized_sha256": "e64c9bed9bd05b2955f2dbf1a0e8f3774b6b86e6debc3e2a459a7c2459847c95",
+      "normalized_bytes": 3137,
+      "text": "xsh-version 0 c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nxsht-version 0 e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\npositive-check 2 9ef63d356ca58391009acd895b5a8b82846c5fa4b5deb215243f71e709b5957c 0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564\nTraceback (most recent call last):\n  File \"${FIXTURE}/run.py\", line 31, in <module>\n    assert q.returncode==0 and not q.stdout and re.fullmatch(rb'xsht check: [^\\n]+\\n',q.stderr),(case,q.returncode,q.stdout,q.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('positive', 2, b'{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":31,\"end_line\":28,\"end_column\":35,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":31,\"end_line\":28,\"end_column\":35,\"text\":\"expected Int, found Null\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":27,\"end_line\":28,\"end_column\":36,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":28,\"start_column\":27,\"end_line\":28,\"end_column\":36,\"text\":\"expected List[Int?], found List[Int]\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":35,\"end_line\":29,\"end_column\":36,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":35,\"end_line\":29,\"end_column\":36,\"text\":\"expected Null, found Int\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":28,\"end_line\":29,\"end_column\":37,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":29,\"start_column\":28,\"end_line\":29,\"end_column\":37,\"text\":\"expected List[Int?], found List[Null]\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":46,\"end_line\":30,\"end_column\":47,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":46,\"end_line\":30,\"end_column\":47,\"text\":\"expected Null, found Int\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.type-mismatch\",\"severity\":\"error\",\"message\":\"type mismatch\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":27,\"end_line\":30,\"end_column\":48,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/positive.xsh\",\"start_line\":30,\"start_column\":27,\"end_line\":30,\"end_column\":48,\"text\":\"expected List[Int?], found List[Null]\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n', b'xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)\\n')\n",
+      "substitution_counts": {
+        "${FIXTURE}": 13,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "controller.exit",
+      "original_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "original_bytes": 2,
+      "normalized_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "normalized_bytes": 2,
+      "text": "1\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    }
+  ],
+  "concat-annotated": [
+    {
+      "path": "evidence/left-fault-check.receipt.json",
+      "original_sha256": "0fef66436002ff7c43a1a1e8190bd9d6462a97d85f864b021e9ffd92b1257595",
+      "original_bytes": 767,
+      "normalized_sha256": "70ac172aa98d86de31a4fd5066c8cddc1ea77b178d62ec42dd0c4b9abd663e8d",
+      "normalized_bytes": 535,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"${FIXTURE}/left-fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/left-fault-check.stderr",
+      "original_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "original_bytes": 105,
+      "normalized_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/left-fault-check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/left-fault-default.receipt.json",
+      "original_sha256": "23d906ba326ebb589dbba375190790d00f4380f5d1f487020dab5eea01aceeaf",
+      "original_bytes": 725,
+      "normalized_sha256": "b5ce37531325bc16a59392cd8186cf0520efecc9b2ac9c02bace07d3ca4e7c92",
+      "normalized_bytes": 493,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"${FIXTURE}/left-fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 3,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"b00931e39fe30ea331d794d989f5a86721492960c83eac99f4f57bd28c8ef536\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/left-fault-default.stderr",
+      "original_sha256": "b00931e39fe30ea331d794d989f5a86721492960c83eac99f4f57bd28c8ef536",
+      "original_bytes": 356,
+      "normalized_sha256": "516186c2b586862933b4869c90032cbb1d2442f81b018962042aeb67a51b332a",
+      "normalized_bytes": 184,
+      "text": "err[runtime.error]: list index\n  ${FIXTURE}/left-fault.xsh:3:3\n    rows[n]\n    ^^^^^^^\nerr: index-out-of-range: list index\nexecutable: ${PIN}/xsh\nat ${FIXTURE}/left-fault.xsh:3:3-3:10\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/left-fault-default.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/left-fault-forced.receipt.json",
+      "original_sha256": "6783e681bb1168e7c7aaa6bb8984b3637a99bd5013bc66501e299c6bcc3e9d29",
+      "original_bytes": 768,
+      "normalized_sha256": "6ae66abfecb254c5ca5065505f41a709181363e6be0afcbcbcb100055e1b184a",
+      "normalized_bytes": 536,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"${FIXTURE}/left-fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 3,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"b00931e39fe30ea331d794d989f5a86721492960c83eac99f4f57bd28c8ef536\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/left-fault-forced.stderr",
+      "original_sha256": "b00931e39fe30ea331d794d989f5a86721492960c83eac99f4f57bd28c8ef536",
+      "original_bytes": 356,
+      "normalized_sha256": "516186c2b586862933b4869c90032cbb1d2442f81b018962042aeb67a51b332a",
+      "normalized_bytes": 184,
+      "text": "err[runtime.error]: list index\n  ${FIXTURE}/left-fault.xsh:3:3\n    rows[n]\n    ^^^^^^^\nerr: index-out-of-range: list index\nexecutable: ${PIN}/xsh\nat ${FIXTURE}/left-fault.xsh:3:3-3:10\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/left-fault-forced.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-check.receipt.json",
+      "original_sha256": "e0b78c00a5f069ac25e7c046f9aa6dcdf32c41bde47855479487f56e79089b48",
+      "original_bytes": 765,
+      "normalized_sha256": "9138dc91c01a949a26c33764b259031279f0045bce220c7deed3e3f0ff5ead9b",
+      "normalized_bytes": 533,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"${FIXTURE}/positive.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"97b597ff5682b616ba2350db8e11ad0eb29bef8de96a301bc4e5c9e15f2777b2\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/positive-check.stderr",
+      "original_sha256": "97b597ff5682b616ba2350db8e11ad0eb29bef8de96a301bc4e5c9e15f2777b2",
+      "original_bytes": 105,
+      "normalized_sha256": "97b597ff5682b616ba2350db8e11ad0eb29bef8de96a301bc4e5c9e15f2777b2",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.00s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-default.receipt.json",
+      "original_sha256": "8449fedc36996a4efdd006c1903ad4ca177936b3d35b45a5a271e58c8c989c10",
+      "original_bytes": 723,
+      "normalized_sha256": "96257692e8be3026b3a468cf6391e3d70330637d51c7eba1a7065bed25cff918",
+      "normalized_bytes": 491,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"${FIXTURE}/positive.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/positive-default.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-default.stdout",
+      "original_sha256": "ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376",
+      "original_bytes": 75,
+      "normalized_sha256": "ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376",
+      "normalized_bytes": 75,
+      "text": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-forced.receipt.json",
+      "original_sha256": "e8df660a7cff4ce3911f0493447f418dff960075fec7bb86984ab4210f4992d0",
+      "original_bytes": 766,
+      "normalized_sha256": "7570bbded1c8a105316126bfb17d3da895a352ad3194f1c0e183554cefc0a99c",
+      "normalized_bytes": 534,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"${FIXTURE}/positive.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/positive-forced.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/positive-forced.stdout",
+      "original_sha256": "ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376",
+      "original_bytes": 75,
+      "normalized_sha256": "ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376",
+      "normalized_bytes": 75,
+      "text": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/right-fault-check.receipt.json",
+      "original_sha256": "30bd8d7c1abd9a039f39c50a7fb128f4d77559e76a1fbfb3d167c8108aedeec7",
+      "original_bytes": 768,
+      "normalized_sha256": "6d4076c141f111dfbc697feb47b7008a52c77dccb54948e4b076f5d4bffaa7a8",
+      "normalized_bytes": 536,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"${FIXTURE}/right-fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/right-fault-check.stderr",
+      "original_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "original_bytes": 105,
+      "normalized_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/right-fault-check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/right-fault-default.receipt.json",
+      "original_sha256": "fcc653341495138e654d6e6f03daa80aa7acf19dd97c877777789a8ffa6f1867",
+      "original_bytes": 726,
+      "normalized_sha256": "7566a5e5f02348c7c41b467b4b65527d6cd9be1512338348bf2bbb48bfb3d0b0",
+      "normalized_bytes": 494,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"${FIXTURE}/right-fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 3,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"f068750de87c6721193afdde5c0916802c33f4c5a7f680e31ac07f0d75ebfa6b\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/right-fault-default.stderr",
+      "original_sha256": "f068750de87c6721193afdde5c0916802c33f4c5a7f680e31ac07f0d75ebfa6b",
+      "original_bytes": 447,
+      "normalized_sha256": "3409e31540d7b1368d84bc6a3f28438303de7119157de0d80838737e5039d470",
+      "normalized_bytes": 275,
+      "text": "err[runtime.error]: division by zero\n  ${FIXTURE}/right-fault.xsh:5:42\n  pure right_items(n: Int) -> List[Int] { [8 / n] }\n                                           ^^^^^\nerr: division-by-zero: division by zero\nexecutable: ${PIN}/xsh\nat ${FIXTURE}/right-fault.xsh:5:42-5:47\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/right-fault-default.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/right-fault-forced.receipt.json",
+      "original_sha256": "45b0cebc1684c1298c43da06a8ef1dc30712dafe2ea165e9f5d3418cfb882fe3",
+      "original_bytes": 769,
+      "normalized_sha256": "f3ccdea518d69d86dbc97f14e30fb9b4694306d675d42c2a84320a23f2715eab",
+      "normalized_bytes": 537,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"${FIXTURE}/right-fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 3,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"f068750de87c6721193afdde5c0916802c33f4c5a7f680e31ac07f0d75ebfa6b\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/right-fault-forced.stderr",
+      "original_sha256": "f068750de87c6721193afdde5c0916802c33f4c5a7f680e31ac07f0d75ebfa6b",
+      "original_bytes": 447,
+      "normalized_sha256": "3409e31540d7b1368d84bc6a3f28438303de7119157de0d80838737e5039d470",
+      "normalized_bytes": 275,
+      "text": "err[runtime.error]: division by zero\n  ${FIXTURE}/right-fault.xsh:5:42\n  pure right_items(n: Int) -> List[Int] { [8 / n] }\n                                           ^^^^^\nerr: division-by-zero: division by zero\nexecutable: ${PIN}/xsh\nat ${FIXTURE}/right-fault.xsh:5:42-5:47\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/right-fault-forced.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsh-version.receipt.json",
+      "original_sha256": "6630176a9bd132604316885fa68fecc618f5ea0356d8ebedd56ab2cda0b5b9e9",
+      "original_bytes": 649,
+      "normalized_sha256": "58f3c08bf9c8192c29ccfe3ec8db6c373d22370ef8e27b7e4d8aacef754c899d",
+      "normalized_bytes": 477,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"--version\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/xsh-version.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsh-version.stdout",
+      "original_sha256": "c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536",
+      "original_bytes": 53,
+      "normalized_sha256": "c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536",
+      "normalized_bytes": 53,
+      "text": "xsh 0.0.1 (35e375a971999a07faafd7267932d69277ee4d91)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsht-version.receipt.json",
+      "original_sha256": "2854b08ad3ccbf32998e380180b2b6cf42fd691c0df7a6e9ea99ebb932dd8d89",
+      "original_bytes": 650,
+      "normalized_sha256": "4f0cb815469690d2499acb44dd992a961bd3b13b9ce17196af10d36d349b9bcb",
+      "normalized_bytes": 478,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"--version\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/xsht-version.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsht-version.stdout",
+      "original_sha256": "e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f",
+      "original_bytes": 54,
+      "normalized_sha256": "e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f",
+      "normalized_bytes": 54,
+      "text": "xsht 0.0.1 (35e375a971999a07faafd7267932d69277ee4d91)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "controller.log",
+      "original_sha256": "05609b97daf1ac60cbc87857ab27df52fc1658de067597ad8aceb931e1389f27",
+      "original_bytes": 1707,
+      "normalized_sha256": "05609b97daf1ac60cbc87857ab27df52fc1658de067597ad8aceb931e1389f27",
+      "normalized_bytes": 1707,
+      "text": "xsh-version 0 c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nxsht-version 0 e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\npositive-check 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 97b597ff5682b616ba2350db8e11ad0eb29bef8de96a301bc4e5c9e15f2777b2\npositive-default 0 ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\npositive-forced 0 ef3dfced4a54a7722ec145b848967d8840a9d5c37558369e08702d39f6721376 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nleft-fault-check 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26\nleft-fault-default 3 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 b00931e39fe30ea331d794d989f5a86721492960c83eac99f4f57bd28c8ef536\nleft-fault-forced 3 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 b00931e39fe30ea331d794d989f5a86721492960c83eac99f4f57bd28c8ef536\nright-fault-check 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26\nright-fault-default 3 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 f068750de87c6721193afdde5c0916802c33f4c5a7f680e31ac07f0d75ebfa6b\nright-fault-forced 3 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 f068750de87c6721193afdde5c0916802c33f4c5a7f680e31ac07f0d75ebfa6b\nPASS ordinary concat values and first fault; older pinned runtime only\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "controller.exit",
+      "original_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "original_bytes": 2,
+      "normalized_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "normalized_bytes": 2,
+      "text": "0\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    }
+  ],
+  "loop": [
+    {
+      "path": "evidence/fault.default.check.json",
+      "original_sha256": "714310cb26bba6103c1023fc6821d5439d86b6555d6c13f8801796d757bbf05c",
+      "original_bytes": 438,
+      "normalized_sha256": "2a0a7bd2ad70e3968a7b93466bc743a21ce5d9db98d86de131bd902e00b0c4cd",
+      "normalized_bytes": 386,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"rc\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/fault.default.check.stderr",
+      "original_sha256": "3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605",
+      "original_bytes": 105,
+      "normalized_sha256": "3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.01s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/fault.default.check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/fault.default.run.json",
+      "original_sha256": "9e12b97697b72f2047ad6ee748b3c896f0222f52e873a42960f89bc918ba03d5",
+      "original_bytes": 396,
+      "normalized_sha256": "112f633930377cd308868b7cde74789d5ef23134cef0385a1feb54672b8b8f86",
+      "normalized_bytes": 344,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"rc\": 3,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"75ca5fc531606a01d2a1038148314cd503c21483cbc53b8cdc957b0033968ab5\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/fault.default.run.stderr",
+      "original_sha256": "75ca5fc531606a01d2a1038148314cd503c21483cbc53b8cdc957b0033968ab5",
+      "original_bytes": 244,
+      "normalized_sha256": "5e662ae592a68db8ded19ba563c21588c9e470cab5cbdd46f96f98f7f7a76c15",
+      "normalized_bytes": 192,
+      "text": "err[runtime.error]: division by zero\n  fault.xsh:3:16\n      break when 10 / n > 0\n                 ^^^^^^\nerr: division-by-zero: division by zero\nexecutable: ${PIN}/xsh\nat fault.xsh:3:16-3:22\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/fault.default.run.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/fault.forced.check.json",
+      "original_sha256": "462c15d4cd9da2dd3be97ac354c8d53fce36b8737f7e8f77a3a04c5737ede558",
+      "original_bytes": 481,
+      "normalized_sha256": "29260d79133791dec4f78c7bc19a1b9363dad6e527e265159a3f1c7b6b12dcc0",
+      "normalized_bytes": 429,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"rc\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/fault.forced.check.stderr",
+      "original_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "original_bytes": 105,
+      "normalized_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/fault.forced.check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/fault.forced.run.json",
+      "original_sha256": "5e73218e3d5da97ae76d6d864ece448098c3b87a16eeb4b116de2f9f5b09d8eb",
+      "original_bytes": 439,
+      "normalized_sha256": "1673e54138968a9a57f5326f9720198529d01ae3b6f43875736039240ecd7ac4",
+      "normalized_bytes": 387,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"fault.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"rc\": 3,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"75ca5fc531606a01d2a1038148314cd503c21483cbc53b8cdc957b0033968ab5\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/fault.forced.run.stderr",
+      "original_sha256": "75ca5fc531606a01d2a1038148314cd503c21483cbc53b8cdc957b0033968ab5",
+      "original_bytes": 244,
+      "normalized_sha256": "5e662ae592a68db8ded19ba563c21588c9e470cab5cbdd46f96f98f7f7a76c15",
+      "normalized_bytes": 192,
+      "text": "err[runtime.error]: division by zero\n  fault.xsh:3:16\n      break when 10 / n > 0\n                 ^^^^^^\nerr: division-by-zero: division by zero\nexecutable: ${PIN}/xsh\nat fault.xsh:3:16-3:22\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/fault.forced.run.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.default.check.json",
+      "original_sha256": "46d7278618acb3db634dd4da1185958de458d2c0d9e603d2bfa9ba8bfc44e249",
+      "original_bytes": 439,
+      "normalized_sha256": "803cbb6e2978372ea3eb48aafd5c676fd06c6bdec8dd049269cdf60372812dc6",
+      "normalized_bytes": 387,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"values.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"rc\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/values.default.check.stderr",
+      "original_sha256": "3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605",
+      "original_bytes": 105,
+      "normalized_sha256": "3dadf6fa0c01ee13b091c797027dda56ff5e687937e91c1ef6a0c442ac123605",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.01s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.default.check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.default.run.json",
+      "original_sha256": "34dcd97fb5c69b152f2ed901d0a94f61699d3851c1edb5dc849ba745e1584dde",
+      "original_bytes": 397,
+      "normalized_sha256": "06efda1f16431ac52f210703930268b0f5648ebec937b2dddcd909f404f08453",
+      "normalized_bytes": 345,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"values.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"rc\": 0,\n  \"stdout_sha256\": \"1009295c88b40061035006a920219e54eccf0a42b66bff598d3ec69abf04ea38\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/values.default.run.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.default.run.stdout",
+      "original_sha256": "1009295c88b40061035006a920219e54eccf0a42b66bff598d3ec69abf04ea38",
+      "original_bytes": 23,
+      "normalized_sha256": "1009295c88b40061035006a920219e54eccf0a42b66bff598d3ec69abf04ea38",
+      "normalized_bytes": 23,
+      "text": "six loop checks passed\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.forced.check.json",
+      "original_sha256": "16d340a3e8f686f2f25285e9660de1753302e12cd45c05bc6168087611193c51",
+      "original_bytes": 482,
+      "normalized_sha256": "40379354d9edd95075c643ca9217713ca224f473798787a45f1935cdfbb2da25",
+      "normalized_bytes": 430,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"values.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"rc\": 0,\n  \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"stderr_sha256\": \"6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/values.forced.check.stderr",
+      "original_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "original_bytes": 105,
+      "normalized_sha256": "6800f95d22e977f2cbc5bb07ca25fb42221740d1bf10ba8394e16307368a7d26",
+      "normalized_bytes": 105,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.forced.check.stdout",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.forced.run.json",
+      "original_sha256": "daa03950d6b4a96a3ecaa7db15e3346392e73aaae219f8aeedbcd778b86f38fd",
+      "original_bytes": 440,
+      "normalized_sha256": "74b2b6cfd2057b7242677e07431446da6889d9b748e62c3dea94a112eacb7b5e",
+      "normalized_bytes": 388,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"values.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\",\n    \"XSH_INTERNAL_TEST_FORCE_FRAMES\": \"1\"\n  },\n  \"rc\": 0,\n  \"stdout_sha256\": \"1009295c88b40061035006a920219e54eccf0a42b66bff598d3ec69abf04ea38\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/values.forced.run.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/values.forced.run.stdout",
+      "original_sha256": "1009295c88b40061035006a920219e54eccf0a42b66bff598d3ec69abf04ea38",
+      "original_bytes": 23,
+      "normalized_sha256": "1009295c88b40061035006a920219e54eccf0a42b66bff598d3ec69abf04ea38",
+      "normalized_bytes": 23,
+      "text": "six loop checks passed\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    }
+  ],
+  "scalar-hold": [
+    {
+      "path": "evidence/check.receipt.json",
+      "original_sha256": "d7c27cbaf9dffd7cffbbf782df3d713f689d18ac08b1e8bd82ecdab37c10489f",
+      "original_bytes": 755,
+      "normalized_sha256": "287d5f39f2043350c4305c842cc8bf46f5c36605084487136f5c945c969ac3a7",
+      "normalized_bytes": 532,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"check\",\n    \"--format\",\n    \"json\",\n    \"${FIXTURE}/witness.xsh\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 2,\n  \"stdout_sha256\": \"54524aa3063cbc9ec519c30e0f570de7201142437d6d06d47be72ee063e18007\",\n  \"stderr_sha256\": \"0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 3,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/check.stderr",
+      "original_sha256": "0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564",
+      "original_bytes": 92,
+      "normalized_sha256": "0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564",
+      "normalized_bytes": 92,
+      "text": "xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/check.stdout",
+      "original_sha256": "54524aa3063cbc9ec519c30e0f570de7201142437d6d06d47be72ee063e18007",
+      "original_bytes": 2036,
+      "normalized_sha256": "33bd8b23b65fad0d17077e277ddfe5227dd0491148e54840dfa6621a5e100041",
+      "normalized_bytes": 1580,
+      "text": "{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `value` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":3,\"start_column\":50,\"end_line\":3,\"end_column\":63,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":3,\"start_column\":50,\"end_line\":3,\"end_column\":63,\"text\":\"ScalarProbe has no field `value`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `ready` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":4,\"start_column\":51,\"end_line\":4,\"end_column\":64,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":4,\"start_column\":51,\"end_line\":4,\"end_column\":64,\"text\":\"ScalarProbe has no field `ready`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `value` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":10,\"start_column\":55,\"end_line\":10,\"end_column\":85,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":10,\"start_column\":55,\"end_line\":10,\"end_column\":85,\"text\":\"ScalarProbe has no field `value`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `ready` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":11,\"start_column\":56,\"end_line\":11,\"end_column\":86,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":11,\"start_column\":56,\"end_line\":11,\"end_column\":86,\"text\":\"ScalarProbe has no field `ready`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 8,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsh-version.receipt.json",
+      "original_sha256": "a8f11125ec4a2d0bee4f39118d7d0f25afdf684a4a9c9e9e7b932af94af60bfa",
+      "original_bytes": 643,
+      "normalized_sha256": "58f3c08bf9c8192c29ccfe3ec8db6c373d22370ef8e27b7e4d8aacef754c899d",
+      "normalized_bytes": 477,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsh\",\n    \"--version\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/xsh-version.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsh-version.stdout",
+      "original_sha256": "c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536",
+      "original_bytes": 53,
+      "normalized_sha256": "c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536",
+      "normalized_bytes": 53,
+      "text": "xsh 0.0.1 (35e375a971999a07faafd7267932d69277ee4d91)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsht-version.receipt.json",
+      "original_sha256": "9ce16de5509dc7cf06928a5504c1d3de840a62d7309892f1efdfb80ebcf3fe9a",
+      "original_bytes": 644,
+      "normalized_sha256": "4f0cb815469690d2499acb44dd992a961bd3b13b9ce17196af10d36d349b9bcb",
+      "normalized_bytes": 478,
+      "text": "{\n  \"command\": [\n    \"${PIN}/xsht\",\n    \"--version\"\n  ],\n  \"env\": {\n    \"PATH\": \"/usr/bin:/bin\",\n    \"HOME\": \"${FIXTURE}/evidence/home\",\n    \"TMPDIR\": \"${FIXTURE}/evidence/tmp\",\n    \"LC_ALL\": \"C.UTF-8\",\n    \"XSH_PREPARED_CACHE\": \"off\"\n  },\n  \"limit_bytes\": 1073741824,\n  \"timeout_s\": 30,\n  \"status\": 0,\n  \"stdout_sha256\": \"e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f\",\n  \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n",
+      "substitution_counts": {
+        "${FIXTURE}": 2,
+        "${PIN}": 1
+      }
+    },
+    {
+      "path": "evidence/xsht-version.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_bytes": 0,
+      "text": "",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "evidence/xsht-version.stdout",
+      "original_sha256": "e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f",
+      "original_bytes": 54,
+      "normalized_sha256": "e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f",
+      "normalized_bytes": 54,
+      "text": "xsht 0.0.1 (35e375a971999a07faafd7267932d69277ee4d91)\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "controller.log",
+      "original_sha256": "c803cc1080bec252383af24014e6bc229e9228234e437c4fe526406242bea8ef",
+      "original_bytes": 2956,
+      "normalized_sha256": "e9068e8abf9efccdec32016ac017b6403c7a8a12a6e1b7f78b9d3e13c17e9a22",
+      "normalized_bytes": 2443,
+      "text": "xsh-version 0 c3de62c0b83ef380de61f2a8088a6fb84f29a4c061cee65fe93b7c82a20b9536 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nxsht-version 0 e5a85d09b3e9151ac54e5f65d8b0dad38a2709c9e4123af8988e88dbbbae4f9f e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ncheck 2 54524aa3063cbc9ec519c30e0f570de7201142437d6d06d47be72ee063e18007 0239ac69a1c0d51a771ba726c24ddad8af0aec66541d07f95d361f4c8e19c564\nTraceback (most recent call last):\n  File \"${FIXTURE}/run.py\", line 30, in <module>\n    assert q.returncode==0 and not q.stdout and re.fullmatch(rb'xsht check: [^\\n]+\\n',q.stderr),(q.returncode,q.stdout,q.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (2, b'{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `value` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":3,\"start_column\":50,\"end_line\":3,\"end_column\":63,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":3,\"start_column\":50,\"end_line\":3,\"end_column\":63,\"text\":\"ScalarProbe has no field `value`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `ready` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":4,\"start_column\":51,\"end_line\":4,\"end_column\":64,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":4,\"start_column\":51,\"end_line\":4,\"end_column\":64,\"text\":\"ScalarProbe has no field `ready`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `value` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":10,\"start_column\":55,\"end_line\":10,\"end_column\":85,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":10,\"start_column\":55,\"end_line\":10,\"end_column\":85,\"text\":\"ScalarProbe has no field `value`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n{\"code\":\"check.unknown-field\",\"severity\":\"error\",\"message\":\"unknown field `ready` on ScalarProbe\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":11,\"start_column\":56,\"end_line\":11,\"end_column\":86,\"labels\":[{\"style\":\"primary\",\"file\":\"${FIXTURE}/witness.xsh\",\"start_line\":11,\"start_column\":56,\"end_line\":11,\"end_column\":86,\"text\":\"ScalarProbe has no field `ready`\"}],\"notes\":[],\"helps\":[],\"fixes\":[]}\\n', b'xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)\\n')\n",
+      "substitution_counts": {
+        "${FIXTURE}": 9,
+        "${PIN}": 0
+      }
+    },
+    {
+      "path": "controller.exit",
+      "original_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "original_bytes": 2,
+      "normalized_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "normalized_bytes": 2,
+      "text": "1\n",
+      "substitution_counts": {
+        "${FIXTURE}": 0,
+        "${PIN}": 0
+      }
+    }
+  ]
+}
