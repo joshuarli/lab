@@ -1,0 +1,52 @@
+--- PREREG.md	2026-12-28 11:04:13.299425509 -0800
++++ PREREG-am1.md	2026-12-28 11:06:08.925347866 -0800
+@@ -72,7 +72,10 @@
+ runtime. Exact intermediate bounds: n*37 at n<1024 <=37851; search value
+ indexes <=255; byte sums limited by NMAX reduction; 64KiB data;
+ merge maximum value 4150 and <=512 selected items; listsum terms small;
+-elfread offset within data.len()-8; checksum range below 258 million.
++elfread offset within data.len()-8. Adler-32 final output is below 2^32;
++the premod high accumulator within an NMAX block is bounded by
++65520+5552*65520+250*5552*5553/2 (<2^33), since bank bytes are at most250.
++The separate observer product+residue stays below 258 million.
+ All original successful arithmetic is in i64 range; no wrap needed
+ except the original word operations. Python oracle independently uses
+ unbounded values, unsigned mask at each xorshift step, bisect and zlib for
+@@ -101,7 +104,17 @@
+ Freeze exact generated wrapper sources and both engine/toolchain identity,
+ including XSH full source revision, pinned native runtime/Forge, Rust
+ compiler/backend, target, source hashes, input bank SHA and command
+-schedule. Do not implicitly checkout moving refs or use dirty source.
++schedule. Distinct reference pins: XLD tools.toml at 2ade929d Git blob
++7d6c833421d7c244abcf5e3a04fd1a3a1060357a locks the official ordinary x86-64
++musl release34d13701b43f9850420efc98e68b0f87bec74565, xsh SHA256
++97807843b025a8194718a85f7beb5da2a6678261fa739e20995b1ab5bb6d4ad8, xsht SHA256
++2ef6ee8fd31b3134ad2c1e617271bf8cdc4830fca0226b665c8cca8d289e1fd9.
++This is the proposed bounded ordinary reference pin, not native timing
++source ed6672896. Existing quality runner calls image /opt/xsh/xsh;
++that command path alone does not prove executable identity with tools.toml.
++The future paired timing source revision and optimized Rust toolchain
++must be independently frozen and verified; no equivalence assumed.
++Do not implicitly checkout moving refs or use dirty source.
+ Retain original canonical six counts and reference rows, existing ordinary
+ ratchet unchanged. For each six kernels, every bank variant j exactly
+ once on actual pinned ordinary XSH both default and forced frames plus
+@@ -131,7 +144,17 @@
+ 
+ ## Prospective measurement only after semantic gate
+ 
+-Single quiet, owner-approved x86_64 host slot; nothing run here. One
++Single quiet, owner-approved x86_64 host slot; nothing run here. Existing
++run.xsh records /proc/loadavg first field after each process and at phase
++start/end; it does not enforce a quiet threshold. Prospective policy
++for this separate screen is 1-minute load <=6.00 at phase start/end and
++immediately before/after every timed child, including calibration and
++observer controls (historical quiet baseline reported 4.0–5.9).
++Record raw load strings and parse as a finite nonnegative decimal;
++missing/unparseable or any value >6.00 ends the screen HOLD with all
++raw measurements preserved, no retries/reclassification. This is an
++explicit prospective gate, not proof that the historical baseline had
++this enforcement or that instantaneous contention is absent. One
+ frozen source/binary identity all runs, no codegen optimization edits or
+ compiler-provider substitution. Use fresh process per arm, identical
+ target/cwd/env, no warm application process. Both are warm host caches

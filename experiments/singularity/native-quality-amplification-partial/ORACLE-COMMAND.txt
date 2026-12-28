@@ -1,0 +1,11 @@
+python3 -B - <<'PY' > ORACLE-EXPECTED.json 2> ORACLE.stderr
+import json, oracle
+out={}
+for kernel in oracle.KERNELS:
+    out[kernel]={'units':list(oracle.bank(kernel)),
+                 'folds':{str(n):list(oracle.expected(kernel,n)) for n in (1,2,64,65)},
+                 'sensitivity':oracle.sensitivity(kernel)}
+out['bounds']=oracle.bounds_controls()
+print(json.dumps(out,indent=2,sort_keys=True))
+PY
+Exit recorded exactly 0; no stderr; one oracle run.
