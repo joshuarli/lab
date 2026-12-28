@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "@ORIGINAL@/run.py", line 21, in <module>
+    assert rc==0 and out==(P/'EXPECTED.txt').read_bytes() and not err,(rc,sha(out),err[:1000])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (2, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', b'err[check.unknown-module]: only standard modules can be imported\n  @ORIGINAL@/src/demangle/demangle.xsh:3:1\n  use src.demangle.cpp\n  ^^^^^^^^^^^^^^^^^^^^ unknown module\n  use src.demangle.cpp\n  -------------------- module search tried `@ORIGINAL@/src/demangle/src/demangle/cpp.xsh`\n\nerr[check.unknown-module]: only standard modules can be imported\n  @ORIGINAL@/src/demangle/demangle.xsh:4:1\n  use src.demangle.rust\n  ^^^^^^^^^^^^^^^^^^^^^ unknown module\n  use src.demangle.rust\n  --------------------- module search tried `@ORIGINAL@/src/demangle/src/demangle/rust.xsh`\n\nerr[check.unresolved-name]: unresolved name `rust`\n  @ORIGINAL@/src/demangle/demangle.xsh:10:18\n      return match rust.demangle_rust(name) {\n  ')
