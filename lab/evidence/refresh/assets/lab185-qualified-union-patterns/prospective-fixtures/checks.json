@@ -1,0 +1,14 @@
+[
+  {
+    "file": "statement-missing.xsh",
+    "incumbent": 2,
+    "candidate": 2,
+    "reason": "Non-tail statement missing beta.Fault.Shared canonical variant."
+  },
+  {
+    "file": "closed-catchall.xsh",
+    "incumbent": 2,
+    "candidate": 0,
+    "reason": "Existing catchall wins; no extra diagnostic even though variant pair subset."
+  }
+]
