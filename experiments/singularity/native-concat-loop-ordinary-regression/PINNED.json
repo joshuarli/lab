@@ -1,0 +1,18 @@
+{
+  "35e375a9": {
+    "source_commit": "35e375a971999a07faafd7267932d69277ee4d91",
+    "files_sha256": {
+      "xsh": "e17a08e99089e26265b62786b0e231a4e3dc6299fa4d9bc43861d135514386f2",
+      "xsht": "f7e5e2d7546ccc355ecd0fe98b3bb37aa6e36b61a66b2667df9bf527b0e9f82a",
+      "xsh-release-35e375a971999a07faafd7267932d69277ee4d91-x86_64-unknown-linux-musl.tar.xz": "9d1cb520d4a015110ff48d7fc3646311b60ce9211b8762e9a91c70edb4e066cc"
+    }
+  },
+  "4201fdd5": {
+    "source_commit": "4201fdd5ccafb958839a81aa25558a671ed31d9c",
+    "files_sha256": {
+      "xsh": "67754c13171c69f9c400c0a4bf7a1fd31cb21b740bc180bd851cbd5b2d93c75d",
+      "xsht": "07bf3fba9a1a14a4ba398d06ae77c4a4a26284f6e99fe10d92cece77516520d9",
+      "xsh-release-4201fdd5ccafb958839a81aa25558a671ed31d9c-x86_64-unknown-linux-musl.tar.xz": "4892cbe21f18f017a692dd5dc88d8a3cc6984fafcaffb62dc43a35c324e7b6d9"
+    }
+  }
+}
