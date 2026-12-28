@@ -1,0 +1,20 @@
+{
+  "manifest": "fc0b68b5d092d6c6542df8feab536882eacbe43d16914a7a7904d7dac64c4e27",
+  "receipt": {
+    "args": [
+      "check",
+      "--format",
+      "json",
+      "compare_modes.xsh"
+    ],
+    "route": "default",
+    "rc": 2,
+    "guard": null,
+    "low_kib": 4687848,
+    "stdout_sha": "325865e5a951e625b2e21903acabc260d7175bf736cd5f67c90afd96c0d70c4d",
+    "stderr_sha": "216828d6b3ac5b7ac2037ba446fbd472eea5112924b7e7bfa26e9f769a7a1109",
+    "stdout_b64": "eyJjb2RlIjoiY2hlY2subWlzc2luZy1wdWJsaWMtZG9jIiwic2V2ZXJpdHkiOiJlcnJvciIsIm1lc3NhZ2UiOiJleHBvcnRlZCBkZWNsYXJhdGlvbnMgcmVxdWlyZSBwcmVjZWRpbmcgIyMgZG9jIGNvbW1lbnRzIiwiZmlsZSI6ImZ1bmN0aW9uX3BhcnNlci54c2giLCJzdGFydF9saW5lIjoxOSwic3RhcnRfY29sdW1uIjoxLCJlbmRfbGluZSI6MjYsImVuZF9jb2x1bW4iOjIsImxhYmVscyI6W3sic3R5bGUiOiJwcmltYXJ5IiwiZmlsZSI6ImZ1bmN0aW9uX3BhcnNlci54c2giLCJzdGFydF9saW5lIjoxOSwic3RhcnRfY29sdW1uIjoxLCJlbmRfbGluZSI6MjYsImVuZF9jb2x1bW4iOjIsInRleHQiOiJleHBvcnRlZCBkZWNsYXJhdGlvbnMgcmVxdWlyZSBwcmVjZWRpbmcgIyMgZG9jIGNvbW1lbnRzIn1dLCJub3RlcyI6W10sImhlbHBzIjpbXSwiZml4ZXMiOltdfQo=",
+    "stderr_b64": "eHNodCBjaGVjazogMSBmaWxlIGluIDAuMzVzICh0aHJlYWQgdGltZSBieSBzdGFnZTogZGlzY292ZXIgMC4wMHMsIGxvYWQgMC4wNXMsIGNoZWNrIDAuMjlzKQo="
+  },
+  "disposition": "check.missing-public-doc for exported name_token; no target executed; doc-only fix proposed"
+}
