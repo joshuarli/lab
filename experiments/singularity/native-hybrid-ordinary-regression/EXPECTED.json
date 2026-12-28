@@ -1,0 +1,5 @@
+{
+  "success": {"status": 0, "stdout": "entered\n6\n", "stderr": "empty"},
+  "returned-error": {"status": 0, "stdout": "entered\nheld\n", "stderr": "empty"},
+  "fault": {"status": 3, "stdout": "entered\n", "stderr": "division-by-zero", "primary_span": "3:3-3:9", "source_line": "  10 / n"}
+}
