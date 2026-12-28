@@ -16,6 +16,7 @@ cleanup() {
     sleep 1
     kill -KILL "$child" 2>/dev/null || true
   fi
+  printf '%s\n' "$peak" > "$peak_file" 2>/dev/null || true
 }
 trap 'cleanup; exit 143' TERM INT HUP
 while kill -0 "$child" 2>/dev/null; do

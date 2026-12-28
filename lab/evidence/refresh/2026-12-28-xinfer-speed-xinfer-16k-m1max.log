@@ -1,0 +1,4 @@
+memory_pressure_level=1 System-wide memory free percentage: 91%
+xsht check: 1 file in 0.27s (thread time by stage: discover 0.00s, load 0.05s, check 0.13s, lower 0.08s)
+memory peak_rss_mb=16335 cap_mb=24576
+SPEED_DONE

@@ -49,6 +49,7 @@ shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/glimmer_real_sealed.py xinfer/native/glimmer_pin_verify.py \
   xinfer/native/glimmer_metadata_fetch.py \
   xinfer/native/rss_guard.sh \
+  xinfer/native/glimmer_real_probe.xsh \
   xinfer/native/real_short.xsh xinfer/native/real_short.sh \
   xinfer/native/real_manual.xsh xinfer/native/real_manual.sh \
   xinfer/native/real_short_extra.xsh xinfer/native/real_short_extra.sh \

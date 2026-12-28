@@ -23,6 +23,17 @@ cp xinfer/server.xsh xinfer/http_transport.xsh xinfer/glimmer.xsh xinfer/tokeniz
 cp xinfer/policy/admission.xsh xinfer/policy/memory.xsh "$run/"
 cp xinfer/native/ceiling_test.xsh "$run/"
 "$check_python" -B "$orig/xinfer/native/stage4_oracle.py" prepare "$run"
+"$check_python" -B - "$run" <<'PY'
+import json, sys
+from pathlib import Path
+run = Path(sys.argv[1])
+cfg = json.loads((run / 'mini-s.json').read_text())
+text = cfg.get('text_config', cfg)
+text['max_position_embeddings'] = 1048576
+(run / 'mini-big.json').write_text(json.dumps(cfg))
+quant = json.loads((run / 'mini-s.quant.json').read_text())
+(run / 'mini-big.quant.json').write_text(json.dumps(quant))
+PY
 cd "$run"
 isolated() {
   timeout 60 /usr/bin/sandbox-exec -D USER="$HOME" -D KIT="$kit" -D RUN="$run" -p '

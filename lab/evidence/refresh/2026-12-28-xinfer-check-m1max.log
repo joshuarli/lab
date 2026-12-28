@@ -84,6 +84,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -104,7 +105,7 @@ xinfer/native/witness.xsh: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK
-xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
+xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)
 xsht check: 1 file in 0.00s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)
 xsht check: 1 file in 0.00s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)
 xsht check: 1 file in 0.00s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s)
@@ -197,6 +198,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -315,6 +317,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -335,7 +338,7 @@ xinfer/native/witness.xsh: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK
-xsht check: 1 file in 0.03s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lower 0.01s)
+xsht check: 1 file in 0.03s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
 2/synthetic/config passed
 2/synthetic/weight-map passed
 2/synthetic/sanitize passed
@@ -438,6 +441,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -545,6 +549,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -565,9 +570,9 @@ xinfer/native/witness.xsh: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK
-xsht check: 1 file in 0.07s (thread time by stage: discover 0.00s, load 0.01s, check 0.03s, lower 0.02s)
+xsht check: 1 file in 0.06s (thread time by stage: discover 0.00s, load 0.01s, check 0.03s, lower 0.02s)
 xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lower 0.01s)
-xsht check: 1 file in 0.15s (thread time by stage: discover 0.00s, load 0.01s, check 0.06s, lower 0.07s)
+xsht check: 1 file in 0.08s (thread time by stage: discover 0.00s, load 0.01s, check 0.04s, lower 0.02s)
 3/synthetic/tokenizer passed
 3/synthetic/template passed
 3/synthetic/thinking passed
@@ -668,6 +673,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -688,10 +694,10 @@ xinfer/native/witness.xsh: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK
-xsht check: 1 file in 0.62s (thread time by stage: discover 0.00s, load 0.03s, check 0.24s, lower 0.34s)
-xsht check: 1 file in 0.13s (thread time by stage: discover 0.00s, load 0.02s, check 0.05s, lower 0.05s)
-xsht check: 1 file in 0.04s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lower 0.01s)
-xsht check: 1 file in 0.75s (thread time by stage: discover 0.00s, load 0.03s, check 0.35s, lower 0.35s)
+xsht check: 1 file in 0.15s (thread time by stage: discover 0.00s, load 0.02s, check 0.08s, lower 0.05s)
+xsht check: 1 file in 0.06s (thread time by stage: discover 0.00s, load 0.01s, check 0.03s, lower 0.02s)
+xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
+xsht check: 1 file in 0.17s (thread time by stage: discover 0.00s, load 0.02s, check 0.09s, lower 0.06s)
 4/synthetic/request passed
 4/synthetic/admission passed
 4/synthetic/bounds passed
@@ -787,6 +793,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -807,9 +814,9 @@ xinfer/native/witness.xsh: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK
-xsht check: 1 file in 0.27s (thread time by stage: discover 0.00s, load 0.04s, check 0.14s, lower 0.08s)
-xsht check: 1 file in 0.34s (thread time by stage: discover 0.00s, load 0.03s, check 0.17s, lower 0.12s)
-xsht check: 1 file in 0.32s (thread time by stage: discover 0.00s, load 0.02s, check 0.19s, lower 0.10s)
+xsht check: 1 file in 0.14s (thread time by stage: discover 0.00s, load 0.02s, check 0.07s, lower 0.05s)
+xsht check: 1 file in 0.19s (thread time by stage: discover 0.00s, load 0.02s, check 0.10s, lower 0.06s)
+xsht check: 1 file in 0.24s (thread time by stage: discover 0.00s, load 0.02s, check 0.13s, lower 0.08s)
 5/synthetic/blocks passed
 5/synthetic/prefix-stats passed
 5/synthetic/persist-restart passed
@@ -905,6 +912,7 @@ xinfer/native/glimmer_real_sealed.py: OK
 xinfer/native/glimmer_pin_verify.py: OK
 xinfer/native/glimmer_metadata_fetch.py: OK
 xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
 xinfer/native/real_short.xsh: OK
 xinfer/native/real_short.sh: OK
 xinfer/native/real_manual.xsh: OK
@@ -925,27 +933,28 @@ xinfer/native/witness.xsh: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
 /Users/josh/repos/lab/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK
-xsht check: 1 file in 0.22s (thread time by stage: discover 0.00s, load 0.02s, check 0.11s, lower 0.08s)
-xsht check: 1 file in 0.23s (thread time by stage: discover 0.00s, load 0.02s, check 0.12s, lower 0.08s)
+xsht check: 1 file in 0.18s (thread time by stage: discover 0.00s, load 0.02s, check 0.09s, lower 0.06s)
+xsht check: 1 file in 0.20s (thread time by stage: discover 0.00s, load 0.02s, check 0.11s, lower 0.07s)
 6/http/transport passed (23 scenarios, 23 exact checks, 1 semantic suite)
 xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
 xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
 template vectors: 42 passed, 0 failed, 42 actual rows, 42 cases
-xsht check: 1 file in 0.17s (thread time by stage: discover 0.00s, load 0.04s, check 0.08s, lower 0.06s)
-xsht check: 1 file in 0.39s (thread time by stage: discover 0.00s, load 0.02s, check 0.23s, lower 0.13s)
+xsht check: 1 file in 0.15s (thread time by stage: discover 0.00s, load 0.02s, check 0.07s, lower 0.05s)
+xsht check: 1 file in 0.15s (thread time by stage: discover 0.00s, load 0.02s, check 0.08s, lower 0.05s)
 protocol vectors: 13 passed, 0 failed
-xsht check: 1 file in 0.05s (thread time by stage: discover 0.00s, load 0.01s, check 0.03s, lower 0.01s)
-xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.00s)
+xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lower 0.01s)
+xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)
 xsht check: 1 file in 0.03s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lower 0.01s)
 check ok encode=42 segment=385 decode=62 detok=61
-timing load_ms=4256
-timing encode cases=42 total_ms=84 max_ms=38
-xsht check: 1 file in 0.04s (thread time by stage: discover 0.00s, load 0.01s, check 0.01s, lower 0.01s)
+timing load_ms=1578
+timing encode cases=42 total_ms=42 max_ms=7
+xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.01s, lower 0.01s)
 bf16 fixture: 48 logits max_diff=5e-07 tolerance=1e-05
 glimmer-bf16: 0 failures
-xsht check: 1 file in 0.02s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)
+xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)
 tensor-sdpa: 0 failures; 536 values; max diff to scalar reference=4.993e-06; max windowed-additive pair diff=0.000e+00
-xsht check: 1 file in 0.19s (thread time by stage: discover 0.00s, load 0.02s, check 0.10s, lower 0.07s)
-memory-guard: 0 failures; ticks=6 policy=8
-xsht check: 1 file in 0.22s (thread time by stage: discover 0.00s, load 0.02s, check 0.12s, lower 0.07s)
-ceiling: 0 failures; checks=6
+xsht check: 1 file in 0.15s (thread time by stage: discover 0.00s, load 0.02s, check 0.08s, lower 0.05s)
+memory-guard: 0 failures; ticks=6 policy=9
+xsht check: 1 file in 0.19s (thread time by stage: discover 0.00s, load 0.02s, check 0.10s, lower 0.06s)
+ceiling: 0 failures; checks=21
+CHECK_RC=0

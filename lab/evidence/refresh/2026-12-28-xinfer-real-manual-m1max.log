@@ -1,0 +1,5 @@
+pin verified: 13 files 20587242527 bytes revision a1db109ecb5c61a0d95db69aa093311d5c7a0165
+xsht check: 1 file in 0.24s (thread time by stage: discover 0.00s, load 0.03s, check 0.14s, lower 0.07s)
+memory peak_rss_mb=16690 cap_mb=24576 swap_before="total = 3072.00M  used = 1664.50M  free = 1407.50M  (encrypted)" swap_after="total = 3072.00M  used = 1648.50M  free = 1423.50M  (encrypted)" pressure="System-wide memory free percentage: 95%"
+real-manual: 0 failures; points=243 max_abs=0.00000 max_ratio=0.000 over=0 worst=['sealed.logits.sealed_code[163].top[1437]', 0.4296875, 0.429688, 5.000000000143778e-07]
+MANUAL_RC=0

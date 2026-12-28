@@ -173,6 +173,8 @@ export type Server = {
   generated: Int,
   real: Bool = false,
   today: Str = "",
+  ctx_ceiling: Int = 131072,
+  reply_ceiling: Int = 16384,
 }
 
 ## Parsed server events.
@@ -1022,10 +1024,12 @@ export proc start_server(model: Str, tok: tokenizer.Tokenizer, mode: Str, device
     Ok(value) => value
   }
   let no_requests: Map[Str, Slot] = map.empty()
+  let model_ceiling = cfg.max_position_embeddings
+  let ctx_ceiling = if model_ceiling < 131072 { model_ceiling } else { 131072 }
   Ok(Server(model: model, tok: tok, mode: mode, device: device, cfg: cfg, quant: quant,
             weights: weights, fake_logits: fake_logits, chunk: chunk, eos: [eot, end],
             admit: admit, requests: no_requests, outbox: [], completed: 0, aborted: 0, failed: 0,
-            generated: 0, real: tok.real, today: ""))
+            generated: 0, real: tok.real, today: "", ctx_ceiling: ctx_ceiling, reply_ceiling: 16384))
 }
 
 proc fresh_generation(cfg: glimmer.Config, prompt: List[Int], seed: Int) -> generation.Generation {
@@ -1061,8 +1065,11 @@ export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] 
   if request.model != server.model {
     return Err(error.failure("request-model"))
   }
+  if request.max_tokens > server.reply_ceiling {
+    return Err(error.failure("request-max-tokens"))
+  }
   let prompt = request_prompt(server.tok, request)?
-  if prompt.len() > server.cfg.max_position_embeddings {
+  if prompt.len() > server.ctx_ceiling {
     return Err(error.failure("context-length"))
   }
   let admit = admission.submit(server.admit, id, prompt.len())?
@@ -1083,11 +1090,14 @@ export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
   if request.model != server.model {
     return Err(error.failure("request-model"))
   }
+  if request.max_tokens > server.reply_ceiling {
+    return Err(error.failure("request-max-tokens"))
+  }
   let prompt = request_prompt(server.tok, request)?
   if matched <= 0 or matched >= prompt.len() or restored.offset != matched {
     return Err(error.failure("restore-range"))
   }
-  if prompt.len() > server.cfg.max_position_embeddings {
+  if prompt.len() > server.ctx_ceiling {
     return Err(error.failure("context-length"))
   }
   let admit = admission.submit(server.admit, id, prompt.len())?
@@ -1386,7 +1396,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
     }
     var slot = current
     let request = slot.request
-    if slot.gen.tokens.len() >= request.max_tokens or slot.gen.cache.offset >= s.cfg.max_position_embeddings {
+    if decode_stopped(slot.gen.tokens.len(), request.max_tokens, slot.gen.cache.offset, s.ctx_ceiling) {
       reasons_by_id = reasons_by_id.set(id, "max-tokens")
       continue
     }
@@ -1589,12 +1599,9 @@ export proc take_events(server: Server) -> Events {
 ## One guarded scheduler tick: the next guard state and the server after ticking.
 export type GuardStep = {server: Server, guard: memory.State}
 
-## Apply one host-memory guard step with an explicit available-bytes reading.
-export proc guard_observe(gate: memory.State, available: Int) -> Result[memory.State, Error] {
-  if memory.due(gate) {
-    return memory.observe(gate, available)
-  }
-  Ok(memory.advance(gate))
+## True when a running slot reached its reply-token limit or the context ceiling.
+export pure decode_stopped(generated_tokens: Int, max_tokens: Int, cache_offset: Int, ctx_ceiling: Int) -> Bool {
+  generated_tokens >= max_tokens or cache_offset >= ctx_ceiling
 }
 
 ## Advance the server one tick while driving paused/over_limit from the host-memory guard.
@@ -1602,13 +1609,22 @@ export proc guard_observe(gate: memory.State, available: Int) -> Result[memory.S
 export proc tick_guarded(server: Server, gate: memory.State, paused: Bool, available: Int?) -> Result[GuardStep, Error] {
   var next = gate
   if memory.due(gate) {
+    var sampled = true
     var reading = 0
     if let value = available {
       reading = value
     } else {
-      reading = system.memory()?.available
+      let host = system.memory()?
+      reading = host.available
+      if host.available <= 0 and host.free <= 0 and host.swap_total <= 0 {
+        sampled = false
+      }
     }
-    next = memory.observe(gate, reading)?
+    if sampled {
+      next = memory.observe(gate, reading)?
+    } else {
+      next = memory.advance(gate)
+    }
   } else {
     next = memory.advance(gate)
   }

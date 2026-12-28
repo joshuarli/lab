@@ -1,0 +1,2 @@
+xsht check: 1 file in 0.26s (thread time by stage: discover 0.00s, load 0.05s, check 0.13s, lower 0.07s)
+PROBE_DONE probe16k_m2 peak_rss_mb=16301 cap_mb=16384

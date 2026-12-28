@@ -20,6 +20,33 @@ proc submit_code(s: server.Server, id: Str, body: Str) -> Result[SubmitOutcome, 
   }
 }
 
+proc restored_code(s: server.Server, id: Str, body: Str, matched: Int, cfg: glimmer.Config) -> Result[Str, Error] {
+  let base = generation.cache_empty(cfg)
+  let restored = generation.Cache(layers: base.layers, offset: matched)
+  match server.submit_restored(s, id, body, matched, restored) {
+    Err(e) => Ok(e.message)
+    Ok(_) => Ok("ok")
+  }
+}
+
+proc repeat_text(unit: Str, count: Int) -> Str {
+  var out = ""
+  var block = unit
+  var n = count
+  while n > 0 {
+    if n % 2 == 1 {
+      out += block
+    }
+    block += block
+    n = n / 2
+  }
+  out
+}
+
+proc body_of(content: Str) -> Str {
+  "{\"model\":\"fx\",\"messages\":[{\"role\":\"user\",\"content\":\"" + content + "\"}]}"
+}
+
 proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let tok = tokenizer.parse_tokenizer(root.read_text(p"tok-full.json")?)?
   let cfg = glimmer.parse_config(root.read_text(p"mini-s.json")?)?
@@ -84,5 +111,33 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   }
   emit("http.status", status)?
   emit("http.code", http_code)?
+
+  # Frozen daily Glimmer profile ceilings (LAB-2): context 131072, reply 16384.
+  let profile_cfg = glimmer.parse_config(root.read_text(p"mini-big.json")?)?
+  let profile_quant = glimmer.parse_quant(root.read_text(p"mini-big.quant.json")?)?
+  let profile = server.start_server("fx", tok, "fake", "cpu", profile_cfg, profile_quant, empty_weights, empty_logits, 16, 4)?
+  emit("profile.model_max", profile_cfg.max_position_embeddings)?
+  emit("profile.ctx_ceiling", profile.ctx_ceiling)?
+  emit("profile.reply_ceiling", profile.reply_ceiling)?
+  emit("small.ctx_ceiling", srv.ctx_ceiling)?
+  let boundary_body = body_of(repeat_text("a", 131059))
+  let over_body = body_of(repeat_text("a", 131060))
+  let parsed = server.parse_server_request(profile, boundary_body)?
+  emit("profile.prompt.boundary", (server.request_prompt(tok, parsed)?).len())?
+  let parsed_over = server.parse_server_request(profile, over_body)?
+  emit("profile.prompt.over", (server.request_prompt(tok, parsed_over)?).len())?
+  let boundary = submit_code(profile, "b1", boundary_body)?
+  emit("profile.submit.boundary", boundary.code)?
+  let over = submit_code(profile, "b2", over_body)?
+  emit("profile.submit.over", over.code)?
+  emit("profile.restore.boundary", restored_code(profile, "r1", boundary_body, 512, profile_cfg)?)?
+  emit("profile.restore.over", restored_code(profile, "r2", over_body, 512, profile_cfg)?)?
+  let reply_body_ok = "{\"model\":\"fx\",\"max_tokens\":16384,\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"
+  let reply_body_over = "{\"model\":\"fx\",\"max_tokens\":16385,\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"
+  emit("profile.reply.ok", (submit_code(profile, "m1", reply_body_ok)?).code)?
+  emit("profile.reply.over", (submit_code(profile, "m2", reply_body_over)?).code)?
+  emit("profile.decode.at_ceiling", server.decode_stopped(0, 8, 131072, profile.ctx_ceiling))?
+  emit("profile.decode.below_ceiling", server.decode_stopped(0, 8, 131071, profile.ctx_ceiling))?
+  emit("profile.decode.reply_limit", server.decode_stopped(8, 8, 100, profile.ctx_ceiling))?
   Ok(())
 }

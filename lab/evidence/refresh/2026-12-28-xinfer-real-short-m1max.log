@@ -1,0 +1,5 @@
+pin verified: 13 files 20587242527 bytes revision a1db109ecb5c61a0d95db69aa093311d5c7a0165
+xsht check: 1 file in 0.29s (thread time by stage: discover 0.00s, load 0.05s, check 0.15s, lower 0.08s)
+memory peak_rss_mb=16430 cap_mb=24576
+real-short: 0 failures; points=1134 max_abs=0.00000 max_ratio=0.000 over=0 worst=['logits.qa[162].top[200008]', 0.1171875, 0.117188, 5.000000000005e-07]
+SHORT_RC=0

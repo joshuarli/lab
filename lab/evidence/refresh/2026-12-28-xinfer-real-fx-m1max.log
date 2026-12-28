@@ -1,0 +1,12 @@
+pin verified: 13 files 20587242527 bytes revision a1db109ecb5c61a0d95db69aa093311d5c7a0165
+xsht check: 1 file in 0.18s (thread time by stage: discover 0.00s, load 0.02s, check 0.10s, lower 0.06s)
+server ready port 8000
+fx rc=0 seconds=204
+memory server_peak_rss_mb=16489 cap_mb=24576
+ok--- fx stderr ---
+[notice] [context] skill descriptions shortened: 60; source=compiled default
+
+--- server log ---
+READY 8000
+DONE chats=1 steps=188 port=8000 guard_samples=0 guard_limited=0
+FX_RC=0

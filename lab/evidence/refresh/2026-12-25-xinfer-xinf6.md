@@ -349,3 +349,36 @@ in the [release follow-up record](2026-12-26-xinfer-release.md); transcripts are
   `tools` 0.0, window 0.5625 with 52 of 64 probes differing). The gate now
   runs 66 checks including the BF16 fixture; the BF16 test wraps its isolated
   runs in `timeout 20`.
+
+## XINF-6 close-out (append-only, 2026-12-28)
+
+Closed under the principal's steering of 2026-12-26 (requests 59db8e71 and 14a027a4, quoted in
+the [windowed-causal, guard and 16K record](2026-12-28-xinfer-windowed-guard.md)), on the m1-max
+host only. What closed the earlier gaps:
+
+- Chunked prefill and the BF16 full graph call the generic `tensor.sdpa_windowed` (windowed causal
+  `2048` for sliding layers, unbounded causal `-1` for full-attention layers); no n x n mask list
+  is built. 2K, 8K and 16K chunked probes are exact (0.0 difference) against same-host plain MLX
+  BF16, passing the restored `max(2e-2, 2e-2*abs)` tolerance; the 8K probe-logit criterion is met.
+- The in-server memory guard (policy, `server.tick_guarded`, guarded HTTP listener,
+  `serve_glimmer` floor), the harness `rss_guard.sh` cap and the 2026-12-26 incident are recorded;
+  the in-server guard does not limit on macOS because XSH `system.memory()` reports
+  `available: 0` there, so the harness guard is the effective macOS guard.
+- The real tool-result follow-up turn ran (`tools_followup`, 16 completion tokens matching the
+  host-paired receipt); the SSD restart transcript asserts `prefill_tokens=180`.
+- The daily Glimmer profile ceilings (context 131072, reply 16384) are enforced by the server and
+  unit-tested at the 131072 boundary on a real-shaped config; real context is qualified to 16361
+  tokens against same-host MLX BF16 (largest probe difference 0.000, prefill 257.1 s, decode
+  2.0 tok/s, peak RSS 16335 MB). No 131072-token real run was attempted.
+- Real-model sessions: `real-short` 0 failures 1134 points, `real-manual` 0 failures 243 points,
+  guarded FX turn `fx rc=0 seconds=226` with the FX v0.0.20 binary rebuilt from source on m1-max.
+- Donor BF16 receipts are host-paired (sentry vs m1-max drift up to 0.9375); the m1-max receipts
+  are committed.
+- Still open and listed in the record: `4/metal/multi-turn`, `5/metal/hot-equivalence`,
+  `5/metal/ssd-equivalence` (ledger `6 pending`), the untried 131072-token real run, host-paired
+  receipts and single-run speed arms.
+- Independent review (River DeepSeek reviewer thread, 2026-12-28): the first pass rejected; its
+  findings (131072 ceiling not enforced in the real profile, the three open ledger obligations not
+  listed, record inaccuracies) were resolved and the fix round re-verified (see the record).
+  XINF-7 proposal recorded in [the XINF-7 proposal](2026-12-26-xinfer-xinf7-proposal.md); not
+  started.

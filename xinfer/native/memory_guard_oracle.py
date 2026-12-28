@@ -69,7 +69,8 @@ def main() -> int:
             expect("b" in active, f"tick.{tick}: lane b not admitted after resume {active!r}")
     for p in problems:
         print("FAIL", p)
-    print(f"memory-guard: {len(problems)} failures; ticks=6 policy=8")
+    policy = len([name for name in records if name.startswith("policy.")])
+    print(f"memory-guard: {len(problems)} failures; ticks=6 policy={policy}")
     return 1 if problems else 0
 
 
