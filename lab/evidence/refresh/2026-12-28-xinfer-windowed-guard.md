@@ -64,9 +64,7 @@ Xinfer GPU/MLX runs and builds).
   greedy divergence only where the reference top-2 margin is within the registered near-tie rule
   (`margin <= 2 * tolerance`; `2026-12-25-xinfer-xinf6.md` pre-registered tolerances) and print
   it. On m1-max with host-paired receipts the candidate matched all 16 receipt greedy tokens,
-  including step 6 where the receipt margin is 0.0 (5430 vs 97013). On the 2026-12-26 sentry run
-  (sentry receipts) the candidate picked 97013 at that step and the oracle printed the allowed
-  near-tie divergence.
+  including step 6 where the receipt top-2 margin is 0.0 (5430 vs 97013).
 - **SSD pending assertion.** `real_manual.xsh` emits `prompt_len` and `prefill_tokens` for the
   restored `ssd.second` request; the oracle asserts `prefill_tokens == 692 - 512 == 180`, so a
   server that ignores the restored prefix fails.
@@ -85,15 +83,20 @@ Xinfer GPU/MLX runs and builds).
 
 On 2026-12-26 the 16K xinfer speed arm (`real_speed.xsh`, 16K prompt) on sentry spiked to 30+ GB
 RSS and nearly exhausted the 48 GB shared host; the CoS killed pid 39401. The exact allocation was
-not captured. That build materialized explicit additive attention masks as XSH float lists (the
-full-graph mask for a 16K prompt is 16361 x 16361 = 268M cells: about 2 GB per mask at the P1
-dense 8 bytes per element and about 9 GB before P1). The windowed-causal path removes the n x n
-mask from the BF16 full-graph and chunked paths. Measured after the change (release build,
+not captured. That build's full-graph path materialized an explicit additive attention mask as
+an XSH float list (a 16K prompt gives 16361 x 16361 = 268M cells: about 2 GB per mask at the P1
+dense 8 bytes per element and about 9 GB before P1); the chunked path built masks of n x stored
+cells. The windowed-causal path removes the mask tensor from the BF16 full-graph and chunked
+paths. Measured after the change (release build,
 m1-max, RSS guard): 16K chunked probe peak 16301 MB (cap 16384), 8K chunked probe 16295 MB,
 2K probe 16298 MB, 16K real-context arm 16335 MB (cap 24576), real-short 16430 MB, real-manual
-16690 MB, FX server 16334 MB.
+16690 MB, FX server 16489 MB.
 
-## Results (m1-max, release build ca767e51 + the ceiling commit, guarded)
+## Results (m1-max, release build, guarded)
+
+The probes, the 16K arm, real-short and real-manual ran on ca767e51 (the windowed-causal
+change); `make xinfer-native-check` and the final guarded FX turn ran after the profile-ceiling
+commit 84de57fe.
 
 Host: m1-max (Apple M1 Max, 64 GB). `make xinfer-native-check` on m1-max: 65 passed checks plus
 the zero-failure suites (glimmer-bf16, tensor-sdpa 536 values, memory-guard, ceiling 21 checks),
@@ -151,11 +154,9 @@ argmax 328 equal, all 64 probes within the bound (largest difference 0.000, `com
   with zig 0.17.1 on m1-max (`/Users/josh/repos/fx-0020/zig-out/bin/fx`). The guarded FX turn with
   the profile ceilings in place passed: `fx rc=0 seconds=204`, answer `ok`, server log `READY 8000`
   and `DONE chats=1 steps=188 port=8000 guard_samples=0 guard_limited=0`, server peak RSS
-  16489 MB (cap 24576) (`2026-12-28-xinfer-real-fx-m1max.log`; `2026-12-28-xinfer-real-fx-sentry.out`
-  is the same `ok` answer from the guarded sentry run). `guard_samples=0` because
-  `system.memory().available` is 0 on macOS (see the guard note above). Earlier sentry runs for
-  reference: the 2026-12-26 release turn (`fx rc=0 seconds=274`, unguarded; release record) and a
-  guarded sentry rerun (`fx rc=0 seconds=434`).
+  16489 MB (cap 24576) (`2026-12-28-xinfer-real-fx-m1max.log`). `guard_samples=0` because
+  `system.memory().available` is 0 on macOS (see the guard note above). The 2026-12-26 release
+  turn on sentry (`fx rc=0 seconds=274`, unguarded) is recorded in the release record.
 
 ## Remaining gaps (honest)
 
@@ -175,13 +176,16 @@ argmax 328 equal, all 64 probes within the bound (largest difference 0.000, `com
 - **In-server guard does not limit on macOS:** XSH `system.memory()` reports `available: 0` on
   macOS, so the server-side loop only uses it where the host reports memory (Linux); on macOS the
   harness `rss_guard.sh` (abort over cap, sampled peak recorded) is the effective guard. The guard
-  is a sampled maximum (0.5 s), not the instantaneous peak.
+  is a sampled maximum (0.5 s), not the instantaneous peak. The host-sampling branch of
+  `tick_guarded` is typechecked and was exercised with an unsampled macOS reading in the FX turn
+  but has no Linux runtime test.
 - **Decode stop at the profile ceiling** is unit-tested at the predicate boundary; no real-model
   generation was run up to the ceiling.
-- **Daily profile defaults:** the two ceilings are enforced in the server; the profile's sampling
-  defaults (temperature 1 / top-p .95 / top-k 20) and the four-slot sizing are still set by the
-  caller (`serve_glimmer` arguments and per-request values); wire defaults are temperature 0,
-  top-p 1, top-k 0.
+- **Daily profile defaults:** the two ceilings are enforced in the server (the direct
+  `generation.generate`/`forward_cached` API stays bounded by `cfg.max_position_embeddings`);
+  the profile's sampling defaults (temperature 1 / top-p .95 / top-k 20) and the four-slot sizing
+  are still set by the caller (`serve_glimmer` arguments and per-request values); wire defaults
+  are temperature 0, top-p 1, top-k 0.
 - `real_short.xsh` uses chunked prefill only above 4096 tokens; the committed real-short cases
   are shorter, and the 16K arm covers chunked prefill at length.
 - Speed arms are single-run upper bounds on a shared host; XINF-7 optimization is not started.

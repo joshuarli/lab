@@ -371,7 +371,8 @@ host only. What closed the earlier gaps:
   tokens against same-host MLX BF16 (largest probe difference 0.000, prefill 257.1 s, decode
   2.0 tok/s, peak RSS 16335 MB). No 131072-token real run was attempted.
 - Real-model sessions: `real-short` 0 failures 1134 points, `real-manual` 0 failures 243 points,
-  guarded FX turn `fx rc=0 seconds=226` with the FX v0.0.20 binary rebuilt from source on m1-max.
+  guarded FX turn `fx rc=0 seconds=204` (peak RSS 16489 MB) with the FX v0.0.20 binary rebuilt
+  from source on m1-max.
 - Donor BF16 receipts are host-paired (sentry vs m1-max drift up to 0.9375); the m1-max receipts
   are committed.
 - Still open and listed in the record: `4/metal/multi-turn`, `5/metal/hot-equivalence`,
