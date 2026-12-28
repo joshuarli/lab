@@ -1,0 +1,14 @@
+{
+  "src/sema/check/pattern.rs": {
+    "before_git_blob": "1c46c7321f1f55831b9022f3c331d468e881162a",
+    "after_git_blob": "ffbf9f043297a12897064bb8e6635f3c09cbb34f",
+    "before_sha256": "0ca33e22cb924bc701b7d85029019299e3a5ad32888c9fe50d00cbb330868d67",
+    "after_sha256": "3a33f0e677a79586b5102d2efb7af92c5904cad9a71aa5fc1c0577c54b622e26"
+  },
+  "src/sema/check/stmt.rs": {
+    "before_git_blob": "3607c904deaf70884ef94c1ef72cbe6f85c6f866",
+    "after_git_blob": "694af6c959803a2e901bf299de6f994e09212cd0",
+    "before_sha256": "fb699eea51de06ed7277a87ed37d09bebe9d2922df022fee24ddf3f76706dfa6",
+    "after_sha256": "ed8dfc9dceeb12b8cc94c460ee1f2a0f5df74fecf6ecb6a7530fc47297395e45"
+  }
+}
