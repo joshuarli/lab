@@ -1,0 +1,8 @@
+{
+  "previous_manifest": "fc0b68b5d092d6c6542df8feab536882eacbe43d16914a7a7904d7dac64c4e27",
+  "new_manifest": "fc62fff7cd42da318f3b6a01ffca257df05ef6b3c7c82f2926c717d0d9123c92",
+  "previous_function_parser": "eeb13ed62bdde6fc2ac7a4dc93fdf5a68b7ba451428c8598385848b084e5b908",
+  "new_function_parser": "2d4a81ccd5ca6e52420166d0a7638db5a58adcb6e5b4714569a9b09010ef567f",
+  "patch": "--- a/function_parser.xsh\n+++ b/function_parser.xsh\n@@ -16,6 +16,7 @@\n \n pure refuse(reason: Str) -> FunctionParse { FunctionParse(false, reason, null, []) }\n \n+## Validate a bounded source identifier token shared by control parsing.\n export pure name_token(t: lexer.Token) -> Bool {\n   return false when t.tag != 0 or t.lexeme.is_empty()\n   for i in range(t.lexeme.byte_len()) {\n",
+  "disposition": "mandatory exported name_token documentation only; actual prior receipt in source-check-v2-failure.json, no semantic or gate changes"
+}

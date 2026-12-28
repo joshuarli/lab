@@ -1,0 +1,24 @@
+{
+  "previous_manifest": "d52a834e43da61a0e81f5a77ca12d4e082b431ddbddbbb7223351ad9a9ae4a85",
+  "new_manifest": "fc0b68b5d092d6c6542df8feab536882eacbe43d16914a7a7904d7dac64c4e27",
+  "previous_pipeline": "3f867acd63247912438dd84dece688305146300cee462e19ad63ddf6725ab342",
+  "new_pipeline": "7f98c2cb8f3d1d9725e10e7f37fb70a1e84bb21e99918008005bfba047d4bafa",
+  "patch": "--- a/pipeline.xsh\n+++ b/pipeline.xsh\n@@ -704,8 +704,7 @@\n     # verification, not merely during later execution-shape authentication.\n     if row.op in [\"bytes-range\",\"bytes-utf8\",\"str-list-new\",\"str-list-append\",\"str-list-join\",\"utf8-err-pop\"] {\n       return false unless row.kind == \"\" and row.data.is_empty()\n-      if row.op == \"utf8-err-pop\" { return false unless row.arg > 1 }\n-      else { return false unless row.arg == 0 }\n+      if row.op == \"utf8-err-pop\" { return false unless row.arg > 1 } else { return false unless row.arg == 0 }\n     }\n     if row.op in [\"jump\", \"jump-false-pop\", \"and-skip\", \"or-skip\", \"fallback-skip\", \"utf8-err-pop\"] {\n       return false when row.arg <= 0 - limit or row.arg >= limit or i + row.arg < 0 or i + row.arg >= limit\n",
+  "receipt": {
+    "args": [
+      "check",
+      "--format",
+      "json",
+      "compare_modes.xsh"
+    ],
+    "route": "default",
+    "rc": 2,
+    "guard": null,
+    "low_kib": 4704384,
+    "stdout_sha": "5745e5d758383ecbe7c90a7868452c5c3a634e74fe393d0552a0ac06c8d78268",
+    "stderr_sha": "3f3603ad62ed96e25f6f912d4f6adec5aaf73979fb519adc76bd233cc79ffb78",
+    "stdout_b64": "eyJjb2RlIjoicGFyc2UubW9kdWxlLWxvYWQiLCJzZXZlcml0eSI6ImVycm9yIiwibWVzc2FnZSI6ImZhaWxlZCB0byBsb2FkIG1vZHVsZSIsImZpbGUiOiJjb21wYXJlX21vZGVzLnhzaCIsInN0YXJ0X2xpbmUiOjEsInN0YXJ0X2NvbHVtbiI6MSwiZW5kX2xpbmUiOjIsImVuZF9jb2x1bW4iOjEsImxhYmVscyI6W3sic3R5bGUiOiJwcmltYXJ5IiwiZmlsZSI6ImNvbXBhcmVfbW9kZXMueHNoIiwic3RhcnRfbGluZSI6MSwic3RhcnRfY29sdW1uIjoxLCJlbmRfbGluZSI6MiwiZW5kX2NvbHVtbiI6MSwidGV4dCI6ImBwaXBlbGluZS54c2hgIGhhcyBwYXJzZSBlcnJvcnMifV0sIm5vdGVzIjpbXSwiaGVscHMiOltdLCJmaXhlcyI6W119CnsiY29kZSI6InBhcnNlLmRldGFjaGVkLWVsc2UiLCJzZXZlcml0eSI6ImVycm9yIiwibWVzc2FnZSI6ImBlbHNlYCBtdXN0IGJlIG9uIHRoZSBzYW1lIGxpbmUgYXMgdGhlIGB9YCB0aGF0IGNsb3NlcyB0aGUgYGlmYCBibG9jayIsImZpbGUiOiJwaXBlbGluZS54c2giLCJzdGFydF9saW5lIjo3MDgsInN0YXJ0X2NvbHVtbiI6NywiZW5kX2xpbmUiOjcwOCwiZW5kX2NvbHVtbiI6MTEsImxhYmVscyI6W3sic3R5bGUiOiJwcmltYXJ5IiwiZmlsZSI6InBpcGVsaW5lLnhzaCIsInN0YXJ0X2xpbmUiOjcwOCwic3RhcnRfY29sdW1uIjo3LCJlbmRfbGluZSI6NzA4LCJlbmRfY29sdW1uIjoxMSwidGV4dCI6ImEgbmV3bGluZSBiZWZvcmUgYGVsc2VgIGVuZHMgdGhlIGBpZmAgc3RhdGVtZW50In1dLCJub3RlcyI6WyJ0aGUgcnVsZTogYSBuZXdsaW5lIGVuZHMgdGhlIGBpZmAgc3RhdGVtZW50IGF0IGl0cyBgfWAsIGFuZCBubyBzdGF0ZW1lbnQgYmVnaW5zIHdpdGggYGVsc2VgIl0sImhlbHBzIjpbImpvaW4gYGVsc2VgIHRvIHRoZSBjbG9zaW5nIGB9YCIsInRoZSBsaW5lIGJlY29tZXM6IGBpZiByb3cub3AgPT0gXCJ1dGY4LWVyci1wb3BcIiB7IHJldHVybiBmYWxzZSB1bmxlc3Mgcm93LmFyZyA+IDEgfSBlbHNlIHsgcmV0dXJuIGZhbHNlIHVubGVzcyByb3cuYXJnID09IDAgfWAiXSwiZml4ZXMiOlt7Im1lc3NhZ2UiOiJqb2luIGBlbHNlYCB0byB0aGUgY2xvc2luZyBgfWAiLCJmaWxlIjoicGlwZWxpbmUueHNoIiwic3RhcnRfbGluZSI6NzA3LCJzdGFydF9jb2x1bW4iOjY5LCJlbmRfbGluZSI6NzA4LCJlbmRfY29sdW1uIjoxMSwic3RhcnRfb2Zmc2V0Ijo0MzYxMiwiZW5kX29mZnNldCI6NDM2MjQsInJlcGxhY2VtZW50IjoifSBlbHNlIn1dfQo=",
+    "stderr_b64": "eHNodCBjaGVjazogMSBmaWxlIGluIDAuMDVzICh0aHJlYWQgdGltZSBieSBzdGFnZTogZGlzY292ZXIgMC4wMHMsIGxvYWQgMC4wNXMpCg=="
+  },
+  "disposition": "pinned checker prescribed } else same-line formatting only; no target execution, no gate change; retry pending peer re-review"
+}

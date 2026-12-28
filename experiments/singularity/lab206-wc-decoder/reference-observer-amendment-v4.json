@@ -1,0 +1,23 @@
+{
+  "previous_manifest": "fc62fff7cd42da318f3b6a01ffca257df05ef6b3c7c82f2926c717d0d9123c92",
+  "new_manifest": "5b1889e1e62e2ed066ad1ec2fdbaea1db98da84233dd5a947bbc1f03ef239b19",
+  "previous_controller": "2babb615d931508f7238377514a0db100c440e2c702e4ca0f019ec7642799b90",
+  "new_controller": "a22c0e3b6be470ebc808a8edb6e512b78aba4b33a1992d4a21cfd55e428e6b92",
+  "receipt": {
+    "args": [
+      "check",
+      "/tmp/lab206-wc-decoder/raw-v3/valid-fallback-skips-fault.xsh"
+    ],
+    "route": "default",
+    "rc": 2,
+    "guard": null,
+    "low_kib": 4685972,
+    "stdout_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha": "69f08705699cc24501f3cdaffe701328f0b581eaac3b2c9368b644b94916a9ad",
+    "stdout_b64": "",
+    "stderr_b64": "ZXJyW2NoZWNrLnVucmVzb2x2ZWQtY2FsbF06IHVucmVzb2x2ZWQgcHVyZSBmdW5jdGlvbiBjYWxsIGBwcmludGAKICAvdG1wL2xhYjIwNi13Yy1kZWNvZGVyL3Jhdy12My92YWxpZC1mYWxsYmFjay1za2lwcy1mYXVsdC54c2g6MTI6MQogIHByaW50KGpzb24uZW5jb2RlKG1haW4oKSk/KQogIF5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXiB1bnJlc29sdmVkIHB1cmUgZnVuY3Rpb24gY2FsbApub3RlOiBgcHJpbnRgIGlzIGEgY29tbWFuZCwgbm90IGEgZnVuY3Rpb247IGl0cyBhcmd1bWVudHMgYXJlIHdvcmRzCmhlbHA6IHBhc3MgdGhlIHZhbHVlIGFzIGEgdHlwZWQgY29tbWFuZCBhcmd1bWVudCAtPiBwcmludCAoanNvbi5lbmNvZGUobWFpbigpKT8pCnhzaHQgY2hlY2s6IDEgZmlsZSBpbiAwLjAycyAodGhyZWFkIHRpbWUgYnkgc3RhZ2U6IGRpc2NvdmVyIDAuMDBzLCBsb2FkIDAuMDJzLCBjaGVjayAwLjAwcykK"
+  },
+  "patch": "--- a/run.py\n+++ b/run.py\n@@ -78,7 +78,15 @@\n  # LAB205 already independently ran all 339; only prospectively added controls and named prior case need fresh direct actual replay.\n  for f in (F/'owned-controls.json',F/'superseded-case.json'):\n   for c in json.loads(f.read_text()):\n-   ident=c['id'];p=E/(ident+'.xsh');p.write_text(c['source'])\n+   ident=c['id'];p=E/(ident+'.xsh')\n+   source=c['source']\n+   model_observer='print(json.encode(main())?)\\n'\n+   # The pinned ordinary product uses a command argument, not a glued call.\n+   # Match LAB205's actual `print ${json.encode(...) ?}` interpolation syntax.\n+   if source.endswith(model_observer):\n+    source=source[:-len(model_observer)]+'print ${json.encode(main())?}\\n'\n+   else:assert ident=='unsupported-bytes-slice' and source.endswith('print main()\\n')\n+   p.write_text(source)\n    for route in ('default','forced'):\n     malformed=c['oracle']=='refuse'\n     out,err=run(f'ref-{ident}.check.{route}',['check',p],route,checker=True,expected=2 if malformed else 0)\n",
+  "actual_LAB205_observer": "print ${json.encode({id: \"lab95:lead-2\", clean: d2.clean, marked: d2.marked})?}",
+  "disposition": "adapt only exact command observer suffix for actual pinned reference; all common compiler sources, fixtures and oracle unchanged; no target execution"
+}
