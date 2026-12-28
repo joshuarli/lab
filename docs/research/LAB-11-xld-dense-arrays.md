@@ -162,3 +162,24 @@ against 129,169 B (+32.0%) and decode into 212,040 B against 678,472 B
 image is a write-once cache artifact and warm-hit decode allocation and
 retained memory are the figures that matter. Evidence:
 `lab/evidence/refresh/2026-12-27-xsh717-dense-image.md`.
+
+### Proposed follow-up (2026-12-28): dense `Bool` scalar lists
+
+Not started; proposed to the XSH captain for a queue slot. XSH `TODO.md` has
+no dense `UInt`/`Float`/`Bool` ticket. XLD main `ff3598c` uses `List[Bool]`
+in 40 source lines: `resolve/gc.xsh` (per-object section `flags` and
+`live: List[List[Bool]]`), `resolve/comdat.xsh` (`gone` per section,
+`redirect` per symbol), `resolve/icf.xsh`, `layout/thunks.xsh`,
+`report/trace.xsh`, `linker/versioning.xsh`, `resolve/select.xsh`,
+`layout/merge.xsh`, `version/pattern.xsh`, `version/assign.xsh`,
+`resolve/needed.xsh`, `script/tokens.xsh` (`List[Float]` has 1 line,
+`List[UInt]` none). Today a `List[Bool]` element is a 32-byte `LoweredValue`,
+so a per-symbol `redirect` list of a few thousand symbols is ~100 KB against
+~1 bit per element dense. The follow-up would mirror P1/XSH-717: a
+`DenseList::Bools` variant with a bitmap (or byte) buffer at the same
+16-element threshold, the same copy-on-write and borrow-only read rules, the
+same tagged image row and width/bitmap-length validation, and dense-Bool
+affinity kernels on the reduced-kernel harness; expected to matter for the
+per-symbol lists more than the per-section ones (many objects have fewer
+than 16 sections). No measurement yet; it needs the XSH captain's approval
+and a slot in his queue before any work.
