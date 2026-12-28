@@ -181,5 +181,12 @@ so a per-symbol `redirect` list of a few thousand symbols is ~100 KB against
 same tagged image row and width/bitmap-length validation, and dense-Bool
 affinity kernels on the reduced-kernel harness; expected to matter for the
 per-symbol lists more than the per-section ones (many objects have fewer
-than 16 sections). No measurement yet; it needs the XSH captain's approval
-and a slot in his queue before any work.
+than 16 sections). The XSH captain queued it as XSH-725 (P2, after the native-lex admission
+campaign). Baseline sizing on pinned release `12ec751eb` (`xld-perf/dense-bool-proposal/`):
+a 1,000,000-element `List[Bool]` comprehension peaks at 33,565,084 B and
+allocates 33,572,679 B (32 B per element), against 8,399,260 B for the dense
+`List[Int]` control; iterating it costs the same as building it. A per-symbol
+`redirect`-like list costs 96 KB at 3,000 elements and 3.2 MB at 100,000;
+10,000 x 40 Bool rows peak at 23,761,308 B. A bitmap at one bit per element
+would be 125,000 B for the 1M buffer (about 268x less); the dense figures are
+projections, not measurements, and the prototype is not built.
