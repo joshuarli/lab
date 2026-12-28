@@ -703,7 +703,7 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
       tr = record_mode(tr, f"layer{li}.v", v_h, trace, 1)?
     }
     let joined = if cfg.dtype == "bf16" {
-      let attn_window = if kind == "full_attention" { seq } else { cfg.sliding_window }
+      let attn_window = if kind == "full_attention" { -1 } else { cfg.sliding_window }
       attention_windowed(q_h, k_h, v_h, attn_window, attn_scale, heads, seq, dim)?
     } else {
       let mask = attention_mask(seq, cfg.sliding_window, kind == "full_attention", device)?

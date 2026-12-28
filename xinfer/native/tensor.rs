@@ -818,7 +818,7 @@ impl Tensor {
             return Err(Fault::Dtype);
         }
         let window = i32::try_from(window).map_err(|_| Fault::Shape)?;
-        if window < 1 {
+        if window == 0 || window < -1 {
             return Err(Fault::Shape);
         }
         let q = self.shape();

@@ -12,7 +12,7 @@ proc additive_mask(tq: Int, tkv: Int, window: Int) -> List[Float] {
   for i in range(tq) {
     let aligned = tkv - tq + i
     for j in range(tkv) {
-      if j <= aligned and aligned - j < window {
+      if j <= aligned and (window < 0 or aligned - j < window) {
         values += [0.0]
       } else {
         values += [-1.0e30]

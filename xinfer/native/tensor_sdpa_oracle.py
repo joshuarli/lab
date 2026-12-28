@@ -30,11 +30,15 @@ VALID = [
     ("w_across", 2, 1, 3, 8, 4, 4, 0.375),
     ("w_last", 2, 1, 3, 8, 4, 8, None),
     ("w_big_window", 2, 1, 3, 8, 4, 9, None),
+    ("w_unbounded", 2, 1, 5, 9, 4, -1, None),
+    ("w_unbounded_small_q", 2, 1, 5, 137, 4, -1, None),
+    ("w_unbounded_wide", 4, 2, 5, 211, 8, -1, None),
 ]
 
 INVALID = [
     ("window_zero", 2, 1, 2, 4, 4, 0, 1.0, "tensor-shape"),
     ("window_negative", 2, 1, 2, 4, 4, -3, 1.0, "tensor-shape"),
+    ("window_minus_two", 2, 1, 2, 4, 4, -2, 1.0, "tensor-shape"),
     ("heads_indivisible", 3, 2, 2, 4, 4, 2, 1.0, "tensor-shape"),
     ("keys_shorter", 2, 1, 5, 3, 4, 2, 1.0, "tensor-shape"),
     ("scale_nonfinite", 2, 1, 2, 4, 4, 2, 1.0e100, "tensor-nonfinite"),
@@ -49,11 +53,12 @@ def gen(path: Path) -> None:
         k = [round(rng.uniform(-2.0, 2.0), 5) for _ in range(kv_heads * tkv * dim)]
         v = [round(rng.uniform(-2.0, 2.0), 5) for _ in range(kv_heads * tkv * dim)]
         # Give out-of-window keys a large value so mask leaks are visible.
-        for j in range(kv_heads * tkv):
-            pos = j % tkv
-            if tkv - pos > window:
-                for d in range(dim):
-                    v[j * dim + d] = 40.0 + d
+        if window >= 0:
+            for j in range(kv_heads * tkv):
+                pos = j % tkv
+                if tkv - pos > window:
+                    for d in range(dim):
+                        v[j * dim + d] = 40.0 + d
         valid.append({
             "name": name, "heads": heads, "kv_heads": kv_heads, "tq": tq, "tkv": tkv,
             "dim": dim, "window": window, "scale": scale_override if scale_override is not None else dim ** -0.5,
@@ -73,7 +78,7 @@ def gen(path: Path) -> None:
 
 
 def visible(aligned: int, j: int, window: int) -> bool:
-    return j <= aligned and aligned - j < window
+    return j <= aligned and (window < 0 or aligned - j < window)
 
 
 def reference(case: dict) -> list[float]:

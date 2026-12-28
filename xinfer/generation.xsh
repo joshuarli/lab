@@ -583,7 +583,7 @@ proc chunk_mask(n: Int, stored: Int, offset: Int, window: Int, full: Bool, devic
 
 proc donor_window_attention(q_ready: Tensor, keys_all: Tensor, values_all: Tensor, old_len: Int, n: Int,
                            heads: Int, kv_heads: Int, dim: Int, window: Int, scale: Float) -> Result[Tensor, Error] {
-  let keep_old = if old_len > window - 1 { window - 1 } else { old_len }
+  let keep_old = if window < 0 { old_len } else if old_len > window - 1 { window - 1 } else { old_len }
   let len_all = old_len + n
   var keys_attn = keys_all
   var values_attn = values_all
@@ -700,7 +700,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     }
     new_layers += [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]
     let joined = if cfg.dtype == "bf16" {
-      let window_arg = if kind == "full_attention" { len_all } else { window }
+      let window_arg = if kind == "full_attention" { -1 } else { window }
       donor_window_attention(q_ready, keys_all, values_all, old.length, n, heads, kv_heads, dim,
         window_arg, attn_scale)?
     } else {
