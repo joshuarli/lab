@@ -1,0 +1,30 @@
+{
+  "stuff-check-clean": {
+    "exit_code": 0,
+    "raw_stdout": "{\"diagnostics\":[],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [],
+      "unresolved": 0
+    }
+  },
+  "stuff-check-entry-control": {
+    "exit_code": 1,
+    "raw_stdout": "{\"diagnostics\":[\"TS2322\"],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [
+        "TS2322"
+      ],
+      "unresolved": 0
+    }
+  },
+  "stuff-check-module-control": {
+    "exit_code": 1,
+    "raw_stdout": "{\"diagnostics\":[\"TS2322\"],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [
+        "TS2322"
+      ],
+      "unresolved": 0
+    }
+  }
+}

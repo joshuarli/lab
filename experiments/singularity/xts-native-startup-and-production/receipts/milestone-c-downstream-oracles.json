@@ -1,0 +1,230 @@
+{
+  "tool": "xts-downstream-oracles-mC",
+  "suites": {
+    "stuff_dashboard_transpile": {
+      "xts_exit": 0,
+      "all_syntax_ok": true,
+      "corrupt_control_rejected": true,
+      "files": {
+        "app.ts": {
+          "emitted_exists": true,
+          "ts_bytes": 25675,
+          "xts_js_bytes": 19613,
+          "tsrs_committed_js_bytes": 25087,
+          "node_syntax_ok": true,
+          "node_syntax_err": ""
+        },
+        "atlas.ts": {
+          "emitted_exists": true,
+          "ts_bytes": 52337,
+          "xts_js_bytes": 38699,
+          "tsrs_committed_js_bytes": 55342,
+          "node_syntax_ok": true,
+          "node_syntax_err": ""
+        },
+        "lines.ts": {
+          "emitted_exists": true,
+          "ts_bytes": 23544,
+          "xts_js_bytes": 17875,
+          "tsrs_committed_js_bytes": 22081,
+          "node_syntax_ok": true,
+          "node_syntax_err": ""
+        },
+        "search.ts": {
+          "emitted_exists": true,
+          "ts_bytes": 742,
+          "xts_js_bytes": 524,
+          "tsrs_committed_js_bytes": 645,
+          "node_syntax_ok": true,
+          "node_syntax_err": ""
+        },
+        "stack.ts": {
+          "emitted_exists": true,
+          "ts_bytes": 6186,
+          "xts_js_bytes": 4722,
+          "tsrs_committed_js_bytes": 5967,
+          "node_syntax_ok": true,
+          "node_syntax_err": ""
+        },
+        "weight.ts": {
+          "emitted_exists": true,
+          "ts_bytes": 25416,
+          "xts_js_bytes": 17544,
+          "tsrs_committed_js_bytes": 22756,
+          "node_syntax_ok": true,
+          "node_syntax_err": ""
+        }
+      }
+    },
+    "stuff_catalog_iife_bundle": {
+      "xts_exit": 0,
+      "bun_exit": 0,
+      "xts_bytes": 37132,
+      "bun_bytes": 45671,
+      "xts_syntax_ok": true,
+      "bun_syntax_ok": true,
+      "xts_behavior": {
+        "ran": true,
+        "box_hidden": false,
+        "browse_open": true,
+        "q_ser": {
+          "visible": [
+            "serde",
+            "serde_json"
+          ],
+          "empty_hidden": true
+        },
+        "q_rustix": {
+          "visible": [
+            "rustix"
+          ],
+          "empty_hidden": true
+        },
+        "q_none": {
+          "visible": [],
+          "empty_hidden": false
+        }
+      },
+      "bun_behavior": {
+        "ran": true,
+        "box_hidden": false,
+        "browse_open": true,
+        "q_ser": {
+          "visible": [
+            "serde",
+            "serde_json"
+          ],
+          "empty_hidden": true
+        },
+        "q_rustix": {
+          "visible": [
+            "rustix"
+          ],
+          "empty_hidden": true
+        },
+        "q_none": {
+          "visible": [],
+          "empty_hidden": false
+        }
+      },
+      "behavior_match": true,
+      "corrupt_control_detected": true
+    },
+    "stuff_worker_transpile_esm": {
+      "xts_exit": 0,
+      "all_esm_syntax_ok": true,
+      "corrupt_control_rejected": true,
+      "files": {
+        "entry.ts": {
+          "exists": true,
+          "bytes": 31890,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        },
+        "src/coordinator.ts": {
+          "exists": true,
+          "bytes": 22683,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        },
+        "src/gateway.ts": {
+          "exists": true,
+          "bytes": 7123,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        },
+        "src/runtime-types.ts": {
+          "exists": true,
+          "bytes": 10,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        },
+        "src/s3.ts": {
+          "exists": true,
+          "bytes": 4430,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        },
+        "src/sigv4.ts": {
+          "exists": true,
+          "bytes": 1990,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        },
+        "src/telemetry.ts": {
+          "exists": true,
+          "bytes": 2461,
+          "node_esm_syntax_ok": true,
+          "err": ""
+        }
+      }
+    },
+    "voxl_web_and_sourcemap_oracle": {
+      "all_voxl_syntax_ok": true,
+      "bundles": {
+        "client": {
+          "xts_exit": 0,
+          "bun_exit": 0,
+          "xts_bytes": 43973,
+          "bun_bytes": 54559,
+          "xts_syntax_ok": true,
+          "bun_syntax_ok": true,
+          "err": ""
+        },
+        "worker": {
+          "xts_exit": 0,
+          "bun_exit": 0,
+          "xts_bytes": 7550,
+          "bun_bytes": 9724,
+          "xts_syntax_ok": true,
+          "bun_syntax_ok": true,
+          "err": ""
+        },
+        "audio": {
+          "xts_exit": 0,
+          "bun_exit": 0,
+          "xts_bytes": 1150,
+          "bun_bytes": 1545,
+          "xts_syntax_ok": true,
+          "bun_syntax_ok": true,
+          "err": ""
+        },
+        "mic": {
+          "xts_exit": 0,
+          "bun_exit": 0,
+          "xts_bytes": 442,
+          "bun_bytes": 608,
+          "xts_syntax_ok": true,
+          "bun_syntax_ok": true,
+          "err": ""
+        }
+      },
+      "sourcemap_oracle": {
+        "emit_exit": 0,
+        "valid_map_ok": true,
+        "corrupt_map_rejected": true,
+        "good_detail": {
+          "ok": true,
+          "mapped_lines": 2,
+          "marker_hits": [
+            {
+              "marker": "function add",
+              "genLine": 0,
+              "srcLine": 0
+            },
+            {
+              "marker": "const answer",
+              "genLine": 1,
+              "srcLine": 3
+            }
+          ]
+        },
+        "bad_detail": {
+          "ok": false,
+          "error": "[eval]:35\n  if (sLine < 0 || sLine >= srcLines.length) throw new Error(`out-of-range source line ${sLine} at emitted line ${i}`);\n                                             ^\n\nError: out-of-range source line 10 at emitted line 0\n    at [eval]:35:52\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_string:74:3\n\nNode.js v22.23.5"
+        }
+      }
+    }
+  },
+  "all_passed": true
+}

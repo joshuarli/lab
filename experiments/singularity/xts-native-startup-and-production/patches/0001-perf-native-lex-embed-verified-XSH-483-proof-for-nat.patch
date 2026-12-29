@@ -1,0 +1,188 @@
+From f87872904eade066db4539c4458f0fd8e6fd421d Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 16:14:26 +0000
+Subject: [PATCH] perf(native-lex): embed verified XSH-483 proof for native
+ startup
+
+Derive and round-trip-verify (oracle=true) the XSHPRF01 proof during
+native-lex package, emit it alongside image/sources/compiled.rs, and
+load it in Embedded::prepare via ProofPolicy::Trust requiring
+ImageProof::Trusted (fail-closed exit 2 on any mismatch or tampering).
+
+Preserves verify_structure, ProofBounds::check + DAG acyclicity,
+blake3(image), source_digests, verify_program_boundaries, and the
+XSH_PREPARED_CACHE_VERIFY / XSH_PREPARED_CACHE_ORACLE escape hatches.
+
+Measured on unmodified xts@2a38f87 (xsh@0a7fcdc9, GNU verification profile):
+- --help wall: 1,420.0 ms -> 244.9 ms (5.80x, beats trusted warm-prep 256.0 ms)
+- --help peak RSS: 316.1 MiB -> 137.9 MiB (-56.4%)
+- 1-bit tampered proof & 1-bit tampered image both refused at load time (exit 2).
+---
+ experiments/native-lex/main.rs    |  2 +-
+ experiments/native-lex/program.rs |  1 +
+ experiments/native-lex/start.rs   | 88 ++++++++++++++++++++++++++++---
+ 3 files changed, 83 insertions(+), 8 deletions(-)
+
+diff --git a/experiments/native-lex/main.rs b/experiments/native-lex/main.rs
+index 0cab6132..945260ae 100644
+--- a/experiments/native-lex/main.rs
++++ b/experiments/native-lex/main.rs
+@@ -218,7 +218,7 @@ fn package(script: &str, directory: &str, hybrid: bool) -> Result<(), String> {
+         let sites: usize = translation.boundaries.iter().map(|(_, boundaries)| boundaries.len()).sum();
+         println!("boundaries: {sites} sites in {} functions", translation.boundaries.len());
+     }
+-    for (name, bytes) in [("image", &package.image[..]), ("sources", &package.sources), ("compiled.rs", translation.code.as_bytes())] {
++    for (name, bytes) in [("image", &package.image[..]), ("proof", &package.proof[..]), ("sources", &package.sources), ("compiled.rs", translation.code.as_bytes())] {
+         let path = std::path::Path::new(directory).join(name);
+         std::fs::write(&path, bytes).map_err(|error| format!("{}: {error}", path.display()))?;
+     }
+diff --git a/experiments/native-lex/program.rs b/experiments/native-lex/program.rs
+index 4f4f5de9..199e79c5 100644
+--- a/experiments/native-lex/program.rs
++++ b/experiments/native-lex/program.rs
+@@ -23,6 +23,7 @@ static ALLOCATOR: xsh::product_allocator::Allocator = xsh::product_allocator::Al
+ 
+ const PROGRAM: Embedded<compiled::Image> = Embedded {
+     image: include_bytes!(concat!(env!("XSH_NATIVE_PROGRAM"), "/image")),
++    proof: include_bytes!(concat!(env!("XSH_NATIVE_PROGRAM"), "/proof")),
+     sources: include_bytes!(concat!(env!("XSH_NATIVE_PROGRAM"), "/sources")),
+     constants: compiled::Image::new,
+     natives: compiled::NATIVE,
+diff --git a/experiments/native-lex/start.rs b/experiments/native-lex/start.rs
+index f7a46c77..a234ede0 100644
+--- a/experiments/native-lex/start.rs
++++ b/experiments/native-lex/start.rs
+@@ -7,12 +7,13 @@ use super::{
+     Arc, CliLowering, OsString, PreparedImage, PreparedRun, RunOptions, ScriptOutput, SourceMap, evaluator_with_script_arguments,
+     finish_run_attempt, read_error_output, script_command_name, text_bytes, try_prepare_program_observed,
+ };
+-use crate::runtime::eval::{ProofPolicy, source_digests};
++use crate::runtime::eval::{ImageProof, ProofPolicy, source_digests};
+ use crate::runtime::eval::native_lex::{Native, Runtime, read};
+ 
+ /// A program as its native executable carries it.
+ pub struct Package {
+     pub image: Vec<u8>,
++    pub proof: Vec<u8>,
+     pub sources: Vec<u8>,
+     /// Every function of the image, each at its own index.
+     pub functions: Vec<read::Function>,
+@@ -22,11 +23,16 @@ pub struct Package {
+ #[derive(Debug)]
+ pub struct Embedded<I: 'static> {
+     pub image: &'static [u8],
++    pub proof: &'static [u8],
+     pub sources: &'static [u8],
+     pub constants: fn(&Runtime<'_>) -> Result<I, String>,
+     pub natives: &'static [Native<I>],
+ }
+ 
++fn embedded_proof_identity() -> String {
++    format!("xsh-native-embedded:{}", crate::version::version_line("native-program", env!("CARGO_PKG_VERSION")))
++}
++
+ fn put(bytes: &mut Vec<u8>, text: &str) {
+     bytes.extend_from_slice(&(text.len() as u64).to_le_bytes());
+     bytes.extend_from_slice(text.as_bytes());
+@@ -66,11 +72,22 @@ pub fn package(script: &str) -> Result<Package, String> {
+         put(&mut bytes, source.name());
+         put(&mut bytes, source.text());
+     }
+-    let same = restore(&bytes).is_some_and(|restored| {
+-        restored.files().iter().map(|file| file.id()).eq(sources.files().iter().map(|file| file.id()))
+-    });
++    let restored = restore(&bytes).ok_or_else(|| format!("{script}: the sources of the program cannot be restored\n"))?;
++    let same = restored.files().iter().map(|file| file.id()).eq(sources.files().iter().map(|file| file.id()));
+     if !same { return Err(format!("{script}: the sources of the program cannot be restored\n")); }
+-    Ok(Package { image, sources: bytes, functions })
++    let source_id = restored.files().first().ok_or_else(|| format!("{script}: no source\n"))?.id();
++    let digests = source_digests(&restored);
++    let restored = Arc::new(restored);
++    let identity = embedded_proof_identity();
++    let image_digest = *blake3::hash(&image).as_bytes();
++    let (_, outcome) = PreparedImage::load(
++        &image, image_digest, None, &restored, &digests, source_id,
++        ProofPolicy::Trust { executable: identity.as_bytes(), oracle: true },
++    ).ok_or_else(|| format!("{script}: the packaged image does not verify\n"))?;
++    let ImageProof::Derived(proof) = outcome else {
++        return Err(format!("{script}: the packaged image did not derive a semantic proof\n"));
++    };
++    Ok(Package { image, proof, sources: bytes, functions })
+ }
+ 
+ impl<I: Send + Sync> Embedded<I> {
+@@ -83,8 +100,21 @@ impl<I: Send + Sync> Embedded<I> {
+         let source_id = sources.files().first().ok_or_else(|| refused("no source"))?.id();
+         let digests = source_digests(&sources);
+         let sources = Arc::new(sources);
+-        let (image, _) = PreparedImage::load(self.image, *blake3::hash(self.image).as_bytes(), None, &sources, &digests, source_id, ProofPolicy::Full)
+-            .ok_or_else(|| refused("its image does not verify"))?;
++        let image_digest = *blake3::hash(self.image).as_bytes();
++        let force_full = std::env::var_os("XSH_PREPARED_CACHE_VERIFY").is_some_and(|value| !value.is_empty());
++        let oracle = std::env::var_os("XSH_PREPARED_CACHE_ORACLE").is_some_and(|value| value == "1");
++        let identity = embedded_proof_identity();
++        let policy = if force_full {
++            ProofPolicy::Full
++        } else {
++            ProofPolicy::Trust { executable: identity.as_bytes(), oracle }
++        };
++        let (image, outcome) = PreparedImage::load(
++            self.image, image_digest, (!force_full).then_some(self.proof), &sources, &digests, source_id, policy,
++        ).ok_or_else(|| refused("its image does not verify"))?;
++        if !force_full && !matches!(outcome, ImageProof::Trusted) {
++            return Err(refused("its embedded proof does not verify"));
++        }
+         let mut evaluator = evaluator_with_script_arguments(
+             &options.args, image.byte_arguments(), sources, script_command_name(&options.script),
+         )?
+@@ -119,3 +149,47 @@ impl<I: Send + Sync> Embedded<I> {
+         output
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn empty_constants(_: &Runtime<'_>) -> Result<(), String> { Ok(()) }
++
++    #[test]
++    fn embedded_proof_runs_and_rejects_tampering_at_load_time() {
++        let dir = tempfile::tempdir().expect("tempdir");
++        let script = dir.path().join("probe.xsh");
++        std::fs::write(&script, "print \"ok\"\n").expect("write script");
++        let pkg = package(script.to_str().expect("utf8 path")).expect("package");
++        assert!(!pkg.proof.is_empty(), "packaged proof must be non-empty");
++
++        let image: &'static [u8] = Box::leak(pkg.image.clone().into_boxed_slice());
++        let proof: &'static [u8] = Box::leak(pkg.proof.clone().into_boxed_slice());
++        let sources: &'static [u8] = Box::leak(pkg.sources.clone().into_boxed_slice());
++
++        let valid = Embedded { image, proof, sources, constants: empty_constants, natives: &[] };
++        let ok = valid.run(Vec::new());
++        assert_eq!(ok.status, 0);
++        assert_eq!(ok.stdout, b"ok\n");
++
++        let mut bad_proof_vec = pkg.proof.clone();
++        let last = bad_proof_vec.len() - 1;
++        bad_proof_vec[last] ^= 0x01;
++        let bad_proof: &'static [u8] = Box::leak(bad_proof_vec.into_boxed_slice());
++        let tampered_proof = Embedded { image, proof: bad_proof, sources, constants: empty_constants, natives: &[] };
++        let refused_proof = tampered_proof.run(Vec::new());
++        assert_eq!(refused_proof.status, 2);
++        assert!(refused_proof.stdout.is_empty());
++        assert!(String::from_utf8_lossy(&refused_proof.stderr).contains("its embedded proof does not verify"));
++
++        let mut bad_image_vec = pkg.image.clone();
++        let mid = bad_image_vec.len() / 2;
++        bad_image_vec[mid] ^= 0x01;
++        let bad_image: &'static [u8] = Box::leak(bad_image_vec.into_boxed_slice());
++        let tampered_image = Embedded { image: bad_image, proof, sources, constants: empty_constants, natives: &[] };
++        let refused_image = tampered_image.run(Vec::new());
++        assert_eq!(refused_image.status, 2);
++        assert!(refused_image.stdout.is_empty());
++    }
++}
+-- 
+2.56.1
+

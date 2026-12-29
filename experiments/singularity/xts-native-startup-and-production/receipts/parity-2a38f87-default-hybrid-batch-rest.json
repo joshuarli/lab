@@ -1,0 +1,915 @@
+{
+  "xts_rev": "2a38f87",
+  "xsh_rev": "0a7fcdc9",
+  "tag": "batch-rest",
+  "xsh_bin_sha256": "473c234f0d94a8eae774b0fdfed65bc6d331f906a540b1bdaa05767dea13baf3",
+  "native_default_sha256": "af9f7bae93fbcbf0ba14d1b4f8252148dbf32923f1c030f345004a3b460ae82c",
+  "native_hybrid_sha256": "22fc62b7fc21f39932ec6e9f697f209c5cb7695adb3b0803d7cbaa23703ec59e",
+  "all_default_parity_ok": false,
+  "all_hybrid_parity_ok": false,
+  "unique_dispatched_default": 354,
+  "unique_dispatched_hybrid": 443,
+  "workloads": {
+    "mitt-check-clean": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 1629310000,
+          "cpu_ns": 1590601000,
+          "max_rss_kib": 131900,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 2424208482,
+          "cpu_ns": 2396731000,
+          "max_rss_kib": 317736,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 2435242022,
+          "cpu_ns": 2403563000,
+          "max_rss_kib": 318244,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        }
+      },
+      "artifacts_sha256": {},
+      "witness": {
+        "default": {
+          "dispatched_count": 199,
+          "boundary_stats": "xsh-native-boundary calls=6794 ns=266755127 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/binder.xsh.after_keyword",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.alias_declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifiers",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.named_token",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.token_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.blank_or_line_comment",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.covered_line",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.error_constructor",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.handler_parameter_kind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.handler_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.line_index",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.line_slice",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 240,
+          "boundary_stats": "xsh-native-boundary calls=7162 ns=517120197 interpreted_calls=555 interpreted_ns=238556253",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/binder.xsh.after_keyword",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.alias_declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifiers",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.issues_for_symbols",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.named_token",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.token_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.alias_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.blank_or_line_comment",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.body_spans",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.check_candidate",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.covered_line",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.error_constructor",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.expand_annotation",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.handler_parameter_kind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.handler_type"
+          ]
+        }
+      }
+    },
+    "tinyspy-check-clean": {
+      "expected_exit": 0,
+      "parity_default_ok": false,
+      "parity_hybrid_ok": false,
+      "arms": {
+        "ordinary": {
+          "exit_code": 1,
+          "stdout_bytes": 69,
+          "stderr_bytes": 0,
+          "stdout_sha256": "b632b02680dd7e4812d2a894e43d0f2c32695bd701a96ca81b3427456802f906",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 14610647480,
+          "cpu_ns": 14509594000,
+          "max_rss_kib": 131772,
+          "stdout_preview": "{\"diagnostics\":[\"TS7009\",\"TS7009\",\"TS7009\",\"TS7009\"],\"unresolved\":0}\n"
+        },
+        "native_default": {
+          "exit_code": 1,
+          "stdout_bytes": 69,
+          "stderr_bytes": 0,
+          "stdout_sha256": "b632b02680dd7e4812d2a894e43d0f2c32695bd701a96ca81b3427456802f906",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 10308923779,
+          "cpu_ns": 10225925000,
+          "max_rss_kib": 317668,
+          "stdout_preview": "{\"diagnostics\":[\"TS7009\",\"TS7009\",\"TS7009\",\"TS7009\"],\"unresolved\":0}\n"
+        },
+        "native_hybrid": {
+          "exit_code": 1,
+          "stdout_bytes": 69,
+          "stderr_bytes": 0,
+          "stdout_sha256": "b632b02680dd7e4812d2a894e43d0f2c32695bd701a96ca81b3427456802f906",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 10083308874,
+          "cpu_ns": 9929117000,
+          "max_rss_kib": 318444,
+          "stdout_preview": "{\"diagnostics\":[\"TS7009\",\"TS7009\",\"TS7009\",\"TS7009\"],\"unresolved\":0}\n"
+        }
+      },
+      "artifacts_sha256": {},
+      "witness": {
+        "default": {
+          "dispatched_count": 251,
+          "boundary_stats": "xsh-native-boundary calls=139709 ns=491001440 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.alias_declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifiers",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.named_token",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.token_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.ambient_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.blank_or_line_comment",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.covered_line",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.error_constructor",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.error_instance_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.expr_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.function_member_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.global_type_name",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.handler_parameter_kind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.handler_type"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 317,
+          "boundary_stats": "xsh-native-boundary calls=139371 ns=4493005349 interpreted_calls=6144 interpreted_ns=4018404131",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.alias_declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.declaration",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifiers",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.issues_for_symbols",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.named_token",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.token_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.alias_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.ambient_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.assignable_value_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.blank_or_line_comment",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.body_spans",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.call_argument_spans",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.chained_instance",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.construction_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.covered_line"
+          ]
+        }
+      }
+    },
+    "voxl-page-check-clean": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 17549275370,
+          "cpu_ns": 17255969000,
+          "max_rss_kib": 131544,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 11432179303,
+          "cpu_ns": 11012017000,
+          "max_rss_kib": 317816,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 11090015129,
+          "cpu_ns": 10775409999,
+          "max_rss_kib": 317696,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        }
+      },
+      "artifacts_sha256": {},
+      "witness": {
+        "default": {
+          "dispatched_count": 223,
+          "boundary_stats": "xsh-native-boundary calls=181197 ns=449218038 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.ambient_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.module_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.signature_parameters",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.typeref_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.value_known",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.any_signature",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.chain_visible",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.decimal_number",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_argument",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_ref",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_scope",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.duplicate_code"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 277,
+          "boundary_stats": "xsh-native-boundary calls=183512 ns=2093039296 interpreted_calls=3393 interpreted_ns=1593931940",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.issues_for_symbols",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.alias_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.ambient_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.module_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.plain_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.signature_parameters",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.template_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.typeref_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.value_known",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.any_signature",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.chain_visible",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.decimal_number"
+          ]
+        }
+      }
+    },
+    "voxl-worker-check-clean": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 3926164969,
+          "cpu_ns": 3887178000,
+          "max_rss_kib": 131264,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 3423437572,
+          "cpu_ns": 3394868000,
+          "max_rss_kib": 317912,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 3326093523,
+          "cpu_ns": 3331391999,
+          "max_rss_kib": 318924,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        }
+      },
+      "artifacts_sha256": {},
+      "witness": {
+        "default": {
+          "dispatched_count": 204,
+          "boundary_stats": "xsh-native-boundary calls=33871 ns=123203235 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.ambient_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.module_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.signature_parameters",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.typeref_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.value_known",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.any_signature",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.chain_visible",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.decimal_number",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_ref",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_scope",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.duplicate_code",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.entry_typed_scope"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 242,
+          "boundary_stats": "xsh-native-boundary calls=34507 ns=1661464132 interpreted_calls=703 interpreted_ns=1531631316",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.issues_for_symbols",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.alias_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.ambient_template",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.module_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.signature_parameters",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.template_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.typeref_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.value_known",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.any_signature",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.chain_visible",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.decimal_number",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_ref"
+          ]
+        }
+      }
+    },
+    "voxl-worklet-check-clean": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 1698030443,
+          "cpu_ns": 1669618999,
+          "max_rss_kib": 131684,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 2373550890,
+          "cpu_ns": 2361167999,
+          "max_rss_kib": 318096,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 34,
+          "stderr_bytes": 0,
+          "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 2292798055,
+          "cpu_ns": 2262093000,
+          "max_rss_kib": 317928,
+          "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+        }
+      },
+      "artifacts_sha256": {},
+      "witness": {
+        "default": {
+          "dispatched_count": 196,
+          "boundary_stats": "xsh-native-boundary calls=13161 ns=102025830 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.module_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.signature_parameters",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.typeref_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.value_known",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.any_signature",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.chain_visible",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.class_site_for",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.class_site_named",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.decimal_number",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.declared_scope",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.duplicate_code",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.entry_typed_scope"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 236,
+          "boundary_stats": "xsh-native-boundary calls=13461 ns=338156682 interpreted_calls=220 interpreted_ns=240446209",
+          "sample": [
+            "/home/antigravity/w/xts/src/build/modules.xsh.edge_key",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.identifier_tokens",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.issues_for_symbols",
+            "/home/antigravity/w/xts/src/checker/binder.xsh.sort_issues",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.alias_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.bind",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.is_parameter",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.linked_target",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.merge_diagnostics",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.module_text",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.signature_parameters",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.template_problem",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.typeref_type",
+            "/home/antigravity/w/xts/src/checker/checker.xsh.value_known",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.any_signature",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.chain_visible",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.class_site_for",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.class_site_named",
+            "/home/antigravity/w/xts/src/checker/entry.xsh.decimal_number"
+          ]
+        }
+      }
+    },
+    "stuff-worker-transpile": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 9450115483,
+          "cpu_ns": 8986562000,
+          "max_rss_kib": 131824,
+          "stdout_preview": "7\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 5683421469,
+          "cpu_ns": 5602988000,
+          "max_rss_kib": 317420,
+          "stdout_preview": "7\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 6604964938,
+          "cpu_ns": 6388058000,
+          "max_rss_kib": 316132,
+          "stdout_preview": "7\n"
+        }
+      },
+      "artifacts_sha256": {
+        "entry.js": "72d516e160460501a5aa36dead31a32df0fc24bd509ab7286ee701ec4700219c",
+        "src/coordinator.js": "9f4347a38abf4ddbf5631b6ce2e5c6bac30d2d098642676289e72d436a29157e",
+        "src/gateway.js": "a27457df85d1c8205c747241536f87d1d570e9d72e0667c3f9ad58630189cede",
+        "src/runtime-types.js": "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05",
+        "src/s3.js": "eee0252e38866322f1d5499ef8baa6357a37c92edce524bc26c92a51d40030d4",
+        "src/sigv4.js": "11af2496e742e579d57fd37fd2e51af04e5cce5bf6f4187b7387f87fed5f0827",
+        "src/telemetry.js": "f35d9db0e8b3245c935aebfab85338f4331d5281efaadcbeec2c07fffbc889ff"
+      },
+      "witness": {
+        "default": {
+          "dispatched_count": 169,
+          "boundary_stats": "xsh-native-boundary calls=96277 ns=162700053 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.folded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.roots",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.aliased",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.name_byte",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.space_byte",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binding_text",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_entity_root",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_factory_config"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 200,
+          "boundary_stats": "xsh-native-boundary calls=98169 ns=3525066159 interpreted_calls=2396 interpreted_ns=3392134676",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.folded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+            "/home/antigravity/w/xts/src/core/constants.xsh.roots",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.aliased",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.name_byte",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.space_byte",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binding_text",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.emit"
+          ]
+        }
+      }
+    },
+    "stuff-dashboard-transpile": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 14184807401,
+          "cpu_ns": 13748687000,
+          "max_rss_kib": 130832,
+          "stdout_preview": "6\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 8047109750,
+          "cpu_ns": 7921579000,
+          "max_rss_kib": 316932,
+          "stdout_preview": "6\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 7868646532,
+          "cpu_ns": 7789007000,
+          "max_rss_kib": 318220,
+          "stdout_preview": "6\n"
+        }
+      },
+      "artifacts_sha256": {
+        "app.js": "233f87df161383f011274b404728b38e9bdf0d0bab0301482cf99a18a8a80e47",
+        "atlas.js": "5e6404d16dd95365e32d9a39fe2543dcaf20523109027a507647f6ccf0311150",
+        "lines.js": "33ebba2674ef0878ffcdc21920eed96e15844359336b2ca6212ef1f5a3fd2f9d",
+        "search.js": "425670584213cbc6c217f410f794f3d292e0d321ba91ffa2f3093f9fae4bcc9d",
+        "stack.js": "3b5bf7a48ee70ae1d91d363e0cc09785faaa0e883442de9fd9d0e9128e70be3e",
+        "weight.js": "96463f91702941cc0c3629a78b83b955fd1afcd52b89cd008cb8c787ecc9574d"
+      },
+      "witness": {
+        "default": {
+          "dispatched_count": 140,
+          "boundary_stats": "xsh-native-boundary calls=149480 ns=145538221 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_entity_root",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_factory_config",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_leading_comments",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.line_breaks",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.line_feeds",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.method_prefix",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.strict_directive",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.vlq",
+            "/home/antigravity/w/xts/src/parser/parser.xsh.abstract_class_follows"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 166,
+          "boundary_stats": "xsh-native-boundary calls=151454 ns=6801767706 interpreted_calls=2997 interpreted_ns=6631660610",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.emit",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_entity_root",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_factory_config",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_leading_comments",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.line_breaks",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.line_feeds",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.method_prefix"
+          ]
+        }
+      }
+    },
+    "stuff-catalog-bundle": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 7396044212,
+          "cpu_ns": 7261515999,
+          "max_rss_kib": 131692,
+          "stdout_preview": "1\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 4020483313,
+          "cpu_ns": 3998090000,
+          "max_rss_kib": 315896,
+          "stdout_preview": "1\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 3820937873,
+          "cpu_ns": 3765571999,
+          "max_rss_kib": 316388,
+          "stdout_preview": "1\n"
+        }
+      },
+      "artifacts_sha256": {
+        "catalog.js": "1ab5b6882a99c9c477ff9e4fef512a43d538d1dd8df25c2ed9e5d96a705432fe"
+      },
+      "witness": {
+        "default": {
+          "dispatched_count": 197,
+          "boundary_stats": "xsh-native-boundary calls=56384 ns=81045599 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.folded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.roots",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/core/model.xsh.inline",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.aliased",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.prefixed",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.invocation",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_entity_root",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_factory_config"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 231,
+          "boundary_stats": "xsh-native-boundary calls=57938 ns=1006639933 interpreted_calls=1212 interpreted_ns=919822407",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.folded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+            "/home/antigravity/w/xts/src/core/constants.xsh.roots",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/core/model.xsh.inline",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.aliased",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.prefixed",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.declared_names",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.emit_hoisted"
+          ]
+        }
+      }
+    },
+    "voxl-bundle-client": {
+      "expected_exit": 0,
+      "parity_default_ok": true,
+      "parity_hybrid_ok": true,
+      "arms": {
+        "ordinary": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 4903998709,
+          "cpu_ns": 4824503000,
+          "max_rss_kib": 131160,
+          "stdout_preview": "1\n"
+        },
+        "native_default": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 4172825396,
+          "cpu_ns": 4115952000,
+          "max_rss_kib": 317736,
+          "stdout_preview": "1\n"
+        },
+        "native_hybrid": {
+          "exit_code": 0,
+          "stdout_bytes": 2,
+          "stderr_bytes": 0,
+          "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_preview": "",
+          "wall_ns": 4086275785,
+          "cpu_ns": 4024358000,
+          "max_rss_kib": 318072,
+          "stdout_preview": "1\n"
+        }
+      },
+      "artifacts_sha256": {
+        "client.js": "84df4d8d64578980d56ca7f50d8447c3618166dd8bac066d6d9d44002441cbd6"
+      },
+      "witness": {
+        "default": {
+          "dispatched_count": 160,
+          "boundary_stats": "xsh-native-boundary calls=79725 ns=79010041 interpreted_calls=0 interpreted_ns=0",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.folded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.roots",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/core/model.xsh.inline",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.aliased",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.name_byte",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.invocation",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_entity_root",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.jsx_factory_config"
+          ]
+        },
+        "hybrid": {
+          "dispatched_count": 191,
+          "boundary_stats": "xsh-native-boundary calls=80925 ns=911309334 interpreted_calls=1500 interpreted_ns=819693752",
+          "sample": [
+            "/home/antigravity/w/xts/src/checker/environment.xsh.empty",
+            "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.folded_string",
+            "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+            "/home/antigravity/w/xts/src/core/constants.xsh.roots",
+            "/home/antigravity/w/xts/src/core/locations.xsh.boundary",
+            "/home/antigravity/w/xts/src/core/locations.xsh.locate",
+            "/home/antigravity/w/xts/src/core/model.xsh.declaration_file",
+            "/home/antigravity/w/xts/src/core/model.xsh.has_module_syntax",
+            "/home/antigravity/w/xts/src/core/model.xsh.identifier_byte",
+            "/home/antigravity/w/xts/src/core/model.xsh.inline",
+            "/home/antigravity/w/xts/src/core/model.xsh.keyword_at",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.aliased",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.may_declare",
+            "/home/antigravity/w/xts/src/emit/lowering.xsh.name_byte",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.assignment_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.binary_token",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.decimal_integer",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.declared_names",
+            "/home/antigravity/w/xts/src/emit/printer.xsh.emit_hoisted"
+          ]
+        }
+      }
+    }
+  }
+}
