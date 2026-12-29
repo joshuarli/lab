@@ -2,6 +2,7 @@
 
 Date: 2026-12-29 (UTC)
 Campaign: XSH Singularity — consumer-side native XTS qualification (`laputa-systems/xts` + `laputa-systems/xsh`)
+Status: **Historical control baseline** (`xts@3b56d5c8`, `xsh@93c3c830`); superseded for live engineering by `xts#83+` (`2a38f87`) and `xsh@0a7fcdc9+`.
 Claimant: `agent:170610e221a91957:a513dc70eebe51f7`
 
 ## 1. Exact Pins & Qualification Environment
@@ -97,7 +98,7 @@ Every real-consumer workload passed with **100% byte-identical stdout, stderr, e
 ### Quiet Alternating 3-Round A/B Benchmarks (`receipts/native-unmodified-ab-{check,emit}.json`)
 All three arms ran on matched `xsh@93c3c830` (`verification` profile) with pre-warmed Cache v7 (`XTS_ENV_CACHE`). The `interp_warm_prep` arm verified `XSH_PREPARED_CACHE` (`0o700` private dir) reached `lookup=hit, proof=trusted` via `XSH_PREPARED_CACHE_RECEIPT` before timing.
 
-| Workload | `interp_cold` median (spread) | `interp_warm_prep` (`proof=trusted`) median (spread) | `native` median (spread) | Native vs Cold | Native vs Warm-Prep | Pure Exec Speedup (excl. `--help` floor) | Amdahl Ceiling (`1/(1-cov)`) | RSS Cold / Warm / Native (MiB) |
+| Workload | `interp_cold` median (spread) | `interp_warm_prep` (`proof=trusted`) median (spread) | `native` median (spread) | Native vs Cold | Native vs Warm-Prep | Wall Delta Ratio Above `--help` Floor (heuristic) | Ordinary-Profile Ceiling (`1/(1-adm)`) | RSS Cold / Warm / Native (MiB) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `stuff-check-clean` | 34,812 ms (7.6%) | 18,493 ms (9.9%) | **13,946 ms** (1.8%) | **2.50×** | **1.33×** | **1.45×** | 1.48× (`32.6%`) | 1,441 / 126 / 300 |
 | `tinyspy-check-clean` | 22,578 ms (1.7%) | 6,353 ms (11.1%) | **5,888 ms** (2.5%) | **3.83×** | **1.08×** | **1.35×** | 1.46× (`31.5%`) | 1,440 / 124 / 300 |
@@ -112,8 +113,9 @@ All three arms ran on matched `xsh@93c3c830` (`verification` profile) with pre-w
    - `interp_warm_prep` (`proof=trusted`): **`268.7 ms`** (`123–126 MiB` RSS)
    - `native-program`: **`1,388.7 ms`** (`299–300 MiB` RSS) — **`+1,120 ms` fixed startup penalty** (`5.17×` slower startup) and **`2.4×` higher RSS** than trusted warm-prepared `xsh` because `native-program` decodes/verifies the embedded 40 MB prepared image on every invocation!
    - Against cold `xsh` (`1,440 MiB` RSS), native still slashes peak RSS by **`79.2%`** (`4.8×` reduction) and runs **`2.50×–7.92×` faster**.
-2. **Amdahl's-law match proves compiled native code is already fast — coverage + startup are the bottlenecks:**
-   - Subtracting each engine's `--help` floor reveals pure execution speedups of `1.45×` (Stuff check), `1.35×` (Tinyspy check), `1.18×` (Stuff transpile), and `1.14×` (Voxl bundle) — within **2–7% of the theoretical Amdahl ceiling `1 / (1 - weighted_coverage)`**!
+2. **Wall-time delta above `--help` floor (heuristic, not isolated phase execution):**
+   - `--help` timing measures an end-to-end process wall-time floor, not isolated per-phase startup vs execution time (subcommands may execute different preparation/driver paths).
+   - As an approximate upper-bound sanity check only, subtracting each engine's `--help` median gives wall-delta ratios of `1.45×` (Stuff check), `1.35×` (Tinyspy check), `1.18×` (Stuff transpile), and `1.14×` (Voxl bundle), tracking the ordinary-interpreter elapsed-time weighted admission ceiling `1 / (1 - adm)` within 2–7%. True startup-vs-execution separation requires direct in-process phase attribution.
 3. **Native incumbent gap (honest competitive anchor):**
    - `tsc 7.1.2` on Stuff Worker clean: **`132.6 ms`** wall (`308 ms` CPU, `44.8 MiB` RSS) — native XTS (`13,946 ms`) is currently **`105.2×` slower** (`6.7×` RSS).
    - `bun 1.2.14` on Voxl IIFE client bundle: **`28.2 ms`** wall (`15.6 MiB` RSS) — native XTS (`5,691 ms`) is currently **`201.6×` slower** (`19.2×` RSS).
@@ -125,7 +127,9 @@ All three arms ran on matched `xsh@93c3c830` (`verification` profile) with pre-w
 
 Using `xsht profile --json` (`aeff83c0`) joined with `compiled.rs` + `native-lex package` refusal ledger (`xts_coverage.py`, `receipts/coverage-*.json`, `receipts/coverage-unlock-ladder.json`):
 
-### Current Profile-Weighted Exclusive Coverage
+> **Metric label note:** The percentages below weight native translator admission by **ordinary interpreter exclusive elapsed time** (`xsht profile --json` on `aeff83c0`). This is ordinary profile-weighted admission, **not** native CPU coverage (which requires native stack/CPU sampling, e.g. `XSH-738`).
+
+### Current Ordinary-Profile-Weighted Admission
 - `stuff-check-clean`: **`32.56%`** compiled (`32.37%` dispatched, `0 ns` unmatched, `14.55%` callee-only blocked)
 - `tinyspy-check-clean`: **`31.48%`** compiled (`31.32%` dispatched, `0 ns` unmatched, `12.03%` callee-only blocked)
 - `stuff-worker-transpile`: **`16.60%`** compiled (`16.13%` dispatched, `0.04%` unmatched entry procs, `22.85%` callee-only blocked)
