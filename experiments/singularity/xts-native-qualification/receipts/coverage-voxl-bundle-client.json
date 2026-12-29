@@ -1,0 +1,1150 @@
+{
+  "profile_file": "/home/antigravity/w/lab/experiments/singularity/xts-native-qualification/receipts/profile-voxl-bundle-client.json",
+  "raw_functions": {
+    "compiled": 566,
+    "interpreted": 1202,
+    "total": 1768,
+    "compiled_pct": 32.01
+  },
+  "exclusive_ns": {
+    "total_fn_ns": 4457346837,
+    "non_fn_ns": 31312246,
+    "unmatched_ns": 648270,
+    "comparable_ns": 4456698567,
+    "compiled_ns": 728692486,
+    "weighted_compiled_pct": 16.35,
+    "dispatched_ns": 707232014,
+    "weighted_dispatched_pct": 15.87,
+    "callee_only_blocked_ns": 952919868,
+    "callee_only_blocked_pct": 21.38
+  },
+  "unmatched_sites": [
+    {
+      "function": "src/xts.xsh.source_files",
+      "exclusive_ns": 637766
+    },
+    {
+      "function": "src/xts.xsh.report",
+      "exclusive_ns": 10504
+    }
+  ],
+  "hotspots": [
+    {
+      "function": "src/parser/parser.xsh.expression",
+      "exclusive_ns": 960317269,
+      "exclusive_pct": 21.55,
+      "inclusive_ns": 5921411308,
+      "calls": 3286,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "ExprSelfCall",
+        "a condition with a pattern",
+        "StmtLetRecord",
+        "ExprListBuild"
+      ],
+      "direct_blockers": [
+        "ExprSelfCall",
+        "a condition with a pattern",
+        "StmtLetRecord",
+        "ExprListBuild"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.scan",
+      "exclusive_ns": 546742360,
+      "exclusive_pct": 12.27,
+      "inclusive_ns": 1001167072,
+      "calls": 17733,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan_slow, which is not covered"
+      ],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.function_statement",
+      "exclusive_ns": 287401639,
+      "exclusive_pct": 6.45,
+      "inclusive_ns": 7648491475,
+      "calls": 1207,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a condition with a pattern",
+        "ExprSelfCall"
+      ],
+      "direct_blockers": [
+        "a condition with a pattern",
+        "ExprSelfCall"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.parse_as",
+      "exclusive_ns": 149810072,
+      "exclusive_pct": 3.36,
+      "inclusive_ns": 3993172750,
+      "calls": 15,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "ExprMapComp",
+        "a condition with a pattern",
+        "StmtLetRecord",
+        "ExprListBuild"
+      ],
+      "direct_blockers": [
+        "ExprMapComp",
+        "a condition with a pattern",
+        "StmtLetRecord",
+        "ExprListBuild"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.punct_at",
+      "exclusive_ns": 126763630,
+      "exclusive_pct": 2.84,
+      "inclusive_ns": 131869090,
+      "calls": 9950,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.name_token",
+      "exclusive_ns": 102458264,
+      "exclusive_pct": 2.3,
+      "inclusive_ns": 264289176,
+      "calls": 3101,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.variable_statement",
+      "exclusive_ns": 99537887,
+      "exclusive_pct": 2.23,
+      "inclusive_ns": 1134689436,
+      "calls": 267,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a condition with a pattern"
+      ],
+      "direct_blockers": [
+        "a condition with a pattern"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.argument_list",
+      "exclusive_ns": 97278424,
+      "exclusive_pct": 2.18,
+      "inclusive_ns": 1688583880,
+      "calls": 772,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token"
+      ],
+      "direct_blockers": [
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.expect",
+      "exclusive_ns": 88883628,
+      "exclusive_pct": 1.99,
+      "inclusive_ns": 555564606,
+      "calls": 6975,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.function_block",
+      "exclusive_ns": 85613633,
+      "exclusive_pct": 1.92,
+      "inclusive_ns": 6487808632,
+      "calls": 238,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "StmtLetRecord",
+        "ExprListBuild"
+      ],
+      "direct_blockers": [
+        "StmtLetRecord",
+        "ExprListBuild"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.word_at",
+      "exclusive_ns": 83210987,
+      "exclusive_pct": 1.87,
+      "inclusive_ns": 86509376,
+      "calls": 6706,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/emit/printer.xsh.expression_code",
+      "exclusive_ns": 73318939,
+      "exclusive_pct": 1.65,
+      "inclusive_ns": 372237102,
+      "calls": 5792,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "ExprSelfCall",
+        "a condition with a pattern"
+      ],
+      "direct_blockers": [
+        "ExprSelfCall",
+        "a condition with a pattern"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.function_value",
+      "exclusive_ns": 72914221,
+      "exclusive_pct": 1.64,
+      "inclusive_ns": 3350358916,
+      "calls": 198,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "ExprListBuild",
+        "StmtLetRecord",
+        "a condition with a pattern"
+      ],
+      "direct_blockers": [
+        "ExprListBuild",
+        "StmtLetRecord",
+        "a condition with a pattern"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.operator_text",
+      "exclusive_ns": 69362856,
+      "exclusive_pct": 1.56,
+      "inclusive_ns": 71269996,
+      "calls": 16768,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/emit/names.xsh.expression_names",
+      "exclusive_ns": 67661187,
+      "exclusive_pct": 1.52,
+      "inclusive_ns": 246052350,
+      "calls": 11644,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "ExprSelfCall"
+      ],
+      "direct_blockers": [
+        "ExprSelfCall"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.scan_slow",
+      "exclusive_ns": 58892037,
+      "exclusive_pct": 1.32,
+      "inclusive_ns": 141514820,
+      "calls": 1062,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan_word, which is not covered"
+      ],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.binding_parameters",
+      "exclusive_ns": 54546643,
+      "exclusive_pct": 1.22,
+      "inclusive_ns": 212271683,
+      "calls": 198,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "StmtLetRecord",
+        "a condition with a pattern"
+      ],
+      "direct_blockers": [
+        "StmtLetRecord",
+        "a condition with a pattern"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.primary_type",
+      "exclusive_ns": 43871410,
+      "exclusive_pct": 0.98,
+      "inclusive_ns": 150394116,
+      "calls": 425,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a condition with a pattern"
+      ],
+      "direct_blockers": [
+        "a condition with a pattern"
+      ]
+    },
+    {
+      "function": "src/core/locations.xsh.locate",
+      "exclusive_ns": 41238824,
+      "exclusive_pct": 0.93,
+      "inclusive_ns": 41372695,
+      "calls": 64,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/emit/names.xsh.block_names",
+      "exclusive_ns": 36388634,
+      "exclusive_pct": 0.82,
+      "inclusive_ns": 261410782,
+      "calls": 834,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a condition with a pattern",
+        "ExprSelfCall"
+      ],
+      "direct_blockers": [
+        "a condition with a pattern",
+        "ExprSelfCall"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.space_byte",
+      "exclusive_ns": 32906172,
+      "exclusive_pct": 0.74,
+      "inclusive_ns": 32906172,
+      "calls": 34309,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.union_or_intersection",
+      "exclusive_ns": 31371167,
+      "exclusive_pct": 0.7,
+      "inclusive_ns": 385290278,
+      "calls": 798,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "ExprSelfCall"
+      ],
+      "direct_blockers": [
+        "ExprSelfCall"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.if_statement",
+      "exclusive_ns": 31331581,
+      "exclusive_pct": 0.7,
+      "inclusive_ns": 1301909939,
+      "calls": 170,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a checked or compound store"
+      ],
+      "direct_blockers": [
+        "a checked or compound store"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.word_byte",
+      "exclusive_ns": 30255297,
+      "exclusive_pct": 0.68,
+      "inclusive_ns": 30255297,
+      "calls": 34920,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.skip",
+      "exclusive_ns": 29792516,
+      "exclusive_pct": 0.67,
+      "inclusive_ns": 95780022,
+      "calls": 570,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/scanner/scanner.xsh.trivia",
+      "exclusive_ns": 28825711,
+      "exclusive_pct": 0.65,
+      "inclusive_ns": 33058414,
+      "calls": 199,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    },
+    {
+      "function": "src/parser/parser.xsh.sequence",
+      "exclusive_ns": 26804262,
+      "exclusive_pct": 0.6,
+      "inclusive_ns": 2323681691,
+      "calls": 811,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))"
+      ],
+      "direct_blockers": [
+        "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.binding_pattern",
+      "exclusive_ns": 24614733,
+      "exclusive_pct": 0.55,
+      "inclusive_ns": 103588602,
+      "calls": 493,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "StmtLetRecord",
+        "ExprSelfCall"
+      ],
+      "direct_blockers": [
+        "StmtLetRecord",
+        "ExprSelfCall"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.binding_name",
+      "exclusive_ns": 23689154,
+      "exclusive_pct": 0.53,
+      "inclusive_ns": 83566524,
+      "calls": 545,
+      "status": "interpreted",
+      "dispatched": false,
+      "blockers": [
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token"
+      ],
+      "direct_blockers": [
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.punct_start",
+      "exclusive_ns": 22390069,
+      "exclusive_pct": 0.5,
+      "inclusive_ns": 22390069,
+      "calls": 11949,
+      "status": "compiled",
+      "dispatched": true,
+      "blockers": [],
+      "direct_blockers": []
+    }
+  ],
+  "blocker_families": [
+    {
+      "family": "a checked or compound store",
+      "direct_weighted_ns": 89536315,
+      "direct_weighted_pct": 2.01,
+      "direct_fn_count": 13,
+      "transitive_unlock_ns": 1012845390,
+      "transitive_unlock_pct": 22.73,
+      "transitive_unlock_fns": 100,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "family": "a condition with a pattern",
+      "direct_weighted_ns": 1996448925,
+      "direct_weighted_pct": 44.8,
+      "direct_fn_count": 91,
+      "transitive_unlock_ns": 279747110,
+      "transitive_unlock_pct": 6.28,
+      "transitive_unlock_fns": 454,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.variable_statement",
+        "src/parser/parser.xsh.primary_type",
+        "src/parser/parser.xsh.type_member",
+        "src/emit/printer.xsh.child_code",
+        "src/parser/parser.xsh.module_body"
+      ]
+    },
+    {
+      "family": "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token",
+      "direct_weighted_ns": 203472668,
+      "direct_weighted_pct": 4.57,
+      "direct_fn_count": 19,
+      "transitive_unlock_ns": 205006413,
+      "transitive_unlock_pct": 4.6,
+      "transitive_unlock_fns": 37,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.argument_list",
+        "src/parser/parser.xsh.binding_name",
+        "src/parser/parser.xsh.expect_token",
+        "src/parser/parser.xsh.expression_statement",
+        "src/parser/parser.xsh.list_end"
+      ]
+    },
+    {
+      "family": "ExprSelfCall",
+      "direct_weighted_ns": 1573644912,
+      "direct_weighted_pct": 35.31,
+      "direct_fn_count": 28,
+      "transitive_unlock_ns": 141419949,
+      "transitive_unlock_pct": 3.17,
+      "transitive_unlock_fns": 49,
+      "top_unlocked_fns": [
+        "src/emit/names.xsh.expression_names",
+        "src/parser/parser.xsh.union_or_intersection",
+        "src/parser/parser.xsh.operator_type",
+        "src/parser/parser.xsh.signature_type",
+        "src/core/model.xsh.pattern_names"
+      ]
+    },
+    {
+      "family": "recursion",
+      "direct_weighted_ns": 68307747,
+      "direct_weighted_pct": 1.53,
+      "direct_fn_count": 19,
+      "transitive_unlock_ns": 68307747,
+      "transitive_unlock_pct": 1.53,
+      "transitive_unlock_fns": 144,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.branch",
+        "src/emit/names.xsh.function_names",
+        "src/emit/printer.xsh.declaration_code",
+        "src/parser/parser.xsh.async_arrow_follows",
+        "src/parser/parser.xsh.type_arguments_expression"
+      ]
+    },
+    {
+      "family": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+      "direct_weighted_ns": 45084375,
+      "direct_weighted_pct": 1.01,
+      "direct_fn_count": 14,
+      "transitive_unlock_ns": 44663614,
+      "transitive_unlock_pct": 1.0,
+      "transitive_unlock_fns": 23,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.arrow_follows",
+        "src/parser/parser.xsh.await_follows",
+        "src/parser/parser.xsh.yield_follows",
+        "src/parser/parser.xsh.type_arguments_extent",
+        "src/parser/parser.xsh.module_candidate"
+      ]
+    },
+    {
+      "family": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+      "direct_weighted_ns": 26804262,
+      "direct_weighted_pct": 0.6,
+      "direct_fn_count": 1,
+      "transitive_unlock_ns": 26804262,
+      "transitive_unlock_pct": 0.6,
+      "transitive_unlock_fns": 1,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.sequence"
+      ]
+    },
+    {
+      "family": "StmtLetRecord",
+      "direct_weighted_ns": 1399341021,
+      "direct_weighted_pct": 31.4,
+      "direct_fn_count": 11,
+      "transitive_unlock_ns": 26622851,
+      "transitive_unlock_pct": 0.6,
+      "transitive_unlock_fns": 4,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.arrow_body",
+        "src/parser/parser.xsh.parameter_list",
+        "src/parser/parser.xsh.head_declaration",
+        "src/core/model.xsh.bind_node"
+      ]
+    },
+    {
+      "family": "an index into a value that nothing holds",
+      "direct_weighted_ns": 2320029,
+      "direct_weighted_pct": 0.05,
+      "direct_fn_count": 2,
+      "transitive_unlock_ns": 13084492,
+      "transitive_unlock_pct": 0.29,
+      "transitive_unlock_fns": 16,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.self_references",
+        "src/core/model.xsh.declaration_file",
+        "src/project/exports.xsh.path_of",
+        "src/project/exports.xsh.resolved",
+        "src/parser/parser.xsh.external_module"
+      ]
+    },
+    {
+      "family": "the captured variable scanner",
+      "direct_weighted_ns": 12535287,
+      "direct_weighted_pct": 0.28,
+      "direct_fn_count": 1,
+      "transitive_unlock_ns": 12535287,
+      "transitive_unlock_pct": 0.28,
+      "transitive_unlock_fns": 2,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.template_value",
+        "src/parser/parser.xsh.template_type"
+      ]
+    },
+    {
+      "family": "a parameter of Set(Str)",
+      "direct_weighted_ns": 12857325,
+      "direct_weighted_pct": 0.29,
+      "direct_fn_count": 7,
+      "transitive_unlock_ns": 9390386,
+      "transitive_unlock_pct": 0.21,
+      "transitive_unlock_fns": 10,
+      "top_unlocked_fns": [
+        "src/project/linking.xsh.build",
+        "src/project/linking.xsh.live_edges",
+        "src/project/linking.xsh.packages_of",
+        "src/project/linking.xsh.imports_package",
+        "src/project/linking.xsh.fresh_name"
+      ]
+    },
+    {
+      "family": "pattern Alternation",
+      "direct_weighted_ns": 20973803,
+      "direct_weighted_pct": 0.47,
+      "direct_fn_count": 8,
+      "transitive_unlock_ns": 6113372,
+      "transitive_unlock_pct": 0.14,
+      "transitive_unlock_fns": 12,
+      "top_unlocked_fns": [
+        "src/emit/printer.xsh.value_names",
+        "src/emit/printer.xsh.declared_names",
+        "src/core/model.xsh.ambient_declaration",
+        "src/emit/printer.xsh.clause_kind",
+        "src/emit/printer.xsh.type_names"
+      ]
+    },
+    {
+      "family": "an index into Map(Str, Record([(\"ambient_aliases\", List(Record([(\"alias\", Record([(\"exported\", Bool), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\")), (\"type_parameters\", List(Record([(\"constraint\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"fallback\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"modifiers\", List(Str)), (\"name\", Str)])))])), (\"name\", Str), (\"path\", List(Str))]))), (\"ambient_functions\", List(Record([(\"name\", Str), (\"signature\", Record([(\"default_export\", Bool), (\"exported\", Bool), (\"parameters\", List(Record([(\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ParameterKind\")), (\"name\", Str), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))]))), (\"result\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\")), (\"type_parameters\", List(Record([(\"constraint\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"fallback\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"modifiers\", List(Str)), (\"name\", Str)])))])), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"ambient_modules\", List(Record([(\"exports\", List(Record([(\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.AmbientExportKind\")), (\"name\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"name\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"ambient_templates\", List(Record([(\"name\", Str), (\"path\", List(Str)), (\"template\", Record([(\"bases\", List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"exported\", Bool), (\"members\", List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.InterfaceMember\"))), (\"parameters\", List(Record([(\"constraint\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"fallback\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"modifiers\", List(Str)), (\"name\", Str)])))]))]))), (\"body_calls\", List(Record([(\"arguments\", List(Record([(\"end\", Int), (\"start\", Int)]))), (\"end\", Int), (\"start\", Int), (\"type_arguments\", List(Record([(\"span\", Record([(\"end\", Int), (\"start\", Int)])), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))])))]))), (\"calls\", List(Record([(\"arguments\", List(Record([(\"end\", Int), (\"start\", Int)]))), (\"end\", Int), (\"start\", Int), (\"type_arguments\", List(Record([(\"span\", Record([(\"end\", Int), (\"start\", Int)])), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))])))]))), (\"checks\", List(Record([(\"category\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Category\")), (\"code\", Str), (\"file\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"message\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"diagnostics\", List(Record([(\"category\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Category\")), (\"code\", Str), (\"file\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"message\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"directives\", List(Record([(\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.DirectiveKind\")), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"escaped_keywords\", Bool), (\"import_types\", List(Record([(\"specifier\", Str), (\"start\", Int)]))), (\"module_await\", Bool), (\"source\", Record([(\"id\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"name\", Str), (\"text\", Str)])), (\"statements\", List(Record([(\"annotation\", Str), (\"attributes\", Str), (\"exported\", Bool), (\"extra_exports\", Int), (\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Kind\")), (\"name\", Str), (\"name_span\", Optional(Record([(\"end\", Int), (\"start\", Int)]))), (\"phase\", Str), (\"prefix\", Str), (\"single_quoted\", Bool), (\"span\", Record([(\"end\", Int), (\"start\", Int)])), (\"specifier\", Str), (\"trailing\", Bool), (\"value\", Str)]))), (\"template_breaks\", List(Int)), (\"withheld\", List(Record([(\"category\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Category\")), (\"code\", Str), (\"file\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"message\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))])))]))",
+      "direct_weighted_ns": 25353284,
+      "direct_weighted_pct": 0.57,
+      "direct_fn_count": 5,
+      "transitive_unlock_ns": 2935446,
+      "transitive_unlock_pct": 0.07,
+      "transitive_unlock_fns": 10,
+      "top_unlocked_fns": [
+        "src/project/library.xsh.bundle",
+        "src/project/exports.xsh.default_diagnostics",
+        "src/project/exports.xsh.named_diagnostics",
+        "src/project/exports.xsh.type_only_diagnostics",
+        "src/project/exports.xsh.typings_casing_diagnostics"
+      ]
+    },
+    {
+      "family": "ExprListBuild",
+      "direct_weighted_ns": 1271559937,
+      "direct_weighted_pct": 28.53,
+      "direct_fn_count": 6,
+      "transitive_unlock_ns": 2904742,
+      "transitive_unlock_pct": 0.07,
+      "transitive_unlock_fns": 32,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.duplicate_members",
+        "src/parser/parser.xsh.push_scope",
+        "src/emit/names.xsh.jsx_names",
+        "src/emit/lowering.xsh.held",
+        "src/emit/lowering.xsh.reused"
+      ]
+    },
+    {
+      "family": "method replace with 2 arguments on Regex",
+      "direct_weighted_ns": 2058592,
+      "direct_weighted_pct": 0.05,
+      "direct_fn_count": 2,
+      "transitive_unlock_ns": 2058592,
+      "transitive_unlock_pct": 0.05,
+      "transitive_unlock_fns": 4,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.member_name",
+        "src/parser/parser.xsh.number_folded",
+        "src/parser/parser.xsh.exact_number",
+        "src/parser/parser.xsh.numeric_key"
+      ]
+    },
+    {
+      "family": "a call inside an operand",
+      "direct_weighted_ns": 1325642,
+      "direct_weighted_pct": 0.03,
+      "direct_fn_count": 1,
+      "transitive_unlock_ns": 1955496,
+      "transitive_unlock_pct": 0.04,
+      "transitive_unlock_fns": 11,
+      "top_unlocked_fns": [
+        "src/project/exports.xsh.external_of",
+        "src/project/linking.xsh.outside_import",
+        "src/project/linking.xsh.inside_import",
+        "src/emit/lowering.xsh.block",
+        "src/emit/printer.xsh.jsx_attributes_code"
+      ]
+    },
+    {
+      "family": "method push with 1 arguments on List(Record([(\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+      "direct_weighted_ns": 1835580,
+      "direct_weighted_pct": 0.04,
+      "direct_fn_count": 1,
+      "transitive_unlock_ns": 1835580,
+      "transitive_unlock_pct": 0.04,
+      "transitive_unlock_fns": 1,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.jump_statement"
+      ]
+    },
+    {
+      "family": "an error that is not a constructor",
+      "direct_weighted_ns": 1626688,
+      "direct_weighted_pct": 0.04,
+      "direct_fn_count": 2,
+      "transitive_unlock_ns": 1626688,
+      "transitive_unlock_pct": 0.04,
+      "transitive_unlock_fns": 8,
+      "top_unlocked_fns": [
+        "src/emit/printer.xsh.number_text",
+        "src/emit/printer.xsh.free_names",
+        "src/checker/relations.xsh.read",
+        "src/checker/relations.xsh.edit",
+        "src/checker/relations.xsh.check"
+      ]
+    },
+    {
+      "family": "method push with 1 arguments on List(Record([(\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+      "direct_weighted_ns": 1465905,
+      "direct_weighted_pct": 0.03,
+      "direct_fn_count": 2,
+      "transitive_unlock_ns": 1465905,
+      "transitive_unlock_pct": 0.03,
+      "transitive_unlock_fns": 2,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.note_declared_site",
+        "src/parser/parser.xsh.note_type_decl"
+      ]
+    },
+    {
+      "family": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+      "direct_weighted_ns": 1273843,
+      "direct_weighted_pct": 0.03,
+      "direct_fn_count": 1,
+      "transitive_unlock_ns": 1273843,
+      "transitive_unlock_pct": 0.03,
+      "transitive_unlock_fns": 1,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.note_immutable"
+      ]
+    }
+  ],
+  "top_2_coalitions": [
+    {
+      "pair": [
+        "a checked or compound store",
+        "a condition with a pattern"
+      ],
+      "transitive_unlock_ns": 1292592500,
+      "transitive_unlock_pct": 29.0,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 554,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.variable_statement",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token"
+      ],
+      "transitive_unlock_ns": 1217851803,
+      "transitive_unlock_pct": 27.33,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 137,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.argument_list",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow"
+      ]
+    },
+    {
+      "pair": [
+        "ExprSelfCall",
+        "a checked or compound store"
+      ],
+      "transitive_unlock_ns": 1154265339,
+      "transitive_unlock_pct": 25.9,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 149,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/emit/names.xsh.expression_names",
+        "src/scanner/scanner.xsh.scan_slow"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "recursion"
+      ],
+      "transitive_unlock_ns": 1081153137,
+      "transitive_unlock_pct": 24.26,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 244,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))"
+      ],
+      "transitive_unlock_ns": 1057509004,
+      "transitive_unlock_pct": 23.73,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 123,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))"
+      ],
+      "transitive_unlock_ns": 1039649652,
+      "transitive_unlock_pct": 23.33,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 101,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "StmtLetRecord",
+        "a checked or compound store"
+      ],
+      "transitive_unlock_ns": 1039468241,
+      "transitive_unlock_pct": 23.32,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 104,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "an index into a value that nothing holds"
+      ],
+      "transitive_unlock_ns": 1025929882,
+      "transitive_unlock_pct": 23.02,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 116,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "the captured variable scanner"
+      ],
+      "transitive_unlock_ns": 1025380677,
+      "transitive_unlock_pct": 23.01,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 102,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "a parameter of Set(Str)"
+      ],
+      "transitive_unlock_ns": 1022235776,
+      "transitive_unlock_pct": 22.94,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 110,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "pattern Alternation"
+      ],
+      "transitive_unlock_ns": 1018958762,
+      "transitive_unlock_pct": 22.86,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 112,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "an index into Map(Str, Record([(\"ambient_aliases\", List(Record([(\"alias\", Record([(\"exported\", Bool), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\")), (\"type_parameters\", List(Record([(\"constraint\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"fallback\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"modifiers\", List(Str)), (\"name\", Str)])))])), (\"name\", Str), (\"path\", List(Str))]))), (\"ambient_functions\", List(Record([(\"name\", Str), (\"signature\", Record([(\"default_export\", Bool), (\"exported\", Bool), (\"parameters\", List(Record([(\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ParameterKind\")), (\"name\", Str), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))]))), (\"result\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\")), (\"type_parameters\", List(Record([(\"constraint\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"fallback\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"modifiers\", List(Str)), (\"name\", Str)])))])), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"ambient_modules\", List(Record([(\"exports\", List(Record([(\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.AmbientExportKind\")), (\"name\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"name\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"ambient_templates\", List(Record([(\"name\", Str), (\"path\", List(Str)), (\"template\", Record([(\"bases\", List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"exported\", Bool), (\"members\", List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.InterfaceMember\"))), (\"parameters\", List(Record([(\"constraint\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"fallback\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"modifiers\", List(Str)), (\"name\", Str)])))]))]))), (\"body_calls\", List(Record([(\"arguments\", List(Record([(\"end\", Int), (\"start\", Int)]))), (\"end\", Int), (\"start\", Int), (\"type_arguments\", List(Record([(\"span\", Record([(\"end\", Int), (\"start\", Int)])), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))])))]))), (\"calls\", List(Record([(\"arguments\", List(Record([(\"end\", Int), (\"start\", Int)]))), (\"end\", Int), (\"start\", Int), (\"type_arguments\", List(Record([(\"span\", Record([(\"end\", Int), (\"start\", Int)])), (\"target\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))])))]))), (\"checks\", List(Record([(\"category\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Category\")), (\"code\", Str), (\"file\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"message\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"diagnostics\", List(Record([(\"category\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Category\")), (\"code\", Str), (\"file\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"message\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"directives\", List(Record([(\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.DirectiveKind\")), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))), (\"escaped_keywords\", Bool), (\"import_types\", List(Record([(\"specifier\", Str), (\"start\", Int)]))), (\"module_await\", Bool), (\"source\", Record([(\"id\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"name\", Str), (\"text\", Str)])), (\"statements\", List(Record([(\"annotation\", Str), (\"attributes\", Str), (\"exported\", Bool), (\"extra_exports\", Int), (\"kind\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Kind\")), (\"name\", Str), (\"name_span\", Optional(Record([(\"end\", Int), (\"start\", Int)]))), (\"phase\", Str), (\"prefix\", Str), (\"single_quoted\", Bool), (\"span\", Record([(\"end\", Int), (\"start\", Int)])), (\"specifier\", Str), (\"trailing\", Bool), (\"value\", Str)]))), (\"template_breaks\", List(Int)), (\"withheld\", List(Record([(\"category\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.Category\")), (\"code\", Str), (\"file\", Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(6998))), base: Record({Name(Symbol(1203)): Int}) })\")), (\"message\", Str), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))])))]))"
+      ],
+      "transitive_unlock_ns": 1015780836,
+      "transitive_unlock_pct": 22.79,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 110,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "ExprListBuild",
+        "a checked or compound store"
+      ],
+      "transitive_unlock_ns": 1015750132,
+      "transitive_unlock_pct": 22.79,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 132,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "a checked or compound store",
+        "method replace with 2 arguments on Regex"
+      ],
+      "transitive_unlock_ns": 1014903982,
+      "transitive_unlock_pct": 22.77,
+      "synergy_ns": 0,
+      "synergy_pct": 0.0,
+      "functions": 104,
+      "top_unlocked_fns": [
+        "src/scanner/scanner.xsh.scan",
+        "src/parser/parser.xsh.name_token",
+        "src/parser/parser.xsh.expect",
+        "src/scanner/scanner.xsh.scan_slow",
+        "src/parser/parser.xsh.if_statement"
+      ]
+    },
+    {
+      "pair": [
+        "ExprSelfCall",
+        "a condition with a pattern"
+      ],
+      "transitive_unlock_ns": 850840525,
+      "transitive_unlock_pct": 19.09,
+      "synergy_ns": 429673466,
+      "synergy_pct": 9.64,
+      "functions": 530,
+      "top_unlocked_fns": [
+        "src/parser/parser.xsh.function_statement",
+        "src/parser/parser.xsh.variable_statement",
+        "src/emit/printer.xsh.expression_code",
+        "src/emit/names.xsh.expression_names",
+        "src/parser/parser.xsh.primary_type"
+      ]
+    }
+  ],
+  "callee_only_top": [
+    {
+      "function": "src/scanner/scanner.xsh.scan",
+      "exclusive_ns": 546742360,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan_slow, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.name_token",
+      "exclusive_ns": 102458264,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.expect",
+      "exclusive_ns": 88883628,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.scan_slow",
+      "exclusive_ns": 58892037,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan_word, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.skip",
+      "exclusive_ns": 29792516,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/scanner/scanner.xsh.scan_number",
+      "exclusive_ns": 18355275,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan_word, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.missing_expression",
+      "exclusive_ns": 17081834,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.consume_operator",
+      "exclusive_ns": 8492922,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.self_references",
+      "exclusive_ns": 7937140,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/core/model.xsh.declaration_file, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.async_function_follows",
+      "exclusive_ns": 7559881,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.peek, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.using_follows",
+      "exclusive_ns": 6601068,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.peek, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.object_modifier_ahead",
+      "exclusive_ns": 4330336,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.lexical_or_var",
+      "exclusive_ns": 3830629,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.abstract_class_follows",
+      "exclusive_ns": 3792263,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/scanner/scanner.xsh.scan, which is not covered"
+      ]
+    },
+    {
+      "function": "src/parser/parser.xsh.source_interface",
+      "exclusive_ns": 3525156,
+      "blockers": [
+        "a call to /home/antigravity/w/xts/src/parser/parser.xsh.expect, which is not covered"
+      ]
+    }
+  ]
+}

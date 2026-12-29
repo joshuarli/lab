@@ -1,0 +1,147 @@
+{
+  "steps": [
+    {
+      "step": "0. baseline (xsh@93c3c830)",
+      "features": [],
+      "admitted_fns": 566,
+      "total_fns": 1768,
+      "admitted_pct": 32.01,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 32.56,
+        "tinyspy-check-clean": 31.48,
+        "stuff-worker-transpile": 16.6,
+        "voxl-bundle-client": 16.35
+      }
+    },
+    {
+      "step": "1. + checked/compound store",
+      "features": [
+        "a checked or compound store"
+      ],
+      "admitted_fns": 666,
+      "total_fns": 1768,
+      "admitted_pct": 37.67,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 45.73,
+        "tinyspy-check-clean": 42.44,
+        "stuff-worker-transpile": 41.39,
+        "voxl-bundle-client": 39.08
+      }
+    },
+    {
+      "step": "2. + condition with a pattern (if let)",
+      "features": [
+        "a checked or compound store",
+        "a condition with a pattern"
+      ],
+      "admitted_fns": 1120,
+      "total_fns": 1768,
+      "admitted_pct": 63.35,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 58.86,
+        "tinyspy-check-clean": 57.43,
+        "stuff-worker-transpile": 49.0,
+        "voxl-bundle-client": 45.35
+      }
+    },
+    {
+      "step": "3. + ExprSelfCall",
+      "features": [
+        "ExprSelfCall",
+        "a checked or compound store",
+        "a condition with a pattern"
+      ],
+      "admitted_fns": 1196,
+      "total_fns": 1768,
+      "admitted_pct": 67.65,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 68.38,
+        "tinyspy-check-clean": 65.02,
+        "stuff-worker-transpile": 59.47,
+        "voxl-bundle-client": 58.17
+      }
+    },
+    {
+      "step": "4. + recursion",
+      "features": [
+        "ExprSelfCall",
+        "a checked or compound store",
+        "a condition with a pattern",
+        "recursion"
+      ],
+      "admitted_fns": 1340,
+      "total_fns": 1768,
+      "admitted_pct": 75.79,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 76.2,
+        "tinyspy-check-clean": 69.77,
+        "stuff-worker-transpile": 61.02,
+        "voxl-bundle-client": 59.7
+      }
+    },
+    {
+      "step": "5. + StmtLetRecord + ExprListBuild",
+      "features": [
+        "ExprListBuild",
+        "ExprSelfCall",
+        "StmtLetRecord",
+        "a checked or compound store",
+        "a condition with a pattern",
+        "recursion"
+      ],
+      "admitted_fns": 1397,
+      "total_fns": 1768,
+      "admitted_pct": 79.02,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 92.85,
+        "tinyspy-check-clean": 90.62,
+        "stuff-worker-transpile": 89.64,
+        "voxl-bundle-client": 87.24
+      }
+    },
+    {
+      "step": "6. + fail_token computed default",
+      "features": [
+        "ExprListBuild",
+        "ExprSelfCall",
+        "StmtLetRecord",
+        "a checked or compound store",
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token",
+        "a condition with a pattern",
+        "recursion"
+      ],
+      "admitted_fns": 1434,
+      "total_fns": 1768,
+      "admitted_pct": 81.11,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 95.3,
+        "tinyspy-check-clean": 94.39,
+        "stuff-worker-transpile": 94.51,
+        "voxl-bundle-client": 91.84
+      }
+    },
+    {
+      "step": "7. + ExprMapComp + Tag-in-List",
+      "features": [
+        "ExprListBuild",
+        "ExprMapComp",
+        "ExprSelfCall",
+        "StmtLetRecord",
+        "a checked or compound store",
+        "a computed default of /home/antigravity/w/xts/src/parser/parser.xsh.fail_token",
+        "a condition with a pattern",
+        "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+        "recursion"
+      ],
+      "admitted_fns": 1465,
+      "total_fns": 1768,
+      "admitted_pct": 82.86,
+      "weighted_coverage_pct": {
+        "stuff-check-clean": 97.31,
+        "tinyspy-check-clean": 96.96,
+        "stuff-worker-transpile": 97.78,
+        "voxl-bundle-client": 96.31
+      }
+    }
+  ]
+}
