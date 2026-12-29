@@ -133,13 +133,17 @@ XSH_REPO=~/repos/laputa-systems/xsh TARGET=x86_64 sh dev/runtime-fixture/prepare
 # inside a threadripper xsh-test image (rustc) for reference.rs, then xld-lab amd64 for:
 docker run --rm --network none --pids-limit 4096 --memory 16g \
   --security-opt no-new-privileges \
-  -v /home/josh/xld-perf/xld-src-x86:/xld -v /home/josh/xld-perf/perf:/perf \
+  -v "$PWD/.work/tmp/xld-perf/xld-src-x86:/xld" -v "$PWD/.work/tmp/xld-perf/perf:/perf" \
   xld-lab:89a7affcdcd18ad6 sh /perf/probes/batch-x86-fixture.sh
 docker run --rm --network none --pids-limit 4096 --memory 16g \
   --security-opt no-new-privileges \
-  -v /home/josh/xld-perf/xld-inst-src-x86:/xld -v /home/josh/xld-perf/perf:/perf \
+  -v "$PWD/.work/tmp/xld-perf/xld-inst-src-x86:/xld" -v "$PWD/.work/tmp/xld-perf/perf:/perf" \
   xld-lab:89a7affcdcd18ad6 sh /perf/probes/batch-x86-inst.sh
 ```
+
+Threadripper scratch lives under the lab checkout's `.work/tmp/xld-perf`; the
+home directory keeps no staging trees (the earlier `/home/josh/xld-perf` tree
+moved there on 2026-12-29).
 
 The x86_64 closure uses the pinned image's x86_64 std and target
 `x86_64-unknown-linux-musl`; `-C target-feature=+aes,+sha,+crt-static` because
