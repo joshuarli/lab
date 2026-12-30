@@ -190,3 +190,78 @@ allocates 33,572,679 B (32 B per element), against 8,399,260 B for the dense
 10,000 x 40 Bool rows peak at 23,761,308 B. A bitmap at one bit per element
 would be 125,000 B for the 1M buffer (about 268x less); the dense figures are
 projections, not measurements, and the prototype is not built.
+
+## Lab substrate lane handoff (2026-12-30, final wind-down)
+
+- **Main SHA at handoff:** lab master `53c6be7d` (plus the commit adding this
+  section). All of this lane's records are merged in lab master; nothing is
+  uncommitted or on a branch.
+- **Shipped (merged upstream):**
+  - XSH #1669 at `2e7444b0a`: shared/frozen lists from comprehensions and
+    literals (xld fixture allocation bytes 47.69 → 15.88 GB, CPU −18.4%).
+  - XSH #1688 at `197d3da62`: iteration borrows shared lists (P0b).
+  - XSH #1686, #1689, #1690, #1691, #1696: byte-native path accessors,
+    `bytes.read_le`/`read_be`, inline method args, copy-on-write
+    `bytes.with_le`/`with_be`/`with_bytes`, optional-fallback inlining.
+  - XSH #1693 at `96ab6516f`: dense scalar lists (`Ints`, `OptInts`) with
+    copy-on-write and borrow-only reads (1M `Int` 4.0× less peak/allocation).
+  - **XSH #1741 at `ad9f3655c` (XSH-717):** tagged `FullValueTag::DenseList =
+    20` image row with `DenseListPayload` (kind 0 Ints / 1 OptInts, 8-byte
+    width word, count, element pairs; optional lists add the presence-bitmap
+    word count and words), width/bitmap validation in `FullCodec::decode`/
+    `verify` and the structural pass `verify_dense_value`, prepared-constant
+    image tags 15/16 with the same checks, `lowered_constant_list` building
+    16+ element `Int`/`Int?` `List` constants dense; old images still decode
+    through the plain `List` alias. 20k-`Int` constant image 160,009 B dense
+    vs 180,005 B plain (−11.1%), decode allocation 160,040 vs 720,040 B
+    (4.5×); 500×40 `Int?` rows image 170,505 vs 129,169 B (+32.0%), decode
+    allocation 212,040 vs 678,472 B (3.2×); warm-hit cache decode 0.47 ms.
+    Evidence: `lab/evidence/refresh/2026-12-27-xsh717-dense-image.md`.
+  - Interpreter-to-native boundary call-count sweep for XLD's native-coverage
+    lane (XSH `ad9f3655c`, `XSH_NATIVE_BOUNDARY_STATS=1`): interpreted user
+    slope 3,305 ns/call vs native 577 ns/call (−2,728 ns/call, −82.5%);
+    boundary crossing 54–58 ns/call steady state; interpreted leaf ≈ 2,786
+    ns/call. Harness `xld-perf/native-boundary/`, evidence
+    `lab/evidence/refresh/2026-12-27-native-boundary-sweep.md`; folded into
+    XLD `evaluation/native/README.md`.
+  - Aarch64 xld fixture baseline re-recorded in a quiet window at xld
+    `9eadfc7` (pin `release-12ec751eb`, image `xld-lab:933e2970f881ea6a`):
+    xld wall 16.3–16.5 s (was 36.4 s under load), phase CPU ticks ~1,630 (was
+    3,717), exec alloc bytes 7,604,246,965, output `f6adabb3…` unchanged,
+    ratchet clean (`conformance/perf.tsv` aarch64 rows).
+  - Threadripper scratch convention: `xld-perf/README.md` mounts
+    `"$PWD/.work/tmp/xld-perf/..."`; no staged trees under `/home/josh`.
+- **In flight:** none. Nothing is running on sentry, threadripper or m1-max
+  from this lane; no worktrees, branches, containers or processes of the lane
+  remain.
+- **Queued / not started:** **XSH-725** (P2, open in `laputa-systems/xsh`
+  `work/tickets/XSH-725.json`), dense `Bool` scalar lists for `DenseList`
+  (`DenseList::Bools` bitmap/byte buffer at the 16-element threshold,
+  copy-on-write, borrow-only reads, tagged image row with width/bitmap-length
+  validation). XLD main uses `List[Bool]` in 40 source lines (gc, comdat,
+  icf, thunks, trace, versioning, select, merge, pattern, assign, needed,
+  tokens). Baseline sizing in `xld-perf/dense-bool-proposal/`
+  (`lab/evidence/refresh/2026-12-28-dense-bool-baseline.md`): a 1M `List[Bool]`
+  comprehension peaks at 33,565,084 B (32 B/element) against 8,399,260 B for
+  the dense `List[Int]` control (4.0×); a redirect-like list costs 96 KB at
+  3,000 and 3.2 MB at 100,000 elements; a 1-bit bitmap projects to 125,000 B
+  for the 1M buffer (projection, not measured). Priority after the XSH
+  native-lex admission campaign; no in-tree code until a slot is given.
+- **Blocked:** nothing. XSH-725 waits on an XSH captain slot; xld-side
+  P2/P3 adoption measurement waits on XLD asking for a paired run.
+- **Next step:** when the XSH captain opens an XSH-725 slot, prototype
+  `DenseList::Bools` mirroring P1 + XSH-717 (bitmap buffer, threshold 16,
+  `Arc::make_mut`, borrow-only reads, image row with width/bitmap checks),
+  then measure on the reduced-kernel harness (`xld-perf/dense-bool-proposal/
+  probe.xsh` modes) against the wide baseline above and hand the branch to
+  the XSH captain for review.
+- **How to resume:** work on sentry (`~/repos/lab` master; `git fetch` first
+  — the shared checkout lags origin while other lanes push). Rebuild what a
+  run needs: `xld-lab:*` images build on demand through `sh dev/lab.sh` in
+  `~/repos/laputa-systems/xld` (use `DOCKER_CONTEXT=ctrs`; start the engine
+  with `~/.local/bin/ctrs engine start` if stopped); the aarch64 fixture is
+  `sh dev/perf.sh --target aarch64 --rounds 3` (objects re-prepare from xld
+  `dev/runtime-fixture/prepare.sh`); the threadripper fixture objects are
+  regenerated per `xld-perf/README.md` (staging under
+  `.work/tmp/xld-perf`). m1-max is retired; threadripper scratch belongs
+  under the owning repo's `.work/tmp/<lane>/` only.
