@@ -65,6 +65,13 @@ Revalidate status and exact revisions at execution; not promises or a static bac
 
 Track [Cloudflare Clef releases](https://huggingface.co/Cloudflare), Jundot's native decision-model quantizations, oMLX SystemOne/Decisions discovery, engine and scheduler changes, Clef 2 Qwen4 compatibility, and compact D3/native alternatives. Watch for head-preserving quantization, calibrated typed outputs, low warm latency and shared-server residency without disturbing coding agents. See the immediate decision-model spike in [roadmap.md](roadmap.md); re-screen only on meaningful new evidence, not every new quant upload. Native decisions must never be mistaken for chat fallback or used as deterministic verification.
 
+### Upstream watches
+
+- **oMLX:** [jundot/omlx#6271](https://github.com/jundot/omlx/discussions/6271) matters while overlapping decode is slow. Archive the Qwen4 affine8 result with its original model.
+- **FX:** follow upstream releases and keep the `laputa-systems/fx` delta small.
+- **Oxil:** look again when batched speculative decoding or prefix reuse improves. [R8-08](../lab/evidence/refresh/2026-12-22.md#r8-08-oxil) confirmed batching but lost both pairs.
+- **Neutrino:** [Neutrino-2](../lab/evidence/refresh/2026-12-24-neutrino.md) was not adopted. Repeat its two role runs only for a version that sends valid FX shell calls.
+
 ## Experiment pyramid and economics
 
 Adapt usr test-pyramid/bench-pyramid: cheap, relevant gates by default; costly proof deliberate. Rank impact, confidence, cost-to-decision, regression risk and maintainability. Prefer direct bottleneck fixes and independent oracle over raw speed. Reuse immutable downloads/builds and matched reference observations within a session; invalidate when inputs/host drift. Change one factor until interactions matter. Batch compatible tests; serialize GPU trials. Distinguish build/setup/teardown and inference cost.

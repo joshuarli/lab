@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-2"
+  },
+  "title": "Measure whether authors use the new binding advice on fresh work",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The checker gives new binding advice, but nothing shows whether authors act on it outside the replayed corpus.",
+  "recommendation": "Count on fresh development tickets. Preserve the matched pairs and keep the sealed qualification split out.",
+  "done_when": [
+    "A dated record under lab/evidence/refresh reports how often fresh programs met the advice and how often the next version followed it."
+  ],
+  "scope": [
+    "lab/evidence/refresh"
+  ]
+}

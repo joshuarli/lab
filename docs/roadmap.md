@@ -146,7 +146,7 @@ No CI changes and no other merges are authorized.
 
 ### Pick the next ticket
 
-Refresh `TODO.md`, claims and open PRs in each repository first. The campaign
+Refresh `work/tickets/`, claims and open PRs in each repository first. The campaign
 items above come first. LAP-115, the last ticket named here, is done, so
 choose the next one from the current lists. Another session said on 2026-12-24
 that it is taking LAP-142, 171, 178, 185 to 190 and STUF-239 and 240. Keep independently tested proposals and record
@@ -154,6 +154,10 @@ failures as well as successes.
 
 ### Operating constraints
 
+- Any agent with tools runs only in the pinned Buildlib guest. Requalify a changed
+  route before live use, and keep the [host memory stops](../lab/README.md#manual-guest-queue)
+  active for every model.
+- When changing types, include the [affected callers](../lab/evidence/refresh/2026-12-22-integration.md).
 - Local model inference is allowed, with the weights that setup downloads
   (Joshua, 2026-12-25). Run one GPU job at a time and keep the host memory stops.
 - Use **ctrs** for Docker on sentry. Leave Colima stopped.
@@ -1008,7 +1012,7 @@ R8-03 blocked on a76258a9. The [offline probe](../lab/evidence/refresh/2026-12-2
 
 **Needs environment:** native Apple Silicon (M5 Max host)/Xcode/Metal, sufficient disk/power and installed FX. Run documented selected probes with actual model ID and native build; until hardware proof, performance promotions blocked. No fabricated benchmark results.
 
-**Execution boundary:** future explicit refresh authorizes scoped local experiments and repo changes; pushes only within grant, preserve external sessions and existing fork refs, no force pushes or external submissions without approval. Upstream contribution must meet current maintainer requirements. Existing TODO hardware/upstream watches remain valid until resolved, radar owns recurring discovery.
+**Execution boundary:** future explicit refresh authorizes scoped local experiments and repo changes; pushes only within grant, preserve external sessions and existing fork refs, no force pushes or external submissions without approval. Upstream contribution must meet current maintainer requirements. The [upstream watches](refresh.md#upstream-watches) remain valid until resolved, radar owns recurring discovery.
 
 ## Campaign: FX migration and M5 Max rebaseline
 
