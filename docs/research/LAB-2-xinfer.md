@@ -104,3 +104,58 @@ Review of tensor ownership beyond the single-thread CPU witness, actual quantize
 ## Decision
 
 Pending. Record adopt/refine/defer/reject/inconclusive, exact evidence, limitations, downstream owner and reopening conditions.
+
+## Xinfer handoff (2026-12-28)
+
+Wind-down record after XINF-6 closed. Xinfer runs on the m1-max host only; the shared
+sentry host holds no Xinfer builds or runs.
+
+- **Main SHA at handoff:** lab master includes `fee257c8` (XINF-6 record alignment; on top
+  of `84de57fe` ceilings, `c060614f` close-out evidence, `ca767e51` unbounded causal
+  window, `912fe2f2` guarded-run env).
+- **Shipped:** XINF-0 through XINF-6 closed. The close-out record is
+  [2026-12-28-xinfer-windowed-guard.md](../../../lab/evidence/refresh/2026-12-28-xinfer-windowed-guard.md)
+  with its raw transcripts, receipts, probe/speed files and logs next to it; the
+  [XINF-6 closing set](../../../lab/evidence/refresh/2026-12-25-xinfer-xinf6.md) has the
+  append-only close-out. Delivered in the close-out: generic `tensor.sdpa_windowed`
+  (windowed causal 2048 / unbounded `-1`, no mask tensors) on the BF16 graph and chunked
+  prefill; in-server memory guard plus harness `rss_guard.sh`; real tool-result follow-up
+  turn (`tools_followup`); SSD pending-token assertion (`prefill_tokens=180`); daily
+  profile ceilings (context 131072, reply 16384) enforced in the server and unit-tested;
+  2K/8K/16K chunked probes exact against same-host MLX BF16; 16K real-context arm
+  (16361 tokens); real-short/real-manual/FX re-run guarded on m1-max. Independent review
+  (River DeepSeek thread, 2026-12-28) rejected the first pass and approved the fix round.
+- **In-flight:** none. Nothing is running; no open Xinfer tickets.
+- **Owner-gated / remaining gaps** (listed in the record): no 131072-token real-model run
+  (ceilings enforced and unit-tested only); original ledger obligations
+  `4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence` still open
+  (`6 pending` in `xinfer/cases.txt`); donor BF16 receipts are host-paired (sentry vs
+  m1-max drift up to 0.9375); the in-server guard does not limit on macOS (XSH
+  `system.memory()` reports `available: 0`; the harness `rss_guard.sh` is the effective
+  guard); direct `generation.generate`/`forward_cached` stay bounded by the model config;
+  profile sampling defaults still caller-set; single-run speed arms.
+- **Next step:** XINF-7 is proposed in
+  [2026-12-26-xinfer-xinf7-proposal.md](../../../lab/evidence/refresh/2026-12-26-xinfer-xinf7-proposal.md)
+  (optimize generic XSH runtime overhead first; weight-free reduced benchmarks; no
+  model-specific logic in Rust; no MLX kernel replacement without measured evidence; match
+  plain MLX BF16 first) and is not started; it starts on the owner's word. A follow-up
+  for the XSH owner: adopt `tensor.sdpa_windowed` (and `tensor.rope`, `tensor.sdpa`)
+  upstream from `xinfer/native/xsh.patch` / `tensor.rs` with the tensor.sdpa test vectors
+  (XSH captain b559b4e3 asked for the diff; not sent).
+- **How to resume:** work on m1-max only. The wind-down reclaimed the m1-max scratch
+  (`~/repos/lab/.work/tmp/x6`, `~/repos/lab/.work/tmp/xinfer-native`), so rebuild there:
+  `make xinfer-native-setup && make xinfer-native-build`; the pinned checkpoint is
+  `mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165`
+  into `.work/tmp/x6/model` (13 files, verified by `xinfer/native/glimmer_pin_verify.py`),
+  metadata via `xinfer/native/glimmer_metadata_fetch.py .work/tmp/x6/hf`, the oracle venv
+  from `xinfer/native/real_speed.sh` usage (mlx 0.32.5, transformers 5.25.1, pinned
+  mlx-lm/mlx-vlm), and the FX v0.0.20 binary from the `fx` repo tag `v0.0.20` with zig
+  0.17.1 at `~/repos/fx-0020/zig-out/bin/fx` (the M5-built release binary SIGILLs on M1
+  Max). Host-paired receipts regenerate with
+  `xinfer/native/glimmer_real_reference.py receipts` on m1-max (the sentry receipts drift
+  up to 0.9375). Runners: `make xinfer-native-check`, `sh xinfer/native/real_short.sh gpu`,
+  `real_manual.sh gpu`, `real_fx.sh gpu`, `real_speed.sh {xinfer|bf16}`; set
+  `XINFER_GLIMMER_RECEIPTS`/`XINFER_GLIMMER_SEALED_RECEIPTS` to the m1-max receipts and
+  `FX_BIN` for the rebuilt FX. Guarded runs need `/usr/bin/env DYLD_LIBRARY_PATH=...`
+  because the m1-max shell drops `DYLD_*`; background jobs start through a detached
+  launcher (setsid/Popen) since the ssh shell kills plain background jobs.
