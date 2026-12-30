@@ -1,0 +1,26 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-5"
+  },
+  "title": "Decide the forms that exact repair cannot fix",
+  "priority": "P2",
+  "state": "open",
+  "problem": "Some rejected programs have no exact repair, so each form needs a language, API or diagnostic answer. This is E3 in the agent-first XSH plan.",
+  "recommendation": "Write one proposal for each form with its corpus evidence, under the language policy in docs/roadmap.md. Never add a silent conversion.",
+  "done_when": [
+    "Every form without an exact repair has a proposal, a ticket in XSH, or a recorded reason to leave it."
+  ],
+  "scope": [
+    "docs/roadmap.md",
+    "lab/mistakes"
+  ],
+  "depends_on": [
+    {
+      "repo": "joshuarli/lab",
+      "id": "LABS-4"
+    }
+  ]
+}

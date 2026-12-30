@@ -1,0 +1,23 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-1"
+  },
+  "title": "Close the three open xinfer ledger obligations",
+  "priority": "P3",
+  "state": "open",
+  "problem": "XINF-0 to XINF-6 are closed, but the case ledger still lists 4/metal/multi-turn, 5/metal/hot-equivalence and 5/metal/ssd-equivalence as open.",
+  "recommendation": "Run them on the m1-max host only, as docs/roadmap.md Status requires. Keep Glimmer 1.5 30B oQ4e fixed and do not start XINF-7.",
+  "done_when": [
+    "Each of the three identities passes against the offline oracle on m1-max.",
+    "make xinfer-status lists no open obligation."
+  ],
+  "scope": [
+    "xinfer"
+  ],
+  "capabilities": [
+    "m1-max"
+  ]
+}

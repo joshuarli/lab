@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-3"
+  },
+  "title": "Test typed parsing separately from the binding advice",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Typed parsing was screened with other changes, so its own effect on correct programs is unknown.",
+  "recommendation": "Change one factor at a time, as lab/evidence/refresh/2026-12-22-telemetry.md describes.",
+  "done_when": [
+    "A dated record under lab/evidence/refresh compares typed parsing with an otherwise equal control."
+  ],
+  "scope": [
+    "lab/evidence/refresh"
+  ]
+}

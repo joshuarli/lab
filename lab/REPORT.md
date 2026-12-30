@@ -75,7 +75,7 @@ FP16 failed 3 of 8 scouts on the rubric; `low` failed none. Some FP16 misses are
 
 **Primary sweep regraded.** `lab regrade primary` with the current grader leaves every one of the 48 accept-or-reject decisions unchanged, so the primary table stands.
 
-Open steps are in [TODO.md](../TODO.md).
+Open steps are in [work/tickets](../work/tickets).
 
 ## Primary comparison
 

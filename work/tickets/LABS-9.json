@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-9"
+  },
+  "title": "Verify the three-route provider plan against the FX fork",
+  "priority": "P3",
+  "state": "open",
+  "problem": "docs/roadmap.md says the FX fork specializes three provider routes. That plan has not been checked against the current fork, whose delta should stay small.",
+  "recommendation": "Compare the laputa-systems/fx delta with upstream and with the plan.",
+  "done_when": [
+    "docs/roadmap.md matches the routes the pinned fork has, or a ticket in laputa-systems/fx names each difference."
+  ],
+  "scope": [
+    "docs/roadmap.md"
+  ]
+}

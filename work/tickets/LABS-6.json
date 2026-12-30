@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-6"
+  },
+  "title": "Verify FX local-only enforcement on every session path",
+  "priority": "P3",
+  "state": "open",
+  "problem": "FX candidate 4b5ab46d8 passed the offline conflict probe. Its interactive, ACP, saved-session and child paths are unverified.",
+  "recommendation": "Test inside containment. Keep trusted settings on d09ab5f8 until every path passes.",
+  "done_when": [
+    "Interactive, ACP, saved-session and child sessions each refuse a non-local provider in the pinned guest, or the candidate is rejected with the failing path named."
+  ],
+  "scope": [
+    "fx"
+  ]
+}

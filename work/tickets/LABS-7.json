@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-7"
+  },
+  "title": "Confirm the host adapter holds charge under sustained load",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Unattended runs of several hours need the adapter to hold charge while the GPU and CPU are both busy. Nobody has checked.",
+  "recommendation": "Record battery level and power draw through one sustained combined load.",
+  "done_when": [
+    "A dated record shows whether charge holds under sustained GPU and CPU load, with the adapter named."
+  ],
+  "scope": [
+    "lab/evidence"
+  ],
+  "capabilities": [
+    "m5-max"
+  ]
+}

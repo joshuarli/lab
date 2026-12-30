@@ -9,7 +9,7 @@ metadata:
 
 # Refresh
 
-Execute a bounded refresh-and-optimize cycle for the lab. Maximize independently accepted XSH tasks per machine-hour on the current host. Track interactive responsiveness, sustainable context and concurrency. Keep the qualified reference separate from research candidates. Use only the pinned disposable guest for agent evaluations and keep the held-out split sealed. Keep daily use simple: one local oMLX service and the native FX CLI with its profiles/subagents. Read [AGENTS.md](../../../AGENTS.md), [README.md](../../../README.md), [roadmap](../../../docs/roadmap.md), [procedure](../../../docs/refresh.md), TODO.md and recent lab evidence. No chat context is required. Actual runtime/model pins come from setup.sh, bin/serve, fx/ and observed execution.
+Execute a bounded refresh-and-optimize cycle for the lab. Maximize independently accepted XSH tasks per machine-hour on the current host. Track interactive responsiveness, sustainable context and concurrency. Keep the qualified reference separate from research candidates. Use only the pinned disposable guest for agent evaluations and keep the held-out split sealed. Keep daily use simple: one local oMLX service and the native FX CLI with its profiles/subagents. Read [AGENTS.md](../../../AGENTS.md), [README.md](../../../README.md), [roadmap](../../../docs/roadmap.md), [procedure](../../../docs/refresh.md), the open tickets in [work/tickets](../../../work/tickets) and recent lab evidence. No chat context is required. Actual runtime/model pins come from setup.sh, bin/serve, fx/ and observed execution.
 
 ## 1. Refresh the accepted baseline
 

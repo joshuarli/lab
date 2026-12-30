@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-4"
+  },
+  "title": "Explain the errors the mistake corpus still marks bare",
+  "priority": "P2",
+  "state": "open",
+  "problem": "Some first errors in the mistake corpus state a problem without explaining it, so the author has nothing to repair from. This is E4 in the agent-first XSH plan.",
+  "recommendation": "Take the commonest bare errors first. Fix the diagnostic in XSH and replay the corpus with the released checker.",
+  "done_when": [
+    "A corpus replay with a released checker shows no bare first error, or the README names each remaining one with a reason."
+  ],
+  "scope": [
+    "lab/mistakes"
+  ]
+}

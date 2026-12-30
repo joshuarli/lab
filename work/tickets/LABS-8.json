@@ -1,0 +1,22 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/lab",
+    "id": "LABS-8"
+  },
+  "title": "Run the native decision-model spike",
+  "priority": "P4",
+  "state": "open",
+  "problem": "Steps DM-01 to DM-05 in docs/roadmap.md are deferred until the new host has a baseline. Clef-Flash oQ4e was already rejected for speed on the previous host.",
+  "recommendation": "Follow the campaign section. Start again only after the new-host rebaseline.",
+  "done_when": [
+    "lab/evidence/decision records a verdict: one model to adopt, or none, with retry triggers."
+  ],
+  "scope": [
+    "lab"
+  ],
+  "capabilities": [
+    "m5-max"
+  ]
+}
