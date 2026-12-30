@@ -1,0 +1,415 @@
+{
+  "commit": "733fe13",
+  "check_rc": 0,
+  "check_ms": 72236.3,
+  "total": 45,
+  "passed": 45,
+  "failed": 0,
+  "results": [
+    {
+      "name": "smoke",
+      "script": "dev/smoke.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 42894.5,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "controls",
+      "script": "dev/controls.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 10433.9,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "parser",
+      "script": "tests/parser.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 31605.5,
+      "stdout": "parser tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "frontend",
+      "script": "tests/frontend.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 26648.8,
+      "stdout": "frontend tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "operators",
+      "script": "tests/operators.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 22396.4,
+      "stdout": "operator and loop tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "forms",
+      "script": "tests/forms.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 24405.7,
+      "stdout": "form tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "labels",
+      "script": "tests/labels.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 14065.5,
+      "stdout": "label tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "switch",
+      "script": "tests/switch.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 14267.1,
+      "stdout": "switch and block tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "optional",
+      "script": "tests/optional.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 14306.1,
+      "stdout": "optional chain tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "classes",
+      "script": "tests/classes.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13760.6,
+      "stdout": "class tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "spread",
+      "script": "tests/spread.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13645.8,
+      "stdout": "spread tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "numeric",
+      "script": "tests/numeric.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13449.7,
+      "stdout": "numeric tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "toplevel",
+      "script": "tests/toplevel.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 17083.2,
+      "stdout": "toplevel tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "statements",
+      "script": "tests/statements.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 33216.6,
+      "stdout": "expression statements pass\n",
+      "stderr": ""
+    },
+    {
+      "name": "library",
+      "script": "tests/library.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13723.3,
+      "stdout": "library tests pass\n",
+      "stderr": ""
+    },
+    {
+      "name": "standard",
+      "script": "tests/standard.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 235.3,
+      "stdout": "standard library tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "environment",
+      "script": "tests/environment.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 12675.0,
+      "stdout": "environment tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "environment_codec",
+      "script": "tests/environment_codec.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13287.6,
+      "stdout": "environment codec tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "environment_cache",
+      "script": "tests/environment_cache.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 20099.8,
+      "stdout": "environment cache tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "config",
+      "script": "tests/config.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 1012.7,
+      "stdout": "config diagnostics pass\n",
+      "stderr": ""
+    },
+    {
+      "name": "async",
+      "script": "tests/async.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 17894.4,
+      "stdout": "async tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "calltypes",
+      "script": "tests/calltypes.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 25659.0,
+      "stdout": "calltypes tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "regex",
+      "script": "tests/regex.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 20542.6,
+      "stdout": "regex tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "members",
+      "script": "tests/members.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 25640.2,
+      "stdout": "members tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "genericarrows",
+      "script": "tests/genericarrows.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 19544.5,
+      "stdout": "generic arrow tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "quotedkeys",
+      "script": "tests/quotedkeys.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 17653.5,
+      "stdout": "quoted key tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "constructions",
+      "script": "tests/constructions.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 17248.7,
+      "stdout": "construction tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "ambient",
+      "script": "tests/ambient.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 17223.5,
+      "stdout": "ambient tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "scripts",
+      "script": "tests/scripts.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 15014.2,
+      "stdout": "script tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "reexports",
+      "script": "tests/reexports.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 19003.5,
+      "stdout": "re-export tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "emit",
+      "script": "tests/emit.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 659.2,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "commonjs",
+      "script": "tests/commonjs.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13647.2,
+      "stdout": "commonjs tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "resolve",
+      "script": "tests/resolve.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 372.5,
+      "stdout": "resolve tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "install",
+      "script": "tests/install/test.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 16418.0,
+      "stdout": "offline install: cold, warm, corruption, unsupported passed\narchive installation tests passed\nlockfile replay tests passed\nbounded version selection tests passed\nstable range selection and exact replay tests passed\noffline updates, rejected edits and retry tests passed\nfrozen transitive rollback and",
+      "stderr": ""
+    },
+    {
+      "name": "project",
+      "script": "tests/project.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 150773.5,
+      "stdout": "project passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "scanner",
+      "script": "tests/scanner.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13919.7,
+      "stdout": "scanner tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "relations",
+      "script": "tests/relations.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 36.6,
+      "stdout": "relations passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "edits",
+      "script": "tests/edits.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 17149.8,
+      "stdout": "edits passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "modules",
+      "script": "tests/modules.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13667.4,
+      "stdout": "module graph tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "sourcemap",
+      "script": "tests/sourcemap.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 548.0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "binder",
+      "script": "tests/binder.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 16223.0,
+      "stdout": "binder tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "names",
+      "script": "tests/names.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 16666.3,
+      "stdout": "name tests passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "accessors",
+      "script": "tests/accessors.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 13828.8,
+      "stdout": "accessors pass\n",
+      "stderr": ""
+    },
+    {
+      "name": "linking",
+      "script": "tests/linking.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 14798.1,
+      "stdout": "linking tests pass\n",
+      "stderr": ""
+    },
+    {
+      "name": "differential",
+      "script": "tests/differential.xsh",
+      "status": "PASS",
+      "rc": 0,
+      "wall_ms": 711.8,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

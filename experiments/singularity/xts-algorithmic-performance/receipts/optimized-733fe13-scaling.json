@@ -1,0 +1,608 @@
+{
+  "tool": "xts-scaling-and-perf",
+  "tag": "optimized-733fe13-scaling",
+  "xts_rev": "733fe1381f42243b24f318403837ebb5ec896adb",
+  "xsh_bin_sha256": "15d58b7ee97ac6628f2261373a645ccdde83021975ecaed50fc9e2d26049acbc",
+  "xsht_bin_sha256": "860d94a3f5415c2215d5842c539e5b8b18f0e60197e8517a85f0f0dd667bd9a7",
+  "rounds": 3,
+  "load_before": "0.86 1.76 1.38 2/116 602365",
+  "prepared_cache_warmup_receipts": {
+    "check": {
+      "r1": {
+        "lookup": "miss",
+        "store": "stored",
+        "proof": "none"
+      },
+      "r2": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "promoted"
+      },
+      "r3": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      }
+    },
+    "transpile": {
+      "r1": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "r2": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "r3": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      }
+    },
+    "emit": {
+      "r1": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "r2": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "r3": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      }
+    },
+    "bundle-library": {
+      "r1": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "r2": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "r3": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      }
+    }
+  },
+  "scaling": {
+    "parse_calls_transpile": {
+      "points": [
+        {
+          "n": 50,
+          "timing": {
+            "wall_ms_median": 443.08,
+            "wall_ms_all": [
+              458.78,
+              437.09,
+              443.08
+            ],
+            "wall_spread_pct": 4.89,
+            "cpu_ms_median": 443.28,
+            "max_rss_kib_median": 126508,
+            "exit_code": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 198048,
+            "exec_alloc_bytes": 36870887,
+            "exec_peak_bytes": 9459286,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 357.94,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1557732
+          }
+        },
+        {
+          "n": 100,
+          "timing": {
+            "wall_ms_median": 583.48,
+            "wall_ms_all": [
+              588.41,
+              541.78,
+              583.48
+            ],
+            "wall_spread_pct": 7.99,
+            "cpu_ms_median": 568.04,
+            "max_rss_kib_median": 126276,
+            "exit_code": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 243749,
+            "exec_alloc_bytes": 46234567,
+            "exec_peak_bytes": 9544144,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 474.77,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1557472
+          }
+        },
+        {
+          "n": 200,
+          "timing": {
+            "wall_ms_median": 738.13,
+            "wall_ms_all": [
+              738.13,
+              724.92,
+              767.13
+            ],
+            "wall_spread_pct": 5.72,
+            "cpu_ms_median": 729.84,
+            "max_rss_kib_median": 126360,
+            "exit_code": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 335150,
+            "exec_alloc_bytes": 65199747,
+            "exec_peak_bytes": 9718040,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 681.54,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1555812
+          }
+        },
+        {
+          "n": 400,
+          "timing": {
+            "wall_ms_median": 1108.27,
+            "wall_ms_all": [
+              1108.27,
+              1076.95,
+              1120.59
+            ],
+            "wall_spread_pct": 3.94,
+            "cpu_ms_median": 1097.81,
+            "max_rss_kib_median": 126556,
+            "exit_code": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 517951,
+            "exec_alloc_bytes": 104090139,
+            "exec_peak_bytes": 10065832,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 1091.05,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1555272
+          }
+        }
+      ],
+      "doubling_ratios": [
+        {
+          "from_n": 50,
+          "to_n": 100,
+          "exec_ratio": 1.33,
+          "alloc_bytes_ratio": 1.25
+        },
+        {
+          "from_n": 100,
+          "to_n": 200,
+          "exec_ratio": 1.44,
+          "alloc_bytes_ratio": 1.41
+        },
+        {
+          "from_n": 200,
+          "to_n": 400,
+          "exec_ratio": 1.6,
+          "alloc_bytes_ratio": 1.6
+        }
+      ]
+    },
+    "check_body_spans": {
+      "points": [
+        {
+          "n": 25,
+          "timing": {
+            "wall_ms_median": 551.35,
+            "wall_ms_all": [
+              551.35,
+              557.06,
+              546.74
+            ],
+            "wall_spread_pct": 1.87,
+            "cpu_ms_median": 547.63,
+            "max_rss_kib_median": 126936,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 275388,
+            "exec_alloc_bytes": 49799672,
+            "exec_peak_bytes": 13342814,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 477.03,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1557584
+          }
+        },
+        {
+          "n": 50,
+          "timing": {
+            "wall_ms_median": 678.85,
+            "wall_ms_all": [
+              727.0,
+              678.85,
+              674.54
+            ],
+            "wall_spread_pct": 7.73,
+            "cpu_ms_median": 675.08,
+            "max_rss_kib_median": 126568,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 327639,
+            "exec_alloc_bytes": 62920398,
+            "exec_peak_bytes": 13404454,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 890.32,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1558652
+          }
+        },
+        {
+          "n": 100,
+          "timing": {
+            "wall_ms_median": 856.73,
+            "wall_ms_all": [
+              954.83,
+              856.73,
+              845.84
+            ],
+            "wall_spread_pct": 12.72,
+            "cpu_ms_median": 851.58,
+            "max_rss_kib_median": 126624,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 432776,
+            "exec_alloc_bytes": 90599477,
+            "exec_peak_bytes": 13519627,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 816.46,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1558536
+          }
+        },
+        {
+          "n": 200,
+          "timing": {
+            "wall_ms_median": 1319.55,
+            "wall_ms_all": [
+              1319.55,
+              1376.93,
+              1308.11
+            ],
+            "wall_spread_pct": 5.22,
+            "cpu_ms_median": 1311.69,
+            "max_rss_kib_median": 126496,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 644963,
+            "exec_alloc_bytes": 151793001,
+            "exec_peak_bytes": 13743747,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 1391.32,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1558836
+          }
+        }
+      ],
+      "doubling_ratios": [
+        {
+          "from_n": 25,
+          "to_n": 50,
+          "exec_ratio": 1.87,
+          "alloc_bytes_ratio": 1.26
+        },
+        {
+          "from_n": 50,
+          "to_n": 100,
+          "exec_ratio": 0.92,
+          "alloc_bytes_ratio": 1.44
+        },
+        {
+          "from_n": 100,
+          "to_n": 200,
+          "exec_ratio": 1.7,
+          "alloc_bytes_ratio": 1.68
+        }
+      ]
+    },
+    "check_multi_module": {
+      "points": [
+        {
+          "n": 1,
+          "timing": {
+            "wall_ms_median": 731.6,
+            "wall_ms_all": [
+              726.29,
+              740.8,
+              731.6
+            ],
+            "wall_spread_pct": 1.98,
+            "cpu_ms_median": 723.49,
+            "max_rss_kib_median": 126440,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 473353,
+            "exec_alloc_bytes": 84310361,
+            "exec_peak_bytes": 15076174,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 678.65,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1558500
+          }
+        },
+        {
+          "n": 2,
+          "timing": {
+            "wall_ms_median": 724.95,
+            "wall_ms_all": [
+              715.93,
+              724.95,
+              749.95
+            ],
+            "wall_spread_pct": 4.69,
+            "cpu_ms_median": 726.4,
+            "max_rss_kib_median": 126640,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 484042,
+            "exec_alloc_bytes": 86778775,
+            "exec_peak_bytes": 15105294,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 715.79,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1557436
+          }
+        },
+        {
+          "n": 4,
+          "timing": {
+            "wall_ms_median": 773.54,
+            "wall_ms_all": [
+              773.54,
+              781.48,
+              765.48
+            ],
+            "wall_spread_pct": 2.07,
+            "cpu_ms_median": 773.18,
+            "max_rss_kib_median": 126552,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 505978,
+            "exec_alloc_bytes": 91758443,
+            "exec_peak_bytes": 15171870,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 760.14,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1558084
+          }
+        },
+        {
+          "n": 8,
+          "timing": {
+            "wall_ms_median": 876.76,
+            "wall_ms_all": [
+              862.77,
+              876.76,
+              907.14
+            ],
+            "wall_spread_pct": 5.06,
+            "cpu_ms_median": 870.03,
+            "max_rss_kib_median": 126636,
+            "exit_code": 0,
+            "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"diagnostics\":[],\"unresolved\":0}\n"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 548292,
+            "exec_alloc_bytes": 101714555,
+            "exec_peak_bytes": 15320934,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 877.13,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1559764
+          }
+        }
+      ],
+      "doubling_ratios": [
+        {
+          "from_n": 1,
+          "to_n": 2,
+          "exec_ratio": 1.05,
+          "alloc_bytes_ratio": 1.03
+        },
+        {
+          "from_n": 2,
+          "to_n": 4,
+          "exec_ratio": 1.06,
+          "alloc_bytes_ratio": 1.06
+        },
+        {
+          "from_n": 4,
+          "to_n": 8,
+          "exec_ratio": 1.15,
+          "alloc_bytes_ratio": 1.11
+        }
+      ]
+    },
+    "emit_sourcemap": {
+      "points": [
+        {
+          "n": 100,
+          "timing": {
+            "wall_ms_median": 482.26,
+            "wall_ms_all": [
+              482.26,
+              490.39,
+              472.41
+            ],
+            "wall_spread_pct": 3.73,
+            "cpu_ms_median": 475.15,
+            "max_rss_kib_median": 126256,
+            "exit_code": 0,
+            "stdout_sha256": "7c091ad69b35960223aef0c0475c39a865f85abf38004d0c4a0d36960d00eef7",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"code\":\"export function big(x) { let acc = x; acc = acc + 0; acc = acc + 1; acc = acc + 2; acc = acc + 3; acc = acc + 4; acc = acc + 5; acc = acc + 6; acc = acc + 7; acc = acc + 8; acc = acc + 9; acc = acc + 10; acc = acc + 11; acc = acc +"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 185926,
+            "exec_alloc_bytes": 35155166,
+            "exec_peak_bytes": 9024864,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 372.3,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1556972
+          }
+        },
+        {
+          "n": 200,
+          "timing": {
+            "wall_ms_median": 575.65,
+            "wall_ms_all": [
+              575.65,
+              600.24,
+              563.52
+            ],
+            "wall_spread_pct": 6.38,
+            "cpu_ms_median": 570.08,
+            "max_rss_kib_median": 126256,
+            "exit_code": 0,
+            "stdout_sha256": "155e06292f80b783a01438de12284b13d767574842da81c4e4e9bbaa06e0597e",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"code\":\"export function big(x) { let acc = x; acc = acc + 0; acc = acc + 1; acc = acc + 2; acc = acc + 3; acc = acc + 4; acc = acc + 5; acc = acc + 6; acc = acc + 7; acc = acc + 8; acc = acc + 9; acc = acc + 10; acc = acc + 11; acc = acc +"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 229727,
+            "exec_alloc_bytes": 44489438,
+            "exec_peak_bytes": 9114712,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 496.11,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1555676
+          }
+        },
+        {
+          "n": 400,
+          "timing": {
+            "wall_ms_median": 753.74,
+            "wall_ms_all": [
+              841.22,
+              753.74,
+              752.01
+            ],
+            "wall_spread_pct": 11.84,
+            "cpu_ms_median": 749.06,
+            "max_rss_kib_median": 126428,
+            "exit_code": 0,
+            "stdout_sha256": "748515e0215a4e346013c199de1674367f2e2f9faef6c169441df76aabb98dd6",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "{\"code\":\"export function big(x) { let acc = x; acc = acc + 0; acc = acc + 1; acc = acc + 2; acc = acc + 3; acc = acc + 4; acc = acc + 5; acc = acc + 6; acc = acc + 7; acc = acc + 8; acc = acc + 9; acc = acc + 10; acc = acc + 11; acc = acc +"
+          },
+          "runtime_stats": {
+            "ok": true,
+            "exit_code": 0,
+            "exec_alloc_count": 317328,
+            "exec_alloc_bytes": 63668030,
+            "exec_peak_bytes": 9296704,
+            "exec_live_bytes": 0,
+            "exec_wall_ms": 692.68,
+            "prep_wall_ms": 0.0,
+            "max_rss_kib": 1556272
+          }
+        }
+      ],
+      "doubling_ratios": [
+        {
+          "from_n": 100,
+          "to_n": 200,
+          "exec_ratio": 1.33,
+          "alloc_bytes_ratio": 1.27
+        },
+        {
+          "from_n": 200,
+          "to_n": 400,
+          "exec_ratio": 1.4,
+          "alloc_bytes_ratio": 1.43
+        }
+      ]
+    }
+  },
+  "consumers": {},
+  "load_after": "0.98 1.28 1.27 2/112 602641"
+}
