@@ -1,0 +1,510 @@
+From 2c81a89bfaad7d257087e66330c4e09386082e81 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 22:26:56 +0000
+Subject: [PATCH 1/6] perf(checker): eliminate O(M*L) binder re-tokenization
+ and clean-path suggest work
+
+Replace repeated full-range binder.identifiers scans in body_spans,
+object_member_spans, Switch clauses, name_token, and binder.declaration_span
+with streaming early-exit scanners (zero List[Span] allocation, no slice on
+non-matching lengths, byte == 36 or byte == 95 instead of [36, 95]).
+
+Also defer name_token in entry_expression .ReadName and candidate-list
+materialization in entry.audit to error branches only, check safe
+preconditions before calling suggest.closest in resolve_declaration, add
+entry_templates to known_types, and iterate entry.calls / entry.body_calls
+without concatenating lists in entry_span_site.
+
+Verified with xsht check + tests/{binder,environment_codec,environment_cache,project}.xsh.
+---
+ src/checker/binder.xsh  | 215 ++++++++++++++++++++++++++++++++++------
+ src/checker/checker.xsh | 114 ++++++++++-----------
+ src/checker/entry.xsh   |  10 +-
+ 3 files changed, 248 insertions(+), 91 deletions(-)
+
+diff --git a/src/checker/binder.xsh b/src/checker/binder.xsh
+index dcf702f..61ce837 100644
+--- a/src/checker/binder.xsh
++++ b/src/checker/binder.xsh
+@@ -142,7 +142,7 @@ pure alias_declaration(name: Str, span: model.Span) -> Declaration {
+ }
+ 
+ pure identifier_byte(byte: Int) -> Bool {
+-  byte >= 128 or (byte >= 48 and byte <= 57) or (byte >= 65 and byte <= 90) or (byte >= 97 and byte <= 122) or byte in [36, 95]
++  byte >= 128 or (byte >= 48 and byte <= 57) or (byte >= 65 and byte <= 90) or (byte >= 97 and byte <= 122) or byte == 36 or byte == 95
+ }
+ 
+ pure identifier_tokens(text: Str, start: Int, end: Int) -> List[model.Span] {
+@@ -193,29 +193,183 @@ pure identifier_tokens(text: Str, start: Int, end: Int) -> List[model.Span] {
+   }
+ }
+ 
+-## Identifier token spans in a source range.
+-export pure identifiers(text: Str, start: Int, end: Int) -> List[model.Span] {
+-  identifier_tokens(text, start, end)
++## Streaming early-exit scan for the first identifier token matching target in [start, end), avoiding full-range list materialization.
++export pure find_identifier(text: Str, start: Int, end: Int, target: Str) -> model.Span? {
++  let target_len = target.byte_len()
++  return null when target_len == 0
++  let first_byte = target.byte_at(0) ?? -1
++  var i = start
++  while i < end {
++    let b = text.byte_at(i) ?? -1
++    if b == 47 {
++      let n = text.byte_at(i + 1) ?? -1
++      if n == 47 {
++        i += 2
++        while i < end and (text.byte_at(i) ?? -1) != 10 { i += 1 }
++        continue
++      }
++      if n == 42 {
++        i += 2
++        while i + 1 < end and !((text.byte_at(i) ?? 0) == 42 and (text.byte_at(i + 1) ?? 0) == 47) { i += 1 }
++        i += 2
++        continue
++      }
++    }
++    if b == 34 or b == 39 or b == 96 {
++      let quote = b
++      i += 1
++      while i < end {
++        let c = text.byte_at(i) ?? -1
++        if c == 92 {
++          i += 2
++          continue
++        }
++        if c == quote {
++          i += 1
++          break
++        }
++        i += 1
++      }
++      continue
++    }
++    if identifier_byte(b) {
++      let begin = i
++      i += 1
++      while i < end and identifier_byte(text.byte_at(i) ?? -1) { i += 1 }
++      if i - begin == target_len and b == first_byte and text.byte_slice(begin, target_len) == target {
++        return model.Span(start: begin, end: i)
++      }
++      continue
++    }
++    i += 1
++  }
++  null
+ }
+ 
+-pure token_text(text: Str, span: model.Span) -> Str {
+-  text.byte_slice(span.start, span.end - span.start)
++## Streaming scan for an identifier matching target after optionally skipping the first occurrence of declared.
++export pure find_identifier_after(text: Str, start: Int, end: Int, declared: Str, target: Str, last: Bool) -> model.Span? {
++  let target_len = target.byte_len()
++  return null when target_len == 0
++  let first_byte = target.byte_at(0) ?? -1
++  let decl_len = declared.byte_len()
++  let decl_first = if decl_len > 0 { declared.byte_at(0) ?? -1 } else { -1 }
++  var skipped = decl_len == 0
++  var found: model.Span? = null
++  var i = start
++  while i < end {
++    let b = text.byte_at(i) ?? -1
++    if b == 47 {
++      let n = text.byte_at(i + 1) ?? -1
++      if n == 47 {
++        i += 2
++        while i < end and (text.byte_at(i) ?? -1) != 10 { i += 1 }
++        continue
++      }
++      if n == 42 {
++        i += 2
++        while i + 1 < end and !((text.byte_at(i) ?? 0) == 42 and (text.byte_at(i + 1) ?? 0) == 47) { i += 1 }
++        i += 2
++        continue
++      }
++    }
++    if b == 34 or b == 39 or b == 96 {
++      let quote = b
++      i += 1
++      while i < end {
++        let c = text.byte_at(i) ?? -1
++        if c == 92 {
++          i += 2
++          continue
++        }
++        if c == quote {
++          i += 1
++          break
++        }
++        i += 1
++      }
++      continue
++    }
++    if identifier_byte(b) {
++      let begin = i
++      i += 1
++      while i < end and identifier_byte(text.byte_at(i) ?? -1) { i += 1 }
++      let len = i - begin
++      if !skipped and len == decl_len and b == decl_first and text.byte_slice(begin, len) == declared {
++        skipped = true
++        continue
++      }
++      if len == target_len and b == first_byte and text.byte_slice(begin, len) == target {
++        let span = model.Span(start: begin, end: i)
++        return span when !last
++        found = span
++      }
++      continue
++    }
++    i += 1
++  }
++  found
+ }
+ 
+-pure after_keyword(text: Str, tokens: List[model.Span], keyword: Str) -> model.Span? {
+-  var i = 0
+-  while i + 1 < tokens.len() {
+-    return tokens[i + 1] when token_text(text, tokens[i]) == keyword
++pure find_after_keyword(text: Str, start: Int, end: Int, keyword: Str) -> model.Span? {
++  let kw_len = keyword.byte_len()
++  let kw_first = if kw_len > 0 { keyword.byte_at(0) ?? -1 } else { -1 }
++  var saw = false
++  var i = start
++  while i < end {
++    let b = text.byte_at(i) ?? -1
++    if b == 47 {
++      let n = text.byte_at(i + 1) ?? -1
++      if n == 47 {
++        i += 2
++        while i < end and (text.byte_at(i) ?? -1) != 10 { i += 1 }
++        continue
++      }
++      if n == 42 {
++        i += 2
++        while i + 1 < end and !((text.byte_at(i) ?? 0) == 42 and (text.byte_at(i + 1) ?? 0) == 47) { i += 1 }
++        i += 2
++        continue
++      }
++    }
++    if b == 34 or b == 39 or b == 96 {
++      let quote = b
++      i += 1
++      while i < end {
++        let c = text.byte_at(i) ?? -1
++        if c == 92 {
++          i += 2
++          continue
++        }
++        if c == quote {
++          i += 1
++          break
++        }
++        i += 1
++      }
++      continue
++    }
++    if identifier_byte(b) {
++      let begin = i
++      i += 1
++      while i < end and identifier_byte(text.byte_at(i) ?? -1) { i += 1 }
++      return model.Span(start: begin, end: i) when saw
++      if i - begin == kw_len and b == kw_first and text.byte_slice(begin, kw_len) == keyword {
++        saw = true
++      }
++      continue
++    }
+     i += 1
+   }
+   null
+ }
+ 
+-pure named_token(text: Str, tokens: List[model.Span], name: Str) -> model.Span? {
+-  for token in tokens {
+-    return token when token_text(text, token) == name
+-  }
+-  null
++## Identifier token spans in a source range.
++export pure identifiers(text: Str, start: Int, end: Int) -> List[model.Span] {
++  identifier_tokens(text, start, end)
++}
++
++pure token_text(text: Str, span: model.Span) -> Str {
++  text.byte_slice(span.start, span.end - span.start)
+ }
+ 
+ pure declaration_span(text: Str, stmt: model.Statement) -> model.Span? {
+@@ -223,29 +377,30 @@ pure declaration_span(text: Str, stmt: model.Statement) -> model.Span? {
+   if let .ExportInteger(binding) = stmt.kind { return binding }
+   if let .ExportString(binding) = stmt.kind { return binding }
+   if let .Import(site) = stmt.kind { return site.local }
+-  let tokens = identifier_tokens(text, stmt.span.start, stmt.span.end)
++  let start = stmt.span.start
++  let end = stmt.span.end
+   if let .ClassDeclared(_) = stmt.kind {
+     return null when stmt.name == ""
+-    return after_keyword(text, tokens, "class")
+-  }
+-  if let .Interface(_) = stmt.kind { return after_keyword(text, tokens, "interface") }
+-  if let .Generic(_) = stmt.kind { return after_keyword(text, tokens, "interface") }
+-  if let .AmbientInterface(_) = stmt.kind { return after_keyword(text, tokens, "interface") }
+-  if let .TypeAlias(_) = stmt.kind { return after_keyword(text, tokens, "type") }
+-  if let .Declare(_) = stmt.kind { return after_keyword(text, tokens, "function") }
+-  if let .Implementation(_) = stmt.kind { return after_keyword(text, tokens, "function") }
++    return find_after_keyword(text, start, end, "class")
++  }
++  if let .Interface(_) = stmt.kind { return find_after_keyword(text, start, end, "interface") }
++  if let .Generic(_) = stmt.kind { return find_after_keyword(text, start, end, "interface") }
++  if let .AmbientInterface(_) = stmt.kind { return find_after_keyword(text, start, end, "interface") }
++  if let .TypeAlias(_) = stmt.kind { return find_after_keyword(text, start, end, "type") }
++  if let .Declare(_) = stmt.kind { return find_after_keyword(text, start, end, "function") }
++  if let .Implementation(_) = stmt.kind { return find_after_keyword(text, start, end, "function") }
+   if let .ModuleStatement(_, inner) = stmt.kind {
+-    if let .LocalFunction(_) = inner { return after_keyword(text, tokens, "function") }
+-    if let .EnumDeclaration(_, _, _) = inner { return after_keyword(text, tokens, "enum") }
++    if let .LocalFunction(_) = inner { return find_after_keyword(text, start, end, "function") }
++    if let .EnumDeclaration(_, _, _) = inner { return find_after_keyword(text, start, end, "enum") }
+     if let .NamespaceDeclaration(_, _, _) = inner {
+-      let namespace = after_keyword(text, tokens, "namespace")
++      let namespace = find_after_keyword(text, start, end, "namespace")
+       return namespace when namespace != null
+-      return after_keyword(text, tokens, "module")
++      return find_after_keyword(text, start, end, "module")
+     }
+-    return named_token(text, tokens, stmt.name) when stmt.name != ""
++    return find_identifier(text, start, end, stmt.name) when stmt.name != ""
+     return null
+   }
+-  return named_token(text, tokens, stmt.name) when stmt.name != ""
++  return find_identifier(text, start, end, stmt.name) when stmt.name != ""
+   null
+ }
+ 
+diff --git a/src/checker/checker.xsh b/src/checker/checker.xsh
+index f7dadba..cbd79e6 100644
+--- a/src/checker/checker.xsh
++++ b/src/checker/checker.xsh
+@@ -3890,7 +3890,15 @@ pure with_locals(view: EntryEnv, locals: Map[LocalBinding]) -> EntryEnv {
+ # The call site recorded for a call whose arguments sit inside the given span after the callee token.
+ pure entry_span_site(entry: model.Parsed, span: model.Span, callee_span: model.Span) -> model.CallSite? {
+   var chosen: model.CallSite? = null
+-  for site in [@entry.calls, @entry.body_calls] {
++  for site in entry.calls {
++    continue unless site.start >= callee_span.end and site.end <= span.end
++    if let current = chosen {
++      if site.start < current.start { chosen = site }
++    } else {
++      chosen = site
++    }
++  }
++  for site in entry.body_calls {
+     continue unless site.start >= callee_span.end and site.end <= span.end
+     if let current = chosen {
+       if site.start < current.start { chosen = site }
+@@ -4984,13 +4992,9 @@ pure object_member_spans(text: Str, span: model.Span, elements: List[model.Objec
+     for element in elements {
+       var start = -1
+       if element.computed == null and element.name != "" {
+-        for token in binder.identifiers(text, cursor, span.end) {
+-          let written = text.byte_slice(token.start, token.end - token.start)
+-          if written == element.name {
+-            start = token.start
+-            cursor = token.end
+-            break
+-          }
++        if let token = binder.find_identifier(text, cursor, span.end, element.name) {
++          start = token.start
++          cursor = token.end
+         }
+       }
+       if start < 0 {
+@@ -5082,7 +5086,6 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+     }
+     if let Ok(handler) = view.handlers.get(name) { return expr_type(handler_type(handler)) }
+     if let Ok(shape) = view.objects.get(name) { return ExprOutcome(reason: "", diagnostics: [], ambient: shape) }
+-    let at = name_token(view.text, span, "", name, false) ?? span
+     if let Ok(target) = view.ambient_typed.get(name) {
+       return expr_type(expand_annotation(view, target))
+     }
+@@ -5093,8 +5096,10 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+       if let known = global_value_type(name) { return expr_type(known) }
+       # Without a declaration index the environment's names are opaque (the no-lib fixture declares globals as any); with one, an unresolved global is refused.
+       return expr_type(.NamedType(["any"], [])) when view.declarations.files.is_empty()
++      let at = name_token(view.text, span, "", name, false) ?? span
+       return ExprOutcome(reason: f"unresolved global value '{name}'", at:, diagnostics: [])
+     }
++    let at = name_token(view.text, span, "", name, false) ?? span
+     return ExprOutcome(reason: f"unknown value '{name}'", at:, diagnostics: [])
+   }
+   if let .ObjectLiteral(elements, _) = expression {
+@@ -6624,14 +6629,9 @@ pure body_spans(text: Str, start: Int, limit: Int, statements: List[model.Functi
+       let anchor = statement_anchor(statement)
+       var found = cursor
+       if anchor != "" {
+-        var located = false
+-        for token in binder.identifiers(text, cursor, limit) {
+-          let word = text.byte_slice(token.start, token.end - token.start)
+-          if word == anchor and !located {
+-            found = token.start
+-            cursor = token.end
+-            located = true
+-          }
++        if let token = binder.find_identifier(text, cursor, limit, anchor) {
++          found = token.start
++          cursor = token.end
+         }
+       }
+       yield found
+@@ -7643,13 +7643,9 @@ pure entry_statement(view: EntryEnv, statement: model.FunctionStatement, span: m
+       let anchor = statement_anchor(clause)
+       var at = span
+       if anchor != "" {
+-        var located = false
+-        for token in binder.identifiers(view.text, cursor, span.end) {
+-          if !located and view.text.byte_slice(token.start, token.end - token.start) == anchor {
+-            at = model.Span(start: token.start, end: span.end)
+-            cursor = token.end
+-            located = true
+-          }
++        if let token = binder.find_identifier(view.text, cursor, span.end, anchor) {
++          at = model.Span(start: token.start, end: span.end)
++          cursor = token.end
+         }
+       }
+       let walked = entry_statement(clause_view, clause, at, depth + 1)
+@@ -9604,20 +9600,7 @@ pure simple_type_alias(alias: model.AliasDeclaration) -> Bool {
+ type ResolvedDecl = {decided: Bool, diagnostics: List[model.Diagnostic]}
+ 
+ pure name_token(text: Str, span: model.Span, declared: Str, name: Str, last: Bool) -> model.Span? {
+-  var skipped = declared == ""
+-  let found: List[model.Span] = collect {
+-    for token in binder.identifiers(text, span.start, span.end) {
+-      let word = text.byte_slice(token.start, token.end - token.start)
+-      if !skipped and word == declared {
+-        skipped = true
+-        continue
+-      }
+-      yield token when word == name
+-    }
+-  }
+-  return null when found.is_empty()
+-  return found[-1] when last
+-  found[0]
++  binder.find_identifier_after(text, span.start, span.end, declared, name, last)
+ }
+ 
+ pure missing_name(file: model.FileId, span: model.Span, name: Str, candidates: List[Str]) -> model.Diagnostic {
+@@ -9670,31 +9653,38 @@ pure resolve_declaration(
+       if declarators.len() == 1 {
+         if let .NamePattern(_) = declarators[0].target {
+           let decl = declarators[0]
+-          var safe = true
++          # Validate safe preconditions before computing expensive edit-distance suggestions that would be discarded.
++          var annotation_missing = ""
++          if let annotation = decl.annotation {
++            if let .NamedType(path, arguments) = annotation {
++              return ResolvedDecl(false, []) unless path.len() == 1 and arguments.is_empty()
++              if path[0] not in known_types { annotation_missing = path[0] }
++            } else { return ResolvedDecl(false, []) }
++          }
++          var initializer_missing = ""
+           let unresolved_use = initializer_unresolved(decl.initializer, unresolved)
++          if let initializer = decl.initializer {
++            if let .ReadName(name) = initializer {
++              if name not in unresolved {
++                return ResolvedDecl(false, []) when name in value_candidates
++                initializer_missing = name
++              }
++            } else if !(initializer is .Scalar(_)) {
++              return ResolvedDecl(false, [])
++            }
++          }
++          return ResolvedDecl(false, []) when annotation_missing == "" and initializer_missing == "" and !unresolved_use
++          var safe = true
+           let missing: List[model.Diagnostic] = collect {
+-            if let annotation = decl.annotation {
+-              if let .NamedType(path, arguments) = annotation {
+-                if path.len() == 1 and arguments.is_empty() {
+-                  let name = path[0]
+-                  if name not in known_types {
+-                    if let at = name_token(text, stmt.span, stmt.name, name, false) {
+-                      yield missing_name(file, at, name, type_candidates)
+-                    } else { safe = false }
+-                  }
+-                } else { safe = false }
++            if annotation_missing != "" {
++              if let at = name_token(text, stmt.span, stmt.name, annotation_missing, false) {
++                yield missing_name(file, at, annotation_missing, type_candidates)
+               } else { safe = false }
+             }
+-            if let initializer = decl.initializer {
+-              if let .ReadName(name) = initializer {
+-                if name not in unresolved {
+-                  if name not in value_candidates {
+-                    if let at = name_token(text, stmt.span, stmt.name, name, true) {
+-                      yield missing_name(file, at, name, value_candidates)
+-                    } else { safe = false }
+-                  } else { safe = false }
+-                }
+-              } else if !(initializer is .Scalar(_)) { safe = false }
++            if initializer_missing != "" {
++              if let at = name_token(text, stmt.span, stmt.name, initializer_missing, true) {
++                yield missing_name(file, at, initializer_missing, value_candidates)
++              } else { safe = false }
+             }
+           }
+           return ResolvedDecl(true, missing) when safe and (! missing.is_empty() or unresolved_use)
+@@ -10436,6 +10426,12 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+   value_candidates += ["undefined"]
+   var known_types: Set[Str] = set.empty()
+   for name in type_candidates { known_types = known_types.add(name) }
++  for name in entry_templates.keys() {
++    if name not in known_types {
++      known_types = known_types.add(name)
++      type_candidates += [name]
++    }
++  }
+   for name in ["number", "string", "boolean", "any", "unknown", "never", "void", "undefined", "null", "object", "symbol", "bigint"] {
+     known_types = known_types.add(name)
+     type_candidates += [name]
+diff --git a/src/checker/entry.xsh b/src/checker/entry.xsh
+index a587be7..d929110 100644
+--- a/src/checker/entry.xsh
++++ b/src/checker/entry.xsh
+@@ -2162,8 +2162,8 @@ export type EntryAudit = {diagnostics: List[model.Diagnostic], unresolved: List[
+ ## Every module's semantic checks with the resolutions the declared checker could not model reported as unresolved ops: the entry module and every linked module run this same audit, with module_values carrying the types of the module's own and imported values.
+ export pure audit(source: model.Source, context: scanner.CursorContext, global_env: environment.Environment, statements: List[model.Statement], templates: List[model.AmbientTemplateSite] = [], aliases_list: List[model.AmbientAliasSite] = [], module_values: Map[model.SignatureType] = {}) -> EntryAudit {
+   let index = index_context(context)
+-  let values = value_candidates(index, global_env)
+-  let types = type_candidates(index, global_env)
++  var values_cache: List[Str]? = null
++  var types_cache: List[Str]? = null
+   let scope = declared_scope(context, templates, aliases_list)
+   let found = collect {
+     for site in context.assign_sites {
+@@ -2181,6 +2181,8 @@ export pure audit(source: model.Source, context: scanner.CursorContext, global_e
+         yield type_only_diagnostic(source.id, site.span, written_name_text(source.text, site.span, site.name))
+         continue
+       }
++      let values = values_cache ?? value_candidates(index, global_env)
++      values_cache = values
+       yield unknown_name(source.id, site.span, site.name, values, written_name_text(source.text, site.span, site.name))
+     }
+     for site in context.compare_sites {
+@@ -2202,10 +2204,14 @@ export pure audit(source: model.Source, context: scanner.CursorContext, global_e
+         yield shorthand_unknown(source.id, site.span, site.name, written_name_text(source.text, site.span, site.name))
+         continue
+       }
++      let values = values_cache ?? value_candidates(index, global_env)
++      values_cache = values
+       yield unknown_name(source.id, site.span, site.name, values, written_name_text(source.text, site.span, site.name))
+     }
+     for site in context.type_refs {
+       continue when known_type_name(site, index, global_env)
++      let types = types_cache ?? type_candidates(index, global_env)
++      types_cache = types
+       yield unknown_name(source.id, site.span, site.name, types)
+     }
+     for item in generic_arity_diagnostics(source, context, scope, global_env) { yield item }
+-- 
+2.56.1
+

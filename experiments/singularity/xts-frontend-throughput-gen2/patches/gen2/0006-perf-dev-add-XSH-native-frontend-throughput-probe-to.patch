@@ -1,0 +1,232 @@
+From d348d107688a49f3ecb87a18f40a70e0fe9de3a2 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 10:50:52 +0000
+Subject: [PATCH 6/7] perf(dev): add XSH-native frontend throughput probe
+ (tokens/s, ms/ktok, alloc per token)
+
+---
+ dev/perf/frontend-throughput-probe.xsh | 212 +++++++++++++++++++++++++
+ 1 file changed, 212 insertions(+)
+ create mode 100644 dev/perf/frontend-throughput-probe.xsh
+
+diff --git a/dev/perf/frontend-throughput-probe.xsh b/dev/perf/frontend-throughput-probe.xsh
+new file mode 100644
+index 0000000..7d556e1
+--- /dev/null
++++ b/dev/perf/frontend-throughput-probe.xsh
+@@ -0,0 +1,212 @@
++##! XSH-native frontend throughput probe (pinned, reproducible).
++##!
++##! Reports, per input file, the steady-state cost of one pass of the XTS token engine and of one
++##! full parse: exact token counts, tokens/s, ms per thousand tokens, allocations and allocated
++##! bytes per token. Steady-state values are (stats(N2) - stats(N1)) / (N2 - N1) from
++##! `xsht runtime-stats --json` execution counters in one process, so startup and preparation cancel.
++##!
++##!   xsh dev/perf/frontend-throughput-probe.xsh [--files a.ts,b.ts] [--voxl-dir DIR] [--json PATH]
++##!       [--n1 2] [--n2 6] [--xsh PATH] [--xsht PATH]
++##!
++##! Default inputs are the pinned in-repo Tinyspy, Mitt and Stuff sources. `--voxl-dir` adds the
++##! largest real Voxl web/src entries when present. Allocated bytes are cumulative allocation traffic,
++##! not live or peak memory; use `xsht runtime-stats` on the real consumer for those.
++##!
++##! Hidden driver modes (invoked through `xsht runtime-stats --json OUT <this> --`):
++##!   --drive tokens FILE N   walk FILE's token stream N times with parser-style rescans
++##!   --drive parse FILE N    parse FILE N times
++
++use src.core.model
++use src.parser.parser
++use src.scanner.scanner
++
++type AllocStats = {alloc_count: Int, alloc_bytes: Int}
++type TimeStats = {run_inclusive: Int, execution_exclusive: Int, preparation_inclusive: Int}
++type StatsReport = {status: Int, stdout_bytes: Int, stderr_bytes: Int, execution: AllocStats, wall_time_ns: TimeStats}
++
++type Steady = {alloc_count: Int, alloc_bytes: Int, exec_ns: Int}
++
++type Row = {
++  file: Str,
++  bytes: Int,
++  tokens: Int,
++  tokens_exec_ns: Int,
++  tokens_allocs: Int,
++  tokens_bytes: Int,
++  parse_exec_ns: Int,
++  parse_allocs: Int,
++  parse_bytes: Int,
++  ktok_per_s_tokens_x10: Int,
++  ms_per_ktok_tokens_x100: Int,
++  ms_per_ktok_parse_x100: Int,
++  bytes_per_token_tokens: Int,
++  bytes_per_token_parse: Int,
++}
++type Report = {tool: Str, version: Int, xsh: Str, n1: Int, n2: Int, rows: List[Row]}
++
++const TOOL_VERSION = 1
++const usage = "usage: xsh dev/perf/frontend-throughput-probe.xsh [--files a,b] [--voxl-dir DIR] [--json PATH] [--n1 N] [--n2 N] [--xsh PATH] [--xsht PATH]"
++const driver = "dev/perf/frontend-throughput-probe.xsh"
++const work_root = ".work/tmp/frontend-throughput-probe"
++const default_files = [
++  "tests/external/mitt/src/index.ts",
++  "tests/external/tinyspy/src/spyOn.ts",
++  "tests/external/tinyspy/src/internal.ts",
++  "tests/external/stuff/src/sigv4.ts",
++  "tests/external/stuff/src/s3.ts",
++  "tests/external/stuff/src/coordinator.ts",
++  "tests/external/stuff/src/gateway.ts",
++]
++
++# ---------------- driver modes ----------------
++
++pure kind_end(c: scanner.Cursor) -> Bool { c.kind == .End }
++
++if args.len() >= 2 and args[0] == "--drive" {
++  let mode = args[1]
++  guard args.len() == 4 else { print "usage: --drive tokens|parse FILE N"; exit 2 }
++  let path = args[2]
++  let passes = args[3].parse_int() ?? 1
++  let text = fp"{path}".read_text()?
++  let name = path.split("/")[-1]
++  let source = model.Source(id: model.FileId(0), name:, text:)
++  if mode == "tokens" {
++    var count = 0
++    for _ in range(passes) {
++      var c = scanner.first(source)
++      var n = 1
++      var more = true
++      while more {
++        let r = if c.text == ">" { scanner.re_scan_greater_than_token(c) } else if c.text == "/" or c.text == "/=" { scanner.re_scan_slash_token(c) } else { c }
++        more = c.kind != .End
++        c = scanner.scan(r)
++        n += 1
++      }
++      count = n
++    }
++    print f"tokens={count} bytes={text.byte_len()}"
++    exit 0
++  }
++  if mode == "parse" {
++    var out = ""
++    for _ in range(passes) {
++      let parsed = parser.parse(source)
++      out = f"statements={parsed.statements.len()} diagnostics={parsed.diagnostics.len()}"
++    }
++    print f"{out} bytes={text.byte_len()}"
++    exit 0
++  }
++  print "unknown mode"
++  exit 2
++}
++
++# ---------------- report mode ----------------
++
++proc instrument(env: List[Str], xsht: Str, report: Path, extra: List[Str]) -> Result[StatsReport, Error] {
++  if report.exists() { report.remove() }
++  let command = [@env, xsht, "runtime-stats", "--json", f"{report}", driver, "--", @extra]
++  let captured = run.capture --bytes --timeout=900s @command
++  var exit = -1
++  if let Ok(value) = captured.status.exit_code() { exit = value }
++  if exit != 0 { return Err(error.failure(f"xsht runtime-stats exited {exit}: {(captured.stderr as Str).trim()}")) }
++  let text = report.read_text()?
++  Ok(json.decode(text)?.require(StatsReport)?)
++}
++
++proc token_count(env: List[Str], xsh: Str, file: Str) -> Result[Int, Error] {
++  let command = [@env, xsh, driver, "--", "--drive", "tokens", file, "1"]
++  let captured = run.capture --bytes --timeout=300s @command
++  var exit = -1
++  if let Ok(value) = captured.status.exit_code() { exit = value }
++  if exit != 0 { return Err(error.failure(f"token driver exited {exit}")) }
++  let out = (captured.stdout as Str).trim()
++  let first = out.split(" ")[0].split("=")[1]
++  Ok(first.parse_int() ?? 0)
++}
++
++proc steady(env: List[Str], xsht: Str, root: Str, mode: Str, file: Str, n1: Int, n2: Int) -> Result[Steady, Error] {
++  let tag = file.split("/")[-1]
++  let r1 = instrument(env, xsht, fp"{root}/{mode}-{tag}-n1.json", ["--drive", mode, file, f"{n1}"])?
++  let r2 = instrument(env, xsht, fp"{root}/{mode}-{tag}-n2.json", ["--drive", mode, file, f"{n2}"])?
++  guard r1.status == 0 and r2.status == 0 else { return Err(error.failure(f"{mode} driver failed for {file}")) }
++  let span = n2 - n1
++  let ns = (r2.wall_time_ns.execution_exclusive - r1.wall_time_ns.execution_exclusive) / span
++  Ok(Steady(alloc_count: (r2.execution.alloc_count - r1.execution.alloc_count) / span, alloc_bytes: (r2.execution.alloc_bytes - r1.execution.alloc_bytes) / span, exec_ns: ns))
++}
++
++var xsh_path = ".work/tools/xsh"
++var xsht_path = ".work/tools/xsht"
++var json_out = ""
++var files_arg = ""
++var voxl_dir = ""
++var n1_arg = 2
++var n2_arg = 6
++var arg_index = 0
++while arg_index < args.len() {
++  let arg = args[arg_index]
++  if arg == "--xsh" and arg_index + 1 < args.len() {
++    arg_index += 1
++    xsh_path = args[arg_index]
++  } else if arg == "--xsht" and arg_index + 1 < args.len() {
++    arg_index += 1
++    xsht_path = args[arg_index]
++  } else if arg == "--json" and arg_index + 1 < args.len() {
++    arg_index += 1
++    json_out = args[arg_index]
++  } else if arg == "--files" and arg_index + 1 < args.len() {
++    arg_index += 1
++    files_arg = args[arg_index]
++  } else if arg == "--voxl-dir" and arg_index + 1 < args.len() {
++    arg_index += 1
++    voxl_dir = args[arg_index]
++  } else if arg == "--n1" and arg_index + 1 < args.len() {
++    arg_index += 1
++    n1_arg = args[arg_index].parse_int() ?? -1
++  } else if arg == "--n2" and arg_index + 1 < args.len() {
++    arg_index += 1
++    n2_arg = args[arg_index].parse_int() ?? -1
++  } else if arg == "--help" or arg == "-h" {
++    print $usage
++    exit 0
++  } else {
++    print f"frontend-throughput-probe: unknown argument: {arg}"
++    print $usage
++    exit 2
++  }
++  arg_index += 1
++}
++guard n1_arg > 0 and n2_arg > n1_arg else { print "--n1 and --n2 must be positive integers with n2 > n1"; exit 2 }
++
++let xsh_dir = f"{fp"{xsh_path}".parent()}"
++let env = ["/usr/bin/env", "-i", f"PATH={xsh_dir}:/usr/bin:/bin", "TMPDIR=.work/tmp", "XSH_MODULE_PATH=."]
++let root = work_root
++if !p".work/tmp".exists() { p".work/tmp".mkdir() }
++if !fp"{root}".exists() { fp"{root}".mkdir() }
++var files: List[Str] = if files_arg != "" { files_arg.split(",") } else { default_files }
++if voxl_dir != "" {
++  files += [f"{voxl_dir}/web/src/lib/page.ts"]
++}
++
++var rows: List[Row] = []
++for file in files {
++  guard fp"{file}".exists() else { print f"skip (missing): {file}"; continue }
++  let tokens = token_count(env, xsh_path, file)?
++  let bytes = fp"{file}".read_bytes()?.len()
++  let t = steady(env, xsht_path, root, "tokens", file, n1_arg, n2_arg)?
++  let p = steady(env, xsht_path, root, "parse", file, n1_arg, n2_arg)?
++  let tn = if tokens > 0 { tokens } else { 1 }
++  rows += [Row(
++    file:, bytes:, tokens:,
++    tokens_exec_ns: t.exec_ns, tokens_allocs: t.alloc_count, tokens_bytes: t.alloc_bytes,
++    parse_exec_ns: p.exec_ns, parse_allocs: p.alloc_count, parse_bytes: p.alloc_bytes,
++    ktok_per_s_tokens_x10: 10000000 / (if t.exec_ns / tn > 0 { t.exec_ns / tn } else { 1 }),
++    ms_per_ktok_tokens_x100: t.exec_ns / tn / 10, ms_per_ktok_parse_x100: p.exec_ns / tn / 10,
++    bytes_per_token_tokens: t.alloc_bytes / tn, bytes_per_token_parse: p.alloc_bytes / tn,
++  )]
++  print f"{file}: bytes={bytes} tokens={tokens} tokenize {t.exec_ns / 1000000} ms {t.exec_ns / tn / 10 / 100}.{t.exec_ns / tn / 10 % 100} ms/ktok allocs={t.alloc_count} bytes={t.alloc_bytes} ({t.alloc_bytes / tn} B/tok) | parse {p.exec_ns / 1000000} ms allocs={p.alloc_count} bytes={p.alloc_bytes} ({p.alloc_bytes / tn} B/tok)"
++}
++let xsh_version = f"{xsh_path}"
++let report = Report(tool: "frontend-throughput-probe", version: TOOL_VERSION, xsh: xsh_version, n1: n1_arg, n2: n2_arg, rows:)
++if json_out != "" {
++  fp"{json_out}".write(json.encode(report)? + "\n")
++}
+-- 
+2.56.1
+

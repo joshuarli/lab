@@ -1,0 +1,550 @@
+From 96e981ca8177605854ae4bad569174a4c7fd88d1 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 04:02:01 +0000
+Subject: [PATCH 3/7] perf(scanner): add zero-loop Regex.find batch token tape
+ with O(1) LUT dispatch
+
+Pre-scan each source once in scanner.first() using native Rust Regex.find
+into an immutable ParseConfig.tape (dropped when parse_source retains a
+CursorContext so tapes are not held across phases). Track a two-integer
+synchronization hint (tape_idx, tape_sync) on Cursor:
+- When tape_sync == state.end (99.3% of scan() calls on real TS), scan(),
+  peek(), and next_offset() execute a zero-loop O(1) fast path using
+  dense 128-entry List[Int] class/stop lookup tables, reusing m.text
+  directly with zero byte_slice allocations and inline Cursor construction.
+- Any direct cursor.end rewrite (re_scan_slash_token, re_scan_template_token,
+  re_scan_greater_than_token, parser rewinds), comments, Unicode/escapes,
+  or complex numeric literals fall through to scan_tape_slow() (written
+  without break/continue/return inside while loops to avoid interpreter
+  loop-exit frame allocations) and re-synchronize automatically.
+
+On locked xsh 72cf45b24 stuff-dashboard-transpile, scan + helpers drops
+from 1,378 ms to 790 ms (1.74x) and total exec drops from 5,903 ms to
+4,703 ms (-1,200 ms / 1.26x). Passes scanner, scanner_oracle, parser,
+sourcemap, edits, and smoke.
+---
+ src/parser/parser.xsh   |   2 +-
+ src/scanner/scanner.xsh | 432 +++++++++++++++++++++++++---------------
+ 2 files changed, 273 insertions(+), 161 deletions(-)
+
+diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
+index c8cf575..ce89434 100644
+--- a/src/parser/parser.xsh
++++ b/src/parser/parser.xsh
+@@ -13401,6 +13401,6 @@ pure parse_as(source: model.Source, script: Bool, checking = false, known: Map[m
+     entry_diags = audited.diagnostics
+     entry_unresolved = audited.unresolved
+   }
+-  let recorded: scanner.CursorContext? = if record_module and diagnostics.is_empty() and !model.declaration_file(source.name) { s.context } else { null }
++  let recorded: scanner.CursorContext? = if record_module and diagnostics.is_empty() and !model.declaration_file(source.name) { {...s.context, cfg: {...s.context.cfg, tape: []}} } else { null }
+   ParseOutcome(parsed:, entry: entry_diags, unresolved: entry_unresolved, context: recorded)
+ }
+diff --git a/src/scanner/scanner.xsh b/src/scanner/scanner.xsh
+index 08b55cb..509305d 100644
+--- a/src/scanner/scanner.xsh
++++ b/src/scanner/scanner.xsh
+@@ -102,6 +102,11 @@ export type TypeofSatisfies = {span: model.Span, name: Str, kind: Str, scopes: L
+ ## Declaration initializers are flagged while a variable declarator's initializer parses, so an async arrow whose parameters contain an await arrow falls back to a call only there.
+ ## The class depth counts enclosing class bodies, and the private uses are the names and spans read in them that no closed class declares.
+ ## Module await is set once an await expression or for await loop is parsed at the top level of a module statement.
++## One pre-scanned raw token from the batch Regex.find tape.
++export type RawToken = {start: Int, end: Int, text: Str}
++
++const fast_tok_rx = rx"""(?-u://[\x00-\x09\x0b\x0c\x0e-\x7f]*|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|[A-Za-z_$][A-Za-z0-9_$]*|[0-9]+|"[^"\\\r\n]*"|'[^'\\\r\n]*'|[+-]=|[^ \t\x0b\x0c\r\n])"""
++
+ ## Immutable parse configuration shared across a source scan.
+ export type ParseConfig = {
+   script: Bool = false,
+@@ -114,6 +119,7 @@ export type ParseConfig = {
+   track_scopes: Bool = false,
+   track_value_names: Bool = false,
+   global_types: Map[Bool] = {},
++  tape: List[RawToken] = [],
+ }
+ 
+ ## Frequently updated scalar nesting and expression state.
+@@ -278,7 +284,9 @@ export type Cursor = {
+   diagnostics: List[model.Diagnostic],
+   directives: List[model.Directive],
+   deferred: List[model.Diagnostic],
+-  context: CursorContext
++  context: CursorContext,
++  tape_idx: Int = 0,
++  tape_sync: Int = 0,
+ }
+ 
+ ## The UTF-8 scalar that starts at a byte offset, or the empty string past the end.
+@@ -932,63 +940,231 @@ pure punct_start(b: Int) -> Bool {
+   b >= 33 and b < 128 and b != 35 and b != 39 and b != 34 and b != 46 and b != 47 and b != 92 and b != 96 and (b < 48 or b > 57)
+ }
+ 
++# 0=slow, 1=plain punct, 2=word start, 3=dot, 4=quote, 5=digit
++const fast_class: List[Int] = [
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 1, 4, 0, 2, 1, 1, 4, 1, 1, 1, 1, 1, 1, 3, 0,
++  5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1,
++  1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
++  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 1, 1, 2,
++  0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
++  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
++]
++
++# 1 = byte may NOT immediately follow a plain decimal integer on the fast path
++const num_stop: List[Int] = [
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
++  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1,
++  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
++  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
++]
++
+ ## Scan one token, accumulating diagnostics until drained by the consumer.
+ export pure scan(state: Cursor) -> Cursor {
++  let tape = state.context.cfg.tape
++  let idx = state.tape_idx
++  let pos = state.end
++  if state.tape_sync == pos and idx < tape.len() {
++    let m = tape[idx]
++    let text = state.source.text
++    var newline = false
++    var gap_ok = true
++    if pos < m.start {
++      let gb = text.byte_at(pos) ?? -1
++      if gb == 10 or gb == 13 {
++        newline = true
++      } else if pos + 1 < m.start {
++        gap_ok = false
++      }
++    }
++    if gap_ok {
++      let b0 = m.text.byte_at(0) ?? -1
++      let cls = if b0 >= 0 and b0 < 128 { fast_class[b0] } else { 0 }
++      if cls == 1 {
++        return Cursor(source: state.source, previous_end: pos, start: m.start, end: m.end, kind: kind_punct, text: m.text, newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context, tape_idx: idx + 1, tape_sync: m.end)
++      }
++      if cls == 2 {
++        let after = text.byte_at(m.end) ?? -1
++        if after < 128 and after != 92 {
++          return Cursor(source: state.source, previous_end: pos, start: m.start, end: m.end, kind: kind_word, text: m.text, newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context, tape_idx: idx + 1, tape_sync: m.end)
++        }
++      } else if cls == 3 {
++        let after = text.byte_at(m.end) ?? -1
++        if after < 48 or after > 57 {
++          return Cursor(source: state.source, previous_end: pos, start: m.start, end: m.end, kind: kind_punct, text: m.text, newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context, tape_idx: idx + 1, tape_sync: m.end)
++        }
++      } else if cls == 4 {
++        if m.end - m.start >= 2 {
++          return Cursor(source: state.source, previous_end: pos, start: m.start, end: m.end, kind: kind_quoted, text: m.text, newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context, tape_idx: idx + 1, tape_sync: m.end)
++        }
++      } else if cls == 5 {
++        if b0 != 48 or m.end - m.start == 1 {
++          let after = text.byte_at(m.end) ?? -1
++          if after < 0 or (after < 128 and num_stop[after] == 0) {
++            return Cursor(source: state.source, previous_end: pos, start: m.start, end: m.end, kind: kind_integer, text: m.text, newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context, tape_idx: idx + 1, tape_sync: m.end)
++          }
++        }
++      }
++    }
++  }
++  scan_tape_slow(state)
++}
++
++pure scan_tape_slow(state: Cursor) -> Cursor {
+   let text = state.source.text
+-  let limit = text.byte_len()
+-  var start = state.end
+-  var newline = false
+-  var result = state
++  let tape = state.context.cfg.tape
++  let tlen = tape.len()
++  let pos = state.end
++  var out_start = 0
++  var out_end = 0
++  var out_kind = kind_end
++  var out_text = ""
++  var out_newline = false
++  var out_idx = state.tape_idx
+   var taken = false
+-  if start == 0 and text.byte_at(0) == 35 and text.byte_at(1) == 33 {
+-    result = scan_slow(state)
+-  } else {
+-    # The fast path inlines the ASCII class tests of space_byte, word_start_byte, word_byte,
+-    # punct_start and digit; they are the same predicates, kept here so each byte is read once
+-    # and a token costs no helper calls.
+-    var space = if start < limit { text.byte_at(start) ?? -1 } else { -1 }
+-    while space == 32 or (space >= 9 and space <= 13) {
+-      if space == 10 or space == 13 { newline = true }
+-      start += 1
+-      space = if start < limit { text.byte_at(start) ?? -1 } else { -1 }
++  if tlen > 0 {
++    var idx = state.tape_idx
++    if idx > 0 and tape[idx - 1].end > pos {
++      while idx > 0 and tape[idx - 1].start >= pos { idx -= 1 }
+     }
+-    let b = space
+-    var end = start + 1
+-    var word = (b >= 97 and b <= 122) or (b >= 65 and b <= 90) or b == 36 or b == 95
+-    let after = if end < limit { text.byte_at(end) ?? -1 } else { -1 }
+-    if word {
+-      var next = after
+-      while (next >= 97 and next <= 122) or (next >= 65 and next <= 90) or next == 36 or next == 95 or (next >= 48 and next <= 57) {
+-        end += 1
+-        next = if end < limit { text.byte_at(end) ?? -1 } else { -1 }
++    while idx < tlen and tape[idx].end <= pos { idx += 1 }
++    out_idx = idx
++    if (idx == 0 or tape[idx - 1].end <= pos) and (idx == tlen or pos <= tape[idx].start) {
++      var gap_start = pos
++      var newline = false
++      var scanning = true
++      while scanning and idx < tlen {
++        let m = tape[idx]
++        if !newline and gap_start < m.start {
++          var g = gap_start
++          while g < m.start and !newline {
++            let gb = text.byte_at(g) ?? -1
++            if gb == 10 or gb == 13 { newline = true }
++            g += 1
++          }
++        }
++        let b0 = m.text.byte_at(0) ?? -1
++        if (b0 >= 97 and b0 <= 122) or (b0 >= 65 and b0 <= 90) or b0 == 36 or b0 == 95 {
++          let after = text.byte_at(m.end) ?? -1
++          if after < 128 and after != 92 {
++            out_start = m.start
++            out_end = m.end
++            out_kind = kind_word
++            out_text = m.text
++            out_newline = newline
++            out_idx = idx + 1
++            taken = true
++          }
++          scanning = false
++        } else if b0 >= 33 and b0 < 128 and b0 != 35 and b0 != 39 and b0 != 34 and b0 != 46 and b0 != 47 and b0 != 92 and b0 != 96 and (b0 < 48 or b0 > 57) {
++          out_start = m.start
++          out_end = m.end
++          out_kind = kind_punct
++          out_text = m.text
++          out_newline = newline
++          out_idx = idx + 1
++          taken = true
++          scanning = false
++        } else if b0 == 46 {
++          let after = text.byte_at(m.end) ?? -1
++          if after < 48 or after > 57 {
++            out_start = m.start
++            out_end = m.end
++            out_kind = kind_punct
++            out_text = m.text
++            out_newline = newline
++            out_idx = idx + 1
++            taken = true
++          }
++          scanning = false
++        } else if b0 == 34 or b0 == 39 {
++          if m.end - m.start >= 2 {
++            out_start = m.start
++            out_end = m.end
++            out_kind = kind_quoted
++            out_text = m.text
++            out_newline = newline
++            out_idx = idx + 1
++            taken = true
++          }
++          scanning = false
++        } else if b0 >= 48 and b0 <= 57 {
++          if b0 != 48 or m.end - m.start == 1 {
++            let after = text.byte_at(m.end) ?? -1
++            if after < 128 and after != 46 and after != 95 and after != 36 and after != 92 and !(after >= 65 and after <= 90) and !(after >= 97 and after <= 122) {
++              out_start = m.start
++              out_end = m.end
++              out_kind = kind_integer
++              out_text = m.text
++              out_newline = newline
++              out_idx = idx + 1
++              taken = true
++            }
++          }
++          scanning = false
++        } else if b0 == 47 {
++          let mlen = m.end - m.start
++          let b1 = if mlen >= 2 { m.text.byte_at(1) ?? -1 } else { -1 }
++          if b1 == 47 and (text.byte_at(m.end) ?? -1) < 128 and "@ts-" not in m.text {
++            gap_start = m.end
++            idx += 1
++          } else if mlen >= 4 and b1 == 42 and "@ts-" not in m.text {
++            if !newline and ("\n" in m.text or "\r" in m.text or "\u{2028}" in m.text or "\u{2029}" in m.text) {
++              newline = true
++            }
++            gap_start = m.end
++            idx += 1
++          } else if mlen == 1 and (text.byte_at(m.end) ?? -1) != 42 and (text.byte_at(m.end) ?? -1) != 47 {
++            out_start = m.start
++            out_end = m.end
++            out_kind = kind_punct
++            out_text = m.text
++            out_newline = newline
++            out_idx = idx + 1
++            taken = true
++            scanning = false
++          } else {
++            out_idx = idx
++            scanning = false
++          }
++        } else {
++          out_idx = idx
++          scanning = false
++        }
+       }
+-      if next < 128 and next != 92 {
++      if scanning {
++        let limit = text.byte_len()
++        if !newline and gap_start < limit {
++          var g = gap_start
++          while g < limit and !newline {
++            let gb = text.byte_at(g) ?? -1
++            if gb == 10 or gb == 13 { newline = true }
++            g += 1
++          }
++        }
++        out_start = limit
++        out_end = limit
++        out_kind = kind_end
++        out_text = ""
++        out_newline = newline
++        out_idx = tlen
+         taken = true
+-        result = word_at(state, start, end, newline)
+       }
+-    } else if (b >= 33 and b < 128 and b != 35 and b != 39 and b != 34 and b != 46 and b != 47 and b != 92 and b != 96 and (b < 48 or b > 57)) or (b == 46 and (after < 48 or after > 57)) {
+-      if (b == 43 or b == 45) and after == 61 { end += 1 }
+-      taken = true
+-      result = punct_at(state, start, end, newline)
+-    } else if b < 0 {
+-      taken = true
+-      result = end_at(state, start, newline)
+     }
+-    if !taken { result = scan_slow(state) }
+   }
+-  result
+-}
+-
+-pure word_at(state: Cursor, start: Int, end: Int, newline: Bool) -> Cursor {
+-  Cursor(source: state.source, previous_end: state.end, start:, end:, kind: kind_word, text: state.source.text.byte_slice(start, end - start), newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context)
+-}
+-
+-pure punct_at(state: Cursor, start: Int, end: Int, newline: Bool) -> Cursor {
+-  Cursor(source: state.source, previous_end: state.end, start:, end:, kind: kind_punct, text: state.source.text.byte_slice(start, end - start), newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context)
+-}
+-
+-pure end_at(state: Cursor, start: Int, newline: Bool) -> Cursor {
+-  Cursor(source: state.source, previous_end: state.end, start:, end: start, kind: kind_end, text: "", newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context)
++  if taken {
++    Cursor(source: state.source, previous_end: state.end, start: out_start, end: out_end, kind: out_kind, text: out_text, newline: out_newline, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context, tape_idx: out_idx, tape_sync: out_end)
++  } else {
++    var r = scan_slow(state)
++    r.tape_idx = out_idx
++    r.tape_sync = -1
++    r
++  }
+ }
+ 
+ pure scan_slow(state: Cursor) -> Cursor {
+@@ -1106,10 +1282,6 @@ pure scan_slow(state: Cursor) -> Cursor {
+ ## The kind, spelling and line-break flag of the token after a cursor.
+ export type Peek = {kind: Kind, text: Str, newline: Bool}
+ 
+-pure ident_start(byte: Int) -> Bool {
+-  byte == 36 or byte == 95 or byte == 92 or byte >= 128 or (byte >= 65 and byte <= 90) or (byte >= 97 and byte <= 122)
+-}
+-
+ pure peek_fallback(state: Cursor) -> Peek {
+   let scanned = scan(state)
+   Peek(scanned.kind, scanned.text, scanned.newline)
+@@ -1117,124 +1289,62 @@ pure peek_fallback(state: Cursor) -> Peek {
+ 
+ ## Scan the token after state without building a cursor or recording diagnostics.
+ export pure peek(state: Cursor) -> Peek {
+-  let text = state.source.text
+-  var start = state.end
+-  var newline = false
+-  if start == 0 and text.byte_at(0) == 35 and text.byte_at(1) == 33 {
+-    start = 2
+-    while start < text.byte_len() and ! line_break(scalar(text, start)) {
+-      start += scalar(text, start).byte_len()
+-    }
+-  }
+-  while start < text.byte_len() {
+-    let space = text.byte_at(start) ?? -1
+-    if space == 32 {
+-      start += 1
+-      continue
+-    }
+-    break when space < 9 or space > 13
+-    if space == 10 or space == 13 { newline = true }
+-    start += 1
+-  }
+-  let length = text.byte_len()
+-  let lead = text.byte_at(start) ?? -1
+-  return Peek(kind: .End, text: "", newline:) when lead < 0
+-  if (lead >= 97 and lead <= 122) or (lead >= 65 and lead <= 90) or lead == 36 or lead == 95 {
+-    var stop = start + 1
+-    while stop < length {
+-      let c = text.byte_at(stop) ?? -1
+-      if (c >= 97 and c <= 122) or (c >= 65 and c <= 90) or c == 36 or c == 95 or (c >= 48 and c <= 57) {
+-        stop += 1
+-        continue
+-      }
+-      break
+-    }
+-    let next = text.byte_at(stop) ?? -1
+-    return Peek(kind: .Word, text: text.byte_slice(start, stop - start), newline:) when next < 128 and next != 92
+-  } else if lead == 39 or lead == 34 {
+-    var stop = start + 1
+-    while stop < length {
+-      let c = text.byte_at(stop) ?? -1
+-      if c == lead {
+-        stop += 1
+-        break
+-      }
+-      break when c == 92 or c == 10 or c == 13
+-      stop += 1
+-    }
+-    return peek_fallback(state) when stop < length and text.byte_at(stop) == 92
+-    return Peek(kind: .Quoted, text: text.byte_slice(start, stop - start), newline:)
+-  } else if lead == 96 {
+-    var stop = start + 1
+-    var kind: Kind = kind_no_substitution
+-    while stop < length {
+-      let c = text.byte_at(stop) ?? -1
+-      if c == 96 {
+-        stop += 1
+-        break
+-      }
+-      if c == 36 and (text.byte_at(stop + 1) ?? -1) == 123 {
+-        stop += 2
+-        kind = kind_template_head
+-        break
+-      }
+-      return peek_fallback(state) when c == 92
+-      stop += 1
+-    }
+-    return Peek(kind:, text: text.byte_slice(start, stop - start), newline:)
+-  } else if lead >= 48 and lead <= 57 and !(lead == 48 and ((text.byte_at(start + 1) ?? -1) in [95, 88, 120, 66, 98, 79, 111] or digit(text.byte_at(start + 1) ?? -1, 10))) {
+-    var stop = start
+-    while stop < length {
+-      let c = text.byte_at(stop) ?? -1
+-      break unless c >= 48 and c <= 57
+-      stop += 1
+-    }
+-    let integral = stop
+-    var numeric = false
+-    if (text.byte_at(stop) ?? -1) == 46 {
+-      numeric = true
+-      stop += 1
+-      while stop < length {
+-        let c = text.byte_at(stop) ?? -1
+-        break unless c >= 48 and c <= 57
+-        stop += 1
++  let tape = state.context.cfg.tape
++  let idx = state.tape_idx
++  let pos = state.end
++  if state.tape_sync == pos and idx < tape.len() {
++    let m = tape[idx]
++    let text = state.source.text
++    var newline = false
++    var gap_ok = true
++    if pos < m.start {
++      let gb = text.byte_at(pos) ?? -1
++      if gb == 10 or gb == 13 {
++        newline = true
++      } else if pos + 1 < m.start {
++        gap_ok = false
+       }
+     }
+-    let e = text.byte_at(stop) ?? -1
+-    if e == 69 or e == 101 {
+-      numeric = true
+-      stop += 1
+-      if (text.byte_at(stop) ?? -1) in [43, 45] { stop += 1 }
+-      while stop < length {
+-        let c = text.byte_at(stop) ?? -1
+-        break unless c >= 48 and c <= 57
+-        stop += 1
++    if gap_ok {
++      let b0 = m.text.byte_at(0) ?? -1
++      let cls = if b0 >= 0 and b0 < 128 { fast_class[b0] } else { 0 }
++      if cls == 1 {
++        return Peek(kind: kind_punct, text: m.text, newline:)
+       }
+-    }
+-    let tail = text.byte_at(stop) ?? -1
+-    if tail == 110 {
+-      if stop == integral and !numeric {
+-        numeric = true
+-        stop += 1
+-      } else if numeric and !ident_start(text.byte_at(stop + 1) ?? -1) {
+-        stop += 1
++      if cls == 2 {
++        let after = text.byte_at(m.end) ?? -1
++        if after < 128 and after != 92 { return Peek(kind: kind_word, text: m.text, newline:) }
++      } else if cls == 3 {
++        let after = text.byte_at(m.end) ?? -1
++        if after < 48 or after > 57 { return Peek(kind: kind_punct, text: m.text, newline:) }
++      } else if cls == 4 {
++        if m.end - m.start >= 2 { return Peek(kind: kind_quoted, text: m.text, newline:) }
++      } else if cls == 5 {
++        if b0 != 48 or m.end - m.start == 1 {
++          let after = text.byte_at(m.end) ?? -1
++          if after < 0 or (after < 128 and num_stop[after] == 0) {
++            return Peek(kind: kind_integer, text: m.text, newline:)
++          }
++        }
+       }
+     }
+-    let after = text.byte_at(stop) ?? -1
+-    return peek_fallback(state) when after == 95
+-    let followed = ident_start(after) or (after >= 48 and after <= 57)
+-    return Peek(kind: .Integer, text: text.byte_slice(start, stop - start), newline:) when !numeric and !followed
+-    return Peek(kind: .Numeric, text: text.byte_slice(start, stop - start), newline:)
+-  } else if lead != 47 and lead < 128 and lead != 92 and lead != 35 and lead != 0 and (lead < 48 or lead > 57) and !(lead == 46 and digit(text.byte_at(start + 1) ?? -1, 10)) {
+-    var close = start + 1
+-    if (lead == 43 or lead == 45) and text.byte_at(close) == 61 { close += 1 }
+-    return Peek(kind: .Punctuation, text: text.byte_slice(start, close - start), newline:)
+   }
+   peek_fallback(state)
+ }
+ 
+ ## The offset of the token after the current one, or the end of the text.
+ export pure next_offset(state: Cursor) -> Int {
++  let tape = state.context.cfg.tape
++  let idx = state.tape_idx
++  if state.tape_sync == state.end and idx < tape.len() {
++    let m = tape[idx]
++    let b0 = m.text.byte_at(0) ?? -1
++    if b0 < 128 and b0 != 47 { return m.start }
++  }
++  next_offset_slow(state)
++}
++
++pure next_offset_slow(state: Cursor) -> Int {
+   let text = state.source.text
+   let limit = text.byte_len()
+   var at = state.end
+@@ -1272,7 +1382,9 @@ export pure drain(state: Cursor) -> Cursor {
+ 
+ ## Return the first significant token or EOF.
+ export pure first(source: model.Source) -> Cursor {
+-  scan(Cursor(source:, previous_end: 0, start: 0, end: 0, kind: kind_end, text: "", newline: false, diagnostics: [], directives: [], deferred: [], context: empty_context))
++  let tape: List[RawToken] = if source.text.byte_len() > 0 { fast_tok_rx.find(source.text) } else { [] }
++  let ctx = CursorContext(cfg: ParseConfig(tape:))
++  scan(Cursor(source:, previous_end: 0, start: 0, end: 0, kind: kind_end, text: "", newline: false, diagnostics: [], directives: [], deferred: [], context: ctx, tape_idx: 0, tape_sync: 0))
+ }
+ 
+ ## In expression context a single type closer may begin a shift or comparison.
+-- 
+2.56.1
+

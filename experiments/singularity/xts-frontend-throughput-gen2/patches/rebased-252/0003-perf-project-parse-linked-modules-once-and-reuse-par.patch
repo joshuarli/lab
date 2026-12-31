@@ -1,0 +1,319 @@
+From a31af8aa8715548091b7a97547c07182aa113e77 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 21:28:22 +0000
+Subject: [PATCH 3/6] perf(project): parse linked modules once and reuse parsed
+ root declarations across entry/ambient setup
+
+---
+ src/parser/parser.xsh   | 27 +++++++-----
+ src/project/library.xsh |  2 +-
+ src/project/program.xsh | 93 +++++++++++++++++++++++++++++++----------
+ 3 files changed, 90 insertions(+), 32 deletions(-)
+
+diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
+index 6e21599..fbbc0df 100644
+--- a/src/parser/parser.xsh
++++ b/src/parser/parser.xsh
+@@ -12003,8 +12003,8 @@ pure prefixed(prefix: Str, stmt: model.Statement) -> model.Statement {
+   next
+ }
+ 
+-## A parsed file with the entry checker diagnostics decided for its statements.
+-export type ParseOutcome = {parsed: model.Parsed, entry: List[model.Diagnostic], unresolved: List[model.UnresolvedOp] = []}
++## A parsed file with the entry checker diagnostics decided for its statements, and optionally the recorded cursor context for deferred module auditing.
++export type ParseOutcome = {parsed: model.Parsed, entry: List[model.Diagnostic], unresolved: List[model.UnresolvedOp] = [], context: scanner.CursorContext? = null}
+ 
+ pure unresolved_type_sites(context: scanner.CursorContext, global_env: environment.Environment) -> List[model.Span] {
+   collect {
+@@ -12034,19 +12034,25 @@ pure unresolved_check_covered(spans: List[model.Span], code: Str, start: Int, te
+   false
+ }
+ 
+-pure parse_outcome(source: model.Source, checking: Bool, known: Map[model.Folded], entry_checks: Bool, global_env: environment.Environment = environment.empty(), templates: List[model.AmbientTemplateSite] = [], aliases: List[model.AmbientAliasSite] = [], values: Map[model.SignatureType] = {}, module_checks = false) -> ParseOutcome {
+-  let assumed = parse_as(source, false, checking, known, entry_checks, global_env, templates, aliases, values, module_checks)
++pure parse_outcome(source: model.Source, checking: Bool, known: Map[model.Folded], entry_checks: Bool, global_env: environment.Environment = environment.empty(), templates: List[model.AmbientTemplateSite] = [], aliases: List[model.AmbientAliasSite] = [], values: Map[model.SignatureType] = {}, module_checks = false, record_module = false) -> ParseOutcome {
++  let assumed = parse_as(source, false, checking, known, entry_checks, global_env, templates, aliases, values, module_checks, record_module)
+   return assumed when "await" not in source.text or (assumed.parsed.diagnostics.is_empty() and assumed.parsed.checks.is_empty() and !assumed.parsed.module_await) or is_module(source, assumed.parsed.statements)
+-  let script = parse_as(source, true, checking, known, entry_checks, global_env, templates, aliases, values, module_checks)
++  let script = parse_as(source, true, checking, known, entry_checks, global_env, templates, aliases, values, module_checks, record_module)
+   let both_failed = (!script.parsed.diagnostics.is_empty() or !script.parsed.checks.is_empty()) and (!assumed.parsed.diagnostics.is_empty() or !assumed.parsed.checks.is_empty())
+   if is_module(source, script.parsed.statements) or (both_failed and module_text(source)) { assumed } else { script }
+ }
+ 
+-## Parse complete statements atomically. Imports share their statement span. Whether await is a keyword at the top level depends on the file being a module, so a file that turns out to be a script is parsed again as one.
+-export pure parse(source: model.Source, checking = false, known: Map[model.Folded] = {}) -> model.Parsed {
++## Parse complete statements atomically. Imports share their statement span. Whether await is a keyword at the top level depends on the file being a module, so a file that turns out to be a script is parsed again as one unless script is already known.
++export pure parse(source: model.Source, checking = false, known: Map[model.Folded] = {}, script = false) -> model.Parsed {
++  return parse_as(source, true, checking, known, false).parsed when script
+   parse_outcome(source, checking, known, false).parsed
+ }
+ 
++## Parse a linked module once with site recording enabled so its CursorContext can be audited later without re-parsing.
++export pure parse_recorded_module(source: model.Source, global_env: environment.Environment = environment.empty()) -> ParseOutcome {
++  parse_outcome(source, false, {}, false, global_env, [], [], {}, false, true)
++}
++
+ ## Parse an entry module and return the semantic diagnostics decided by the entry checker alongside it.
+ export pure parse_checked(source: model.Source, known: Map[model.Folded] = {}, global_env: environment.Environment = environment.empty(), templates: List[model.AmbientTemplateSite] = [], aliases: List[model.AmbientAliasSite] = []) -> ParseOutcome {
+   parse_outcome(source, true, known, true, global_env, templates, aliases)
+@@ -12098,13 +12104,13 @@ pure function_declaration_name(stmt: model.Statement, source: model.Source) -> m
+   model.Span(start: at, end: at + stmt.name.byte_len())
+ }
+ 
+-pure parse_as(source: model.Source, script: Bool, checking = false, known: Map[model.Folded] = {}, entry_checks = false, global_env: environment.Environment = environment.empty(), templates: List[model.AmbientTemplateSite] = [], aliases: List[model.AmbientAliasSite] = [], values: Map[model.SignatureType] = {}, module_checks = false) -> ParseOutcome {
++pure parse_as(source: model.Source, script: Bool, checking = false, known: Map[model.Folded] = {}, entry_checks = false, global_env: environment.Environment = environment.empty(), templates: List[model.AmbientTemplateSite] = [], aliases: List[model.AmbientAliasSite] = [], values: Map[model.SignatureType] = {}, module_checks = false, record_module = false) -> ParseOutcome {
+   if let binary = binary_diagnostic(source) { return ParseOutcome(parsed: model.Parsed(source:, statements: [], diagnostics: [binary]), entry: []) }
+   var statements: List[model.Statement] = []
+   var s = self_references(scanner.first(source))
+   if model.declaration_file(source.name) { s.context.ambient_depth = 1 }
+   if entry_checks and checking and !model.declaration_file(source.name) { s.context.record_sites = true }
+-  if module_checks and checking and !model.declaration_file(source.name) {
++  if (record_module or (module_checks and checking)) and !model.declaration_file(source.name) {
+     s.context.record_sites = true
+     s.context.module_checks = true
+   }
+@@ -13343,5 +13349,6 @@ pure parse_as(source: model.Source, script: Bool, checking = false, known: Map[m
+     entry_diags = audited.diagnostics
+     entry_unresolved = audited.unresolved
+   }
+-  ParseOutcome(parsed:, entry: entry_diags, unresolved: entry_unresolved)
++  let recorded: scanner.CursorContext? = if record_module and diagnostics.is_empty() and !model.declaration_file(source.name) { s.context } else { null }
++  ParseOutcome(parsed:, entry: entry_diags, unresolved: entry_unresolved, context: recorded)
+ }
+diff --git a/src/project/library.xsh b/src/project/library.xsh
+index 0b45cd7..a56ab51 100644
+--- a/src/project/library.xsh
++++ b/src/project/library.xsh
+@@ -35,7 +35,7 @@ export pure transpile(files: Map[Str], names: List[Str], scripts = false, rewrit
+   for index in range(names.len()) {
+     let name = names[index]
+     return unsupported(model.FileId(index:), "Expected a TypeScript source inside the project") when !contained(name) or !name.ends_with(".ts") or name.ends_with(".d.ts") or name not in files
+-    named[name] = parser.parse(model.Source(id: model.FileId(index:), name:, text: files.get(name) ?? ""))
++    named[name] = parser.parse(model.Source(id: model.FileId(index:), name:, text: files.get(name) ?? ""), script: scripts)
+   }
+   for name in names {
+     return failed(named[name].diagnostics) unless named[name].diagnostics.is_empty()
+diff --git a/src/project/program.xsh b/src/project/program.xsh
+index 1ce6d76..c1262f0 100644
+--- a/src/project/program.xsh
++++ b/src/project/program.xsh
+@@ -13,6 +13,7 @@ use src.emit.printer
+ use src.parser.parser
+ use src.project.exports
+ use src.resolve.resolver
++use src.scanner.scanner
+ 
+ ## Checked operations must finish checking before producing any output.
+ export enum Operation {
+@@ -45,12 +46,26 @@ pure parse(files: Map[Str], index: Int, name: Str, prior: List[model.Parsed] = [
+   parser.parse(source)
+ }
+ 
++# Parse each root and ambient declaration file once per check so entry parsing, ambient module discovery, declarations, and module audits share one parse per .d.ts file.
++pure parse_root_declarations(files: Map[Str], settings: resolver.ProjectSettings?) -> Map[model.Parsed] {
++  var parsed: Map[model.Parsed] = {}
++  for name in files.keys() |> sort() {
++    continue when name == "main.ts" or "/" in name or !name.ends_with(".d.ts")
++    parsed[name] = parser.parse(model.Source(id: model.FileId(0), name:, text: files.get(name) ?? ""))
++  }
++  for name in declaration_file_names(files, settings) {
++    continue when name == "main.ts" or !name.ends_with(".d.ts") or name not in files or name in parsed
++    parsed[name] = parser.parse(model.Source(id: model.FileId(0), name:, text: files.get(name) ?? ""))
++  }
++  parsed
++}
++
+ # The entry parse and the entry-module diagnostics decided with it.
+ # The entry parse, the entry-module diagnostics decided with it, and the unresolved resolutions the entry checker recorded.
+ type EntryParse = {parsed: model.Parsed, diagnostics: List[model.Diagnostic], unresolved: List[model.UnresolvedOp] = []}
+ 
+ # Parse the entry main.ts at its file slot. Check operations parse with the entry checker and keep its semantic diagnostics; an identical prior entry reuses both.
+-pure parse_entry(files: Map[Str], index: Int, checking: Bool, prior: List[model.Parsed], prior_diagnostics: List[model.Diagnostic], global_env: environment.Environment = environment.empty(), prior_unresolved: List[model.UnresolvedOp] = []) -> EntryParse {
++pure parse_entry(files: Map[Str], index: Int, checking: Bool, prior: List[model.Parsed], prior_diagnostics: List[model.Diagnostic], global_env: environment.Environment = environment.empty(), prior_unresolved: List[model.UnresolvedOp] = [], root_parsed: Map[model.Parsed] = {}) -> EntryParse {
+   let source = model.Source(id: model.FileId(index:), name: "main.ts", text: files.get("main.ts") ?? "")
+   return EntryParse(prior[index], diagnostics: prior_diagnostics, unresolved: prior_unresolved) when index < prior.len() and prior[index].source == source
+   return EntryParse(parser.parse(source), diagnostics: [], unresolved: []) unless checking
+@@ -58,7 +73,7 @@ pure parse_entry(files: Map[Str], index: Int, checking: Bool, prior: List[model.
+   var aliases_list: List[model.AmbientAliasSite] = []
+   for name in files.keys() |> sort() {
+     continue when name == "main.ts" or "/" in name or !name.ends_with(".d.ts")
+-    let declaration = parser.parse(model.Source(id: model.FileId(index), name:, text: files.get(name) ?? ""))
++    let declaration = root_parsed.get(name) ?? parser.parse(model.Source(id: model.FileId(index), name:, text: files.get(name) ?? ""))
+     templates = templates + declaration.ambient_templates
+     aliases_list = aliases_list + declaration.ambient_aliases
+   }
+@@ -98,12 +113,12 @@ pure ambient_matches(names: Set[Str], specifier: Str) -> Bool {
+ }
+ 
+ # The ambient module names the project's declaration files declare, read before a bare specifier resolves.
+-pure ambient_module_names(files: Map[Str], settings: resolver.ProjectSettings?) -> Set[Str] {
++pure ambient_module_names(files: Map[Str], settings: resolver.ProjectSettings?, root_parsed: Map[model.Parsed] = {}) -> Set[Str] {
+   var names: Set[Str] = set.empty()
+   for name in ambient_file_names(files, settings) {
+     let text = files.get(name) ?? ""
+     continue unless "module" in text or "\\" in text
+-    let parsed = parser.parse(model.Source(id: model.FileId(0), name:, text:))
++    let parsed = root_parsed.get(name) ?? parser.parse(model.Source(id: model.FileId(0), name:, text:))
+     for record in parsed.ambient_modules { names = names.add(record.name) }
+   }
+   names
+@@ -289,7 +304,7 @@ export proc directory(root: Path, operation: Operation, libraries: List[model.So
+       }
+     }
+     if ! requests.is_empty() { snapshot = resolver.extend(root, requests, snapshot, mode: resolution_mode(operation))? }
+-    match advance(graph, snapshot.files, operation, settings:) {
++    match advance(graph, snapshot.files, operation, settings:, global_env:) {
+       Ok(next) => graph = next
+       Err(result) => return result
+     }
+@@ -307,6 +322,8 @@ type Graph = {
+   ambient: Set[Str],
+   entry_diagnostics: List[model.Diagnostic] = [],
+   entry_unresolved: List[model.UnresolvedOp] = [],
++  root_parsed: Map[model.Parsed] = {},
++  module_contexts: Map[scanner.CursorContext] = {},
+ }
+ 
+ pure resolution_mode(operation: Operation) -> resolver.ResolutionMode {
+@@ -324,11 +341,12 @@ pure check_specifier(importer: Str, specifier: Str) -> Str {
+ }
+ 
+ pure begin(files: Map[Str], prior: List[model.Parsed] = [], base = 0, checking = false, prior_diagnostics: List[model.Diagnostic] = [], settings: resolver.ProjectSettings? = null, global_env: environment.Environment = environment.empty(), prior_unresolved: List[model.UnresolvedOp] = []) -> Graph {
+-  let entry = parse_entry(files, base, checking, prior, prior_diagnostics, global_env, prior_unresolved)
+-  Graph(sources: [entry.parsed], indices: {"main.ts": 0}, edges: {}, cursor: 0, integers: false, base:, ambient: ambient_module_names(files, settings), entry_diagnostics: entry.diagnostics, entry_unresolved: entry.unresolved)
++  let root_parsed = if checking { parse_root_declarations(files, settings) } else { {} }
++  let entry = parse_entry(files, base, checking, prior, prior_diagnostics, global_env, prior_unresolved, root_parsed)
++  Graph(sources: [entry.parsed], indices: {"main.ts": 0}, edges: {}, cursor: 0, integers: false, base:, ambient: ambient_module_names(files, settings, root_parsed), entry_diagnostics: entry.diagnostics, entry_unresolved: entry.unresolved, root_parsed:)
+ }
+ 
+-pure advance(current: Graph, files: Map[Str], operation: Operation, prior: List[model.Parsed] = [], settings: resolver.ProjectSettings? = null) -> Result[Graph, ResultSet] {
++pure advance(current: Graph, files: Map[Str], operation: Operation, prior: List[model.Parsed] = [], settings: resolver.ProjectSettings? = null, global_env: environment.Environment = environment.empty()) -> Result[Graph, ResultSet] {
+   var graph = current
+   for i in range(current.cursor, current.sources.len()) {
+     var file = current.sources[i]
+@@ -379,8 +397,18 @@ pure advance(current: Graph, files: Map[Str], operation: Operation, prior: List[
+       }
+       graph.edges[key] = name
+       if name not in graph.indices {
++        let slot = graph.base + graph.sources.len()
+         graph.indices[name] = graph.sources.len()
+-        graph.sources += [parse(files, graph.base + graph.sources.len(), name, prior:)]
++        let source = model.Source(id: model.FileId(index: slot), name:, text: files.get(name) ?? "")
++        if slot < prior.len() and prior[slot].source == source {
++          graph.sources += [prior[slot]]
++        } else if checks(operation) and !model.declaration_file(name) {
++          let outcome = parser.parse_recorded_module(source, global_env:)
++          graph.sources += [outcome.parsed]
++          if let ctx = outcome.context { graph.module_contexts[name] = ctx }
++        } else {
++          graph.sources += [parser.parse(source)]
++        }
+       }
+     }
+   }
+@@ -402,7 +430,7 @@ pure load(files: Map[Str], operation: Operation, prior: List[model.Parsed], base
+     }
+   } else {
+     while graph.cursor < graph.sources.len() {
+-      graph = advance(graph, files, operation, prior:, settings:)?
++      graph = advance(graph, files, operation, prior:, settings:, global_env:)?
+     }
+   }
+   Ok(graph)
+@@ -514,7 +542,14 @@ pure declarations(files: Map[Str], graph: Graph, required: Bool, prior: List[mod
+         if ! name.ends_with(".d.ts") or name not in files {
+           return Err(problem(model.FileId(0), start, "unsupported", "Unsupported or absent declaration root"))
+         }
+-        let item = parse(files, index + environment.len() + 1, name)
++        let slot = index + environment.len() + 1
++        var cached_item: model.Parsed? = null
++        if let Ok(cached) = graph.root_parsed.get(name) {
++          if cached.diagnostics.is_empty() {
++            cached_item = model.Parsed(source: model.Source(id: model.FileId(index: slot), name:, text: cached.source.text), statements: cached.statements, diagnostics: cached.diagnostics, template_breaks: cached.template_breaks, escaped_keywords: cached.escaped_keywords, module_await: cached.module_await, withheld: cached.withheld, checks: cached.checks, import_types: cached.import_types, directives: cached.directives, calls: cached.calls, body_calls: cached.body_calls, ambient_modules: cached.ambient_modules, ambient_functions: cached.ambient_functions, ambient_templates: cached.ambient_templates, ambient_aliases: cached.ambient_aliases)
++          }
++        }
++        let item = cached_item ?? parse(files, slot, name)
+         return Err(failed(item.diagnostics)) unless item.diagnostics.is_empty()
+         environment += [item]
+       }
+@@ -535,9 +570,19 @@ pure declarations(files: Map[Str], graph: Graph, required: Bool, prior: List[mod
+   if names.is_empty() { names = ["ambient.d.ts"] }
+   var ambients: List[model.Parsed] = []
+   for name in names {
+-    let ambient = parse(files, index + ambients.len(), name, prior:)
+-    return Err(failed(ambient.diagnostics)) unless ambient.diagnostics.is_empty()
+-    ambients += [ambient]
++    let slot = index + ambients.len()
++    let source = model.Source(id: model.FileId(index: slot), name:, text: files.get(name) ?? "")
++    var ambient: model.Parsed? = null
++    if slot < prior.len() and prior[slot].source == source {
++      ambient = prior[slot]
++    } else if let Ok(cached) = graph.root_parsed.get(name) {
++      if cached.diagnostics.is_empty() {
++        ambient = model.Parsed(source:, statements: cached.statements, diagnostics: cached.diagnostics, template_breaks: cached.template_breaks, escaped_keywords: cached.escaped_keywords, module_await: cached.module_await, withheld: cached.withheld, checks: cached.checks, import_types: cached.import_types, directives: cached.directives, calls: cached.calls, body_calls: cached.body_calls, ambient_modules: cached.ambient_modules, ambient_functions: cached.ambient_functions, ambient_templates: cached.ambient_templates, ambient_aliases: cached.ambient_aliases)
++      }
++    }
++    let resolved = ambient ?? parser.parse(source)
++    return Err(failed(resolved.diagnostics)) unless resolved.diagnostics.is_empty()
++    ambients += [resolved]
+   }
+   # Without tsconfig declaration roots, declaration_file_names selects the ambient declarations themselves; the empty ambient.d.ts name is a placeholder no declaration_file_names list holds.
+   let roots: List[model.Parsed] = if has_ambients { ambients } else { [] }
+@@ -567,7 +612,7 @@ export pure recheck(files: Map[Str], previous: Snapshot, libraries: List[model.S
+   let entry = graph.sources[0]
+   let no_implicit_any = if let config = settings { config.no_implicit_any } else { true }
+   let checked = checker.recheck(entry, linked, ambients, previous.relations, extra_diagnostics(entry, graph.entry_diagnostics), global_env, no_implicit_any:, declaration_roots: roots)
+-  let modules = module_audits(linked, ambients, roots, global_env, checked.diagnostics)
++  let modules = module_audits(linked, ambients, roots, global_env, checked.diagnostics, graph.module_contexts)
+   let diagnostics = checked.diagnostics + modules.diagnostics
+   let unresolved = checked.unresolved + graph.entry_unresolved + modules.unresolved
+   for item in diagnostics {
+@@ -598,7 +643,7 @@ pure ambient_values(ambients: List[model.Parsed], roots: List[model.Parsed]) ->
+ }
+ 
+ # Every linked module runs the entry semantic audit with the module's own declarations and the type and value bindings its imports and root ambient declarations provide, reported at that module's positions, and its unresolved ops roll up with the entry's.
+-pure module_audits(linked: checker.LinkedModules, ambients: List[model.Parsed], roots: List[model.Parsed], global_env: environment.Environment, decided: List[model.Diagnostic] = []) -> entry.EntryAudit {
++pure module_audits(linked: checker.LinkedModules, ambients: List[model.Parsed], roots: List[model.Parsed], global_env: environment.Environment, decided: List[model.Diagnostic] = [], module_contexts: Map[scanner.CursorContext] = {}) -> entry.EntryAudit {
+   var targets: Map[entry.ModuleDeclared] = {}
+   var target_values: Map[Map[model.SignatureType]] = {}
+   for {key: name, value: module} in linked.libraries {
+@@ -624,7 +669,7 @@ pure module_audits(linked: checker.LinkedModules, ambients: List[model.Parsed],
+   }
+   var diagnostics: List[model.Diagnostic] = []
+   var unresolved: List[model.UnresolvedOp] = []
+-  for {key: _, value: module} in linked.libraries {
++  for {key: name, value: module} in linked.libraries {
+     let parsed = module.parsed
+     continue when model.declaration_file(parsed.source.name)
+     continue when parsed.source.id.index in refused
+@@ -652,9 +697,15 @@ pure module_audits(linked: checker.LinkedModules, ambients: List[model.Parsed],
+         }
+       }
+     }
+-    let outcome = parser.parse_module_checked(parsed.source, global_env:, templates:, aliases: aliases_list, values:)
+-    diagnostics = diagnostics + outcome.entry
+-    unresolved = unresolved + outcome.unresolved
++    if let Ok(ctx) = module_contexts.get(name) {
++      let audited = entry.audit(parsed.source, ctx, global_env, parsed.statements, templates, aliases_list, values)
++      diagnostics = diagnostics + audited.diagnostics
++      unresolved = unresolved + audited.unresolved
++    } else {
++      let outcome = parser.parse_module_checked(parsed.source, global_env:, templates:, aliases: aliases_list, values:)
++      diagnostics = diagnostics + outcome.entry
++      unresolved = unresolved + outcome.unresolved
++    }
+   }
+   entry.EntryAudit(diagnostics:, unresolved:)
+ }
+@@ -695,7 +746,7 @@ pure finish(files: Map[Str], graph: Graph, operation: Operation, parsed_librarie
+         let {ambients, roots} = declared
+         let no_implicit_any = if let config = settings { config.no_implicit_any } else { true }
+         let checked = checker.audit(entry, linked, ambients, extra_diagnostics(entry, graph.entry_diagnostics), global_env, std_declarations, no_implicit_any:, declaration_roots: roots)
+-        let modules = module_audits(linked, ambients, roots, global_env, checked.diagnostics)
++        let modules = module_audits(linked, ambients, roots, global_env, checked.diagnostics, graph.module_contexts)
+         let diagnostics = checked.diagnostics + modules.diagnostics
+         if ! diagnostics.is_empty() or operation == .Check {
+           return ResultSet(diagnostics:, artifacts: [], bundle: "", sources: [source.source.name for source in sources], unresolved: checked.unresolved + graph.entry_unresolved + modules.unresolved)
+-- 
+2.56.1
+

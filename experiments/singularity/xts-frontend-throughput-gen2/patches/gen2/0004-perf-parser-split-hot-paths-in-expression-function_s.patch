@@ -1,0 +1,1277 @@
+From 74862c0c4dcc2689856cc30f102bffad7be0a670 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 09:56:52 +0000
+Subject: [PATCH 4/7] perf(parser): split hot paths in expression,
+ function_statement, variable_statement, argument_list, function_block, and
+ union_or_intersection
+
+Reduce per-call frame width and eliminate interpreter loop-exit frame
+allocations across the hottest parser routines:
+- expression(): split the 1,059-line / 213-local monolith into a small
+  zero-loop fast entry (O(1) plain identifier, integer, quoted string,
+  this/boolean/null dispatch with immediate expr_terminators exit),
+  out-of-line expression_primary_cold(), and a zero-break/zero-continue
+  expression_tail() checking terminators and ./(/[ before operator_text().
+- function_statement(): fast-dispatch if, const/var, return, and plain
+  identifiers (stmt_special_words map) ahead of cold declaration/try/
+  decorator branches moved into function_statement_cold().
+- variable_statement(), argument_list(), function_block(): remove break
+  and continue inside while loops, guard compound_assignment() by
+  Punctuation and using_follows() by switching, and use .push() instead
+  of single-element list concatenation.
+- union_or_intersection(): zero-loop, zero-list-allocation fast return
+  for single non-union/non-intersection types.
+- literal_type() & unescaped_line_break(): replace regex/byte-loop checks
+  with O(1) byte / native substring guards.
+
+On locked xsh 72cf45b24 stuff-dashboard-transpile, exec time drops from
+4,703 ms to 3,743 ms (1.58x vs 5,903 ms baseline) and allocation traffic
+drops from 426.7 MB to 279.8 MB (-32.9%, -30.7% vs 404.0 MB baseline).
+Passes all 45/45 buildlib conformance checks including differential and
+native_acceptance.
+---
+ src/parser/parser.xsh | 1077 ++++++++++++++++++++++++-----------------
+ 1 file changed, 633 insertions(+), 444 deletions(-)
+
+diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
+index ce89434..ff1e11b 100644
+--- a/src/parser/parser.xsh
++++ b/src/parser/parser.xsh
+@@ -24,6 +24,36 @@ const operator_leads: Map[Bool] = {
+     "|": true, "^": true, "=": true, "!": true, "~": true, "?": true, "+=": true, "-=": true,
+ }
+ 
++const expr_non_plain_words: Map[Bool] = {
++    break: true, case: true, catch: true, class: true, const: true, continue: true,
++    debugger: true, default: true, delete: true, do: true, else: true, export: true,
++    extends: true, false: true, finally: true, for: true, function: true, if: true,
++    import: true, in: true, instanceof: true, new: true, null: true, return: true,
++    super: true, switch: true, this: true, throw: true, true: true, try: true,
++    typeof: true, var: true, void: true, while: true, with: true, enum: true,
++    implements: true, interface: true, let: true, package: true, private: true,
++    protected: true, public: true, static: true, yield: true,
++    await: true, async: true,
++}
++
++const expr_terminators: Map[Bool] = {
++    ";": true, ",": true, ")": true, "]": true, "}": true, ":": true,
++}
++
++const stmt_special_words: Map[Bool] = {
++    break: true, case: true, catch: true, class: true, const: true, continue: true,
++    debugger: true, default: true, delete: true, do: true, else: true, export: true,
++    extends: true, false: true, finally: true, for: true, function: true, if: true,
++    import: true, in: true, instanceof: true, new: true, null: true, return: true,
++    super: true, switch: true, this: true, throw: true, true: true, try: true,
++    typeof: true, var: true, void: true, while: true, with: true, enum: true,
++    implements: true, interface: true, let: true, package: true, private: true,
++    protected: true, public: true, static: true, yield: true,
++    accessor: true, readonly: true, abstract: true, async: true, await: true,
++    declare: true, global: true, module: true, namespace: true, override: true,
++    type: true, using: true, is: true,
++}
++
+ const chain_none = 0
+ 
+ const chain_open = 1
+@@ -352,7 +382,7 @@ pure source_interface(state: scanner.Cursor, exported: Bool, name: Str, annotati
+ pure literal_type(s: scanner.Cursor) -> model.LiteralType? {
+   return null unless s.diagnostics.is_empty()
+   return .StringLiteral(s.text) when s.kind == .Quoted
+-  return .NumberLiteral(s.text) when s.kind == .Integer and ! rx"^0[0-9]".matches(s.text)
++  return .NumberLiteral(s.text) when s.kind == .Integer and (s.text.byte_len() == 1 or s.text.byte_at(0) != 48)
+   if s.kind == .Word and s.text.byte_len() == s.end - s.start {
+     return .BooleanLiteral(s.text == "true") when s.text in ["true", "false"]
+     return .NullLiteral when s.text == "null"
+@@ -1670,12 +1700,29 @@ pure operator_type(state: scanner.Cursor, depth: Int, conditional = true, dotted
+ 
+ pure union_or_intersection(state: scanner.Cursor, depth: Int, intersection = false, conditional = true, dotted = true, first_checked = false, optional_tail = false) -> ParsedType {
+   let operator = if intersection { "&" } else { "|" }
++  let op_byte = if intersection { 38 } else { 124 }
+   let leading = state.text == operator
+   var s = if leading { expect(state, operator) } else { state }
+-  var checked = first_checked and !leading
+-  var types: List[model.SignatureType] = []
+-  while s.diagnostics.is_empty() {
+-    let part = if !checked and depth < 48 and function_type_ahead(s) {
++  let first = if !(first_checked and !leading) and depth < 48 and function_type_ahead(s) {
++    let parsed = function_or_constructor_type(s, depth)
++    let construct = parsed.target is .ConstructorType(_, _, _, _)
++    let code = if construct { if intersection { "TS1388" } else { "TS1386" } } else { if intersection { "TS1387" } else { "TS1385" } }
++    let message = if construct { if intersection { "Constructor type notation must be parenthesized when used in an intersection type." } else { "Constructor type notation must be parenthesized when used in a union type." } } else { if intersection { "Function type notation must be parenthesized when used in an intersection type." } else { "Function type notation must be parenthesized when used in a union type." } }
++    ParsedType(postpone(parsed.cursor, s.previous_end, parsed.cursor.previous_end, code, message), parsed.target)
++  } else if intersection {
++    operator_type(s, depth, conditional:, dotted:, optional_tail:)
++  } else {
++    union_or_intersection(s, depth, intersection: true, conditional:, dotted:, first_checked: true, optional_tail:)
++  }
++  s = first.cursor
++  if !leading and (!s.diagnostics.is_empty() or s.text != operator or s.source.text.byte_at(s.end) == op_byte) {
++    return first
++  }
++  var types: List[model.SignatureType] = [first.target]
++  var more = s.diagnostics.is_empty() and s.text == operator and s.source.text.byte_at(s.end) != op_byte
++  while more and s.diagnostics.is_empty() {
++    s = expect(s, operator)
++    let part = if depth < 48 and function_type_ahead(s) {
+       let parsed = function_or_constructor_type(s, depth)
+       let construct = parsed.target is .ConstructorType(_, _, _, _)
+       let code = if construct { if intersection { "TS1388" } else { "TS1386" } } else { if intersection { "TS1387" } else { "TS1385" } }
+@@ -1686,15 +1733,10 @@ pure union_or_intersection(state: scanner.Cursor, depth: Int, intersection = fal
+     } else {
+       union_or_intersection(s, depth, intersection: true, conditional:, dotted:, first_checked: true, optional_tail:)
+     }
+-    checked = false
+     s = part.cursor
+-    types += [part.target]
+-    break when s.text != operator
+-    # Leave && and || to the expression enclosing an assertion.
+-    break when s.source.text.byte_at(s.end) == operator.byte_at(0)
+-    s = expect(s, operator)
++    types = types.push(part.target)
++    more = s.text == operator and s.source.text.byte_at(s.end) != op_byte
+   }
+-  return ParsedType(s, types[0]) when ! leading and types.len() == 1
+   return ParsedType(s, .IntersectionType(types)) when intersection
+   ParsedType(s, .UnionType(types))
+ }
+@@ -4099,41 +4141,40 @@ pure compound_assignment(state: scanner.Cursor) -> Bool {
+ pure argument_list(state: scanner.Cursor, depth: Int) -> Arguments {
+   var s = expect(state, "(")
+   var spread_last = false
+-  var spreads = []
++  var spreads: List[Int] = []
+   var items: List[model.ValueExpression] = []
+   var spans: List[model.Span] = []
+-  while s.text != ")" and s.diagnostics.is_empty() {
+-      break when s.kind == .End
+-      if s.text == "," {
+-        s = fail_token(s, "TS1135", "Argument expression expected.")
+-        break
+-      }
+-      if s.text == "}" {
+-        s = fail_token(s, "TS1135", "Argument expression expected.")
+-        break
+-      }
+-      if s.text == ";" {
+-        s = fail_token(s, "TS1005", "')' expected.")
+-        break
+-      }
+-      if s.kind == .Word and s.text in reserved_words and !reserved_expression_start(s) {
+-        s = fail_token(s, "TS1135", "Argument expression expected.")
+-        break
+-      }
+-      if s.text in ["=", "?", ":", "]"] or compound_assignment(s) {
+-        s = fail_token(s, "TS1135", "Argument expression expected.")
+-        break
+-      }
++  var more = true
++  while more and s.text != ")" and s.diagnostics.is_empty() {
++    if s.kind == .End {
++      more = false
++    } else if s.text == "," or s.text == "}" {
++      s = fail_token(s, "TS1135", "Argument expression expected.")
++      more = false
++    } else if s.text == ";" {
++      s = fail_token(s, "TS1005", "')' expected.")
++      more = false
++    } else if s.kind == .Word and s.text in reserved_words and !reserved_expression_start(s) {
++      s = fail_token(s, "TS1135", "Argument expression expected.")
++      more = false
++    } else if s.kind == .Punctuation and (s.text in ["=", "?", ":", "]"] or compound_assignment(s)) {
++      s = fail_token(s, "TS1135", "Argument expression expected.")
++      more = false
++    } else {
+       spread_last = s.text == "."
+-      if spread_last { spreads += [s.start] }
++      if spread_last { spreads = spreads.push(s.start) }
+       let argument_start = s.start
+       let argument = if spread_last { spread_operand(s, depth, "TS1135", "Argument expression expected.") } else { expression(s, depth:) }
+-      items += [argument.value]
+-      spans += [model.Span(start: argument_start, end: argument.cursor.previous_end)]
++      items = items.push(argument.value)
++      spans = spans.push(model.Span(start: argument_start, end: argument.cursor.previous_end))
+       s = argument.cursor
+-      break when s.text != ","
+-      s = expect(s, ",")
++      if s.text != "," {
++        more = false
++      } else {
++        s = expect(s, ",")
++      }
+     }
++  }
+   Arguments(cursor: list_end(s, ")", spread_last), items:, spreads:, spans:)
+ }
+ 
+@@ -5660,6 +5701,7 @@ pure note_typed_refs(state: scanner.Cursor, name: Str, targets: List[model.TypeR
+ }
+ 
+ pure unescaped_line_break(text: Str) -> Bool {
++  return false when "\n" not in text and "\r" not in text
+   var i = 0
+   while i < text.byte_len() {
+     let b = text.byte_at(i) ?? -1
+@@ -5698,12 +5740,55 @@ pure await_arrow_error(state: scanner.Cursor) -> scanner.Cursor {
+   s
+ }
+ 
++type PrimaryOutcome = {cursor: scanner.Cursor, value: model.ValueExpression, arrow_done: Bool}
++
+ pure expression(state: scanner.Cursor, minimum = 0, depth = 0, annotated = true, callee = false, expected = false) -> ParsedValue {
+   return ParsedValue(reject(state, false), .ReadName(state.text)) when depth >= 48 or !state.diagnostics.is_empty()
+   var s = state
+   var value = model.ReadName(s.text)
+   var arrow_done = false
+-  var updated = false
++  if s.kind == .Word and s.text not in expr_non_plain_words {
++    var after = scanner.scan(s)
++    if minimum == 0 and after.text == "=" and (after.source.text.byte_at(after.end) ?? -1) == 62 and trivia_follows(s) and arrow_punct_follows(s) {
++      let single = parameter_arrow(s, depth, false, annotated)
++      return ParsedValue(single.cursor, .FunctionExpression(single.value))
++    }
++    if after.context.cfg.record_sites {
++      after.context.expr_sites.value_refs = after.context.expr_sites.value_refs.push(model.ValueRefSite(span: model.Span(start: s.start, end: s.end), name: s.text, scopes: current_scopes(s), nested: current_function_scope(s).len() > 1, param: s.text in s.context.scope.active_type_params))
++    }
++    s = after
++  } else if s.kind == .Integer and (s.text.byte_len() == 1 or s.text.byte_at(0) != 48) {
++    value = .Scalar(.NumberLiteral(s.text))
++    s = scanner.scan(s)
++  } else if s.kind == .Quoted {
++    if unescaped_line_break(s.text) { s = reject(s, false) }
++    value = .Scalar(.StringLiteral(s.text))
++    s = scanner.scan(s)
++  } else if s.kind == .Word and s.text == "this" and !(s.context.decl.super_kind == super_derived_constructor and s.context.decl.super_calls == 0) {
++    s = expect(s, "this")
++  } else if s.kind == .Word and (s.text == "true" or s.text == "false" or s.text == "null") and s.text.byte_len() == s.end - s.start {
++    value = .Scalar(if s.text == "null" { .NullLiteral } else { .BooleanLiteral(s.text == "true") })
++    s = scanner.scan(s)
++  } else if s.text == "(" and minimum > 0 {
++    let nested = sequence(expect(s, "("), depth + 1)
++    value = .ParenthesizedValue(nested.value)
++    s = expect_syntax(nested.cursor, ")")
++  } else {
++    let primary = expression_primary_cold(state, minimum, depth, annotated, callee, expected)
++    s = primary.cursor
++    value = primary.value
++    arrow_done = primary.arrow_done
++  }
++  if arrow_done or !s.diagnostics.is_empty() or s.kind == .End or s.text in expr_terminators {
++    return ParsedValue(s, value)
++  }
++  expression_tail(state, s, value, minimum, depth, annotated, callee)
++}
++
++pure expression_primary_cold(state: scanner.Cursor, minimum: Int, depth: Int, annotated: Bool, callee: Bool, expected: Bool) -> PrimaryOutcome {
++  var s = state
++  var value = model.ReadName(s.text)
++  var arrow_done = false
+   if s.text == "typeof" or (s.text == "!" and operator_text(s) == "!") {
+     let bang = s
+     let written = scanner.scan(bang)
+@@ -5739,7 +5824,7 @@ pure expression(state: scanner.Cursor, minimum = 0, depth = 0, annotated = true,
+   } else if (s.text == "+" or s.text == "-") and (spelled(s, "++") or spelled(s, "--")) {
+     let operator = if s.text == "+" { model.Increment } else { model.Decrement }
+     let after = skip(s, 2)
+-    if update_operand_rejected(after) { return ParsedValue(fail_token(after, "TS1109", "Expression expected."), .ReadName(after.text)) }
++    if update_operand_rejected(after) { return PrimaryOutcome(fail_token(after, "TS1109", "Expression expected."), .ReadName(after.text), true) }
+     let operand = expression(after, minimum: unary_precedence, depth: depth + 1)
+     value = .PrefixUpdate(operator, operand.value)
+     s = written_name(operand.cursor, operand.value, after.start)
+@@ -6417,342 +6502,381 @@ pure expression(state: scanner.Cursor, minimum = 0, depth = 0, annotated = true,
+       s = name_token(s)
+     }
+   }
++  PrimaryOutcome(s, value, arrow_done)
++}
++
++pure expression_tail(state: scanner.Cursor, initial_s: scanner.Cursor, initial_value: model.ValueExpression, minimum: Int, depth: Int, annotated: Bool, callee: Bool) -> ParsedValue {
++  var s = initial_s
++  var value = initial_value
++  var updated = false
+   var level = depth
+   var ceiling = unary_precedence
+   var unary_end = -1
+   var chain = chain_none
+-  while s.diagnostics.is_empty() and !arrow_done {
+-    if s.text in ["as", "satisfies"] and s.kind == .Word and !s.newline {
+-      # tsrs parse_binary_expression_rest gives as the same precedence as instanceof.
+-      break when minimum >= precedence(.InstanceOf)
+-      if let .Binary(_, inner, _) = value { ceiling = precedence(inner) }
+-      if unary_value(value) and unary_end < 0 { unary_end = s.previous_end }
+-      level += 1
+-      let keyword_at = s.start
+-      let satisfies = s.text == "satisfies"
+-      var satisfies_name = ""
+-      if satisfies { if let .ReadName(given) = value { satisfies_name = given } }
+-      let keyword = expect(s, s.text)
+-      if keyword.text == "const" and s.text == "as" {
+-        let verdict = const_assertion_error(value, s)
+-        let operand_end = s.previous_end
+-        value = .AsExpression(value, .NamedType(["const"], []))
+-        s = expect(keyword, "const")
+-        if verdict == "TS1355" {
+-          s = postpone(s, state.start, operand_end, "TS1355", "A 'const' assertion can only be applied to references to enum members, or string, number, boolean, array, or object literals.")
+-        }
+-        chain = chain_none
+-        continue
+-      }
+-      let assertion = signature_type(keyword, level)
+-      let literal_kind = if satisfies { satisfies_literal_kind(value) } else { "" }
+-      value = .AsExpression(value, assertion.target)
+-      s = assertion.cursor
+-      if satisfies and s.diagnostics.is_empty() and literal_kind != "" {
+-        if let .TypeQuery(path, arguments) = assertion.target {
+-          if path.len() == 1 and arguments.is_empty() {
+-            s.context.facts.typeof_satisfies += [scanner.TypeofSatisfies(span: model.Span(start: keyword_at, end: keyword_at + 9), name: path[0], kind: literal_kind, scopes: current_scopes(s))]
++  var more = true
++  while more and s.diagnostics.is_empty() {
++    if s.kind == .End or s.text in expr_terminators {
++      more = false
++    } else if s.text == "." or s.text == "(" or s.text == "[" {
++      if chain == chain_asserted { chain = chain_open }
++      if s.text == "[" and minimum == decorator_precedence {
++        more = false
++      } else if value is .AsExpression(_, _) {
++        s = reject(s, false)
++        more = false
++      } else if updated {
++        if !s.newline { s = fail_token(s, "TS1005", "';' expected.") }
++        more = false
++      } else if s.text == "." {
++        if level >= 48 or state.kind == .Integer {
++          s = reject(s, false)
++          more = false
++        } else {
++          let dot = s
++          s = expect(s, ".")
++          if s.text == "." and s.start == dot.end {
++            s = if ellipsis_ahead(dot) { dot } else { fail_token(s, "TS1003", "Identifier expected.") }
++            more = false
++          } else if chain != chain_none and s.text == "#" and scanner.scan(s).kind == .Word {
++            s = fail_token(s, "TS18030", "An optional chain cannot contain private identifiers.")
++            more = false
++          } else if s.text == "#" {
++            let name = private_name(s)
++            if value == .ReadName("super") {
++              s = reject(s, false)
++              more = false
++            } else {
++              if s.context.cfg.record_sites and value == .ReadName("this") {
++                s = note_member_access(s, false, private_written(name), model.Span(start: s.start, end: name.end))
++              }
++              value = .PropertyAccess(value, private_written(name))
++              s = private_use(name)
++              level += 1
++            }
++          } else if s.newline and s.kind == .Word and scanner.peek(s).kind == .Word and !scanner.peek(s).newline {
++            s = fail_span(s, dot.end, dot.end, "TS1003", "Identifier expected.")
++            more = false
++          } else if s.kind != .Word {
++            s = fail_token(s, "TS1003", "Identifier expected.")
++            more = false
++          } else {
++            let keyword_escape = scanner.escaped_keyword_word(s)
++            if s.context.cfg.record_sites {
++              let member_span = model.Span(start: s.start, end: s.end)
++              let member_written = written_word(s)
++              if let .ReadName(receiver) = value {
++                if receiver == "this" or receiver == "super" {
++                  s = note_member_access(s, receiver == "super", member_written, member_span)
++                } else if receiver != "" {
++                  s.context.expr_sites.name_members = s.context.expr_sites.name_members.push(model.NameMemberSite(span: member_span, name: receiver, member: member_written, scopes: current_scopes(s)))
++                }
++              }
++              if s.context.decl.class_owner >= 0 {
++                if let .PropertyAccess(.ReadName("this"), field) = value {
++                  s.context.expr_sites.member_chains = s.context.expr_sites.member_chains.push(model.MemberChainSite(span: member_span, owner: s.context.decl.class_owner, static: s.context.decl.member_static, field:, member: member_written))
++                }
++              }
++            }
++            value = .PropertyAccess(value, written_word(s))
++            s = scanner.scan(s)
++            if keyword_escape and s.context.decl.escaped_keywords > 0 { s.context.decl.escaped_keywords -= 1 }
++            level += 1
+           }
+-        } else if !satisfies_annotation_fit(assertion.target, literal_kind) {
+-          s = postpone(s, keyword_at, keyword_at + 9, "TS1360", f"Type '{literal_kind}' does not satisfy the expected type.")
+         }
+-      }
+-      if satisfies_name != "" and s.diagnostics.is_empty() {
+-        s.context.facts.satisfies_sites += [scanner.SatisfiesSite(span: model.Span(start: keyword_at, end: keyword_at + 9), name: satisfies_name, target: assertion.target, scopes: current_scopes(s))]
+-      }
+-      chain = chain_none
+-      continue
+-    }
+-    var text = operator_text(s)
+-    if text == "?." and (s.source.text.byte_at(s.end + 1) ?? -1) in [48, 49, 50, 51, 52, 53, 54, 55, 56, 57] { text = "?" }
+-    if minimum == 0 {
+-      if let operator = assignment_operator(text) {
+-        if value is .ArrayLiteral(_, _) or value is .ObjectLiteral(_, _) {
+-          s = if operator == .Assign { assignment_pattern(s, state.start, value) } else { postpone(s, state.start, s.previous_end, "TS2364", "The left-hand side of an assignment expression must be a variable or a property access.") }
+-          break unless s.diagnostics.is_empty()
+-        } else if optional_reference(value) {
+-          s = postpone(s, state.start, s.previous_end, "TS2779", "The left-hand side of an assignment expression may not be an optional property access.")
+-        } else if let .ReadName(name) = value {
+-          s = written_name(s, value, state.start)
+-          s = note_assign(s, name, model.Span(start: state.start, end: state.end))
+-        } else if value is .Update(_, _) or value is .AwaitValue(_) {
+-          s = fail_token(s, "TS1005", "';' expected.")
+-          break
+-        } else if value is .AsExpression(_, _) or value is .Binary(_, _, _) or value is .Unary(_, _) or value is .PrefixUpdate(_, _) or value is .DeleteValue(_) or value is .Negate(_) or value is .TypeOfValue(_) or value is .AwaitValue(_) {
+-          s = fail_token(s, "TS1005", "';' expected.")
+-          break
+-        } else if value is .Ternary(_, _, _) or value is .YieldValue(_, _) or reference_name(value) in ["eval", "arguments"] {
+-          s = reject(s, false)
+-          break
+-        } else if !operand_reference(value) {
+-          s = postpone(s, state.start, s.previous_end, "TS2364", "The left-hand side of an assignment expression must be a variable or a property access.")
++      } else if callee and s.text == "(" {
++        more = false
++      } else if level >= 48 {
++        s = reject(s, false)
++        more = false
++      } else {
++        level += 1
++        if s.text == "(" {
++          let open = s.start
++          let inputs = argument_list(s, level)
++          s = inputs.cursor
++          if s.context.cfg.track_calls {
++            let site = model.CallSite(start: open, end: s.previous_end, arguments: inputs.spans)
++            if s.context.hot.function_depth == 0 { s.context.facts.calls = s.context.facts.calls.push(site) } else { s.context.facts.body_calls = s.context.facts.body_calls.push(site) }
++          }
++          if s.context.cfg.record_sites and s.context.cfg.module_checks and s.diagnostics.is_empty() and inputs.cursor.diagnostics.is_empty() {
++            s.context.decl_sites.call_checks = s.context.decl_sites.call_checks.push(model.CallCheckSite(callee: value, argument_spans: inputs.spans, arguments: inputs.items, scopes: current_scopes(s)))
++          }
++          value = .Apply(value, inputs.items)
++        } else {
++          let open = s.start
++          let bracket = expect(s, "[")
++          if bracket.text == "]" {
++            s = fail_token(bracket, "TS1011", "An element access expression should take an argument.")
++            more = false
++          } else {
++            let receiver = value
++            let index = sequence(bracket, depth: level)
++            value = .Indexed(value, index.value)
++            s = expect_token(index.cursor, "]")
++            if s.context.cfg.record_sites and s.diagnostics.is_empty() and index.cursor.diagnostics.is_empty() {
++              s.context.expr_sites.indexed_accesses = s.context.expr_sites.indexed_accesses.push(model.IndexedAccessSite(receiver_span: model.Span(start: state.start, end: open), receiver:, index_span: model.Span(start: bracket.start, end: index.cursor.previous_end), index: index.value, scopes: current_scopes(s)))
++            }
++          }
+         }
+-        let right = expression(consume_operator(s, text), depth: level + 1, expected: true)
+-        value = .Assignment(value, operator, right.value)
+-        s = right.cursor
+-        break
+       }
+-      if text == "?" {
+-        if truthy_void(value, s) {
+-          s = postpone(s, state.start, s.previous_end, "TS1345", "An expression of type 'void' cannot be tested for truthiness.")
++    } else if s.kind == .Word and (s.text == "as" or s.text == "satisfies") and !s.newline {
++      if minimum >= precedence(.InstanceOf) {
++        more = false
++      } else {
++        if let .Binary(_, inner, _) = value { ceiling = precedence(inner) }
++        if unary_value(value) and unary_end < 0 { unary_end = s.previous_end }
++        level += 1
++        let keyword_at = s.start
++        let satisfies = s.text == "satisfies"
++        var satisfies_name = ""
++        if satisfies { if let .ReadName(given) = value { satisfies_name = given } }
++        let keyword = expect(s, s.text)
++        if keyword.text == "const" and s.text == "as" {
++          let verdict = const_assertion_error(value, s)
++          let operand_end = s.previous_end
++          value = .AsExpression(value, .NamedType(["const"], []))
++          s = expect(keyword, "const")
++          if verdict == "TS1355" {
++            s = postpone(s, state.start, operand_end, "TS1355", "A 'const' assertion can only be applied to references to enum members, or string, number, boolean, array, or object literals.")
++          }
++          chain = chain_none
++        } else {
++          let assertion = signature_type(keyword, level)
++          let literal_kind = if satisfies { satisfies_literal_kind(value) } else { "" }
++          value = .AsExpression(value, assertion.target)
++          s = assertion.cursor
++          if satisfies and s.diagnostics.is_empty() and literal_kind != "" {
++            if let .TypeQuery(path, arguments) = assertion.target {
++              if path.len() == 1 and arguments.is_empty() {
++                s.context.facts.typeof_satisfies = s.context.facts.typeof_satisfies.push(scanner.TypeofSatisfies(span: model.Span(start: keyword_at, end: keyword_at + 9), name: path[0], kind: literal_kind, scopes: current_scopes(s)))
++              }
++            } else if !satisfies_annotation_fit(assertion.target, literal_kind) {
++              s = postpone(s, keyword_at, keyword_at + 9, "TS1360", f"Type '{literal_kind}' does not satisfy the expected type.")
++            }
++          }
++          if satisfies_name != "" and s.diagnostics.is_empty() {
++            s.context.facts.satisfies_sites = s.context.facts.satisfies_sites.push(scanner.SatisfiesSite(span: model.Span(start: keyword_at, end: keyword_at + 9), name: satisfies_name, target: assertion.target, scopes: current_scopes(s)))
++          }
++          chain = chain_none
+         }
+-        let consequent = expression(scanner.scan(s), depth: level + 1, annotated: false)
+-        let alternate = expression(expect_syntax(consequent.cursor, ":"), depth: level + 1, annotated:)
+-        value = .Ternary(value, consequent.value, alternate.value)
+-        s = alternate.cursor
+-        break
+       }
+-    }
+-    if text == "?." and !callee {
+-      if level >= 48 { s = reject(s, false); break }
+-      level += 1
+-      s = skip(s, 2)
+-      if s.text == "(" {
+-        let inputs = argument_list(s, level)
+-        value = .OptionalCall(value, inputs.items)
+-        s = inputs.cursor
+-      } else if s.text == "[" {
+-        let open = s.start
+-        s = expect(s, "[")
+-        if s.text == "]" { s = fail_token(s, "TS1011", "An element access expression should take an argument."); break }
+-        let index_first = s.start
+-        let receiver = value
+-        let index = expression(s, depth: level)
+-        value = .OptionalIndex(value, index.value)
+-        s = expect_token(index.cursor, "]")
+-        if s.context.cfg.record_sites and s.diagnostics.is_empty() and index.cursor.diagnostics.is_empty() {
+-          s.context.expr_sites.indexed_accesses = s.context.expr_sites.indexed_accesses.push(model.IndexedAccessSite(receiver_span: model.Span(start: state.start, end: open), receiver:, index_span: model.Span(start: index_first, end: index.cursor.previous_end), index: index.value, scopes: current_scopes(s)))
+-        }
+-      } else if s.kind in [scanner.TemplateHead, scanner.NoSubstitutionTemplate] {
++    } else if s.kind == scanner.TemplateHead or s.kind == scanner.NoSubstitutionTemplate {
++      if chain == chain_open {
+         s = postpone(s, s.start, s.end, "TS1358", "Tagged template expressions are not permitted in an optional chain.")
+         let template = template_value(s, level + 1, tagged: true)
+         value = .TaggedTemplate(value, template.head, template.spans)
+         s = template.cursor
+-        chain = chain_open
+-        continue
+-      } else if operator_text(s) == "<" {
+-        let attempt = type_arguments_expression(s, level)
+-        let template = attempt.cursor.kind in [scanner.TemplateHead, scanner.NoSubstitutionTemplate]
+-        if attempt.status == type_arguments_found and attempt.cursor.text == "(" and attempt.cursor.diagnostics.is_empty() {
+-          let inputs = argument_list(attempt.cursor, level)
+-          value = .OptionalCall(value, inputs.items)
+-          s = inputs.cursor
+-        } else if attempt.status == type_arguments_found and attempt.cursor.diagnostics.is_empty() and !template {
+-          s = fail_token(attempt.cursor, "TS1005", "'(' expected.")
+-          value = .OptionalCall(value, [])
+-        } else {
+-          s = if attempt.status == type_arguments_unknown { attempt.cursor } else { unsupported_construct(s, "type arguments in a call") }
+-        }
+-      } else if s.kind == .Word {
+-        let keyword_escape = scanner.escaped_keyword_word(s)
+-        value = .OptionalAccess(value, written_word(s))
+-        s = scanner.scan(s)
+-        if keyword_escape and s.context.decl.escaped_keywords > 0 { s.context.decl.escaped_keywords -= 1 }
+-      } else if s.text == "#" and scanner.scan(s).kind == .Word {
+-        s = fail_token(s, "TS18030", "An optional chain cannot contain private identifiers.")
++        more = false
++      } else if updated or value is .AsExpression(_, _) or level >= 48 {
++        s = reject(s, false)
++        more = false
+       } else {
+-        s = fail_token(s, "TS1003", "Identifier expected.")
+-      }
+-      chain = chain_open
+-      continue
+-    }
+-    if chain == chain_asserted and s.text in [".", "(", "["] { chain = chain_open }
+-    if chain == chain_open and s.kind in [scanner.TemplateHead, scanner.NoSubstitutionTemplate] {
+-      s = postpone(s, s.start, s.end, "TS1358", "Tagged template expressions are not permitted in an optional chain.")
+-      let template = template_value(s, level + 1, tagged: true)
+-      value = .TaggedTemplate(value, template.head, template.spans)
+-      s = template.cursor
+-      break
+-    }
+-    if (text == "++" or text == "--") and !s.newline and !callee {
+-      if updated { s = fail_token(s, "TS1005", "';' expected."); break }
+-      let operator = if s.text == "+" { model.Increment } else { model.Decrement }
+-      if optional_reference(value) {
+-        s = postpone(s, state.start, s.previous_end, "TS2777", "The operand of an increment or decrement operator may not be an optional property access.")
+-      } else if never_numeric(value) {
+-        s = postpone(s, state.start, s.previous_end, "TS2356", "An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.")
+-      } else if !operand_reference(value) {
+-        s = postpone(s, state.start, s.previous_end, "TS2357", "The operand of an increment or decrement operator must be a variable or a property access.")
+-      }
+-      s = skip(written_name(s, value, state.start), 2)
+-      if let .ReadName(name) = value { s = note_assign(s, name, model.Span(start: state.start, end: state.end)) }
+-      value = .Update(value, operator)
+-      updated = true
+-      continue
+-    }
+-    if s.kind in [scanner.TemplateHead, scanner.NoSubstitutionTemplate] {
+-      if updated or value is .AsExpression(_, _) or level >= 48 { s = reject(s, false); break }
+-      level += 1
+-      let template = template_value(s, level, tagged: true)
+-      value = .TaggedTemplate(value, template.head, template.spans)
+-      s = template.cursor
+-      continue
+-    }
+-    break when s.text == "[" and minimum == decorator_precedence
+-    if value is .AsExpression(_, _) and s.text in [".", "(", "["] { s = reject(s, false); break }
+-    if updated and (s.text in [".", "(", "["] or (s.text == "!" and s.source.text.byte_at(s.end) != 61)) {
+-      if !s.newline { s = fail_token(s, "TS1005", "';' expected.") }
+-      break
+-    }
+-    if s.text == "." {
+-      if level >= 48 or state.kind == .Integer { s = reject(s, false); break }
+-      let dot = s
+-      s = expect(s, ".")
+-      if s.text == "." and s.start == dot.end {
+-        s = if ellipsis_ahead(dot) { dot } else { fail_token(s, "TS1003", "Identifier expected.") }
+-        break
+-      }
+-      if chain != chain_none and s.text == "#" and scanner.scan(s).kind == .Word {
+-        s = fail_token(s, "TS18030", "An optional chain cannot contain private identifiers.")
+-        break
+-      }
+-      if s.text == "#" {
+-        let name = private_name(s)
+-        if value == .ReadName("super") { s = reject(s, false); break }
+-        if s.context.cfg.record_sites and value == .ReadName("this") {
+-          s = note_member_access(s, false, private_written(name), model.Span(start: s.start, end: name.end))
+-        }
+-        value = .PropertyAccess(value, private_written(name))
+-        s = private_use(name)
+         level += 1
+-        continue
+-      }
+-      if s.newline and s.kind == .Word {
+-        let following = scanner.scan(s)
+-        if following.kind == .Word and !following.newline {
+-          s = fail_span(s, dot.end, dot.end, "TS1003", "Identifier expected.")
+-          break
+-        }
+-      }
+-      if s.kind != .Word {
+-        s = fail_token(s, "TS1003", "Identifier expected.")
+-        break
++        let template = template_value(s, level, tagged: true)
++        value = .TaggedTemplate(value, template.head, template.spans)
++        s = template.cursor
+       }
+-      let keyword_escape = scanner.escaped_keyword_word(s)
+-      if s.context.cfg.record_sites and s.kind == .Word {
+-        let member_span = model.Span(start: s.start, end: s.end)
+-        let member_written = written_word(s)
+-        if let .ReadName(receiver) = value {
+-          if receiver == "this" or receiver == "super" {
+-            s = note_member_access(s, receiver == "super", member_written, member_span)
+-          } else if receiver != "" {
+-            s.context.expr_sites.name_members += [model.NameMemberSite(span: member_span, name: receiver, member: member_written, scopes: current_scopes(s))]
++    } else {
++      var text = operator_text(s)
++      if text == "?." and (s.source.text.byte_at(s.end + 1) ?? -1) in [48, 49, 50, 51, 52, 53, 54, 55, 56, 57] { text = "?" }
++      var handled = false
++      if minimum == 0 {
++        if let operator = assignment_operator(text) {
++          var lhs_ok = true
++          if value is .ArrayLiteral(_, _) or value is .ObjectLiteral(_, _) {
++            s = if operator == .Assign { assignment_pattern(s, state.start, value) } else { postpone(s, state.start, s.previous_end, "TS2364", "The left-hand side of an assignment expression must be a variable or a property access.") }
++            if !s.diagnostics.is_empty() { lhs_ok = false }
++          } else if optional_reference(value) {
++            s = postpone(s, state.start, s.previous_end, "TS2779", "The left-hand side of an assignment expression may not be an optional property access.")
++          } else if let .ReadName(name) = value {
++            s = written_name(s, value, state.start)
++            s = note_assign(s, name, model.Span(start: state.start, end: state.end))
++          } else if value is .Update(_, _) or value is .AwaitValue(_) or value is .AsExpression(_, _) or value is .Binary(_, _, _) or value is .Unary(_, _) or value is .PrefixUpdate(_, _) or value is .DeleteValue(_) or value is .Negate(_) or value is .TypeOfValue(_) {
++            s = fail_token(s, "TS1005", "';' expected.")
++            lhs_ok = false
++          } else if value is .Ternary(_, _, _) or value is .YieldValue(_, _) or reference_name(value) in ["eval", "arguments"] {
++            s = reject(s, false)
++            lhs_ok = false
++          } else if !operand_reference(value) {
++            s = postpone(s, state.start, s.previous_end, "TS2364", "The left-hand side of an assignment expression must be a variable or a property access.")
++          }
++          if lhs_ok {
++            let right = expression(consume_operator(s, text), depth: level + 1, expected: true)
++            value = .Assignment(value, operator, right.value)
++            s = right.cursor
++          }
++          more = false
++          handled = true
++        } else if text == "?" {
++          if truthy_void(value, s) {
++            s = postpone(s, state.start, s.previous_end, "TS1345", "An expression of type 'void' cannot be tested for truthiness.")
++          }
++          let consequent = expression(scanner.scan(s), depth: level + 1, annotated: false)
++          let alternate = expression(expect_syntax(consequent.cursor, ":"), depth: level + 1, annotated:)
++          value = .Ternary(value, consequent.value, alternate.value)
++          s = alternate.cursor
++          more = false
++          handled = true
++        }
++      }
++      if !handled and text == "?." and !callee {
++        handled = true
++        if level >= 48 {
++          s = reject(s, false)
++          more = false
++        } else {
++          level += 1
++          s = skip(s, 2)
++          if s.text == "(" {
++            let inputs = argument_list(s, level)
++            value = .OptionalCall(value, inputs.items)
++            s = inputs.cursor
++          } else if s.text == "[" {
++            let open = s.start
++            s = expect(s, "[")
++            if s.text == "]" {
++              s = fail_token(s, "TS1011", "An element access expression should take an argument.")
++              more = false
++            } else {
++              let index_first = s.start
++              let receiver = value
++              let index = expression(s, depth: level)
++              value = .OptionalIndex(value, index.value)
++              s = expect_token(index.cursor, "]")
++              if s.context.cfg.record_sites and s.diagnostics.is_empty() and index.cursor.diagnostics.is_empty() {
++                s.context.expr_sites.indexed_accesses = s.context.expr_sites.indexed_accesses.push(model.IndexedAccessSite(receiver_span: model.Span(start: state.start, end: open), receiver:, index_span: model.Span(start: index_first, end: index.cursor.previous_end), index: index.value, scopes: current_scopes(s)))
++              }
++            }
++          } else if s.kind in [scanner.TemplateHead, scanner.NoSubstitutionTemplate] {
++            s = postpone(s, s.start, s.end, "TS1358", "Tagged template expressions are not permitted in an optional chain.")
++            let template = template_value(s, level + 1, tagged: true)
++            value = .TaggedTemplate(value, template.head, template.spans)
++            s = template.cursor
++          } else if operator_text(s) == "<" {
++            let attempt = type_arguments_expression(s, level)
++            let template = attempt.cursor.kind in [scanner.TemplateHead, scanner.NoSubstitutionTemplate]
++            if attempt.status == type_arguments_found and attempt.cursor.text == "(" and attempt.cursor.diagnostics.is_empty() {
++              let inputs = argument_list(attempt.cursor, level)
++              value = .OptionalCall(value, inputs.items)
++              s = inputs.cursor
++            } else if attempt.status == type_arguments_found and attempt.cursor.diagnostics.is_empty() and !template {
++              s = fail_token(attempt.cursor, "TS1005", "'(' expected.")
++              value = .OptionalCall(value, [])
++            } else {
++              s = if attempt.status == type_arguments_unknown { attempt.cursor } else { unsupported_construct(s, "type arguments in a call") }
++            }
++          } else if s.kind == .Word {
++            let keyword_escape = scanner.escaped_keyword_word(s)
++            value = .OptionalAccess(value, written_word(s))
++            s = scanner.scan(s)
++            if keyword_escape and s.context.decl.escaped_keywords > 0 { s.context.decl.escaped_keywords -= 1 }
++          } else if s.text == "#" and scanner.scan(s).kind == .Word {
++            s = fail_token(s, "TS18030", "An optional chain cannot contain private identifiers.")
++          } else {
++            s = fail_token(s, "TS1003", "Identifier expected.")
+           }
++          chain = chain_open
+         }
+       }
+-      if s.context.cfg.record_sites and s.kind == .Word and s.context.decl.class_owner >= 0 {
+-        if let .PropertyAccess(.ReadName("this"), field) = value {
+-          let member_span = model.Span(start: s.start, end: s.end)
+-          let member_written = written_word(s)
+-          s.context.expr_sites.member_chains = s.context.expr_sites.member_chains.push(model.MemberChainSite(span: member_span, owner: s.context.decl.class_owner, static: s.context.decl.member_static, field:, member: member_written))
++      if !handled and (text == "++" or text == "--") and !s.newline and !callee {
++        handled = true
++        if updated {
++          s = fail_token(s, "TS1005", "';' expected.")
++          more = false
++        } else {
++          let operator = if s.text == "+" { model.Increment } else { model.Decrement }
++          if optional_reference(value) {
++            s = postpone(s, state.start, s.previous_end, "TS2777", "The operand of an increment or decrement operator may not be an optional property access.")
++          } else if never_numeric(value) {
++            s = postpone(s, state.start, s.previous_end, "TS2356", "An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.")
++          } else if !operand_reference(value) {
++            s = postpone(s, state.start, s.previous_end, "TS2357", "The operand of an increment or decrement operator must be a variable or a property access.")
++          }
++          s = skip(written_name(s, value, state.start), 2)
++          if let .ReadName(name) = value { s = note_assign(s, name, model.Span(start: state.start, end: state.end)) }
++          value = .Update(value, operator)
++          updated = true
++        }
++      }
++      if !handled and updated and s.text == "!" and s.source.text.byte_at(s.end) != 61 {
++        if !s.newline { s = fail_token(s, "TS1005", "';' expected.") }
++        more = false
++        handled = true
++      }
++      if !handled and text == "<<" and !callee and !updated and !(value is .AsExpression(_, _)) and level < 48 {
++        let attempt = loose_type_arguments(s, level)
++        if attempt.ok and attempt.cursor.text == "(" and attempt.cursor.diagnostics.is_empty() {
++          let inputs = argument_list(attempt.cursor, level + 1)
++          value = .Apply(value, inputs.items)
++          s = inputs.cursor
++          handled = true
+         }
+       }
+-      value = .PropertyAccess(value, written_word(s))
+-      s = scanner.scan(s)
+-      if keyword_escape and s.context.decl.escaped_keywords > 0 { s.context.decl.escaped_keywords -= 1 }
+-      level += 1
+-      continue
+-    }
+-    break when callee and s.text == "("
+-    if s.text == "(" or s.text == "[" {
+-      if level >= 48 { s = reject(s, false); break }
+-      level += 1
+-      if s.text == "(" {
+-        let open = s.start
+-        let inputs = argument_list(s, level)
+-        s = inputs.cursor
+-        if s.context.cfg.track_calls {
+-          let site = model.CallSite(start: open, end: s.previous_end, arguments: inputs.spans)
+-          if s.context.hot.function_depth == 0 { s.context.facts.calls += [site] } else { s.context.facts.body_calls += [site] }
+-        }
+-        if s.context.cfg.record_sites and s.context.cfg.module_checks and s.diagnostics.is_empty() and inputs.cursor.diagnostics.is_empty() {
+-          s.context.decl_sites.call_checks += [model.CallCheckSite(callee: value, argument_spans: inputs.spans, arguments: inputs.items, scopes: current_scopes(s))]
+-        }
+-        value = .Apply(value, inputs.items)
+-      } else {
+-        let open = s.start
+-        let bracket = expect(s, "[")
+-        if bracket.text == "]" {
+-          s = fail_token(bracket, "TS1011", "An element access expression should take an argument.")
+-          break
+-        }
+-        let receiver = value
+-        let index = sequence(bracket, depth: level)
+-        value = .Indexed(value, index.value)
+-        s = expect_token(index.cursor, "]")
+-        if s.context.cfg.record_sites and s.diagnostics.is_empty() and index.cursor.diagnostics.is_empty() {
+-          s.context.expr_sites.indexed_accesses = s.context.expr_sites.indexed_accesses.push(model.IndexedAccessSite(receiver_span: model.Span(start: state.start, end: open), receiver:, index_span: model.Span(start: bracket.start, end: index.cursor.previous_end), index: index.value, scopes: current_scopes(s)))
++      if !handled and text == "<" and !callee and !updated and !(value is .AsExpression(_, _)) and level < 48 {
++        let attempt = type_arguments_expression(s, level)
++        if attempt.status == type_arguments_unknown {
++          s = attempt.cursor
++          more = false
++          handled = true
++        } else if attempt.status == type_arguments_found {
++          s = attempt.cursor
++          level += 1
++          if s.text == "(" {
++            let open = s.start
++            let inputs = argument_list(s, level)
++            s = inputs.cursor
++            if s.context.cfg.track_calls {
++              let site = model.CallSite(start: open, end: s.previous_end, arguments: inputs.spans, type_arguments: attempt.arguments)
++              if s.context.hot.function_depth == 0 { s.context.facts.calls = s.context.facts.calls.push(site) } else { s.context.facts.body_calls = s.context.facts.body_calls.push(site) }
++            }
++            if s.context.cfg.record_sites and s.context.cfg.module_checks and s.diagnostics.is_empty() and inputs.cursor.diagnostics.is_empty() {
++              s.context.decl_sites.call_checks = s.context.decl_sites.call_checks.push(model.CallCheckSite(callee: value, argument_spans: inputs.spans, arguments: inputs.items, type_arguments: attempt.arguments, scopes: current_scopes(s)))
++            }
++            value = .Apply(value, inputs.items)
++          } else if (s.text == "." and !ellipsis_ahead(s)) or (operator_text(s) == "?." and skip(s, 2).kind == .Word) {
++            s = postpone(s, attempt.open, attempt.close, "TS1477", "An instantiation expression cannot be followed by a property access.")
++          }
++          handled = true
+         }
+       }
+-      continue
+-    }
+-    if text == "<<" and !callee and !updated and !(value is .AsExpression(_, _)) and level < 48 {
+-      let attempt = loose_type_arguments(s, level)
+-      if attempt.ok and attempt.cursor.text == "(" and attempt.cursor.diagnostics.is_empty() {
+-        let inputs = argument_list(attempt.cursor, level + 1)
+-        value = .Apply(value, inputs.items)
+-        s = inputs.cursor
+-        continue
+-      }
+-    }
+-    if text == "<" and !callee and !updated and !(value is .AsExpression(_, _)) and level < 48 {
+-      let attempt = type_arguments_expression(s, level)
+-      if attempt.status == type_arguments_unknown {
+-        s = attempt.cursor
+-        break
++      if !handled and s.text == "!" and s.source.text.byte_at(s.end) != 61 and !s.newline {
++        value = .NonNull(value)
++        s = scanner.scan(s)
++        if chain == chain_open { chain = chain_asserted }
++        handled = true
+       }
+-      if attempt.status == type_arguments_found {
+-        s = attempt.cursor
+-        level += 1
+-        if s.text == "(" {
+-          let open = s.start
+-          let inputs = argument_list(s, level)
+-          s = inputs.cursor
+-          if s.context.cfg.track_calls {
+-            let site = model.CallSite(start: open, end: s.previous_end, arguments: inputs.spans, type_arguments: attempt.arguments)
+-            if s.context.hot.function_depth == 0 { s.context.facts.calls += [site] } else { s.context.facts.body_calls += [site] }
+-          }
+-          if s.context.cfg.record_sites and s.context.cfg.module_checks and s.diagnostics.is_empty() and inputs.cursor.diagnostics.is_empty() {
+-            s.context.decl_sites.call_checks += [model.CallCheckSite(callee: value, argument_spans: inputs.spans, arguments: inputs.items, type_arguments: attempt.arguments, scopes: current_scopes(s))]
++      if !handled {
++        if let operator = binary_operator(s, text) {
++          let priority = precedence(operator)
++          if (s.newline and s.kind == .Word and !exact_word(s)) or priority <= minimum or priority > ceiling or (priority == ceiling and operator == .Exponent) {
++            more = false
++          } else {
++            if (operator == .LogicalAnd or operator == .LogicalOr) and truthy_void(value, s) {
++              s = postpone(s, state.start, s.previous_end, "TS1345", "An expression of type 'void' cannot be tested for truthiness.")
++            }
++            let core = assertion_core(value)
++            if operator == .Exponent and unary_value(core) {
++              let spelling = unary_spelling(core)
++              let operand_end = if value is .AsExpression(_, _) { unary_end } else { s.previous_end }
++              s = fail_span(s, state.start, operand_end, "TS17006", f"An unary expression with the '{spelling}' operator is not allowed in the left-hand side of an exponentiation expression. Consider enclosing the expression in parentheses.")
++              more = false
++            } else {
++              s = if s.kind == .Word { expect(s, s.text) } else { consume_operator(s, text) }
++              level += 1
++              let right = expression(s, minimum: if operator == .Exponent { priority - 1 } else { priority }, depth: level)
++              s = right.cursor
++              if s.context.cfg.record_sites and (operator == .StrictEqual or operator == .StrictNotEqual or operator == .LooseEqual or operator == .NotEqual) {
++                s.context.expr_sites.compare_sites = s.context.expr_sites.compare_sites.push(model.CompareSite(span: model.Span(start: state.start, end: right.cursor.previous_end), left: value, right: right.value, scopes: current_scopes(s)))
++              }
++              value = .Binary(value, operator, right.value)
++              chain = chain_none
++            }
+           }
+-          value = .Apply(value, inputs.items)
+-        } else if (s.text == "." and !ellipsis_ahead(s)) or (operator_text(s) == "?." and skip(s, 2).kind == .Word) {
+-          s = postpone(s, attempt.open, attempt.close, "TS1477", "An instantiation expression cannot be followed by a property access.")
++        } else {
++          more = false
+         }
+-        continue
+       }
+     }
+-    if s.text == "!" and s.source.text.byte_at(s.end) != 61 and ! s.newline {
+-      value = .NonNull(value)
+-      s = scanner.scan(s)
+-      if chain == chain_open { chain = chain_asserted }
+-      continue
+-    }
+-    guard let operator = binary_operator(s, text) else { break }
+-    break when s.newline and s.kind == .Word and !exact_word(s)
+-    let priority = precedence(operator)
+-    break when priority <= minimum
+-    break when priority > ceiling or (priority == ceiling and operator == .Exponent)
+-    if (operator == .LogicalAnd or operator == .LogicalOr) and truthy_void(value, s) {
+-      s = postpone(s, state.start, s.previous_end, "TS1345", "An expression of type 'void' cannot be tested for truthiness.")
+-    }
+-    let at = s
+-    let core = assertion_core(value)
+-    if operator == .Exponent and unary_value(core) {
+-      let spelling = unary_spelling(core)
+-      let operand_end = if value is .AsExpression(_, _) { unary_end } else { s.previous_end }
+-      s = fail_span(s, state.start, operand_end, "TS17006", f"An unary expression with the '{spelling}' operator is not allowed in the left-hand side of an exponentiation expression. Consider enclosing the expression in parentheses.")
+-      break
+-    }
+-    s = if s.kind == .Word { expect(s, s.text) } else { consume_operator(s, text) }
+-    level += 1
+-    let right = expression(s, minimum: if operator == .Exponent { priority - 1 } else { priority }, depth: level)
+-    s = right.cursor
+-    if s.context.cfg.record_sites and (operator == .StrictEqual or operator == .StrictNotEqual or operator == .LooseEqual or operator == .NotEqual) {
+-      s.context.expr_sites.compare_sites = s.context.expr_sites.compare_sites.push(model.CompareSite(span: model.Span(start: state.start, end: right.cursor.previous_end), left: value, right: right.value, scopes: current_scopes(s)))
+-    }
+-    value = .Binary(value, operator, right.value)
+-    chain = chain_none
+   }
+   ParsedValue(s, value)
+ }
+@@ -7004,63 +7128,57 @@ pure function_block(state: scanner.Cursor, depth: Int, switching = false, var_sc
+   var defaulted = false
+   var statements: List[model.FunctionStatement] = []
+     while s.text != "}" and s.kind != .End and s.diagnostics.is_empty() {
+-      if switching {
+-        if s.kind == .Word and s.text == "case" {
+-          labelled = true
+-          let head = expect(s, "case")
+-          if head.text == ":" {
+-            s = fail_token(head, "TS1109", "Expression expected.")
+-            continue
+-          }
++      if switching and s.kind == .Word and s.text == "case" {
++        labelled = true
++        let head = expect(s, "case")
++        if head.text == ":" {
++          s = fail_token(head, "TS1109", "Expression expected.")
++        } else {
+           let test = sequence(head, depth + 1, annotated: false)
+           s = expect_token(test.cursor, ":")
+-          statements += [.Case(test.value)]
+-          continue
+-        }
+-        if s.kind == .Word and s.text == "default" {
+-          labelled = true
+-          let keyword = s
+-          s = expect_token(expect(s, "default"), ":")
+-          if defaulted { s = postpone(s, keyword.start, keyword.end, "TS1113", "A 'default' clause cannot appear more than once in a 'switch' statement.") }
+-          defaulted = true
+-          statements += [.DefaultCase]
+-          continue
+-        }
+-        if !labelled {
+-          s = fail_token(s, "TS1130", "'case' or 'default' expected.")
+-          continue
+-        }
+-      }
+-      if s.text == ";" {
++          statements = statements.push(.Case(test.value))
++        }
++      } else if switching and s.kind == .Word and s.text == "default" {
++        labelled = true
++        let keyword = s
++        s = expect_token(expect(s, "default"), ":")
++        if defaulted { s = postpone(s, keyword.start, keyword.end, "TS1113", "A 'default' clause cannot appear more than once in a 'switch' statement.") }
++        defaulted = true
++        statements = statements.push(.DefaultCase)
++      } else if switching and !labelled {
++        s = fail_token(s, "TS1130", "'case' or 'default' expected.")
++      } else if s.text == ";" {
+         s = expect(s, ";")
+-        statements += [.EmptyStatement]
+-        continue
+-      }
+-      if s.text == "." or s.text == ":" {
++        statements = statements.push(.EmptyStatement)
++      } else if s.text == "." or s.text == ":" {
+         s = if switching { fail_token(s, "TS1129", "Statement expected.") } else { fail_token(s, "TS1128", "Declaration or statement expected.") }
+-        continue
+-      }
+-      let start = s.start
+-      let using = using_follows(s)
+-      let using_at = s
+-      let parsed = function_statement(s, depth, list_element: true)
+-      s = parsed.cursor
+-      if s.diagnostics.is_empty() and s.text == "=" and !parsed.statements.is_empty() {
+-        let last = parsed.statements[-1]
+-        let ends_block = s.previous_end > 0 and (s.source.text.byte_at(s.previous_end - 1) ?? -1) == 125 and block_statement(last)
+-        s = if last is .LocalType(_, _) {
+-          fail_token(s, "TS1005", "';' expected.")
+-        } else if ends_block {
+-          fail_token(s, "TS2809", "Declaration or statement expected. This '=' follows a block of statements, so if you intended to write a destructuring assignment, you might need to wrap the whole assignment in parentheses.")
+-        } else {
+-          fail_token(s, "TS1128", "Declaration or statement expected.")
++      } else {
++        let start = s.start
++        let using = switching and using_follows(s)
++        let using_at = s
++        let parsed = function_statement(s, depth, list_element: true)
++        s = parsed.cursor
++        if s.diagnostics.is_empty() and s.text == "=" and !parsed.statements.is_empty() {
++          let last = parsed.statements[-1]
++          let ends_block = s.previous_end > 0 and (s.source.text.byte_at(s.previous_end - 1) ?? -1) == 125 and block_statement(last)
++          s = if last is .LocalType(_, _) {
++            fail_token(s, "TS1005", "';' expected.")
++          } else if ends_block {
++            fail_token(s, "TS2809", "Declaration or statement expected. This '=' follows a block of statements, so if you intended to write a destructuring assignment, you might need to wrap the whole assignment in parentheses.")
++          } else {
++            fail_token(s, "TS1128", "Declaration or statement expected.")
++          }
++        }
++        if using {
++          let word = if using_at.text == "await" { "await using" } else { "using" }
++          s = postpone(s, start, s.previous_end, if word == "using" { "TS1547" } else { "TS1548" }, f"'{word}' declarations are not allowed in 'case' or 'default' clauses unless contained within a block.")
++        }
++        if parsed.statements.len() == 1 {
++          statements = statements.push(parsed.statements[0])
++        } else if !parsed.statements.is_empty() {
++          statements += parsed.statements
+         }
+       }
+-      if switching and using {
+-        let word = if using_at.text == "await" { "await using" } else { "using" }
+-        s = postpone(s, start, s.previous_end, if word == "using" { "TS1547" } else { "TS1548" }, f"'{word}' declarations are not allowed in 'case' or 'default' clauses unless contained within a block.")
+-      }
+-      statements += parsed.statements
+     }
+   if s.kind == .End and s.diagnostics.is_empty() { s = fail_token(s, "TS1005", "'}' expected.") }
+   if track_scopes or is_tsx {
+@@ -7354,7 +7472,8 @@ pure variable_statement(state: scanner.Cursor, depth: Int, exported = false) ->
+   let outer_braces = s.context.hot.brace_lists
+   if s.context.cfg.is_tsx { s.context.hot.brace_lists += 1 }
+   var declarators: List[model.Declarator] = []
+-    while s.diagnostics.is_empty() {
++  var more = true
++  while more and s.diagnostics.is_empty() {
+       let start = s.start
+       let pattern_mark = s.context.decl_sites.array_pattern_starts.len()
+       let target = if !s.newline and s.kind == .Word and s.text in reserved_words and s.text != "in" {
+@@ -7396,7 +7515,7 @@ pure variable_statement(state: scanner.Cursor, depth: Int, exported = false) ->
+         }
+       }
+       var initializer: model.ValueExpression? = null
+-      if operator_text(s) == "=" {
++      if s.kind == .Punctuation and s.text == "=" and s.diagnostics.is_empty() and (s.source.text.byte_at(s.end) ?? -1) not in [61, 62] {
+         if asserted and annotation != null { s = postpone(s, definite.start, definite.end, "TS1263", "Declarations with initializers cannot also have definite assignment assertions.") }
+         var entry = expect(s, "=")
+         if !entry.context.hot.declaration_initializer { entry.context.hot.declaration_initializer = true }
+@@ -7426,20 +7545,22 @@ pure variable_statement(state: scanner.Cursor, depth: Int, exported = false) ->
+       if s.context.cfg.record_sites and target.pattern is .ArrayPattern(_, _) {
+         let nested = s.context.decl_sites.array_pattern_starts[pattern_mark..s.context.decl_sites.array_pattern_starts.len()]
+         if !nested.is_empty() {
+-          s.context.expr_sites.iterable_sites += [model.IterableSite(pattern: target.pattern, starts: nested, annotation:, initializer:, scopes: current_scopes(s))]
++          s.context.expr_sites.iterable_sites = s.context.expr_sites.iterable_sites.push(model.IterableSite(pattern: target.pattern, starts: nested, annotation:, initializer:, scopes: current_scopes(s)))
+         }
+       }
+-      declarators += [model.Declarator(target: target.pattern, annotation:, initializer:)]
+-      break when s.text != ","
+-      let comma = s
+-      s = expect(s, ",")
+-      if s.text in [";", "}"] or s.kind == .End {
+-        s = postpone(s, comma.start, comma.end, "TS1009", "Trailing comma not allowed.")
+-        break
+-      }
+-      if s.newline and s.kind == .Word and s.text in reserved_words and s.text != "in" {
+-        s = postpone(s, comma.start, comma.end, "TS1009", "Trailing comma not allowed.")
+-        break
++      declarators = declarators.push(model.Declarator(target: target.pattern, annotation:, initializer:))
++      if s.text != "," {
++        more = false
++      } else {
++        let comma = s
++        s = expect(s, ",")
++        if s.text in [";", "}"] or s.kind == .End {
++          s = postpone(s, comma.start, comma.end, "TS1009", "Trailing comma not allowed.")
++          more = false
++        } else if s.newline and s.kind == .Word and s.text in reserved_words and s.text != "in" {
++          s = postpone(s, comma.start, comma.end, "TS1009", "Trailing comma not allowed.")
++          more = false
++        }
+       }
+     }
+   if s.context.cfg.is_tsx and s.context.hot.brace_lists != outer_braces { s.context.hot.brace_lists = outer_braces }
+@@ -8754,6 +8875,103 @@ pure settle_overload_decls(state: scanner.Cursor, name: Str, type_parameters: Li
+ 
+ pure function_statement(state: scanner.Cursor, depth: Int, exported = false, list_element = false) -> Block {
+   return Block(reject(state, false), []) when depth >= 48
++  if state.kind == .Word {
++    if state.text == "if" { return if_statement(state, depth) }
++    if state.text == "const" or state.text == "var" {
++      if state.text != "const" or scanner.peek(state).text != "enum" {
++        let declaration = variable_statement(state, depth, exported:)
++        let s = declaration.cursor
++        return Block(expect(s, ";"), declaration.statements) when s.text == ";"
++        return Block(s, declaration.statements) when s.newline or s.text == "}" or (s.kind == .End and s.context.hot.function_depth == 0)
++        return Block(fail_token(s, "TS1005", "';' expected."), []) when spelled(s, "=>")
++        return Block(fail_token(s, "TS1005", "',' expected."), [])
++      }
++    } else if state.text == "return" {
++      var s = state
++      if s.context.decl.static_block { s = postpone(s, s.start, s.end, "TS18041", "A 'return' statement cannot be used inside a class static block.") }
++      if s.context.decl.module_level { s = postpone(s, s.start, s.end, "TS1108", "A 'return' statement can only be used within a function body.") }
++      s = expect(s, "return")
++      var statement = model.ReturnVoid
++      if s.newline or s.kind == .End or s.text in [";", "}"] {
++        if s.context.cfg.record_sites {
++          s.context.decl_sites.return_sites = s.context.decl_sites.return_sites.push(model.ReturnSite(span: model.Span(start: state.start, end: state.end), owner: state.context.decl.return_owner, annotation: state.context.decl.return_annotation, generator: state.context.decl.return_generator, kind: "return"))
++        }
++      } else {
++        let result = sequence(s, depth + 1)
++        s = result.cursor
++        statement = .ReturnValue(result.value)
++        if s.context.cfg.record_sites {
++          s.context.decl_sites.return_sites = s.context.decl_sites.return_sites.push(model.ReturnSite(span: model.Span(start: state.start, end: state.end), owner: state.context.decl.return_owner, annotation: state.context.decl.return_annotation, generator: state.context.decl.return_generator, kind: "value", value: result.value, scopes: current_scopes(s), class_owner: state.context.decl.class_owner, member_static: state.context.decl.member_static))
++        }
++      }
++      if s.text == ";" { return Block(expect(s, ";"), [statement]) }
++      if s.newline or s.text == "}" or (s.kind == .End and s.context.hot.function_depth == 0) { return Block(s, [statement]) }
++      return finish_statement_semi(state, s, statement)
++    } else if state.text not in stmt_special_words {
++      let nb = scanner.next_byte(state)
++      if nb == 58 { return labeled_statement(state, depth) }
++      var s = state
++      var statement = model.ReturnVoid
++      if nb == 61 and scanner.assignment_follows(s) {
++        let target = s.text
++        let written = s
++        s = note_assign(s, target, model.Span(start: written.start, end: written.end))
++        let right = expression(expect(written_name(name_token(s), .ReadName(target), s.start), "="), depth: depth + 1, expected: true)
++        s = right.cursor
++        statement = .Reassign(target, right.value)
++        if s.text == "," {
++          let listed = expression_statement(written)
++          s = listed.cursor
++          statement = .Evaluate(listed.value)
++        }
++      } else {
++        let call = expression_statement(s)
++        s = call.cursor
++        statement = .Evaluate(call.value)
++      }
++      if s.text == ";" { return Block(expect(s, ";"), [statement]) }
++      if s.newline or s.text == "}" or (s.kind == .End and s.context.hot.function_depth == 0) { return Block(s, [statement]) }
++      return finish_statement_semi(state, s, statement)
++    }
++  }
++  function_statement_cold(state, depth, exported:, list_element:)
++}
++
++pure finish_statement_semi(state: scanner.Cursor, initial_s: scanner.Cursor, statement: model.FunctionStatement) -> Block {
++  var s = initial_s
++  let bare = if let .Evaluate(.ReadName(_)) = statement { true } else { false }
++  let silent_declare = bare and state.text == "declare" and s.text not in [";", "}", "export", "using"] and !(s.text == "await" and using_follows(s)) and s.kind != .End
++  if s.text == ";" or (!silent_declare and !s.newline and s.text != "}" and !(s.kind == .End and s.context.hot.function_depth == 0)) {
++    let punctuation = s.text in [":", "?", "|"] or s.end - s.start != s.text.byte_len() or spelled(s, "=>")
++    s = if s.text == ";" {
++      expect(s, ";")
++    } else if bare and state.text in ["const", "let", "var"] {
++      prepend_span(s, state.start, state.end, "TS1440", "Variable declaration not allowed at this location.")
++    } else if s.text == "=" and statement is .LocalType(_, _) {
++      fail_token(s, "TS1005", "';' expected.")
++    } else if s.text == "=" and s.previous_end > 0 and (s.source.text.byte_at(s.previous_end - 1) ?? -1) == 125 and statement_ends_block(statement) {
++      fail_token(s, "TS2809", "Declaration or statement expected. This '=' follows a block of statements, so if you intended to write a destructuring assignment, you might need to wrap the whole assignment in parentheses.")
++    } else if bare and state.text == "interface" {
++      interface_statement_error(s)
++    } else if bare and s.kind in [scanner.Integer, scanner.Numeric] {
++      leading_number_error(state, s)
++    } else if bare and state.text == "is" {
++      fail_span(s, state.start, s.start, "TS1228", "A type predicate is only allowed in return type position for functions and methods.")
++    } else if bare and state.text in reserved_words {
++      fail_token(s, "TS1005", "';' expected.")
++    } else if bare and (state.text not in statement_modifier_words or state.text in ["async", "override"]) {
++      let suggestion = keyword_suggestion(state.text)
++      if suggestion != "" { fail_span(s, state.start, state.end, "TS1435", f"Unknown keyword or identifier. Did you mean '{suggestion}'?") } else { fail_span(s, state.start, state.end, "TS1434", "Unexpected keyword or identifier.") }
++    } else if !s.source.name.ends_with(".tsx") and !bare and (punctuation or s.text == "{") {
++      expect_syntax(s, ";")
++    } else {
++      fail_token(s, "TS1005", "';' expected.")
++    }
++  }
++  Block(s, [statement])
++}
++
++pure function_statement_cold(state: scanner.Cursor, depth: Int, exported = false, list_element = false) -> Block {
+   if merge_marker(state) {
+     return Block(skip_merge_marker(fail_span(state, state.start, state.start + 7, "TS1185", "Merge conflict marker encountered.")), [])
+   }
+@@ -8998,36 +9216,7 @@ pure function_statement(state: scanner.Cursor, depth: Int, exported = false, lis
+     statement = .Evaluate(call.value)
+     if call.value is .ReadName("abstract") and abstract_statement_error(at) { s = fail_span(s, at.start, at.end, "TS1434", "Unexpected keyword or identifier.") }
+   }
+-  let bare = if let .Evaluate(.ReadName(_)) = statement { true } else { false }
+-  let silent_declare = bare and state.text == "declare" and s.text not in [";", "}", "export", "using"] and !(s.text == "await" and using_follows(s)) and s.kind != .End
+-  if s.text == ";" or (!silent_declare and !s.newline and s.text != "}" and !(s.kind == .End and s.context.hot.function_depth == 0)) {
+-    let punctuation = s.text in [":", "?", "|"] or s.end - s.start != s.text.byte_len() or spelled(s, "=>")
+-    s = if s.text == ";" {
+-      expect(s, ";")
+-    } else if bare and state.text in ["const", "let", "var"] {
+-      prepend_span(s, state.start, state.end, "TS1440", "Variable declaration not allowed at this location.")
+-    } else if s.text == "=" and statement is .LocalType(_, _) {
+-      fail_token(s, "TS1005", "';' expected.")
+-    } else if s.text == "=" and s.previous_end > 0 and (s.source.text.byte_at(s.previous_end - 1) ?? -1) == 125 and statement_ends_block(statement) {
+-      fail_token(s, "TS2809", "Declaration or statement expected. This '=' follows a block of statements, so if you intended to write a destructuring assignment, you might need to wrap the whole assignment in parentheses.")
+-    } else if bare and state.text == "interface" {
+-      interface_statement_error(s)
+-    } else if bare and s.kind in [scanner.Integer, scanner.Numeric] {
+-      leading_number_error(state, s)
+-    } else if bare and state.text == "is" {
+-      fail_span(s, state.start, s.start, "TS1228", "A type predicate is only allowed in return type position for functions and methods.")
+-    } else if bare and state.text in reserved_words {
+-      fail_token(s, "TS1005", "';' expected.")
+-    } else if bare and (state.text not in statement_modifier_words or state.text in ["async", "override"]) {
+-      let suggestion = keyword_suggestion(state.text)
+-      if suggestion != "" { fail_span(s, state.start, state.end, "TS1435", f"Unknown keyword or identifier. Did you mean '{suggestion}'?") } else { fail_span(s, state.start, state.end, "TS1434", "Unexpected keyword or identifier.") }
+-    } else if !s.source.name.ends_with(".tsx") and !bare and (punctuation or s.text == "{") {
+-      expect_syntax(s, ";")
+-    } else {
+-      fail_token(s, "TS1005", "';' expected.")
+-    }
+-  }
+-  Block(s, [statement])
++  finish_statement_semi(state, s, statement)
+ }
+ 
+ type LegacyFunction = {cursor: scanner.Cursor, kind: model.Kind, annotation: Str, value: Str}
+-- 
+2.56.1
+

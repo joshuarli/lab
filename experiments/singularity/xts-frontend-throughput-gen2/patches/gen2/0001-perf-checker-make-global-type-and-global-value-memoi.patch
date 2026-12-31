@@ -1,0 +1,1941 @@
+From 96df0bd6c2aaa2af75e7a24c7109d681ee8e5466 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 21:52:55 +0000
+Subject: [PATCH 1/7] perf(checker): make global-type and global-value
+ memoization demand-driven
+
+---
+ src/checker/checker.xsh | 998 ++++++++++++++++++++++++----------------
+ 1 file changed, 601 insertions(+), 397 deletions(-)
+
+diff --git a/src/checker/checker.xsh b/src/checker/checker.xsh
+index 89f544e..67c8289 100644
+--- a/src/checker/checker.xsh
++++ b/src/checker/checker.xsh
+@@ -756,6 +756,22 @@ type DefaultSignature = {
+ 
+ type LibraryTypes = {interfaces: Map[model.InterfaceTemplate], aliases: Map[model.AliasDeclaration], closed: Bool = false, edges: Map[List[Str]] = {}}
+ 
++type GlobalCache = {
++  interfaces: Map[model.InterfaceTemplate] = {},
++  aliases: Map[model.AliasDeclaration] = {},
++  edges: Map[List[Str]] = {},
++  closed_roots: Map[Bool] = {},
++  truncated: Map[LibraryTypes] = {},
++  values: Map[model.SignatureType] = {},
++  missing_values: Map[Bool] = {},
++  value_lists: Map[List[model.SignatureType]] = {},
++}
++
++type GlobalLibFetch = {types: LibraryTypes, cache: GlobalCache, grown: Bool}
++type GlobalValFetch = {value: model.SignatureType?, cache: GlobalCache, grown: Bool}
++type GlobalValsFetch = {values: List[model.SignatureType], cache: GlobalCache, grown: Bool}
++type GlobalInstFetch = {instance: InterfaceInstance?, cache: GlobalCache, grown: Bool}
++
+ type TypeBinding = {name: Str, target: model.SignatureType}
+ 
+ type InterfaceInstance = {declaration: Str, bindings: List[TypeBinding], template: model.InterfaceTemplate, types: LibraryTypes}
+@@ -3105,6 +3121,7 @@ type OverloadOutcome = {
+   type: model.SignatureType? = null,
+   instance: InterfaceInstance? = null,
+   target: Int = -1,
++  global_types: GlobalCache? = null,
+ }
+ 
+ # Resolve one call against one signature: check arity, infer type arguments from the argument types, check their constraints, then each argument against its parameter type.
+@@ -3119,7 +3136,7 @@ pure expand_declared_aliases(view: EntryEnv, target: model.SignatureType, depth:
+   if let .ParenthesizedType(inner) = target { return expand_declared_aliases(view, inner, depth + 1) }
+   if let .NamedType(path, arguments) = target {
+     if path.len() == 1 {
+-      let has_alias = path[0] in view.global_types.aliases or environment_cache.alias_named(view.declarations, path[0]) != null
++      let has_alias = path[0] in view.global_types.aliases or path[0] in view.declarations.aliases
+       if has_alias {
+         let s0: Set[Str] = set.empty()
+         var heads = HeadCollector(seen: s0.add(path[0]), list: [path[0]])
+@@ -3223,7 +3240,7 @@ pure template_assignable(view: EntryEnv, source: model.SignatureType, template:
+       } else if let Ok(cached) = view.global_types.interfaces.get(path[0]) {
+         present = template_members_with_bases(cached, cached_global_library(view, [path[0]]), depth + 1)
+       } else if let found = environment_cache.interface_named(view.declarations, path[0]) {
+-        present = template_members_with_bases(plain_template(found), global_library_with_cache(view.declarations, [path[0]], view.global_types, 192), depth + 1)
++        present = template_members_with_bases(plain_template(found), cached_global_library(view, [path[0]]), depth + 1)
+       }
+     }
+   } else {
+@@ -3285,7 +3302,7 @@ pure declared_structural(view: EntryEnv, source: model.SignatureType, target: mo
+         return template_assignable(view, source, cached, cached_global_library(view, [path[0]]), depth + 1)
+       }
+       if let template = environment_cache.interface_named(view.declarations, path[0]) {
+-        let types = global_library_with_cache(view.declarations, [path[0]], view.global_types, 192)
++        let types = cached_global_library(view, [path[0]])
+         return template_assignable(view, source, plain_template(template), types, depth + 1)
+       }
+     }
+@@ -3582,14 +3599,18 @@ pure entry_overload_call(
+ ) -> OverloadOutcome {
+   return OverloadOutcome(reason: "Unsupported call to imported function", at: callee_span, diagnostics: []) when signatures.is_empty()
+   var diagnostics: List[model.Diagnostic] = []
++  var cur_view = view
++  var cur_gc: GlobalCache? = null
+   let argument_types: List[model.SignatureType] = collect {
+     for argument in arguments {
+-      let outcome = entry_expression(view, argument, span, depth + 1)
++      let outcome = entry_expression(cur_view, argument, span, depth + 1)
++      cur_gc = merge_gc(cur_gc, outcome.global_types)
++      cur_view = absorb_global_types(cur_view, cur_gc)
+       diagnostics = [@diagnostics, @outcome.diagnostics]
+       if outcome.reason != "" {
+         var at = span
+         if let given = outcome.at { at = given }
+-        return OverloadOutcome(reason: outcome.reason, at:, diagnostics:)
++        return OverloadOutcome(reason: outcome.reason, at:, diagnostics:, global_types: cur_gc)
+       }
+       if let known = assignable_value_type(outcome) {
+         yield known
+@@ -3604,14 +3625,14 @@ pure entry_overload_call(
+   let candidates = if supplied.is_empty() { signatures } else { [signature for signature in signatures if signature.type_parameters.len() == supplied.len()] }
+   if candidates.is_empty() {
+     let count = signatures[0].type_parameters.len()
+-    let diagnostic = problem(view.file, supplied[0].span, "TS2558", f"Expected {count} type arguments, but got {supplied.len()}.")
+-    return OverloadOutcome(reason: "", diagnostics: [@diagnostics, diagnostic])
++    let diagnostic = problem(cur_view.file, supplied[0].span, "TS2558", f"Expected {count} type arguments, but got {supplied.len()}.")
++    return OverloadOutcome(reason: "", diagnostics: [@diagnostics, diagnostic], global_types: cur_gc)
+   }
+   if !supplied.is_empty() {
+     var failure: model.Diagnostic? = null
+     var satisfied = false
+     for signature in candidates {
+-      let one = supplied_constraint_diagnostic(view, signature.type_parameters, supplied, types)
++      let one = supplied_constraint_diagnostic(cur_view, signature.type_parameters, supplied, types)
+       if one == null {
+         satisfied = true
+         break
+@@ -3619,7 +3640,7 @@ pure entry_overload_call(
+       if failure == null { failure = one }
+     }
+     if let failed = failure {
+-      guard satisfied else { return OverloadOutcome(reason: "", diagnostics: [@diagnostics, failed]) }
++      guard satisfied else { return OverloadOutcome(reason: "", diagnostics: [@diagnostics, failed], global_types: cur_gc) }
+     }
+   }
+   var argument_index = -1
+@@ -3627,21 +3648,21 @@ pure entry_overload_call(
+   var argument_parameter: model.SignatureType = .NamedType(["any"], [])
+   var unmodeled = 0
+   for signature in candidates {
+-    guard let result = overload_candidate(signature, argument_types, supplied, types, view.shapes, view.env) else {
++    guard let result = overload_candidate(signature, argument_types, supplied, types, cur_view.shapes, cur_view.env) else {
+       unmodeled += 1
+       continue
+     }
+     if result.status == "applicable" {
+       var evaluated: model.SignatureType = .NamedType(["any"], [])
+       if let declared = signature.result {
+-        guard let resolved = eval_type(declared, result.bindings, types, view.shapes, 0) else {
+-          return OverloadOutcome(reason: "Unsupported call to imported function", at: callee_span, diagnostics:)
++        guard let resolved = eval_type(declared, result.bindings, types, cur_view.shapes, 0) else {
++          return OverloadOutcome(reason: "Unsupported call to imported function", at: callee_span, diagnostics:, global_types: cur_gc)
+         }
+         evaluated = resolved
+       }
+-      let binding = binding_of_type(evaluated, types, view.ids, 0)
+-      return OverloadOutcome(reason: binding.reason, at: callee_span, diagnostics:) when binding.reason != ""
+-      return OverloadOutcome(reason: "", diagnostics:, type: evaluated, instance: binding.instance, target: binding.target)
++      let binding = binding_of_type(evaluated, types, cur_view.ids, 0)
++      return OverloadOutcome(reason: binding.reason, at: callee_span, diagnostics:, global_types: cur_gc) when binding.reason != ""
++      return OverloadOutcome(reason: "", diagnostics:, type: evaluated, instance: binding.instance, target: binding.target, global_types: cur_gc)
+     }
+     if result.status == "argument" and argument_index < 0 {
+       argument_index = result.index
+@@ -3865,7 +3886,7 @@ type EntryEnv = {
+   no_implicit_any: Bool = true,
+   env: environment.Environment,
+   declarations: environment_cache.Declarations,
+-  global_types: LibraryTypes,
++  global_types: GlobalCache,
+ }
+ 
+ type LocalBinding = {type: model.SignatureType, instance: InterfaceInstance? = null, wide: model.SignatureType? = null}
+@@ -3878,6 +3899,7 @@ type ExprOutcome = {
+   instance: InterfaceInstance? = null,
+   ambient: AmbientCallableSet? = null,
+   types: LibraryTypes? = null,
++  global_types: GlobalCache? = null,
+ }
+ 
+ type BodyOutcome = {reason: Str, at: model.Span? = null, diagnostics: List[model.Diagnostic], env: EntryEnv}
+@@ -3897,6 +3919,25 @@ pure with_locals(view: EntryEnv, locals: Map[LocalBinding]) -> EntryEnv {
+   )
+ }
+ 
++pure with_global_types(view: EntryEnv, global_types: GlobalCache) -> EntryEnv {
++  EntryEnv(
++    file: view.file, entry: view.entry, text: view.text, objects: view.objects, overloads: view.overloads,
++    functions: view.functions, export_names: view.export_names, exports: view.exports, types: view.types,
++    entry_types: view.entry_types, scope: view.scope, ids: view.ids, shapes: view.shapes, handlers: view.handlers, locals: view.locals, ambient_values: view.ambient_values, ambient_typed: view.ambient_typed, classes: view.classes, env: view.env,
++    declarations: view.declarations, no_implicit_any: view.no_implicit_any, global_types:,
++  )
++}
++
++pure absorb_global_types(view: EntryEnv, updated: GlobalCache?) -> EntryEnv {
++  if let gc = updated { return with_global_types(view, gc) }
++  view
++}
++
++pure merge_gc(prev: GlobalCache?, next: GlobalCache?) -> GlobalCache? {
++  if next != null { return next }
++  prev
++}
++
+ # The call site recorded for a call whose arguments sit inside the given span after the callee token.
+ pure entry_span_site(entry: model.Parsed, span: model.Span, callee_span: model.Span) -> model.CallSite? {
+   var chosen: model.CallSite? = null
+@@ -4443,34 +4484,121 @@ pure global_library(decls: environment_cache.Declarations, roots: List[Str]) ->
+   global_library_with_cache(decls, roots, LibraryTypes(interfaces: {}, aliases: {}), 192)
+ }
+ 
+-# Reuse view.global_types directly only when it is transitively closed and contains every global root; otherwise perform the 192-node rooted BFS while still reusing cached decoded templates/aliases.
+-pure cached_global_library(view: EntryEnv, roots: List[Str]) -> LibraryTypes {
+-  if view.global_types.closed {
+-    var all_cached = true
++# Demand-driven global declaration closure lookup: reuses cached single-root truncated closures and transitively closed roots in O(1), and on miss decodes only missing templates/aliases/edges and merges them into GlobalCache.
++pure fetch_global_library(view: EntryEnv, roots: List[Str]) -> GlobalLibFetch {
++  let cache = view.global_types
++  return GlobalLibFetch(types: LibraryTypes(interfaces: {}, aliases: {}), cache:, grown: false) when view.declarations.files.is_empty() or roots.is_empty()
++  if roots.len() == 1 {
++    if let Ok(found) = cache.truncated.get(roots[0]) {
++      return GlobalLibFetch(types: found, cache:, grown: false)
++    }
++  }
++  var all_closed = true
++  for r in roots {
++    if r in view.env.types and r not in cache.closed_roots {
++      all_closed = false
++      break
++    }
++  }
++  if all_closed {
++    return GlobalLibFetch(types: LibraryTypes(interfaces: cache.interfaces, aliases: cache.aliases, closed: true, edges: cache.edges), cache:, grown: false)
++  }
++  let base_lib = LibraryTypes(interfaces: cache.interfaces, aliases: cache.aliases, closed: false, edges: cache.edges)
++  let res = global_library_with_cache(view.declarations, roots, base_lib, 192)
++  var next_interfaces = cache.interfaces
++  var next_aliases = cache.aliases
++  var next_edges = cache.edges
++  for {key: k, value: v} in res.interfaces {
++    if k not in next_interfaces { next_interfaces[k] = v }
++  }
++  for {key: k, value: v} in res.aliases {
++    if k not in next_aliases { next_aliases[k] = v }
++  }
++  for {key: k, value: v} in res.edges {
++    if k not in next_edges { next_edges[k] = v }
++  }
++  var next_closed = cache.closed_roots
++  var next_truncated = cache.truncated
++  if res.closed {
+     for r in roots {
+-      if r in view.env.types and r not in view.global_types.interfaces and r not in view.global_types.aliases {
+-        all_cached = false
+-        break
+-      }
++      if r in view.env.types { next_closed[r] = true }
+     }
+-    return view.global_types when all_cached
++    for {key: k, ..} in res.interfaces { next_closed[k] = true }
++    for {key: k, ..} in res.aliases { next_closed[k] = true }
++  } else if roots.len() == 1 {
++    next_truncated[roots[0]] = res
+   }
+-  global_library_with_cache(view.declarations, roots, view.global_types, 192)
++  let next_cache = GlobalCache(
++    interfaces: next_interfaces, aliases: next_aliases, edges: next_edges,
++    closed_roots: next_closed, truncated: next_truncated,
++    values: cache.values, missing_values: cache.missing_values, value_lists: cache.value_lists,
++  )
++  GlobalLibFetch(types: res, cache: next_cache, grown: true)
++}
++
++pure fetch_global_value(view: EntryEnv, name: Str) -> GlobalValFetch {
++  let cache = view.global_types
++  return GlobalValFetch(value: null, cache:, grown: false) when view.declarations.files.is_empty()
++  if let Ok(found) = cache.values.get(name) {
++    return GlobalValFetch(value: found, cache:, grown: false)
++  }
++  if name in cache.missing_values {
++    return GlobalValFetch(value: null, cache:, grown: false)
++  }
++  if let decoded = environment_cache.value_named(view.declarations, name) {
++    var next_values = cache.values
++    next_values[name] = decoded
++    let next_cache = GlobalCache(
++      interfaces: cache.interfaces, aliases: cache.aliases, edges: cache.edges,
++      closed_roots: cache.closed_roots, truncated: cache.truncated,
++      values: next_values, missing_values: cache.missing_values, value_lists: cache.value_lists,
++    )
++    return GlobalValFetch(value: decoded, cache: next_cache, grown: true)
++  }
++  var next_missing = cache.missing_values
++  next_missing[name] = true
++  let next_cache = GlobalCache(
++    interfaces: cache.interfaces, aliases: cache.aliases, edges: cache.edges,
++    closed_roots: cache.closed_roots, truncated: cache.truncated,
++    values: cache.values, missing_values: next_missing, value_lists: cache.value_lists,
++  )
++  GlobalValFetch(value: null, cache: next_cache, grown: true)
++}
++
++pure fetch_global_value_types(view: EntryEnv, name: Str) -> GlobalValsFetch {
++  let cache = view.global_types
++  return GlobalValsFetch(values: [], cache:, grown: false) when view.declarations.files.is_empty()
++  if let Ok(found) = cache.value_lists.get(name) {
++    return GlobalValsFetch(values: found, cache:, grown: false)
++  }
++  let decoded = environment_cache.value_types(view.declarations, name)
++  var next_lists = cache.value_lists
++  next_lists[name] = decoded
++  let next_cache = GlobalCache(
++    interfaces: cache.interfaces, aliases: cache.aliases, edges: cache.edges,
++    closed_roots: cache.closed_roots, truncated: cache.truncated,
++    values: cache.values, missing_values: cache.missing_values, value_lists: next_lists,
++  )
++  GlobalValsFetch(values: decoded, cache: next_cache, grown: true)
+ }
+ 
+-# The interface instance of a global declared type under a name with its type arguments bound; null when the declarations do not name it or too many arguments are given.
+-pure global_instance(view: EntryEnv, name: Str, arguments: List[model.SignatureType]) -> InterfaceInstance? {
+-  return null when view.declarations.files.is_empty()
+-  var flattened: model.InterfaceTemplate? = null
+-  var hit_cache = false
+-  if let Ok(cached) = view.global_types.interfaces.get(name) {
+-    flattened = cached
+-    hit_cache = true
+-  } else if let decoded = environment_cache.interface_named(view.declarations, name) {
+-    flattened = plain_template(decoded)
+-  }
+-  guard let template = flattened else { return null }
+-  return null when arguments.len() > template.parameters.len()
++# Reuse cached global declaration closures when already decoded; otherwise decode on demand via 192-node BFS reusing cached nodes and edges.
++pure cached_global_library(view: EntryEnv, roots: List[Str]) -> LibraryTypes {
++  fetch_global_library(view, roots).types
++}
++
++# Demand-driven global interface instance lookup returning any newly decoded GlobalCache state.
++pure fetch_global_instance(view: EntryEnv, name: Str, arguments: List[model.SignatureType]) -> GlobalInstFetch {
++  let cache = view.global_types
++  return GlobalInstFetch(instance: null, cache:, grown: false) when view.declarations.files.is_empty()
++  if name not in cache.interfaces and name not in view.declarations.interfaces {
++    return GlobalInstFetch(instance: null, cache:, grown: false)
++  }
++  let fetched = fetch_global_library(view, [name])
++  guard let template = fetched.types.interfaces.get(name) else {
++    return GlobalInstFetch(instance: null, cache: fetched.cache, grown: fetched.grown)
++  }
++  return GlobalInstFetch(instance: null, cache: fetched.cache, grown: fetched.grown) when arguments.len() > template.parameters.len()
+   let bindings: List[TypeBinding] = collect {
+     for i in range(template.parameters.len()) {
+       guard i >= arguments.len() else {
+@@ -4484,8 +4612,12 @@ pure global_instance(view: EntryEnv, name: Str, arguments: List[model.SignatureT
+       yield TypeBinding(template.parameters[i].name, .NamedType(["unknown"], []))
+     }
+   }
+-  let types = if view.global_types.closed and hit_cache { view.global_types } else { global_library_with_cache(view.declarations, [name], view.global_types, 192) }
+-  InterfaceInstance(declaration: name, bindings:, template:, types:)
++  GlobalInstFetch(instance: InterfaceInstance(declaration: name, bindings:, template:, types: fetched.types), cache: fetched.cache, grown: fetched.grown)
++}
++
++# The interface instance of a global declared type under a name with its type arguments bound; null when the declarations do not name it or too many arguments are given.
++pure global_instance(view: EntryEnv, name: Str, arguments: List[model.SignatureType]) -> InterfaceInstance? {
++  fetch_global_instance(view, name, arguments).instance
+ }
+ 
+ # The interface that declares the members of a primitive type: its wrapper interface name, or the name itself when it is not a primitive.
+@@ -4499,20 +4631,21 @@ pure global_type_name(name: Str, arguments: List[model.SignatureType]) -> Str {
+ }
+ 
+ # The members of a declaration-backed global interface: resolution through the template, else a missing-property diagnostic naming the receiver type as written.
+-pure global_member(view: EntryEnv, receiver: ExprOutcome, instance: InterfaceInstance, member: Str, span: model.Span, shown: model.SignatureType) -> ExprOutcome {
++pure global_member(view: EntryEnv, receiver: ExprOutcome, instance: InterfaceInstance, member: Str, span: model.Span, shown: model.SignatureType, updated_gc: GlobalCache? = null) -> ExprOutcome {
++  let gc = merge_gc(receiver.global_types, updated_gc)
+   if let value = interface_member_type(instance, member, 0) {
+     # A member whose written type names a library alias resolves through the instance's declaration closure.
+     let resolved = eval_type(value, [], instance.types, view.shapes, 0) ?? value
+-    return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: resolved, types: instance.types)
++    return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: resolved, types: instance.types, global_types: gc)
+   }
+   if callable_instance(instance, 0) {
+     if let known = function_member_type(member) {
+-      return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known, types: instance.types)
++      return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known, types: instance.types, global_types: gc)
+     }
+   }
+   let at = name_token(view.text, span, "", member, false) ?? span
+   let diagnostic = missing_property(view.file, at, member, type_display(shown, false, 0))
+-  ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []))
++  ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []), global_types: gc)
+ }
+ 
+ # Whether the declarations name the interface backing a primitive's or array's members.
+@@ -4520,39 +4653,57 @@ pure global_instance_or_none(view: EntryEnv, name: Str, arguments: List[model.Si
+   global_instance(view, name, arguments)
+ }
+ 
+-# The declaration-backed interface instance for a receiver type whose members come from a global template: arrays, wrapper primitives, literals and declared global interfaces.
+-pure global_receiver_instance(view: EntryEnv, target_type: model.SignatureType?) -> InterfaceInstance? {
+-  guard let target = target_type else { return null }
+-  if let .ArrayType(item) = target { return global_instance_or_none(view, "Array", [item]) }
++# Demand-driven declaration-backed interface instance for a receiver type.
++pure fetch_global_receiver_instance(view: EntryEnv, target_type: model.SignatureType?) -> GlobalInstFetch {
++  let cache = view.global_types
++  guard let target = target_type else { return GlobalInstFetch(instance: null, cache:, grown: false) }
++  if let .ArrayType(item) = target { return fetch_global_instance(view, "Array", [item]) }
+   if let .IntersectionType(parts) = target {
++    var cur = view
++    var grew = false
+     for part in parts {
+-      if let found = global_receiver_instance(view, part) { return found }
++      let one = fetch_global_receiver_instance(cur, part)
++      if one.grown { cur = with_global_types(cur, one.cache); grew = true }
++      if one.instance != null { return GlobalInstFetch(instance: one.instance, cache: cur.global_types, grown: grew) }
+     }
+-    return null
++    return GlobalInstFetch(instance: null, cache: cur.global_types, grown: grew)
+   }
+   if let .NamedType(path, arguments) = target {
+-    if path.len() == 1 { return global_instance_or_none(view, global_type_name(path[0], arguments), arguments) }
++    if path.len() == 1 { return fetch_global_instance(view, global_type_name(path[0], arguments), arguments) }
+   }
+   if let .LiteralTypeNode(literal) = target {
+-    return global_instance_or_none(view, global_type_name(literal_kind(literal), []), [])
++    return fetch_global_instance(view, global_type_name(literal_kind(literal), []), [])
+   }
+-  null
++  GlobalInstFetch(instance: null, cache:, grown: false)
+ }
+ 
+-# The interface instance of a declared global value under a name: its declared type when that is a named interface, with any type arguments bound.
+-pure declared_instance(view: EntryEnv, name: Str) -> InterfaceInstance? {
+-  guard let target = environment_cache.value_named(view.declarations, name) else { return null }
++# The declaration-backed interface instance for a receiver type whose members come from a global template: arrays, wrapper primitives, literals and declared global interfaces.
++pure global_receiver_instance(view: EntryEnv, target_type: model.SignatureType?) -> InterfaceInstance? {
++  fetch_global_receiver_instance(view, target_type).instance
++}
++
++# Demand-driven interface instance of a declared global value under a name.
++pure fetch_declared_instance(view: EntryEnv, name: Str) -> GlobalInstFetch {
++  let vf = fetch_global_value(view, name)
++  guard let target = vf.value else { return GlobalInstFetch(instance: null, cache: vf.cache, grown: vf.grown) }
++  let v2 = if vf.grown { with_global_types(view, vf.cache) } else { view }
+   if let .NamedType(path, arguments) = target {
+-    return null unless path.len() == 1
+-    return global_instance(view, path[0], arguments)
++    return GlobalInstFetch(instance: null, cache: v2.global_types, grown: vf.grown) unless path.len() == 1
++    let inf = fetch_global_instance(v2, path[0], arguments)
++    return GlobalInstFetch(instance: inf.instance, cache: inf.cache, grown: vf.grown or inf.grown)
+   }
+-  null
++  GlobalInstFetch(instance: null, cache: v2.global_types, grown: vf.grown)
++}
++
++# The interface instance of a declared global value under a name: its declared type when that is a named interface, with any type arguments bound.
++pure declared_instance(view: EntryEnv, name: Str) -> InterfaceInstance? {
++  fetch_declared_instance(view, name).instance
+ }
+ 
+ # The call signatures of a global function declared in the declaration library, in declaration order; empty for other names.
+-pure declared_function_signatures(view: EntryEnv, name: Str) -> List[DefaultSignature] {
++pure declared_function_signatures_from(targets: List[model.SignatureType]) -> List[DefaultSignature] {
+   collect {
+-    for target in environment_cache.value_types(view.declarations, name) {
++    for target in targets {
+       if let .FunctionType(type_parameters, parameters, result) = target {
+         let mapped = collect {
+           for parameter in parameters {
+@@ -4567,8 +4718,12 @@ pure declared_function_signatures(view: EntryEnv, name: Str) -> List[DefaultSign
+   }
+ }
+ 
++pure declared_function_signatures(view: EntryEnv, name: Str) -> List[DefaultSignature] {
++  declared_function_signatures_from(fetch_global_value_types(view, name).values)
++}
++
+ # The declaration library reachable from declared function signatures: the templates and aliases their type parameters, parameters and results name.
+-pure declared_function_types(view: EntryEnv, signatures: List[DefaultSignature]) -> LibraryTypes {
++pure fetch_declared_function_types(view: EntryEnv, signatures: List[DefaultSignature]) -> GlobalLibFetch {
+   var heads = HeadCollector(seen: set.empty(), list: [])
+   for signature in signatures {
+     for parameter in signature.type_parameters {
+@@ -4578,7 +4733,11 @@ pure declared_function_types(view: EntryEnv, signatures: List[DefaultSignature])
+     for parameter in signature.parameters { heads = heads_in_type(parameter.target, heads) }
+     if let result = signature.result { heads = heads_in_type(result, heads) }
+   }
+-  cached_global_library(view, heads.list)
++  fetch_global_library(view, heads.list)
++}
++
++pure declared_function_types(view: EntryEnv, signatures: List[DefaultSignature]) -> LibraryTypes {
++  fetch_declared_function_types(view, signatures).types
+ }
+ 
+ # The construct signatures of an interface instance, including those inherited from its bases.
+@@ -4697,52 +4856,58 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+     if target == .NamedType(["any"], []) { return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: target) }
+     if let .LiteralTypeNode(literal) = target {
+       if !view.declarations.files.is_empty() {
+-        if let instance = global_instance_or_none(view, global_type_name(literal_kind(literal), []), []) {
+-          return global_member(view, receiver, instance, member, span, target)
++        let fetched = fetch_global_instance(view, global_type_name(literal_kind(literal), []), [])
++        if let instance = fetched.instance {
++          let gc: GlobalCache? = if fetched.grown { fetched.cache } else { null }
++          return global_member(absorb_global_types(view, gc), receiver, instance, member, span, target, gc)
+         }
+       }
+     }
+     if let .ArrayType(item) = target {
+-      if let instance = global_instance_or_none(view, "Array", [item]) {
+-        return global_member(view, receiver, instance, member, span, target)
++      let fetched = fetch_global_instance(view, "Array", [item])
++      if let instance = fetched.instance {
++        let gc: GlobalCache? = if fetched.grown { fetched.cache } else { null }
++        return global_member(absorb_global_types(view, gc), receiver, instance, member, span, target, gc)
+       }
+       if let known = array_member_type(item, member) {
+-        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known)
++        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known, global_types: receiver.global_types)
+       }
+-      return ExprOutcome(reason: "entry expression", at: receiver.at, diagnostics: receiver.diagnostics)
++      return ExprOutcome(reason: "entry expression", at: receiver.at, diagnostics: receiver.diagnostics, global_types: receiver.global_types)
+     }
+     if let .FunctionType(_, _, _) = target {
+       if let known = function_member_type(member) {
+-        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known)
++        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known, global_types: receiver.global_types)
+       }
+       let at = name_token(view.text, span, "", member, false) ?? span
+       let diagnostic = missing_property(view.file, at, member, type_display(target, false, 0))
+-      return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []))
++      return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []), global_types: receiver.global_types)
+     }
+     if let .NamedType(path, arguments) = target {
+       if path.len() == 1 {
+         let expanded_member = expand_annotation(view, target)
+         if expanded_member != target {
+-          return entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: expanded_member, types: receiver.types), member, span)
++          return entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: expanded_member, types: receiver.types, global_types: receiver.global_types), member, span)
+         }
+       }
+       if path.len() == 1 and path[0] == "never" and arguments.is_empty() {
+-        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: target)
++        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: target, global_types: receiver.global_types)
+       }
+       if path.len() == 1 {
+         let declared = global_type_name(path[0], arguments)
+-        if let instance = global_instance_or_none(view, declared, arguments) {
+-          return global_member(view, receiver, instance, member, span, target)
++        let fetched = fetch_global_instance(view, declared, arguments)
++        if let instance = fetched.instance {
++          let gc: GlobalCache? = if fetched.grown { fetched.cache } else { null }
++          return global_member(absorb_global_types(view, gc), receiver, instance, member, span, target, gc)
+         }
+       }
+       if path.len() == 1 and arguments.is_empty() {
+         if let known = primitive_member_type(path[0], member) {
+-          return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known)
++          return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: known, global_types: receiver.global_types)
+         }
+         if path[0] in ["number", "string", "boolean", "symbol", "bigint"] {
+           let at = name_token(view.text, span, "", member, false) ?? span
+           let diagnostic = missing_property(view.file, at, member, path[0])
+-          return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []))
++          return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []), global_types: receiver.global_types)
+         }
+       }
+       if path.len() == 1 and path[0] == "Promise" {
+@@ -4750,11 +4915,11 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+         let promise: model.SignatureType = .NamedType(["Promise"], [any])
+         let callback = model.Parameter("onfulfilled", .OptionalParameter, .FunctionType([], [model.Parameter("value", .RequiredParameter, any)], any))
+         let rejected = model.Parameter("onrejected", .OptionalParameter, .FunctionType([], [model.Parameter("reason", .RequiredParameter, any)], any))
+-        if member == "then" { return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], [callback, rejected], promise)) }
+-        if member == "catch" { return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], [rejected], promise)) }
++        if member == "then" { return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], [callback, rejected], promise), global_types: receiver.global_types) }
++        if member == "catch" { return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], [rejected], promise), global_types: receiver.global_types) }
+         if member == "finally" {
+           let callback_finally = model.Parameter("onfinally", .OptionalParameter, .FunctionType([], [], any))
+-          return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], [callback_finally], promise))
++          return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], [callback_finally], promise), global_types: receiver.global_types)
+         }
+       }
+       if path.len() == 1 {
+@@ -4766,35 +4931,37 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+           if let Ok(alias) = types.aliases.get(path[0]) {
+             if alias.type_parameters.is_empty() {
+               if let evaluated = eval_type(alias.target, [], types, view.shapes, 0) {
+-                return entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: evaluated, types:), member, span) when evaluated != target
++                return entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: evaluated, types:, global_types: receiver.global_types), member, span) when evaluated != target
+               }
+               let at = name_token(view.text, span, "", member, false) ?? span
+-              return ExprOutcome(reason: f"unresolved alias '{path[0]}'", at:, diagnostics: receiver.diagnostics)
++              return ExprOutcome(reason: f"unresolved alias '{path[0]}'", at:, diagnostics: receiver.diagnostics, global_types: receiver.global_types)
+             }
+           }
+         }
+       }
+       if path.len() == 1 and !view.declarations.files.is_empty() {
+-        let has_alias = path[0] in view.global_types.aliases or environment_cache.alias_named(view.declarations, path[0]) != null
++        let has_alias = path[0] in view.global_types.aliases or path[0] in view.declarations.aliases
+         if has_alias {
+           let s0: Set[Str] = set.empty()
+           var heads = HeadCollector(seen: s0.add(path[0]), list: [path[0]])
+           for argument in arguments { heads = heads_in_type(argument, heads) }
+-          let types = cached_global_library(view, heads.list)
+-          if let evaluated = eval_type(target, [], types, view.shapes, 0) {
+-            return entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: evaluated, types:), member, span) when evaluated != target
++          let fetched = fetch_global_library(view, heads.list)
++          let gc = merge_gc(receiver.global_types, if fetched.grown { fetched.cache } else { null })
++          let next_view = absorb_global_types(view, gc)
++          if let evaluated = eval_type(target, [], fetched.types, next_view.shapes, 0) {
++            return entry_member(next_view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: evaluated, types: fetched.types, global_types: gc), member, span) when evaluated != target
+           }
+           let at = name_token(view.text, span, "", member, false) ?? span
+-          return ExprOutcome(reason: f"unresolved global type alias '{path[0]}'", at:, diagnostics: receiver.diagnostics)
++          return ExprOutcome(reason: f"unresolved global type alias '{path[0]}'", at:, diagnostics: receiver.diagnostics, global_types: gc)
+         }
+         if environment.type_known(view.env, path[0]) {
+           let at = name_token(view.text, span, "", member, false) ?? span
+-          return ExprOutcome(reason: f"unresolved global type '{path[0]}'", at:, diagnostics: receiver.diagnostics)
++          return ExprOutcome(reason: f"unresolved global type '{path[0]}'", at:, diagnostics: receiver.diagnostics, global_types: receiver.global_types)
+         }
+       }
+       if path.len() == 1 and environment.type_known(view.env, path[0]) {
+         # Without a declaration index the declared global types are opaque names (the no-lib fixture declares them without members).
+-        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .NamedType(["any"], []))
++        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .NamedType(["any"], []), global_types: receiver.global_types)
+       }
+     }
+     if let .UnionType(parts) = target {
+@@ -4876,14 +5043,14 @@ pure entry_argument(view: EntryEnv, argument: model.ValueExpression, target: mod
+       if wanted == .NamedType(["any"], []) or wanted == .NamedType(["unknown"], []) { matches = true }
+       if matches {
+         let body = entry_function_body(view, function, span, depth + 1)
+-        return ExprOutcome(reason: body.reason, at: body.at, diagnostics: body.diagnostics)
++        return ExprOutcome(reason: body.reason, at: body.at, diagnostics: body.diagnostics, global_types: body.env.global_types)
+       }
+     }
+   }
+   let permissive = wanted == .NamedType(["any"], []) or wanted == .NamedType(["unknown"], [])
+   if permissive {
+     let outcome = entry_expression(view, argument, span, depth + 1)
+-    return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, type: wanted)
++    return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, type: wanted, global_types: outcome.global_types)
+   }
+   let verdict = argument_check(argument, wanted, optional, view.entry_types, view.entry_types)
+   if let .ArgumentMismatch(message) = verdict {
+@@ -4892,27 +5059,28 @@ pure entry_argument(view: EntryEnv, argument: model.ValueExpression, target: mod
+   return ExprOutcome(reason: "", diagnostics: []) when verdict is .ArgumentOk
+   let outcome = entry_expression(view, argument, span, depth + 1)
+   return outcome when outcome.reason != ""
++  let v1 = absorb_global_types(view, outcome.global_types)
+   var inferred = model.NamedType(["any"], [])
+   if let known = assignable_value_type(outcome) { inferred = known }
+   # Named interface values and parameters compare through their object forms so optional members and nested literals participate, while the diagnostic keeps the written names.
+   var wanted_type = checked_wanted
+   if optional { wanted_type = make_union([wanted_type, .NamedType(["undefined"], [])]) }
+   var comparable = wanted_type
+-  if let expanded = interface_object_value(wanted_type, view.entry_types, 0) { comparable = expanded }
++  if let expanded = interface_object_value(wanted_type, v1.entry_types, 0) { comparable = expanded }
+   comparable = normalize_object_type(comparable)
+   var source = inferred
+-  if let expanded = interface_object_value(inferred, view.entry_types, 0) { source = expanded }
++  if let expanded = interface_object_value(inferred, v1.entry_types, 0) { source = expanded }
+   source = normalize_object_type(source)
+-  var verdict_ok = declared_compare(view, source, comparable)
+-  if verdict_ok == null { verdict_ok = declared_member_assignable(inferred, expand_declared_aliases(view, comparable, 0), view.env) }
++  var verdict_ok = declared_compare(v1, source, comparable)
++  if verdict_ok == null { verdict_ok = declared_member_assignable(inferred, expand_declared_aliases(v1, comparable, 0), v1.env) }
+   guard let ok = verdict_ok else {
+-    return ExprOutcome(reason: "entry argument", at: span, diagnostics: outcome.diagnostics)
++    return ExprOutcome(reason: "entry argument", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+   }
+   if ! ok {
+     let message = f"Argument of type '{argument_display(inferred, wanted)}' is not assignable to parameter of type '{type_display(wanted, false, 0)}'."
+-    return ExprOutcome(reason: "", diagnostics: [@outcome.diagnostics, problem(view.file, at, "TS2345", message)])
++    return ExprOutcome(reason: "", diagnostics: [@outcome.diagnostics, problem(v1.file, at, "TS2345", message)], global_types: outcome.global_types)
+   }
+-  ExprOutcome(reason: "", diagnostics: outcome.diagnostics)
++  ExprOutcome(reason: "", diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+ }
+ 
+ # Check a call against a function type: arity, then each argument against its parameter.
+@@ -4935,12 +5103,16 @@ pure entry_function_check(
+   if let .ParenthesizedType(inner) = function_type { return entry_function_check(view, inner, callee_at, arguments, argument_spans, span, depth + 1) }
+   if function_type == .NamedType(["any"], []) or function_type == .NamedType(["unknown"], []) {
+     var diagnostics: List[model.Diagnostic] = []
++    var cur = view
++    var cur_gc: GlobalCache? = null
+     for argument in arguments {
+-      let outcome = entry_expression(view, argument, span, depth + 1)
++      let outcome = entry_expression(cur, argument, span, depth + 1)
++      cur_gc = merge_gc(cur_gc, outcome.global_types)
++      cur = absorb_global_types(cur, cur_gc)
+       diagnostics = [@diagnostics, @outcome.diagnostics]
+-      if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics:) }
++      if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, global_types: cur_gc) }
+     }
+-    return ExprOutcome(reason: "", diagnostics:, type: .NamedType(["any"], []))
++    return ExprOutcome(reason: "", diagnostics:, type: .NamedType(["any"], []), global_types: cur_gc)
+   }
+   if let .FunctionType(type_parameters, parameters, result) = function_type {
+     return entry_parameter_call(view, parameters, result, callee_at, arguments, argument_spans, span, depth + 1) when type_parameters.is_empty()
+@@ -4998,6 +5170,8 @@ pure entry_parameter_call(
+     return ExprOutcome(reason: "", diagnostics: [problem(view.file, at, "TS2554", message)])
+   }
+   var diagnostics: List[model.Diagnostic] = []
++  var cur = view
++  var cur_gc: GlobalCache? = null
+   for i in range(got) {
+     var parameter = parameters[i]
+     var optional = parameter.kind == .OptionalParameter
+@@ -5007,19 +5181,21 @@ pure entry_parameter_call(
+     }
+     var target = parameter.target
+     if parameter.kind == .RestParameter {
+-      if let .ArrayType(item) = target { target = item } else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: []) }
++      if let .ArrayType(item) = target { target = item } else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: [], global_types: cur_gc) }
+     }
+     var at = span
+     if i < argument_spans.len() { at = argument_spans[i] }
+-    let outcome = entry_argument(view, arguments[i], target, optional, at, span, depth + 1)
++    let outcome = entry_argument(cur, arguments[i], target, optional, at, span, depth + 1)
++    cur_gc = merge_gc(cur_gc, outcome.global_types)
++    cur = absorb_global_types(cur, cur_gc)
+     diagnostics = [@diagnostics, @outcome.diagnostics]
+     if outcome.reason != "" {
+       var failed = span
+       if let given = outcome.at { failed = given }
+-      return ExprOutcome(reason: outcome.reason, at: failed, diagnostics:)
++      return ExprOutcome(reason: outcome.reason, at: failed, diagnostics:, global_types: cur_gc)
+     }
+   }
+-  ExprOutcome(reason: "", diagnostics:, type: result)
++  ExprOutcome(reason: "", diagnostics:, type: result, global_types: cur_gc)
+ }
+ 
+ # Check a call to an imported ambient callable against its call signatures.
+@@ -5115,8 +5291,8 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+   if let .Unary(operator, inner) = expression {
+     let outcome = entry_expression(view, inner, span, depth + 1)
+     return outcome when outcome.reason != ""
+-    guard let result = unary_result(operator, outcome.type) else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics) }
+-    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: result)
++    guard let result = unary_result(operator, outcome.type) else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types) }
++    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: result, global_types: outcome.global_types)
+   }
+   # A regular expression literal has the declared RegExp interface type when the declaration environment names it; without that declaration the expression stays unmodeled.
+   if let .RegularExpression(_) = expression {
+@@ -5125,29 +5301,31 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+   }
+   if let .Negate(inner) = expression {
+     let outcome = entry_expression(view, inner, span, depth + 1)
+-    if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, type: .NamedType(["boolean"], [])) }
+-    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: .NamedType(["boolean"], []))
++    if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, type: .NamedType(["boolean"], []), global_types: outcome.global_types) }
++    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: .NamedType(["boolean"], []), global_types: outcome.global_types)
+   }
+   if let .Indexed(base, index) = expression { return entry_index(view, base, index, span, depth + 1) }
+   if let .OptionalAccess(inner, member) = expression { return entry_optional_access(view, inner, member, span, depth + 1) }
+   if let .OptionalIndex(inner, key) = expression {
+     let receiver = entry_expression(view, inner, span, depth + 1)
+     return receiver when receiver.reason != ""
+-    let index = entry_expression(view, key, span, depth + 1)
++    let v1 = absorb_global_types(view, receiver.global_types)
++    let index = entry_expression(v1, key, span, depth + 1)
+     return index when index.reason != ""
++    let gc = merge_gc(receiver.global_types, index.global_types)
+     let diagnostics = [@receiver.diagnostics, @index.diagnostics]
+-    guard let value = receiver.type else { return ExprOutcome(reason: "entry expression", at: span, diagnostics:) }
++    guard let value = receiver.type else { return ExprOutcome(reason: "entry expression", at: span, diagnostics:, global_types: gc) }
+     let stripped = strip_nullable(value)
+     var key_type: model.SignatureType = .NamedType(["any"], [])
+     if let known = index.type { key_type = known }
+     var expanded = stripped
+     if let context = receiver.types {
+-      if let evaluated = eval_type(stripped, [], context, view.shapes, 0) { expanded = evaluated }
++      if let evaluated = eval_type(stripped, [], context, v1.shapes, 0) { expanded = evaluated }
+     }
+     if let indexed = indexed_value(expanded, key_type) {
+-      return ExprOutcome(reason: "", diagnostics:, type: indexed, types: receiver.types)
++      return ExprOutcome(reason: "", diagnostics:, type: indexed, types: receiver.types, global_types: gc)
+     }
+-    return ExprOutcome(reason: "entry expression", at: span, diagnostics:)
++    return ExprOutcome(reason: "entry expression", at: span, diagnostics:, global_types: gc)
+   }
+   if let .OptionalCall(callee, arguments) = expression {
+     return entry_optional_call(view, callee, arguments, span, depth + 1)
+@@ -5155,15 +5333,19 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+   if let .Ternary(condition, when_true, when_false) = expression {
+     let checked = entry_expression(view, condition, span, depth + 1)
+     return checked when checked.reason != ""
+-    let yes = entry_expression(narrowed_condition(view, condition, true), when_true, span, depth + 1)
++    let v1 = absorb_global_types(view, checked.global_types)
++    let yes = entry_expression(narrowed_condition(v1, condition, true), when_true, span, depth + 1)
+     return yes when yes.reason != ""
+-    let no = entry_expression(narrowed_condition(view, condition, false), when_false, span, depth + 1)
++    let gc1 = merge_gc(checked.global_types, yes.global_types)
++    let v2 = absorb_global_types(v1, gc1)
++    let no = entry_expression(narrowed_condition(v2, condition, false), when_false, span, depth + 1)
+     return no when no.reason != ""
++    let gc = merge_gc(gc1, no.global_types)
+     let parts: List[model.SignatureType] = collect {
+       if let known = yes.type { yield known }
+       if let known = no.type { yield known }
+     }
+-    return ExprOutcome(reason: "", diagnostics: [@checked.diagnostics, @yes.diagnostics, @no.diagnostics], type: make_union(parts))
++    return ExprOutcome(reason: "", diagnostics: [@checked.diagnostics, @yes.diagnostics, @no.diagnostics], type: make_union(parts), global_types: gc)
+   }
+   if let .Sequence(_, right) = expression { return entry_expression(view, right, span, depth + 1) }
+   if let .ReadName(name) = expression {
+@@ -5180,12 +5362,14 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+     # An ambient module value whose binding carries no modeled type stays any.
+     return expr_type(.NamedType(["any"], [])) when name in view.ambient_values
+     if environment.value_known(view.env, name) {
+-      if let declared = environment_cache.value_named(view.declarations, name) { return expr_type(declared) }
+-      if let known = global_value_type(name) { return expr_type(known) }
++      let vf = fetch_global_value(view, name)
++      let gc: GlobalCache? = if vf.grown { vf.cache } else { null }
++      if let declared = vf.value { return ExprOutcome(reason: "", diagnostics: [], type: declared, global_types: gc) }
++      if let known = global_value_type(name) { return ExprOutcome(reason: "", diagnostics: [], type: known, global_types: gc) }
+       # Without a declaration index the environment's names are opaque (the no-lib fixture declares globals as any); with one, an unresolved global is refused.
+-      return expr_type(.NamedType(["any"], [])) when view.declarations.files.is_empty()
++      return ExprOutcome(reason: "", diagnostics: [], type: .NamedType(["any"], []), global_types: gc) when view.declarations.files.is_empty()
+       let at = name_token(view.text, span, "", name, false) ?? span
+-      return ExprOutcome(reason: f"unresolved global value '{name}'", at:, diagnostics: [])
++      return ExprOutcome(reason: f"unresolved global value '{name}'", at:, diagnostics: [], global_types: gc)
+     }
+     let at = name_token(view.text, span, "", name, false) ?? span
+     return ExprOutcome(reason: f"unknown value '{name}'", at:, diagnostics: [])
+@@ -5339,24 +5523,26 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+   if let .PropertyAccess(inner, member) = expression {
+     let receiver = entry_expression(view, inner, span, depth + 1)
+     return receiver when receiver.reason != ""
++    let v1 = absorb_global_types(view, receiver.global_types)
+     if let shape = receiver.ambient {
+-      let member_at = name_token(view.text, span, "", member, false) ?? span
++      let member_at = name_token(v1.text, span, "", member, false) ?? span
+       if let Ok(signatures) = shape.members.get(member) {
+         if signatures.len() == 1 and signatures[0].type_parameters.is_empty() {
+           let signature = signatures[0]
+           let parameters = [model.Parameter(parameter.name, handler_parameter_kind(parameter), parameter.target) for parameter in signature.parameters]
+           var result: model.SignatureType = .NamedType(["any"], [])
+           if let known = signature.result { result = known }
+-          return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], parameters, result))
++          return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .FunctionType([], parameters, result), global_types: receiver.global_types)
+         }
+       }
+-      let diagnostic = missing_property(view.file, member_at, member, ambient_display(shape))
+-      return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []))
++      let diagnostic = missing_property(v1.file, member_at, member, ambient_display(shape))
++      return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []), global_types: receiver.global_types)
+     }
+-    let accessed = entry_member(view, receiver, member, span)
++    let accessed = entry_member(v1, receiver, member, span)
+     var carried = receiver.types
+     if let given = accessed.types { carried = given }
+-    return ExprOutcome(reason: accessed.reason, at: accessed.at, diagnostics: [@receiver.diagnostics, @accessed.diagnostics], type: accessed.type, instance: accessed.instance, types: carried)
++    let gc = merge_gc(receiver.global_types, accessed.global_types)
++    return ExprOutcome(reason: accessed.reason, at: accessed.at, diagnostics: [@receiver.diagnostics, @accessed.diagnostics], type: accessed.type, instance: accessed.instance, types: carried, global_types: gc)
+   }
+   if let .Apply(callee, arguments) = expression {
+     if let .ReadName(name) = callee { return entry_named_call(view, name, arguments, span, depth + 1) }
+@@ -5364,14 +5550,15 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+     if let .PropertyAccess(receiver_expression, member) = callee {
+       let receiver = entry_expression(view, receiver_expression, span, depth + 1)
+       return receiver when receiver.reason != ""
++      let v1 = absorb_global_types(view, receiver.global_types)
+       if let shape = receiver.ambient {
+-        let member_at = name_token(view.text, span, "", member, false) ?? span
++        let member_at = name_token(v1.text, span, "", member, false) ?? span
+         if let Ok(signatures) = shape.members.get(member) {
+-          let call = entry_ambient_call(view, member_at, arguments, signatures, span, depth + 1)
+-          return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@receiver.diagnostics, @call.diagnostics], type: call.type)
++          let call = entry_ambient_call(v1, member_at, arguments, signatures, span, depth + 1)
++          return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@receiver.diagnostics, @call.diagnostics], type: call.type, global_types: merge_gc(receiver.global_types, call.global_types))
+         }
+-        let diagnostic = missing_property(view.file, member_at, member, ambient_display(shape))
+-        return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []))
++        let diagnostic = missing_property(v1.file, member_at, member, ambient_display(shape))
++        return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []), global_types: receiver.global_types)
+       }
+       if let instance = receiver.instance {
+         let method_signatures = instance_method_signatures(instance, member, 0)
+@@ -5379,107 +5566,125 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+           var generic = method_signatures.len() > 1
+           for signature in method_signatures { if !signature.type_parameters.is_empty() { generic = true } }
+           if generic {
+-            let callee_span = name_token(view.text, span, "", member, false) ?? span
+-            let spans = call_argument_spans(view, span, callee_span)
+-            let outcome = entry_overload_call(view, callee_span, method_signatures, instance.types, arguments, spans, [], span, depth + 1)
++            let callee_span = name_token(v1.text, span, "", member, false) ?? span
++            let spans = call_argument_spans(v1, span, callee_span)
++            let outcome = entry_overload_call(v1, callee_span, method_signatures, instance.types, arguments, spans, [], span, depth + 1)
++            let gc = merge_gc(receiver.global_types, outcome.global_types)
+             if outcome.reason != "" {
+               var failed = callee_span
+               if let given = outcome.at { failed = given }
+-              return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: [@receiver.diagnostics, @outcome.diagnostics])
++              return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: [@receiver.diagnostics, @outcome.diagnostics], global_types: gc)
+             }
+-            let chained = if outcome.instance != null { outcome.instance } else { chained_instance(instance.types, view.ids, outcome.type) }
+-            return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @outcome.diagnostics], type: outcome.type, instance: chained)
++            let chained = if outcome.instance != null { outcome.instance } else { chained_instance(instance.types, v1.ids, outcome.type) }
++            return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @outcome.diagnostics], type: outcome.type, instance: chained, global_types: gc)
+           }
+         }
+         if let value = interface_member_type(instance, member, 0) {
+-          let callee_span = name_token(view.text, span, "", member, false) ?? span
+-          let spans = call_argument_spans(view, span, callee_span)
+-          let call = entry_function_check(view, value, callee_span, arguments, spans, span, depth + 1)
+-          return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@receiver.diagnostics, @call.diagnostics]) when call.reason != ""
+-          let chained = chained_instance(instance.types, view.ids, call.type)
+-          return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @call.diagnostics], type: call.type, instance: chained)
+-        }
+-        let at = name_token(view.text, span, "", member, false) ?? span
+-        let diagnostic = missing_property(view.file, at, member, instance_display(instance))
+-        return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []))
++          let callee_span = name_token(v1.text, span, "", member, false) ?? span
++          let spans = call_argument_spans(v1, span, callee_span)
++          let call = entry_function_check(v1, value, callee_span, arguments, spans, span, depth + 1)
++          let gc = merge_gc(receiver.global_types, call.global_types)
++          return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@receiver.diagnostics, @call.diagnostics], global_types: gc) when call.reason != ""
++          let chained = chained_instance(instance.types, v1.ids, call.type)
++          return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @call.diagnostics], type: call.type, instance: chained, global_types: gc)
++        }
++        let at = name_token(v1.text, span, "", member, false) ?? span
++        let diagnostic = missing_property(v1.file, at, member, instance_display(instance))
++        return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, diagnostic], type: .NamedType(["any"], []), global_types: receiver.global_types)
+       }
+       if receiver.type != null {
+-        if let declared = global_receiver_instance(view, receiver.type) {
++        let gf = fetch_global_receiver_instance(v1, receiver.type)
++        let gc1 = merge_gc(receiver.global_types, if gf.grown { gf.cache } else { null })
++        let v2 = absorb_global_types(v1, gc1)
++        if let declared = gf.instance {
+           let method_signatures = instance_method_signatures(declared, member, 0)
+           if !method_signatures.is_empty() {
+-            let callee_span = name_token(view.text, span, "", member, false) ?? span
+-            let spans = call_argument_spans(view, span, callee_span)
+-            let outcome = entry_overload_call(view, callee_span, method_signatures, declared.types, arguments, spans, [], span, depth + 1)
++            let callee_span = name_token(v2.text, span, "", member, false) ?? span
++            let spans = call_argument_spans(v2, span, callee_span)
++            let outcome = entry_overload_call(v2, callee_span, method_signatures, declared.types, arguments, spans, [], span, depth + 1)
++            let gc = merge_gc(gc1, outcome.global_types)
+             if outcome.reason != "" {
+               var failed = callee_span
+               if let given = outcome.at { failed = given }
+-              return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: [@receiver.diagnostics, @outcome.diagnostics])
++              return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: [@receiver.diagnostics, @outcome.diagnostics], global_types: gc)
+             }
+-            let chained = if outcome.instance != null { outcome.instance } else { chained_instance(declared.types, view.ids, outcome.type) }
+-            return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @outcome.diagnostics], type: outcome.type, instance: chained)
++            let chained = if outcome.instance != null { outcome.instance } else { chained_instance(declared.types, v2.ids, outcome.type) }
++            return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @outcome.diagnostics], type: outcome.type, instance: chained, global_types: gc)
+           }
+         }
+-        let accessed = entry_member(view, receiver, member, span)
+-        return accessed when accessed.reason != ""
++        let accessed = entry_member(v2, receiver, member, span)
++        let gc2 = merge_gc(gc1, accessed.global_types)
++        return ExprOutcome(reason: accessed.reason, at: accessed.at, diagnostics: accessed.diagnostics, type: accessed.type, instance: accessed.instance, types: accessed.types, global_types: gc2) when accessed.reason != ""
++        let v3 = absorb_global_types(v2, gc2)
+         if let member_type = accessed.type {
+           if member_type == .NamedType(["any"], []) {
+             var diagnostics = accessed.diagnostics
++            var cur = v3
++            var cur_gc = gc2
+             for argument in arguments {
+-              let outcome = entry_expression(view, argument, span, depth + 1)
++              let outcome = entry_expression(cur, argument, span, depth + 1)
++              cur_gc = merge_gc(cur_gc, outcome.global_types)
++              cur = absorb_global_types(cur, cur_gc)
+               diagnostics = [@diagnostics, @outcome.diagnostics]
+-              if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics:) }
++              if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, global_types: cur_gc) }
+             }
+-            return ExprOutcome(reason: "", diagnostics:, type: member_type)
++            return ExprOutcome(reason: "", diagnostics:, type: member_type, global_types: cur_gc)
+           }
+           if let .FunctionType(_, _, _) = member_type {
+-            let callee_span = name_token(view.text, span, "", member, false) ?? span
+-            let spans = call_argument_spans(view, span, callee_span)
+-            let call = entry_function_call(view, member_type, callee_span, arguments, spans, span, depth + 1)
+-            return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@accessed.diagnostics, @call.diagnostics], type: call.type)
++            let callee_span = name_token(v3.text, span, "", member, false) ?? span
++            let spans = call_argument_spans(v3, span, callee_span)
++            let call = entry_function_call(v3, member_type, callee_span, arguments, spans, span, depth + 1)
++            return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@accessed.diagnostics, @call.diagnostics], type: call.type, global_types: merge_gc(gc2, call.global_types))
+           }
+         }
+-        return ExprOutcome(reason: "entry expression", at: span, diagnostics: accessed.diagnostics)
++        return ExprOutcome(reason: "entry expression", at: span, diagnostics: accessed.diagnostics, global_types: gc2)
+       }
+-      return ExprOutcome(reason: "entry expression", at: span, diagnostics: receiver.diagnostics)
++      return ExprOutcome(reason: "entry expression", at: span, diagnostics: receiver.diagnostics, global_types: receiver.global_types)
+     }
+     let callee_value = entry_expression(view, callee, span, depth + 1)
+-    if callee_value.reason != "" { return ExprOutcome(reason: callee_value.reason, at: callee_value.at, diagnostics: callee_value.diagnostics) }
++    if callee_value.reason != "" { return ExprOutcome(reason: callee_value.reason, at: callee_value.at, diagnostics: callee_value.diagnostics, global_types: callee_value.global_types) }
++    let v1 = absorb_global_types(view, callee_value.global_types)
+     let anchor = expression_anchor(callee)
+-    let callee_at = if anchor == "" { span } else { name_token(view.text, span, "", anchor, false) ?? span }
++    let callee_at = if anchor == "" { span } else { name_token(v1.text, span, "", anchor, false) ?? span }
+     if let instance = callee_value.instance {
+       let call_signatures = instance_call_signatures(instance, 0)
+       if !call_signatures.is_empty() {
+-        let spans = call_argument_spans(view, span, callee_at)
+-        let call = entry_overload_call(view, callee_at, call_signatures, instance.types, arguments, spans, [], span, depth + 1)
++        let spans = call_argument_spans(v1, span, callee_at)
++        let call = entry_overload_call(v1, callee_at, call_signatures, instance.types, arguments, spans, [], span, depth + 1)
++        let gc = merge_gc(callee_value.global_types, call.global_types)
+         if call.reason != "" {
+           var at = callee_at
+           if let given = call.at { at = given }
+-          return ExprOutcome(reason: call.reason, at:, diagnostics: [@callee_value.diagnostics, @call.diagnostics])
++          return ExprOutcome(reason: call.reason, at:, diagnostics: [@callee_value.diagnostics, @call.diagnostics], global_types: gc)
+         }
+-        let chained = chained_instance(instance.types, view.ids, call.type)
+-        return ExprOutcome(reason: "", diagnostics: [@callee_value.diagnostics, @call.diagnostics], type: call.type, instance: chained)
++        let chained = chained_instance(instance.types, v1.ids, call.type)
++        return ExprOutcome(reason: "", diagnostics: [@callee_value.diagnostics, @call.diagnostics], type: call.type, instance: chained, global_types: gc)
+       }
+     }
+     if let member = callee_value.type {
+       let callable = strip_nullable(member)
+       if callable == .NamedType(["any"], []) {
+         var diagnostics = callee_value.diagnostics
++        var cur = v1
++        var cur_gc = callee_value.global_types
+         for argument in arguments {
+-          let outcome = entry_expression(view, argument, span, depth + 1)
++          let outcome = entry_expression(cur, argument, span, depth + 1)
++          cur_gc = merge_gc(cur_gc, outcome.global_types)
++          cur = absorb_global_types(cur, cur_gc)
+           diagnostics = [@diagnostics, @outcome.diagnostics]
+-          if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics:) }
++          if outcome.reason != "" { return ExprOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, global_types: cur_gc) }
+         }
+-        return ExprOutcome(reason: "", diagnostics:, type: callable)
++        return ExprOutcome(reason: "", diagnostics:, type: callable, global_types: cur_gc)
+       }
+       if let .FunctionType(_, _, _) = callable {
+-        let spans = call_argument_spans(view, span, callee_at)
++        let spans = call_argument_spans(v1, span, callee_at)
+         var supplied: List[model.CallTypeArgument] = []
+-        if let site = entry_span_site(view.entry, span, callee_at) { supplied = site.type_arguments }
+-        let call = entry_function_check(view, callable, callee_at, arguments, spans, span, depth + 1, supplied)
+-        return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@callee_value.diagnostics, @call.diagnostics], type: call.type)
++        if let site = entry_span_site(v1.entry, span, callee_at) { supplied = site.type_arguments }
++        let call = entry_function_check(v1, callable, callee_at, arguments, spans, span, depth + 1, supplied)
++        return ExprOutcome(reason: call.reason, at: call.at, diagnostics: [@callee_value.diagnostics, @call.diagnostics], type: call.type, global_types: merge_gc(callee_value.global_types, call.global_types))
+       }
+     }
+-    return ExprOutcome(reason: "entry expression", at: span, diagnostics: callee_value.diagnostics)
++    return ExprOutcome(reason: "entry expression", at: span, diagnostics: callee_value.diagnostics, global_types: callee_value.global_types)
+   }
+   if let .Construct(callee, arguments) = expression {
+     return entry_construct(view, callee, arguments, span, depth + 1)
+@@ -5492,17 +5697,19 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+   if let .Binary(left, operator, right) = expression {
+     let first = entry_expression(view, left, span, depth + 1)
+     return first when first.reason != ""
++    let v1 = absorb_global_types(view, first.global_types)
+     # The right operand of a logical operator runs under the guard its left operand proves.
+-    var right_view = view
+-    if operator == .LogicalAnd { right_view = narrowed_condition(view, left, true) }
+-    if operator == .LogicalOr { right_view = narrowed_condition(view, left, false) }
++    var right_view = v1
++    if operator == .LogicalAnd { right_view = narrowed_condition(v1, left, true) }
++    if operator == .LogicalOr { right_view = narrowed_condition(v1, left, false) }
+     let second = entry_expression(right_view, right, span, depth + 1)
+     return second when second.reason != ""
++    let gc = merge_gc(first.global_types, second.global_types)
+     let diagnostics = [@first.diagnostics, @second.diagnostics]
+     guard let result = binary_result(first.type, operator, second.type) else {
+-      return ExprOutcome(reason: "entry expression", at: span, diagnostics:)
++      return ExprOutcome(reason: "entry expression", at: span, diagnostics:, global_types: gc)
+     }
+-    return ExprOutcome(reason: "", diagnostics:, type: result)
++    return ExprOutcome(reason: "", diagnostics:, type: result, global_types: gc)
+   }
+   if let .Assignment(left, operator, right) = expression {
+     return entry_assignment(view, left, operator, right, span, depth + 1)
+@@ -5516,12 +5723,12 @@ pure entry_await(view: EntryEnv, inner: model.ValueExpression, span: model.Span,
+   return outcome when outcome.reason != ""
+   guard let known = outcome.type else {
+     # An awaited expression that already reported its diagnostics recovers as the any tsc infers rather than refusing.
+-    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: .NamedType(["any"], [])) when !outcome.diagnostics.is_empty()
+-    return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics)
++    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: .NamedType(["any"], []), global_types: outcome.global_types) when !outcome.diagnostics.is_empty()
++    return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+   }
+   if let .NamedType(path, arguments) = known {
+     if path.len() == 1 and path[0] == "Promise" and arguments.len() == 1 {
+-      return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: normalize_object_type(arguments[0]))
++      return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: normalize_object_type(arguments[0]), global_types: outcome.global_types)
+     }
+   }
+   if let .UnionType(parts) = known {
+@@ -5532,9 +5739,9 @@ pure entry_await(view: EntryEnv, inner: model.ValueExpression, span: model.Span,
+         } else { yield part }
+       }
+     }
+-    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: make_union(awaited))
++    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: make_union(awaited), global_types: outcome.global_types)
+   }
+-  ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: known)
++  ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: known, global_types: outcome.global_types)
+ }
+ 
+ # The single written type name a signature type is, or empty for unions, literals and other forms.
+@@ -5881,12 +6088,14 @@ pure entry_optional_call(view: EntryEnv, callee: model.ValueExpression, argument
+ pure entry_optional_access(view: EntryEnv, inner: model.ValueExpression, member: Str, span: model.Span, depth: Int) -> ExprOutcome {
+   let receiver = entry_expression(view, inner, span, depth + 1)
+   return receiver when receiver.reason != ""
+-  guard let known = receiver.type else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: receiver.diagnostics) }
++  let v1 = absorb_global_types(view, receiver.global_types)
++  guard let known = receiver.type else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: receiver.diagnostics, global_types: receiver.global_types) }
+   let stripped = strip_nullable(known)
+-  let accessed = entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: stripped), member, span)
+-  return ExprOutcome(reason: accessed.reason, at: accessed.at, diagnostics: accessed.diagnostics) when accessed.reason != ""
+-  guard let value = accessed.type else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: accessed.diagnostics) }
+-  ExprOutcome(reason: "", diagnostics: accessed.diagnostics, type: make_union([value, .NamedType(["undefined"], [])]))
++  let accessed = entry_member(v1, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: stripped, global_types: receiver.global_types), member, span)
++  let gc = merge_gc(receiver.global_types, accessed.global_types)
++  return ExprOutcome(reason: accessed.reason, at: accessed.at, diagnostics: accessed.diagnostics, global_types: gc) when accessed.reason != ""
++  guard let value = accessed.type else { return ExprOutcome(reason: "entry expression", at: span, diagnostics: accessed.diagnostics, global_types: gc) }
++  ExprOutcome(reason: "", diagnostics: accessed.diagnostics, type: make_union([value, .NamedType(["undefined"], [])]), global_types: gc)
+ }
+ 
+ # An `as` assertion keeps the asserted type when the expression's type and the asserted type are comparable in either direction.
+@@ -5912,23 +6121,24 @@ pure entry_assertion(view: EntryEnv, inner: model.ValueExpression, written: mode
+   let outcome = entry_expression(view, inner, span, depth + 1)
+   return outcome when outcome.reason != ""
+   return outcome when written == .NamedType(["const"], [])
+-  if annotation_problem(written, view.scope, 0) != null {
+-    return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics)
++  let v1 = absorb_global_types(view, outcome.global_types)
++  if annotation_problem(written, v1.scope, 0) != null {
++    return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+   }
+-  let asserted = normalize_object_type(expand_annotation(view, written))
++  let asserted = normalize_object_type(expand_annotation(v1, written))
+   let known = outcome.type ?? .NamedType(["any"], [])
+-  guard let to_asserted = declared_compare(view, known, asserted) else {
+-    return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics)
++  guard let to_asserted = declared_compare(v1, known, asserted) else {
++    return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+   }
+   if ! to_asserted {
+-    guard let from_asserted = declared_compare(view, asserted, known) else {
+-      return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics)
++    guard let from_asserted = declared_compare(v1, asserted, known) else {
++      return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+     }
+     if ! from_asserted {
+-      return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics)
++      return ExprOutcome(reason: "entry expression", at: span, diagnostics: outcome.diagnostics, global_types: outcome.global_types)
+     }
+   }
+-  ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: asserted)
++  ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: asserted, global_types: outcome.global_types)
+ }
+ 
+ # A prefix or postfix increment or decrement has numeric type after its operand checks.
+@@ -6339,25 +6549,29 @@ pure entry_construct(view: EntryEnv, callee: model.ValueExpression, arguments: L
+         return entry_parameter_call(view, parameters, result, at, items, spans, span, depth + 1)
+       }
+     }
+-    if let instance = declared_instance(view, name) {
++    let df = fetch_declared_instance(view, name)
++    let df_gc: GlobalCache? = if df.grown { df.cache } else { null }
++    let v1 = absorb_global_types(view, df_gc)
++    if let instance = df.instance {
+       let constructors = instance_construct_signatures(instance, 0)
+       if !constructors.is_empty() {
+         let items = arguments ?? []
+-        let at = name_token(view.text, span, "", name, false) ?? span
+-        let site = entry_span_site(view.entry, span, at)
++        let at = name_token(v1.text, span, "", name, false) ?? span
++        let site = entry_span_site(v1.entry, span, at)
+         var argument_spans: List[model.Span] = []
+         var supplied: List[model.CallTypeArgument] = []
+         if let found = site {
+           argument_spans = found.arguments
+           supplied = found.type_arguments
+         }
+-        let outcome = entry_overload_call(view, at, constructors, instance.types, items, argument_spans, supplied, span, depth + 1)
++        let outcome = entry_overload_call(v1, at, constructors, instance.types, items, argument_spans, supplied, span, depth + 1)
++        let gc = merge_gc(df_gc, outcome.global_types)
+         if outcome.reason != "" {
+           var failed = at
+           if let given = outcome.at { failed = given }
+-          return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: outcome.diagnostics)
++          return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: outcome.diagnostics, global_types: gc)
+         }
+-        return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: outcome.type, instance: outcome.instance)
++        return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: outcome.type, instance: outcome.instance, global_types: gc)
+       }
+     }
+     if name == "Promise" and environment.value_known(view.env, name) {
+@@ -6583,44 +6797,54 @@ pure entry_named_call(view: EntryEnv, name: Str, arguments: List[model.ValueExpr
+     if let site = entry_span_site(view.entry, span, at) { supplied = site.type_arguments }
+     return entry_function_check(view, handler_type(handler), at, arguments, spans, span, depth + 1, supplied)
+   }
+-  if let declared = declared_instance(view, name) {
++  let df = fetch_declared_instance(view, name)
++  let gc1: GlobalCache? = if df.grown { df.cache } else { null }
++  let v1 = absorb_global_types(view, gc1)
++  if let declared = df.instance {
+     let call_signatures = instance_call_signatures(declared, 0)
+     if !call_signatures.is_empty() {
+-      let site = entry_span_site(view.entry, span, at)
++      let site = entry_span_site(v1.entry, span, at)
+       var argument_spans: List[model.Span] = []
+       var supplied: List[model.CallTypeArgument] = []
+       if let found = site {
+         argument_spans = found.arguments
+         supplied = found.type_arguments
+       }
+-      let outcome = entry_overload_call(view, at, call_signatures, declared.types, arguments, argument_spans, supplied, span, depth + 1)
++      let outcome = entry_overload_call(v1, at, call_signatures, declared.types, arguments, argument_spans, supplied, span, depth + 1)
++      let gc = merge_gc(gc1, outcome.global_types)
+       if outcome.reason != "" {
+         var failed = at
+         if let given = outcome.at { failed = given }
+-        return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: outcome.diagnostics)
++        return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: outcome.diagnostics, global_types: gc)
+       }
+-      let chained = chained_instance(declared.types, view.ids, outcome.type)
+-      return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: outcome.type, instance: chained)
++      let chained = chained_instance(declared.types, v1.ids, outcome.type)
++      return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: outcome.type, instance: chained, global_types: gc)
+     }
+   }
+-  let declared_functions = declared_function_signatures(view, name)
++  let vtf = fetch_global_value_types(v1, name)
++  let gc2 = merge_gc(gc1, if vtf.grown { vtf.cache } else { null })
++  let v2 = absorb_global_types(v1, gc2)
++  let declared_functions = declared_function_signatures_from(vtf.values)
+   if !declared_functions.is_empty() {
+-    let site = entry_span_site(view.entry, span, at)
++    let site = entry_span_site(v2.entry, span, at)
+     var argument_spans: List[model.Span] = []
+     var supplied: List[model.CallTypeArgument] = []
+     if let found = site {
+       argument_spans = found.arguments
+       supplied = found.type_arguments
+     }
+-    let types = declared_function_types(view, declared_functions)
+-    let outcome = entry_overload_call(view, at, declared_functions, types, arguments, argument_spans, supplied, span, depth + 1)
++    let ltf = fetch_declared_function_types(v2, declared_functions)
++    let gc3 = merge_gc(gc2, if ltf.grown { ltf.cache } else { null })
++    let v3 = absorb_global_types(v2, gc3)
++    let outcome = entry_overload_call(v3, at, declared_functions, ltf.types, arguments, argument_spans, supplied, span, depth + 1)
++    let gc = merge_gc(gc3, outcome.global_types)
+     if outcome.reason != "" {
+       var failed = at
+       if let given = outcome.at { failed = given }
+-      return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: outcome.diagnostics)
++      return ExprOutcome(reason: outcome.reason, at: failed, diagnostics: outcome.diagnostics, global_types: gc)
+     }
+-    let chained = chained_instance(types, view.ids, outcome.type)
+-    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: outcome.type, instance: chained)
++    let chained = chained_instance(ltf.types, v3.ids, outcome.type)
++    return ExprOutcome(reason: "", diagnostics: outcome.diagnostics, type: outcome.type, instance: chained, global_types: gc)
+   }
+   if environment.value_known(view.env, name) {
+     if let known = global_value_type(name) {
+@@ -6852,7 +7076,7 @@ pure entry_function_body(view: EntryEnv, function: model.FunctionValue, span: mo
+   }
+   if let .Concise(expression) = function.body {
+     let outcome = entry_expression(inner, expression, span, depth + 1)
+-    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: [@bound.diagnostics, @outcome.diagnostics], env: inner)
++    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: [@bound.diagnostics, @outcome.diagnostics], env: absorb_global_types(inner, outcome.global_types))
+   }
+   BodyOutcome(reason: "entry function body", at: span, diagnostics: bound.diagnostics, env: inner)
+ }
+@@ -6889,93 +7113,105 @@ type ReturnOutcome = {
+ pure entry_returns(view: EntryEnv, statement: model.FunctionStatement, span: model.Span, depth: Int, found: List[model.SignatureType]) -> ReturnOutcome {
+   if let .ReturnValue(expression) = statement {
+     let outcome = entry_expression(view, expression, span, depth + 1)
++    let next_env = absorb_global_types(view, outcome.global_types)
+     if outcome.reason != "" {
+       var at = span
+       if let given = outcome.at { at = given }
+-      return ReturnOutcome(reason: outcome.reason, at:, diagnostics: outcome.diagnostics, types: found, env: view)
++      return ReturnOutcome(reason: outcome.reason, at:, diagnostics: outcome.diagnostics, types: found, env: next_env)
+     }
+     let types = if let known = outcome.type { [@found, known] } else { found }
+-    return ReturnOutcome(reason: "", diagnostics: outcome.diagnostics, types:, env: view)
++    return ReturnOutcome(reason: "", diagnostics: outcome.diagnostics, types:, env: next_env)
+   }
+   if let .IfElse(condition, then_suite, else_suite) = statement {
+     let checked = entry_expression(view, condition, span, depth + 1)
++    let v1 = absorb_global_types(view, checked.global_types)
+     if checked.reason != "" {
+       var at = span
+       if let given = checked.at { at = given }
+-      return ReturnOutcome(reason: checked.reason, at:, diagnostics: checked.diagnostics, types: found, env: view)
++      return ReturnOutcome(reason: checked.reason, at:, diagnostics: checked.diagnostics, types: found, env: v1)
+     }
+-    let yes = entry_suite_returns(narrowed_condition(view, condition, true), then_suite, span, depth + 1, found)
++    let yes = entry_suite_returns(narrowed_condition(v1, condition, true), then_suite, span, depth + 1, found)
++    let v2 = with_global_types(v1, yes.env.global_types)
+     if yes.reason != "" {
+-      return ReturnOutcome(reason: yes.reason, at: yes.at, diagnostics: [@checked.diagnostics, @yes.diagnostics], types: yes.types, env: view)
++      return ReturnOutcome(reason: yes.reason, at: yes.at, diagnostics: [@checked.diagnostics, @yes.diagnostics], types: yes.types, env: v2)
+     }
+-    let narrowed_no = narrowed_condition(view, condition, false)
++    let narrowed_no = narrowed_condition(v2, condition, false)
+     let no = entry_suite_returns(narrowed_no, else_suite, span, depth + 1, yes.types)
++    let v3 = with_global_types(v2, no.env.global_types)
+     if no.reason != "" {
+-      return ReturnOutcome(reason: no.reason, at: no.at, diagnostics: [@checked.diagnostics, @yes.diagnostics, @no.diagnostics], types: no.types, env: view)
++      return ReturnOutcome(reason: no.reason, at: no.at, diagnostics: [@checked.diagnostics, @yes.diagnostics, @no.diagnostics], types: no.types, env: v3)
+     }
+     let diagnostics = [@checked.diagnostics, @yes.diagnostics, @no.diagnostics]
+-    if else_suite.statements.is_empty() and suite_exits(then_suite) { return ReturnOutcome(reason: "", diagnostics:, types: no.types, env: narrowed_no) }
+-    if then_suite.statements.is_empty() and suite_exits(else_suite) { return ReturnOutcome(reason: "", diagnostics:, types: no.types, env: narrowed_condition(view, condition, true)) }
++    if else_suite.statements.is_empty() and suite_exits(then_suite) { return ReturnOutcome(reason: "", diagnostics:, types: no.types, env: with_global_types(narrowed_no, no.env.global_types)) }
++    if then_suite.statements.is_empty() and suite_exits(else_suite) { return ReturnOutcome(reason: "", diagnostics:, types: no.types, env: narrowed_condition(v3, condition, true)) }
+     return ReturnOutcome(reason: "", diagnostics:, types: no.types, env: no.env)
+   }
+   if let .Conditional(condition, body) = statement {
+     let checked = entry_expression(view, condition, span, depth + 1)
++    let v1 = absorb_global_types(view, checked.global_types)
+     if checked.reason != "" {
+       var at = span
+       if let given = checked.at { at = given }
+-      return ReturnOutcome(reason: checked.reason, at:, diagnostics: checked.diagnostics, types: found, env: view)
++      return ReturnOutcome(reason: checked.reason, at:, diagnostics: checked.diagnostics, types: found, env: v1)
+     }
+-    let narrowed_yes = narrowed_condition(view, condition, true)
++    let narrowed_yes = narrowed_condition(v1, condition, true)
+     let walked = entry_suite_returns(narrowed_yes, body, span, depth + 1, found)
+     if walked.reason != "" { return ReturnOutcome(reason: walked.reason, at: walked.at, diagnostics: [@checked.diagnostics, @walked.diagnostics], types: walked.types, env: walked.env) }
+-    if suite_exits(body) { return ReturnOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], types: walked.types, env: narrowed_condition(view, condition, false)) }
+-    return ReturnOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], types: walked.types, env: settle_branch_env(view, narrowed_yes, walked.env))
++    if suite_exits(body) { return ReturnOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], types: walked.types, env: narrowed_condition(with_global_types(v1, walked.env.global_types), condition, false)) }
++    return ReturnOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], types: walked.types, env: settle_branch_env(v1, narrowed_yes, walked.env))
+   }
+   if let .While(condition, body) = statement {
+     let checked = entry_expression(view, condition, span, depth + 1)
+-    if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, types: found, env: view) }
+-    let walked = entry_suite_returns(view, body, span, depth + 1, found)
++    let v1 = absorb_global_types(view, checked.global_types)
++    if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, types: found, env: v1) }
++    let walked = entry_suite_returns(v1, body, span, depth + 1, found)
+     return ReturnOutcome(reason: walked.reason, at: walked.at, diagnostics: [@checked.diagnostics, @walked.diagnostics], types: walked.types, env: walked.env)
+   }
+   if let .ForLoop(init, condition, update, body) = statement {
+     let started = entry_loop_init(view, init, span, depth + 1)
+     if started.reason != "" { return ReturnOutcome(reason: started.reason, at: started.at, diagnostics: started.diagnostics, types: found, env: started.env) }
+     var diagnostics = started.diagnostics
++    var cur = started.env
+     if let test = condition {
+-      let checked = entry_expression(started.env, test, span, depth + 1)
++      let checked = entry_expression(cur, test, span, depth + 1)
++      cur = absorb_global_types(cur, checked.global_types)
+       diagnostics = [@diagnostics, @checked.diagnostics]
+-      if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics:, types: found, env: started.env) }
++      if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics:, types: found, env: cur) }
+     }
+     if let step = update {
+-      let checked = entry_expression(started.env, step, span, depth + 1)
++      let checked = entry_expression(cur, step, span, depth + 1)
++      cur = absorb_global_types(cur, checked.global_types)
+       diagnostics = [@diagnostics, @checked.diagnostics]
+-      if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics:, types: found, env: started.env) }
++      if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics:, types: found, env: cur) }
+     }
+-    let walked = entry_suite_returns(started.env, body, span, depth + 1, found)
++    let walked = entry_suite_returns(cur, body, span, depth + 1, found)
+     return ReturnOutcome(reason: walked.reason, at: walked.at, diagnostics: [@diagnostics, @walked.diagnostics], types: walked.types, env: walked.env)
+   }
+   if let .ForEach(_, target, iterable, body) = statement {
+     let source = entry_expression(view, iterable, span, depth + 1)
+-    if source.reason != "" { return ReturnOutcome(reason: source.reason, at: source.at, diagnostics: source.diagnostics, types: found, env: view) }
++    let v1 = absorb_global_types(view, source.global_types)
++    if source.reason != "" { return ReturnOutcome(reason: source.reason, at: source.at, diagnostics: source.diagnostics, types: found, env: v1) }
+     let item = destructured_type(source.type ?? .NamedType(["any"], []), 0)
+-    let bound = entry_loop_target(view, target, item, span, depth + 1)
+-    if bound.reason != "" { return ReturnOutcome(reason: bound.reason, at: bound.at, diagnostics: [@source.diagnostics, @bound.diagnostics], types: found, env: view) }
++    let bound = entry_loop_target(v1, target, item, span, depth + 1)
++    if bound.reason != "" { return ReturnOutcome(reason: bound.reason, at: bound.at, diagnostics: [@source.diagnostics, @bound.diagnostics], types: found, env: v1) }
+     let walked = entry_suite_returns(bound.env, body, span, depth + 1, found)
+     return ReturnOutcome(reason: walked.reason, at: walked.at, diagnostics: [@source.diagnostics, @bound.diagnostics, @walked.diagnostics], types: walked.types, env: walked.env)
+   }
+   if let .Switch(subject, clauses) = statement {
+     let checked = entry_expression(view, subject, span, depth + 1)
+-    if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, types: found, env: view) }
+-    var state = view
+-    var clause_view = view
++    let v1 = absorb_global_types(view, checked.global_types)
++    if checked.reason != "" { return ReturnOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, types: found, env: v1) }
++    var state = v1
++    var clause_view = v1
+     var types = found
+     var diagnostics = checked.diagnostics
+     for clause in clauses {
+       if let .Case(test) = clause {
+         let outcome = entry_expression(state, test, span, depth + 1)
++        state = absorb_global_types(state, outcome.global_types)
+         diagnostics = [@diagnostics, @outcome.diagnostics]
+-        if outcome.reason != "" { return ReturnOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, types:, env: view) }
+-        if let narrowed = narrowed_switch_clause(view, subject, test) { clause_view = narrowed } else { clause_view = state }
++        if outcome.reason != "" { return ReturnOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, types:, env: state) }
++        if let narrowed = narrowed_switch_clause(with_global_types(v1, state.global_types), subject, test) { clause_view = narrowed } else { clause_view = state }
+         continue
+       }
+       continue when clause == .DefaultCase
+@@ -6990,7 +7226,7 @@ pure entry_returns(view: EntryEnv, statement: model.FunctionStatement, span: mod
+   }
+   if let .NestedBlock(suite) = statement { return entry_suite_returns(view, suite, span, depth + 1, found) }
+   let part = entry_statement(view, statement, span, depth + 1)
+-  if part.reason != "" { return ReturnOutcome(reason: part.reason, at: part.at, diagnostics: part.diagnostics, types: found, env: view) }
++  if part.reason != "" { return ReturnOutcome(reason: part.reason, at: part.at, diagnostics: part.diagnostics, types: found, env: with_global_types(view, part.env.global_types)) }
+   ReturnOutcome(reason: "", diagnostics: part.diagnostics, types: found, env: part.env)
+ }
+ 
+@@ -7033,23 +7269,25 @@ pure entry_function_result(view: EntryEnv, function: model.FunctionValue, span:
+     walked = entry_suite_returns(inner, suite, span, depth + 1, [])
+   } else if let .Concise(expression) = function.body {
+     let outcome = entry_expression(inner, expression, span, depth + 1)
++    let after_env = absorb_global_types(inner, outcome.global_types)
+     if outcome.reason != "" {
+       var at = span
+       if let given = outcome.at { at = given }
+-      return ReturnOutcome(reason: outcome.reason, at:, diagnostics: [@bound.diagnostics, @outcome.diagnostics], types: [], env: inner)
++      return ReturnOutcome(reason: outcome.reason, at:, diagnostics: [@bound.diagnostics, @outcome.diagnostics], types: [], env: after_env)
+     }
+     let types: List[model.SignatureType] = if let known = outcome.type { [known] } else { [] }
+-    walked = ReturnOutcome(reason: "", diagnostics: outcome.diagnostics, types:, env: inner)
++    walked = ReturnOutcome(reason: "", diagnostics: outcome.diagnostics, types:, env: after_env)
+   }
++  let final_env = with_global_types(inner, walked.env.global_types)
+   let diagnostics = [@bound.diagnostics, @walked.diagnostics]
+   if walked.reason != "" {
+-    return ReturnOutcome(reason: walked.reason, at: walked.at, diagnostics:, types: [], env: inner)
++    return ReturnOutcome(reason: walked.reason, at: walked.at, diagnostics:, types: [], env: final_env)
+   }
+   if let annotated = function.result {
+-    return ReturnOutcome(reason: "", diagnostics:, types: [annotated], env: inner)
++    return ReturnOutcome(reason: "", diagnostics:, types: [annotated], env: final_env)
+   }
+   let widened = [widened_type(item) for item in walked.types]
+-  ReturnOutcome(reason: "", diagnostics:, types: widened, env: inner)
++  ReturnOutcome(reason: "", diagnostics:, types: widened, env: final_env)
+ }
+ 
+ pure entry_declarator(view: EntryEnv, kind: model.VariableKind, declarator: model.Declarator, span: model.Span, depth: Int) -> BodyOutcome {
+@@ -7057,19 +7295,20 @@ pure entry_declarator(view: EntryEnv, kind: model.VariableKind, declarator: mode
+     return BodyOutcome(reason: "entry declaration", at: span, diagnostics: [], env: view) when declarator.annotation != null
+     guard let initializer = declarator.initializer else { return BodyOutcome(reason: "entry declaration", at: span, diagnostics: [], env: view) }
+     let outcome = entry_expression(view, initializer, span, depth + 1)
+-    if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view) }
++    let v1 = absorb_global_types(view, outcome.global_types)
++    if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: v1) }
+     let source = outcome.type ?? .NamedType(["any"], [])
+-    var locals = view.locals
++    var locals = v1.locals
+     for i in range(elements.len()) {
+       let element = elements[i]
+       guard let target = element.target else { continue }
+       if let .NamePattern(name) = target {
+         locals[name] = LocalBinding(destructured_type(source, i))
+       } else {
+-        return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: view)
++        return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: v1)
+       }
+     }
+-    return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, locals))
++    return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(v1, locals))
+   }
+   var name = ""
+   if let .NamePattern(written) = declarator.target { name = written }
+@@ -7091,33 +7330,34 @@ pure entry_declarator(view: EntryEnv, kind: model.VariableKind, declarator: mode
+             init_view = with_locals(view, locals)
+           }
+           let outcome = entry_expression(init_view, initializer, span, depth + 1)
+-          if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view) }
++          let v1 = absorb_global_types(view, outcome.global_types)
++          if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: v1) }
+           guard let known = outcome.type else {
+-            var locals = view.locals
++            var locals = v1.locals
+             locals[name] = LocalBinding(annotation)
+-            return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, locals))
++            return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(v1, locals))
+           }
+           var assigned = known
+-          var ok = declared_compare(view, assigned, checked)
++          var ok = declared_compare(v1, assigned, checked)
+           if ok != true {
+-            if let contextual = contextual_type(view, initializer, checked, span, depth + 1) {
+-              if declared_compare(view, contextual, checked) == true {
++            if let contextual = contextual_type(v1, initializer, checked, span, depth + 1) {
++              if declared_compare(v1, contextual, checked) == true {
+                 assigned = contextual
+                 ok = true
+               }
+             }
+           }
+           guard let accepted = ok else {
+-            return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: view)
++            return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: v1)
+           }
+           if ! accepted {
+-            let at = name_token(view.text, span, "", name, false) ?? span
++            let at = name_token(v1.text, span, "", name, false) ?? span
+             let message = f"Type '{assignment_display(known, annotation)}' is not assignable to type '{type_display(annotation, false, 0)}'."
+-            return BodyOutcome(reason: "", diagnostics: [@outcome.diagnostics, problem(view.file, at, "TS2322", message)], env: view)
++            return BodyOutcome(reason: "", diagnostics: [@outcome.diagnostics, problem(v1.file, at, "TS2322", message)], env: v1)
+           }
+-          var locals = view.locals
++          var locals = v1.locals
+           locals[name] = LocalBinding(type: checked, wide: checked)
+-          return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, locals))
++          return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(v1, locals))
+         }
+       }
+       var locals = view.locals
+@@ -7133,19 +7373,20 @@ pure entry_declarator(view: EntryEnv, kind: model.VariableKind, declarator: mode
+         }
+       }
+       let outcome = entry_expression(view, initializer, span, depth + 1)
+-      if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view) }
++      let v1 = absorb_global_types(view, outcome.global_types)
++      if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: v1) }
+       guard let inferred = outcome.type else {
+-        return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: view) when outcome.diagnostics.is_empty()
+-        var locals = view.locals
++        return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: v1) when outcome.diagnostics.is_empty()
++        var locals = v1.locals
+         locals[name] = LocalBinding(.NamedType(["any"], []))
+-        return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, locals))
++        return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(v1, locals))
+       }
+       var known = inferred
+       if kind != .Const { known = widened_type(inferred) }
+       if initializer is .ObjectLiteral(_, _) or initializer is .ArrayLiteral(_, _) { known = widen_stored(known) }
+-      var locals = view.locals
++      var locals = v1.locals
+       locals[name] = LocalBinding(type: known, instance: outcome.instance)
+-      return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, locals))
++      return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(v1, locals))
+     }
+   BodyOutcome(reason: "entry declaration", at: span, diagnostics: [], env: view)
+ }
+@@ -7592,7 +7833,7 @@ pure settle_branch_env(view: EntryEnv, narrowed: EntryEnv, walked: EntryEnv) ->
+ pure entry_statement(view: EntryEnv, statement: model.FunctionStatement, span: model.Span, depth: Int) -> BodyOutcome {
+   if let .Evaluate(expression) = statement {
+     let outcome = entry_expression(view, expression, span, depth + 1)
+-    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view)
++    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: absorb_global_types(view, outcome.global_types))
+   }
+   if let .Declaration(kind, declarators) = statement {
+     var state = view
+@@ -7610,79 +7851,86 @@ pure entry_statement(view: EntryEnv, statement: model.FunctionStatement, span: m
+   if let .Reassign(name, expression) = statement {
+     guard let current = view.locals.get(name) else { return BodyOutcome(reason: "entry assignment", at: span, diagnostics: [], env: view) }
+     let outcome = entry_expression(view, expression, span, depth + 1)
+-    if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view) }
+-    guard let known = outcome.type else { return BodyOutcome(reason: "entry assignment", at: span, diagnostics: outcome.diagnostics, env: view) }
++    let v1 = absorb_global_types(view, outcome.global_types)
++    if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: v1) }
++    guard let known = outcome.type else { return BodyOutcome(reason: "entry assignment", at: span, diagnostics: outcome.diagnostics, env: v1) }
+     let declared_type = current.wide ?? current.type
+     var assigned = known
+-    var ok = declared_compare(view, assigned, declared_type)
++    var ok = declared_compare(v1, assigned, declared_type)
+     if ok != true {
+-      if let contextual = contextual_type(view, expression, declared_type, span, depth + 1) {
+-        if declared_compare(view, contextual, declared_type) == true {
++      if let contextual = contextual_type(v1, expression, declared_type, span, depth + 1) {
++        if declared_compare(v1, contextual, declared_type) == true {
+           assigned = contextual
+           ok = true
+         }
+       }
+     }
+     guard let accepted = ok else {
+-      return BodyOutcome(reason: "entry assignment", at: span, diagnostics: outcome.diagnostics, env: view)
++      return BodyOutcome(reason: "entry assignment", at: span, diagnostics: outcome.diagnostics, env: v1)
+     }
+     if ! accepted {
+-      let at = name_token(view.text, span, "", name, false) ?? span
++      let at = name_token(v1.text, span, "", name, false) ?? span
+       let message = f"Type '{assignment_display(known, declared_type)}' is not assignable to type '{type_display(declared_type, false, 0)}'."
+-      return BodyOutcome(reason: "", diagnostics: [@outcome.diagnostics, problem(view.file, at, "TS2322", message)], env: view)
++      return BodyOutcome(reason: "", diagnostics: [@outcome.diagnostics, problem(v1.file, at, "TS2322", message)], env: v1)
+     }
+     # Assigning a narrower value narrows the local for the rest of the flow while the declared type stays the assignment target.
+-    var next = view.locals
++    var next = v1.locals
+     var kept_instance = current.instance
+     if let given = outcome.instance { kept_instance = given }
+     next[name] = LocalBinding(type: assigned, instance: kept_instance, wide: current.wide ?? current.type)
+-    return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, next))
++    return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(v1, next))
+   }
+   if let .ReturnValue(expression) = statement {
+     let outcome = entry_expression(view, expression, span, depth + 1)
+-    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view)
++    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: absorb_global_types(view, outcome.global_types))
+   }
+   if let .ThrowValue(expression) = statement {
+     let outcome = entry_expression(view, expression, span, depth + 1)
+-    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view)
++    return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: absorb_global_types(view, outcome.global_types))
+   }
+   if let .IfElse(condition, then_suite, else_suite) = statement {
+     let checked = entry_expression(view, condition, span, depth + 1)
+-    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: view) }
+-    let narrowed_yes = narrowed_condition(view, condition, true)
++    let v1 = absorb_global_types(view, checked.global_types)
++    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: v1) }
++    let narrowed_yes = narrowed_condition(v1, condition, true)
+     let yes = entry_suite(narrowed_yes, then_suite, span, depth + 1)
+-    if yes.reason != "" { return BodyOutcome(reason: yes.reason, at: yes.at, diagnostics: [@checked.diagnostics, @yes.diagnostics], env: view) }
+-    let narrowed_no = narrowed_condition(view, condition, false)
++    let v2 = with_global_types(v1, yes.env.global_types)
++    if yes.reason != "" { return BodyOutcome(reason: yes.reason, at: yes.at, diagnostics: [@checked.diagnostics, @yes.diagnostics], env: v2) }
++    let narrowed_no = narrowed_condition(v2, condition, false)
+     let no = entry_suite(narrowed_no, else_suite, span, depth + 1)
+-    if no.reason != "" { return BodyOutcome(reason: no.reason, at: no.at, diagnostics: [@checked.diagnostics, @yes.diagnostics, @no.diagnostics], env: view) }
++    let v3 = with_global_types(v2, no.env.global_types)
++    if no.reason != "" { return BodyOutcome(reason: no.reason, at: no.at, diagnostics: [@checked.diagnostics, @yes.diagnostics, @no.diagnostics], env: v3) }
+     let diagnostics = [@checked.diagnostics, @yes.diagnostics, @no.diagnostics]
+     # An if whose branch exits narrows the flow after it by the opposite direction of the guard.
+-    if else_suite.statements.is_empty() and suite_exits(then_suite) { return BodyOutcome(reason: "", diagnostics:, env: narrowed_no) }
+-    if then_suite.statements.is_empty() and suite_exits(else_suite) { return BodyOutcome(reason: "", diagnostics:, env: narrowed_yes) }
+-    return BodyOutcome(reason: "", diagnostics:, env: settle_branch_env(view, narrowed_no, no.env))
++    if else_suite.statements.is_empty() and suite_exits(then_suite) { return BodyOutcome(reason: "", diagnostics:, env: with_global_types(narrowed_no, no.env.global_types)) }
++    if then_suite.statements.is_empty() and suite_exits(else_suite) { return BodyOutcome(reason: "", diagnostics:, env: with_global_types(narrowed_yes, no.env.global_types)) }
++    return BodyOutcome(reason: "", diagnostics:, env: settle_branch_env(v3, narrowed_no, no.env))
+   }
+   if let .Conditional(condition, body) = statement {
+     let checked = entry_expression(view, condition, span, depth + 1)
+-    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: view) }
+-    let narrowed_yes = narrowed_condition(view, condition, true)
++    let v1 = absorb_global_types(view, checked.global_types)
++    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: v1) }
++    let narrowed_yes = narrowed_condition(v1, condition, true)
+     let walked = entry_suite(narrowed_yes, body, span, depth + 1)
+     if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics: [@checked.diagnostics, @walked.diagnostics], env: walked.env) }
+-    if suite_exits(body) { return BodyOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], env: narrowed_condition(view, condition, false)) }
+-    return BodyOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], env: settle_branch_env(view, narrowed_yes, walked.env))
++    if suite_exits(body) { return BodyOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], env: narrowed_condition(with_global_types(v1, walked.env.global_types), condition, false)) }
++    return BodyOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], env: settle_branch_env(v1, narrowed_yes, walked.env))
+   }
+   if let .While(condition, body) = statement {
+     let checked = entry_expression(view, condition, span, depth + 1)
+-    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: view) }
+-    let walked = entry_suite(view, body, span, depth + 1)
+-    if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics: [@checked.diagnostics, @walked.diagnostics], env: view) }
++    let v1 = absorb_global_types(view, checked.global_types)
++    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: v1) }
++    let walked = entry_suite(v1, body, span, depth + 1)
++    if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics: [@checked.diagnostics, @walked.diagnostics], env: with_global_types(v1, walked.env.global_types)) }
+     return BodyOutcome(reason: "", diagnostics: [@checked.diagnostics, @walked.diagnostics], env: walked.env)
+   }
+   if let .DoWhile(body, condition) = statement {
+     let walked = entry_suite(view, body, span, depth + 1)
+-    if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics: walked.diagnostics, env: view) }
++    if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics: walked.diagnostics, env: with_global_types(view, walked.env.global_types)) }
+     let checked = entry_expression(walked.env, condition, span, depth + 1)
+-    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: [@walked.diagnostics, @checked.diagnostics], env: view) }
+-    return BodyOutcome(reason: "", diagnostics: [@walked.diagnostics, @checked.diagnostics], env: walked.env)
++    let final_env = absorb_global_types(walked.env, checked.global_types)
++    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: [@walked.diagnostics, @checked.diagnostics], env: final_env) }
++    return BodyOutcome(reason: "", diagnostics: [@walked.diagnostics, @checked.diagnostics], env: final_env)
+   }
+   if let .ForLoop(init, condition, update, body) = statement {
+     let started = entry_loop_init(view, init, span, depth + 1)
+@@ -7691,11 +7939,13 @@ pure entry_statement(view: EntryEnv, statement: model.FunctionStatement, span: m
+     var state = started.env
+     if let test = condition {
+       let checked = entry_expression(state, test, span, depth + 1)
++      state = absorb_global_types(state, checked.global_types)
+       diagnostics = [@diagnostics, @checked.diagnostics]
+       if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics:, env: state) }
+     }
+     if let step = update {
+       let checked = entry_expression(state, step, span, depth + 1)
++      state = absorb_global_types(state, checked.global_types)
+       diagnostics = [@diagnostics, @checked.diagnostics]
+       if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics:, env: state) }
+     }
+@@ -7706,10 +7956,11 @@ pure entry_statement(view: EntryEnv, statement: model.FunctionStatement, span: m
+   }
+   if let .ForEach(_, target, iterable, body) = statement {
+     let source = entry_expression(view, iterable, span, depth + 1)
+-    if source.reason != "" { return BodyOutcome(reason: source.reason, at: source.at, diagnostics: source.diagnostics, env: view) }
++    let v1 = absorb_global_types(view, source.global_types)
++    if source.reason != "" { return BodyOutcome(reason: source.reason, at: source.at, diagnostics: source.diagnostics, env: v1) }
+     let item = destructured_type(source.type ?? .NamedType(["any"], []), 0)
+-    let bound = entry_loop_target(view, target, item, span, depth + 1)
+-    if bound.reason != "" { return BodyOutcome(reason: bound.reason, at: bound.at, diagnostics: [@source.diagnostics, @bound.diagnostics], env: view) }
++    let bound = entry_loop_target(v1, target, item, span, depth + 1)
++    if bound.reason != "" { return BodyOutcome(reason: bound.reason, at: bound.at, diagnostics: [@source.diagnostics, @bound.diagnostics], env: v1) }
+     let walked = entry_suite(bound.env, body, span, depth + 1)
+     if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics: [@source.diagnostics, @bound.diagnostics, @walked.diagnostics], env: walked.env) }
+     return BodyOutcome(reason: "", diagnostics: [@source.diagnostics, @bound.diagnostics, @walked.diagnostics], env: walked.env)
+@@ -7717,31 +7968,33 @@ pure entry_statement(view: EntryEnv, statement: model.FunctionStatement, span: m
+   if statement is .Break or statement is .Continue { return BodyOutcome(reason: "", diagnostics: [], env: view) }
+   if let .Switch(subject, clauses) = statement {
+     let checked = entry_expression(view, subject, span, depth + 1)
+-    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: view) }
+-    var state = view
+-    var clause_view = view
++    let v1 = absorb_global_types(view, checked.global_types)
++    if checked.reason != "" { return BodyOutcome(reason: checked.reason, at: checked.at, diagnostics: checked.diagnostics, env: v1) }
++    var state = v1
++    var clause_view = v1
+     var diagnostics = checked.diagnostics
+     var cursor = span.start
+     for clause in clauses {
+       if let .Case(test) = clause {
+         let outcome = entry_expression(state, test, span, depth + 1)
++        state = absorb_global_types(state, outcome.global_types)
+         diagnostics = [@diagnostics, @outcome.diagnostics]
+-        if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, env: view) }
+-        if let narrowed = narrowed_switch_clause(view, subject, test) { clause_view = narrowed } else { clause_view = state }
++        if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics:, env: state) }
++        if let narrowed = narrowed_switch_clause(with_global_types(v1, state.global_types), subject, test) { clause_view = narrowed } else { clause_view = state }
+         continue
+       }
+       continue when clause == .DefaultCase
+       let anchor = statement_anchor(clause)
+       var at = span
+       if anchor != "" {
+-        if let token = binder.find_identifier(view.text, cursor, span.end, anchor) {
++        if let token = binder.find_identifier(state.text, cursor, span.end, anchor) {
+           at = model.Span(start: token.start, end: span.end)
+           cursor = token.end
+         }
+       }
+       let walked = entry_statement(clause_view, clause, at, depth + 1)
+       diagnostics = [@diagnostics, @walked.diagnostics]
+-      if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics:, env: view) }
++      if walked.reason != "" { return BodyOutcome(reason: walked.reason, at: walked.at, diagnostics:, env: state) }
+       state = walked.env
+       clause_view = state
+     }
+@@ -7982,10 +8235,11 @@ pure callable_instance(instance: InterfaceInstance, depth: Int) -> Bool {
+ # A function declaration in an entry body: its result is the annotation or the union of returned types, and its name binds a function type.
+ pure entry_local_function(view: EntryEnv, function: model.FunctionValue, span: model.Span, depth: Int) -> BodyOutcome {
+   let walked = entry_function_result(view, function, span, depth + 1)
++  let next_view = with_global_types(view, walked.env.global_types)
+   if walked.reason != "" {
+     var at = span
+     if let given = walked.at { at = given }
+-    return BodyOutcome(reason: walked.reason, at:, diagnostics: walked.diagnostics, env: view)
++    return BodyOutcome(reason: walked.reason, at:, diagnostics: walked.diagnostics, env: next_view)
+   }
+   var result: model.SignatureType = .NamedType(["void"], [])
+   if let annotation = function.result {
+@@ -7995,9 +8249,9 @@ pure entry_local_function(view: EntryEnv, function: model.FunctionValue, span: m
+     if function.asynchronous { result = .NamedType(["Promise"], [result]) }
+   }
+   let value = handler_type(EntryFunction(parameters: binding_parameters(function.parameters), result:, type_parameters: function.type_parameters))
+-  var locals = view.locals
++  var locals = next_view.locals
+   if function.name != "" { locals[function.name] = LocalBinding(value) }
+-  BodyOutcome(reason: "", diagnostics: walked.diagnostics, env: with_locals(view, locals))
++  BodyOutcome(reason: "", diagnostics: walked.diagnostics, env: with_locals(next_view, locals))
+ }
+ 
+ # The callable binding a local function's value type describes, for handler bookkeeping at the entry's top level.
+@@ -8012,31 +8266,34 @@ pure entry_handler_of(target: model.SignatureType) -> EntryFunction? {
+ # A try statement walks the try block, then the catch block with its binding typed any, then finally; a failure inside keeps the outer environment.
+ pure entry_try(view: EntryEnv, try_suite: model.Suite, catch_clause: model.CatchClause?, finally_suite: model.Suite?, span: model.Span, depth: Int) -> BodyOutcome {
+   let tried = entry_suite(view, try_suite, span, depth + 1)
+-  if tried.reason != "" { return BodyOutcome(reason: tried.reason, at: tried.at, diagnostics: tried.diagnostics, env: view) }
++  var v = with_global_types(view, tried.env.global_types)
++  if tried.reason != "" { return BodyOutcome(reason: tried.reason, at: tried.at, diagnostics: tried.diagnostics, env: v) }
+   var diagnostics = tried.diagnostics
+   if let clause = catch_clause {
+-    var locals = view.locals
++    var locals = v.locals
+     if let binding = clause.binding {
+       if let .NamePattern(name) = binding { locals[name] = LocalBinding(.NamedType(["any"], [])) }
+     }
+-    let caught = entry_suite(with_locals(view, locals), clause.body, span, depth + 1)
++    let caught = entry_suite(with_locals(v, locals), clause.body, span, depth + 1)
++    v = with_global_types(v, caught.env.global_types)
+     diagnostics = [@diagnostics, @caught.diagnostics]
+     if caught.reason != "" {
+       var at = span
+       if let given = caught.at { at = given }
+-      return BodyOutcome(reason: caught.reason, at:, diagnostics:, env: view)
++      return BodyOutcome(reason: caught.reason, at:, diagnostics:, env: v)
+     }
+   }
+   if let final = finally_suite {
+-    let cleaned = entry_suite(view, final, span, depth + 1)
++    let cleaned = entry_suite(v, final, span, depth + 1)
++    v = with_global_types(v, cleaned.env.global_types)
+     diagnostics = [@diagnostics, @cleaned.diagnostics]
+     if cleaned.reason != "" {
+       var at = span
+       if let given = cleaned.at { at = given }
+-      return BodyOutcome(reason: cleaned.reason, at:, diagnostics:, env: view)
++      return BodyOutcome(reason: cleaned.reason, at:, diagnostics:, env: v)
+     }
+   }
+-  BodyOutcome(reason: "", diagnostics:, env: view)
++  BodyOutcome(reason: "", diagnostics:, env: v)
+ }
+ 
+ type AmbientModuleDecl = {record: model.AmbientModuleRecord, file: model.FileId}
+@@ -10637,71 +10894,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       handlers[stmt.name] = EntryFunction(parameters: binding_parameters(function.parameters), result: declared_result, type_parameters: function.type_parameters)
+     }
+   }
+-  var shared_global_types = LibraryTypes(interfaces: {}, aliases: {})
+-  if !declarations.files.is_empty() {
+-    var seed = HeadCollector(seen: set.empty(), list: [])
+-    for core_name in [
+-      "String", "Number", "Boolean", "Symbol", "BigInt", "Array", "ReadonlyArray",
+-      "Promise", "PromiseLike", "RegExp", "Object", "Function", "Map", "Set", "Error",
+-      "Uint8Array", "ArrayBuffer", "ArrayBufferView", "Response", "Request", "Headers",
+-      "URL", "URLSearchParams", "TextEncoder", "TextDecoder", "JSON", "Math", "Date",
+-      "Console", "Record", "Partial", "Required", "Readonly", "Pick", "Omit",
+-    ] {
+-      if core_name in global_env.types and core_name not in seed.seen {
+-        seed.seen = seed.seen.add(core_name)
+-        seed.list += [core_name]
+-      }
+-    }
+-    for {key: _, value: tmpl} in entry_templates {
+-      for base in tmpl.bases { seed = heads_in_type(base, seed) }
+-      seed = heads_in_members(tmpl.members, seed)
+-    }
+-    for {key: _, value: al} in entry_aliases {
+-      seed = heads_in_type(al.target, seed)
+-    }
+-    for {key: _, value: target} in ambient_typed {
+-      seed = heads_in_type(target, seed)
+-    }
+-    for {key: _, value: handler} in handlers {
+-      for param in handler.parameters { seed = heads_in_type(param.target, seed) }
+-      if let result = handler.result { seed = heads_in_type(result, seed) }
+-    }
+-    let src_len = text.byte_len()
+-    var wi = 0
+-    var seen_words: Set[Str] = set.empty()
+-    while wi < src_len {
+-      let wb = text.byte_at(wi) ?? -1
+-      if (wb >= 65 and wb <= 90) or (wb >= 97 and wb <= 122) or wb == 95 or wb == 36 {
+-        let wstart = wi
+-        wi += 1
+-        while wi < src_len {
+-          let nb = text.byte_at(wi) ?? -1
+-          if (nb >= 65 and nb <= 90) or (nb >= 97 and nb <= 122) or (nb >= 48 and nb <= 57) or nb == 95 or nb == 36 { wi += 1 } else { break }
+-        }
+-        let word = text.byte_slice(wstart, wi - wstart)
+-        if word not in seen_words {
+-          seen_words = seen_words.add(word)
+-          if word in global_env.types and word not in seed.seen {
+-            seed.seen = seed.seen.add(word)
+-            seed.list += [word]
+-          }
+-          if word in global_env.values {
+-            if let vtype = environment_cache.value_named(declarations, word) {
+-              seed = heads_in_type(vtype, seed)
+-            }
+-          }
+-        }
+-      } else {
+-        wi += 1
+-      }
+-    }
+-    let seed_roots: List[Str] = collect {
+-      for cand in seed.list {
+-        yield cand when cand in global_env.types
+-      }
+-    }
+-    shared_global_types = global_library_with_cache(declarations, seed_roots, LibraryTypes(interfaces: {}, aliases: {}), 1024)
+-  }
++  var shared_global_types = GlobalCache()
+   # Top-level variables are visible to functions declared before them: bind each declaration's annotated or inferred type before walking bodies.
+   for stmt in entry.statements {
+     if let .ModuleStatement(_, .Declaration(kind, declarators)) = stmt.kind {
+@@ -10718,6 +10911,10 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+             pre = with_locals(pre, pre_locals)
+           } else if let initializer = declarator.initializer {
+             let outcome = entry_expression(pre, initializer, stmt.span, 0)
++            if let gc = outcome.global_types {
++              shared_global_types = gc
++              pre = with_global_types(pre, gc)
++            }
+             if let known = outcome.type {
+               var stored = known
+               if kind != .Const { stored = widened_type(known) }
+@@ -11016,6 +11213,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       var call_arguments: List[model.ValueExpression] = []
+       if let given = argument { call_arguments = [.Scalar(.NumberLiteral(f"{given}"))] }
+       let outcome = entry_named_call(view, stmt.name, call_arguments, span, 0)
++      if let gc = outcome.global_types { shared_global_types = gc }
+       # An unsupported top-level statement keeps the statement span the entry walker always reported.
+       return unsupported(file, span, outcome.reason) when outcome.reason != ""
+       diagnostics += outcome.diagnostics
+@@ -11048,6 +11246,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+         handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+       )
+       let outcome = entry_expression(view, expression, span, 0)
++      if let gc = outcome.global_types { shared_global_types = gc }
+       if outcome.reason != "" {
+         var at = span
+         if let given = outcome.at { at = given }
+@@ -11063,6 +11262,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+           handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let outcome = entry_expression(view, expression, span, 0)
++        if let gc = outcome.global_types { shared_global_types = gc }
+         if outcome.reason != "" {
+           var at = span
+           let given = outcome.at
+@@ -11168,6 +11368,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+           handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let walked = entry_local_function(view, function, span, 0)
++        shared_global_types = walked.env.global_types
+         if walked.reason != "" {
+           var at = span
+           if let given = walked.at { at = given }
+@@ -11200,6 +11401,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+           handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let walked = entry_local_function(view, function, span, 0)
++        shared_global_types = walked.env.global_types
+         if walked.reason != "" {
+           var at = span
+           if let given = walked.at { at = given }
+@@ -11236,6 +11438,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+             handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+           )
+           let outcome = entry_statement(view, inner, span, 0)
++          shared_global_types = outcome.env.global_types
+           if outcome.reason != "" {
+             var at = span
+             if let given = outcome.at { at = given }
+@@ -11253,6 +11456,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+           handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let outcome = entry_local_class(view, stmt.name, implementation, span, 0)
++        shared_global_types = outcome.env.global_types
+         if outcome.reason != "" {
+           var at = span
+           if let given = outcome.at { at = given }
+-- 
+2.56.1
+
