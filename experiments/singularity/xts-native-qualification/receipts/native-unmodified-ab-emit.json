@@ -1,0 +1,624 @@
+{
+  "tool": "xts-native-qual",
+  "xts_root": "/home/antigravity/w/xts",
+  "xsh_bin": "/home/antigravity/w/xsh/target/verification/xsh",
+  "xsh_bin_sha256": "ac7b97afe7fa9db4413aa9fa4c52b4ce765d1940e9609c3cdefee70c46a7a85b",
+  "native_bin": "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+  "native_bin_sha256": "940b9e4819d9f88fb80cda2002cf84c726dfc2158b37c24587cb497e7b29600f",
+  "native_bin_bytes": 197174536,
+  "lib_dir": "/home/antigravity/w/xts/.work/tmp/climb/package/lib",
+  "rounds": 3,
+  "load_before": "0.91 0.90 0.92 1/113 436080",
+  "load_after": "1.07 0.97 0.95 2/113 436165",
+  "prepared_cache_warmup_receipts": {
+    "transpile": {
+      "run1": {
+        "lookup": "miss",
+        "store": "stored",
+        "proof": "none"
+      },
+      "run2": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "promoted"
+      },
+      "run3": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      }
+    },
+    "bundle-library": {
+      "run1": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "run2": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      },
+      "run3": {
+        "lookup": "hit",
+        "store": "none",
+        "proof": "trusted"
+      }
+    }
+  },
+  "all_parity_ok": true,
+  "parity": {},
+  "benchmarks": {
+    "stuff-worker-transpile": {
+      "summary": {
+        "interp_cold": {
+          "wall_ms_median": 23838.49,
+          "wall_ms_all": [
+            22233.54,
+            23838.49,
+            24429.09
+          ],
+          "wall_spread_pct": 9.21,
+          "cpu_ms_median": 23740.52,
+          "max_rss_kib_median": 1473636
+        },
+        "interp_warm_prep": {
+          "wall_ms_median": 5839.32,
+          "wall_ms_all": [
+            5729.15,
+            5839.32,
+            5889.9
+          ],
+          "wall_spread_pct": 2.75,
+          "cpu_ms_median": 5790.67,
+          "max_rss_kib_median": 126696
+        },
+        "native": {
+          "wall_ms_median": 6110.75,
+          "wall_ms_all": [
+            5961.79,
+            6110.75,
+            7572.78
+          ],
+          "wall_spread_pct": 26.36,
+          "cpu_ms_median": 6083.13,
+          "max_rss_kib_median": 306640
+        }
+      },
+      "speedup_vs_cold": 3.9,
+      "speedup_vs_warm_prep": 0.96,
+      "rss_ratio_vs_warm_prep": 2.42,
+      "raw_samples": {
+        "interp_cold": [
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-interp_cold-1",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 22233536770,
+            "user_ns": 20795903000,
+            "sys_ns": 1330918000,
+            "cpu_ns": 22126821000,
+            "max_rss_kib": 1473636
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-interp_cold-2",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 23838491239,
+            "user_ns": 22368301000,
+            "sys_ns": 1528830999,
+            "cpu_ns": 23897132000,
+            "max_rss_kib": 1473320
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-interp_cold-3",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 24429087917,
+            "user_ns": 22252240000,
+            "sys_ns": 1488279000,
+            "cpu_ns": 23740519000,
+            "max_rss_kib": 1473820
+          }
+        ],
+        "interp_warm_prep": [
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-interp_warm_prep-1",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 5729146445,
+            "user_ns": 5618951000,
+            "sys_ns": 95870000,
+            "cpu_ns": 5714821000,
+            "max_rss_kib": 126696
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-interp_warm_prep-2",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 5839323932,
+            "user_ns": 5675152000,
+            "sys_ns": 115518000,
+            "cpu_ns": 5790670000,
+            "max_rss_kib": 126456
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-interp_warm_prep-3",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 5889898717,
+            "user_ns": 5694131000,
+            "sys_ns": 98399000,
+            "cpu_ns": 5792529999,
+            "max_rss_kib": 127004
+          }
+        ],
+        "native": [
+          {
+            "argv": [
+              "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-native-1",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 5961790000,
+            "user_ns": 5736884000,
+            "sys_ns": 194149000,
+            "cpu_ns": 5931033000,
+            "max_rss_kib": 306640
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-native-2",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 6110747225,
+            "user_ns": 5867758999,
+            "sys_ns": 215374999,
+            "cpu_ns": 6083133999,
+            "max_rss_kib": 306828
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+              "transpile",
+              "--rewriteRelativeImportExtensions",
+              "/home/antigravity/w/xts/tests/external/stuff",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-stuff-worker-transpile-native-3",
+              "entry.ts",
+              "src/coordinator.ts",
+              "src/gateway.ts",
+              "src/runtime-types.ts",
+              "src/s3.ts",
+              "src/sigv4.ts",
+              "src/telemetry.ts"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "7\n",
+            "stderr_preview": "",
+            "wall_ns": 7572777791,
+            "user_ns": 6933375000,
+            "sys_ns": 255305999,
+            "cpu_ns": 7188681000,
+            "max_rss_kib": 305956
+          }
+        ]
+      }
+    },
+    "voxl-bundle-client": {
+      "summary": {
+        "interp_cold": {
+          "wall_ms_median": 22604.47,
+          "wall_ms_all": [
+            22263.14,
+            22604.47,
+            23265.53
+          ],
+          "wall_spread_pct": 4.43,
+          "cpu_ms_median": 22174.06,
+          "max_rss_kib_median": 1473748
+        },
+        "interp_warm_prep": {
+          "wall_ms_median": 5152.94,
+          "wall_ms_all": [
+            5152.94,
+            5244.66,
+            5035.43
+          ],
+          "wall_spread_pct": 4.06,
+          "cpu_ms_median": 4987.33,
+          "max_rss_kib_median": 125928
+        },
+        "native": {
+          "wall_ms_median": 5691.03,
+          "wall_ms_all": [
+            5691.03,
+            5203.57,
+            5898.46
+          ],
+          "wall_spread_pct": 12.21,
+          "cpu_ms_median": 5539.77,
+          "max_rss_kib_median": 306684
+        }
+      },
+      "speedup_vs_cold": 3.97,
+      "speedup_vs_warm_prep": 0.91,
+      "rss_ratio_vs_warm_prep": 2.435,
+      "raw_samples": {
+        "interp_cold": [
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-interp_cold-1/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 22263143749,
+            "user_ns": 20420466000,
+            "sys_ns": 1447333000,
+            "cpu_ns": 21867799000,
+            "max_rss_kib": 1474164
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-interp_cold-2/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 22604468655,
+            "user_ns": 20819153000,
+            "sys_ns": 1354911000,
+            "cpu_ns": 22174064000,
+            "max_rss_kib": 1473648
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-interp_cold-3/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 23265533206,
+            "user_ns": 21313338000,
+            "sys_ns": 1555877999,
+            "cpu_ns": 22869216000,
+            "max_rss_kib": 1473748
+          }
+        ],
+        "interp_warm_prep": [
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-interp_warm_prep-1/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 5152937277,
+            "user_ns": 4859182000,
+            "sys_ns": 119191999,
+            "cpu_ns": 4978374000,
+            "max_rss_kib": 125928
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-interp_warm_prep-2/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 5244660413,
+            "user_ns": 4962372999,
+            "sys_ns": 107388000,
+            "cpu_ns": 5069761000,
+            "max_rss_kib": 125780
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xsh/target/verification/xsh",
+              "src/xts.xsh",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-interp_warm_prep-3/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 5035430103,
+            "user_ns": 4890635000,
+            "sys_ns": 96696999,
+            "cpu_ns": 4987331999,
+            "max_rss_kib": 125976
+          }
+        ],
+        "native": [
+          {
+            "argv": [
+              "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-native-1/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 5691031581,
+            "user_ns": 5331455000,
+            "sys_ns": 208319000,
+            "cpu_ns": 5539774000,
+            "max_rss_kib": 306868
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-native-2/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 5203565879,
+            "user_ns": 4978502000,
+            "sys_ns": 206997000,
+            "cpu_ns": 5185499000,
+            "max_rss_kib": 306664
+          },
+          {
+            "argv": [
+              "/home/antigravity/w/xts/.work/tmp/xts-native-unmodified",
+              "bundle-library",
+              "--iife",
+              "/home/antigravity/w/xts/.work/tmp/voxl-11102c1/web/src",
+              "client/main.ts",
+              "/home/antigravity/w/xts/.work/tmp/xts-native-qual-p_ossrvy/bench-voxl-bundle-client-native-3/client.js"
+            ],
+            "exit_code": 0,
+            "stdout_bytes": 2,
+            "stderr_bytes": 0,
+            "stdout_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_preview": "1\n",
+            "stderr_preview": "",
+            "wall_ns": 5898460180,
+            "user_ns": 5448383000,
+            "sys_ns": 200899000,
+            "cpu_ns": 5649281999,
+            "max_rss_kib": 306684
+          }
+        ]
+      }
+    }
+  },
+  "references": {
+    "bun_voxl_bundle_client": {
+      "bun_sha256": "d8ba3e2f0938f8ee2322d48dcc4f2937a57aa843be6bcdf8f6773eb9a4299e3f",
+      "wall_ms_median": 28.23,
+      "cpu_ms_median": 31.04,
+      "max_rss_kib_median": 16000,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

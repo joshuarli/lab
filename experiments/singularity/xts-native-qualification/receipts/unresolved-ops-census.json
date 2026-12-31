@@ -1,0 +1,107 @@
+{
+  "stuff-worker-clean": {
+    "exit_code": 0,
+    "stderr": "",
+    "report": {
+      "diagnostics": [],
+      "unresolved": 5,
+      "unresolved_ops": [
+        {
+          "column": 13,
+          "detail": "IteratorResult.value",
+          "file": "main.ts",
+          "kind": "member-unknown-global-type",
+          "line": 327
+        },
+        {
+          "column": 15,
+          "detail": "ReadableStreamReadResult.done",
+          "file": "main.ts",
+          "kind": "member-unknown-global-type",
+          "line": 427
+        },
+        {
+          "column": 11,
+          "detail": "ReadableStreamReadResult.value",
+          "file": "main.ts",
+          "kind": "member-unknown-global-type",
+          "line": 428
+        },
+        {
+          "column": 11,
+          "detail": "ReadableStreamReadResult.value",
+          "file": "main.ts",
+          "kind": "member-unknown-global-type",
+          "line": 428
+        },
+        {
+          "column": 19,
+          "detail": "ReadableStreamReadResult.value",
+          "file": "main.ts",
+          "kind": "member-unknown-global-type",
+          "line": 429
+        }
+      ]
+    }
+  },
+  "mitt-clean": {
+    "exit_code": 0,
+    "stderr": "",
+    "report": {
+      "diagnostics": [],
+      "unresolved": 0,
+      "unresolved_ops": []
+    }
+  },
+  "tinyspy-clean": {
+    "exit_code": 0,
+    "stderr": "",
+    "report": {
+      "diagnostics": [],
+      "unresolved": 2,
+      "unresolved_ops": [
+        {
+          "column": 9,
+          "detail": "computed property key",
+          "file": "main.ts",
+          "kind": "opaque-object-literal",
+          "line": 656
+        },
+        {
+          "column": 9,
+          "detail": "computed property key",
+          "file": "main.ts",
+          "kind": "opaque-object-literal",
+          "line": 668
+        }
+      ]
+    }
+  },
+  "voxl-page-clean": {
+    "exit_code": 0,
+    "stderr": "",
+    "report": {
+      "diagnostics": [],
+      "unresolved": 0,
+      "unresolved_ops": []
+    }
+  },
+  "voxl-worker-clean": {
+    "exit_code": 0,
+    "stderr": "",
+    "report": {
+      "diagnostics": [],
+      "unresolved": 0,
+      "unresolved_ops": []
+    }
+  },
+  "voxl-worklet-clean": {
+    "exit_code": 0,
+    "stderr": "",
+    "report": {
+      "diagnostics": [],
+      "unresolved": 0,
+      "unresolved_ops": []
+    }
+  }
+}

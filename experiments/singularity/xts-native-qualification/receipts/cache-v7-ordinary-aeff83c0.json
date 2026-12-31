@@ -1,0 +1,245 @@
+{
+  "tool": "xts-cache-v7-qual",
+  "xts_root": "/home/antigravity/w/xts",
+  "engine": "/home/antigravity/w/xts/.work/tools/xsh",
+  "engine_sha256": "15d58b7ee97ac6628f2261373a645ccdde83021975ecaed50fc9e2d26049acbc",
+  "lib_dir": "/home/antigravity/w/xts/.work/tmp/climb/package/lib",
+  "use_json": false,
+  "artifacts_after_cold": {
+    "stdlib-env-0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec.json": {
+      "bytes": 266929,
+      "sha256": "6a033691de35a40cc75583b3b238e3372b89547f7a2c449808e5377a22658b3c",
+      "mtime_ns": 1798504171872780805,
+      "ino": 3801195,
+      "format": 7,
+      "key": "0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec",
+      "kind": "env"
+    },
+    "stdlib-types-0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec.json": {
+      "bytes": 2106007,
+      "sha256": "cf71756505f76045db7e371941c77b6e93ee2fb739117d7d1a590b2adc39c3b7",
+      "mtime_ns": 1798504203772020396,
+      "ino": 3801197,
+      "format": 7,
+      "key": "0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec",
+      "kind": "types-index"
+    }
+  },
+  "artifacts_after_warm": {
+    "stdlib-env-0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec.json": {
+      "bytes": 266929,
+      "sha256": "6a033691de35a40cc75583b3b238e3372b89547f7a2c449808e5377a22658b3c",
+      "mtime_ns": 1798504171872780805,
+      "ino": 3801195,
+      "format": 7,
+      "key": "0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec",
+      "kind": "env"
+    },
+    "stdlib-types-0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec.json": {
+      "bytes": 2106007,
+      "sha256": "cf71756505f76045db7e371941c77b6e93ee2fb739117d7d1a590b2adc39c3b7",
+      "mtime_ns": 1798504203772020396,
+      "ino": 3801197,
+      "format": 7,
+      "key": "0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec",
+      "kind": "types-index"
+    }
+  },
+  "artifacts_after_mut": {
+    "stdlib-env-0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec.json": {
+      "bytes": 266929,
+      "sha256": "6a033691de35a40cc75583b3b238e3372b89547f7a2c449808e5377a22658b3c",
+      "mtime_ns": 1798504171872780805,
+      "ino": 3801195,
+      "format": 7,
+      "key": "0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec",
+      "kind": "env"
+    },
+    "stdlib-env-2128ab8a67c78c403d76b25843097afafd60c0e8895f40b618d13817ddb9a2bb.json": {
+      "bytes": 266929,
+      "sha256": "2c4db84ae0676a2dcb2436b1622ccfd368d32dcb7b005e9d02ff177a1110a4d2",
+      "mtime_ns": 1798504503902455379,
+      "ino": 3801344,
+      "format": 7,
+      "key": "2128ab8a67c78c403d76b25843097afafd60c0e8895f40b618d13817ddb9a2bb",
+      "kind": "env"
+    },
+    "stdlib-types-0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec.json": {
+      "bytes": 2106007,
+      "sha256": "cf71756505f76045db7e371941c77b6e93ee2fb739117d7d1a590b2adc39c3b7",
+      "mtime_ns": 1798504203772020396,
+      "ino": 3801197,
+      "format": 7,
+      "key": "0d751a693c7a43b45d0d6c75b201940dcc76762334f844e6bdf5449e99c35bec",
+      "kind": "types-index"
+    },
+    "stdlib-types-2128ab8a67c78c403d76b25843097afafd60c0e8895f40b618d13817ddb9a2bb.json": {
+      "bytes": 2106007,
+      "sha256": "99b5f9e0c0402f4c9fac02b46c5cbbe7f3eab1bc9e36ff3426968f4136eed5cb",
+      "mtime_ns": 1798504534333537652,
+      "ino": 3801345,
+      "format": 7,
+      "key": "2128ab8a67c78c403d76b25843097afafd60c0e8895f40b618d13817ddb9a2bb",
+      "kind": "types-index"
+    }
+  },
+  "arms": {
+    "stuff_clean_disabled": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-clean"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 73862002367,
+      "user_ns": 71310685000,
+      "sys_ns": 1575790000
+    },
+    "stuff_clean_cold_miss": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-clean"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 75040897235,
+      "user_ns": 72624129000,
+      "sys_ns": 1393036000
+    },
+    "stuff_clean_warm_hit": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-clean"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 31453935774,
+      "user_ns": 29710590999,
+      "sys_ns": 1496726000
+    },
+    "stuff_entry_control_warm": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-entry-ctrl"
+      ],
+      "exit_code": 1,
+      "stdout": "TS2322\n",
+      "stderr": "",
+      "stdout_sha256": "5e900983b804de92aa8e1dee9bae81fe3db32bc9080a1992c02deda13d8a2c93",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 32725746845,
+      "user_ns": 30776817999,
+      "sys_ns": 1496647999
+    },
+    "stuff_entry_control_disabled": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-entry-ctrl"
+      ],
+      "exit_code": 1,
+      "stdout": "TS2322\n",
+      "stderr": "",
+      "stdout_sha256": "5e900983b804de92aa8e1dee9bae81fe3db32bc9080a1992c02deda13d8a2c93",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 75954635561,
+      "user_ns": 73467349000,
+      "sys_ns": 1568382999
+    },
+    "stuff_coord_control_warm": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-coord-ctrl"
+      ],
+      "exit_code": 1,
+      "stdout": "TS2322\n",
+      "stderr": "",
+      "stdout_sha256": "5e900983b804de92aa8e1dee9bae81fe3db32bc9080a1992c02deda13d8a2c93",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 31446711381,
+      "user_ns": 29904740000,
+      "sys_ns": 1439595999
+    },
+    "stuff_coord_control_disabled": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/stuff-coord-ctrl"
+      ],
+      "exit_code": 1,
+      "stdout": "TS2322\n",
+      "stderr": "",
+      "stdout_sha256": "5e900983b804de92aa8e1dee9bae81fe3db32bc9080a1992c02deda13d8a2c93",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 71145732258,
+      "user_ns": 69212082000,
+      "sys_ns": 1438219000
+    },
+    "decl_probe_before_edit_warm": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/decl-invalidation"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 14475558314,
+      "user_ns": 13336648999,
+      "sys_ns": 1359497000
+    },
+    "decl_probe_after_lib_edit_miss": {
+      "argv": [
+        "/home/antigravity/w/xts/.work/tools/xsh",
+        "src/xts.xsh",
+        "check",
+        "/home/antigravity/w/xts/.work/tmp/xts-cache-v7-_60u8xkv/decl-invalidation"
+      ],
+      "exit_code": 1,
+      "stdout": "TS2322\n",
+      "stderr": "",
+      "stdout_sha256": "5e900983b804de92aa8e1dee9bae81fe3db32bc9080a1992c02deda13d8a2c93",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wall_ns": 52860578286,
+      "user_ns": 50841742000,
+      "sys_ns": 1619192999
+    }
+  },
+  "checks": {
+    "clean_disabled_exit_0": true,
+    "clean_cold_exit_0": true,
+    "clean_warm_exit_0": true,
+    "clean_parity_disabled_cold_warm": true,
+    "v7_artifacts_created_on_cold_miss": true,
+    "v7_artifacts_untouched_on_warm_hit": true,
+    "entry_control_parity_warm_vs_disabled": true,
+    "coord_control_parity_warm_vs_disabled": true,
+    "decl_invalidation_creates_new_v7_key": true,
+    "decl_invalidation_detects_lib_change": true
+  },
+  "all_passed": true
+}

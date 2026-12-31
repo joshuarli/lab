@@ -1,0 +1,819 @@
+From 58ba4e5bdf31fcb5e507b374862ca2e65681cd86 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 01:27:15 +0000
+Subject: [PATCH] feat(checker): add typed unresolved observer and check --json
+
+Close the Milestone A observer discrepancy between docs/roadmap.md (9d6afea) and src/ on xts@3b56d5c8:
+
+- Add model.UnresolvedOp and checker.check_observed() recording silent any fallbacks (member-unknown-global-type, value-unknown-global, opaque-object-literal) without leaking internal .Unresolved markers into public diagnostics.
+- Add xts check --json PROJECT emitting diagnostics, unresolved count, and unresolved_ops while preserving exit codes and default text output.
+- Enforce strict JSON observer verification (unresolved == 0; missing/malformed observer output fails) and add the official linux-x64 tsc 7.1.2 binary digest across dev/external harnesses.
+- Add tests/unresolved_observer.xsh covering clean, TS2322, opaque computed-key negative control, and bad-flag refusal.
+- Verified with pinned aeff83c0: xsht check src dev tests bench (130 files), dev/smoke.xsh, tests/unresolved_observer.xsh, tests/environment_cache.xsh.
+---
+ dev/external/mitt-types.xsh    | 38 +++++++++++++++++++-
+ dev/external/mitt.xsh          |  2 +-
+ dev/external/stuff-types.xsh   | 51 +++++++++++++++++++++++++-
+ dev/external/tinyspy-types.xsh | 38 +++++++++++++++++++-
+ dev/external/tinyspy.xsh       |  1 +
+ dev/external/voxl-types.xsh    | 40 ++++++++++++++++++++-
+ dev/scanner_oracle.xsh         |  1 +
+ src/checker/checker.xsh        | 63 ++++++++++++++++++++++++++------
+ src/core/model.xsh             |  5 ++-
+ src/project/program.xsh        |  8 ++---
+ src/xts.xsh                    | 60 +++++++++++++++++++++++++++++--
+ tests/unresolved_observer.xsh  | 66 ++++++++++++++++++++++++++++++++++
+ 12 files changed, 350 insertions(+), 23 deletions(-)
+ create mode 100644 tests/unresolved_observer.xsh
+
+diff --git a/dev/external/mitt-types.xsh b/dev/external/mitt-types.xsh
+index c14977b..c8e3e80 100644
+--- a/dev/external/mitt-types.xsh
++++ b/dev/external/mitt-types.xsh
+@@ -10,6 +10,7 @@ type Recorded = {name: Str, sha256: Str}
+ type Expected = {path: Str, line: Int, column: Int, code: Str}
+ type XtsDiag = {file: Str, line: Int, column: Int, code: Str, message: Str, unsupported: Bool}
+ type CaseSpec = {label: Str, text: Str, expected: List[Expected]}
++type JsonCheck = {diagnostics: List[Any], unresolved: Int}
+ 
+ const usage = "usage: xsh dev/external/mitt-types.xsh -- TSC [--tamper]"
+ const markers = "// @ts-expect-error"
+@@ -123,6 +124,7 @@ let tsc_digest = file_sha(tsc)
+ guard tsc_digest in [
+   "e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29",
+   "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502",
++  "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+ ] else {
+   print f"input mismatch: {args[0]} has unexpected sha256 {tsc_digest}"
+   let code = finish(receipt, "input-mismatch: tsc digest", 2)
+@@ -342,14 +344,30 @@ for spec in cases {
+   let cli = run.capture --text xsh src/xts.xsh check $directory
+   let cli_exit = if cli.status.ok { 0 } else if cli.status.exited_with(1) { 1 } else if cli.status.exited_with(2) { 2 } else if cli.status.exited_with(3) { 3 } else { -1 }
+   let cli_codes = [code for code in cli.stdout.split("\n") if code != ""]
++  let cli_json = run.capture --text xsh src/xts.xsh check --json $directory
++  let json_exit = if cli_json.status.ok { 0 } else if cli_json.status.exited_with(1) { 1 } else if cli_json.status.exited_with(2) { 2 } else if cli_json.status.exited_with(3) { 3 } else { -1 }
+   var diags: List[XtsDiag] = []
++  var api_unresolved = -1
+   if let Ok(result) = program.directory(directory, .Check) {
+     diags = render_diagnostics(result.diagnostics, spec.text, source_text)
++    api_unresolved = result.unresolved.len()
+   } else {
+     workspace.close()
+     let code = finish(receipt, f"unexpected: XTS project directory failed for {spec.label}", 3)
+     exit code
+   }
++  var json_unresolved = -1
++  var json_ok = false
++  if cli_json.stderr.trim() == "" and json_exit == cli_exit {
++    if let Ok(decoded) = json.decode(cli_json.stdout.trim()) {
++      if let Ok(parsed) = decoded.require(JsonCheck) {
++        if parsed.diagnostics.len() == diags.len() and parsed.unresolved == api_unresolved {
++          json_unresolved = parsed.unresolved
++          json_ok = true
++        }
++      }
++    }
++  }
+   let unsupported = [item for item in diags if item.unsupported]
+   if !unsupported.is_empty() {
+     let first = unsupported[0]
+@@ -359,6 +377,7 @@ for spec in cases {
+       cli_exit: cli_exit,
+       cli_codes: cli_codes,
+       diagnostics: diags.len(),
++      unresolved: json_unresolved,
+       first: f"{first.file}({first.line},{first.column}): error {first.code}: {first.message}",
+     }
+     print f"xts: {spec.label}: CLI exit {cli_exit}, {diags.len()} diagnostics; first {first.file}({first.line},{first.column}): error {first.code}: {first.message}"
+@@ -367,6 +386,21 @@ for spec in cases {
+     let code = finish(receipt, f"blocked: XTS check unsupported at {where}", 1)
+     exit code
+   }
++  if !json_ok {
++    receipt["xts"] = {case: spec.label, cli_exit: cli_exit, json_exit: json_exit, cli_codes: cli_codes, diagnostics: diags.len(), unresolved: api_unresolved}
++    workspace.close()
++    print f"blocked: XTS check --json observer missing or malformed for {spec.label}"
++    let code = finish(receipt, f"blocked: missing-json-observer: {spec.label}", 1)
++    exit code
++  }
++  if json_unresolved != 0 {
++    receipt["unresolved"] = json_unresolved
++    receipt["xts"] = {case: spec.label, cli_exit: cli_exit, cli_codes: cli_codes, diagnostics: diags.len(), unresolved: json_unresolved}
++    workspace.close()
++    print f"blocked: XTS check reported {json_unresolved} unresolved operations for {spec.label}"
++    let code = finish(receipt, f"blocked: unresolved-ops ({json_unresolved}): {spec.label}", 1)
++    exit code
++  }
+   let actual = [Expected(path: item.file, line: item.line, column: item.column, code: item.code) for item in diags]
+   let want_codes = [item.code for item in spec.expected]
+   let cli_ok = if spec.expected.is_empty() {
+@@ -374,11 +408,13 @@ for spec in cases {
+   } else {
+     cli.status.exited_with(1) and cli_codes == want_codes and cli.stderr.trim() == ""
+   }
++  receipt["unresolved"] = json_unresolved
+   receipt["xts"] = {
+     case: spec.label,
+     cli_exit: cli_exit,
+     cli_codes: cli_codes,
+     diagnostics: diags.len(),
++    unresolved: json_unresolved,
+     first: if diags.is_empty() { "" } else { f"{diags[0].file}({diags[0].line},{diags[0].column}): error {diags[0].code}: {diags[0].message}" },
+   }
+   guard same_diagnostics(actual, spec.expected) and cli_ok else {
+@@ -388,7 +424,7 @@ for spec in cases {
+     let code = finish(receipt, f"xts-mismatch: {spec.label}", 1)
+     exit code
+   }
+-  print f"xts: {spec.label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}"
++  print f"xts: {spec.label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}; unresolved {json_unresolved}"
+ }
+ 
+ }
+diff --git a/dev/external/mitt.xsh b/dev/external/mitt.xsh
+index a69f802..53d875c 100644
+--- a/dev/external/mitt.xsh
++++ b/dev/external/mitt.xsh
+@@ -24,7 +24,7 @@ if args.is_empty() {
+   print "Microsoft check skipped"
+ } else {
+   let tsc = fp"{args[0]}"
+-  exit 1 unless hash.sha256(tsc)?.hex() in ["e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29", "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502"]
++  exit 1 unless hash.sha256(tsc)?.hex() in ["e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29", "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502", "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f"]
+   let result = run.capture --text --timeout=10s $tsc --project dev/external/mitt.tsconfig.json --noEmit --pretty false
+   exit 1 unless result.status.ok and result.stdout == "" and result.stderr == ""
+   print "Microsoft 7.1.2 checked mitt with no diagnostics"
+diff --git a/dev/external/stuff-types.xsh b/dev/external/stuff-types.xsh
+index 9446a22..7a65408 100644
+--- a/dev/external/stuff-types.xsh
++++ b/dev/external/stuff-types.xsh
+@@ -9,6 +9,7 @@ type Recorded = {name: Str, sha256: Str}
+ type Expected = {path: Str, line: Int, column: Int, code: Str}
+ type XtsDiag = {file: Str, line: Int, column: Int, code: Str, message: Str, unsupported: Bool}
+ type CaseSpec = {label: Str, entry: Str, coordinator: Str, expected: List[Expected]}
++type JsonCheck = {diagnostics: List[Any], unresolved: Int}
+ 
+ const usage = "usage: xsh dev/external/stuff-types.xsh -- TSC [--tamper]"
+ const print_ambient = "declare function print(x: number): void;\n"
+@@ -134,6 +135,7 @@ let tsc_digest = file_sha(tsc)
+ guard tsc_digest in [
+   "e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29",
+   "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502",
++  "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+ ] else {
+   print f"input mismatch: {args[0]} has unexpected sha256 {tsc_digest}"
+   let code = finish(receipt, "input-mismatch: tsc digest", 2)
+@@ -295,16 +297,32 @@ for spec in cases {
+   let cli = run.capture --text xsh src/xts.xsh check $directory
+   let cli_exit = if cli.status.ok { 0 } else if cli.status.exited_with(1) { 1 } else if cli.status.exited_with(2) { 2 } else if cli.status.exited_with(3) { 3 } else { -1 }
+   let cli_codes = [code for code in cli.stdout.split("\n") if code != ""]
++  let cli_json = run.capture --text xsh src/xts.xsh check --json $directory
++  let json_exit = if cli_json.status.ok { 0 } else if cli_json.status.exited_with(1) { 1 } else if cli_json.status.exited_with(2) { 2 } else if cli_json.status.exited_with(3) { 3 } else { -1 }
+   var diags: List[XtsDiag] = []
++  var api_unresolved = -1
+   if let Ok(result) = program.directory(directory, .Check) {
+     var names = result.sources
+     if names.is_empty() { names = ["main.ts"] }
+     diags = render_diagnostics(result.diagnostics, texts, names)
++    api_unresolved = result.unresolved.len()
+   } else {
+     workspace.close()
+     let code = finish(receipt, f"unexpected: XTS project directory failed for {spec.label}", 3)
+     exit code
+   }
++  var json_unresolved = -1
++  var json_ok = false
++  if cli_json.stderr.trim() == "" and json_exit == cli_exit {
++    if let Ok(decoded) = json.decode(cli_json.stdout.trim()) {
++      if let Ok(parsed) = decoded.require(JsonCheck) {
++        if parsed.diagnostics.len() == diags.len() and parsed.unresolved == api_unresolved {
++          json_unresolved = parsed.unresolved
++          json_ok = true
++        }
++      }
++    }
++  }
+   let unsupported = [item for item in diags if item.unsupported]
+   if !unsupported.is_empty() {
+     let first = unsupported[0]
+@@ -314,6 +332,7 @@ for spec in cases {
+       cli_exit: cli_exit,
+       cli_codes: cli_codes,
+       diagnostics: diags.len(),
++      unresolved: json_unresolved,
+       first: f"{first.file}({first.line},{first.column}): error {first.code}: {first.message}",
+     }
+     print f"xts: {spec.label}: CLI exit {cli_exit}, {diags.len()} diagnostics; first {first.file}({first.line},{first.column}): error {first.code}: {first.message}"
+@@ -322,6 +341,34 @@ for spec in cases {
+     let code = finish(receipt, f"blocked: XTS check unsupported at {where}", 1)
+     exit code
+   }
++  if !json_ok {
++    receipt["xts"] = {
++      case: spec.label,
++      cli_exit: cli_exit,
++      json_exit: json_exit,
++      cli_codes: cli_codes,
++      diagnostics: diags.len(),
++      unresolved: api_unresolved,
++    }
++    workspace.close()
++    print f"blocked: XTS check --json observer missing or malformed for {spec.label}"
++    let code = finish(receipt, f"blocked: missing-json-observer: {spec.label}", 1)
++    exit code
++  }
++  if json_unresolved != 0 {
++    receipt["unresolved"] = json_unresolved
++    receipt["xts"] = {
++      case: spec.label,
++      cli_exit: cli_exit,
++      cli_codes: cli_codes,
++      diagnostics: diags.len(),
++      unresolved: json_unresolved,
++    }
++    workspace.close()
++    print f"blocked: XTS check reported {json_unresolved} unresolved operations for {spec.label}"
++    let code = finish(receipt, f"blocked: unresolved-ops ({json_unresolved}): {spec.label}", 1)
++    exit code
++  }
+   let actual = [Expected(path: item.file, line: item.line, column: item.column, code: item.code) for item in diags]
+   let want_codes = [item.code for item in spec.expected]
+   let cli_ok = if spec.expected.is_empty() {
+@@ -329,15 +376,17 @@ for spec in cases {
+   } else {
+     cli.status.exited_with(1) and cli_codes == want_codes and cli.stderr.trim() == ""
+   }
++  receipt["unresolved"] = json_unresolved
+   receipt["xts"] = {
+     case: spec.label,
+     cli_exit: cli_exit,
+     cli_codes: cli_codes,
+     diagnostics: diags.len(),
++    unresolved: json_unresolved,
+     first: if diags.is_empty() { "" } else { f"{diags[0].file}({diags[0].line},{diags[0].column}): error {diags[0].code}: {diags[0].message}" },
+   }
+   if same_diagnostics(actual, spec.expected) and cli_ok {
+-    print f"xts: {spec.label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}"
++    print f"xts: {spec.label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}; unresolved {json_unresolved}"
+     continue
+   }
+   if spec.expected.is_empty() and !diags.is_empty() {
+diff --git a/dev/external/tinyspy-types.xsh b/dev/external/tinyspy-types.xsh
+index bf01a06..5cf640b 100644
+--- a/dev/external/tinyspy-types.xsh
++++ b/dev/external/tinyspy-types.xsh
+@@ -10,6 +10,7 @@ type Recorded = {name: Str, sha256: Str}
+ type Expected = {path: Str, line: Int, column: Int, code: Str}
+ type XtsDiag = {file: Str, line: Int, column: Int, code: Str, message: Str, unsupported: Bool}
+ type CaseSpec = {label: Str, text: Str, expected: List[Expected]}
++type JsonCheck = {diagnostics: List[Any], unresolved: Int}
+ 
+ const usage = "usage: xsh dev/external/tinyspy-types.xsh -- TSC [--tamper]"
+ const expect_marker = "// @ts-expect-error"
+@@ -174,6 +175,7 @@ let tsc_digest = file_sha(tsc)
+ guard tsc_digest in [
+   "e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29",
+   "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502",
++  "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+ ] else {
+   print f"input mismatch: {args[0]} has unexpected sha256 {tsc_digest}"
+   let code = finish(receipt, "input-mismatch: tsc digest", 2)
+@@ -438,16 +440,32 @@ for spec in cases {
+   let cli = run.capture --text xsh src/xts.xsh check $directory
+   let cli_exit = if cli.status.ok { 0 } else if cli.status.exited_with(1) { 1 } else if cli.status.exited_with(2) { 2 } else if cli.status.exited_with(3) { 3 } else { -1 }
+   let cli_codes = [code for code in cli.stdout.split("\n") if code != ""]
++  let cli_json = run.capture --text xsh src/xts.xsh check --json $directory
++  let json_exit = if cli_json.status.ok { 0 } else if cli_json.status.exited_with(1) { 1 } else if cli_json.status.exited_with(2) { 2 } else if cli_json.status.exited_with(3) { 3 } else { -1 }
+   var diags: List[XtsDiag] = []
++  var api_unresolved = -1
+   if let Ok(result) = program.directory(directory, .Check) {
+     var names = result.sources
+     if names.is_empty() { names = ["main.ts", "src/index.ts"] }
+     diags = render_diagnostics(result.diagnostics, texts, names)
++    api_unresolved = result.unresolved.len()
+   } else {
+     workspace.close()
+     let code = finish(receipt, f"unexpected: XTS project directory failed for {spec.label}", 3)
+     exit code
+   }
++  var json_unresolved = -1
++  var json_ok = false
++  if cli_json.stderr.trim() == "" and json_exit == cli_exit {
++    if let Ok(decoded) = json.decode(cli_json.stdout.trim()) {
++      if let Ok(parsed) = decoded.require(JsonCheck) {
++        if parsed.diagnostics.len() == diags.len() and parsed.unresolved == api_unresolved {
++          json_unresolved = parsed.unresolved
++          json_ok = true
++        }
++      }
++    }
++  }
+   let unsupported = [item for item in diags if item.unsupported]
+   if !unsupported.is_empty() {
+     let first = unsupported[0]
+@@ -457,6 +475,7 @@ for spec in cases {
+       cli_exit: cli_exit,
+       cli_codes: cli_codes,
+       diagnostics: diags.len(),
++      unresolved: json_unresolved,
+       first: f"{first.file}({first.line},{first.column}): error {first.code}: {first.message}",
+     }
+     print f"xts: {spec.label}: CLI exit {cli_exit}, {diags.len()} diagnostics; first {first.file}({first.line},{first.column}): error {first.code}: {first.message}"
+@@ -465,6 +484,21 @@ for spec in cases {
+     let code = finish(receipt, f"blocked: XTS check unsupported at {where}", 1)
+     exit code
+   }
++  if !json_ok {
++    receipt["xts"] = {case: spec.label, cli_exit: cli_exit, json_exit: json_exit, cli_codes: cli_codes, diagnostics: diags.len(), unresolved: api_unresolved}
++    workspace.close()
++    print f"blocked: XTS check --json observer missing or malformed for {spec.label}"
++    let code = finish(receipt, f"blocked: missing-json-observer: {spec.label}", 1)
++    exit code
++  }
++  if json_unresolved != 0 {
++    receipt["unresolved"] = json_unresolved
++    receipt["xts"] = {case: spec.label, cli_exit: cli_exit, cli_codes: cli_codes, diagnostics: diags.len(), unresolved: json_unresolved}
++    workspace.close()
++    print f"blocked: XTS check reported {json_unresolved} unresolved operations for {spec.label}"
++    let code = finish(receipt, f"blocked: unresolved-ops ({json_unresolved}): {spec.label}", 1)
++    exit code
++  }
+   let actual = [Expected(path: item.file, line: item.line, column: item.column, code: item.code) for item in diags]
+   let want_codes = [item.code for item in spec.expected]
+   let cli_ok = if spec.expected.is_empty() {
+@@ -472,15 +506,17 @@ for spec in cases {
+   } else {
+     cli.status.exited_with(1) and cli_codes == want_codes and cli.stderr.trim() == ""
+   }
++  receipt["unresolved"] = json_unresolved
+   receipt["xts"] = {
+     case: spec.label,
+     cli_exit: cli_exit,
+     cli_codes: cli_codes,
+     diagnostics: diags.len(),
++    unresolved: json_unresolved,
+     first: if diags.is_empty() { "" } else { f"{diags[0].file}({diags[0].line},{diags[0].column}): error {diags[0].code}: {diags[0].message}" },
+   }
+   if same_diagnostics(actual, spec.expected) and cli_ok {
+-    print f"xts: {spec.label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}"
++    print f"xts: {spec.label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}; unresolved {json_unresolved}"
+     continue
+   }
+   if spec.expected.is_empty() and !diags.is_empty() {
+diff --git a/dev/external/tinyspy.xsh b/dev/external/tinyspy.xsh
+index dff28d7..4688fdf 100644
+--- a/dev/external/tinyspy.xsh
++++ b/dev/external/tinyspy.xsh
+@@ -35,6 +35,7 @@ if args.is_empty() {
+   guard hash.sha256(tsc)?.hex() in [
+     "e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29",
+     "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502",
++    "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+   ] else {
+     print f"Unexpected Microsoft compiler digest for {tsc}"
+     exit 1
+diff --git a/dev/external/voxl-types.xsh b/dev/external/voxl-types.xsh
+index 7556958..3858cd8 100644
+--- a/dev/external/voxl-types.xsh
++++ b/dev/external/voxl-types.xsh
+@@ -9,6 +9,7 @@ type Recorded = {name: Str, sha256: Str}
+ type Expected = {path: Str, line: Int, column: Int, code: Str}
+ type XtsDiag = {file: Str, line: Int, column: Int, code: Str, message: Str, unsupported: Bool}
+ type ProjectSpec = {label: Str, config: Str, lib: List[Str], root_decl: Str, root_decl_source: Str, imports: List[Str], control_file: Str}
++type JsonCheck = {diagnostics: List[Any], unresolved: Int}
+ 
+ const usage = "usage: xsh dev/external/voxl-types.xsh -- TSC [--tamper]"
+ const source_repository = "https://github.com/laputa-systems/voxl"
+@@ -159,6 +160,7 @@ let tsc_digest = file_sha(tsc)
+ guard tsc_digest in [
+   "e3da09cd5f0df936cc6d15af4ec891be4cddcfe1787d4657afd576847cf45d29",
+   "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502",
++  "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+ ] else {
+   print f"input mismatch: {args[0]} has unexpected sha256 {tsc_digest}"
+   let code = finish(receipt, "input-mismatch: tsc digest", 2)
+@@ -297,7 +299,10 @@ for spec in projects {
+     let cli = run.capture --text xsh src/xts.xsh check $directory
+     let cli_exit = if cli.status.ok { 0 } else if cli.status.exited_with(1) { 1 } else if cli.status.exited_with(2) { 2 } else if cli.status.exited_with(3) { 3 } else { -1 }
+     let cli_codes = [code for code in cli.stdout.split("\n") if code != ""]
++    let cli_json = run.capture --text xsh src/xts.xsh check --json $directory
++    let json_exit = if cli_json.status.ok { 0 } else if cli_json.status.exited_with(1) { 1 } else if cli_json.status.exited_with(2) { 2 } else if cli_json.status.exited_with(3) { 3 } else { -1 }
+     var diags: List[XtsDiag] = []
++    var api_unresolved = -1
+     var want = spec_expected
+     if let Ok(result) = program.directory(directory, .Check) {
+       let names = result.sources
+@@ -306,11 +311,24 @@ for spec in projects {
+         if let Ok(text) = fp"{directory}/{name}".read_text() { texts[name] = text }
+       }
+       diags = render_diagnostics(result.diagnostics, texts, names)
++      api_unresolved = result.unresolved.len()
+     } else {
+       workspace.close()
+       let code = finish(receipt, f"unexpected: XTS project directory failed for {spec.label} {mode}", 3)
+       exit code
+     }
++    var json_unresolved = -1
++    var json_ok = false
++    if cli_json.stderr.trim() == "" and json_exit == cli_exit {
++      if let Ok(decoded) = json.decode(cli_json.stdout.trim()) {
++        if let Ok(parsed) = decoded.require(JsonCheck) {
++          if parsed.diagnostics.len() == diags.len() and parsed.unresolved == api_unresolved {
++            json_unresolved = parsed.unresolved
++            json_ok = true
++          }
++        }
++      }
++    }
+     let unsupported = [item for item in diags if item.unsupported]
+     let label = f"{spec.label} {mode}"
+     if !unsupported.is_empty() {
+@@ -321,6 +339,7 @@ for spec in projects {
+         cli_exit: cli_exit,
+         cli_codes: cli_codes,
+         diagnostics: diags.len(),
++        unresolved: json_unresolved,
+         first: f"{first.file}({first.line},{first.column}): error {first.code}: {first.message}",
+       }
+       xts_log += [entry]
+@@ -330,6 +349,23 @@ for spec in projects {
+       if mode == "clean" { clean_blocked = true }
+       continue
+     }
++    if !json_ok {
++      xts_log += [{case: label, cli_exit: cli_exit, json_exit: json_exit, cli_codes: cli_codes, diagnostics: diags.len(), unresolved: api_unresolved}]
++      receipt["xts"] = xts_log
++      workspace.close()
++      print f"blocked: XTS check --json observer missing or malformed for {label}"
++      let code = finish(receipt, f"blocked: missing-json-observer: {label}", 1)
++      exit code
++    }
++    if json_unresolved != 0 {
++      receipt["unresolved"] = json_unresolved
++      xts_log += [{case: label, cli_exit: cli_exit, cli_codes: cli_codes, diagnostics: diags.len(), unresolved: json_unresolved}]
++      receipt["xts"] = xts_log
++      workspace.close()
++      print f"blocked: XTS check reported {json_unresolved} unresolved operations for {label}"
++      let code = finish(receipt, f"blocked: unresolved-ops ({json_unresolved}): {label}", 1)
++      exit code
++    }
+     let actual = [Expected(path: item.file, line: item.line, column: item.column, code: item.code) for item in diags]
+     let want_codes = [item.code for item in want]
+     let cli_ok = if want.is_empty() {
+@@ -337,16 +373,18 @@ for spec in projects {
+     } else {
+       cli.status.exited_with(1) and cli_codes == want_codes and cli.stderr.trim() == ""
+     }
++    receipt["unresolved"] = json_unresolved
+     xts_log += [{
+       case: label,
+       cli_exit: cli_exit,
+       cli_codes: cli_codes,
+       diagnostics: diags.len(),
++      unresolved: json_unresolved,
+       first: if diags.is_empty() { "" } else { f"{diags[0].file}({diags[0].line},{diags[0].column}): error {diags[0].code}: {diags[0].message}" },
+     }]
+     receipt["xts"] = xts_log
+     if same_diagnostics(actual, want) and cli_ok {
+-      print f"xts: {label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}"
++      print f"xts: {label}: {diags.len()} diagnostics match Microsoft 7.1.2; CLI exit {cli_exit}; unresolved {json_unresolved}"
+       continue
+     }
+     if want.is_empty() and !diags.is_empty() {
+diff --git a/dev/scanner_oracle.xsh b/dev/scanner_oracle.xsh
+index d781987..9988372 100644
+--- a/dev/scanner_oracle.xsh
++++ b/dev/scanner_oracle.xsh
+@@ -115,6 +115,7 @@ pure category_name(category: model.Category) -> Str {
+     model.Semantic => "Semantic"
+     model.Unsupported => "Unsupported"
+     model.Internal => "Internal"
++    model.Unresolved => "Unresolved"
+   }
+ }
+ 
+diff --git a/src/checker/checker.xsh b/src/checker/checker.xsh
+index 2c1f973..e30706a 100644
+--- a/src/checker/checker.xsh
++++ b/src/checker/checker.xsh
+@@ -473,8 +473,37 @@ export pure check(entry: model.Parsed, linked: LinkedModules, ambients: List[mod
+   evaluate(entry, linked, ambients, null, extra, global_env, declarations).diagnostics
+ }
+ 
++## Check the entry module and retain both diagnostics and unresolved semantic observations.
++export pure check_observed(entry: model.Parsed, linked: LinkedModules, ambients: List[model.Parsed], extra: List[model.Diagnostic] = [], global_env: environment.Environment = environment.empty(), declarations: environment_cache.Declarations = environment_cache.empty_declarations()) -> Checked {
++  evaluate(entry, linked, ambients, null, extra, global_env, declarations)
++}
++
+ ## Assignments served by a previous snapshot count as hits.
+-export type Checked = {diagnostics: List[model.Diagnostic], snapshot: edits.Snapshot, hits: Int}
++export type Checked = {diagnostics: List[model.Diagnostic], snapshot: edits.Snapshot, hits: Int, unresolved: List[model.UnresolvedOp] = []}
++
++type SplitDiagnostics = {diagnostics: List[model.Diagnostic], unresolved: List[model.UnresolvedOp]}
++
++pure unresolved_op(file: model.FileId, span: model.Span, kind: Str, description: Str) -> model.Diagnostic {
++  model.Diagnostic(category: .Unresolved, code: kind, message: description, file:, span:)
++}
++
++pure has_real_diagnostics(items: List[model.Diagnostic]) -> Bool {
++  for item in items { return true when item.category != .Unresolved }
++  false
++}
++
++pure split_unresolved(items: List[model.Diagnostic]) -> SplitDiagnostics {
++  var real: List[model.Diagnostic] = []
++  var ops: List[model.UnresolvedOp] = []
++  for item in items {
++    if item.category == .Unresolved {
++      ops += [model.UnresolvedOp(file: item.file, span: item.span, kind: item.code, detail: item.message)]
++    } else {
++      real += [item]
++    }
++  }
++  SplitDiagnostics(diagnostics: real, unresolved: ops)
++}
+ 
+ pure unsupported(file: model.FileId, span: model.Span, message: Str) -> Checked {
+   let diagnostic = model.Diagnostic(category: .Unsupported, code: "unsupported", message:, file:, span:)
+@@ -4103,7 +4132,8 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+         }
+       }
+       if path.len() == 1 and environment.type_known(view.env, path[0]) {
+-        return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: .NamedType(["any"], []))
++        let op = unresolved_op(view.file, span, "member-unknown-global-type", f"{path[0]}.{member}")
++        return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, op], type: .NamedType(["any"], []))
+       }
+     }
+     if let .UnionType(parts) = target {
+@@ -4122,8 +4152,8 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+     if let .IntersectionType(parts) = target {
+       for part in parts {
+         let one = entry_member(view, ExprOutcome(reason: "", diagnostics: [], type: part), member, span)
+-        if one.reason == "" and one.diagnostics.is_empty() {
+-          if let value = one.type { return ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: value) }
++        if one.reason == "" and ! has_real_diagnostics(one.diagnostics) {
++          if let value = one.type { return ExprOutcome(reason: "", diagnostics: [@receiver.diagnostics, @one.diagnostics], type: value) }
+         }
+       }
+     }
+@@ -4452,7 +4482,7 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+     if environment.value_known(view.env, name) {
+       if let declared = environment_cache.value_named(view.declarations, name) { return expr_type(declared) }
+       if let known = global_value_type(name) { return expr_type(known) }
+-      return expr_type(.NamedType(["any"], []))
++      return ExprOutcome(reason: "", diagnostics: [unresolved_op(view.file, at, "value-unknown-global", name)], type: .NamedType(["any"], []))
+     }
+     return ExprOutcome(reason: f"unknown value '{name}'", at:, diagnostics: [])
+   }
+@@ -4531,7 +4561,7 @@ pure entry_expression(view: EntryEnv, expression: model.ValueExpression, span: m
+       }
+     }
+     return ExprOutcome(reason: "", diagnostics:, type: .ObjectType(members)) unless opaque
+-    return ExprOutcome(reason: "", diagnostics:, type: .NamedType(["any"], []))
++    return ExprOutcome(reason: "", diagnostics: [@diagnostics, unresolved_op(view.file, span, "opaque-object-literal", "computed property key")], type: .NamedType(["any"], []))
+   }
+   if let .FunctionExpression(function) = expression {
+     return ExprOutcome(reason: "entry expression", at: span, diagnostics: []) unless function.type_parameters.is_empty()
+@@ -5863,7 +5893,7 @@ pure entry_declarator(view: EntryEnv, kind: model.VariableKind, declarator: mode
+       let outcome = entry_expression(view, initializer, span, depth + 1)
+       if outcome.reason != "" { return BodyOutcome(reason: outcome.reason, at: outcome.at, diagnostics: outcome.diagnostics, env: view) }
+       guard let inferred = outcome.type else {
+-        return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: view) when outcome.diagnostics.is_empty()
++        return BodyOutcome(reason: "entry declaration", at: span, diagnostics: outcome.diagnostics, env: view) when ! has_real_diagnostics(outcome.diagnostics)
+         var locals = view.locals
+         locals[name] = LocalBinding(.NamedType(["any"], []))
+         return BodyOutcome(reason: "", diagnostics: outcome.diagnostics, env: with_locals(view, locals))
+@@ -9322,12 +9352,23 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+     }
+   }
+ 
++  var unresolved_ops: List[model.UnresolvedOp] = []
++  var clean_by_file: Map[List[model.Diagnostic]] = {}
++  for path in by_file.keys() |> sort {
++    let split_file = split_unresolved(by_file[path])
++    unresolved_ops += split_file.unresolved
++    if ! split_file.diagnostics.is_empty() { clean_by_file[path] = split_file.diagnostics }
++  }
++  let split_entry = split_unresolved(diagnostics)
++  unresolved_ops += split_entry.unresolved
++  diagnostics = split_entry.diagnostics
++
+   let extra_kept = extra_unreported(bound.diagnostics, diagnostics, extra)
+   diagnostics = apply_directives(entry, merge_diagnostics(bound.diagnostics, merge_diagnostics(diagnostics, extra_kept)))
+   retained.decisions = decisions
+-  if ! by_file.is_empty() {
+-    by_file[entry.source.name] = diagnostics
+-    diagnostics = [item for path in by_file.keys() |> sort for item in by_file[path]]
++  if ! clean_by_file.is_empty() {
++    clean_by_file[entry.source.name] = diagnostics
++    diagnostics = [item for path in clean_by_file.keys() |> sort for item in clean_by_file[path]]
+   }
+-  Checked(diagnostics, retained, hits)
++  Checked(diagnostics:, snapshot: retained, hits:, unresolved: unresolved_ops)
+ }
+diff --git a/src/core/model.xsh b/src/core/model.xsh
+index 609e919..ad8ddd1 100644
+--- a/src/core/model.xsh
++++ b/src/core/model.xsh
+@@ -391,11 +391,14 @@ export type ArrowDeclaration = {
+ export enum Kind { Identity, Import(ImportSite), SideEffectImport, ModuleMarker, Reexport, ExportAll, TypeOnly(TypeClause), ExportInteger(Span), ExportString(Span), ExportLet(Int), ArrowLet(ArrowDeclaration), ExportConstruction(List[Str], List[SignatureType]), ExportSetter(Setter), ExportProcedure(List[BodyStatement]), Invoke(Int?), IdentifierExpression, ExportMemberCall(List[Str], List[Str]), Constant(Call), Print, PrintInteger(Int), Declare(Signature), Ambient(Variable), AmbientTyped(VariableKind, Bool, SignatureType), AmbientLiteral(VariableKind, Bool, LiteralType), AmbientInitializer(Bool, LiteralType), AmbientClass(ClassDeclaration), Interface(Shape), Generic(Shape), AmbientInterface(InterfaceDeclaration), AmbientNamespace(Namespace), ImportEquals(ImportAlias), ExportEquals, TypeAlias(AliasDeclaration), GenericInterface(GenericDeclaration), TemplateInterface(InterfaceTemplate), ExportFunction(Signature, FunctionBody), Overload(Signature), Implementation(FunctionImplementation), ClassDeclared(ClassImplementation), ModuleStatement(Bool, FunctionStatement), DefaultImport, NamespaceImport, LocalExport, ExportDefault(ValueExpression), AmbientVariable(VariableKind, Bool, SignatureType), DefaultFunction(FunctionValue), NamespaceExport }
+ 
+ ## Syntax errors and unsupported features have different command statuses.
+-export enum Category { Syntax, Semantic, Unsupported, Internal }
++export enum Category { Syntax, Semantic, Unsupported, Internal, Unresolved }
+ 
+ ## A diagnostic belongs to one source and a half-open byte range.
+ export type Diagnostic = {category: Category, code: Str, message: Str, file: FileId, span: Span}
+ 
++## An operation whose semantics the checker could not resolve without falling back silently.
++export type UnresolvedOp = {file: FileId, span: Span, kind: Str, detail: Str}
++
+ ## Generic carries the payload and recursive field names. Constant carries the binding span, targets and access path. An import or re-export keeps its attribute clause as written, from `with` on, when it has one, the quote that delimits its specifier, and whether its named list ends with a comma. A phase is source or defer. Statements of one declaration share a span. A default import keeps the span of its binding name in name_span, and a named import or re-export keeps the span of its imported or exported member name there. An ambient variable and a global augmentation are erased and not modeled. An import written with an `export` modifier reports TS1191 and stays printed with the modifier. Extra exports counts repeated `export` modifiers that the checker reports as TS1030 and the printer still writes.
+ export type Statement = {kind: Kind, span: Span, name: Str, annotation: Str, value: Str, specifier: Str, attributes: Str = "", single_quoted: Bool = false, trailing: Bool = false, phase: Str = "", name_span: Span? = null, exported: Bool = false, extra_exports: Int = 0, prefix: Str = ""}
+ 
+diff --git a/src/project/program.xsh b/src/project/program.xsh
+index 09c39bb..60ec912 100644
+--- a/src/project/program.xsh
++++ b/src/project/program.xsh
+@@ -26,7 +26,7 @@ export enum Operation {
+ export type Artifact = {name: Str, output: printer.Output}
+ 
+ ## Failed operations publish no artifacts. Sources names every source in file-id order when the result comes from a finished project.
+-export type ResultSet = {diagnostics: List[model.Diagnostic], artifacts: List[Artifact], bundle: Str, sources: List[Str] = []}
++export type ResultSet = {diagnostics: List[model.Diagnostic], artifacts: List[Artifact], bundle: Str, sources: List[Str] = [], unresolved: List[model.UnresolvedOp] = []}
+ 
+ pure failed(diagnostics: List[model.Diagnostic]) -> ResultSet {
+   ResultSet(diagnostics:, artifacts: [], bundle: "")
+@@ -591,9 +591,9 @@ pure finish(files: Map[Str], graph: Graph, operation: Operation, parsed_librarie
+     match declarations(files, graph, ! linked.libraries.is_empty(), [], parsed_libraries, settings:, std_declarations:) {
+       Err(result) => return result
+       Ok(ambients) => {
+-        let diagnostics = checker.check(entry, linked, ambients, extra_diagnostics(entry, graph.entry_diagnostics), global_env, std_declarations)
+-        if ! diagnostics.is_empty() or operation == .Check {
+-          return ResultSet(diagnostics:, artifacts: [], bundle: "", sources: [source.source.name for source in sources])
++        let checked = checker.check_observed(entry, linked, ambients, extra_diagnostics(entry, graph.entry_diagnostics), global_env, std_declarations)
++        if ! checked.diagnostics.is_empty() or operation == .Check {
++          return ResultSet(diagnostics: checked.diagnostics, artifacts: [], bundle: "", sources: [source.source.name for source in sources], unresolved: checked.unresolved)
+         }
+       }
+     }
+diff --git a/src/xts.xsh b/src/xts.xsh
+index 13474da..c719de9 100644
+--- a/src/xts.xsh
++++ b/src/xts.xsh
+@@ -5,7 +5,7 @@ use src.project.linking
+ use src.project.program
+ use src.resolve.resolver
+ 
+-const USAGE = "usage: xts (check|emit|bundle) [--check] PROJECT"
++const USAGE = "usage: xts (check [--json]|emit [--check]|bundle [--check]) PROJECT"
+ 
+ const SUPPORT = """
+ Maintained by Joshua Li: https://github.com/laputa-systems/xts
+@@ -110,7 +110,8 @@ if args.len() < 2 or args.len() > 3 or args[0] not in ["check", "emit", "bundle"
+   exit 2
+ }
+ 
+-let checked = args.len() == 3
++let json_mode = args.len() == 3 and args[0] == "check" and args[1] == "--json"
++let checked = args.len() == 3 and ! json_mode
+ exit 2 when checked and (args[0] == "check" or args[1] != "--check")
+ let root = fp"{args[-1]}"
+ var operation = program.Check
+@@ -125,6 +126,61 @@ if args[0] == "emit" {
+ 
+ let result = program.directory(root, operation)?
+ 
++if json_mode {
++  var names = result.sources
++  if names.is_empty() { names = ["main.ts"] }
++  var texts: Map[Str] = {}
++  for name in names {
++    let path = fp"{root}/{name}"
++    if path.exists() and ! path.is_symlink() and path.is_file() {
++      if let Ok(text) = path.read_text() { texts[name] = text }
++    }
++  }
++  let diag_rows: List[Map[Any]] = collect {
++    for item in result.diagnostics {
++      let file = if item.file.index < names.len() { names[item.file.index] } else { f"file{item.file.index}.ts" }
++      let text = texts.get(file) ?? ""
++      let at = locations.locate(text, item.span) ?? locations.origin
++      let category = match item.category {
++        model.Syntax => "syntax"
++        model.Semantic => "semantic"
++        model.Unsupported => "unsupported"
++        model.Internal => "internal"
++        model.Unresolved => "unresolved"
++      }
++      yield {
++        file: file,
++        line: at.line + 1,
++        column: at.column + 1,
++        code: item.code,
++        category: category,
++        message: item.message,
++      }
++    }
++  }
++  let unresolved_rows: List[Map[Any]] = collect {
++    for op in result.unresolved {
++      let file = if op.file.index < names.len() { names[op.file.index] } else { f"file{op.file.index}.ts" }
++      let text = texts.get(file) ?? ""
++      let at = locations.locate(text, op.span) ?? locations.origin
++      yield {
++        file: file,
++        line: at.line + 1,
++        column: at.column + 1,
++        kind: op.kind,
++        detail: op.detail,
++      }
++    }
++  }
++  print (json.encode({diagnostics: diag_rows, unresolved: result.unresolved.len(), unresolved_ops: unresolved_rows})?)
++  if ! result.diagnostics.is_empty() {
++    exit 2 when result.diagnostics[0].category == .Unsupported
++    exit 3 when result.diagnostics[0].category == .Internal
++    exit 1
++  }
++  exit 0
++}
++
+ if ! result.diagnostics.is_empty() {
+   for item in result.diagnostics { print $item.code }
+   exit 2 when result.diagnostics[0].category == .Unsupported
+diff --git a/tests/unresolved_observer.xsh b/tests/unresolved_observer.xsh
+new file mode 100644
+index 0000000..bfb64e5
+--- /dev/null
++++ b/tests/unresolved_observer.xsh
+@@ -0,0 +1,66 @@
++##! Verify typed UnresolvedOp tracking and the `xts check --json` observer contract, including negative controls.
++use src.core.model
++use src.project.program
++
++type JsonDiag = {file: Str, line: Int, column: Int, code: Str, category: Str, message: Str}
++type JsonUnresolvedOp = {file: Str, line: Int, column: Int, kind: Str, detail: Str}
++type JsonReport = {diagnostics: List[JsonDiag], unresolved: Int, unresolved_ops: List[JsonUnresolvedOp]}
++
++let tmp = fs.tempdir_in(p".work/tmp")?
++defer tmp.close()
++let root = tmp.host_path()?
++
++# 1. Clean typed project: 0 diagnostics, 0 unresolved ops.
++let clean = fp"{root}/clean"
++clean.mkdir()
++fp"{clean}/ambient.d.ts".write("declare function print(x: number): void;\n")
++fp"{clean}/tsconfig.json".write("{\"compilerOptions\":{\"moduleResolution\":\"bundler\",\"noLib\":true}}\n")
++fp"{clean}/main.ts".write("const x: number = 42;\nprint(x);\n")
++
++let clean_api = program.directory(clean, .Check)?
++assert clean_api.diagnostics.is_empty(), "clean project has no diagnostics"
++assert clean_api.unresolved.is_empty(), "clean project has zero unresolved ops"
++
++let clean_cli = run.capture --text xsh src/xts.xsh check --json $clean
++assert clean_cli.status.ok and clean_cli.stderr == "", "clean check --json exits 0 with empty stderr"
++let clean_report = json.decode(clean_cli.stdout.trim())?.require(JsonReport)?
++assert clean_report.diagnostics.is_empty() and clean_report.unresolved == 0 and clean_report.unresolved_ops.is_empty(), "clean JSON observer reports 0 diagnostics and 0 unresolved"
++
++# 2. Semantic error project: TS2322 diagnostic, 0 unresolved ops, exit 1.
++let bad = fp"{root}/bad"
++bad.mkdir()
++fp"{bad}/ambient.d.ts".write("declare function print(x: number): void;\n")
++fp"{bad}/tsconfig.json".write("{\"compilerOptions\":{\"moduleResolution\":\"bundler\",\"noLib\":true}}\n")
++fp"{bad}/main.ts".write("const x: number = \"nope\";\nprint(x);\n")
++
++let bad_cli = run.capture --text xsh src/xts.xsh check --json $bad
++assert bad_cli.status.exited_with(1) and bad_cli.stderr == "", "semantic error check --json exits 1"
++let bad_report = json.decode(bad_cli.stdout.trim())?.require(JsonReport)?
++assert bad_report.diagnostics.len() == 1 and bad_report.diagnostics[0].code == "TS2322", "semantic error JSON observer reports TS2322"
++assert bad_report.diagnostics[0].file == "main.ts" and bad_report.diagnostics[0].line == 1, "semantic error JSON observer reports file and line"
++assert bad_report.unresolved == 0 and bad_report.unresolved_ops.is_empty(), "semantic error reports 0 unresolved"
++
++# 3. Deliberate unresolved fallback control: opaque computed-key object literal inside an entry body.
++let opaque = fp"{root}/opaque"
++opaque.mkdir()
++fp"{opaque}/ambient.d.ts".write("declare function print(x: number): void;\ndeclare module 'runner' {\n  export function run(fn: () => void): void;\n}\n")
++fp"{opaque}/tsconfig.json".write("{\"compilerOptions\":{\"moduleResolution\":\"bundler\",\"noLib\":true}}\n")
++fp"{opaque}/main.ts".write("import { run } from 'runner';\nrun(() => {\n  const key = 'k';\n  const obj = { [key]: 1 };\n  const value = obj.anything;\n});\n")
++
++let opaque_api = program.directory(opaque, .Check)?
++assert opaque_api.diagnostics.is_empty(), "opaque object literal produces no semantic diagnostic"
++assert opaque_api.unresolved.len() == 1, "opaque object literal records 1 UnresolvedOp"
++assert opaque_api.unresolved[0].kind == "opaque-object-literal", "opaque object literal records exact kind"
++
++let opaque_cli = run.capture --text xsh src/xts.xsh check --json $opaque
++assert opaque_cli.status.ok and opaque_cli.stderr == "", "opaque check --json exits 0 while surfacing unresolved count"
++let opaque_report = json.decode(opaque_cli.stdout.trim())?.require(JsonReport)?
++assert opaque_report.diagnostics.is_empty(), "opaque JSON observer keeps diagnostics empty"
++assert opaque_report.unresolved == 1 and opaque_report.unresolved_ops.len() == 1, "opaque JSON observer reports nonzero unresolved count"
++assert opaque_report.unresolved_ops[0].kind == "opaque-object-literal", "opaque JSON observer names the unresolved kind"
++
++# 4. Invalid flag negative control: check --bogus exits 2.
++let bogus_cli = run.capture --text xsh src/xts.xsh check --bogus $clean
++assert bogus_cli.status.exited_with(2), "unknown check flag exits 2"
++
++print "unresolved_observer: ok"
+-- 
+2.56.1
+

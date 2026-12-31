@@ -1,0 +1,71 @@
+{
+  "date_utc": "2026-12-29",
+  "campaign": "XSH Singularity \u2014 Native XTS Real-Product Qualification (Milestones A & B)",
+  "claimant_id": "agent:170610e221a91957:a513dc70eebe51f7",
+  "repos": {
+    "xts_main": "3b56d5c8b70bda657be2e2af2ca005edd715d965",
+    "xts_observer_branch_commit": "58ba4e5bdf31fcb5e507b374862ca2e65681cd86",
+    "xsh_master": "93c3c8301446b4137618ece5aa8d296d49145a2a",
+    "lab_base": "211b63766eb48026f289a4b32d0060bc55644efb",
+    "voxl_pinned": "11102c1988737199b3320958dabb30046d66a815"
+  },
+  "host": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+    "has_avx2": true,
+    "has_bmi2": true,
+    "has_adx": false,
+    "nproc": 4,
+    "qualification_profile_note": "xsh@93c3c830 binaries built with --locked --profile verification -p xsh --features native-lex on GNU Linux x86-64; pinned ordinary xsh/xsht (aeff83c0) are official x86_64-unknown-linux-musl release binaries. Native timings are GNU verification-profile devbox measurements, NOT shipping musl/Crabc release artifacts."
+  },
+  "binaries": {
+    "xts_pinned_xsh_aeff83c0": {
+      "target": "x86_64-unknown-linux-musl",
+      "sha256": "15d58b7ee97ac6628f2261373a645ccdde83021975ecaed50fc9e2d26049acbc"
+    },
+    "xts_pinned_xsht_aeff83c0": {
+      "target": "x86_64-unknown-linux-musl",
+      "sha256": "860d94a3f5415c2215d5842c539e5b8b18f0e60197e8517a85f0f0dd667bd9a7"
+    },
+    "xsh_93c3c830_verification": {
+      "profile": "verification",
+      "sha256": "ac7b97afe7fa9db4413aa9fa4c52b4ce765d1940e9609c3cdefee70c46a7a85b"
+    },
+    "native_lex_93c3c830_verification": {
+      "profile": "verification",
+      "sha256": "c537666461e64dff0296c6b3b9ce5cef460582d4763b2b67bb0efb8b8127c5d0"
+    },
+    "xts_native_unmodified": {
+      "profile": "verification",
+      "package_wall_s": 44.2,
+      "cargo_build_wall_s": 234.4,
+      "bytes": 197174536,
+      "compiled_rs_bytes": 839031,
+      "embedded_image_bytes": 41831823,
+      "compiled_functions": 566,
+      "interpreted_functions": 1202,
+      "total_functions": 1768,
+      "sha256": "940b9e4819d9f88fb80cda2002cf84c726dfc2158b37c24587cb497e7b29600f"
+    },
+    "tsc_7_1_2_linux_x64": {
+      "version": "Version 7.1.2",
+      "tarball_sha256": "aebf2043dea481bfe914e5c5243c3cd988ab3b390a12340de0f96583938e866",
+      "sha256": "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f"
+    },
+    "bun_linux_x64": {
+      "version": "1.2.14",
+      "sha256": "d8ba3e2f0938f8ee2322d48dcc4f2937a57aa843be6bcdf8f6773eb9a4299e3f"
+    },
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "stdlib_closure_digests": {
+    "es2022_dom_dom_iterable_59_files": "e386a0cbffce5eba1f2c914635ebe65898a3f9061ca8dc01caf3cc5926019edc",
+    "esnext_100_files": "b8e2ebc8f5c416dfb305821d76335c40943839cd8a17d038b68e8f90c8b8f17c",
+    "es2022_webworker_58_files": "b3ec77a13c2f901519906339d20853f6890394c386830a74b92eb9dd54c6b605"
+  },
+  "exported_patch": {
+    "path": "patches/0001-feat-checker-add-typed-unresolved-observer-and-check.patch",
+    "sha256": "e4d915467726967b2ab4589384959600a8dd1993f5ccb1fcf3c453007b8a84f0"
+  }
+}
