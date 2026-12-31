@@ -1,0 +1,17 @@
+{
+  "valid_probe": {
+    "exit_code": 0,
+    "stdout": "42\n",
+    "stderr": ""
+  },
+  "tampered_proof_1bit": {
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "/home/antigravity/w/xts/.work/tmp/tmp1tec22fg/probe.xsh: the program in this executable is damaged: its embedded proof does not verify"
+  },
+  "tampered_image_1bit": {
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "/home/antigravity/w/xts/.work/tmp/tmp1tec22fg/probe.xsh: the program in this executable is damaged: its embedded proof does not verify"
+  }
+}

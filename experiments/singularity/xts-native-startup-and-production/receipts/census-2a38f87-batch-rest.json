@@ -1,0 +1,47 @@
+{
+  "mitt-check-clean": {
+    "exit_code": 0,
+    "raw_stdout": "{\"diagnostics\":[],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [],
+      "unresolved": 0
+    }
+  },
+  "tinyspy-check-clean": {
+    "exit_code": 1,
+    "raw_stdout": "{\"diagnostics\":[\"TS7009\",\"TS7009\",\"TS7009\",\"TS7009\"],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [
+        "TS7009",
+        "TS7009",
+        "TS7009",
+        "TS7009"
+      ],
+      "unresolved": 0
+    }
+  },
+  "voxl-page-check-clean": {
+    "exit_code": 0,
+    "raw_stdout": "{\"diagnostics\":[],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [],
+      "unresolved": 0
+    }
+  },
+  "voxl-worker-check-clean": {
+    "exit_code": 0,
+    "raw_stdout": "{\"diagnostics\":[],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [],
+      "unresolved": 0
+    }
+  },
+  "voxl-worklet-check-clean": {
+    "exit_code": 0,
+    "raw_stdout": "{\"diagnostics\":[],\"unresolved\":0}",
+    "parsed": {
+      "diagnostics": [],
+      "unresolved": 0
+    }
+  }
+}

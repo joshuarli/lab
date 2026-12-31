@@ -1,0 +1,1323 @@
+{
+  "kind": "native-program",
+  "tracking_active": true,
+  "total_wall_ns": 2561006871,
+  "total_proc_cpu_ns": 2504409921,
+  "total_thread_cpu_ns": 1416352709,
+  "total_alloc_count": 2189473,
+  "total_alloc_bytes": 527068303,
+  "total_live_bytes": 99413012,
+  "total_peak_bytes": 275035827,
+  "vm_rss_kib_end": 160724,
+  "vm_hwm_kib_end": 319004,
+  "phases": [
+    {
+      "name": "image_map_fault_in",
+      "depth": 0,
+      "wall_ns": 1547281,
+      "proc_cpu_ns": 1544620,
+      "thread_cpu_ns": 1541114,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_before": 8704,
+      "live_after": 8704,
+      "live_delta": 0,
+      "peak_after": 8704,
+      "rss_kib_after": 50680,
+      "hwm_kib_after": 50680
+    },
+    {
+      "name": "restore_sources",
+      "depth": 0,
+      "wall_ns": 3043801,
+      "proc_cpu_ns": 2529452,
+      "thread_cpu_ns": 2525419,
+      "alloc_count": 251,
+      "alloc_bytes": 2134377,
+      "live_before": 8704,
+      "live_after": 2139637,
+      "live_delta": 2130933,
+      "peak_after": 2139637,
+      "rss_kib_after": 53448,
+      "hwm_kib_after": 53448
+    },
+    {
+      "name": "source_digests",
+      "depth": 0,
+      "wall_ns": 3212122,
+      "proc_cpu_ns": 1414525,
+      "thread_cpu_ns": 1410629,
+      "alloc_count": 33,
+      "alloc_bytes": 3234,
+      "live_before": 2139672,
+      "live_after": 2142906,
+      "live_delta": 3234,
+      "peak_after": 2142906,
+      "rss_kib_after": 54032,
+      "hwm_kib_after": 54032
+    },
+    {
+      "name": "image_blake3",
+      "depth": 0,
+      "wall_ns": 18560064,
+      "proc_cpu_ns": 17933682,
+      "thread_cpu_ns": 17928334,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_before": 2142938,
+      "live_after": 2142938,
+      "live_delta": 0,
+      "peak_after": 2144954,
+      "rss_kib_after": 54040,
+      "hwm_kib_after": 54040
+    },
+    {
+      "name": "decode_check_digests",
+      "depth": 2,
+      "wall_ns": 12730,
+      "proc_cpu_ns": 11445,
+      "thread_cpu_ns": 9057,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_before": 2143002,
+      "live_after": 2143002,
+      "live_delta": 0,
+      "peak_after": 2144986,
+      "rss_kib_after": 54460,
+      "hwm_kib_after": 54460
+    },
+    {
+      "name": "decode_symbol_table",
+      "depth": 2,
+      "wall_ns": 880121,
+      "proc_cpu_ns": 878035,
+      "thread_cpu_ns": 874895,
+      "alloc_count": 1803,
+      "alloc_bytes": 314636,
+      "live_before": 2143002,
+      "live_after": 2367694,
+      "live_delta": 224692,
+      "peak_after": 2396030,
+      "rss_kib_after": 55560,
+      "hwm_kib_after": 55560
+    },
+    {
+      "name": "decode_spans",
+      "depth": 2,
+      "wall_ns": 12238278,
+      "proc_cpu_ns": 12092770,
+      "thread_cpu_ns": 12089568,
+      "alloc_count": 3,
+      "alloc_bytes": 6634464,
+      "live_before": 2367694,
+      "live_after": 5695758,
+      "live_delta": 3328064,
+      "peak_after": 9002158,
+      "rss_kib_after": 62156,
+      "hwm_kib_after": 62156
+    },
+    {
+      "name": "decode_raw_full_rows",
+      "depth": 2,
+      "wall_ns": 108048497,
+      "proc_cpu_ns": 106529204,
+      "thread_cpu_ns": 106525302,
+      "alloc_count": 55545,
+      "alloc_bytes": 87288836,
+      "live_before": 5695758,
+      "live_after": 92521680,
+      "live_delta": 86825922,
+      "peak_after": 92521680,
+      "rss_kib_after": 119624,
+      "hwm_kib_after": 119624
+    },
+    {
+      "name": "decode_tail",
+      "depth": 2,
+      "wall_ns": 6768,
+      "proc_cpu_ns": 5386,
+      "thread_cpu_ns": 2765,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_before": 92521680,
+      "live_after": 92521680,
+      "live_delta": 0,
+      "peak_after": 92523728,
+      "rss_kib_after": 119624,
+      "hwm_kib_after": 119624
+    },
+    {
+      "name": "decode_map_packed_symbols",
+      "depth": 2,
+      "wall_ns": 12537060,
+      "proc_cpu_ns": 12303808,
+      "thread_cpu_ns": 12299816,
+      "alloc_count": 392,
+      "alloc_bytes": 705292,
+      "live_before": 92521680,
+      "live_after": 92543080,
+      "live_delta": 21400,
+      "peak_after": 93160928,
+      "rss_kib_after": 120816,
+      "hwm_kib_after": 120816
+    },
+    {
+      "name": "decode_into_program",
+      "depth": 2,
+      "wall_ns": 348588,
+      "proc_cpu_ns": 346742,
+      "thread_cpu_ns": 343546,
+      "alloc_count": 13,
+      "alloc_bytes": 409716,
+      "live_before": 92534258,
+      "live_after": 92739098,
+      "live_delta": 204840,
+      "peak_after": 93160928,
+      "rss_kib_after": 121016,
+      "hwm_kib_after": 121016
+    },
+    {
+      "name": "decode_image",
+      "depth": 1,
+      "wall_ns": 134534277,
+      "proc_cpu_ns": 132643132,
+      "thread_cpu_ns": 132640605,
+      "alloc_count": 57806,
+      "alloc_bytes": 95367344,
+      "live_before": 2142938,
+      "live_after": 92739098,
+      "live_delta": 90596160,
+      "peak_after": 93160928,
+      "rss_kib_after": 121016,
+      "hwm_kib_after": 121016
+    },
+    {
+      "name": "verify_structure",
+      "depth": 1,
+      "wall_ns": 14830564,
+      "proc_cpu_ns": 14530453,
+      "thread_cpu_ns": 14526485,
+      "alloc_count": 1,
+      "alloc_bytes": 32,
+      "live_before": 92739098,
+      "live_after": 92739098,
+      "live_delta": 0,
+      "peak_after": 93160928,
+      "rss_kib_after": 121348,
+      "hwm_kib_after": 121348
+    },
+    {
+      "name": "verify_full_semantic",
+      "depth": 1,
+      "wall_ns": 1240144772,
+      "proc_cpu_ns": 1216405975,
+      "thread_cpu_ns": 1216402137,
+      "alloc_count": 2021923,
+      "alloc_bytes": 417480757,
+      "live_before": 92739098,
+      "live_after": 99326298,
+      "live_delta": 6587200,
+      "peak_after": 275035827,
+      "rss_kib_after": 312272,
+      "hwm_kib_after": 312272
+    },
+    {
+      "name": "preinitialize_tables",
+      "depth": 1,
+      "wall_ns": 2232545,
+      "proc_cpu_ns": 2229006,
+      "thread_cpu_ns": 2224871,
+      "alloc_count": 44,
+      "alloc_bytes": 1742824,
+      "live_before": 99326298,
+      "live_after": 100376490,
+      "live_delta": 1050192,
+      "peak_after": 275035827,
+      "rss_kib_after": 312588,
+      "hwm_kib_after": 312588
+    },
+    {
+      "name": "verify_script_driver",
+      "depth": 1,
+      "wall_ns": 971686,
+      "proc_cpu_ns": 969774,
+      "thread_cpu_ns": 966506,
+      "alloc_count": 796,
+      "alloc_bytes": 158439,
+      "live_before": 100376490,
+      "live_after": 100418122,
+      "live_delta": 41632,
+      "peak_after": 275035827,
+      "rss_kib_after": 313576,
+      "hwm_kib_after": 313576
+    },
+    {
+      "name": "prepared_image_load",
+      "depth": 0,
+      "wall_ns": 1393056426,
+      "proc_cpu_ns": 1367128944,
+      "thread_cpu_ns": 1367126024,
+      "alloc_count": 2080605,
+      "alloc_bytes": 514759636,
+      "live_before": 2142938,
+      "live_after": 100418122,
+      "live_delta": 98275184,
+      "peak_after": 275035827,
+      "rss_kib_after": 313576,
+      "hwm_kib_after": 313576
+    },
+    {
+      "name": "evaluator_setup",
+      "depth": 0,
+      "wall_ns": 87062,
+      "proc_cpu_ns": 85594,
+      "thread_cpu_ns": 82807,
+      "alloc_count": 37,
+      "alloc_bytes": 2302,
+      "live_before": 100418122,
+      "live_after": 100419441,
+      "live_delta": 1319,
+      "peak_after": 275035827,
+      "rss_kib_after": 313900,
+      "hwm_kib_after": 313900
+    },
+    {
+      "name": "install_prepared_image",
+      "depth": 0,
+      "wall_ns": 16993,
+      "proc_cpu_ns": 15614,
+      "thread_cpu_ns": 13052,
+      "alloc_count": 7,
+      "alloc_bytes": 4544,
+      "live_before": 100420504,
+      "live_after": 100425048,
+      "live_delta": 4544,
+      "peak_after": 275035827,
+      "rss_kib_after": 314028,
+      "hwm_kib_after": 314028
+    },
+    {
+      "name": "install_native_identities",
+      "depth": 1,
+      "wall_ns": 567885,
+      "proc_cpu_ns": 566562,
+      "thread_cpu_ns": 564127,
+      "alloc_count": 10,
+      "alloc_bytes": 32768,
+      "live_before": 100425048,
+      "live_after": 100457816,
+      "live_delta": 32768,
+      "peak_after": 275035827,
+      "rss_kib_after": 314156,
+      "hwm_kib_after": 314156
+    },
+    {
+      "name": "install_native_constants",
+      "depth": 1,
+      "wall_ns": 742858,
+      "proc_cpu_ns": 740407,
+      "thread_cpu_ns": 736850,
+      "alloc_count": 2188,
+      "alloc_bytes": 285817,
+      "live_before": 100457816,
+      "live_after": 100627129,
+      "live_delta": 169313,
+      "peak_after": 275035827,
+      "rss_kib_after": 314880,
+      "hwm_kib_after": 314880
+    },
+    {
+      "name": "install_native_boundaries",
+      "depth": 1,
+      "wall_ns": 15414224,
+      "proc_cpu_ns": 13480578,
+      "thread_cpu_ns": 13469002,
+      "alloc_count": 102834,
+      "alloc_bytes": 9585590,
+      "live_before": 100756833,
+      "live_after": 101567169,
+      "live_delta": 810336,
+      "peak_after": 275035827,
+      "rss_kib_after": 315072,
+      "hwm_kib_after": 315072
+    },
+    {
+      "name": "install_native",
+      "depth": 0,
+      "wall_ns": 17190923,
+      "proc_cpu_ns": 15259547,
+      "thread_cpu_ns": 15256828,
+      "alloc_count": 108436,
+      "alloc_bytes": 10132481,
+      "live_before": 100425048,
+      "live_after": 101548113,
+      "live_delta": 1123065,
+      "peak_after": 275035827,
+      "rss_kib_after": 315072,
+      "hwm_kib_after": 315072
+    },
+    {
+      "name": "entry_dispatch_run",
+      "depth": 0,
+      "wall_ns": 1123727626,
+      "proc_cpu_ns": 1097927265,
+      "thread_cpu_ns": 9866904,
+      "alloc_count": 4,
+      "alloc_bytes": 2656,
+      "live_before": 101544879,
+      "live_after": 99413012,
+      "live_delta": -2131867,
+      "peak_after": 275035827,
+      "rss_kib_after": 160724,
+      "hwm_kib_after": 319004
+    }
+  ],
+  "decode_columns": [
+    {
+      "name": "source_id",
+      "wire_bytes": 4,
+      "wall_ns": 1085,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "tags",
+      "wire_bytes": 206654,
+      "wall_ns": 1371134,
+      "alloc_count": 1,
+      "alloc_bytes": 206650,
+      "live_delta": 206650
+    },
+    {
+      "name": "resource_transfers",
+      "wire_bytes": 206654,
+      "wall_ns": 1249437,
+      "alloc_count": 1,
+      "alloc_bytes": 206650,
+      "live_delta": 206650
+    },
+    {
+      "name": "checked_call_target_required",
+      "wire_bytes": 206654,
+      "wall_ns": 1188548,
+      "alloc_count": 1,
+      "alloc_bytes": 206650,
+      "live_delta": 206650
+    },
+    {
+      "name": "data",
+      "wire_bytes": 1653204,
+      "wall_ns": 1358476,
+      "alloc_count": 1,
+      "alloc_bytes": 1653200,
+      "live_delta": 1653200
+    },
+    {
+      "name": "extra",
+      "wire_bytes": 2993692,
+      "wall_ns": 2743335,
+      "alloc_count": 1,
+      "alloc_bytes": 2993688,
+      "live_delta": 2993688
+    },
+    {
+      "name": "patterns",
+      "wire_bytes": 14932,
+      "wall_ns": 80313,
+      "alloc_count": 1,
+      "alloc_bytes": 14928,
+      "live_delta": 14928
+    },
+    {
+      "name": "pattern_data",
+      "wire_bytes": 119428,
+      "wall_ns": 101248,
+      "alloc_count": 1,
+      "alloc_bytes": 119424,
+      "live_delta": 119424
+    },
+    {
+      "name": "stages",
+      "wire_bytes": 25,
+      "wall_ns": 17172,
+      "alloc_count": 1,
+      "alloc_bytes": 21,
+      "live_delta": 21
+    },
+    {
+      "name": "stage_data",
+      "wire_bytes": 172,
+      "wall_ns": 914,
+      "alloc_count": 1,
+      "alloc_bytes": 168,
+      "live_delta": 168
+    },
+    {
+      "name": "values",
+      "wire_bytes": 2494,
+      "wall_ns": 27703,
+      "alloc_count": 1,
+      "alloc_bytes": 2490,
+      "live_delta": 2490
+    },
+    {
+      "name": "value_data",
+      "wire_bytes": 19924,
+      "wall_ns": 20185,
+      "alloc_count": 1,
+      "alloc_bytes": 19920,
+      "live_delta": 19920
+    },
+    {
+      "name": "blocks",
+      "wire_bytes": 1364124,
+      "wall_ns": 2443232,
+      "alloc_count": 1,
+      "alloc_bytes": 1364120,
+      "live_delta": 1364120
+    },
+    {
+      "name": "driver_steps",
+      "wire_bytes": 117556,
+      "wall_ns": 206916,
+      "alloc_count": 1,
+      "alloc_bytes": 117552,
+      "live_delta": 117552
+    },
+    {
+      "name": "driver_slots",
+      "wire_bytes": 1424,
+      "wall_ns": 3103,
+      "alloc_count": 1,
+      "alloc_bytes": 1420,
+      "live_delta": 1420
+    },
+    {
+      "name": "driver_writers",
+      "wire_bytes": 1860,
+      "wall_ns": 2185,
+      "alloc_count": 1,
+      "alloc_bytes": 1856,
+      "live_delta": 1856
+    },
+    {
+      "name": "driver_sync",
+      "wire_bytes": 424,
+      "wall_ns": 1319,
+      "alloc_count": 1,
+      "alloc_bytes": 420,
+      "live_delta": 420
+    },
+    {
+      "name": "driver_regions",
+      "wire_bytes": 2604,
+      "wall_ns": 3270,
+      "alloc_count": 1,
+      "alloc_bytes": 2600,
+      "live_delta": 2600
+    },
+    {
+      "name": "driver_programs",
+      "wire_bytes": 2140,
+      "wall_ns": 2472,
+      "alloc_count": 1,
+      "alloc_bytes": 2136,
+      "live_delta": 2136
+    },
+    {
+      "name": "binding_identities",
+      "wire_bytes": 3732,
+      "wall_ns": 12367,
+      "alloc_count": 1,
+      "alloc_bytes": 3728,
+      "live_delta": 3728
+    },
+    {
+      "name": "driver_root",
+      "wire_bytes": 4,
+      "wall_ns": 88,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "functions",
+      "wire_bytes": 81184,
+      "wall_ns": 90731,
+      "alloc_count": 1,
+      "alloc_bytes": 86592,
+      "live_delta": 86592
+    },
+    {
+      "name": "slot_type_facts",
+      "wire_bytes": 88484,
+      "wall_ns": 19906,
+      "alloc_count": 1,
+      "alloc_bytes": 88480,
+      "live_delta": 88480
+    },
+    {
+      "name": "checked_expr_types",
+      "wire_bytes": 16926,
+      "wall_ns": 70417,
+      "alloc_count": 1,
+      "alloc_bytes": 54112,
+      "live_delta": 54112
+    },
+    {
+      "name": "checked_call_targets",
+      "wire_bytes": 80140,
+      "wall_ns": 68722,
+      "alloc_count": 1,
+      "alloc_bytes": 80136,
+      "live_delta": 80136
+    },
+    {
+      "name": "checked_pattern_variants",
+      "wire_bytes": 7765,
+      "wall_ns": 421074,
+      "alloc_count": 812,
+      "alloc_bytes": 75280,
+      "live_delta": 75280
+    },
+    {
+      "name": "declared_pattern_variants",
+      "wire_bytes": 8619,
+      "wall_ns": 337425,
+      "alloc_count": 317,
+      "alloc_bytes": 40356,
+      "live_delta": 40356
+    },
+    {
+      "name": "function_instruction_starts",
+      "wire_bytes": 7220,
+      "wall_ns": 7951,
+      "alloc_count": 1,
+      "alloc_bytes": 7216,
+      "live_delta": 7216
+    },
+    {
+      "name": "function_metadata",
+      "wire_bytes": 14436,
+      "wall_ns": 50049,
+      "alloc_count": 1,
+      "alloc_bytes": 14432,
+      "live_delta": 14432
+    },
+    {
+      "name": "function_return_schemas",
+      "wire_bytes": 9020,
+      "wall_ns": 35450,
+      "alloc_count": 1,
+      "alloc_bytes": 14432,
+      "live_delta": 14432
+    },
+    {
+      "name": "function_parameter_schemas",
+      "wire_bytes": 27064,
+      "wall_ns": 156979,
+      "alloc_count": 1791,
+      "alloc_bytes": 75648,
+      "live_delta": 75648
+    },
+    {
+      "name": "schemes",
+      "wire_bytes": 4,
+      "wall_ns": 360,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_types",
+      "wire_bytes": 4,
+      "wall_ns": 660,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_callable_monotypes",
+      "wire_bytes": 4,
+      "wall_ns": 356,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_callable_values",
+      "wire_bytes": 4,
+      "wall_ns": 4407,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_callable_targets",
+      "wire_bytes": 4,
+      "wall_ns": 207,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_callable_binders",
+      "wire_bytes": 4,
+      "wall_ns": 158,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_callable_calls",
+      "wire_bytes": 4,
+      "wall_ns": 320,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "value_materializations",
+      "wire_bytes": 4,
+      "wall_ns": 4170,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "materialization_nodes",
+      "wire_bytes": 4,
+      "wall_ns": 331,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "materialization_edges",
+      "wire_bytes": 4,
+      "wall_ns": 212,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "materialization_leaves",
+      "wire_bytes": 4,
+      "wall_ns": 189,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_callable_parameters",
+      "wire_bytes": 4,
+      "wall_ns": 343,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_fields",
+      "wire_bytes": 4,
+      "wall_ns": 307,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_children",
+      "wire_bytes": 4,
+      "wall_ns": 289,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_type_parameters",
+      "wire_bytes": 4,
+      "wall_ns": 302,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_row_parameters",
+      "wire_bytes": 4,
+      "wall_ns": 338,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_row_lacks",
+      "wire_bytes": 4,
+      "wall_ns": 133,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_params",
+      "wire_bytes": 4,
+      "wall_ns": 196,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_validations",
+      "wire_bytes": 4,
+      "wall_ns": 292,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_effects",
+      "wire_bytes": 4,
+      "wall_ns": 4760,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_effect_parameters",
+      "wire_bytes": 4,
+      "wall_ns": 323,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_effect_terms",
+      "wire_bytes": 4,
+      "wall_ns": 190,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_effect_predicates",
+      "wire_bytes": 4,
+      "wall_ns": 225,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_applications",
+      "wire_bytes": 4,
+      "wall_ns": 215,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_operations",
+      "wire_bytes": 4,
+      "wall_ns": 212,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_methods",
+      "wire_bytes": 4,
+      "wall_ns": 127,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_guard_bindings",
+      "wire_bytes": 4,
+      "wall_ns": 387,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_guard_reads",
+      "wire_bytes": 4,
+      "wall_ns": 328,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_guards",
+      "wire_bytes": 4,
+      "wall_ns": 136,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_guard_calls",
+      "wire_bytes": 4,
+      "wall_ns": 272,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_method_slots",
+      "wire_bytes": 4,
+      "wall_ns": 121,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_method_arguments",
+      "wire_bytes": 4,
+      "wall_ns": 123,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_operation_bindings",
+      "wire_bytes": 4,
+      "wall_ns": 3690,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_method_bindings",
+      "wire_bytes": 4,
+      "wall_ns": 308,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_wrapper_bindings",
+      "wire_bytes": 4,
+      "wall_ns": 4277,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "wrapper_contributions",
+      "wire_bytes": 4,
+      "wall_ns": 142,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "wrapper_captures",
+      "wire_bytes": 4,
+      "wall_ns": 391,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "wrapper_completions",
+      "wire_bytes": 4,
+      "wall_ns": 285,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "wrapper_handlers",
+      "wire_bytes": 4,
+      "wall_ns": 320,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "wrapper_fields",
+      "wire_bytes": 4,
+      "wall_ns": 331,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "wrapper_key_validations",
+      "wire_bytes": 4,
+      "wall_ns": 226,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_wrappers",
+      "wire_bytes": 4,
+      "wall_ns": 134,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_application_arguments",
+      "wire_bytes": 4,
+      "wall_ns": 216,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_proc_returns",
+      "wire_bytes": 4,
+      "wall_ns": 291,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_application_bindings",
+      "wire_bytes": 4,
+      "wall_ns": 214,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_application_slots",
+      "wire_bytes": 4,
+      "wall_ns": 200,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_application_calls",
+      "wire_bytes": 4,
+      "wall_ns": 230,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_application_returns",
+      "wire_bytes": 4,
+      "wall_ns": 303,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_effect_arguments",
+      "wire_bytes": 4,
+      "wall_ns": 269,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_schema_expectations",
+      "wire_bytes": 23453254,
+      "wall_ns": 63655149,
+      "alloc_count": 2,
+      "alloc_bytes": 64870144,
+      "live_delta": 64870144
+    },
+    {
+      "name": "requirement_schema_roots",
+      "wire_bytes": 4,
+      "wall_ns": 319,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "schema_identities",
+      "wire_bytes": 255416,
+      "wall_ns": 6367101,
+      "alloc_count": 30667,
+      "alloc_bytes": 4163280,
+      "live_delta": 4163280
+    },
+    {
+      "name": "scheme_schema_instances",
+      "wire_bytes": 1193896,
+      "wall_ns": 1996841,
+      "alloc_count": 1,
+      "alloc_bytes": 1193892,
+      "live_delta": 1193892
+    },
+    {
+      "name": "scheme_schema_definitions",
+      "wire_bytes": 4,
+      "wall_ns": 920,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_schema_arguments",
+      "wire_bytes": 4,
+      "wall_ns": 639,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_schema_children",
+      "wire_bytes": 6043204,
+      "wall_ns": 17265937,
+      "alloc_count": 1,
+      "alloc_bytes": 6043200,
+      "live_delta": 6043200
+    },
+    {
+      "name": "call_instantiations",
+      "wire_bytes": 4,
+      "wall_ns": 755,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_type_arguments",
+      "wire_bytes": 4,
+      "wall_ns": 371,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_row_arguments",
+      "wire_bytes": 4,
+      "wall_ns": 289,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "call_row_fields",
+      "wire_bytes": 4,
+      "wall_ns": 358,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "scheme_body_facts",
+      "wire_bytes": 4,
+      "wall_ns": 304,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "params",
+      "wire_bytes": 32356,
+      "wall_ns": 42401,
+      "alloc_count": 1,
+      "alloc_bytes": 32352,
+      "live_delta": 32352
+    },
+    {
+      "name": "param_cold",
+      "wire_bytes": 31144,
+      "wall_ns": 42348,
+      "alloc_count": 1,
+      "alloc_bytes": 31140,
+      "live_delta": 31140
+    },
+    {
+      "name": "captures",
+      "wire_bytes": 59620,
+      "wall_ns": 103452,
+      "alloc_count": 1,
+      "alloc_bytes": 59616,
+      "live_delta": 59616
+    },
+    {
+      "name": "validations",
+      "wire_bytes": 20020,
+      "wall_ns": 30945,
+      "alloc_count": 1,
+      "alloc_bytes": 20016,
+      "live_delta": 20016
+    },
+    {
+      "name": "strings",
+      "wire_bytes": 45660,
+      "wall_ns": 63189,
+      "alloc_count": 1,
+      "alloc_bytes": 45656,
+      "live_delta": 45656
+    },
+    {
+      "name": "string_bytes",
+      "wire_bytes": 94870,
+      "wall_ns": 54179,
+      "alloc_count": 1,
+      "alloc_bytes": 94866,
+      "live_delta": 94866
+    },
+    {
+      "name": "bytes",
+      "wire_bytes": 268,
+      "wall_ns": 1113,
+      "alloc_count": 1,
+      "alloc_bytes": 264,
+      "live_delta": 264
+    },
+    {
+      "name": "byte_data",
+      "wire_bytes": 157,
+      "wall_ns": 604,
+      "alloc_count": 1,
+      "alloc_bytes": 153,
+      "live_delta": 153
+    },
+    {
+      "name": "prepared_regexes",
+      "wire_bytes": 523,
+      "wall_ns": 138105,
+      "alloc_count": 607,
+      "alloc_bytes": 70718,
+      "live_delta": 22387
+    },
+    {
+      "name": "prepared_constants",
+      "wire_bytes": 148551,
+      "wall_ns": 1126363,
+      "alloc_count": 7602,
+      "alloc_bytes": 567656,
+      "live_delta": 567656
+    },
+    {
+      "name": "wire_enums",
+      "wire_bytes": 4,
+      "wall_ns": 477,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "prepared_schemas",
+      "wire_bytes": 398,
+      "wall_ns": 20355,
+      "alloc_count": 154,
+      "alloc_bytes": 10480,
+      "live_delta": 10480
+    },
+    {
+      "name": "prepared_module_call_plans",
+      "wire_bytes": 4,
+      "wall_ns": 194,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "registered_calls",
+      "wire_bytes": 4,
+      "wall_ns": 414,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "locations",
+      "wire_bytes": 644428,
+      "wall_ns": 946588,
+      "alloc_count": 1,
+      "alloc_bytes": 644424,
+      "live_delta": 644424
+    },
+    {
+      "name": "location_sources",
+      "wire_bytes": 322216,
+      "wall_ns": 779827,
+      "alloc_count": 1,
+      "alloc_bytes": 322212,
+      "live_delta": 322212
+    },
+    {
+      "name": "runtime_ops",
+      "wire_bytes": 36,
+      "wall_ns": 3107164,
+      "alloc_count": 13544,
+      "alloc_bytes": 1569911,
+      "live_delta": 1155328
+    },
+    {
+      "name": "assign_ops",
+      "wire_bytes": 9,
+      "wall_ns": 1470,
+      "alloc_count": 1,
+      "alloc_bytes": 5,
+      "live_delta": 5
+    },
+    {
+      "name": "binary_ops",
+      "wire_bytes": 19,
+      "wall_ns": 1394,
+      "alloc_count": 1,
+      "alloc_bytes": 15,
+      "live_delta": 15
+    },
+    {
+      "name": "run_kinds",
+      "wire_bytes": 4,
+      "wall_ns": 339,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "redirection_kinds",
+      "wire_bytes": 4,
+      "wall_ns": 297,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "links",
+      "wire_bytes": 4,
+      "wall_ns": 608,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "link_parameter_schemas",
+      "wire_bytes": 4,
+      "wall_ns": 248,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "link_return_schemas",
+      "wire_bytes": 4,
+      "wall_ns": 668,
+      "alloc_count": 0,
+      "alloc_bytes": 0,
+      "live_delta": 0
+    },
+    {
+      "name": "semantic",
+      "wire_bytes": 89003,
+      "wall_ns": 109404,
+      "alloc_count": 8,
+      "alloc_bytes": 89155,
+      "live_delta": 89155
+    }
+  ],
+  "outer_wait4": {
+    "exit_code": 0,
+    "stdout_sha256": "87fa24200fde2de41013ca04094c138b2d1396108fe8b4b8971f3a24e05c28a5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wall_ns": 2580712257,
+    "user_ns": 2293452000,
+    "sys_ns": 228205000,
+    "cpu_ns": 2521657000,
+    "max_rss_kib": 319004
+  }
+}

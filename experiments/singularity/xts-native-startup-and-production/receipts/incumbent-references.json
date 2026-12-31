@@ -1,0 +1,44 @@
+{
+  "tsc_7_1_2_stuff_clean": {
+    "sha256": "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+    "summary": {
+      "wall_ms_median": 148.05,
+      "wall_ms_all": [
+        163.65,
+        148.05,
+        141.82
+      ],
+      "wall_spread_pct": 14.75,
+      "cpu_ms_median": 336.76,
+      "max_rss_kib_median": 45816
+    }
+  },
+  "bun_1_2_14_voxl_client": {
+    "sha256": "d8ba3e2f0938f8ee2322d48dcc4f2937a57aa843be6bcdf8f6773eb9a4299e3f",
+    "summary": {
+      "wall_ms_median": 17.06,
+      "wall_ms_all": [
+        28.94,
+        17.06,
+        16.67
+      ],
+      "wall_spread_pct": 71.9,
+      "cpu_ms_median": 22.9,
+      "max_rss_kib_median": 42060
+    }
+  },
+  "bun_1_2_14_stuff_catalog": {
+    "sha256": "d8ba3e2f0938f8ee2322d48dcc4f2937a57aa843be6bcdf8f6773eb9a4299e3f",
+    "summary": {
+      "wall_ms_median": 21.7,
+      "wall_ms_all": [
+        21.7,
+        19.99,
+        23.5
+      ],
+      "wall_spread_pct": 16.15,
+      "cpu_ms_median": 24.18,
+      "max_rss_kib_median": 114044
+    }
+  }
+}

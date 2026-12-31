@@ -1,0 +1,2134 @@
+{
+  "tool": "xts-hybrid-coverage",
+  "basis_caveat": "ordinary_interpreter_elapsed_exclusive_ns_from_xsht_profile_NOT_native_cpu_coverage",
+  "function_counts": {
+    "total_known": 1804,
+    "default_compiled": 677,
+    "default_refused": 1127,
+    "hybrid_compiled": 712,
+    "hybrid_refused": 950,
+    "hybrid_newly_compiled": 35
+  },
+  "workloads": {
+    "stuff-check-clean": {
+      "official_native_lex_default": {
+        "functions_covered": 677,
+        "functions_total": 1804,
+        "exclusive_total_ns": 26294531812,
+        "exclusive_covered_ns": 10733686708,
+        "exclusive_ratio": 0.40821,
+        "unmatched_sites": 0,
+        "unmatched_exclusive_ns": 0
+      },
+      "join_cross_check": {
+        "python_default_covered_ns": 10733686708,
+        "official_default_covered_ns": 10733686708,
+        "discrepancy_pct_of_total": 0.0,
+        "python_unmatched_sites": 0,
+        "python_unmatched_ns": 0
+      },
+      "default_exclusive_ratio": 0.40821,
+      "hybrid_exclusive_covered_ns": 10831709288,
+      "hybrid_exclusive_ratio": 0.411938,
+      "hybrid_delta_exclusive_ns": 98022580,
+      "hybrid_delta_pct_points": 0.37,
+      "hybrid_top_unlocked_functions": [
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.global_instance_or_none",
+          "exclusive_ns": 45142849,
+          "share_pct": 0.17,
+          "calls": 228,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_cache.xsh.alias_named",
+          "exclusive_ns": 27776902,
+          "share_pct": 0.11,
+          "calls": 3600,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_type_ahead",
+          "exclusive_ns": 13649134,
+          "share_pct": 0.05,
+          "calls": 1858,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/regexp.xsh.validate",
+          "exclusive_ns": 3904722,
+          "share_pct": 0.01,
+          "calls": 73,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.declaration_modifier_run",
+          "exclusive_ns": 2864078,
+          "share_pct": 0.01,
+          "calls": 275,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.note_binding_function",
+          "exclusive_ns": 2702703,
+          "share_pct": 0.01,
+          "calls": 59,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.self_references",
+          "exclusive_ns": 703690,
+          "share_pct": 0.0,
+          "calls": 27,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+          "exclusive_ns": 424980,
+          "share_pct": 0.0,
+          "calls": 25,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+          "exclusive_ns": 420805,
+          "share_pct": 0.0,
+          "calls": 216,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.text_key",
+          "exclusive_ns": 162086,
+          "share_pct": 0.0,
+          "calls": 23,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.member_name_text",
+          "exclusive_ns": 98150,
+          "share_pct": 0.0,
+          "calls": 30,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment.xsh.declared_name",
+          "exclusive_ns": 93748,
+          "share_pct": 0.0,
+          "calls": 1,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment.xsh.scan",
+          "exclusive_ns": 59988,
+          "share_pct": 0.0,
+          "calls": 1,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment.xsh.skip_declaration",
+          "exclusive_ns": 11024,
+          "share_pct": 0.0,
+          "calls": 1,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment.xsh.skip_to_brace",
+          "exclusive_ns": 7721,
+          "share_pct": 0.0,
+          "calls": 1,
+          "boundaries": 0
+        }
+      ],
+      "hybrid_top_uncovered_hotspots": [
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.expression",
+          "exclusive_ns": 3445486816,
+          "share_pct": 13.1,
+          "calls": 7012,
+          "blockers": [
+            "ExprSelfCall",
+            "a condition with a pattern",
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_type",
+          "exclusive_ns": 1018912056,
+          "share_pct": 3.87,
+          "calls": 84761,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.heads_in_type",
+          "exclusive_ns": 694677059,
+          "share_pct": 2.64,
+          "calls": 73497,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.entry_expression",
+          "exclusive_ns": 600494001,
+          "share_pct": 2.28,
+          "calls": 2597,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_statement",
+          "exclusive_ns": 572426699,
+          "share_pct": 2.18,
+          "calls": 1864,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_member",
+          "exclusive_ns": 403161540,
+          "share_pct": 1.53,
+          "calls": 25694,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_parameter",
+          "exclusive_ns": 342805472,
+          "share_pct": 1.3,
+          "calls": 29370,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.argument_list",
+          "exclusive_ns": 339944984,
+          "share_pct": 1.29,
+          "calls": 1634,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.entry_statement",
+          "exclusive_ns": 325291669,
+          "share_pct": 1.24,
+          "calls": 377,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.variable_statement",
+          "exclusive_ns": 292721912,
+          "share_pct": 1.11,
+          "calls": 544,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.entry_returns",
+          "exclusive_ns": 278008934,
+          "share_pct": 1.06,
+          "calls": 345,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_signature",
+          "exclusive_ns": 247361566,
+          "share_pct": 0.94,
+          "calls": 15187,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.primary_type",
+          "exclusive_ns": 222179513,
+          "share_pct": 0.84,
+          "calls": 1812,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_parameters",
+          "exclusive_ns": 215269961,
+          "share_pct": 0.82,
+          "calls": 14463,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_block",
+          "exclusive_ns": 209418402,
+          "share_pct": 0.8,
+          "calls": 393,
+          "blockers": [
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_type_arguments",
+          "exclusive_ns": 208415400,
+          "share_pct": 0.79,
+          "calls": 62041,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.heads_in_members",
+          "exclusive_ns": 206193011,
+          "share_pct": 0.78,
+          "calls": 6167,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.entry_declarator",
+          "exclusive_ns": 203659843,
+          "share_pct": 0.77,
+          "calls": 184,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.parse_as",
+          "exclusive_ns": 194227956,
+          "share_pct": 0.74,
+          "calls": 27,
+          "blockers": [
+            "ExprMapComp",
+            "a condition with a pattern",
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.global_library",
+          "exclusive_ns": 190285648,
+          "share_pct": 0.72,
+          "calls": 250,
+          "blockers": [
+            "method add with 1 arguments on Other(\"Set(Str)\")",
+            "ExprModuleCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.union_or_intersection",
+          "exclusive_ns": 166265400,
+          "share_pct": 0.63,
+          "calls": 3475,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.settle_overload_decls",
+          "exclusive_ns": 159741533,
+          "share_pct": 0.61,
+          "calls": 69,
+          "blockers": [
+            "ExprMapComp"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.entry_suite_returns",
+          "exclusive_ns": 152076650,
+          "share_pct": 0.58,
+          "calls": 124,
+          "blockers": [
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/environment_codec.xsh.decode_members",
+          "exclusive_ns": 136641066,
+          "share_pct": 0.52,
+          "calls": 5850,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/checker/checker.xsh.entry_span_site",
+          "exclusive_ns": 134086720,
+          "share_pct": 0.51,
+          "calls": 503,
+          "blockers": [
+            "ExprListBuild"
+          ]
+        }
+      ],
+      "hybrid_blocker_weights_grouped": [
+        {
+          "construct": "a condition with a pattern",
+          "exclusive_ns": 9151655820,
+          "functions": 489,
+          "share_pct": 34.8
+        },
+        {
+          "construct": "ExprSelfCall",
+          "exclusive_ns": 5841485761,
+          "functions": 74,
+          "share_pct": 22.22
+        },
+        {
+          "construct": "ExprListBuild",
+          "exclusive_ns": 5001209798,
+          "functions": 49,
+          "share_pct": 19.02
+        },
+        {
+          "construct": "a record target in a let",
+          "exclusive_ns": 4285236577,
+          "functions": 16,
+          "share_pct": 16.3
+        },
+        {
+          "construct": "recursion",
+          "exclusive_ns": 2240288724,
+          "functions": 145,
+          "share_pct": 8.52
+        },
+        {
+          "construct": "ExprMapComp",
+          "exclusive_ns": 361779049,
+          "functions": 11,
+          "share_pct": 1.38
+        },
+        {
+          "construct": "ExprModuleCall",
+          "exclusive_ns": 300622216,
+          "functions": 52,
+          "share_pct": 1.14
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "exclusive_ns": 202872803,
+          "functions": 18,
+          "share_pct": 0.77
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "exclusive_ns": 146734264,
+          "functions": 26,
+          "share_pct": 0.56
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\") in List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))",
+          "exclusive_ns": 76595686,
+          "functions": 1,
+          "share_pct": 0.29
+        },
+        {
+          "construct": "captured variable",
+          "exclusive_ns": 65239061,
+          "functions": 11,
+          "share_pct": 0.25
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "exclusive_ns": 59001456,
+          "functions": 1,
+          "share_pct": 0.22
+        },
+        {
+          "construct": "ExprPathFmtString",
+          "exclusive_ns": 16653271,
+          "functions": 11,
+          "share_pct": 0.06
+        },
+        {
+          "construct": "ExprPathReadText",
+          "exclusive_ns": 16357566,
+          "functions": 7,
+          "share_pct": 0.06
+        },
+        {
+          "construct": "ExprPathExists",
+          "exclusive_ns": 15211073,
+          "functions": 8,
+          "share_pct": 0.06
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "exclusive_ns": 11559199,
+          "functions": 4,
+          "share_pct": 0.04
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "exclusive_ns": 11198109,
+          "functions": 2,
+          "share_pct": 0.04
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+          "exclusive_ns": 8632890,
+          "functions": 1,
+          "share_pct": 0.03
+        },
+        {
+          "construct": "method values with 0 arguments on Map(Str, Str)",
+          "exclusive_ns": 6246860,
+          "functions": 1,
+          "share_pct": 0.02
+        },
+        {
+          "construct": "pattern Alternation",
+          "exclusive_ns": 6121592,
+          "functions": 11,
+          "share_pct": 0.02
+        }
+      ],
+      "hybrid_greedy_unlock_ladder_grouped": [
+        {
+          "construct": "a condition with a pattern",
+          "unlocked_exclusive_ns": 4020301262,
+          "unlocked_functions": 426,
+          "cumulative_unlocked_ns": 4020301262,
+          "unlocked_pct": 15.29,
+          "projected_hybrid_pct": 56.48
+        },
+        {
+          "construct": "ExprSelfCall",
+          "unlocked_exclusive_ns": 2332048559,
+          "unlocked_functions": 63,
+          "cumulative_unlocked_ns": 6352349821,
+          "unlocked_pct": 8.87,
+          "projected_hybrid_pct": 65.35
+        },
+        {
+          "construct": "recursion",
+          "unlocked_exclusive_ns": 2240288724,
+          "unlocked_functions": 145,
+          "cumulative_unlocked_ns": 8592638545,
+          "unlocked_pct": 8.52,
+          "projected_hybrid_pct": 73.87
+        },
+        {
+          "construct": "ExprListBuild",
+          "unlocked_exclusive_ns": 1056982868,
+          "unlocked_functions": 40,
+          "cumulative_unlocked_ns": 9649621413,
+          "unlocked_pct": 4.02,
+          "projected_hybrid_pct": 77.89
+        },
+        {
+          "construct": "a record target in a let",
+          "unlocked_exclusive_ns": 4015819772,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 13665441185,
+          "unlocked_pct": 15.27,
+          "projected_hybrid_pct": 93.16
+        },
+        {
+          "construct": "ExprMapComp",
+          "unlocked_exclusive_ns": 358003541,
+          "unlocked_functions": 6,
+          "cumulative_unlocked_ns": 14023444726,
+          "unlocked_pct": 1.36,
+          "projected_hybrid_pct": 94.53
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "unlocked_exclusive_ns": 146734264,
+          "unlocked_functions": 26,
+          "cumulative_unlocked_ns": 14170178990,
+          "unlocked_pct": 0.56,
+          "projected_hybrid_pct": 95.08
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\") in List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))",
+          "unlocked_exclusive_ns": 76595686,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 14246774676,
+          "unlocked_pct": 0.29,
+          "projected_hybrid_pct": 95.38
+        },
+        {
+          "construct": "ExprModuleCall",
+          "unlocked_exclusive_ns": 75188849,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 14321963525,
+          "unlocked_pct": 0.29,
+          "projected_hybrid_pct": 95.66
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "unlocked_exclusive_ns": 202872803,
+          "unlocked_functions": 18,
+          "cumulative_unlocked_ns": 14524836328,
+          "unlocked_pct": 0.77,
+          "projected_hybrid_pct": 96.43
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 59001456,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 14583837784,
+          "unlocked_pct": 0.22,
+          "projected_hybrid_pct": 96.66
+        },
+        {
+          "construct": "captured variable",
+          "unlocked_exclusive_ns": 50549987,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 14634387771,
+          "unlocked_pct": 0.19,
+          "projected_hybrid_pct": 96.85
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "unlocked_exclusive_ns": 11559199,
+          "unlocked_functions": 4,
+          "cumulative_unlocked_ns": 14645946970,
+          "unlocked_pct": 0.04,
+          "projected_hybrid_pct": 96.89
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 11198109,
+          "unlocked_functions": 2,
+          "cumulative_unlocked_ns": 14657145079,
+          "unlocked_pct": 0.04,
+          "projected_hybrid_pct": 96.94
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+          "unlocked_exclusive_ns": 8632890,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 14665777969,
+          "unlocked_pct": 0.03,
+          "projected_hybrid_pct": 96.97
+        }
+      ],
+      "hybrid_greedy_unlock_ladder_raw_top15": [
+        {
+          "construct": "a condition with a pattern",
+          "unlocked_exclusive_ns": 4020301262,
+          "unlocked_functions": 426,
+          "cumulative_unlocked_ns": 4020301262,
+          "unlocked_pct": 15.29,
+          "projected_hybrid_pct": 56.48
+        },
+        {
+          "construct": "ExprSelfCall",
+          "unlocked_exclusive_ns": 2332048559,
+          "unlocked_functions": 63,
+          "cumulative_unlocked_ns": 6352349821,
+          "unlocked_pct": 8.87,
+          "projected_hybrid_pct": 65.35
+        },
+        {
+          "construct": "recursion",
+          "unlocked_exclusive_ns": 2240288724,
+          "unlocked_functions": 145,
+          "cumulative_unlocked_ns": 8592638545,
+          "unlocked_pct": 8.52,
+          "projected_hybrid_pct": 73.87
+        },
+        {
+          "construct": "ExprListBuild",
+          "unlocked_exclusive_ns": 1056982868,
+          "unlocked_functions": 40,
+          "cumulative_unlocked_ns": 9649621413,
+          "unlocked_pct": 4.02,
+          "projected_hybrid_pct": 77.89
+        },
+        {
+          "construct": "a record target in a let",
+          "unlocked_exclusive_ns": 4015819772,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 13665441185,
+          "unlocked_pct": 15.27,
+          "projected_hybrid_pct": 93.16
+        },
+        {
+          "construct": "ExprMapComp",
+          "unlocked_exclusive_ns": 358003541,
+          "unlocked_functions": 6,
+          "cumulative_unlocked_ns": 14023444726,
+          "unlocked_pct": 1.36,
+          "projected_hybrid_pct": 94.53
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "unlocked_exclusive_ns": 146734264,
+          "unlocked_functions": 26,
+          "cumulative_unlocked_ns": 14170178990,
+          "unlocked_pct": 0.56,
+          "projected_hybrid_pct": 95.08
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\") in List(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))",
+          "unlocked_exclusive_ns": 76595686,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 14246774676,
+          "unlocked_pct": 0.29,
+          "projected_hybrid_pct": 95.38
+        },
+        {
+          "construct": "ExprModuleCall",
+          "unlocked_exclusive_ns": 75188849,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 14321963525,
+          "unlocked_pct": 0.29,
+          "projected_hybrid_pct": 95.66
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "unlocked_exclusive_ns": 202872803,
+          "unlocked_functions": 18,
+          "cumulative_unlocked_ns": 14524836328,
+          "unlocked_pct": 0.77,
+          "projected_hybrid_pct": 96.43
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 59001456,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 14583837784,
+          "unlocked_pct": 0.22,
+          "projected_hybrid_pct": 96.66
+        },
+        {
+          "construct": "the captured variable scanner",
+          "unlocked_exclusive_ns": 35923576,
+          "unlocked_functions": 2,
+          "cumulative_unlocked_ns": 14619761360,
+          "unlocked_pct": 0.14,
+          "projected_hybrid_pct": 96.79
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "unlocked_exclusive_ns": 11559199,
+          "unlocked_functions": 4,
+          "cumulative_unlocked_ns": 14631320559,
+          "unlocked_pct": 0.04,
+          "projected_hybrid_pct": 96.84
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 11198109,
+          "unlocked_functions": 2,
+          "cumulative_unlocked_ns": 14642518668,
+          "unlocked_pct": 0.04,
+          "projected_hybrid_pct": 96.88
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+          "unlocked_exclusive_ns": 8632890,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 14651151558,
+          "unlocked_pct": 0.03,
+          "projected_hybrid_pct": 96.91
+        }
+      ]
+    },
+    "voxl-bundle-client": {
+      "official_native_lex_default": {
+        "functions_covered": 677,
+        "functions_total": 1804,
+        "exclusive_total_ns": 4132460758,
+        "exclusive_covered_ns": 1559429735,
+        "exclusive_ratio": 0.377361,
+        "unmatched_sites": 0,
+        "unmatched_exclusive_ns": 0
+      },
+      "join_cross_check": {
+        "python_default_covered_ns": 1559429735,
+        "official_default_covered_ns": 1559429735,
+        "discrepancy_pct_of_total": 0.0,
+        "python_unmatched_sites": 0,
+        "python_unmatched_ns": 0
+      },
+      "default_exclusive_ratio": 0.377361,
+      "hybrid_exclusive_covered_ns": 1573124731,
+      "hybrid_exclusive_ratio": 0.380675,
+      "hybrid_delta_exclusive_ns": 13694996,
+      "hybrid_delta_pct_points": 0.33,
+      "hybrid_top_unlocked_functions": [
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.self_references",
+          "exclusive_ns": 6091978,
+          "share_pct": 0.15,
+          "calls": 15,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_type_ahead",
+          "exclusive_ns": 3587668,
+          "share_pct": 0.09,
+          "calls": 439,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.note_binding_function",
+          "exclusive_ns": 2120741,
+          "share_pct": 0.05,
+          "calls": 64,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.legacy_function_probe",
+          "exclusive_ns": 748682,
+          "share_pct": 0.02,
+          "calls": 1,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.declaration_modifier_run",
+          "exclusive_ns": 515365,
+          "share_pct": 0.01,
+          "calls": 130,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/regexp.xsh.validate",
+          "exclusive_ns": 450412,
+          "share_pct": 0.01,
+          "calls": 2,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+          "exclusive_ns": 97425,
+          "share_pct": 0.0,
+          "calls": 3,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+          "exclusive_ns": 55479,
+          "share_pct": 0.0,
+          "calls": 23,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.text_key",
+          "exclusive_ns": 27246,
+          "share_pct": 0.0,
+          "calls": 2,
+          "boundaries": 0
+        }
+      ],
+      "hybrid_top_uncovered_hotspots": [
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.expression",
+          "exclusive_ns": 952531387,
+          "share_pct": 23.05,
+          "calls": 3286,
+          "blockers": [
+            "ExprSelfCall",
+            "a condition with a pattern",
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_statement",
+          "exclusive_ns": 238165851,
+          "share_pct": 5.76,
+          "calls": 1207,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.argument_list",
+          "exclusive_ns": 105825547,
+          "share_pct": 2.56,
+          "calls": 772,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.parse_as",
+          "exclusive_ns": 98137758,
+          "share_pct": 2.37,
+          "calls": 15,
+          "blockers": [
+            "ExprMapComp",
+            "a condition with a pattern",
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.variable_statement",
+          "exclusive_ns": 89212861,
+          "share_pct": 2.16,
+          "calls": 267,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_block",
+          "exclusive_ns": 77643837,
+          "share_pct": 1.88,
+          "calls": 238,
+          "blockers": [
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_value",
+          "exclusive_ns": 75854597,
+          "share_pct": 1.84,
+          "calls": 198,
+          "blockers": [
+            "ExprListBuild",
+            "a record target in a let",
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/printer.xsh.expression_code",
+          "exclusive_ns": 72963475,
+          "share_pct": 1.77,
+          "calls": 5792,
+          "blockers": [
+            "ExprSelfCall",
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/names.xsh.expression_names",
+          "exclusive_ns": 72199185,
+          "share_pct": 1.75,
+          "calls": 11644,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.binding_parameters",
+          "exclusive_ns": 57070160,
+          "share_pct": 1.38,
+          "calls": 198,
+          "blockers": [
+            "a record target in a let",
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.primary_type",
+          "exclusive_ns": 51915274,
+          "share_pct": 1.26,
+          "calls": 425,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/names.xsh.block_names",
+          "exclusive_ns": 37739189,
+          "share_pct": 0.91,
+          "calls": 834,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.union_or_intersection",
+          "exclusive_ns": 31218156,
+          "share_pct": 0.76,
+          "calls": 798,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.if_statement",
+          "exclusive_ns": 27258184,
+          "share_pct": 0.66,
+          "calls": 170,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.sequence",
+          "exclusive_ns": 24189349,
+          "share_pct": 0.59,
+          "calls": 811,
+          "blockers": [
+            "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.binding_pattern",
+          "exclusive_ns": 22863225,
+          "share_pct": 0.55,
+          "calls": 493,
+          "blockers": [
+            "a record target in a let",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.branch",
+          "exclusive_ns": 18968303,
+          "share_pct": 0.46,
+          "calls": 220,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/printer.xsh.emit_lines",
+          "exclusive_ns": 18879675,
+          "share_pct": 0.46,
+          "calls": 15,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprModuleCall",
+            "a record target in a let"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.operator_type",
+          "exclusive_ns": 18175107,
+          "share_pct": 0.44,
+          "calls": 425,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/printer.xsh.statements_code",
+          "exclusive_ns": 16461403,
+          "share_pct": 0.4,
+          "calls": 429,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.type_member",
+          "exclusive_ns": 16143544,
+          "share_pct": 0.39,
+          "calls": 106,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.arrow_follows",
+          "exclusive_ns": 15918605,
+          "share_pct": 0.39,
+          "calls": 173,
+          "blockers": [
+            "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.expression_statement",
+          "exclusive_ns": 15718400,
+          "share_pct": 0.38,
+          "calls": 476,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.arrow_body",
+          "exclusive_ns": 15076555,
+          "share_pct": 0.36,
+          "calls": 125,
+          "blockers": [
+            "a record target in a let"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.list_end",
+          "exclusive_ns": 14469327,
+          "share_pct": 0.35,
+          "calls": 905,
+          "blockers": [
+            "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))"
+          ]
+        }
+      ],
+      "hybrid_blocker_weights_grouped": [
+        {
+          "construct": "a condition with a pattern",
+          "exclusive_ns": 1879340838,
+          "functions": 489,
+          "share_pct": 45.48
+        },
+        {
+          "construct": "ExprSelfCall",
+          "exclusive_ns": 1522117587,
+          "functions": 74,
+          "share_pct": 36.83
+        },
+        {
+          "construct": "a record target in a let",
+          "exclusive_ns": 1332421429,
+          "functions": 16,
+          "share_pct": 32.24
+        },
+        {
+          "construct": "ExprListBuild",
+          "exclusive_ns": 1206821165,
+          "functions": 49,
+          "share_pct": 29.2
+        },
+        {
+          "construct": "recursion",
+          "exclusive_ns": 238173725,
+          "functions": 145,
+          "share_pct": 5.76
+        },
+        {
+          "construct": "ExprMapComp",
+          "exclusive_ns": 101377298,
+          "functions": 11,
+          "share_pct": 2.45
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "exclusive_ns": 58147735,
+          "functions": 26,
+          "share_pct": 1.41
+        },
+        {
+          "construct": "ExprModuleCall",
+          "exclusive_ns": 48836474,
+          "functions": 52,
+          "share_pct": 1.18
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "exclusive_ns": 24189349,
+          "functions": 1,
+          "share_pct": 0.59
+        },
+        {
+          "construct": "pattern Alternation",
+          "exclusive_ns": 21167432,
+          "functions": 11,
+          "share_pct": 0.51
+        },
+        {
+          "construct": "captured variable",
+          "exclusive_ns": 12369292,
+          "functions": 11,
+          "share_pct": 0.3
+        },
+        {
+          "construct": "a parameter of Set(Str)",
+          "exclusive_ns": 11816707,
+          "functions": 14,
+          "share_pct": 0.29
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "exclusive_ns": 7306082,
+          "functions": 18,
+          "share_pct": 0.18
+        },
+        {
+          "construct": "a parameter of Path",
+          "exclusive_ns": 3544520,
+          "functions": 17,
+          "share_pct": 0.09
+        },
+        {
+          "construct": "ExprPathExists",
+          "exclusive_ns": 3499845,
+          "functions": 8,
+          "share_pct": 0.08
+        },
+        {
+          "construct": "ExprPathFmtString",
+          "exclusive_ns": 3499845,
+          "functions": 11,
+          "share_pct": 0.08
+        },
+        {
+          "construct": "ExprPathReadText",
+          "exclusive_ns": 3499845,
+          "functions": 7,
+          "share_pct": 0.08
+        },
+        {
+          "construct": "is-check against ValidatedType",
+          "exclusive_ns": 2872035,
+          "functions": 9,
+          "share_pct": 0.07
+        },
+        {
+          "construct": "an error that is not a constructor",
+          "exclusive_ns": 2428525,
+          "functions": 9,
+          "share_pct": 0.06
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "exclusive_ns": 2281104,
+          "functions": 4,
+          "share_pct": 0.06
+        }
+      ],
+      "hybrid_greedy_unlock_ladder_grouped": [
+        {
+          "construct": "a condition with a pattern",
+          "unlocked_exclusive_ns": 267357873,
+          "unlocked_functions": 426,
+          "cumulative_unlocked_ns": 267357873,
+          "unlocked_pct": 6.47,
+          "projected_hybrid_pct": 44.54
+        },
+        {
+          "construct": "ExprSelfCall",
+          "unlocked_exclusive_ns": 529594883,
+          "unlocked_functions": 63,
+          "cumulative_unlocked_ns": 796952756,
+          "unlocked_pct": 12.82,
+          "projected_hybrid_pct": 57.35
+        },
+        {
+          "construct": "recursion",
+          "unlocked_exclusive_ns": 238173725,
+          "unlocked_functions": 145,
+          "cumulative_unlocked_ns": 1035126481,
+          "unlocked_pct": 5.76,
+          "projected_hybrid_pct": 63.12
+        },
+        {
+          "construct": "a record target in a let",
+          "unlocked_exclusive_ns": 105869389,
+          "unlocked_functions": 8,
+          "cumulative_unlocked_ns": 1140995870,
+          "unlocked_pct": 2.56,
+          "projected_hybrid_pct": 65.68
+        },
+        {
+          "construct": "ExprListBuild",
+          "unlocked_exclusive_ns": 1108683407,
+          "unlocked_functions": 43,
+          "cumulative_unlocked_ns": 2249679277,
+          "unlocked_pct": 26.83,
+          "projected_hybrid_pct": 92.51
+        },
+        {
+          "construct": "ExprMapComp",
+          "unlocked_exclusive_ns": 98399707,
+          "unlocked_functions": 6,
+          "cumulative_unlocked_ns": 2348078984,
+          "unlocked_pct": 2.38,
+          "projected_hybrid_pct": 94.89
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "unlocked_exclusive_ns": 58147735,
+          "unlocked_functions": 26,
+          "cumulative_unlocked_ns": 2406226719,
+          "unlocked_pct": 1.41,
+          "projected_hybrid_pct": 96.29
+        },
+        {
+          "construct": "ExprModuleCall",
+          "unlocked_exclusive_ns": 33531563,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 2439758282,
+          "unlocked_pct": 0.81,
+          "projected_hybrid_pct": 97.11
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 24189349,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 2463947631,
+          "unlocked_pct": 0.59,
+          "projected_hybrid_pct": 97.69
+        },
+        {
+          "construct": "pattern Alternation",
+          "unlocked_exclusive_ns": 21167432,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 2485115063,
+          "unlocked_pct": 0.51,
+          "projected_hybrid_pct": 98.2
+        },
+        {
+          "construct": "captured variable",
+          "unlocked_exclusive_ns": 12369292,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 2497484355,
+          "unlocked_pct": 0.3,
+          "projected_hybrid_pct": 98.5
+        },
+        {
+          "construct": "a parameter of Set(Str)",
+          "unlocked_exclusive_ns": 11816707,
+          "unlocked_functions": 14,
+          "cumulative_unlocked_ns": 2509301062,
+          "unlocked_pct": 0.29,
+          "projected_hybrid_pct": 98.79
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "unlocked_exclusive_ns": 7306082,
+          "unlocked_functions": 18,
+          "cumulative_unlocked_ns": 2516607144,
+          "unlocked_pct": 0.18,
+          "projected_hybrid_pct": 98.97
+        },
+        {
+          "construct": "is-check against ValidatedType",
+          "unlocked_exclusive_ns": 2872035,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 2519479179,
+          "unlocked_pct": 0.07,
+          "projected_hybrid_pct": 99.04
+        },
+        {
+          "construct": "an error that is not a constructor",
+          "unlocked_exclusive_ns": 2428525,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 2521907704,
+          "unlocked_pct": 0.06,
+          "projected_hybrid_pct": 99.09
+        }
+      ],
+      "hybrid_greedy_unlock_ladder_raw_top15": [
+        {
+          "construct": "a condition with a pattern",
+          "unlocked_exclusive_ns": 267357873,
+          "unlocked_functions": 426,
+          "cumulative_unlocked_ns": 267357873,
+          "unlocked_pct": 6.47,
+          "projected_hybrid_pct": 44.54
+        },
+        {
+          "construct": "ExprSelfCall",
+          "unlocked_exclusive_ns": 529594883,
+          "unlocked_functions": 63,
+          "cumulative_unlocked_ns": 796952756,
+          "unlocked_pct": 12.82,
+          "projected_hybrid_pct": 57.35
+        },
+        {
+          "construct": "recursion",
+          "unlocked_exclusive_ns": 238173725,
+          "unlocked_functions": 145,
+          "cumulative_unlocked_ns": 1035126481,
+          "unlocked_pct": 5.76,
+          "projected_hybrid_pct": 63.12
+        },
+        {
+          "construct": "a record target in a let",
+          "unlocked_exclusive_ns": 105869389,
+          "unlocked_functions": 8,
+          "cumulative_unlocked_ns": 1140995870,
+          "unlocked_pct": 2.56,
+          "projected_hybrid_pct": 65.68
+        },
+        {
+          "construct": "ExprListBuild",
+          "unlocked_exclusive_ns": 1108683407,
+          "unlocked_functions": 43,
+          "cumulative_unlocked_ns": 2249679277,
+          "unlocked_pct": 26.83,
+          "projected_hybrid_pct": 92.51
+        },
+        {
+          "construct": "ExprMapComp",
+          "unlocked_exclusive_ns": 98399707,
+          "unlocked_functions": 6,
+          "cumulative_unlocked_ns": 2348078984,
+          "unlocked_pct": 2.38,
+          "projected_hybrid_pct": 94.89
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "unlocked_exclusive_ns": 58147735,
+          "unlocked_functions": 26,
+          "cumulative_unlocked_ns": 2406226719,
+          "unlocked_pct": 1.41,
+          "projected_hybrid_pct": 96.29
+        },
+        {
+          "construct": "ExprModuleCall",
+          "unlocked_exclusive_ns": 33531563,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 2439758282,
+          "unlocked_pct": 0.81,
+          "projected_hybrid_pct": 97.11
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 24189349,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 2463947631,
+          "unlocked_pct": 0.59,
+          "projected_hybrid_pct": 97.69
+        },
+        {
+          "construct": "pattern Alternation",
+          "unlocked_exclusive_ns": 21167432,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 2485115063,
+          "unlocked_pct": 0.51,
+          "projected_hybrid_pct": 98.2
+        },
+        {
+          "construct": "the captured variable scanner",
+          "unlocked_exclusive_ns": 12369292,
+          "unlocked_functions": 2,
+          "cumulative_unlocked_ns": 2497484355,
+          "unlocked_pct": 0.3,
+          "projected_hybrid_pct": 98.5
+        },
+        {
+          "construct": "a parameter of Set(Str)",
+          "unlocked_exclusive_ns": 11816707,
+          "unlocked_functions": 14,
+          "cumulative_unlocked_ns": 2509301062,
+          "unlocked_pct": 0.29,
+          "projected_hybrid_pct": 98.79
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "unlocked_exclusive_ns": 7306082,
+          "unlocked_functions": 18,
+          "cumulative_unlocked_ns": 2516607144,
+          "unlocked_pct": 0.18,
+          "projected_hybrid_pct": 98.97
+        },
+        {
+          "construct": "a check that Record([(\"index\", Int)]) is Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(7161))), base: Record({Name(Symbol(1258)): Int}) })\")",
+          "unlocked_exclusive_ns": 2872035,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 2519479179,
+          "unlocked_pct": 0.07,
+          "projected_hybrid_pct": 99.04
+        },
+        {
+          "construct": "an error that is not a constructor",
+          "unlocked_exclusive_ns": 2428525,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 2521907704,
+          "unlocked_pct": 0.06,
+          "projected_hybrid_pct": 99.09
+        }
+      ]
+    },
+    "stuff-dashboard-transpile": {
+      "official_native_lex_default": {
+        "functions_covered": 677,
+        "functions_total": 1804,
+        "exclusive_total_ns": 7528411635,
+        "exclusive_covered_ns": 3009879019,
+        "exclusive_ratio": 0.399803,
+        "unmatched_sites": 0,
+        "unmatched_exclusive_ns": 0
+      },
+      "join_cross_check": {
+        "python_default_covered_ns": 3009879019,
+        "official_default_covered_ns": 3009879019,
+        "discrepancy_pct_of_total": 0.0,
+        "python_unmatched_sites": 0,
+        "python_unmatched_ns": 0
+      },
+      "default_exclusive_ratio": 0.399803,
+      "hybrid_exclusive_covered_ns": 3021481882,
+      "hybrid_exclusive_ratio": 0.401344,
+      "hybrid_delta_exclusive_ns": 11602863,
+      "hybrid_delta_pct_points": 0.15,
+      "hybrid_top_unlocked_functions": [
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_type_ahead",
+          "exclusive_ns": 6068746,
+          "share_pct": 0.08,
+          "calls": 776,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.note_binding_function",
+          "exclusive_ns": 3743569,
+          "share_pct": 0.05,
+          "calls": 124,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.declaration_modifier_run",
+          "exclusive_ns": 593293,
+          "share_pct": 0.01,
+          "calls": 14,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/regexp.xsh.validate",
+          "exclusive_ns": 582973,
+          "share_pct": 0.01,
+          "calls": 9,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.self_references",
+          "exclusive_ns": 314008,
+          "share_pct": 0.0,
+          "calls": 6,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/core/constants.xsh.plain_name",
+          "exclusive_ns": 177607,
+          "share_pct": 0.0,
+          "calls": 92,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/core/constants.xsh.decoded_string",
+          "exclusive_ns": 90853,
+          "share_pct": 0.0,
+          "calls": 3,
+          "boundaries": 0
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.text_key",
+          "exclusive_ns": 31814,
+          "share_pct": 0.0,
+          "calls": 3,
+          "boundaries": 0
+        }
+      ],
+      "hybrid_top_uncovered_hotspots": [
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.expression",
+          "exclusive_ns": 1938152484,
+          "share_pct": 25.74,
+          "calls": 6662,
+          "blockers": [
+            "ExprSelfCall",
+            "a condition with a pattern",
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_statement",
+          "exclusive_ns": 425124753,
+          "share_pct": 5.65,
+          "calls": 2265,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.variable_statement",
+          "exclusive_ns": 194210742,
+          "share_pct": 2.58,
+          "calls": 616,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_block",
+          "exclusive_ns": 191080308,
+          "share_pct": 2.54,
+          "calls": 625,
+          "blockers": [
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/printer.xsh.expression_code",
+          "exclusive_ns": 184884225,
+          "share_pct": 2.46,
+          "calls": 12242,
+          "blockers": [
+            "ExprSelfCall",
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.argument_list",
+          "exclusive_ns": 177896405,
+          "share_pct": 2.36,
+          "calls": 1531,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.function_value",
+          "exclusive_ns": 120832166,
+          "share_pct": 1.61,
+          "calls": 299,
+          "blockers": [
+            "ExprListBuild",
+            "a record target in a let",
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.binding_parameters",
+          "exclusive_ns": 88959970,
+          "share_pct": 1.18,
+          "calls": 299,
+          "blockers": [
+            "a record target in a let",
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.primary_type",
+          "exclusive_ns": 77361552,
+          "share_pct": 1.03,
+          "calls": 774,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/names.xsh.expression_names",
+          "exclusive_ns": 71069590,
+          "share_pct": 0.94,
+          "calls": 12255,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.union_or_intersection",
+          "exclusive_ns": 64083962,
+          "share_pct": 0.85,
+          "calls": 1484,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.if_statement",
+          "exclusive_ns": 53056297,
+          "share_pct": 0.7,
+          "calls": 340,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.binding_pattern",
+          "exclusive_ns": 45420889,
+          "share_pct": 0.6,
+          "calls": 1099,
+          "blockers": [
+            "a record target in a let",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.sequence",
+          "exclusive_ns": 45208520,
+          "share_pct": 0.6,
+          "calls": 1530,
+          "blockers": [
+            "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.for_statement",
+          "exclusive_ns": 40718617,
+          "share_pct": 0.54,
+          "calls": 115,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/names.xsh.block_names",
+          "exclusive_ns": 38110850,
+          "share_pct": 0.51,
+          "calls": 685,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.parse_as",
+          "exclusive_ns": 37943852,
+          "share_pct": 0.5,
+          "calls": 6,
+          "blockers": [
+            "ExprMapComp",
+            "a condition with a pattern",
+            "a record target in a let",
+            "ExprListBuild"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.operator_type",
+          "exclusive_ns": 35580852,
+          "share_pct": 0.47,
+          "calls": 781,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/printer.xsh.statements_code",
+          "exclusive_ns": 34143531,
+          "share_pct": 0.45,
+          "calls": 685,
+          "blockers": [
+            "a condition with a pattern",
+            "ExprSelfCall"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/emit/printer.xsh.child_code",
+          "exclusive_ns": 32808564,
+          "share_pct": 0.44,
+          "calls": 4257,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.branch",
+          "exclusive_ns": 29747161,
+          "share_pct": 0.4,
+          "calls": 476,
+          "blockers": [
+            "recursion"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.list_end",
+          "exclusive_ns": 29620175,
+          "share_pct": 0.39,
+          "calls": 1735,
+          "blockers": [
+            "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.type_member",
+          "exclusive_ns": 29207955,
+          "share_pct": 0.39,
+          "calls": 142,
+          "blockers": [
+            "a condition with a pattern"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.arrow_follows",
+          "exclusive_ns": 27439271,
+          "share_pct": 0.36,
+          "calls": 232,
+          "blockers": [
+            "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))"
+          ]
+        },
+        {
+          "name": "/home/antigravity/w/xts/src/parser/parser.xsh.signature_type",
+          "exclusive_ns": 25375979,
+          "share_pct": 0.34,
+          "calls": 714,
+          "blockers": [
+            "ExprSelfCall"
+          ]
+        }
+      ],
+      "hybrid_blocker_weights_grouped": [
+        {
+          "construct": "a condition with a pattern",
+          "exclusive_ns": 3384893404,
+          "functions": 489,
+          "share_pct": 44.96
+        },
+        {
+          "construct": "ExprSelfCall",
+          "exclusive_ns": 2905991512,
+          "functions": 74,
+          "share_pct": 38.6
+        },
+        {
+          "construct": "a record target in a let",
+          "exclusive_ns": 2472014032,
+          "functions": 16,
+          "share_pct": 32.84
+        },
+        {
+          "construct": "ExprListBuild",
+          "exclusive_ns": 2292340114,
+          "functions": 49,
+          "share_pct": 30.45
+        },
+        {
+          "construct": "recursion",
+          "exclusive_ns": 405834165,
+          "functions": 145,
+          "share_pct": 5.39
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "exclusive_ns": 117044785,
+          "functions": 26,
+          "share_pct": 1.55
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "exclusive_ns": 45208520,
+          "functions": 1,
+          "share_pct": 0.6
+        },
+        {
+          "construct": "ExprMapComp",
+          "exclusive_ns": 39549148,
+          "functions": 11,
+          "share_pct": 0.53
+        },
+        {
+          "construct": "ExprModuleCall",
+          "exclusive_ns": 11563758,
+          "functions": 52,
+          "share_pct": 0.15
+        },
+        {
+          "construct": "pattern Alternation",
+          "exclusive_ns": 9844723,
+          "functions": 11,
+          "share_pct": 0.13
+        },
+        {
+          "construct": "captured variable",
+          "exclusive_ns": 7018934,
+          "functions": 11,
+          "share_pct": 0.09
+        },
+        {
+          "construct": "is-check against ValidatedType",
+          "exclusive_ns": 6881328,
+          "functions": 9,
+          "share_pct": 0.09
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "exclusive_ns": 3803624,
+          "functions": 4,
+          "share_pct": 0.05
+        },
+        {
+          "construct": "an error that is not a constructor",
+          "exclusive_ns": 3402465,
+          "functions": 9,
+          "share_pct": 0.05
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+          "exclusive_ns": 2769804,
+          "functions": 1,
+          "share_pct": 0.04
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "exclusive_ns": 2769312,
+          "functions": 2,
+          "share_pct": 0.04
+        },
+        {
+          "construct": "method add with 1 arguments on Other(\"Set(Str)\")",
+          "exclusive_ns": 2459696,
+          "functions": 18,
+          "share_pct": 0.03
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "exclusive_ns": 2132300,
+          "functions": 2,
+          "share_pct": 0.03
+        },
+        {
+          "construct": "a parameter of Path",
+          "exclusive_ns": 1072246,
+          "functions": 17,
+          "share_pct": 0.01
+        },
+        {
+          "construct": "ExprAbort",
+          "exclusive_ns": 933774,
+          "functions": 2,
+          "share_pct": 0.01
+        }
+      ],
+      "hybrid_greedy_unlock_ladder_grouped": [
+        {
+          "construct": "a condition with a pattern",
+          "unlocked_exclusive_ns": 480830738,
+          "unlocked_functions": 426,
+          "cumulative_unlocked_ns": 480830738,
+          "unlocked_pct": 6.39,
+          "projected_hybrid_pct": 46.52
+        },
+        {
+          "construct": "ExprSelfCall",
+          "unlocked_exclusive_ns": 912585243,
+          "unlocked_functions": 63,
+          "cumulative_unlocked_ns": 1393415981,
+          "unlocked_pct": 12.12,
+          "projected_hybrid_pct": 58.64
+        },
+        {
+          "construct": "recursion",
+          "unlocked_exclusive_ns": 405834165,
+          "unlocked_functions": 145,
+          "cumulative_unlocked_ns": 1799250146,
+          "unlocked_pct": 5.39,
+          "projected_hybrid_pct": 64.03
+        },
+        {
+          "construct": "a record target in a let",
+          "unlocked_exclusive_ns": 178172704,
+          "unlocked_functions": 8,
+          "cumulative_unlocked_ns": 1977422850,
+          "unlocked_pct": 2.37,
+          "projected_hybrid_pct": 66.4
+        },
+        {
+          "construct": "ExprListBuild",
+          "unlocked_exclusive_ns": 2254396262,
+          "unlocked_functions": 43,
+          "cumulative_unlocked_ns": 4231819112,
+          "unlocked_pct": 29.95,
+          "projected_hybrid_pct": 96.35
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "unlocked_exclusive_ns": 117044785,
+          "unlocked_functions": 26,
+          "cumulative_unlocked_ns": 4348863897,
+          "unlocked_pct": 1.55,
+          "projected_hybrid_pct": 97.9
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 45208520,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 4394072417,
+          "unlocked_pct": 0.6,
+          "projected_hybrid_pct": 98.5
+        },
+        {
+          "construct": "ExprMapComp",
+          "unlocked_exclusive_ns": 38332366,
+          "unlocked_functions": 6,
+          "cumulative_unlocked_ns": 4432404783,
+          "unlocked_pct": 0.51,
+          "projected_hybrid_pct": 99.01
+        },
+        {
+          "construct": "pattern Alternation",
+          "unlocked_exclusive_ns": 9844723,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 4442249506,
+          "unlocked_pct": 0.13,
+          "projected_hybrid_pct": 99.14
+        },
+        {
+          "construct": "ExprModuleCall",
+          "unlocked_exclusive_ns": 8182789,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 4450432295,
+          "unlocked_pct": 0.11,
+          "projected_hybrid_pct": 99.25
+        },
+        {
+          "construct": "captured variable",
+          "unlocked_exclusive_ns": 7018934,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 4457451229,
+          "unlocked_pct": 0.09,
+          "projected_hybrid_pct": 99.34
+        },
+        {
+          "construct": "is-check against ValidatedType",
+          "unlocked_exclusive_ns": 6881328,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 4464332557,
+          "unlocked_pct": 0.09,
+          "projected_hybrid_pct": 99.43
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "unlocked_exclusive_ns": 3803624,
+          "unlocked_functions": 4,
+          "cumulative_unlocked_ns": 4468136181,
+          "unlocked_pct": 0.05,
+          "projected_hybrid_pct": 99.48
+        },
+        {
+          "construct": "an error that is not a constructor",
+          "unlocked_exclusive_ns": 3402465,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 4471538646,
+          "unlocked_pct": 0.05,
+          "projected_hybrid_pct": 99.53
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+          "unlocked_exclusive_ns": 2769804,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 4474308450,
+          "unlocked_pct": 0.04,
+          "projected_hybrid_pct": 99.57
+        }
+      ],
+      "hybrid_greedy_unlock_ladder_raw_top15": [
+        {
+          "construct": "a condition with a pattern",
+          "unlocked_exclusive_ns": 480830738,
+          "unlocked_functions": 426,
+          "cumulative_unlocked_ns": 480830738,
+          "unlocked_pct": 6.39,
+          "projected_hybrid_pct": 46.52
+        },
+        {
+          "construct": "ExprSelfCall",
+          "unlocked_exclusive_ns": 912585243,
+          "unlocked_functions": 63,
+          "cumulative_unlocked_ns": 1393415981,
+          "unlocked_pct": 12.12,
+          "projected_hybrid_pct": 58.64
+        },
+        {
+          "construct": "recursion",
+          "unlocked_exclusive_ns": 405834165,
+          "unlocked_functions": 145,
+          "cumulative_unlocked_ns": 1799250146,
+          "unlocked_pct": 5.39,
+          "projected_hybrid_pct": 64.03
+        },
+        {
+          "construct": "a record target in a let",
+          "unlocked_exclusive_ns": 178172704,
+          "unlocked_functions": 8,
+          "cumulative_unlocked_ns": 1977422850,
+          "unlocked_pct": 2.37,
+          "projected_hybrid_pct": 66.4
+        },
+        {
+          "construct": "ExprListBuild",
+          "unlocked_exclusive_ns": 2254396262,
+          "unlocked_functions": 43,
+          "cumulative_unlocked_ns": 4231819112,
+          "unlocked_pct": 29.95,
+          "projected_hybrid_pct": 96.35
+        },
+        {
+          "construct": "membership of Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\") in List(Tag(\"/home/antigravity/w/xts/src/scanner/scanner.xsh.Kind\"))",
+          "unlocked_exclusive_ns": 117044785,
+          "unlocked_functions": 26,
+          "cumulative_unlocked_ns": 4348863897,
+          "unlocked_pct": 1.55,
+          "projected_hybrid_pct": 97.9
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"left\", Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\")), (\"scopes\", List(Int)), (\"span\", Record([(\"end\", Int), (\"start\", Int)]))]))",
+          "unlocked_exclusive_ns": 45208520,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 4394072417,
+          "unlocked_pct": 0.6,
+          "projected_hybrid_pct": 98.5
+        },
+        {
+          "construct": "ExprMapComp",
+          "unlocked_exclusive_ns": 38332366,
+          "unlocked_functions": 6,
+          "cumulative_unlocked_ns": 4432404783,
+          "unlocked_pct": 0.51,
+          "projected_hybrid_pct": 99.01
+        },
+        {
+          "construct": "pattern Alternation",
+          "unlocked_exclusive_ns": 9844723,
+          "unlocked_functions": 10,
+          "cumulative_unlocked_ns": 4442249506,
+          "unlocked_pct": 0.13,
+          "projected_hybrid_pct": 99.14
+        },
+        {
+          "construct": "ExprModuleCall",
+          "unlocked_exclusive_ns": 8182789,
+          "unlocked_functions": 11,
+          "cumulative_unlocked_ns": 4450432295,
+          "unlocked_pct": 0.11,
+          "projected_hybrid_pct": 99.25
+        },
+        {
+          "construct": "the captured variable scanner",
+          "unlocked_exclusive_ns": 7018934,
+          "unlocked_functions": 2,
+          "cumulative_unlocked_ns": 4457451229,
+          "unlocked_pct": 0.09,
+          "projected_hybrid_pct": 99.34
+        },
+        {
+          "construct": "a check that Record([(\"index\", Int)]) is Other(\"Validated(ValidatedType { validation: Nominal(Name(Symbol(7161))), base: Record({Name(Symbol(1258)): Int}) })\")",
+          "unlocked_exclusive_ns": 6881328,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 4464332557,
+          "unlocked_pct": 0.09,
+          "projected_hybrid_pct": 99.43
+        },
+        {
+          "construct": "method replace with 2 arguments on Regex",
+          "unlocked_exclusive_ns": 3803624,
+          "unlocked_functions": 4,
+          "cumulative_unlocked_ns": 4468136181,
+          "unlocked_pct": 0.05,
+          "projected_hybrid_pct": 99.48
+        },
+        {
+          "construct": "an error that is not a constructor",
+          "unlocked_exclusive_ns": 3402465,
+          "unlocked_functions": 9,
+          "cumulative_unlocked_ns": 4471538646,
+          "unlocked_pct": 0.05,
+          "projected_hybrid_pct": 99.53
+        },
+        {
+          "construct": "method push with 1 arguments on List(Record([(\"annotation\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.SignatureType\"))), (\"initializer\", Optional(Tag(\"/home/antigravity/w/xts/src/core/model.xsh.ValueExpression\"))), (\"kind\", Str), (\"name\", Str), (\"scopes\", List(Int))]))",
+          "unlocked_exclusive_ns": 2769804,
+          "unlocked_functions": 1,
+          "cumulative_unlocked_ns": 4474308450,
+          "unlocked_pct": 0.04,
+          "projected_hybrid_pct": 99.57
+        }
+      ]
+    }
+  }
+}

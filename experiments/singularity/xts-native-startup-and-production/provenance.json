@@ -1,0 +1,112 @@
+{
+  "experiment": "xts-native-startup-and-production",
+  "date_utc": "2026-12-29",
+  "host": {
+    "os": "Linux 6.18.65 x86_64 GNU/Linux",
+    "cpu": "4x Intel(R) Xeon(R) CPU @ 2.30GHz",
+    "target_qualification_class": "GNU verification-profile devbox (NOT shipping musl/Crabc static PIE; shipping qualification pending Dot revision-bound runtime kit)"
+  },
+  "repositories": {
+    "laputa-systems/xts": "2a38f877116e6481f5c525f75a7c9a00d875db9a",
+    "laputa-systems/xsh": "0a7fcdc96024a503284df6a764bdc32c0b067d33",
+    "laputa-systems/stuff": "2979593b82cc7280888c4ec5305a23d3bee3ba47",
+    "joshuarli/usr": "ff0a4f49f9e034311eed4eb7e3ae725cce5cce78",
+    "joshuarli/lab_base": "71a519b7444b2180de3cb0d4f5eabbfa0519c5a5",
+    "voxl_fixture_pin": "11102c1",
+    "historical_control_pr": "joshuarli/lab#248 (xts@3b56d5c8, xsh@93c3c830)"
+  },
+  "toolchains": {
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "cargo_profile": "verification (--locked --profile verification)",
+    "node": "v22.23.5",
+    "bun": {
+      "version": "1.2.14",
+      "bytes": 100478040,
+      "sha256": "d8ba3e2f0938f8ee2322d48dcc4f2937a57aa843be6bcdf8f6773eb9a4299e3f"
+    },
+    "tsc": {
+      "version": "7.1.2",
+      "bytes": 26755232,
+      "sha256": "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f"
+    },
+    "xsht_profiler": {
+      "version": "xsht 0.0.1 (aeff83c035399a6307d40ce36be9f29fb9f8ff1a)",
+      "bytes": 44675176,
+      "sha256": "860d94a3f5415c2215d5842c539e5b8b18f0e60197e8517a85f0f0dd667bd9a7"
+    }
+  },
+  "built_artifacts": {
+    "xsh_0a7fcdc9": {
+      "bytes": 65240176,
+      "sha256": "473c234f0d94a8eae774b0fdfed65bc6d331f906a540b1bdaa05767dea13baf3"
+    },
+    "native_lex_0a7fcdc9": {
+      "bytes": 65778216,
+      "sha256": "24bc4606397a03295ccb013f12aa8dca80b1b6fbf992511dcfa6960f9861c73b"
+    },
+    "xts_native_2a38f87_default": {
+      "bytes": 203691432,
+      "sha256": "af9f7bae93fbcbf0ba14d1b4f8252148dbf32923f1c030f345004a3b460ae82c",
+      "functions_compiled": 677,
+      "functions_total": 1804,
+      "package_wall_s": 65.86,
+      "cargo_build_wall_s": 45.77,
+      "unchanged_rebuild_wall_s": 0.3,
+      "compiled_rs": {
+        "bytes": 1077053,
+        "sha256": "dd3931be5fda0bb9b5d9b3067f59764ee0462b4eb36a3b53cbc5b6e536dfdb13"
+      },
+      "image": {
+        "bytes": 43572878,
+        "sha256": "5abd2acad423354c4168d549c6e097cbfb1a41cffe6abe89a3e533df6ecd01f8"
+      },
+      "sources": {
+        "bytes": 2127565,
+        "sha256": "ca24461e64af96d78a14f1b9cd51df89380143aa24a29eae4135e196f639863b"
+      }
+    },
+    "xts_native_2a38f87_hybrid": {
+      "bytes": 205026656,
+      "sha256": "22fc62b7fc21f39932ec6e9f697f209c5cb7695adb3b0803d7cbaa23703ec59e",
+      "functions_compiled": 854,
+      "functions_total": 1804,
+      "boundary_sites": 257,
+      "boundary_functions": 142,
+      "package_wall_s": 56.82,
+      "cargo_build_wall_s": 64.8,
+      "unchanged_rebuild_wall_s": 0.33,
+      "compiled_rs": {
+        "bytes": 1525493,
+        "sha256": "e970d7094e75a740ff29e4a25547e9f62fd7cf861e1b985be2680f88e64b3156"
+      },
+      "image": {
+        "bytes": 43572878,
+        "sha256": "5abd2acad423354c4168d549c6e097cbfb1a41cffe6abe89a3e533df6ecd01f8"
+      },
+      "sources": {
+        "bytes": 2127565,
+        "sha256": "ca24461e64af96d78a14f1b9cd51df89380143aa24a29eae4135e196f639863b"
+      }
+    },
+    "xts_native_2a38f87_hybrid_proof_donor": {
+      "bytes": 209379616,
+      "sha256": "78f50439a6025e0468a652df8a7498a6196d2784852f0c2e38a02e5bd2518aab",
+      "functions_compiled": 854,
+      "functions_total": 1804,
+      "boundary_sites": 257,
+      "boundary_functions": 142,
+      "package_wall_s": 51.66,
+      "cargo_build_wall_s": 59.33,
+      "unchanged_rebuild_wall_s": 0.29,
+      "proof": {
+        "bytes": 1410696,
+        "sha256": "30d8b021619aaa3d6197a3aebbd77ceddbdd49e3f55b3e0171c944d62351fcdd"
+      },
+      "donor_patch": {
+        "bytes": 9678,
+        "sha256": "739d7b740c850483969c7480481ec72382ae8bcf201994edb47742c3c5485aa0"
+      }
+    }
+  }
+}
