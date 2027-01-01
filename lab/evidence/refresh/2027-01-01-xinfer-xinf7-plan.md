@@ -310,3 +310,46 @@ as the reference. `glimmer_real_speed.py compare`:
   `tensor_sdpa_oracle.py` (178). The large oracles (stage1–5, tokenizer/template, http
   replay, real-prompt oracles) stay as the Python differential reference for now.
 
+
+### 2027-01-01 — lane B: 128K real-context arm on sentry, memory incident, substrate and cache fixes
+
+- **Incident (23:04Z).** The first 128K real-context arm (xinfer, chunk 512, sentry M5 Max
+  48 GB) exhausted the host: `top` showed the xsh process at 55 GB memory, the compressor at
+  22 GB, swap at 31.6/32 GB and 0.5 GB RAM unused while `ps -o rss` reported 80 MB, so the
+  RSS-based guard never tripped. The run was killed by hand; the host recovered to 88% free.
+  Not a `sdpa` problem: MLX `fast.scaled_dot_product_attention` causal at 128K and chunk
+  512–2048 takes 4–17 MB extra.
+- **Cause 1 — MLX free-buffer cache.** Chunked prefill concatenates each full-attention
+  layer's KV cache with a slab of the chunk size, so the freed buffers no longer fit the next
+  allocation and MLX's cache accumulates toward the device memory limit (48.96 GB on this
+  host): Python reproduction of 13 layers × 60 chunks of 512 → cache 12 GB while active was
+  440 MB; `mx.set_cache_limit(2 GiB)` holds it at 2.15 GB. Fix: `tensor.rs` `init_mlx` calls
+  `mlx_set_cache_limit(2 GiB)`.
+- **Cause 2 — XSH capability scope.** XSH releases capability handles (tensor handles
+  included) at scope exit. `cache = out.cache` in a loop therefore kept every earlier chunk's
+  KV arrays alive (`forward_cached` copies nothing back). Weight-free reproduction: 1000
+  concat-and-eval steps reassigning one `var` in one scope → footprint 238 GB; the same loop
+  in Python MLX stays at 2.2 GB. Fix: `generation.cache_close(cache)` closes a cache's KV
+  tensors; called on the old cache at every replacement site (`server.xsh` prefill chunk and
+  decode step, `real_speed.xsh`, `real_short.xsh`, `glimmer_real_probe.xsh`,
+  `glimmer_real_chunk_probe.xsh`).
+- **Guard.** `rss_guard.sh` now samples `footprint -p PID` `phys_footprint` (includes
+  compressed pages) when available, falling back to `ps -o rss`; the 16K rerun measured
+  18432 MB (cap 28672) where RSS under-reported 11.5 GB.
+- **Reference arm.** `glimmer_real_speed.py` sets the same 2 GiB MLX cache limit in the MLX
+  arm, so both arms keep the same live set and bound the allocator cache (the earlier
+  unbounded-MLX 16K arm measured 339.3 prefill / 22.5 decode tok/s; the bounded arm 420.2 /
+  21.1 — recorded as a host/cache-policy difference; matched pairs now both use 2 GiB).
+
+**Updated 16K same-host A/B on sentry (chunk 64, 32 decode tokens, both arms 2 GiB cache):**
+
+| arm | prompt | argmax | greedy tokens | largest diff | prefill tok/s | decode tok/s | peak footprint |
+|---|---|---|---|---|---|---|---|
+| xinfer `cache_close` fix | 16361 | 328 | 32/32 | 0.000 | 286.6 (57.08 s) | 8.02 (3.988 s) | 18.4 GB (guard; cap 28 GB) |
+| plain MLX BF16 | 16361 | 328 | — | — | 420.2 (38.94 s) | 21.1 (1.51 s) | 19.5 GB (guard ps-rss) |
+
+Before the `cache_close` fix the same xinfer arm measured 219.3 prefill / 3.3 decode tok/s
+(64.6% / 14.7% of the then-measured MLX arm 339.3 / 22.5) with peak footprint 26–29 GB
+(measured while testing the guard); after the fix it is 68.2% / 38.0% of the bounded MLX arm
+(gap 6.8× → 2.6×) and correctness stayed exact (prompt, argmax, all 32 tokens, probe diffs
+0.000). XINF-7 milestone 1 (≥90% of same-host plain MLX) is still open.

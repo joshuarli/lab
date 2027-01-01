@@ -1364,6 +1364,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       }
       let piece = pending[0..size]
       let out = generation.forward_cached(s.cfg, s.quant, s.weights, piece, gen.cache, s.device)?
+      generation.cache_close(gen.cache)?
       gen.cache = out.cache
       gen.logits = out.logits
       gen.pending_prompt = pending[size..pending.len()]
@@ -1479,6 +1480,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       }
       let next = next_lanes.get(lane_index)?
       var gen = slot.gen
+      generation.cache_close(gen.cache)?
       gen.cache = next.cache
       gen.logits = next.logits
       gen.tokens = gen.tokens + [token]

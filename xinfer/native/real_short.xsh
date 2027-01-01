@@ -66,6 +66,7 @@ proc chunked_last_logits(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
     }
     let piece = tokens[pos..pos + size]
     let out = generation.forward_cached(cfg, quant, weights, piece, cache, device)?
+    generation.cache_close(cache)?
     cache = out.cache
     logits = out.logits
     pos += size
@@ -215,6 +216,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
       size = 32
     }
     let out = generation.forward_cached(cfg, quant, weights, prefix[pos..pos + size], warm_cache, device)?
+    generation.cache_close(warm_cache)?
     warm_cache = out.cache
     pos += size
   }

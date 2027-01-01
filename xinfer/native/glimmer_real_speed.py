@@ -48,6 +48,11 @@ def run_mlx(cases: Path, out: Path, model_dir: Path, meta: Path, precision: str)
     import glimmer_real_reference as reference
 
     reference.verify_vendor()
+    # Chunked prefill concatenates KV caches of growing size, so freed buffers no longer fit the
+    # next allocation and MLX's free-buffer cache accumulates toward the device memory limit (a
+    # 128K prefill on a 48 GB host reached 55 GB footprint). Bound it to the same 2 GiB limit the
+    # xinfer substrate applies, so both arms keep the same live set.
+    mx.set_cache_limit(2 * 1024 ** 3)
     tok = AutoTokenizer.from_pretrained(str(meta), local_files_only=True)
     fixture = json.loads(cases.read_text())
     probes = reference.probe_ids(202048)

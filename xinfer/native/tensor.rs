@@ -91,6 +91,7 @@ struct MapIterator { ctx: *mut c_void, map_ctx: *mut c_void }
 unsafe extern "C" {
     unsafe fn mlx_set_error_handler(handler: extern "C" fn(*const c_char, *mut c_void), data: *mut c_void,
                              dtor: Option<extern "C" fn(*mut c_void)>);
+    unsafe fn mlx_set_cache_limit(previous: *mut usize, limit: usize) -> i32;
     unsafe fn mlx_array_new_data(data: *const c_void, shape: *const i32, dim: i32, dtype: i32) -> Array;
     unsafe fn mlx_array_free(array: Array) -> i32;
     unsafe fn mlx_array_size(array: Array) -> usize;
@@ -204,10 +205,21 @@ impl Device {
     }
 }
 
+/// Upper bound for MLX's free-buffer cache. Chunked prefill concatenates KV caches whose size
+/// grows every chunk, so the freed buffers no longer fit the next allocation and the cache would
+/// otherwise accumulate up to the device memory limit (a 128K prefill on a 48 GB host reached the
+/// 49 GB limit with a ~2 GB live set). Bounding it keeps the process footprint near the live set.
+const MLX_CACHE_LIMIT_BYTES: usize = 2 * 1024 * 1024 * 1024;
+
 fn init_mlx() {
     static INIT: Once = Once::new();
-    // SAFETY: the callback is process-static, never unwinds and owns no foreign data.
-    INIT.call_once(|| unsafe { mlx_set_error_handler(return_error, null_mut(), None) });
+    // SAFETY: the callback is process-static, never unwinds and owns no foreign data; the cache
+    // limit call only stores a number in the MLX allocator.
+    INIT.call_once(|| unsafe {
+        mlx_set_error_handler(return_error, null_mut(), None);
+        let mut previous: usize = 0;
+        mlx_set_cache_limit(&raw mut previous, MLX_CACHE_LIMIT_BYTES);
+    });
 }
 
 fn with_stream<R>(device: Device, f: impl FnOnce(Stream) -> R) -> Checked<R> {

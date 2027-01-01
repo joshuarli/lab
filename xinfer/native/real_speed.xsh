@@ -126,6 +126,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
           size = chunk
         }
         let out = generation.forward_cached(cfg, quant, weights, prompt[pos..pos + size], cache, device)?
+        generation.cache_close(cache)?
         cache = out.cache
         row = out.logits
         pos += size
@@ -138,6 +139,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
         let token = argmax_of(row)?
         tokens += [token]
         let out = generation.forward_cached(cfg, quant, weights, [token], cache, device)?
+        generation.cache_close(cache)?
         cache = out.cache
         row = out.logits
       }

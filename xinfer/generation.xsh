@@ -560,6 +560,21 @@ export proc cache_empty(cfg: glimmer.Config) -> Cache {
   Cache(layers: layers, offset: 0)
 }
 
+## Close a cache's KV tensors. Call it on the old cache right after a chunk replaces it: XSH keeps
+## capability handles until their scope exits, so a per-chunk cache replacement otherwise holds
+## every earlier chunk's KV arrays (a 16K chunk-64 prefill accumulated 29 GB that way).
+export proc cache_close(cache: Cache) -> Result[Unit, Error] {
+  for layer in cache.layers {
+    if let keys = layer.keys {
+      tensor.close(keys)?
+    }
+    if let values = layer.values {
+      tensor.close(values)?
+    }
+  }
+  Ok(())
+}
+
 proc chunk_mask(n: Int, stored: Int, offset: Int, window: Int, full: Bool, device: Str) -> Result[Tensor, Error] {
   var values: List[Float] = []
   let base = offset + n - stored
