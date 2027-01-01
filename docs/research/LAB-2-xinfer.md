@@ -178,3 +178,15 @@ see the addenda in the XINF-4, XINF-5 and XINF-6 closing sets; `xinfer/cases.txt
 now carries only `context-beyond-16k`. Still open in lane B: the real 128K-context run on
 m1-max and the decode-bottleneck profile/fix (2.0 vs plain MLX BF16 14.6 tok/s at 16K).
 
+### 2027-01-01 — 128K real context qualified; memory incident and fixes
+
+Real context is qualified to 129161 tokens on sentry against same-host plain MLX BF16
+(prompt, argmax, 32/32 greedy tokens equal, largest probe-logit difference 0.000 within
+`max(2e-2, 2e-2*abs)`; xinfer prefill 402.9 vs MLX 449.3 tok/s, decode 6.39 vs 19.7 tok/s, peak
+footprint 22528 MB). The first 128K attempt exhausted the host (55 GB footprint with 80 MB ps
+RSS); the causes were MLX's unbounded free-buffer cache on growing KV concatenations and XSH
+releasing capability handles only at scope exit, so every earlier chunk's KV arrays stayed
+alive. Fixed in `161d3bc6` (`mlx_set_cache_limit(2 GiB)` in `tensor.rs` `init_mlx`;
+`generation.cache_close` at every cache replacement site; `rss_guard.sh` samples `footprint -p`
+`phys_footprint`). Details and numbers: [the XINF-7 plan](../../../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md).
+

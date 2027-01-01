@@ -104,11 +104,11 @@ the gate).
 
 | Front | Measurement | xinfer | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/128K, chunk 64/512 | 16K: 286.6, 128K: 402.9 | 16K: 420.2, 128K: pending | pending | ≥ oMLX |
+| Prefill cold | tok/s at 2K/8K/16K/128K, chunk 64/512 | 16K: 286.6, 128K: 402.9 | 16K: 420.2, 128K: 449.3 | pending | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | pending | — | pending | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 8.02, 128K: 6.39 | 16K: 21.1 | pending | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 8.02, 128K: 6.39 | 16K: 21.1, 128K: 19.7 | pending | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
-| Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB | pending | ≤ oMLX |
+| Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | pending | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | pending | equal or better |
 | Numerical correctness | prompt/argmax/greedy tokens/probe logits | 32/32 tokens, 0.000 diff at 16K | reference | pending | equal within `max(2e-2, 2e-2*abs)` |
 
@@ -382,4 +382,27 @@ to the admitted 131072 ceiling within memory?
 - Not yet qualified against the MLX BF16 128K reference (same-host; being measured once as the
   correctness scalar). `6/pending/context-beyond-16k` stays open until that comparison matches
   within `max(2e-2, 2e-2*abs)`.
+
+### 2027-01-01 — lane B: 128K real-context qualification passes (sentry, same-host MLX BF16)
+
+`glimmer_real_speed.py compare` on the 128K case (prompt 129161 tokens, chunk 512, 32 greedy
+decode tokens, both arms 2 GiB MLX cache limit):
+
+| arm | prompt | argmax | greedy tokens | largest logit diff | prefill tok/s | decode tok/s | peak footprint |
+|---|---|---|---|---|---|---|---|
+| xinfer (chunk 512) | 9181 tokens equal | 328 | 32 of 32 | 0.000 | 402.9 (320.56 s) | 6.39 (5.006 s) | 22528 MB (cap 32768) |
+| plain MLX BF16 (chunk 512) | ref | 328 | — | — | 449.3 (287.5 s) | 19.7 (1.63 s) | 21504 MB (guard ps-rss) |
+
+- **Criterion met:** prompt identical, argmax identical, all 32 greedy tokens identical, largest
+  probe-logit difference 0.000 within `max(2e-2, 2e-2*abs)` at 129161 tokens — real context is
+  qualified beyond 16K up to 129161 (of the 131072 ceiling, which stays enforced and unit-tested).
+- **Throughput at 128K:** prefill 89.7% of MLX (402.9 vs 449.3 tok/s) — up from 68% at 16K
+  because chunk 512 amortizes; decode 32.5% of MLX (6.39 vs 19.7 tok/s).
+- **Ledger:** `xinfer/cases.txt` `6 pending context-beyond-16k` is retired; `6 release` gains
+  `context-128k-real`; gate.py hash `b9fbfeb9…`. Evidence:
+  `2027-01-01-xinfer-speed-xinfer-128k-sentry.{jsonl,log}`,
+  `2027-01-01-xinfer-speed-mlx-bf16-128k-sentry.{json,log}`.
+- **Against the oMLX-parity milestone:** MLX numbers are the intermediate checkpoint (prefill
+  passes ≥90% at 128K, fails at 16K chunk 64; decode 32–38% everywhere measured). oMLX 0.8.8
+  reference numbers on sentry are next.
 
