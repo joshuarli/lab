@@ -1,0 +1,1289 @@
+diff --git a/dev/perf/xsh-bun-equivalent.xsh b/dev/perf/xsh-bun-equivalent.xsh
+index 4cbdd0b..8c93d73 100644
+--- a/dev/perf/xsh-bun-equivalent.xsh
++++ b/dev/perf/xsh-bun-equivalent.xsh
+@@ -6,7 +6,7 @@
+ ##!
+ ##!   xsh dev/perf/xsh-bun-equivalent.xsh --bun PATH [--only cold,warm,startup]
+ ##!       [--rows id,...] [--rounds 3] [--warmups 1] [--rev SHA] [--xsh PATH] [--xsht PATH]
+-##!       [--json PATH]
++##!       [--json PATH] [--driver-path PATH]
+ ##!
+ ##! Sections:
+ ##!   cold     XTS with XSH_PREPARED_CACHE=off: median process wall per row over --rounds runs.
+@@ -26,13 +26,21 @@
+ type Stage = {from: Str, to: Str}
+ type Pin = {name: Str, bytes: Int, sha256: Str}
+ type Artifact = {name: Str, bytes: Int, sha256: Str}
+-type Timed = {ms: Int, exit: Int, stdout: Bytes, stderr: Bytes}
+-type Chain = {ms: Int, exit: Int, stdout_text: Str, stderr_text: Str}
++type Timed = {ms: Int, wall_ns: Int, user_ns: Int, sys_ns: Int, cpu_ns: Int, max_rss_bytes: Int, exit: Int, stdout: Bytes, stderr: Bytes}
++type Chain = {ms: Int, exit: Int, stdout_raw: Bytes, stderr_raw: Bytes}
++type StepEvidence = {
++  argv: List[Str], cwd: Str, wall_ns: Int, user_ns: Int, sys_ns: Int, cpu_ns: Int, max_rss_bytes: Int,
++  exit: Int, stdout_sha256: Str, stdout_bytes: Int, stdout_hex: Str,
++  stderr_sha256: Str, stderr_bytes: Int, stderr_hex: Str,
++}
++type RoundEvidence = {exit: Int, stdout_sha256: Str, stdout_bytes: Int, stderr_sha256: Str, stderr_bytes: Int, artifacts: List[Artifact]}
++type PrepEntry = {lookup: Str, store: Str, proof: Str}
++type PrepReceipt = {receipt: Str, version: Int, pid: Int, policy: Str, entry: PrepEntry}
+ type Host = {hostname: Str, sysname: Str, machine: Str, release: Str, load_one: Float, load_five: Float, load_fifteen: Float}
+-type ExecStats = {allocs: Int, bytes: Int, ms: Int}
++type ExecStats = {allocs: Int, bytes: Int, ms: Int, stdout_sha256: Str, stdout_bytes: Int, stderr_sha256: Str, stderr_bytes: Int}
+ type StatsExec = {alloc_count: Int, alloc_bytes: Int}
+ type StatsWall = {execution_exclusive: Int, run_inclusive: Int}
+-type StatsDoc = {status: Int, execution: StatsExec, wall_time_ns: StatsWall}
++type StatsDoc = {tracking_active: Bool, status: Int, execution: StatsExec, wall_time_ns: StatsWall}
+ type Startup = {rounds: Int, walls_ms: List[Int], median_ms: Int}
+ 
+ type RowSpec = {
+@@ -74,12 +82,12 @@ type RowResult = {
+   target_met: Bool?,
+   xts_stdout_sha256: Str,
+   xts_stdout_bytes: Int,
+-  xts_exit: Int,
++  xts_exit: Int?,
+   xts_stderr_sha256: Str,
+   xts_stderr_bytes: Int,
+   bun_stdout_sha256: Str,
+   bun_stdout_bytes: Int,
+-  bun_exit: Int,
++  bun_exit: Int?,
+   bun_stderr_sha256: Str,
+   bun_stderr_bytes: Int,
+   xts_artifacts: List[Artifact],
+@@ -110,10 +118,10 @@ type Report = {
+   notes: List[Str],
+ }
+ 
+-const TOOL_VERSION = 1
+-const usage = "usage: xsh dev/perf/xsh-bun-equivalent.xsh --bun PATH [--only cold,warm,startup] [--rows id,...] [--rounds N] [--warmups N] [--rev SHA] [--xsh PATH] [--xsht PATH] [--json PATH]"
++const TOOL_VERSION = 2
++const usage = "usage: xsh dev/perf/xsh-bun-equivalent.xsh --bun PATH [--only cold,warm,startup] [--rows id,...] [--rounds N] [--warmups N] [--rev SHA] [--xsh PATH] [--xsht PATH] [--json PATH] [--driver-path PATH]"
+ const work_root = ".work/tmp/xsh-bun-equivalent"
+-const driver_path = "dev/perf/xsh-bun-equivalent.xsh"
++const driver_path_default = "dev/perf/xsh-bun-equivalent.xsh"
+ const xsh_default = ".work/tools/xsh"
+ const xsht_default = ".work/tools/xsht"
+ 
+@@ -196,7 +204,9 @@ proc timed_here(command: List[Str]) -> Result[Timed, Error] {
+   let elapsed = time.monotonic()? - started
+   var exit = -1
+   if let Ok(value) = captured.status.exit_code() { exit = value }
+-  Ok(Timed(ms: elapsed / 1000000, exit:, stdout: captured.stdout, stderr: captured.stderr))
++  let usage = captured.status.usage()?
++  Ok(Timed(ms: elapsed / 1000000, wall_ns: elapsed, user_ns: usage.user_ns, sys_ns: usage.system_ns, cpu_ns: usage.user_ns + usage.system_ns,
++    max_rss_bytes: usage.max_rss_bytes, exit:, stdout: captured.stdout, stderr: captured.stderr))
+ }
+ 
+ proc timed_in(directory: Path, command: List[Str]) -> Result[Timed, Error] {
+@@ -205,7 +215,9 @@ proc timed_in(directory: Path, command: List[Str]) -> Result[Timed, Error] {
+   let elapsed = time.monotonic()? - started
+   var exit = -1
+   if let Ok(value) = captured.status.exit_code() { exit = value }
+-  Ok(Timed(ms: elapsed / 1000000, exit:, stdout: captured.stdout, stderr: captured.stderr))
++  let usage = captured.status.usage()?
++  Ok(Timed(ms: elapsed / 1000000, wall_ns: elapsed, user_ns: usage.user_ns, sys_ns: usage.system_ns, cpu_ns: usage.user_ns + usage.system_ns,
++    max_rss_bytes: usage.max_rss_bytes, exit:, stdout: captured.stdout, stderr: captured.stderr))
+ }
+ 
+ # Substitute the per-row output, stage and work placeholders in one argument.
+@@ -213,11 +225,38 @@ proc expand(arg: Str, work: Str, stage_root: Str, xts_out: Str, bun_out: Str) ->
+   arg.replace("{rootdir}", with: work).replace("{stagedir}", with: stage_root).replace("{xtsdir}", with: xts_out).replace("{bundir}", with: bun_out)
+ }
+ 
+-# Run one XTS step chain: each step is `xsh src/xts.xsh -- <args>` under `env`; returns the summed wall.
+-proc xts_step(env: List[Str], xsh: Str, steps: List[List[Str]], work: Str, stage_root: Str, xts_out: Str, bun_out: Str) -> Result[Chain, Error] {
++# Record raw bytes and actual child status before handling failure. Hex avoids
++# UTF-8 conversion or concatenation ambiguity between multi-step chains.
++proc record_step(trace: Str, index: Int, argv: List[Str], cwd: Str, timed: Timed) {
++  let directory = fp"{trace}"
++  if !directory.exists() { directory.mkdir() }
++  let evidence = StepEvidence(argv:, cwd:, wall_ns: timed.wall_ns, user_ns: timed.user_ns, sys_ns: timed.sys_ns, cpu_ns: timed.cpu_ns,
++    max_rss_bytes: timed.max_rss_bytes, exit: timed.exit,
++    stdout_sha256: timed.stdout.sha256().hex(), stdout_bytes: timed.stdout.len(), stdout_hex: timed.stdout.hex(),
++    stderr_sha256: timed.stderr.sha256().hex(), stderr_bytes: timed.stderr.len(), stderr_hex: timed.stderr.hex())
++  let _ = fp"{trace}/{index}.json".write_atomic(json.encode(evidence)? + "\n")?
++}
++
++proc verify_prepared(path: Path) -> Result[Unit, Error] {
++  guard path.is_file() ?? false else { return Err(error.failure(f"missing measured prepared receipt: {path}")) }
++  let lines = path.read_text()?.split("\n")
++  guard lines.len() == 2 and lines[1] == "" and lines[0] != "" else { return Err(error.failure(f"expected exactly one complete measured prepared receipt: {path}")) }
++  let item = json.decode(lines[0])?.require(PrepReceipt)?
++  guard item.receipt == "xsh-prepared-cache" and item.version == 1 and item.pid > 0 and item.policy == "directory"
++    and item.entry.lookup == "hit" and item.entry.store == "none" and item.entry.proof == "trusted" else {
++    return Err(error.failure(f"missing trusted measured receipt: {path}"))
++  }
++  Ok(())
++}
++
++# Run one XTS step chain: each step is a fresh process. Its actual status and
++# raw output are retained even when the row later refuses qualification.
++proc xts_step(env: List[Str], xsh: Str, steps: List[List[Str]], work: Str, stage_root: Str, xts_out: Str, bun_out: Str, trace: Str, trusted: Bool = false) -> Result[Chain, Error] {
+   var total = 0
+-  var text = ""
+-  var err_text = ""
++  var exit_status = -1
++  var stdout_chunks: List[Bytes] = []
++  var stderr_chunks: List[Bytes] = []
++  var index = 0
+   for step in steps {
+     let argv: List[Str] = collect {
+       yield xsh
+@@ -225,21 +264,32 @@ proc xts_step(env: List[Str], xsh: Str, steps: List[List[Str]], work: Str, stage
+       yield "--"
+       for item in step { yield expand(item, work, stage_root, xts_out, bun_out) }
+     }
+-    let timed = timed_here([@env, @argv])?
++    let evidence_dir = fp"{trace}"
++    if !evidence_dir.exists() { evidence_dir.mkdir() }
++    let receipt = fp"{trace}/{index}.prepared.jsonl"
++    guard !receipt.exists() else { return Err(error.failure(f"refusing stale measured receipt {receipt}")) }
++    let step_env = if trusted { [@env, f"XSH_PREPARED_CACHE_RECEIPT={receipt}"] } else { env }
++    let timed = timed_here([@step_env, @argv])?
++    record_step(trace, index, [@step_env, @argv], f"{fs.cwd()?}", timed)
++    if trusted and timed.exit == 0 { verify_prepared(receipt)? }
++    index += 1
+     total += timed.ms
+-    text += timed.stdout as Str
+-    err_text += timed.stderr as Str
++    exit_status = timed.exit
++    stdout_chunks += [timed.stdout]
++    stderr_chunks += [timed.stderr]
+     if timed.exit != 0 {
+-      return Err(error.failure(f"xts step failed (exit {timed.exit}): {step.join(" ")}: {(timed.stderr as Str).trim()}"))
++      return Err(error.failure(f"xts step failed (exit {timed.exit}): {step.join(" ")}; raw step evidence: {trace}"))
+     }
+   }
+-  Ok(Chain(ms: total, exit: 0, stdout_text: text, stderr_text: err_text))
++  Ok(Chain(ms: total, exit: exit_status, stdout_raw: bytes.concat(stdout_chunks), stderr_raw: bytes.concat(stderr_chunks)))
+ }
+ 
+-proc bun_step(bun: Str, cwd: Path, steps: List[List[Str]], work: Str, stage_root: Str, xts_out: Str, bun_out: Str) -> Result[Chain, Error] {
++proc bun_step(bun: Str, cwd: Path, steps: List[List[Str]], work: Str, stage_root: Str, xts_out: Str, bun_out: Str, trace: Str) -> Result[Chain, Error] {
+   var total = 0
+-  var text = ""
+-  var err_text = ""
++  var exit_status = -1
++  var stdout_chunks: List[Bytes] = []
++  var stderr_chunks: List[Bytes] = []
++  var index = 0
+   for step in steps {
+     let argv: List[Str] = collect {
+       yield bun
+@@ -247,14 +297,25 @@ proc bun_step(bun: Str, cwd: Path, steps: List[List[Str]], work: Str, stage_root
+       for item in step { yield expand(item, work, stage_root, xts_out, bun_out) }
+     }
+     let timed = timed_in(cwd, argv)?
++    record_step(trace, index, argv, f"{cwd}", timed)
++    index += 1
+     total += timed.ms
+-    text += timed.stdout as Str
+-    err_text += timed.stderr as Str
++    exit_status = timed.exit
++    stdout_chunks += [timed.stdout]
++    stderr_chunks += [timed.stderr]
+     if timed.exit != 0 {
+-      return Err(error.failure(f"bun step failed (exit {timed.exit}): {step.join(" ")}: {(timed.stderr as Str).trim()}"))
++      return Err(error.failure(f"bun step failed (exit {timed.exit}): {step.join(" ")}; raw step evidence: {trace}"))
+     }
+   }
+-  Ok(Chain(ms: total, exit: 0, stdout_text: text, stderr_text: err_text))
++  Ok(Chain(ms: total, exit: exit_status, stdout_raw: bytes.concat(stdout_chunks), stderr_raw: bytes.concat(stderr_chunks)))
++}
++
++proc record_round(trace: Str, chain: Chain, artifacts: List[Artifact]) {
++  let evidence = RoundEvidence(exit: chain.exit,
++    stdout_sha256: chain.stdout_raw.sha256().hex(), stdout_bytes: chain.stdout_raw.len(),
++    stderr_sha256: chain.stderr_raw.sha256().hex(), stderr_bytes: chain.stderr_raw.len(),
++    artifacts:)
++  let _ = fp"{trace}/round.json".write_atomic(json.encode(evidence)? + "\n")?
+ }
+ 
+ proc artifact_list(root: Path) -> Result[List[Artifact], Error] {
+@@ -286,9 +347,11 @@ proc artifacts_identical(a: List[Artifact], b: List[Artifact]) -> Bool {
+ # Sum execution allocations and wall over the row's steps under a warm prepared cache.
+ proc exec_stats(env: List[Str], xsht: Str, work: Str, row: Str, steps: List[List[Str]], stage_root: Str, xts_out: Str, bun_out: Str) -> Result[ExecStats, Error] {
+   var allocs = 0
+-  var bytes = 0
++  var alloc_bytes = 0
+   var ms = 0
+   var index = 0
++  var stdout_chunks: List[Bytes] = []
++  var stderr_chunks: List[Bytes] = []
+   for step in steps {
+     let report = fp"{work}/stats/{row}-{index}.json"
+     let argv: List[Str] = collect {
+@@ -301,17 +364,23 @@ proc exec_stats(env: List[Str], xsht: Str, work: Str, row: Str, steps: List[List
+       for item in step { yield expand(item, work, stage_root, xts_out, bun_out) }
+     }
+     let timed = timed_here([@env, @argv])?
++    record_step(f"{work}/evidence/{row}/runtime-stats", index, [@env, @argv], f"{fs.cwd()?}", timed)
+     if timed.exit != 0 {
+       return Err(error.failure(f"runtime-stats failed (exit {timed.exit}) for {row}: {(timed.stderr as Str).trim()}"))
+     }
+     let decoded = json.decode(report.read_text()?)?.require(StatsDoc)?
+-    guard decoded.status == 0 else { return Err(error.failure(f"runtime-stats status {decoded.status} for {row} step {index}")) }
++    guard decoded.status == 0 and decoded.tracking_active else { return Err(error.failure(f"runtime-stats status or tracking failure for {row} step {index}")) }
++    stdout_chunks += [timed.stdout]
++    stderr_chunks += [timed.stderr]
+     allocs += decoded.execution.alloc_count
+-    bytes += decoded.execution.alloc_bytes
++    alloc_bytes += decoded.execution.alloc_bytes
+     ms += decoded.wall_time_ns.execution_exclusive / 1000000
+     index += 1
+   }
+-  Ok(ExecStats(allocs:, bytes:, ms:))
++  let stdout_raw = bytes.concat(stdout_chunks)
++  let stderr_raw = bytes.concat(stderr_chunks)
++  Ok(ExecStats(allocs:, bytes: alloc_bytes, ms:, stdout_sha256: stdout_raw.sha256().hex(), stdout_bytes: stdout_raw.len(),
++    stderr_sha256: stderr_raw.sha256().hex(), stderr_bytes: stderr_raw.len()))
+ }
+ 
+ const rows = [
+@@ -428,6 +497,7 @@ const rows = [
+   ),
+ ]
+ 
++var driver_arg = driver_path_default
+ var bun_arg = ""
+ var xsh_arg = xsh_default
+ var xsht_arg = xsht_default
+@@ -444,6 +514,9 @@ while arg_index < args.len() {
+   if arg == "--bun" and arg_index + 1 < args.len() {
+     arg_index += 1
+     bun_arg = args[arg_index]
++  } else if arg == "--driver-path" and arg_index + 1 < args.len() {
++    arg_index += 1
++    driver_arg = args[arg_index]
+   } else if arg == "--xsh" and arg_index + 1 < args.len() {
+     arg_index += 1
+     xsh_arg = args[arg_index]
+@@ -550,7 +623,7 @@ var pins: List[Pin] = [
+   Pin(name: "tool:xsh", bytes: file_bytes(xsh_abs_path), sha256: file_sha(xsh_abs_path)),
+   Pin(name: "tool:xsht", bytes: file_bytes(xsht_abs_path), sha256: file_sha(xsht_abs_path)),
+   Pin(name: "tool:bun", bytes: file_bytes(bun_abs_path), sha256: file_sha(bun_abs_path)),
+-  Pin(name: f"driver:{driver_path}", bytes: file_bytes(fp"{driver_path}"), sha256: file_sha(fp"{driver_path}")),
++  Pin(name: f"driver:{driver_arg}", bytes: file_bytes(fp"{driver_arg}"), sha256: file_sha(fp"{driver_arg}")),
+ ]
+ 
+ type Ctx = {
+@@ -587,7 +660,7 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+       bun_ms: null, bun_walls_ms: [],
+       bun_over_xts_warm_permille: null, gap_to_0_80_x100: null,
+       baseline_warm_ms: spec.baseline_warm_ms, target_ms: spec.target_ms, target_class: spec.target_class, target_met: null,
+-      xts_stdout_sha256: "", xts_stdout_bytes: 0, xts_exit: 0, xts_stderr_sha256: "", xts_stderr_bytes: 0, bun_stdout_sha256: "", bun_stdout_bytes: 0, bun_exit: 0, bun_stderr_sha256: "", bun_stderr_bytes: 0,
++      xts_stdout_sha256: "", xts_stdout_bytes: 0, xts_exit: null, xts_stderr_sha256: "", xts_stderr_bytes: 0, bun_stdout_sha256: "", bun_stdout_bytes: 0, bun_exit: null, bun_stderr_sha256: "", bun_stderr_bytes: 0,
+       xts_artifacts: [], bun_artifacts: [], artifacts_identical: false,
+       skipped: true, note: f"skipped: {missing} not present",
+     ))
+@@ -615,14 +688,22 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+   var stdout_bytes = 0
+   var xts_stderr_sha = ""
+   var xts_stderr_bytes = 0
++  var xts_exit = null
++  var measured_artifacts: List[Artifact] = []
+   if ctx.want_cold {
+-    for _ in range(ctx.rounds) {
+-      let chain = xts_step(ctx.cold_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out)?
++    for index in range(ctx.rounds) {
++      if xts_out_path.exists() { xts_out_path.remove() }
++      xts_out_path.mkdir()
++      let trace = f"{ctx.work}/evidence/{spec.row}/cold-{index}"
++      let chain = xts_step(ctx.cold_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out, trace)?
++      measured_artifacts = artifact_list(xts_out_path)?
++      record_round(trace, chain, measured_artifacts)
++      xts_exit = chain.exit
+       cold_walls += [chain.ms]
+-      stdout_sha = bytes.from_text(chain.stdout_text).sha256().hex()
+-      stdout_bytes = chain.stdout_text.byte_len()
+-      xts_stderr_sha = bytes.from_text(chain.stderr_text).sha256().hex()
+-      xts_stderr_bytes = chain.stderr_text.byte_len()
++      stdout_sha = chain.stdout_raw.sha256().hex()
++      stdout_bytes = chain.stdout_raw.len()
++      xts_stderr_sha = chain.stderr_raw.sha256().hex()
++      xts_stderr_bytes = chain.stderr_raw.len()
+     }
+     cold_ms = median(cold_walls)
+   }
+@@ -637,54 +718,62 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+     let cache = f"{ctx.work}/prepared/{spec.row}"
+     let cache_path = fp"{cache}"
+     if cache_path.exists() { cache_path.remove() }
+-    let receipt = fp"{ctx.receipt_root}/{spec.row}.jsonl"
+-    if receipt.exists() { receipt.remove() }
+-    let warm_env = [@ctx.base_env, f"XSH_PREPARED_CACHE={cache}", f"XSH_PREPARED_CACHE_RECEIPT={receipt}"]
++    let warm_env = [@ctx.base_env, f"XSH_PREPARED_CACHE={cache}"]
+     # At least one warmup run populates the cache directory; xsh creates it (0700) on its first store.
+     let pre = if ctx.warmups < 1 { 1 } else { ctx.warmups }
+-    for _ in range(pre) {
+-      let _ = xts_step(warm_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out)?
++    for index in range(pre) {
++      if xts_out_path.exists() { xts_out_path.remove() }
++      xts_out_path.mkdir()
++      let _ = xts_step(warm_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out, f"{ctx.work}/evidence/{spec.row}/warmup-{index}")?
+     }
+-    for _ in range(ctx.rounds) {
+-      let chain = xts_step(warm_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out)?
++    for index in range(ctx.rounds) {
++      if xts_out_path.exists() { xts_out_path.remove() }
++      xts_out_path.mkdir()
++      let trace = f"{ctx.work}/evidence/{spec.row}/warm-{index}"
++      let chain = xts_step(warm_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out, trace, trusted: true)?
++      measured_artifacts = artifact_list(xts_out_path)?
++      record_round(trace, chain, measured_artifacts)
++      xts_exit = chain.exit
+       warm_walls += [chain.ms]
+-      stdout_sha = bytes.from_text(chain.stdout_text).sha256().hex()
+-      stdout_bytes = chain.stdout_text.byte_len()
+-      xts_stderr_sha = bytes.from_text(chain.stderr_text).sha256().hex()
+-      xts_stderr_bytes = chain.stderr_text.byte_len()
++      stdout_sha = chain.stdout_raw.sha256().hex()
++      stdout_bytes = chain.stdout_raw.len()
++      xts_stderr_sha = chain.stderr_raw.sha256().hex()
++      xts_stderr_bytes = chain.stderr_raw.len()
+     }
+     warm_ms = median(warm_walls)
+-    var hits = 0
+-    if let Ok(text) = receipt.read_text() {
+-      for line in text.split("\n") {
+-        if "\"lookup\":\"hit\"" in line { hits += 1 }
+-      }
+-    }
+-    warm_hit = hits >= ctx.rounds * spec.xts_steps.len()
++    # Each measured step already required exactly one complete typed trusted receipt.
++    warm_hit = true
++    if xts_out_path.exists() { xts_out_path.remove() }
++    xts_out_path.mkdir()
+     let stats = exec_stats(warm_env, ctx.xsht, ctx.work, spec.row, spec.xts_steps, ctx.stage_root, xts_out, bun_out)?
+     exec_allocs = stats.allocs
+     exec_bytes = stats.bytes
+     exec_ms = stats.ms
++    guard stats.stdout_sha256 == stdout_sha and stats.stdout_bytes == stdout_bytes and stats.stderr_sha256 == xts_stderr_sha and stats.stderr_bytes == xts_stderr_bytes else { return Err(error.failure(f"runtime-stats stream mismatch for {spec.row}")) }
++    guard artifacts_identical(measured_artifacts, artifact_list(xts_out_path)?) else { return Err(error.failure(f"runtime-stats artifact mismatch for {spec.row}")) }
+   }
+ 
+   let bun_cwd_path = fp"{ctx.abs_root}/{spec.bun_cwd}"
+   let bun_runs: List[Chain] = collect {
+-    for _ in range(ctx.rounds) {
++    for index in range(ctx.rounds) {
+       if bun_out_path.exists() { bun_out_path.remove() }
+       bun_out_path.mkdir()
+-      yield bun_step(ctx.bun, bun_cwd_path, spec.bun_steps, ctx.work, ctx.stage_root, xts_out, bun_out)?
++      let trace = f"{ctx.work}/evidence/{spec.row}/bun-{index}"
++      let chain = bun_step(ctx.bun, bun_cwd_path, spec.bun_steps, ctx.work, ctx.stage_root, xts_out, bun_out, trace)?
++      record_round(trace, chain, artifact_list(bun_out_path)?)
++      yield chain
+     }
+   }
+   let bun_walls = [item.ms for item in bun_runs]
+   let bun_ms = median(bun_walls)
+-  let bun_stdout = bun_runs[-1].stdout_text
+-  let bun_stdout_sha = bytes.from_text(bun_stdout).sha256().hex()
+-  let bun_stdout_size = bun_stdout.byte_len()
+-  let bun_stderr = bun_runs[-1].stderr_text
+-  let bun_stderr_sha = bytes.from_text(bun_stderr).sha256().hex()
+-  let bun_stderr_size = bun_stderr.byte_len()
+-
+-  let xts_artifacts = artifact_list(xts_out_path)?
++  let bun_stdout = bun_runs[-1].stdout_raw
++  let bun_stdout_sha = bun_stdout.sha256().hex()
++  let bun_stdout_size = bun_stdout.len()
++  let bun_stderr = bun_runs[-1].stderr_raw
++  let bun_stderr_sha = bun_stderr.sha256().hex()
++  let bun_stderr_size = bun_stderr.len()
++
++  let xts_artifacts = measured_artifacts
+   let bun_artifacts = artifact_list(bun_out_path)?
+   let identical = artifacts_identical(xts_artifacts, bun_artifacts)
+   var ratio_permille = null
+@@ -714,9 +803,9 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+     bun_over_xts_warm_permille: ratio_permille, gap_to_0_80_x100: gap_x100,
+     baseline_warm_ms: spec.baseline_warm_ms, target_ms: spec.target_ms, target_class: spec.target_class, target_met:,
+     xts_stdout_sha256: stdout_sha, xts_stdout_bytes: stdout_bytes,
+-    xts_exit: 0, xts_stderr_sha256: xts_stderr_sha, xts_stderr_bytes: xts_stderr_bytes,
++    xts_exit:, xts_stderr_sha256: xts_stderr_sha, xts_stderr_bytes: xts_stderr_bytes,
+     bun_stdout_sha256: bun_stdout_sha, bun_stdout_bytes: bun_stdout_size,
+-    bun_exit: 0, bun_stderr_sha256: bun_stderr_sha, bun_stderr_bytes: bun_stderr_size,
++    bun_exit: bun_runs[-1].exit, bun_stderr_sha256: bun_stderr_sha, bun_stderr_bytes: bun_stderr_size,
+     xts_artifacts:, bun_artifacts:, artifacts_identical: identical,
+     skipped: false, note: spec.note,
+   ))
+@@ -734,7 +823,9 @@ if want_startup {
+     while index < rounds_arg {
+       index += 1
+       if startup_out.exists() { startup_out.remove() }
+-      let chain = bun_step(bun_abs, fp"{abs_root}", [["--no-bundle", f"{work}/startup/empty.ts", "--outdir", f"{work}/startup/out"]], work, stage_root, "", f"{work}/startup/out")?
++      let trace = f"{work}/evidence/startup/{index - 1}"
++      let chain = bun_step(bun_abs, fp"{abs_root}", [["--no-bundle", f"{work}/startup/empty.ts", "--outdir", f"{work}/startup/out"]], work, stage_root, "", f"{work}/startup/out", trace)?
++      record_round(trace, chain, artifact_list(startup_out)?)
+       yield chain.ms
+     }
+   }
+@@ -777,10 +868,11 @@ if want_rows {
+ 
+ let host_after = host_state()?
+ print f"host load after: {host_after.load_one} {host_after.load_five} {host_after.load_fifteen}"
+-notes += ["warm = median process wall of --rounds `xsh src/xts.xsh -- <argv>` runs after --warmups warmup runs under a warm XSH_PREPARED_CACHE (xsh creates the 0700 directory); the receipt must show a hit for every measured step (xts_warm_hit)"]
++notes += ["warm = median process wall of --rounds `xsh src/xts.xsh -- <argv>` runs after --warmups warmup runs under a warm XSH_PREPARED_CACHE (xsh creates the 0700 directory); each measured step must supply exactly one fresh typed trusted-hit receipt under its own trace directory; warmup and stats invocations do not write those files (xts_warm_hit)"]
+ notes += ["cold = median process wall of --rounds `xsh src/xts.xsh -- <argv>` runs with XSH_PREPARED_CACHE=off; each step is a fresh process and a multi-step row sums its steps"]
+ notes += ["Bun = median total process wall of --rounds invocations of `bun build ...` (one process per step, startup included); Bun has no prepared cache so its cold and warm numbers are the same process wall; bun_ms is always measured"]
+-notes += ["runtime-stats execution.alloc_count / alloc_bytes / wall_time_ns.execution_exclusive summed over the row's steps (Bun has no allocation counter)"]
++notes += ["runtime-stats execution.alloc_count / alloc_bytes / wall_time_ns.execution_exclusive summed over the row's steps (Bun has no allocation counter); its separate execution does not itself establish a trusted prepare hit"]
++notes += ["evidence/<row>/<mode>-<round>/<step>.json preserves actual argv/cwd, status, raw hex, hashes, high-resolution wall/CPU and RSS; round.json preserves each measured artifact inventory"]
+ notes += ["bun_over_xts_warm_permille = bun_ms * 1000 / xts_warm_ms; gap_to_0_80_x100 = 80 * xts_warm_ms / bun_ms (0.80 / ratio, times 100)"]
+ notes += ["target_ms is the Milestone-2 warm ladder (docs/roadmap.md): emit rows <= 50 ms, mitt rows <= 200 ms (xts-emit-mitt is reported against the stricter emit tier), tinyspy emit <= 100 ms, voxl-bundles <= 500 ms; unset rows report the gap to 0.80 only"]
+ notes += ["artifacts are compared by relative name, bytes and sha256; emit rows write no XTS files (XTS `emit` prints JSON to stdout, recorded as xts_stdout_sha256) while Bun writes JS files, so artifacts_identical is false for those rows by design"]
+diff --git a/src/checker/binder.xsh b/src/checker/binder.xsh
+index 61ce837..cc100e3 100644
+--- a/src/checker/binder.xsh
++++ b/src/checker/binder.xsh
+@@ -377,8 +377,7 @@ pure declaration_span(text: Str, stmt: model.Statement) -> model.Span? {
+   if let .ExportInteger(binding) = stmt.kind { return binding }
+   if let .ExportString(binding) = stmt.kind { return binding }
+   if let .Import(site) = stmt.kind { return site.local }
+-  let start = stmt.span.start
+-  let end = stmt.span.end
++  let {span: {start, end, ..}, ..} = stmt
+   if let .ClassDeclared(_) = stmt.kind {
+     return null when stmt.name == ""
+     return find_after_keyword(text, start, end, "class")
+diff --git a/src/checker/checker.xsh b/src/checker/checker.xsh
+index 67c8289..b3bfee8 100644
+--- a/src/checker/checker.xsh
++++ b/src/checker/checker.xsh
+@@ -760,8 +760,7 @@ type GlobalCache = {
+   interfaces: Map[model.InterfaceTemplate] = {},
+   aliases: Map[model.AliasDeclaration] = {},
+   edges: Map[List[Str]] = {},
+-  closed_roots: Map[Bool] = {},
+-  truncated: Map[LibraryTypes] = {},
++  root_projections: Map[LibraryTypes] = {},
+   values: Map[model.SignatureType] = {},
+   missing_values: Map[Bool] = {},
+   value_lists: Map[List[model.SignatureType]] = {},
+@@ -3139,7 +3138,7 @@ pure expand_declared_aliases(view: EntryEnv, target: model.SignatureType, depth:
+       let has_alias = path[0] in view.global_types.aliases or path[0] in view.declarations.aliases
+       if has_alias {
+         let s0: Set[Str] = set.empty()
+-        var heads = HeadCollector(seen: s0.add(path[0]), list: [path[0]])
++        var heads = HeadCollector(s0.add(path[0]), [path[0]])
+         for argument in arguments { heads = heads_in_type(argument, heads) }
+         let types = cached_global_library(view, heads.list)
+         if let evaluated = eval_type(target, [], types, view.shapes, 0) {
+@@ -3350,7 +3349,7 @@ pure declared_compare(view: EntryEnv, source: model.SignatureType, target: model
+     return deep_verdict when deep_verdict != null
+   }
+   if !view.declarations.files.is_empty() {
+-    var heads = HeadCollector(seen: set.empty(), list: [])
++    var heads = HeadCollector(set.empty(), [])
+     heads = heads_in_type(right_entry, heads)
+     heads = heads_in_type(left_entry, heads)
+     let roots = heads.list
+@@ -3934,7 +3933,7 @@ pure absorb_global_types(view: EntryEnv, updated: GlobalCache?) -> EntryEnv {
+ }
+ 
+ pure merge_gc(prev: GlobalCache?, next: GlobalCache?) -> GlobalCache? {
+-  if next != null { return next }
++  guard next == null else { return next }
+   prev
+ }
+ 
+@@ -4409,7 +4408,7 @@ pure global_library_with_cache(decls: environment_cache.Declarations, roots: Lis
+   var aliases: Map[model.AliasDeclaration] = {}
+   var edges: Map[List[Str]] = {}
+   var seen: Set[Str] = set.empty()
+-  var queue = HeadCollector(seen: set.empty(), list: [])
++  var queue = HeadCollector(set.empty(), [])
+   for root in roots {
+     if root not in queue.seen {
+       queue.seen = queue.seen.add(root)
+@@ -4430,11 +4429,11 @@ pure global_library_with_cache(decls: environment_cache.Declarations, roots: Lis
+     }
+     if let template = found_template {
+       interfaces[name] = template
+-      var next_heads: List[Str] = []
++      var next_heads = []
+       if let Ok(cached_edges) = cache.edges.get(name) {
+         next_heads = cached_edges
+       } else {
+-        var direct = HeadCollector(seen: set.empty(), list: [])
++        var direct = HeadCollector(set.empty(), [])
+         for base in template.bases { direct = heads_in_type(base, direct) }
+         direct = heads_in_members(template.members, direct)
+         next_heads = direct.list
+@@ -4456,11 +4455,11 @@ pure global_library_with_cache(decls: environment_cache.Declarations, roots: Lis
+     }
+     if let alias = found_alias {
+       aliases[name] = alias
+-      var next_heads: List[Str] = []
++      var next_heads = []
+       if let Ok(cached_edges) = cache.edges.get(name) {
+         next_heads = cached_edges
+       } else {
+-        var direct = HeadCollector(seen: set.empty(), list: [])
++        var direct = HeadCollector(set.empty(), [])
+         for parameter in alias.type_parameters {
+           if let constraint = parameter.constraint { direct = heads_in_type(constraint, direct) }
+           if let fallback = parameter.fallback { direct = heads_in_type(fallback, direct) }
+@@ -4480,29 +4479,15 @@ pure global_library_with_cache(decls: environment_cache.Declarations, roots: Lis
+   LibraryTypes(interfaces:, aliases:, closed: idx >= queue.list.len(), edges:)
+ }
+ 
+-pure global_library(decls: environment_cache.Declarations, roots: List[Str]) -> LibraryTypes {
+-  global_library_with_cache(decls, roots, LibraryTypes(interfaces: {}, aliases: {}), 192)
+-}
+-
+-# Demand-driven global declaration closure lookup: reuses cached single-root truncated closures and transitively closed roots in O(1), and on miss decodes only missing templates/aliases/edges and merges them into GlobalCache.
++# A memoized projection is exact for its single root, including truncation. The shared decoded node/edge maps are never a projection: independent roots may together exceed the 192-head traversal budget.
+ pure fetch_global_library(view: EntryEnv, roots: List[Str]) -> GlobalLibFetch {
+   let cache = view.global_types
+   return GlobalLibFetch(types: LibraryTypes(interfaces: {}, aliases: {}), cache:, grown: false) when view.declarations.files.is_empty() or roots.is_empty()
+   if roots.len() == 1 {
+-    if let Ok(found) = cache.truncated.get(roots[0]) {
++    if let Ok(found) = cache.root_projections.get(roots[0]) {
+       return GlobalLibFetch(types: found, cache:, grown: false)
+     }
+   }
+-  var all_closed = true
+-  for r in roots {
+-    if r in view.env.types and r not in cache.closed_roots {
+-      all_closed = false
+-      break
+-    }
+-  }
+-  if all_closed {
+-    return GlobalLibFetch(types: LibraryTypes(interfaces: cache.interfaces, aliases: cache.aliases, closed: true, edges: cache.edges), cache:, grown: false)
+-  }
+   let base_lib = LibraryTypes(interfaces: cache.interfaces, aliases: cache.aliases, closed: false, edges: cache.edges)
+   let res = global_library_with_cache(view.declarations, roots, base_lib, 192)
+   var next_interfaces = cache.interfaces
+@@ -4517,20 +4502,14 @@ pure fetch_global_library(view: EntryEnv, roots: List[Str]) -> GlobalLibFetch {
+   for {key: k, value: v} in res.edges {
+     if k not in next_edges { next_edges[k] = v }
+   }
+-  var next_closed = cache.closed_roots
+-  var next_truncated = cache.truncated
+-  if res.closed {
+-    for r in roots {
+-      if r in view.env.types { next_closed[r] = true }
+-    }
+-    for {key: k, ..} in res.interfaces { next_closed[k] = true }
+-    for {key: k, ..} in res.aliases { next_closed[k] = true }
+-  } else if roots.len() == 1 {
+-    next_truncated[roots[0]] = res
++  var next_projections = cache.root_projections
++  if roots.len() == 1 {
++    next_projections[roots[0]] = res
+   }
++  return GlobalLibFetch(types: res, cache:, grown: false) when next_interfaces.len() == cache.interfaces.len() and next_aliases.len() == cache.aliases.len() and next_edges.len() == cache.edges.len() and next_projections.len() == cache.root_projections.len()
+   let next_cache = GlobalCache(
+     interfaces: next_interfaces, aliases: next_aliases, edges: next_edges,
+-    closed_roots: next_closed, truncated: next_truncated,
++    root_projections: next_projections,
+     values: cache.values, missing_values: cache.missing_values, value_lists: cache.value_lists,
+   )
+   GlobalLibFetch(types: res, cache: next_cache, grown: true)
+@@ -4550,7 +4529,7 @@ pure fetch_global_value(view: EntryEnv, name: Str) -> GlobalValFetch {
+     next_values[name] = decoded
+     let next_cache = GlobalCache(
+       interfaces: cache.interfaces, aliases: cache.aliases, edges: cache.edges,
+-      closed_roots: cache.closed_roots, truncated: cache.truncated,
++      root_projections: cache.root_projections,
+       values: next_values, missing_values: cache.missing_values, value_lists: cache.value_lists,
+     )
+     return GlobalValFetch(value: decoded, cache: next_cache, grown: true)
+@@ -4559,7 +4538,7 @@ pure fetch_global_value(view: EntryEnv, name: Str) -> GlobalValFetch {
+   next_missing[name] = true
+   let next_cache = GlobalCache(
+     interfaces: cache.interfaces, aliases: cache.aliases, edges: cache.edges,
+-    closed_roots: cache.closed_roots, truncated: cache.truncated,
++    root_projections: cache.root_projections,
+     values: cache.values, missing_values: next_missing, value_lists: cache.value_lists,
+   )
+   GlobalValFetch(value: null, cache: next_cache, grown: true)
+@@ -4576,7 +4555,7 @@ pure fetch_global_value_types(view: EntryEnv, name: Str) -> GlobalValsFetch {
+   next_lists[name] = decoded
+   let next_cache = GlobalCache(
+     interfaces: cache.interfaces, aliases: cache.aliases, edges: cache.edges,
+-    closed_roots: cache.closed_roots, truncated: cache.truncated,
++    root_projections: cache.root_projections,
+     values: cache.values, missing_values: cache.missing_values, value_lists: next_lists,
+   )
+   GlobalValsFetch(values: decoded, cache: next_cache, grown: true)
+@@ -4695,11 +4674,6 @@ pure fetch_declared_instance(view: EntryEnv, name: Str) -> GlobalInstFetch {
+   GlobalInstFetch(instance: null, cache: v2.global_types, grown: vf.grown)
+ }
+ 
+-# The interface instance of a declared global value under a name: its declared type when that is a named interface, with any type arguments bound.
+-pure declared_instance(view: EntryEnv, name: Str) -> InterfaceInstance? {
+-  fetch_declared_instance(view, name).instance
+-}
+-
+ # The call signatures of a global function declared in the declaration library, in declaration order; empty for other names.
+ pure declared_function_signatures_from(targets: List[model.SignatureType]) -> List[DefaultSignature] {
+   collect {
+@@ -4718,13 +4692,9 @@ pure declared_function_signatures_from(targets: List[model.SignatureType]) -> Li
+   }
+ }
+ 
+-pure declared_function_signatures(view: EntryEnv, name: Str) -> List[DefaultSignature] {
+-  declared_function_signatures_from(fetch_global_value_types(view, name).values)
+-}
+-
+ # The declaration library reachable from declared function signatures: the templates and aliases their type parameters, parameters and results name.
+ pure fetch_declared_function_types(view: EntryEnv, signatures: List[DefaultSignature]) -> GlobalLibFetch {
+-  var heads = HeadCollector(seen: set.empty(), list: [])
++  var heads = HeadCollector(set.empty(), [])
+   for signature in signatures {
+     for parameter in signature.type_parameters {
+       if let constraint = parameter.constraint { heads = heads_in_type(constraint, heads) }
+@@ -4736,10 +4706,6 @@ pure fetch_declared_function_types(view: EntryEnv, signatures: List[DefaultSigna
+   fetch_global_library(view, heads.list)
+ }
+ 
+-pure declared_function_types(view: EntryEnv, signatures: List[DefaultSignature]) -> LibraryTypes {
+-  fetch_declared_function_types(view, signatures).types
+-}
+-
+ # The construct signatures of an interface instance, including those inherited from its bases.
+ pure instance_construct_signatures(instance: InterfaceInstance, depth: Int) -> List[DefaultSignature] {
+   return [] when depth > 8
+@@ -4943,7 +4909,7 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+         let has_alias = path[0] in view.global_types.aliases or path[0] in view.declarations.aliases
+         if has_alias {
+           let s0: Set[Str] = set.empty()
+-          var heads = HeadCollector(seen: s0.add(path[0]), list: [path[0]])
++          var heads = HeadCollector(s0.add(path[0]), [path[0]])
+           for argument in arguments { heads = heads_in_type(argument, heads) }
+           let fetched = fetch_global_library(view, heads.list)
+           let gc = merge_gc(receiver.global_types, if fetched.grown { fetched.cache } else { null })
+diff --git a/src/checker/entry.xsh b/src/checker/entry.xsh
+index 39658fb..c022544 100644
+--- a/src/checker/entry.xsh
++++ b/src/checker/entry.xsh
+@@ -2162,8 +2162,8 @@ export type EntryAudit = {diagnostics: List[model.Diagnostic], unresolved: List[
+ ## Every module's semantic checks with the resolutions the declared checker could not model reported as unresolved ops: the entry module and every linked module run this same audit, with module_values carrying the types of the module's own and imported values.
+ export pure audit(source: model.Source, context: scanner.CursorContext, global_env: environment.Environment, statements: List[model.Statement], templates: List[model.AmbientTemplateSite] = [], aliases_list: List[model.AmbientAliasSite] = [], module_values: Map[model.SignatureType] = {}) -> EntryAudit {
+   let index = index_context(context)
+-  var values_cache: List[Str]? = null
+-  var types_cache: List[Str]? = null
++  var values_cache = null
++  var types_cache = null
+   let scope = declared_scope(context, templates, aliases_list)
+   let found = collect {
+     for site in context.expr_sites.assign_sites {
+diff --git a/src/core/locations.xsh b/src/core/locations.xsh
+index 709a08e..18deb89 100644
+--- a/src/core/locations.xsh
++++ b/src/core/locations.xsh
+@@ -13,7 +13,7 @@ pure boundary(text: Str, index: Int) -> Bool {
+ }
+ 
+ ## Validate a monotonic span's bounds and UTF-8 boundaries without scanning line/column coordinates.
+-export pure valid_span(text: Str, span: model.Span, prior_offset: Int = 0) -> Bool {
++export pure valid_span(text: Str, span: model.Span, prior_offset = 0) -> Bool {
+   return false when span.start < prior_offset or span.end < span.start or span.end > text.byte_len()
+   boundary(text, span.start) and boundary(text, span.end)
+ }
+@@ -25,7 +25,7 @@ export pure locate(text: Str, span: model.Span, prior: Position = origin) -> Pos
+   return prior when span.start == prior.offset
+   let chunk = text.byte_slice(prior.offset, span.start - prior.offset)
+   if chunk.count_chars() == chunk.byte_len() and !("\r" in chunk) {
+-    if !("\n" in chunk) {
++    guard "\n" in chunk else {
+       return Position(offset: span.start, line: prior.line, column: prior.column + chunk.byte_len())
+     }
+     let parts = chunk.split("\n")
+diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
+index ff1e11b..73bf002 100644
+--- a/src/parser/parser.xsh
++++ b/src/parser/parser.xsh
+@@ -1703,6 +1703,9 @@ pure union_or_intersection(state: scanner.Cursor, depth: Int, intersection = fal
+   let op_byte = if intersection { 38 } else { 124 }
+   let leading = state.text == operator
+   var s = if leading { expect(state, operator) } else { state }
++  if !s.diagnostics.is_empty() {
++    return ParsedType(s, if intersection { .IntersectionType([]) } else { .UnionType([]) })
++  }
+   let first = if !(first_checked and !leading) and depth < 48 and function_type_ahead(s) {
+     let parsed = function_or_constructor_type(s, depth)
+     let construct = parsed.target is .ConstructorType(_, _, _, _)
+@@ -1722,21 +1725,26 @@ pure union_or_intersection(state: scanner.Cursor, depth: Int, intersection = fal
+   var more = s.diagnostics.is_empty() and s.text == operator and s.source.text.byte_at(s.end) != op_byte
+   while more and s.diagnostics.is_empty() {
+     s = expect(s, operator)
+-    let part = if depth < 48 and function_type_ahead(s) {
+-      let parsed = function_or_constructor_type(s, depth)
+-      let construct = parsed.target is .ConstructorType(_, _, _, _)
+-      let code = if construct { if intersection { "TS1388" } else { "TS1386" } } else { if intersection { "TS1387" } else { "TS1385" } }
+-      let message = if construct { if intersection { "Constructor type notation must be parenthesized when used in an intersection type." } else { "Constructor type notation must be parenthesized when used in a union type." } } else { if intersection { "Function type notation must be parenthesized when used in an intersection type." } else { "Function type notation must be parenthesized when used in a union type." } }
+-      ParsedType(postpone(parsed.cursor, s.previous_end, parsed.cursor.previous_end, code, message), parsed.target)
+-    } else if intersection {
+-      operator_type(s, depth, conditional:, dotted:, optional_tail:)
++    if !s.diagnostics.is_empty() {
++      more = false
+     } else {
+-      union_or_intersection(s, depth, intersection: true, conditional:, dotted:, first_checked: true, optional_tail:)
++      let part = if depth < 48 and function_type_ahead(s) {
++        let parsed = function_or_constructor_type(s, depth)
++        let construct = parsed.target is .ConstructorType(_, _, _, _)
++        let code = if construct { if intersection { "TS1388" } else { "TS1386" } } else { if intersection { "TS1387" } else { "TS1385" } }
++        let message = if construct { if intersection { "Constructor type notation must be parenthesized when used in an intersection type." } else { "Constructor type notation must be parenthesized when used in a union type." } } else { if intersection { "Function type notation must be parenthesized when used in an intersection type." } else { "Function type notation must be parenthesized when used in a union type." } }
++        ParsedType(postpone(parsed.cursor, s.previous_end, parsed.cursor.previous_end, code, message), parsed.target)
++      } else if intersection {
++        operator_type(s, depth, conditional:, dotted:, optional_tail:)
++      } else {
++        union_or_intersection(s, depth, intersection: true, conditional:, dotted:, first_checked: true, optional_tail:)
++      }
++      s = part.cursor
++      types += [part.target]
++      more = s.text == operator and s.source.text.byte_at(s.end) != op_byte
+     }
+-    s = part.cursor
+-    types = types.push(part.target)
+-    more = s.text == operator and s.source.text.byte_at(s.end) != op_byte
+   }
++  return ParsedType(s, types[0]) when !leading and types.len() == 1
+   return ParsedType(s, .IntersectionType(types)) when intersection
+   ParsedType(s, .UnionType(types))
+ }
+@@ -4141,7 +4149,7 @@ pure compound_assignment(state: scanner.Cursor) -> Bool {
+ pure argument_list(state: scanner.Cursor, depth: Int) -> Arguments {
+   var s = expect(state, "(")
+   var spread_last = false
+-  var spreads: List[Int] = []
++  var spreads = []
+   var items: List[model.ValueExpression] = []
+   var spans: List[model.Span] = []
+   var more = true
+@@ -4162,11 +4170,11 @@ pure argument_list(state: scanner.Cursor, depth: Int) -> Arguments {
+       more = false
+     } else {
+       spread_last = s.text == "."
+-      if spread_last { spreads = spreads.push(s.start) }
++      if spread_last { spreads += [s.start] }
+       let argument_start = s.start
+       let argument = if spread_last { spread_operand(s, depth, "TS1135", "Argument expression expected.") } else { expression(s, depth:) }
+-      items = items.push(argument.value)
+-      spans = spans.push(model.Span(start: argument_start, end: argument.cursor.previous_end))
++      items += [argument.value]
++      spans += [model.Span(start: argument_start, end: argument.cursor.previous_end)]
+       s = argument.cursor
+       if s.text != "," {
+         more = false
+@@ -6660,7 +6668,7 @@ pure expression_tail(state: scanner.Cursor, initial_s: scanner.Cursor, initial_v
+           chain = chain_none
+         }
+       }
+-    } else if s.kind == scanner.TemplateHead or s.kind == scanner.NoSubstitutionTemplate {
++    } else if s.kind == .TemplateHead or s.kind == .NoSubstitutionTemplate {
+       if chain == chain_open {
+         s = postpone(s, s.start, s.end, "TS1358", "Tagged template expressions are not permitted in an optional chain.")
+         let template = template_value(s, level + 1, tagged: true)
+@@ -7136,7 +7144,7 @@ pure function_block(state: scanner.Cursor, depth: Int, switching = false, var_sc
+         } else {
+           let test = sequence(head, depth + 1, annotated: false)
+           s = expect_token(test.cursor, ":")
+-          statements = statements.push(.Case(test.value))
++          statements += [.Case(test.value)]
+         }
+       } else if switching and s.kind == .Word and s.text == "default" {
+         labelled = true
+@@ -7144,12 +7152,12 @@ pure function_block(state: scanner.Cursor, depth: Int, switching = false, var_sc
+         s = expect_token(expect(s, "default"), ":")
+         if defaulted { s = postpone(s, keyword.start, keyword.end, "TS1113", "A 'default' clause cannot appear more than once in a 'switch' statement.") }
+         defaulted = true
+-        statements = statements.push(.DefaultCase)
++        statements += [.DefaultCase]
+       } else if switching and !labelled {
+         s = fail_token(s, "TS1130", "'case' or 'default' expected.")
+       } else if s.text == ";" {
+         s = expect(s, ";")
+-        statements = statements.push(.EmptyStatement)
++        statements += [.EmptyStatement]
+       } else if s.text == "." or s.text == ":" {
+         s = if switching { fail_token(s, "TS1129", "Statement expected.") } else { fail_token(s, "TS1128", "Declaration or statement expected.") }
+       } else {
+@@ -7174,7 +7182,7 @@ pure function_block(state: scanner.Cursor, depth: Int, switching = false, var_sc
+           s = postpone(s, start, s.previous_end, if word == "using" { "TS1547" } else { "TS1548" }, f"'{word}' declarations are not allowed in 'case' or 'default' clauses unless contained within a block.")
+         }
+         if parsed.statements.len() == 1 {
+-          statements = statements.push(parsed.statements[0])
++          statements += [parsed.statements[0]]
+         } else if !parsed.statements.is_empty() {
+           statements += parsed.statements
+         }
+@@ -7548,7 +7556,7 @@ pure variable_statement(state: scanner.Cursor, depth: Int, exported = false) ->
+           s.context.expr_sites.iterable_sites = s.context.expr_sites.iterable_sites.push(model.IterableSite(pattern: target.pattern, starts: nested, annotation:, initializer:, scopes: current_scopes(s)))
+         }
+       }
+-      declarators = declarators.push(model.Declarator(target: target.pattern, annotation:, initializer:))
++      declarators += [model.Declarator(target: target.pattern, annotation:, initializer:)]
+       if s.text != "," {
+         more = false
+       } else {
+@@ -7564,12 +7572,9 @@ pure variable_statement(state: scanner.Cursor, depth: Int, exported = false) ->
+       }
+     }
+   if s.context.cfg.is_tsx and s.context.hot.brace_lists != outer_braces { s.context.hot.brace_lists = outer_braces }
+-  let track_values = s.context.cfg.track_value_names
+-  let track_scopes = s.context.cfg.track_scopes
+-  let track_post = s.context.cfg.track_post
+-  let record_sites = s.context.cfg.record_sites
++  let {context: {cfg: {track_value_names: track_values, track_scopes, track_post, record_sites, ..}, ..}, ..} = s
+   if track_values or track_scopes or track_post or record_sites {
+-    var added_values: List[Str] = []
++    var added_values = []
+     for declarator in declarators {
+       if track_values or track_scopes {
+         for value_member in model.pattern_names(declarator.target) {
+@@ -7607,11 +7612,12 @@ pure variable_statement(state: scanner.Cursor, depth: Int, exported = false) ->
+     }
+     if !added_values.is_empty() {
+       var vmap = s.context.scope.value_name_set
+-      var fresh: List[Str] = []
+-      for vname in added_values {
+-        if vname not in vmap {
+-          vmap[vname] = true
+-          fresh += [vname]
++      let fresh = collect {
++        for vname in added_values {
++          if vname not in vmap {
++            vmap[vname] = true
++            yield vname
++          }
+         }
+       }
+       s = {...s, context: {...s.context, scope: {...s.context.scope, value_name_set: vmap, value_names: s.context.scope.value_names + fresh}}}
+@@ -8876,7 +8882,7 @@ pure settle_overload_decls(state: scanner.Cursor, name: Str, type_parameters: Li
+ pure function_statement(state: scanner.Cursor, depth: Int, exported = false, list_element = false) -> Block {
+   return Block(reject(state, false), []) when depth >= 48
+   if state.kind == .Word {
+-    if state.text == "if" { return if_statement(state, depth) }
++    return if_statement(state, depth) when state.text == "if"
+     if state.text == "const" or state.text == "var" {
+       if state.text != "const" or scanner.peek(state).text != "enum" {
+         let declaration = variable_statement(state, depth, exported:)
+@@ -8904,12 +8910,12 @@ pure function_statement(state: scanner.Cursor, depth: Int, exported = false, lis
+           s.context.decl_sites.return_sites = s.context.decl_sites.return_sites.push(model.ReturnSite(span: model.Span(start: state.start, end: state.end), owner: state.context.decl.return_owner, annotation: state.context.decl.return_annotation, generator: state.context.decl.return_generator, kind: "value", value: result.value, scopes: current_scopes(s), class_owner: state.context.decl.class_owner, member_static: state.context.decl.member_static))
+         }
+       }
+-      if s.text == ";" { return Block(expect(s, ";"), [statement]) }
++      return Block(expect(s, ";"), [statement]) when s.text == ";"
+       if s.newline or s.text == "}" or (s.kind == .End and s.context.hot.function_depth == 0) { return Block(s, [statement]) }
+       return finish_statement_semi(state, s, statement)
+     } else if state.text not in stmt_special_words {
+       let nb = scanner.next_byte(state)
+-      if nb == 58 { return labeled_statement(state, depth) }
++      return labeled_statement(state, depth) when nb == 58
+       var s = state
+       var statement = model.ReturnVoid
+       if nb == 61 and scanner.assignment_follows(s) {
+@@ -8929,7 +8935,7 @@ pure function_statement(state: scanner.Cursor, depth: Int, exported = false, lis
+         s = call.cursor
+         statement = .Evaluate(call.value)
+       }
+-      if s.text == ";" { return Block(expect(s, ";"), [statement]) }
++      return Block(expect(s, ";"), [statement]) when s.text == ";"
+       if s.newline or s.text == "}" or (s.kind == .End and s.context.hot.function_depth == 0) { return Block(s, [statement]) }
+       return finish_statement_semi(state, s, statement)
+     }
+diff --git a/src/project/linking.xsh b/src/project/linking.xsh
+index b9d4e81..3257210 100644
+--- a/src/project/linking.xsh
++++ b/src/project/linking.xsh
+@@ -277,7 +277,7 @@ pure assigned(text: Str, name: Str) -> Bool {
+     for i in range(kw_parts.len() - 1) {
+       kw_at += kw_parts[i].byte_len()
+       if !word_byte(byte_of(text, kw_at - 1)) and !word_byte(byte_of(text, kw_at + 2)) {
+-        if destructuring_assigns(text, kw_at, name) { return true }
++        return true when destructuring_assigns(text, kw_at, name)
+       }
+       kw_at += 2
+     }
+diff --git a/src/scanner/scanner.xsh b/src/scanner/scanner.xsh
+index 509305d..b2457f6 100644
+--- a/src/scanner/scanner.xsh
++++ b/src/scanner/scanner.xsh
+@@ -20,6 +20,36 @@ const keywords: Map[Bool] = {
+   satisfies: true, set: true, static: true, string: true, super: true, switch: true, symbol: true, this: true, throw: true, true: true, try: true, type: true, typeof: true, undefined: true, unique: true, unknown: true, using: true, var: true, void: true, while: true, with: true, yield: true,
+ }
+ 
++# 0=slow, 1=plain punct, 2=word start, 3=dot, 4=quote, 5=digit
++const fast_class = [
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 1, 4, 0, 2, 1, 1, 4, 1, 1, 1, 1, 1, 1, 3, 0,
++  5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1,
++  1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
++  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 1, 1, 2,
++  0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
++  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
++]
++
++# 1 = byte may NOT immediately follow a plain decimal integer on the fast path
++const num_stop = [
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
++  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
++  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
++  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1,
++  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
++  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
++]
++
++# The pinned XSH runtime's repeated cursor operations become expensive with
++# a tape of 16,383 or more record entries. Bound the accelerator by entries,
++# not source bytes: large comments or whitespace may still have few tokens.
++# The byte-wise scanner remains the semantic fallback for larger tapes.
++const max_token_tape_entries = 16382
++
+ ## Integer is the parser's plain decimal subset. Numeric preserves all other raw spellings.
+ export enum Kind { Word, Integer, Numeric, Quoted, TemplateHead, TemplateMiddle, TemplateTail, NoSubstitutionTemplate, Punctuation, End }
+ const kind_word: Kind = .Word
+@@ -269,7 +299,6 @@ export type CursorContext = {
+   facts: ModuleFacts = empty_facts,
+ }
+ 
+-const empty_context = CursorContext()
+ 
+ ## A scanned token and the parser context carried across scans. Writes to the token fields
+ ## copy only this record; the context record is shared until a parser context change writes it.
+@@ -940,35 +969,9 @@ pure punct_start(b: Int) -> Bool {
+   b >= 33 and b < 128 and b != 35 and b != 39 and b != 34 and b != 46 and b != 47 and b != 92 and b != 96 and (b < 48 or b > 57)
+ }
+ 
+-# 0=slow, 1=plain punct, 2=word start, 3=dot, 4=quote, 5=digit
+-const fast_class: List[Int] = [
+-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+-  0, 1, 4, 0, 2, 1, 1, 4, 1, 1, 1, 1, 1, 1, 3, 0,
+-  5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1,
+-  1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 1, 1, 2,
+-  0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+-]
+-
+-# 1 = byte may NOT immediately follow a plain decimal integer on the fast path
+-const num_stop: List[Int] = [
+-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+-  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+-  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1,
+-  0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+-]
+-
+ ## Scan one token, accumulating diagnostics until drained by the consumer.
+ export pure scan(state: Cursor) -> Cursor {
+-  let tape = state.context.cfg.tape
+-  let idx = state.tape_idx
+-  let pos = state.end
++  let {context: {cfg: {tape, ..}, ..}, tape_idx: idx, end: pos, ..} = state
+   if state.tape_sync == pos and idx < tape.len() {
+     let m = tape[idx]
+     let text = state.source.text
+@@ -1016,8 +1019,7 @@ export pure scan(state: Cursor) -> Cursor {
+ }
+ 
+ pure scan_tape_slow(state: Cursor) -> Cursor {
+-  let text = state.source.text
+-  let tape = state.context.cfg.tape
++  let {source: {text, ..}, context: {cfg: {tape, ..}, ..}, ..} = state
+   let tlen = tape.len()
+   let pos = state.end
+   var out_start = 0
+@@ -1289,9 +1291,7 @@ pure peek_fallback(state: Cursor) -> Peek {
+ 
+ ## Scan the token after state without building a cursor or recording diagnostics.
+ export pure peek(state: Cursor) -> Peek {
+-  let tape = state.context.cfg.tape
+-  let idx = state.tape_idx
+-  let pos = state.end
++  let {context: {cfg: {tape, ..}, ..}, tape_idx: idx, end: pos, ..} = state
+   if state.tape_sync == pos and idx < tape.len() {
+     let m = tape[idx]
+     let text = state.source.text
+@@ -1308,17 +1308,15 @@ export pure peek(state: Cursor) -> Peek {
+     if gap_ok {
+       let b0 = m.text.byte_at(0) ?? -1
+       let cls = if b0 >= 0 and b0 < 128 { fast_class[b0] } else { 0 }
+-      if cls == 1 {
+-        return Peek(kind: kind_punct, text: m.text, newline:)
+-      }
++      return Peek(kind: kind_punct, text: m.text, newline:) when cls == 1
+       if cls == 2 {
+         let after = text.byte_at(m.end) ?? -1
+-        if after < 128 and after != 92 { return Peek(kind: kind_word, text: m.text, newline:) }
++        return Peek(kind: kind_word, text: m.text, newline:) when after < 128 and after != 92
+       } else if cls == 3 {
+         let after = text.byte_at(m.end) ?? -1
+-        if after < 48 or after > 57 { return Peek(kind: kind_punct, text: m.text, newline:) }
++        return Peek(kind: kind_punct, text: m.text, newline:) when after < 48 or after > 57
+       } else if cls == 4 {
+-        if m.end - m.start >= 2 { return Peek(kind: kind_quoted, text: m.text, newline:) }
++        return Peek(kind: kind_quoted, text: m.text, newline:) when m.end - m.start >= 2
+       } else if cls == 5 {
+         if b0 != 48 or m.end - m.start == 1 {
+           let after = text.byte_at(m.end) ?? -1
+@@ -1334,12 +1332,11 @@ export pure peek(state: Cursor) -> Peek {
+ 
+ ## The offset of the token after the current one, or the end of the text.
+ export pure next_offset(state: Cursor) -> Int {
+-  let tape = state.context.cfg.tape
+-  let idx = state.tape_idx
++  let {context: {cfg: {tape, ..}, ..}, tape_idx: idx, ..} = state
+   if state.tape_sync == state.end and idx < tape.len() {
+     let m = tape[idx]
+     let b0 = m.text.byte_at(0) ?? -1
+-    if b0 < 128 and b0 != 47 { return m.start }
++    return m.start when b0 < 128 and b0 != 47
+   }
+   next_offset_slow(state)
+ }
+@@ -1382,8 +1379,9 @@ export pure drain(state: Cursor) -> Cursor {
+ 
+ ## Return the first significant token or EOF.
+ export pure first(source: model.Source) -> Cursor {
+-  let tape: List[RawToken] = if source.text.byte_len() > 0 { fast_tok_rx.find(source.text) } else { [] }
+-  let ctx = CursorContext(cfg: ParseConfig(tape:))
++  let raw_tape: List[RawToken] = if !source.text.is_empty() { fast_tok_rx.find(source.text) } else { [] }
++  let tape = if raw_tape.len() <= max_token_tape_entries { raw_tape } else { [] }
++  let ctx = CursorContext(ParseConfig(tape:))
+   scan(Cursor(source:, previous_end: 0, start: 0, end: 0, kind: kind_end, text: "", newline: false, diagnostics: [], directives: [], deferred: [], context: ctx, tape_idx: 0, tape_sync: 0))
+ }
+ 
+diff --git a/tests/frontend_throughput.xsh b/tests/frontend_throughput.xsh
+index 0ac8ff3..04015b2 100644
+--- a/tests/frontend_throughput.xsh
++++ b/tests/frontend_throughput.xsh
+@@ -9,6 +9,8 @@ use src.core.model
+ use src.parser.parser
+ use src.scanner.scanner
+ 
++const raw = r"""a /*comment*/ bb "quote" /foo"bar/g `x${x}y` >>= 99"""
++
+ type Corpus = {name: Str, text: Str}
+ 
+ const adversarial: List[Corpus] = [
+@@ -77,12 +79,12 @@ pure bytewise_first(source: model.Source) -> scanner.Cursor {
+ type Walk = {lines: List[Str], cursors: List[scanner.Cursor], peeks: List[Str]}
+ 
+ pure walk(first: scanner.Cursor) -> Walk {
+-  var lines: List[Str] = []
++  var lines = []
+   var cursors: List[scanner.Cursor] = []
+-  var peeks: List[Str] = []
++  var peeks = []
+   var c = first
+   var more = true
+-  var braces: List[Int] = []
++  var braces = []
+   while more {
+     lines += [line(c)]
+     cursors += [c]
+@@ -91,14 +93,14 @@ pure walk(first: scanner.Cursor) -> Walk {
+     var r = rescan(c)
+     if c.kind == .TemplateHead {
+       braces += [0]
+-    } else if c.kind == .Punctuation and c.text == "{" and braces.len() > 0 {
+-      braces = drop_last(braces) + [braces[-1] + 1]
+-    } else if c.kind == .Punctuation and c.text == "}" and braces.len() > 0 {
++    } else if c.kind == .Punctuation and c.text == "{" and !braces.is_empty() {
++      braces = [@drop_last(braces), braces[-1] + 1]
++    } else if c.kind == .Punctuation and c.text == "}" and !braces.is_empty() {
+       if braces[-1] == 0 {
+         r = scanner.re_scan_template_token(c)
+         if r.kind == .TemplateTail or r.kind == .NoSubstitutionTemplate { braces = drop_last(braces) }
+       } else {
+-        braces = drop_last(braces) + [braces[-1] - 1]
++        braces = [@drop_last(braces), braces[-1] - 1]
+       }
+     }
+     more = c.kind != .End and lines.len() < walk_limit
+@@ -114,6 +116,8 @@ pure check(name: Str, text: Str) -> List[Str] {
+   let source = model.Source(id: model.FileId(3), name:, text:)
+   let fast = walk(scanner.first(source))
+   let slow = walk(bytewise_first(source))
++  assert fast.cursors[-1].kind == .End and slow.cursors[-1].kind == .End, f"{name}: scanner walk did not reach EOF"
++  assert fast.cursors[-1].end == text.byte_len() and slow.cursors[-1].end == text.byte_len(), f"{name}: scanner EOF offset differs"
+   assert fast.lines == slow.lines, f"{name}: tape/bytewise token streams diverge"
+   assert fast.peeks == slow.peeks, f"{name}: tape/bytewise peek streams diverge"
+   # Diagnostics and directives are compared structurally at the end of each stream.
+@@ -166,3 +170,145 @@ print f"frontend_throughput: tokens={total_tokens} digest={digest}"
+ assert total_tokens == 6859
+ assert digest == "b638f0b4ee62b4b472ffac54346714d2bad7170a652d4fda72f8f249becbcbe4", "token/diagnostic digest moved"
+ print "frontend throughput controls passed"
++
++## Supplemental parity review. No change to the frozen original digest.
++
++pure observable(c: scanner.Cursor) -> scanner.Cursor {
++  {...c, context: {...c.context, cfg: {...c.context.cfg, tape: []}}, tape_idx: 0, tape_sync: 0}
++}
++
++pure slow_first(source: model.Source) -> scanner.Cursor {
++  scanner.scan(scanner.Cursor(source:, previous_end: 0, start: 0, end: 0, kind: .End, text: "", newline: false, diagnostics: [], directives: [], deferred: [], context: scanner.CursorContext(), tape_idx: 0, tape_sync: 0))
++}
++
++pure assert_same(a: scanner.Cursor, b: scanner.Cursor, stage: Str) -> Bool {
++  let ax = observable(a)
++  let bx = observable(b)
++  assert ax == bx, f"{stage}: cursor diverges at byte {ax.start} vs {bx.start}, text {ax.text} vs {bx.text}"
++  assert scanner.peek(a) == scanner.peek(b), f"{stage}: peek diverges at {ax.start}"
++  assert scanner.next_offset(a) == scanner.next_offset(b), f"{stage}: next_offset diverges at {ax.start}"
++  true
++}
++
++pure at(c: scanner.Cursor, pos: Int) -> scanner.Cursor {
++  {...c, previous_end: pos, start: pos, end: pos, kind: .End, text: "", newline: false}
++}
++
++pure same_walk(source: model.Source, regex = false) -> Int {
++  var a = scanner.first(source)
++  var b = slow_first(source)
++  var braces = []
++  var n = 0
++  var live = true
++  while live {
++    assert assert_same(a, b, source.name + ":token")
++    n += 1
++    assert n <= source.text.byte_len() + 2, "walk did not terminate"
++    if a.kind == .End {
++      assert a.end == source.text.byte_len(), "terminal cursor not at EOF"
++      live = false
++    } else {
++      var ar = a
++      var br = b
++      if a.text == ">" {
++        ar = scanner.re_scan_greater_than_token(a)
++        br = scanner.re_scan_greater_than_token(b)
++      } else if regex and a.text == "/" {
++        ar = scanner.re_scan_slash_token(a)
++        br = scanner.re_scan_slash_token(b)
++      }
++      if a.kind == .TemplateHead {
++        braces += [0]
++      } else if a.kind == .Punctuation and a.text == "{" and !braces.is_empty() {
++        braces[braces.len() - 1] += 1
++      } else if a.kind == .Punctuation and a.text == "}" and !braces.is_empty() {
++        if braces[-1] == 0 {
++          ar = scanner.re_scan_template_token(a)
++          br = scanner.re_scan_template_token(b)
++          if ar.kind == .TemplateTail or ar.kind == .NoSubstitutionTemplate {
++            braces = braces[0..braces.len() - 1]
++          }
++        } else {
++          braces[braces.len() - 1] -= 1
++        }
++      }
++      assert assert_same(ar, br, source.name + ":rescan")
++      let old_end = ar.end
++      let next_a = scanner.scan(ar)
++      let next_b = scanner.scan(br)
++      assert next_a.kind == .End or next_a.end > old_end, "nonprogressing scanner"
++      assert assert_same(next_a, next_b, source.name + ":advance")
++      # The original cursors must remain immutable through both scans.
++      assert assert_same(a, b, source.name + ":saved")
++      a = next_a
++      b = next_b
++    }
++  }
++  n
++}
++
++var total = 0
++for text in [
++  "a\u{2028}b\u{2029}c\u{feff}d\u{00a0}e",
++  "a // ascii\r\n b // α\u{2028} c",
++  "a /* @ts-ignore */ b /* comment\u{2029}@ts-expect-error */ c",
++  "a // @ts-ignore\n b // @ts-expect-error\r\nc",
++  "a /* unterminated",
++  "a\u{fffd}b",
++  "\u{fffd}",
++  "a\u{0}b",
++  "\\u0074ype \\u0063lass \\u0074rue",
++  "a 'αβ' 'a\\uZZ' 'unterminated\r\nb",
++  "a 1.2n 1__2 0x 1e+ 123_ 0_1 007 1Ⅹ",
++  "a >>>= b >> c >= d > e += f -= g",
++  "#!notfirst\r\n x #!late",
++  "a \t \n \u{b} b\rc\r\n d",
++  r"""`a ${{a: `${b}`}.a} tail` `nested ${`inner${x}`}`""",
++] {
++  total += same_walk(model.Source(id: model.FileId(0), name: "token", text:))
++}
++for text in [
++  r"""/a"bc/gi; let x = "rest";""",
++  r"""/[/*]/g; let x = 1;""",
++  r"""/a\/b/u; x >> 2;""",
++  r"""/[a/β]\/x/gi+1""",
++] {
++  total += same_walk(model.Source(id: model.FileId(0), name: "regex", text:), regex: true)
++}
++
++# Raw source-offset rewinds, including positions inside tape matches. ASCII-only
++# text ensures every tested offset is a valid UTF-8 boundary.
++let source = model.Source(id: model.FileId(1), name: "rewind.tsx", text: raw)
++var fast = scanner.first(source)
++var slow = slow_first(source)
++for _ in range(5) {
++  fast = scanner.scan(fast)
++  slow = scanner.scan(slow)
++}
++for pos in range(raw.byte_len() + 1) {
++  assert assert_same(scanner.scan(at(fast, pos)), scanner.scan(at(slow, pos)), f"direct rewind {pos}")
++}
++print f"review scanner controls: {total} token observations; {raw.byte_len() + 1} direct rewinds"
++
++## The accelerator's empirically qualified capacity is by raw entries, not input bytes.
++## Keep the actual cliff from reappearing while preserving all fallback tokens.
++for n in [16382, 16383] {
++  let capacity_source = model.Source(id: model.FileId(6), name: "tape-capacity", text: ";".repeat(n)?)
++  var capacity_fast = scanner.first(capacity_source)
++  var capacity_slow = slow_first(capacity_source)
++  assert capacity_fast.context.cfg.tape.len() == (if n == 16382 { n } else { 0 }), "unexpected tape capacity"
++  var i = 0
++  while capacity_fast.kind != .End and capacity_slow.kind != .End {
++    assert capacity_fast.kind == capacity_slow.kind and capacity_fast.start == capacity_slow.start and capacity_fast.end == capacity_slow.end and capacity_fast.text == capacity_slow.text and capacity_fast.newline == capacity_slow.newline, "capacity cursor differs"
++    if i % 1024 == 0 { assert assert_same(capacity_fast, capacity_slow, f"capacity sample {i}") }
++    i += 1
++    assert i <= n, "capacity traversal did not terminate"
++    capacity_fast = scanner.scan(capacity_fast)
++    capacity_slow = scanner.scan(capacity_slow)
++  }
++  assert i == n and capacity_fast.kind == .End and capacity_slow.kind == .End and capacity_fast.end == n and capacity_slow.end == n
++  assert capacity_fast.diagnostics == capacity_slow.diagnostics and capacity_fast.directives == capacity_slow.directives
++}
++let padded = model.Source(id: model.FileId(7), name: "padded-capacity", text: ";".repeat(14000)? + " ".repeat(80000)?)
++assert scanner.first(padded).context.cfg.tape.len() == 14000
++print "tape capacity controls passed"
+diff --git a/tests/names.xsh b/tests/names.xsh
+index 72e620f..1cbbe74 100644
+--- a/tests/names.xsh
++++ b/tests/names.xsh
+@@ -1,6 +1,7 @@
+ use src.checker.suggest
+ use src.core.locations
+ use src.core.model
++use src.emit.names
+ use src.parser.parser
+ use src.project.exports
+ use src.project.program
+@@ -34,6 +35,12 @@ assert suggest.closest("abcde", ["abzde", "abfde"]) == "abfde"
+ assert suggest.closest("count", ["count"]) == null
+ assert suggest.closest("", ["count"]) == null
+ 
++# Computed keys and defaults are references, not the names a binding introduces.
++let pattern = model.ObjectPattern([
++  model.PatternProperty("", .ArrayPattern([model.PatternElement(target: .NamePattern("bound"), fallback: .ReadName("nested"))], false), .ReadName("fallback"), computed: .ReadName("key")),
++], false)
++assert (names.pattern_references(pattern) |> sort |> collect()) == ["fallback", "key", "nested"]
++
+ type Row = {name: Str, source: Str, expected: List[Str]}
+ for row in [
+   Row(name: "unresolved value", source: "export const x = missing;\n", expected: ["1:18: TS2304 Cannot find name 'missing'."]),

@@ -1,0 +1,210 @@
+{
+  "base": "ca65e6cb88f213a00456235acb3d174c1d4e03c5",
+  "base_tree": "72891b940c2c2c6a0a85e13d4d1d701394c52ffc",
+  "commits": [
+    {
+      "commit": "1694f2e3fcbab87052004913348131cc6f4cb82b",
+      "commit_object": "tree b035089829742b90891586990ae8ff8fa8c4e56d\nparent ca65e6cb88f213a00456235acb3d174c1d4e03c5\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798583216 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(checker): eliminate O(M*L) binder re-tokenization and clean-path suggest work\n\nReplace repeated full-range binder.identifiers scans in body_spans,\nobject_member_spans, Switch clauses, name_token, and binder.declaration_span\nwith streaming early-exit scanners (zero List[Span] allocation, no slice on\nnon-matching lengths, byte == 36 or byte == 95 instead of [36, 95]).\n\nAlso defer name_token in entry_expression .ReadName and candidate-list\nmaterialization in entry.audit to error branches only, check safe\npreconditions before calling suggest.closest in resolve_declaration, add\nentry_templates to known_types, and iterate entry.calls / entry.body_calls\nwithout concatenating lists in entry_span_site.\n\nVerified with xsht check + tests/{binder,environment_codec,environment_cache,project}.xsh.\n",
+      "parent": "ca65e6cb88f213a00456235acb3d174c1d4e03c5",
+      "tree": "b035089829742b90891586990ae8ff8fa8c4e56d",
+      "patch": {
+        "sha256": "5ae20bc18692387c81a44b73b7323117bee2c4505d85f113b86896d552353c6b",
+        "path": "patches/rebased-252/0001-perf-checker-eliminate-O-M-L-binder-re-tokenization-.patch"
+      }
+    },
+    {
+      "commit": "cd533e28192bfb3b9b39f3deca479a966fabb9ab",
+      "commit_object": "tree d8d2fd6b8f826c015ab6d5b70440692d3453b5a0\nparent 1694f2e3fcbab87052004913348131cc6f4cb82b\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798651269 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(checker): share decoded global declaration cache and preserve BFS order with O(1) dedup\n",
+      "parent": "1694f2e3fcbab87052004913348131cc6f4cb82b",
+      "tree": "d8d2fd6b8f826c015ab6d5b70440692d3453b5a0",
+      "patch": {
+        "sha256": "aedb142d46ad9b2c60e120a6d4e2f85421634c1b3cce7511f78c73e53c09640c",
+        "path": "patches/rebased-252/0002-perf-checker-share-decoded-global-declaration-cache-.patch"
+      }
+    },
+    {
+      "commit": "8cfb0a86069b7762e8263b596476892c3585afc6",
+      "commit_object": "tree a4f6a6bc7955fc9f0ea7ca37681266ed12f7d342\nparent cd533e28192bfb3b9b39f3deca479a966fabb9ab\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798666102 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(project): parse linked modules once and reuse parsed root declarations across entry/ambient setup\n",
+      "parent": "cd533e28192bfb3b9b39f3deca479a966fabb9ab",
+      "tree": "a4f6a6bc7955fc9f0ea7ca37681266ed12f7d342",
+      "patch": {
+        "sha256": "b3721b36f3861beaab89eaca0ba39394b74ef6ce2832b1ee1c173c6f45ae2856",
+        "path": "patches/rebased-252/0003-perf-project-parse-linked-modules-once-and-reuse-par.patch"
+      }
+    },
+    {
+      "commit": "284cd3c9133dc2315aeab4ca09ff3b365c1fdaa2",
+      "commit_object": "tree b479b986549f32d64f26de210e67e1593d73afbf\nparent 8cfb0a86069b7762e8263b596476892c3585afc6\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798653803 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(parser,scanner): gate dead CursorContext COW updates, use O(1) keyword maps, and eliminate hot scan waste\n",
+      "parent": "8cfb0a86069b7762e8263b596476892c3585afc6",
+      "tree": "b479b986549f32d64f26de210e67e1593d73afbf",
+      "patch": {
+        "sha256": "f8f289791a2b2595e9b8477bca2b245d5dcff8c887405c7e71b09bf3c65e0672",
+        "path": "patches/rebased-252/0004-perf-parser-scanner-gate-dead-CursorContext-COW-upda.patch"
+      }
+    },
+    {
+      "commit": "6ad06a0f7fe3b6e1520740ced96bb090212f526d",
+      "commit_object": "tree 24c72ec4478cdcc346f0a0dee8b8b8e9f3227b4f\nparent 284cd3c9133dc2315aeab4ca09ff3b365c1fdaa2\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798654089 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(emit,locations): use O(1) name sets, skip discarded maps, and accelerate locate\n",
+      "parent": "284cd3c9133dc2315aeab4ca09ff3b365c1fdaa2",
+      "tree": "24c72ec4478cdcc346f0a0dee8b8b8e9f3227b4f",
+      "patch": {
+        "sha256": "9c68ce70acec92ed6f171cd54500ce0f02ad2004f87834bd6ddc17cb790afdc7",
+        "path": "patches/rebased-252/0005-perf-emit-locations-use-O-1-name-sets-skip-discarded.patch"
+      }
+    },
+    {
+      "commit": "175be5dc48bc14a5159e4c6762a48c51d9728559",
+      "commit_object": "tree 734ec240381899814ddf3d724475494c5d868862\nparent 6ad06a0f7fe3b6e1520740ced96bb090212f526d\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798654761 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(linking,checker,parser): accelerate assigned() via split jumps, cache BFS edges, and short-circuit settle_overload_decls\n",
+      "parent": "6ad06a0f7fe3b6e1520740ced96bb090212f526d",
+      "tree": "734ec240381899814ddf3d724475494c5d868862",
+      "patch": {
+        "sha256": "f8003aa71896657e96cead9b1665563409bc7aed667ceb89d07299f7fe39f1c7",
+        "path": "patches/rebased-252/0006-perf-linking-checker-parser-accelerate-assigned-via-.patch"
+      }
+    },
+    {
+      "commit": "673f5648da1d30abca5a51b59b54f2ad3983850b",
+      "commit_object": "tree efb9b98116d8a7bd5e7ed702398711766effef6b\nparent 175be5dc48bc14a5159e4c6762a48c51d9728559\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798667575 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(checker): make global-type and global-value memoization demand-driven\n",
+      "parent": "175be5dc48bc14a5159e4c6762a48c51d9728559",
+      "tree": "efb9b98116d8a7bd5e7ed702398711766effef6b",
+      "patch": {
+        "sha256": "0ccf15927b53c573ba76eeef3c73631787e0f9bf712aa18e7a1b4a58fc68eee0",
+        "path": "patches/gen2/0001-perf-checker-make-global-type-and-global-value-memoi.patch"
+      }
+    },
+    {
+      "commit": "8b0188ac4e284c6dc2d4a9c1d79cd2720a0c69e0",
+      "commit_object": "tree b545ccebbdb14f78f2abbf22b96a5091a6bb8b76\nparent 673f5648da1d30abca5a51b59b54f2ad3983850b\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798688107 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(parser,scanner): split 114-field CursorContext into 7 hot/cold sub-records\n\nPartition the flat 114-field CursorContext record into 7 cohesive\nsub-records by update frequency and lifetime:\n- cfg: ParseConfig (10 immutable scan flags/maps, shared across scan)\n- hot: HotState (11 pure-scalar nesting/expression flags)\n- decl: DeclState (17 declaration/container boundary fields)\n- scope: ScopeState (14 lexical scope stacks and binding lists)\n- expr_sites: ExprSites (15 cold expression checker site lists)\n- decl_sites: DeclSites (14 cold declaration checker site lists)\n- facts: ModuleFacts (33 cold module-level facts and ambient tables)\n\nOn locked xsh 72cf45b24, hot scalar writes and record spreads at\nstatement/expression boundaries copy 11-17 field sub-records instead of\nall 114 fields, reducing allocation traffic on every measured consumer\n(stuff-check -39.7 MB, voxl-page -26.5 MB, tinyspy -17.9 MB, voxl-worker\n-7.0 MB, mitt -1.4 MB) with byte-identical stdout, stderr, and artifacts.\nPasses xsht check (134 files), scanner, parser, scanner_oracle, and smoke.\n",
+      "parent": "673f5648da1d30abca5a51b59b54f2ad3983850b",
+      "tree": "b545ccebbdb14f78f2abbf22b96a5091a6bb8b76",
+      "patch": {
+        "sha256": "7a5c4dbfd3b4e0d9b00cbbd6b02cb931315e9731a6504d37a7c47631124b6fc9",
+        "path": "patches/gen2/0002-perf-parser-scanner-split-114-field-CursorContext-in.patch"
+      }
+    },
+    {
+      "commit": "db6e80835aef5102be0afa3efc03f84cb89c2e59",
+      "commit_object": "tree b8a263643597ca2c25b06db1ffe9c448838998a1\nparent 8b0188ac4e284c6dc2d4a9c1d79cd2720a0c69e0\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798689721 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(scanner): add zero-loop Regex.find batch token tape with O(1) LUT dispatch\n\nPre-scan each source once in scanner.first() using native Rust Regex.find\ninto an immutable ParseConfig.tape (dropped when parse_source retains a\nCursorContext so tapes are not held across phases). Track a two-integer\nsynchronization hint (tape_idx, tape_sync) on Cursor:\n- When tape_sync == state.end (99.3% of scan() calls on real TS), scan(),\n  peek(), and next_offset() execute a zero-loop O(1) fast path using\n  dense 128-entry List[Int] class/stop lookup tables, reusing m.text\n  directly with zero byte_slice allocations and inline Cursor construction.\n- Any direct cursor.end rewrite (re_scan_slash_token, re_scan_template_token,\n  re_scan_greater_than_token, parser rewinds), comments, Unicode/escapes,\n  or complex numeric literals fall through to scan_tape_slow() (written\n  without break/continue/return inside while loops to avoid interpreter\n  loop-exit frame allocations) and re-synchronize automatically.\n\nOn locked xsh 72cf45b24 stuff-dashboard-transpile, scan + helpers drops\nfrom 1,378 ms to 790 ms (1.74x) and total exec drops from 5,903 ms to\n4,703 ms (-1,200 ms / 1.26x). Passes scanner, scanner_oracle, parser,\nsourcemap, edits, and smoke.\n",
+      "parent": "8b0188ac4e284c6dc2d4a9c1d79cd2720a0c69e0",
+      "tree": "b8a263643597ca2c25b06db1ffe9c448838998a1",
+      "patch": {
+        "sha256": "cd57a1d3554dbf2466c6a0996a565516e9afb983c9ba0f796a37a41fb62b3f79",
+        "path": "patches/gen2/0003-perf-scanner-add-zero-loop-Regex.find-batch-token-ta.patch"
+      }
+    },
+    {
+      "commit": "11c6b5ac8ca7e1c150f72c9f00d8daefc8aa03be",
+      "commit_object": "tree ca5d4095e64593880b13fdeda671ad18fc43d591\nparent db6e80835aef5102be0afa3efc03f84cb89c2e59\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798711012 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(parser): split hot paths in expression, function_statement, variable_statement, argument_list, function_block, and union_or_intersection\n\nReduce per-call frame width and eliminate interpreter loop-exit frame\nallocations across the hottest parser routines:\n- expression(): split the 1,059-line / 213-local monolith into a small\n  zero-loop fast entry (O(1) plain identifier, integer, quoted string,\n  this/boolean/null dispatch with immediate expr_terminators exit),\n  out-of-line expression_primary_cold(), and a zero-break/zero-continue\n  expression_tail() checking terminators and ./(/[ before operator_text().\n- function_statement(): fast-dispatch if, const/var, return, and plain\n  identifiers (stmt_special_words map) ahead of cold declaration/try/\n  decorator branches moved into function_statement_cold().\n- variable_statement(), argument_list(), function_block(): remove break\n  and continue inside while loops, guard compound_assignment() by\n  Punctuation and using_follows() by switching, and use .push() instead\n  of single-element list concatenation.\n- union_or_intersection(): zero-loop, zero-list-allocation fast return\n  for single non-union/non-intersection types.\n- literal_type() & unescaped_line_break(): replace regex/byte-loop checks\n  with O(1) byte / native substring guards.\n\nOn locked xsh 72cf45b24 stuff-dashboard-transpile, exec time drops from\n4,703 ms to 3,743 ms (1.58x vs 5,903 ms baseline) and allocation traffic\ndrops from 426.7 MB to 279.8 MB (-32.9%, -30.7% vs 404.0 MB baseline).\nPasses all 45/45 buildlib conformance checks including differential and\nnative_acceptance.\n",
+      "parent": "db6e80835aef5102be0afa3efc03f84cb89c2e59",
+      "tree": "ca5d4095e64593880b13fdeda671ad18fc43d591",
+      "patch": {
+        "sha256": "ac56f8f13196addc1dad24261a14ce09ff0a2be28aedc40d6fb69255fed23269",
+        "path": "patches/gen2/0004-perf-parser-split-hot-paths-in-expression-function_s.patch"
+      }
+    },
+    {
+      "commit": "6c5592fb159e536ab1bc13d12bb086dd76661747",
+      "commit_object": "tree 56c098ea3e288eeb64da5273f2bdadd08a246dd0\nparent 11c6b5ac8ca7e1c150f72c9f00d8daefc8aa03be\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798714252 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\ntest(scanner): add tape-vs-bytewise differential and rewind controls with pre-tape golden digest\n",
+      "parent": "11c6b5ac8ca7e1c150f72c9f00d8daefc8aa03be",
+      "tree": "56c098ea3e288eeb64da5273f2bdadd08a246dd0",
+      "patch": {
+        "sha256": "1427c2f2d8f5eec85010421166ada9f4506366d0bf1f16d1b0670bfaa76fcb19",
+        "path": "patches/gen2/0005-test-scanner-add-tape-vs-bytewise-differential-and-r.patch"
+      }
+    },
+    {
+      "commit": "313d23397d361a6e1a74ebdf07e1b00442b80297",
+      "commit_object": "tree 0eb725c2558312260eaf94d55465dc7ac004c8fc\nparent 6c5592fb159e536ab1bc13d12bb086dd76661747\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798714252 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(dev): add XSH-native frontend throughput probe (tokens/s, ms/ktok, alloc per token)\n",
+      "parent": "6c5592fb159e536ab1bc13d12bb086dd76661747",
+      "tree": "0eb725c2558312260eaf94d55465dc7ac004c8fc",
+      "patch": {
+        "sha256": "edf29c6bdd690608281d16862b2ded4a8db6cb7ec1177fdbcde188b68061d13e",
+        "path": "patches/gen2/0006-perf-dev-add-XSH-native-frontend-throughput-probe-to.patch"
+      }
+    },
+    {
+      "commit": "5495cc77553ae4aad5b95946f4718489b69299a5",
+      "commit_object": "tree b44146f83deb2ef3fcdabc67be7748fdd17d3217\nparent 313d23397d361a6e1a74ebdf07e1b00442b80297\nauthor joshuarli <14209781+joshuarli@users.noreply.github.com> 1798745973 +0000\ncommitter Qualification <qualification@example.invalid> 1798746266 -0800\n\nperf(dev): record explicit exit codes and stderr hashes for every Bun-equivalent row\n",
+      "parent": "313d23397d361a6e1a74ebdf07e1b00442b80297",
+      "tree": "b44146f83deb2ef3fcdabc67be7748fdd17d3217",
+      "patch": {
+        "sha256": "f4ffac83315071ecc506262feb74f9c756e8bbb9e182b59fde32e85d57f041c5",
+        "path": "patches/gen2/0007-perf-dev-record-explicit-exit-codes-and-stderr-hashe.patch"
+      }
+    },
+    {
+      "commit": "cd138aec967851bcfd0a94c217d4894b22403c86",
+      "commit_object": "tree 8027d4a107ef0b9a26d51ebdebc35269b087f7a4\nparent 5495cc77553ae4aad5b95946f4718489b69299a5\nauthor Dot <dot@localhost> 1798749541 -0800\ncommitter Dot <dot@localhost> 1798749541 -0800\n\nfix(frontend): qualify gen2 parser and scanner controls\n",
+      "parent": "5495cc77553ae4aad5b95946f4718489b69299a5",
+      "tree": "8027d4a107ef0b9a26d51ebdebc35269b087f7a4",
+      "patch": {
+        "sha256": "fcf8a96f06999b9ea5266988f6426cc5b9cf9c82b574015dda0068e7a3de314b",
+        "path": "patches/gen2/0008-fix-frontend-qualify-gen2-parser-and-scanner-controls.patch"
+      }
+    }
+  ],
+  "final_files": [
+    {
+      "bytes": 44569,
+      "git_blob": "8c93d7319da9abf288699b598cf745ff0dfc73f5",
+      "path": "dev/perf/xsh-bun-equivalent.xsh",
+      "sha256": "8419916d9201e3485bbfdf670b59e4aa35b3ec3a9c01a3d15272b81cdd4a02b5"
+    },
+    {
+      "bytes": 37552,
+      "git_blob": "cc100e323b27c8ef3f03bb74ee363bf03ddfc7dd",
+      "path": "src/checker/binder.xsh",
+      "sha256": "bf9c0a2e4ef3d76bf2f47755cd0e41c31fe911690ab39edf651445975545d318"
+    },
+    {
+      "bytes": 562893,
+      "git_blob": "b3bfee8f0633ff3ed000f973f3ba4a385040dc71",
+      "path": "src/checker/checker.xsh",
+      "sha256": "898a40d56049a814c7c3e23373352af5b5653edd48ada99b66effee2af3656b8"
+    },
+    {
+      "bytes": 123780,
+      "git_blob": "c0225448345bf4952e91d7a801b154fa12c28e34",
+      "path": "src/checker/entry.xsh",
+      "sha256": "b5cd0fdc564e3109b942ba8df54a62456e7cf145a90f57dccf988970b27890c6"
+    },
+    {
+      "bytes": 2418,
+      "git_blob": "18deb899007912fe450d8b2ee52453f0e99932e1",
+      "path": "src/core/locations.xsh",
+      "sha256": "561a85081552e4ac26b9caaaa482cce8d8ec0be4aa4eef6e06832d0744528fae"
+    },
+    {
+      "bytes": 674672,
+      "git_blob": "73bf002c4969d78733a2226c7e8c47fb9a232109",
+      "path": "src/parser/parser.xsh",
+      "sha256": "f29f5da8ccf94ef202852a2774a6029398d48bfa56b718135400ae06d60923c9"
+    },
+    {
+      "bytes": 41265,
+      "git_blob": "3257210a79944745c77d4fc04df32b14f2313eda",
+      "path": "src/project/linking.xsh",
+      "sha256": "79608d18faa21b126cc8ab84496d1bc2bb3b888f408fe435e14c84ab274353a2"
+    },
+    {
+      "bytes": 53724,
+      "git_blob": "b2457f613ae3c6a4d0920eaf011ac0ad286c3a51",
+      "path": "src/scanner/scanner.xsh",
+      "sha256": "480acd19bbbc6da2cdfe61d0ce731794ed9f9ba8bad194d7c16ed930d0d83ff9"
+    },
+    {
+      "bytes": 13804,
+      "git_blob": "04015b2dc5e58e7323073abbb2bcf35a370cafc7",
+      "path": "tests/frontend_throughput.xsh",
+      "sha256": "6f99c11d4a1c40c526f5aef39ff8ef0ffabdc7d27576135a0217fb118ca74088"
+    },
+    {
+      "bytes": 22036,
+      "git_blob": "1cbbe74b604db45aad3c836756926d7354a2a2d4",
+      "path": "tests/names.xsh",
+      "sha256": "0577d34df06eda4d651fcd4b39e893168b1dffd2cc98a2d70aba40e17064626a"
+    }
+  ],
+  "schema": "xts-gen2-reconstruction-v1",
+  "source_lab_original": "7a281ad318fe1c2062408b42e5df15e485c772f3"
+}
