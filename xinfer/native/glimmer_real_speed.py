@@ -25,7 +25,7 @@ FILLER = " The quick brown fox jumps over the lazy dog 0123456789."
 
 def write_cases(out: Path, only: set[str] | None = None) -> None:
     cases = []
-    for name, repeats in (("2k", 140), ("8k", 540), ("16k", 1080)):
+    for name, repeats in (("2k", 140), ("8k", 540), ("16k", 1080), ("128k", 8600)):
         if only is not None and name not in only:
             continue
         content = "Read this and reply with the last word:\n" + FILLER * repeats
@@ -34,6 +34,8 @@ def write_cases(out: Path, only: set[str] | None = None) -> None:
         entry = {"name": name, "body": json.dumps(body, separators=(",", ":"))}
         if name == "16k":
             entry["chunks"] = [64]
+        if name == "128k":
+            entry["chunks"] = [512]
         cases.append(entry)
     out.write_text(json.dumps({"current_date": "2026-12-25", "chunks": CHUNKS, "decode": DECODE, "cases": cases}))
 
