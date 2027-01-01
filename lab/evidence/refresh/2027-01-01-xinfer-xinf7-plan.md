@@ -221,3 +221,35 @@ not a kernel swap. Bounded verdict: donor build measured; no full port started; 
 cheap, concrete follow-up if lane C is continued is a weight-free comparison of a
 Marrow-style fused bf16 attention/rmsnorm kernel against the MLX ops the profile flags, with
 the arena planner considered for chunked prefill activations.
+
+### 2027-01-01 — lane A (minimal restore) and the real-model measurement host
+
+- **Glimmer oQ4e restored on m1-max and verified:** 13 files, 20,587,242,527 bytes,
+  revision `a1db109e` (`glimmer_pin_verify.py` rc=0). Keys in
+  `~/repos/lab/.work/tmp/x6/model`. The native kit built on the refreshed XSH pin
+  (`07ab3b12`) and `make xinfer-native-check` passed on m1-max (65 checks; glimmer-bf16,
+  tensor-sdpa 536 values, memory-guard policy=9, ceiling 21 all zero failures).
+- **oMLX 0.8.8 rebuilt from the pinned fork** (`laputa-systems/omlx` @ `5a4b2262`,
+  `qwen4-integration`) on **sentry** with `bin/build-omlx`: 1.2 GiB venv at
+  `~/.omlx/builds/5a4b2262` (symlink `~/.omlx/current`), attestation verified by
+  `lab/omlx_build.py verify` (native custom kernels attention/lowbit/oqh/quant_matmul/
+  sparse_index all available; macOS 27.3.1; metal 32023.922). On m1-max the same build fails
+  because only CommandLineTools are installed (`xcrun metal` missing — no Xcode Metal
+  toolchain); building oMLX there would need an Xcode install, which is an owner decision.
+  `~/.omlx` was deleted 2026-12-23; the build is restored on sentry only, the model files and
+  `model_settings.json` are not restored yet.
+- **oMLX 0.8.10rc1 quick drop-in check (no archaeology):** upstream `jundot/omlx` v0.8.10rc1
+  is commit `2ca3748d6fe5` (2027-01-01); the pinned fork is `5a4b2262` on `qwen4-integration`.
+  It is not a drop-in: adopting it means rebuilding (`bin/build-omlx` against the new commit),
+  regenerating `omlx.lock`, and re-running the fork's custom-kernel attestation; keep 0.8.8 as
+  the frozen control and rollback.
+- **Host contention on m1-max (2027-01-01 ~22:40–22:51 UTC):** the first same-host 16K xinfer
+  arm on m1-max was SIGKILLed mid-prefill after ~11 min while m1-max ran at load 100–125 from
+  other agents (Virtualization.framework VM 12 GB RSS at 394% CPU, FSEvents 11 GB, rustc
+  builds). Every startup phase was ~3.5× slower than the 2026-12-28 run on the same host
+  (tokenizer_ms 8415 vs 1664, load_ms 813 vs 191, first_forward_ms 14154 vs 3927) and the rss
+  guard recorded no cap breach. The measurement is unusable for an A/B and no number is taken
+  from it. The pinned checkpoint was then fetched directly to sentry (parallel range fetch from
+  the same pinned revision, ~33–40 MB/s) so the 16K decode A/B and the 128K real-context arm
+  run same-host on sentry (M5 Max, 48 GB) instead, which is also the XINF-7 milestone-1 host
+  (≥90% of same-host plain MLX).
