@@ -11,7 +11,11 @@ make xinfer-preflight
 make xinfer-check
 ```
 
-The first two need only Git and Python 3.11+. Status lists **recorded**
+The first two need only Git and a `python3` 3.11 or newer (the scripts use `enum.StrEnum`
+and `match`; the Homebrew `python3` is 3.15 on sentry and m1-max, while macOS
+`/usr/bin/python3` is 3.9, so keep `/opt/homebrew/bin` first on `PATH`). Nothing in
+xinfer requires the 3.11 interpreter itself; `python3.11` is only oMLX's own venv
+requirement (oMLX 0.8.8 declares `requires-python >=3.11,<3.14`). Status lists **recorded**
 module identities and open obligations. Check replays every accepted module.
 Preflight runs the evaluator controls, including a real timeout. All execution
 is CPU-only, with no model, network, GPU, guest author or automatic downloads.

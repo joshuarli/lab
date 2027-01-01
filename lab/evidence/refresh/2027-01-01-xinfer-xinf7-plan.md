@@ -282,3 +282,31 @@ as the reference. `glimmer_real_speed.py compare`:
   lm_head; each is a candidate for a measured change with this same A/B as the gate.
 - Logs: `2027-01-01-xinfer-speed-xinfer-16k-sentry.{jsonl,log}`,
   `2027-01-01-xinfer-speed-mlx-bf16-16k-sentry.{json,log}`.
+
+### 2027-01-01 — interpreters in xinfer's path (owner steering: drop python3.11 where possible)
+
+- **`python3.11` belongs to oMLX 0.8.8, not xinfer.** oMLX's own `pyproject.toml` at
+  `5a4b2262` declares `requires-python = ">=3.11,<3.14"`, and the lab tooling hardcodes the
+  interpreter for its venv: `setup.sh` (L38-42), `bin/build-omlx` (L19/47/142-143),
+  `lab/omlx_build.py` (`SITE = lib/python3.11/site-packages`). That is the control/rollback
+  stack only.
+- **xinfer's own path calls no `python3.11`:** `Makefile` and the `xinfer/native/*.sh`
+  scripts call `python3` (or the oracle venv). The Python code needs only the 3.11 language
+  level (`enum.StrEnum` in `xinfer/gate.py` and the oracles; `match` statements) and runs on
+  the Homebrew `python3` 3.15.3 (sentry) / 3.15.2 (m1-max). On sentry the login-shell
+  `python3` is `/usr/bin/python3` 3.9.6, so `make xinfer-status` needs `/opt/homebrew/bin`
+  first on `PATH`; m1-max's `python3` is already Homebrew.
+- **The oracle venv is the external MLX reference arm:** `mlx 0.32.5`, `mlx-vlm@36494b42`,
+  `mlx-lm@0d4d3d04`, `transformers 5.25.1`, `tokenizers 0.23.3`, plus the 7 vendored oMLX
+  `mlx_vlm` files. It is used only by the reference runs (`real_speed.sh bf16`,
+  `glimmer_real_reference.py`, the tokenizer/template vector oracles). It was rebuilt on
+  sentry on Homebrew python3 3.15.3 and verified (mlx 0.32.5 GPU available, vendor hashes
+  ok, tokenizer loads); `sh xinfer/native/oracle_venv.sh` reproduces it. m1-max's venv was
+  already on Homebrew 3.15.2.
+- **Planned small lane (after the 128K measurements):** move the small xinfer-native
+  verifiers to XSH so `make xinfer-native-check` needs no Python beyond the differential
+  oracles: `glimmer_pin_verify.py` (51 lines), `glimmer_metadata_fetch.py` (47),
+  `ceiling_oracle.py` (51), `glimmer_bf16_oracle.py` (34), `memory_guard_oracle.py` (78),
+  `tensor_sdpa_oracle.py` (178). The large oracles (stage1–5, tokenizer/template, http
+  replay, real-prompt oracles) stay as the Python differential reference for now.
+

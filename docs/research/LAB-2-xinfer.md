@@ -148,8 +148,10 @@ sentry host holds no Xinfer builds or runs.
   `mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165`
   into `.work/tmp/x6/model` (13 files, verified by `xinfer/native/glimmer_pin_verify.py`),
   metadata via `xinfer/native/glimmer_metadata_fetch.py .work/tmp/x6/hf`, the oracle venv
-  from `xinfer/native/real_speed.sh` usage (mlx 0.32.5, transformers 5.25.1, pinned
-  mlx-lm/mlx-vlm), and the FX v0.0.20 binary from the `fx` repo tag `v0.0.20` with zig
+  with `sh xinfer/native/oracle_venv.sh` (Homebrew python3 3.15, mlx 0.32.5,
+  transformers 5.25.1, pinned mlx-lm/mlx-vlm, vendored oMLX mlx_vlm files; this is the
+  external MLX reference arm only, not needed by the xinfer engine or its checks), and the
+  FX v0.0.20 binary from the `fx` repo tag `v0.0.20` with zig
   0.17.1 at `~/repos/fx-0020/zig-out/bin/fx` (the M5-built release binary SIGILLs on M1
   Max). Host-paired receipts regenerate with
   `xinfer/native/glimmer_real_reference.py receipts` on m1-max (the sentry receipts drift
