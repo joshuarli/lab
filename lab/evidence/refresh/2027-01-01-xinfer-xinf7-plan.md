@@ -253,3 +253,32 @@ the arena planner considered for chunked prefill activations.
   the same pinned revision, ~33–40 MB/s) so the 16K decode A/B and the 128K real-context arm
   run same-host on sentry (M5 Max, 48 GB) instead, which is also the XINF-7 milestone-1 host
   (≥90% of same-host plain MLX).
+
+### 2027-01-01 — lane B: same-host 16K decode A/B on sentry (M5 Max, 48 GB) with the refreshed XSH pin
+
+The first same-host A/B of XINF-7 ran on **sentry** (M5 Max 40-core GPU, 48 GB, load ~5,
+memory 89% free) after the pinned Glimmer oQ4e was fetched there and verified against the pin
+(13 files, 20,587,242,527 bytes, revision `a1db109e`). Same prompt (16361 tokens), chunk 64,
+32 greedy decode tokens, same-host plain MLX BF16 (`mlx 0.32.5`, pinned oMLX vendor mlx-vlm)
+as the reference. `glimmer_real_speed.py compare`:
+
+| arm | prompt | argmax | greedy tokens | largest logit diff | prefill tok/s | decode tok/s | peak |
+|---|---|---|---|---|---|---|---|
+| xinfer (XSH `07ab3b12`, MLX-C substrate) | 16361 | 328 | 32 of 32 equal | 0.000 | 219.3 (74.6 s) | 3.3 (9.65 s) | 11548 MB RSS (cap 24576) |
+| plain MLX BF16 (same host) | 16361 | 328 | — | — | 339.3 (48.2 s) | 22.5 (1.42 s) | 17.37 GB peak |
+
+- **Correctness:** prompt identical, argmax identical, all 32 greedy tokens identical, largest
+  probe-logit difference 0.000 (within the restored `max(2e-2, 2e-2*abs)` bound) — the refreshed
+  XSH pin keeps the 16K trajectory exact against same-host MLX BF16.
+- **Throughput vs XINF-7 milestone 1 (≥90% of same-host plain MLX):** prefill is 64.6% of MLX
+  (219.3 vs 339.3 tok/s); decode is 14.7% of MLX (3.3 vs 22.5 tok/s), a 6.8× gap. The gap is
+  the same shape as the 2026-12-28 M1 Max run (2.0 vs 14.6 tok/s, 7.3×): the XSH pin refresh
+  did not close it. Startup: xinfer tokenizer 961 ms, load 91 ms, first forward 2337 ms; MLX
+  load 1836 ms.
+- **Reading with the reduced profile:** on this host the fixed per-call cost and the op count
+  per layer dominate decode (the weight-streaming qmm path runs at ~128–224 GB/s already). The
+  next levers are op-count reduction per layer (the four centered norms and their bf16↔f32
+  casts, the small q/k/v/gate qmm calls, attention transposes/concat/slice) and the 202k-row
+  lm_head; each is a candidate for a measured change with this same A/B as the gate.
+- Logs: `2027-01-01-xinfer-speed-xinfer-16k-sentry.{jsonl,log}`,
+  `2027-01-01-xinfer-speed-mlx-bf16-16k-sentry.{json,log}`.
