@@ -96,12 +96,25 @@ gates held before throughput claims.
 
 ## Performance targets
 
-1. At least 90% of same-host plain MLX throughput on the admitted Glimmer workloads (first
-   milestone).
-2. Parity with refreshed oMLX on the admitted Glimmer profile.
-3. Beat oMLX in accepted XSH tasks per hour or in memory efficiency without correctness
-   regressions.
-4. Long term: an MLX-independent native substrate for macOS arm64 and Linux musl (Marrow-derived).
+Primary milestone (principal steering 2027-01-01 23:25Z): **match the pinned oMLX 0.8.8 on every
+measured front** on the admitted Glimmer 1.5 30B oQ4e profile. oMLX 0.8.8 is the external control
+stack (pinned fork `5a4b2262`, rebuilt on sentry, later native Metal kernels); the oMLX reference
+is measured same-host on sentry with the same harness workloads (short runs; full runs only for
+the gate).
+
+| Front | Measurement | xinfer | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
+|---|---|---|---|---|---|
+| Prefill cold | tok/s at 2K/8K/16K/128K, chunk 64/512 | 16K: 286.6, 128K: 402.9 | 16K: 420.2, 128K: pending | pending | ≥ oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | pending | — | pending | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 8.02, 128K: 6.39 | 16K: 21.1 | pending | ≥ oMLX |
+| Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
+| Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB | pending | ≤ oMLX |
+| Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | pending | equal or better |
+| Numerical correctness | prompt/argmax/greedy tokens/probe logits | 32/32 tokens, 0.000 diff at 16K | reference | pending | equal within `max(2e-2, 2e-2*abs)` |
+
+Intermediate checkpoint: at least 90% of same-host plain MLX throughput. Then beat oMLX in
+accepted XSH tasks per hour or memory efficiency without correctness regressions. Long term: an
+MLX-independent native substrate for macOS arm64 and Linux musl (Marrow-derived).
 
 ## Constraints carried over
 
@@ -353,3 +366,20 @@ Before the `cache_close` fix the same xinfer arm measured 219.3 prefill / 3.3 de
 (measured while testing the guard); after the fix it is 68.2% / 38.0% of the bounded MLX arm
 (gap 6.8× → 2.6×) and correctness stayed exact (prompt, argmax, all 32 tokens, probe diffs
 0.000). XINF-7 milestone 1 (≥90% of same-host plain MLX) is still open.
+
+### 2027-01-01 — lane B: 128K real-context arm (xinfer) completes on sentry
+
+`real_speed.sh xinfer` with `SPEED_ONLY=128k` (chunk 512, 32 greedy decode tokens, footprint guard
+cap 32 GB) after the two cache fixes — question: does xinfer parse and decode a ~129K prompt up
+to the admitted 131072 ceiling within memory?
+
+- prompt 129161 tokens (below the 131072 ceiling), prompt digest `f4d5bc86…`, argmax 328, the
+  same 32 greedy tokens as the 16K arm's start (328, 19669, 200023, 5859, 544, 341, 22383, 517 …)
+  — matching the 16K run on the same host.
+- prefill 320.56 s (402.9 tok/s, chunk 512), decode 32 tokens in 5.006 s (6.39 tok/s), peak
+  footprint 22528 MB (cap 32768), tokenizer 1203 ms, load 141 ms, first forward 1222 ms.
+- Evidence: `2027-01-01-xinfer-speed-xinfer-128k-sentry.{jsonl,log}`.
+- Not yet qualified against the MLX BF16 128K reference (same-host; being measured once as the
+  correctness scalar). `6/pending/context-beyond-16k` stays open until that comparison matches
+  within `max(2e-2, 2e-2*abs)`.
+

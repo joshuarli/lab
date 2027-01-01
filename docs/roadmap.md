@@ -729,9 +729,15 @@ interface, one op path first, measure before a full port); lane D trimmed (Glimm
 plus Loyal Puli 1.5 ternary as the one bounded challenger); lane E trimmed (plain MLX and refreshed
 oMLX as references with xinfer+MLX as the candidate). Parked as noted options, not work:
 Cascade-3, Mistral 5 Nano, Sage-NCP, Glimmer INT4 QAT retest, llama.cpp, WarpGrid 1.0, Oxil.
-Targets: at least 90% of same-host plain MLX throughput first; parity with refreshed oMLX on the
-admitted Glimmer profile; beat oMLX in accepted XSH tasks/hour or memory efficiency without
-correctness regressions; long term an MLX-independent substrate for macOS arm64 and Linux musl.
+Targets (principal steering 2027-01-01 23:25Z): the primary milestone is **oMLX 0.8.8 parity on
+every measured front** — xinfer must at least match the pinned oMLX 0.8.8 stack (external
+control, rebuilt on sentry) on the admitted Glimmer oQ4e profile: prefill/TTFT (cold + warm),
+decode tok/s at 2K/8K/16K/32K/64K/128K, concurrency 1/2/4, footprint/wired memory/swap,
+reliability (multi-turn tools, cancellation, cache restore) and numerical correctness. The
+per-front target table (oMLX reference measured same-host) is in the XINF-7 plan. Checkpoint
+on the way: at least 90% of same-host plain MLX throughput. Then beat oMLX in accepted XSH
+tasks/hour or memory efficiency without correctness regressions; long term an MLX-independent
+substrate for macOS arm64 and Linux musl.
 Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB), heavy GPU runs one at a time per host. Do not
 weaken correctness gates; no live provider calls; weights downloads explicit, digest-verified and
 license-checked; keep oMLX 0.8.8 as rollback.
