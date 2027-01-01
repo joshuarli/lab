@@ -26,7 +26,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). The first Phase III batch is [published and adopted](../lab/evidence/refresh/2026-12-25-singularity-delivery.md) by XTS and Buildlib. Continue with the existing native-program delivery lane after coordinating ownership. Resume at [Singularity delivery](#xsh-singularity-delivery).
 - **Breakthrough research runs alongside delivery** (Joshua, 2026-12-26). One research generation no longer has to ship before the next begins. XSH mainline stays stable; the lab explores what XSH could become, in a substrate track and a language track. See [breakthrough research](#breakthrough-research).
-- **xinfer runs on m1-max only** (Joshua, 2026-12-27): unpaused after the 2026-12-26 pause. Run heavy xinfer work (builds, model runs, gates, downloads) only on the m1-max host (64 GB unified memory), never on sentry (shared, memory-tight; no local GPU/MLX runs or cargo builds there). State: [LAB-2 / xinfer](research/LAB-2-xinfer.md) closed XINF-0 and XINF-1. The five XINF-0 fixture units are recorded; `make xinfer-native-check` passes the boundary witnesses and the CPU stage1 identities; `make xinfer-native-stage1-cpu` passes all ten 1/cpu identities (117 cases) and the manual `make xinfer-native-stage1-metal` passes all six 1/metal identities (118 cases) against the independent scalar oracle; independent review approved after all 11 findings were resolved ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf1.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage1.md)). XINF-2 closed after independent review approved with all nine findings resolved: [glimmer.xsh](../xinfer/glimmer.xsh) runs the full Glimmer graph over the generic tensor substrate, `make xinfer-native-stage2-cpu` passes all 15 synthetic identities plus the fixed sealed CPU shape, and manual `make xinfer-native-stage2-metal` passes the full tiny graph and sealed Metal identities; extra sealed CPU/GPU seeds pass against the offline scalar reference ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf2.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage2.md)). XINF-3 closed after independent review approved with all findings resolved: [tokenizer.xsh](../xinfer/tokenizer.xsh) and [generation.xsh](../xinfer/generation.xsh) own the synthetic tokenizer, template, channel splitter, full and rotating KV caches, chunked prefill and decode, deterministic sampling, stops, cancellation and resume, the compact JSON grammar and constrained greedy, and two-lane batch decode; `make xinfer-native-check` passes all 13 `3/synthetic/*` identities and manual `make xinfer-native-stage3-metal` passes both `3/metal/*` identities against the offline oracle ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf3.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage3.md)). XINF-4 closed after independent review approved with all findings resolved: [server.xsh](../xinfer/server.xsh) owns the FX-facing chat request parsing, adopted admission policy, bounded queue, continuous batching, cancellation/fail-all, SSE streaming, tool-call extraction and completion documents over deterministic fake logits and the tiny native `mini-s` config; `make xinfer-native-check` passes all eight `4/synthetic/*` identities and manual `make xinfer-native-stage4-metal` passes `4/metal/native-loop` against the offline oracle ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf4.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage4.md)). XINF-5 closed after independent review approved with all findings resolved: [prefix_cache.xsh](../xinfer/prefix_cache.xsh) owns chained prefix lookup, checksummed atomic block files under an FsRoot, sliding boundary snapshots, model identity invalidation, restart recovery and corruption removal, bounded least-recently-touched persistence, stats and the server session driver over the adopted [blocks.xsh](../xinfer/policy/blocks.xsh) policy; `make xinfer-native-check` passes all six `5/synthetic/*` identities and manual `make xinfer-native-stage5-metal` passes `5/metal/server-restart` against the offline oracle ([closing set](../lab/evidence/refresh/2026-12-25-xinfer-xinf5.md), [results](../lab/evidence/refresh/2026-12-25-xinfer-stage5.md)). XINF-0 through XINF-5 are delivered. The owner authorized XINF-6 on 2026-12-25; the offline integration gaps are closed (real pinned tokenizer and chat-template parity, the wire request path, HTTP/SSE transport with FX replay, BF16/vision weight-map handling, typed binary KV persistence, and a reconciled case ledger adding the required disk-failure and pressure identities, with `make xinfer-native-check` green) and the verified pinned Glimmer checkpoint ran serialized Metal sessions for the `6/real-short` and `6/real-manual` identities against pinned oMLX reference receipts ([stage record](../lab/evidence/refresh/2026-12-25-xinfer-stage6-real.md)). After the XINF-6 independent review, the principal's release follow-up closed the declared FX gap and the precision discrepancy for full-graph forwards: the release build passes `make xinfer-native-check`, BF16 donor-equivalent semantics make full-forward traces and receipts bit-exact with the pinned oMLX model (oracles restored to the pre-registered `max(2e-2, 2e-2*abs)`), the release real-model FX turn succeeded (`fx rc=0 seconds=274`, answer `ok`), and an 8261-token prompt and plain MLX BF16/FP32 speeds were measured ([release record](../lab/evidence/refresh/2026-12-26-xinfer-release.md)). XINF-6 closed on 2026-12-28 ([windowed-causal, guard and 16K record](../lab/evidence/refresh/2026-12-28-xinfer-windowed-guard.md)): the chunked sliding-window path is exact against same-host MLX BF16 at 2K, 8K and 16K, the server has an admission guard, the harness an RSS cap, the tool-result follow-up, SSD pending assertion and ceiling checks pass, and 16K real context is qualified; remaining gaps are the untried 131072-token real run (profile ceilings 131072/16384 enforced and unit-tested), host-paired donor receipts, single-run speed arms and the three open ledger obligations `4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence`. Keep Glimmer 1.5 30B oQ4e fixed and do not start XINF-7.
+- **xinfer is the primary engineering investment; XINF-7 is authorized** (Joshua, 2027-01-01): resumed after the 2026-12-26 pause, to make xinfer the engine rather than restore the old oMLX installation. Five lanes run in parallel — A restore/refresh (pinned Glimmer oQ4e + oMLX, 0.8.8 frozen as control), B XINF-7 (128K context and the three Metal equivalence obligations as hard gates, XSH pin refresh, decode profiling/native compilation), C Marrow adaptation via Transfusion into a Marrow-derived tensor backend behind xinfer, D model tournament (Glimmer default; Puli 1.5 memory, Cascade-3 coding challengers), E runtime tournament (oMLX 0.8.8, refreshed oMLX, plain MLX, xinfer+MLX, xinfer+Marrow). Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB) both; larger-memory runs on m1-max, routine builds/tests/profiling on sentry, one heavy GPU benchmark at a time per host. Registered plan, criteria and targets: [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); state and handoff: [LAB-2 / xinfer](research/LAB-2-xinfer.md). Current gap: decode 2.0 vs plain MLX BF16 14.6 tok/s at 16K (7.3x); first milestone is at least 90% of same-host plain MLX throughput.
 - **Parallel research (XLD substrate):** [LAB-9 / xld substrate](research/LAB-9-xld-substrate.md) characterized the XLD runtime-fixture link in XSH (68.2 GB allocated for 36.7 MB input, 73% in three leaf read functions, XSH preparation 209-218 MB peak before the link, reduced XSH/Rust kernels 15-31x fewer Rust allocation bytes and up to 250x wall on a quiet x86_64 host, x86_64 fixture parameterization on threadripper; [evidence](../lab/evidence/refresh/2026-12-25-xld-substrate.md), harness `xld-perf/`).
 - **Parallel research (XLD substrate prototype):** [LAB-10 / xld P0 prototype](research/LAB-10-xld-substrate-prototype.md) froze comprehension- and literal-built lists as copy-on-write shared lists; on the xld fixture this cut execution allocation bytes 68.2 -> 16.4 GB (-75.9%), CPU 50.3 -> 36.7 s (-27%, emit -49.6%) and wall mean -23% with bytes-identical output and peak RSS unchanged; upstream draft PR laputa-systems/xsh#1669 ([evidence](../lab/evidence/refresh/2026-12-25-xld-p0-prototype.md), harness `xld-perf/p0/`).
 - **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
@@ -322,7 +322,7 @@ Measure each idea alone before combining it, so that a gain can be traced to its
 cause. Where two only make sense together,
 measure each alone, then both. Neon periodically runs such combinations of
 successful results. Use XLD, XTS, XSQLite and
-XGit as workloads; xinfer runs on the m1-max host. XSH's
+XGit as workloads; xinfer runs on sentry and m1-max. XSH's
 [design questions](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#design-questions)
 give the background.
 
@@ -670,7 +670,7 @@ Give it an executable contract, a competing baseline, exposed or fresh
 tasks as above where agents are measured, and an isolated benchmark run. Keep a failed
 experiment reproducible in the lab, never as code in XSH. No production consumer
 may depend on an experimental toolchain. Containment, spending limits and the
-m1-max-only rule for xinfer still apply.
+xinfer host rules still apply.
 
 ### Fleet research tasks
 
@@ -711,6 +711,28 @@ the 8K probe-logit criterion is not met under the restored tolerance. XINF-6 clo
 lanes. Reserve real Glimmer for milestone proofs. Full functional correctness
 precedes all performance gates.
 
+### XINF-7: xinfer optimization campaign (authorized 2027-01-01)
+
+XINF-7 is authorized (Joshua, 2027-01-01) with xinfer as the primary engineering investment. The
+[registered plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md) holds the lane plan,
+benchmark criteria and targets; the [proposal](2026-12-26-xinfer-xinf7-proposal.md) holds the named
+hypotheses (per-op stream wrapper, XSH dispatch per tensor op, handle allocation, mask
+construction, graph fusion, unnecessary sync). Hard gates before throughput claims: real 128K
+context on m1-max and the three open Metal equivalence identities (`4/metal/multi-turn`,
+`5/metal/hot-equivalence`, `5/metal/ssd-equivalence`). Lanes: A restore the pinned Glimmer oQ4e
+baseline and refresh oMLX (0.8.8 frozen control, upstream 0.8.10rc1 to inspect); B XINF-7 gates,
+XSH pin refresh (`ba7e3f2c` -> current release) and decode profiling; C adapt Marrow
+(`SyedMuzamilM/marrow` @ `a2be33a9`) through Transfusion into a Marrow-derived tensor backend
+competing with MLX inside xinfer; D model tournament (Glimmer default; Loyal Puli 1.5 ternary and
+Nemotron Cascade-3 challengers, license and memory reviewed first); E runtime tournament (oMLX
+0.8.8, refreshed oMLX, plain MLX, xinfer+MLX, xinfer+Marrow; llama.cpp/WarpGrid/Oxil later).
+Targets: at least 90% of same-host plain MLX throughput first; parity with refreshed oMLX on the
+admitted Glimmer profile; beat oMLX in accepted XSH tasks/hour or memory efficiency without
+correctness regressions; long term an MLX-independent substrate for macOS arm64 and Linux musl.
+Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB), heavy GPU runs one at a time per host. Do not
+weaken correctness gates; no live provider calls; weights downloads explicit, digest-verified and
+license-checked; keep oMLX 0.8.8 as rollback.
+
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 
@@ -748,7 +770,7 @@ Milestones 1 and 2 then need a new fresh batch.
 | Critical | XSH ergonomics, diagnostics and exact repairs, the guide and agent skills, real fleet tasks, XSH Code Mode |
 | Parked | Ember, until Luna is really good |
 | Maintenance only | The local Glimmer route |
-| Active (m1-max only) | xinfer ([LAB-2](research/LAB-2-xinfer.md)) |
+| Active (primary) | xinfer, XINF-7 ([LAB-2](research/LAB-2-xinfer.md), [plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md)) |
 | Parked | oMLX, quantization, speculative decoding, other engines |
 
 **Loop.** Generate programs from real tasks. Verify them with independent
