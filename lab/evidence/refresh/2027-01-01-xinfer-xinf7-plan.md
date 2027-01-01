@@ -153,3 +153,39 @@ gates held before throughput claims.
   sets; roadmap and LAB-2 record the delivery.
 - **Still open in lane B:** the real 128K-context run on m1-max (the m1-max checkpoint restore
   and native kit build were in progress on 2027-01-01) and the decode-bottleneck profile/fix.
+
+### 2027-01-01 — lane B: reduced weight-free decode profile (sentry, M5 Max 40-core, shared host)
+
+The full checkpoint was still downloading to m1-max, so the decode gap (2.0 vs 14.6 tok/s at
+16K on M1 Max, 2026-12-28) was profiled with reduced, weight-free XSH scripts that build the same
+op sequence and shapes as `generation.forward_cached` for one decode token at offset 16384 (4
+sliding layers per full-attention layer, bf16 activations, q4 affine weights, synthetic tensors;
+no checkpoint loaded): `xinfer/native/decode_profile.xsh`, `decode_breakdown.xsh`, `decode_qmm.xsh`.
+These are synthetic single-host probes on a loaded shared host (load ~9–11), not controlled
+benchmarks; they indicate where the time goes, not final numbers.
+
+- **Whole token (8 layers, 2 full-attention at 16K):** graph build 4 ms (0.5 ms/layer,
+  ~1500 µs/layer in the earlier 6-layer run), MLX eval 59 ms (7.4 ms/layer), total 63 ms;
+  the 6-layer run was 55 ms (9 build + 46 eval). Extrapolated to 52 layers plus lm_head this is
+  ~420–480 ms/token (2.1–2.4 tok/s), reproducing the measured real decode gap. XSH dispatch and
+  graph construction are a small share (~6–16%); MLX eval dominates.
+- **One-eval qmm at the decode shapes** (8 calls summed, one eval, warm, 4 trials):
+  q/gate/o 4096×6656: 125–167 µs (92–123 GB/s of packed weights); k/v 256×6656: 83 µs
+  (11.5 GB/s: ~80 µs fixed cost per call dominates); up 19968×6656: 333–583 µs (128–224 GB/s);
+  down 6656×19968: 583 µs (128 GB/s); lm_head 202048×6656: 3.0 ms (252 GB/s). Per layer the
+  eight qmms are ~1.5–2.4 ms (five of them are small and carry the ~80 µs fixed cost); the
+  remaining ~2–5 ms/layer is attention (sdpa_windowed, transposes, concat, slice), the four
+  centered norms (each bf16↔f32 casts around ~15 ops), and elementwise ops (~130 tensor ops per
+  layer total).
+- **Ablations (8 layers, single runs, load-noisy):** dropping attention saved ~11 ms (1.4
+  ms/layer); dropping elementwise sigmoid/mul saved ~14 ms (1.75 ms/layer); dropping lm_head
+  saved ~25 ms (the standalone lm_head probe is 3 ms, so this includes in-graph effects and
+  noise); dropping the norms showed no saving in that run (noise). Per-op eval synchronisation
+  costs ~250 µs each (`tensor.eval` calls `mlx_synchronize`), so any path that evals per op pays
+  heavily; `forward_cached` evals once per token. Tiny-node chains (4000 adds) cost 1.75 µs/node.
+- **Targets this points at (to verify on the real model once weights land):** reduce the op
+  count per layer (the 4 centered norms alone are ~60 bf16↔f32 ops/layer and recast per op),
+  fuse the small q/k/v/gate qmms or cut their fixed per-call cost, and check the in-graph
+  behaviour of the 202k-row lm_head. Native compilation in the refreshed XSH pin (commit
+  `07ab3b12`) applies to the XSH side of the same profile; the real A/B is the same-host decode
+  measurement on m1-max against the 2026-12-28 16K arm (2.0 tok/s).
