@@ -189,3 +189,35 @@ benchmarks; they indicate where the time goes, not final numbers.
   behaviour of the 202k-row lm_head. Native compilation in the refreshed XSH pin (commit
   `07ab3b12`) applies to the XSH side of the same profile; the real A/B is the same-host decode
   measurement on m1-max against the 2026-12-28 16K arm (2.0 tok/s).
+
+### 2027-01-01 — lane C (bounded): Marrow donor measured on M5 Max with Blood 0.0.30 (sentry)
+
+The bounded lane C first step: can the Marrow donor (`SyedMuzamilM/marrow` @
+`a2be33a9ba9c6f0e6a55b8e0d5c65948646c4543`, MIT) be built and how do its kernels measure on
+this hardware? The Blood v0.0.30 release (2027-01-01, macOS arm64 tarball, SHA-256 verified)
+builds marrow natively on sentry without changes: `blood build marrow.main -o target/marrow
+--opt 3` → 636,099-byte binary; `./target/marrow info` reports Metal GPU (Apple M5 Max + MPS),
+Accelerate AMX (CBLAS), pure Blood SIMD, peak RSS 14.41 MiB. `./target/marrow bench`
+(small-model suite, synthetic data, no checkpoint):
+
+- Dense FP32 GEMM: 256³ 554 GFLOP/s Metal resident (127 host-copy, 79.8 pure SIMD, 1576 AMX);
+  512³ 1693 GFLOP/s Metal resident (713 host-copy, 74.9 SIMD, 1484 AMX); 1024³ 2833 GFLOP/s
+  Metal resident (1935 host-copy, 2454 AMX).
+- Quantization (512×512, pure Blood SIMD): Q8_0 matmul 0.16 ms (288 KiB, SQNR 45.4 dB);
+  Q4_0 nibble matmul 0.86 ms (160 KiB, SQNR 20.3 dB). No quantized GPU kernels exist in
+  `marrow_gpu/native/marrow_metal.m` (922 lines ObjC+MSL: tiled sgemm, bias_act, rmsnorm,
+  flash_attn, adamw, lion; FP32 only).
+- Footprint: peak RSS 60.78 MiB, Metal pool 23.2 MiB; the arena planner reports 95–97.5%
+  inference activation-memory reduction on a 12-layer D=512 transformer (T=128..1024).
+
+Reading against xinfer's actual decode bottleneck: the dominant decode op is the Q4 affine
+`quantized_matmul` at ~128–224 GB/s (memory-bandwidth bound; see the decode profile above).
+Marrow's GPU kernels are FP32 compute-bound GEMM/norm/attention; its Q4 matmul is CPU SIMD at
+0.86 ms for 512² (~0.6 GFLOP/s, four orders below MLX's qmm bandwidth on the same shapes).
+So a Marrow-derived backend cannot compete as a drop-in on the decode op without new
+quantized Metal kernels, and the transferable design (fusion pass, liveness arena, persistent
+buffer pool) would land as an XSH-level graph/arena layer over the generic tensor interface,
+not a kernel swap. Bounded verdict: donor build measured; no full port started; the one
+cheap, concrete follow-up if lane C is continued is a weight-free comparison of a
+Marrow-style fused bf16 attention/rmsnorm kernel against the MLX ops the profile flags, with
+the arena planner considered for chunked prefill activations.
