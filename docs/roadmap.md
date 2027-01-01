@@ -26,7 +26,7 @@ campaign is [agent-first XSH](#agent-first-xsh).
   code and pins stay, so setup can [restore them](#local-inference-parked).
 - **XSH Singularity delivery is the Lab priority** (Joshua, 2026-12-25). The first Phase III batch is [published and adopted](../lab/evidence/refresh/2026-12-25-singularity-delivery.md) by XTS and Buildlib. Continue with the existing native-program delivery lane after coordinating ownership. Resume at [Singularity delivery](#xsh-singularity-delivery).
 - **Breakthrough research runs alongside delivery** (Joshua, 2026-12-26). One research generation no longer has to ship before the next begins. XSH mainline stays stable; the lab explores what XSH could become, in a substrate track and a language track. See [breakthrough research](#breakthrough-research).
-- **xinfer is the primary engineering investment; XINF-7 is authorized** (Joshua, 2027-01-01): resumed after the 2026-12-26 pause, to make xinfer the engine rather than restore the old oMLX installation. Five lanes run in parallel — A restore/refresh (pinned Glimmer oQ4e + oMLX, 0.8.8 frozen as control), B XINF-7 (128K context and the three Metal equivalence obligations as hard gates, XSH pin refresh, decode profiling/native compilation), C Marrow adaptation via Transfusion into a Marrow-derived tensor backend behind xinfer, D model tournament (Glimmer default; Puli 1.5 memory, Cascade-3 coding challengers), E runtime tournament (oMLX 0.8.8, refreshed oMLX, plain MLX, xinfer+MLX, xinfer+Marrow). Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB) both; larger-memory runs on m1-max, routine builds/tests/profiling on sentry, one heavy GPU benchmark at a time per host. Registered plan, criteria and targets: [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); state and handoff: [LAB-2 / xinfer](research/LAB-2-xinfer.md). Current gap: decode 2.0 vs plain MLX BF16 14.6 tok/s at 16K (7.3x); first milestone is at least 90% of same-host plain MLX throughput.
+- **xinfer is the primary engineering investment; XINF-7 is authorized** (Joshua, 2027-01-01): resumed after the 2026-12-26 pause, to make xinfer the engine rather than restore the old oMLX installation. Owner steering (2027-01-01 22:00Z) trimmed the scope: (1) lane B is the core work — XINF-7 on xinfer+MLX: hard gates are real 128K context and the three Metal equivalence obligations (`4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence`), XSH pin refresh (`ba7e3f2c` -> release-252324ac, 2027-01-01), and profiling/fixing the decode bottleneck (2.0 vs plain MLX BF16 14.6 tok/s at 16K); (2) lane A minimal — restore pinned Glimmer oQ4e + oMLX 0.8.8 on m1-max as working setup/rollback/control, only a quick look at oMLX 0.8.10rc1; (3) lane C bounded — Marrow via Transfusion behind the generic tensor interface, one op path first, measure before a full port; (4) lane D trimmed — Glimmer oQ4e incumbent + Loyal Puli 1.5 ternary as the one bounded challenger; (5) lane E trimmed — plain MLX and refreshed oMLX as references with xinfer+MLX as the candidate. Parked as noted options (not work): Cascade-3, Mistral 5 Nano, Sage-NCP, Glimmer INT4 QAT retest, llama.cpp, WarpGrid 1.0, Oxil. Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB). Registered plan, criteria and targets: [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); state and handoff: [LAB-2 / xinfer](research/LAB-2-xinfer.md).
 - **Parallel research (XLD substrate):** [LAB-9 / xld substrate](research/LAB-9-xld-substrate.md) characterized the XLD runtime-fixture link in XSH (68.2 GB allocated for 36.7 MB input, 73% in three leaf read functions, XSH preparation 209-218 MB peak before the link, reduced XSH/Rust kernels 15-31x fewer Rust allocation bytes and up to 250x wall on a quiet x86_64 host, x86_64 fixture parameterization on threadripper; [evidence](../lab/evidence/refresh/2026-12-25-xld-substrate.md), harness `xld-perf/`).
 - **Parallel research (XLD substrate prototype):** [LAB-10 / xld P0 prototype](research/LAB-10-xld-substrate-prototype.md) froze comprehension- and literal-built lists as copy-on-write shared lists; on the xld fixture this cut execution allocation bytes 68.2 -> 16.4 GB (-75.9%), CPU 50.3 -> 36.7 s (-27%, emit -49.6%) and wall mean -23% with bytes-identical output and peak RSS unchanged; upstream draft PR laputa-systems/xsh#1669 ([evidence](../lab/evidence/refresh/2026-12-25-xld-p0-prototype.md), harness `xld-perf/p0/`).
 - **Parked:** upstream oMLX work, quantization research, speculative decoding, other engines,
@@ -714,18 +714,20 @@ precedes all performance gates.
 ### XINF-7: xinfer optimization campaign (authorized 2027-01-01)
 
 XINF-7 is authorized (Joshua, 2027-01-01) with xinfer as the primary engineering investment. The
-[registered plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md) holds the lane plan,
-benchmark criteria and targets; the [proposal](2026-12-26-xinfer-xinf7-proposal.md) holds the named
-hypotheses (per-op stream wrapper, XSH dispatch per tensor op, handle allocation, mask
-construction, graph fusion, unnecessary sync). Hard gates before throughput claims: real 128K
-context on m1-max and the three open Metal equivalence identities (`4/metal/multi-turn`,
-`5/metal/hot-equivalence`, `5/metal/ssd-equivalence`). Lanes: A restore the pinned Glimmer oQ4e
-baseline and refresh oMLX (0.8.8 frozen control, upstream 0.8.10rc1 to inspect); B XINF-7 gates,
-XSH pin refresh (`ba7e3f2c` -> current release) and decode profiling; C adapt Marrow
-(`SyedMuzamilM/marrow` @ `a2be33a9`) through Transfusion into a Marrow-derived tensor backend
-competing with MLX inside xinfer; D model tournament (Glimmer default; Loyal Puli 1.5 ternary and
-Nemotron Cascade-3 challengers, license and memory reviewed first); E runtime tournament (oMLX
-0.8.8, refreshed oMLX, plain MLX, xinfer+MLX, xinfer+Marrow; llama.cpp/WarpGrid/Oxil later).
+[registered plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md) holds the trimmed lane
+list, benchmark criteria and targets; the [proposal](2026-12-26-xinfer-xinf7-proposal.md) holds
+the named hypotheses (per-op stream wrapper, XSH dispatch per tensor op, handle allocation, mask
+construction, graph fusion, unnecessary sync). Owner steering (2027-01-01 22:00Z) trimmed the
+scope to: lane B first and fully (XINF-7 on xinfer+MLX: real 128K context and the three open Metal
+equivalence identities `4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence`
+as hard gates; XSH pin refresh `ba7e3f2c` -> release-252324ac; decode-bottleneck profile and fix
+against 2.0 vs 14.6 tok/s); lane A minimal (restore pinned Glimmer oQ4e + oMLX 0.8.8 on m1-max as
+control and rollback; quick look whether oMLX 0.8.10rc1 is a drop-in); lane C bounded (adapt
+Marrow `SyedMuzamilM/marrow` @ `a2be33a9` via Transfusion behind xinfer's generic tensor
+interface, one op path first, measure before a full port); lane D trimmed (Glimmer oQ4e incumbent
+plus Loyal Puli 1.5 ternary as the one bounded challenger); lane E trimmed (plain MLX and refreshed
+oMLX as references with xinfer+MLX as the candidate). Parked as noted options, not work:
+Cascade-3, Mistral 5 Nano, Sage-NCP, Glimmer INT4 QAT retest, llama.cpp, WarpGrid 1.0, Oxil.
 Targets: at least 90% of same-host plain MLX throughput first; parity with refreshed oMLX on the
 admitted Glimmer profile; beat oMLX in accepted XSH tasks/hour or memory efficiency without
 correctness regressions; long term an MLX-independent substrate for macOS arm64 and Linux musl.

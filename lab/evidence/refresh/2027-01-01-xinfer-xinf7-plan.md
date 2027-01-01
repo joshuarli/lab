@@ -27,53 +27,55 @@ later numbers append below it. XINF-0 through XINF-6 are closed
   custom Metal kernels are lower priority initially; the XSH graph and its calls are the likely
   cause.
 
-## Lanes
+## Lanes (trimmed by owner steering, 2027-01-01 22:00Z)
 
-Five lanes run in parallel; GPU qualification stays serialized per host.
+The principal cut auxiliary local-inference breadth: focus on what works. Priority order:
 
-- **A — Restore and refresh.** Restore the pinned Muse Glimmer 1.5 30B oQ4e baseline on m1-max
-  (`mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165`, 13
-  files, 20,587,242,527 bytes, digest-verified by `xinfer/native/glimmer_pin_verify.py`).
-  Refresh oMLX: upstream `jundot/omlx` has v0.8.10rc1 (2027-01-01) with Glimmer, speculative
-  decoding and SSD-streamed experts; the lab fork `laputa-systems/omlx` is at 0.8.8
-  (`5a4b2262`) — keep 0.8.8 frozen as the historical control and as rollback. Inspect the upstream
-  diff, pick a pin, record it in `omlx.lock` per [refresh](../../../docs/refresh.md).
-- **B — XINF-7 correctness gates and performance.** Hard gates first: real 128K-context
-  qualification (ceiling enforced since `84de57fe`; run it on m1-max), and close
-  `4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence`. Refresh the XSH pin
-  (`xinfer/native/build.sh` pins `ba7e3f2c`, 2026-12-25; XSH master is `5e35891a`, release
-  `release-b9063095` 2027-01-01, with the recent native compilation work — captured top-level
-  vars, module handles, plain-return errors, recursive frames, duplex poll ~400x faster,
-  BTreeMap) and re-apply `xsh.patch`; profile decode and exploit native compilation. The XINF-7
-  named hypotheses stay (see [the proposal](2026-12-26-xinfer-xinf7-proposal.md)): per-op stream
-  wrapper, XSH interpreter dispatch per tensor op, tensor handle allocation, explicit mask
-  construction, graph fusion/compilation, unnecessary sync.
-- **C — Marrow adaptation.** `SyedMuzamilM/marrow` @
-  `a2be33a9ba9c6f0e6a55b8e0d5c65948646c4543` (MIT, Blood 0.0.30): `marrow_core` (typed tensor
-  substrate), `marrow_quant` (F16/Q4/Q8), `marrow_graph` (operator fusion, liveness, static arena
-  planning), `marrow_nn` (attention, normalization), `marrow_gpu` (Metal/AMX/CUDA/portable SIMD),
-  `marrow_io` (checkpoint serialization); claims 604 KiB binary and 95–97.5% activation-memory
-  reduction on small-model evidence only. Do not build a second server around it: adapt it through
-  Transfusion (`laputa-systems/transfusion` main `89d07813`; `corpus/blood/fleet-mapping.json`
-  maps marrow→xvmm as donor) into a **Marrow-derived tensor backend competing with MLX inside
-  xinfer**, behind the generic tensor/execution interface below xinfer: MLX incumbent vs
-  Marrow-derived XSH+Metal vs portable native SIMD. The end state is the path to removing
-  MLX/MLX-C/Python.
-- **D — Model tournament.** Orthogonal to engine work. Canonical incumbent Glimmer 1.5 30B oQ4e;
-  official Glimmer INT4 QAT checkpoint (retest); Loyal Puli 1.5 30B (LoyalAI, ternary, 6.9 GB,
-  derived from Glimmer, reportedly ~90% of parent average over 7 evals, specialized kernels,
-  nonstandard license — most interesting for xinfer, needs license review before any weight
-  download); Nemotron-Labs Cascade-3 30B-A3B (MoE 3B active, 1M ctx, hybrid Mamba/MoE);
-  Mistral 5 Nano (95B MoE, 6.7B active, 64 GB only at aggressive quant); Sage-NCP-Preview-9B-Agent
-  (bounded scout only). Glimmer stays default until decisively beaten.
-- **E — Runtime tournament.** oMLX 0.8.8 frozen control (P0), refreshed oMLX (P0), plain MLX
-  (P0), xinfer+MLX (P0), xinfer+Marrow-derived (P0), llama.cpp (P1), WarpGrid 1.0 (P1),
-  Oxil latest (P2). Matched workloads only.
+1. **B — XINF-7 on the primary stack (xinfer + MLX): the core work, first and fully.** Hard
+   gates: real 128K-context qualification on m1-max (ceiling enforced since `84de57fe`), and close
+   `4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence`. Refresh the XSH pin
+   (`xinfer/native/build.sh` pinned `ba7e3f2c`, 2026-12-25; refreshed to release
+   `release-252324ac82cf`, 2027-01-01, which carries the native-compilation work: captured
+   top-level vars, module handles, plain-return errors, recursive frames, duplex poll ~400x
+   faster, BTreeMap) with `xsh.patch` re-applied. Profile and fix the decode bottleneck (2.0 vs
+   plain MLX BF16 14.6 tok/s at 16K) — the XINF-7 named hypotheses stay (see [the
+   proposal](2026-12-26-xinfer-xinf7-proposal.md)): per-op stream wrapper, XSH dispatch per tensor
+   op, tensor handle allocation, explicit mask construction, graph fusion/compilation,
+   unnecessary sync.
+2. **A — minimal restore.** Restore the pinned Muse Glimmer 1.5 30B oQ4e baseline and oMLX 0.8.8
+   (`5a4b2262`) on m1-max as the working local setup, rollback and control
+   (`mlx-community/Muse-Glimmer-1.5-30B-oQ4e` @ `a1db109ecb5c61a0d95db69aa093311d5c7a0165`, 13
+   files, 20,587,242,527 bytes, digest-verified by `xinfer/native/glimmer_pin_verify.py`). Only a
+   quick look at whether upstream oMLX 0.8.10rc1 (`2ca3748d6fe5`) is a drop-in upgrade; no
+   upstream archaeology.
+3. **C — Marrow, bounded high-value substrate bet.** `SyedMuzamilM/marrow` @
+   `a2be33a9ba9c6f0e6a55b8e0d5c65948646c4543` (MIT, Blood 0.0.30): `marrow_core` (typed tensor
+   substrate), `marrow_quant` (F16/Q4/Q8), `marrow_graph` (operator fusion, liveness, static arena
+   planning), `marrow_nn` (attention, normalization), `marrow_gpu` (Metal/AMX/CUDA/portable SIMD),
+   `marrow_io` (checkpoint serialization). Adapt it through Transfusion (`laputa-systems/transfusion`
+   main `89d07813`; blood corpus maps `MarrowMC/marrow` → `xvmm`, and `SyedMuzamilM/marrow` is the
+   GPU/ML package) into a Marrow-derived tensor backend competing with MLX inside xinfer, behind
+   the generic tensor/execution interface below xinfer. Bounded: start with the generic tensor
+   interface plus one op path (matmul or attention), measure before committing to a full port.
+   Do not build a second server around it; apply the Transfusion donor policy (GPL/unconfirmed
+   study-only).
+4. **D — trimmed to the incumbent and one challenger.** Glimmer 1.5 30B oQ4e stays the incumbent
+   default; Loyal Puli 1.5 30B (LoyalAI, ternary, 6.9 GB, derived from Glimmer, ~90% of parent
+   average on 7 evals, specialized kernels, nonstandard license) is the single bounded
+   challenger try if kernels and license allow a check.
+5. **E — trimmed to the controls needed to judge xinfer.** Plain MLX and refreshed oMLX as
+   references, with xinfer + MLX as the candidate; matched workloads only.
 
-The end state named by the principal: Glimmer default; Puli challenger for memory; Cascade-3
-challenger for coding; engine eventually xinfer; substrate Marrow-derived; harness XFX (dogfood
-XFX for the local provider once demonstrated instead of continuing the old FX integration);
-evaluation in lab.
+**Parked as noted options (owner steering, 2027-01-01; not work):** Nemotron-Labs Cascade-3
+30B-A3B (model breadth cut), Mistral 5 Nano (needs 64 GB at aggressive quant; breadth cut),
+Sage-NCP-Preview-9B-Agent (scout; breadth cut), Glimmer INT4 QAT retest (incumbent oQ4e covers
+the default; revisit only if oQ4e is challenged), llama.cpp / WarpGrid 1.0 / Oxil (runtime
+breadth cut; controls are plain MLX and refreshed oMLX).
+
+The end state named by the principal: Glimmer default; Puli as the bounded memory challenger;
+engine eventually xinfer; substrate Marrow-derived; harness XFX (dogfood XFX for the local
+provider once demonstrated instead of continuing the old FX integration); evaluation in lab.
+(Cascade-3 as a coding challenger is parked with the trimmed model tournament.)
 
 ## Benchmark criteria (registered)
 
