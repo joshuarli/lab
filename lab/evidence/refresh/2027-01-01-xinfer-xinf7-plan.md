@@ -432,3 +432,33 @@ duration) — short-run, not steady-state. Gap vs xinfer on the same host: prefi
 The server was stopped after the run to free the GPU. Evidence:
 `2027-01-01-xinfer-speed-omlx-0.8.8-2k-16k-sentry.{json,log}`; launcher
 `.work/tmp/xinf7/omlx_serve.sh`, harness `xinfer/native/omlx_speed.py`.
+
+### 2027-01-01 — lane B: op-count experiment — MLX fast.rms_norm (rejected for exactness on centered norms)
+
+Question: can the centered-norm rms f32 chain (10 nodes: mul, sum, scale, from_f32, broadcast,
+add, rsqrt, reshape, broadcast, mul) and the qk-norm chain (12 nodes) be collapsed with one
+`tensor.rms_norm` op over MLX `fast.rms_norm`, keeping the donor-exact numerics? A generic
+`tensor.rms_norm(input, eps)` op was added to the tensor layer (mlx-c `mlx_fast_rms_norm`,
+weightless) and probed on bf16/f32 tensors.
+
+- **Probe equality (sentry, rms_test.xsh, 16384 values):**
+  - bf16 qk norm: previous f32-manual-then-cast vs `fast.rms_norm(bf16)` → max abs 0.0, 0 unequal
+    (also at 50× magnitude) — bit-exact.
+  - centered norm rms in f32: manual chain vs `fast.rms_norm(f32)` → 0 unequal on small values
+    but **634/16384 unequal, max abs 2.38e-7** on large-magnitude activations (1–2 ulp reduction
+    order difference).
+- **Variant A (fast f32 centered rms + fast bf16 qk norm), 16K chunk-64 arm:** prefill 403.5
+  tok/s (40.55 s, was 286.6 / 57.08 s → **+41%**), decode 8.26 tok/s (3.874 s, was 8.02), but
+  against the MLX BF16 reference largest probe-logit difference **0.875** (bound 0.02) and only
+  4/32 greedy tokens equal — **rejected: the 1–2 ulp f32 difference amplifies through 52 layers**.
+- **Variant B (fast bf16 qk norm only, centered norms manual), 16K arm:** exact again (32/32
+  tokens, max diff 0.000), prefill 285.4 tok/s (57.32 s, same as baseline), decode 6.6 tok/s
+  (4.842 s) — no prefill gain and decode slower within host noise (sentry load 8–12 from other
+  agents during the run). Not adopted.
+- **Outcome:** `tensor.rms_norm` and the glimmer fast path were reverted; baseline `161d3bc6`
+  stands. The lever is real (prefill +41%) but needs a fused centered-RMSNorm whose f32
+  reduction order matches the manual formula bit for bit (custom kernel, or precomputing small
+  tensors only saves ~3 nodes of 16). Evidence:
+  `2027-01-01-xinfer-speed-xinfer-16k-fastrms-rejected.jsonl` (A),
+  `2027-01-01-xinfer-speed-xinfer-16k-qknorm-fast-sentry.jsonl` (B).
+
