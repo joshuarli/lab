@@ -117,4 +117,39 @@ gates held before throughput claims.
 
 ## Lane records (append results below this line)
 
-(to be filled as milestones land)
+### 2027-01-01 — lane B: XSH pin refresh and the three Metal equivalence obligations (sentry, M5 Max)
+
+- **XSH pin refresh.** `ba7e3f2c` (2026-12-25) -> `release-252324ac82cfd54fd9cb2679bb10d8d9f5088dab`
+  (2027-01-01). The tarball digest is pinned in `xinfer/native/build.sh`; `xsh.patch` was rebased
+  by a three-way merge of the old patch between the old and new XSH trees. The new tree adds
+  `SharedMap`/`Map` host capabilities, `TypeTag::Tensor` in two matches, an `xsht` surface
+  `Type::Tensor` arm, and `LoweredValue::DenseList`; the patch re-adds the tensor module,
+  `RuntimeOp` variants, docs and signatures, lowered dispatch and host-capability arms on top,
+  and `tensor.rs` `list()` now accepts `List`, `SharedList` and `DenseList`. Commit
+  `07ab3b12` on lab master. `make xinfer-native-build` and `make xinfer-native-check` pass on
+  sentry with the new pin: 65 passed checks; glimmer-bf16 0 failures; tensor-sdpa 536 values 0
+  failures; memory-guard 0 failures (policy=9); ceiling 0 failures (21 checks); log
+  `2027-01-01-xinfer-check-pin252324ac.log`.
+- **`4/metal/multi-turn` delivered.** `stage4.sh gpu` runs the multi-turn identity after the
+  native loop: turn 1 generates a reply on the GPU `mini-s` server; turn 2 sends the same
+  conversation with the decoded reply as the assistant turn and a follow-up user message.
+  Oracle: rebuilds the turn-2 prompt from the turn-1 text (prompt ids equal), rows equal the
+  reference along the candidate's tokens within 2e-2 relative / 5e-2 absolute, greedy picks and
+  the completion document validated. Output: `4/metal/native-loop passed`,
+  `4/metal/multi-turn passed` (`2027-01-01-xinfer-stage4-metal.log`).
+- **`5/metal/hot-equivalence` delivered.** `stage5.sh gpu` runs a first request (cold, commits to
+  the hot pool), then a second request for the same prompt on the same store: matched 12 (block
+  size 6), restored from the hot entries without a reopen (second-run stats hits 2, restored 2,
+  misses 1, blocks 3); tokens equal the cold run and every step row equal within the Metal
+  tolerance, document validated (`2027-01-01-xinfer-stage5-metal.log`).
+- **`5/metal/ssd-equivalence` delivered.** A first request commits blocks to disk; the store
+  reopens from the same root (reopen stats blocks 3, stored 0); the restored request (matched
+  12, restored 2; hits 2, misses 0, stored 0, blocks 3) equals the warm first run: equal tokens
+  and every step row equal within the Metal tolerance, document validated. Output:
+  `5/metal/server-restart passed`, `5/metal/hot-equivalence passed`,
+  `5/metal/ssd-equivalence passed` (`2027-01-01-xinfer-stage5-metal.log`).
+- **Ledger/docs.** `xinfer/cases.txt` `6 pending` now carries only `context-beyond-16k`;
+  `xinfer/gate.py` holds the new ledger hash; addenda in the XINF-4, XINF-5 and XINF-6 closing
+  sets; roadmap and LAB-2 record the delivery.
+- **Still open in lane B:** the real 128K-context run on m1-max (the m1-max checkpoint restore
+  and native kit build were in progress on 2027-01-01) and the decode-bottleneck profile/fix.

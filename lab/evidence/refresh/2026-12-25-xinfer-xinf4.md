@@ -196,3 +196,15 @@ Native code gains no model-specific operation; Python stays offline tooling.
     divergence and drift, not a misreading shared by both. The per-tick
     native decode calls `decode_batch`, which loops lanes (no cross-lane
     tensor batch).
+
+## XINF-7 addendum (append-only, 2027-01-01): `4/metal/multi-turn` delivered
+
+`stage4.sh gpu` now also runs the multi-turn Metal identity on the GPU native `mini-s` server:
+turn 1 generates a reply on the GPU stream; turn 2 sends the same conversation with that decoded
+reply as the assistant turn and a follow-up user message. The oracle rebuilds the turn-2 prompt
+independently from the turn-1 text and checks the prompt ids, compares every step's logits with
+the reference along the candidate's own tokens within the registered Metal tolerance (2e-2
+relative, 5e-2 absolute), checks the greedy picks, and validates the completion document.
+Output on sentry (M5 Max, release kit, 2027-01-01): `4/metal/native-loop passed`,
+`4/metal/multi-turn passed`, `oracle: all groups passed`.
+

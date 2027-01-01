@@ -148,3 +148,18 @@ and memory use, and stats.
   - `cache_files` drops its unused model-id argument; file counts and byte
     sizes are consistency checks (`files == blocks`, `bytes == disk_bytes`)
     while block counts come from the oracle model.
+
+## XINF-7 addendum (append-only, 2027-01-01): `5/metal/hot-equivalence` and `5/metal/ssd-equivalence` delivered
+
+`stage5.sh gpu` now also runs two equivalence identities on the GPU stream:
+- `5/metal/hot-equivalence`: a first request commits blocks to the store's hot pool; a second
+  request for the same prompt on the same store restores the matched prefix from the hot entries
+  without a reopen (matched 12, block size 6; second-run stats hits 2, restored 2) and its
+  tokens equal the cold first run's, with every step row equal within the Metal tolerance.
+- `5/metal/ssd-equivalence`: a first request commits blocks to disk; the store reopens from the
+  same root (reopen stats blocks 3, stored 0), and the restored request (matched 12, restored 2)
+  equals the warm first run: equal tokens and every step row equal within the Metal tolerance.
+Both groups also validate the documents and greedy picks against the reference. Output on sentry
+(M5 Max, release kit, 2027-01-01): `5/metal/server-restart passed`,
+`5/metal/hot-equivalence passed`, `5/metal/ssd-equivalence passed`, `oracle: all groups passed`.
+

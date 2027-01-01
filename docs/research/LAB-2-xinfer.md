@@ -159,3 +159,20 @@ sentry host holds no Xinfer builds or runs.
   `FX_BIN` for the rebuilt FX. Guarded runs need `/usr/bin/env DYLD_LIBRARY_PATH=...`
   because the m1-max shell drops `DYLD_*`; background jobs start through a detached
   launcher (setsid/Popen) since the ssh shell kills plain background jobs.
+
+## XINF-7 progress (2027-01-01)
+
+XINF-7 is authorized and xinfer is the primary engineering investment; the trimmed lane scope,
+criteria and targets are in the [XINF-7 plan](../../../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md).
+Lane B progress on this date: the XSH pin moved from `ba7e3f2c` (2026-12-25) to
+`release-252324ac82cfd54fd9cb2679bb10d8d9f5088dab` (2027-01-01) with `xsh.patch` rebased by a
+three-way merge onto the new tree (the new `SharedMap`/`Map` variants, `TypeTag::Tensor` arms,
+`xsht` surface arm, and `tensor.rs` accepting the new `LoweredValue::DenseList`), and
+`make xinfer-native-check` is green on sentry with the new pin (65 passed checks; glimmer-bf16,
+tensor-sdpa 536 values, memory-guard policy=9, ceiling 21 checks all zero failures). The three
+Metal equivalence obligations are delivered on the GPU stream: `4/metal/multi-turn`
+(`stage4.sh gpu`), `5/metal/hot-equivalence` and `5/metal/ssd-equivalence` (`stage5.sh gpu`) —
+see the addenda in the XINF-4, XINF-5 and XINF-6 closing sets; `xinfer/cases.txt` `6 pending`
+now carries only `context-beyond-16k`. Still open in lane B: the real 128K-context run on
+m1-max and the decode-bottleneck profile/fix (2.0 vs plain MLX BF16 14.6 tok/s at 16K).
+

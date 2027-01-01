@@ -117,6 +117,31 @@ proc run_until_closed(session: prefix_cache.Session, id: Str, device: Str) -> Re
   Ok(s)
 }
 
+type CollectedRun = {session: prefix_cache.Session, rows: List[List[Float]]}
+
+proc run_collected(session: prefix_cache.Session, id: Str, device: Str) -> Result[CollectedRun, Error] {
+  var s = session
+  var rows: List[List[Float]] = []
+  var steps = 0
+  while steps < 100 {
+    let slot = s.server.requests.get(id)?
+    if slot.closed {
+      break
+    }
+    s = prefix_cache.session_tick(s, cfg, false, false, device)?
+    let after = s.server.requests.get(id)?
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and rows.len() == after.gen.tokens.len() {
+      rows += [after.gen.logits]
+    }
+    steps += 1
+  }
+  let slot = s.server.requests.get(id)?
+  if slot.gen.logits.len() > 0 and slot.gen.pending_prompt.len() == 0 and rows.len() == slot.gen.tokens.len() {
+    rows += [slot.gen.logits]
+  }
+  Ok(CollectedRun(session: s, rows: rows))
+}
+
 proc slot_offset(session: prefix_cache.Session, id: Str) -> Result[Int, Error] {
   Ok(session.server.requests.get(id)?.gen.cache.offset)
 }
@@ -847,6 +872,59 @@ if dev == "cpu" {
   emit("metal.after.stats", stats_view(sm2.store))?
   emit("metal.after.step_logits", rows_m)?
   emit("metal.after.events", server.take_events(sm2.server).events)?
+
+  ## Hot (in-memory) restore equivalence: the first request commits blocks into the hot pool;
+  ## a second request for the same prompt on the same store restores the matched prefix from
+  ## the hot entries without a reopen. Output must equal the cold first run.
+  let hot_open = open_case("case-hot", 6, 64, 8, 32, model_id)?
+  var sh = new_server(hot_open.store, "gpu", weights_m, 6, 6)?
+  sh = prefix_cache.session_submit(sh, "h1", bodies.get("mstream")?, cfg, "gpu")?
+  let hot_first = run_collected(sh, "h1", "gpu")?
+  sh = hot_first.session
+  emit("hot.first.tokens", slot_tokens(sh, "h1")?)?
+  emit("hot.first.finish", slot_finish(sh, "h1")?)?
+  emit("hot.first.step_logits", hot_first.rows)?
+  emit("hot.first.stats", stats_view(sh.store))?
+  let hot_first_taken = server.take_events(sh.server)
+  sh = { ...sh, server: hot_first_taken.server }
+  emit("hot.first.events", hot_first_taken.events)?
+  sh = prefix_cache.session_submit(sh, "h2", bodies.get("mstream")?, cfg, "gpu")?
+  emit("hot.submit.matched", sh.matched)?
+  emit("hot.submit.offset", slot_offset(sh, "h2")?)?
+  emit("hot.submit.pending", slot_pending(sh, "h2")?)?
+  let hot_second = run_collected(sh, "h2", "gpu")?
+  sh = hot_second.session
+  emit("hot.second.tokens", slot_tokens(sh, "h2")?)?
+  emit("hot.second.finish", slot_finish(sh, "h2")?)?
+  emit("hot.second.step_logits", hot_second.rows)?
+  emit("hot.second.stats", stats_view(sh.store))?
+  emit("hot.second.events", server.take_events(sh.server).events)?
+
+  ## SSD restore equivalence: after committing to disk and reopening the store, the restored
+  ## request must equal the cold first run of the same store.
+  let ssd_open = open_case("case-ssd", 6, 64, 8, 32, model_id)?
+  var ss = new_server(ssd_open.store, "gpu", weights_m, 6, 6)?
+  ss = prefix_cache.session_submit(ss, "s1", bodies.get("mstream")?, cfg, "gpu")?
+  let ssd_warm = run_collected(ss, "s1", "gpu")?
+  ss = ssd_warm.session
+  emit("ssd.warm.tokens", slot_tokens(ss, "s1")?)?
+  emit("ssd.warm.finish", slot_finish(ss, "s1")?)?
+  emit("ssd.warm.step_logits", ssd_warm.rows)?
+  emit("ssd.warm.stats", stats_view(ss.store))?
+  let store_ssd = prefix_cache.open_store(ssd_open.case_root, "fx", model_id, cfg, 6, 64, 8, 32)?
+  emit("ssd.reopen.stats", stats_view(store_ssd))?
+  var ss2 = new_server(store_ssd, "gpu", weights_m, 6, 6)?
+  ss2 = prefix_cache.session_submit(ss2, "s2", bodies.get("mstream")?, cfg, "gpu")?
+  emit("ssd.submit.matched", ss2.matched)?
+  emit("ssd.submit.offset", slot_offset(ss2, "s2")?)?
+  emit("ssd.submit.pending", slot_pending(ss2, "s2")?)?
+  let ssd_restored = run_collected(ss2, "s2", "gpu")?
+  ss2 = ssd_restored.session
+  emit("ssd.restored.tokens", slot_tokens(ss2, "s2")?)?
+  emit("ssd.restored.finish", slot_finish(ss2, "s2")?)?
+  emit("ssd.restored.step_logits", ssd_restored.rows)?
+  emit("ssd.restored.stats", stats_view(ss2.store))?
+  emit("ssd.restored.events", server.take_events(ss2.server).events)?
 }
 
 root.close()?

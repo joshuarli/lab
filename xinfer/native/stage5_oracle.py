@@ -1213,18 +1213,20 @@ def read_last_logits_check(rep, group, actual, tok, prompt, tokens):
 def check_gpu(records, directory):
     rep = Report()
     group = "5/metal/server-restart"
+    hot_group = "5/metal/hot-equivalence"
+    ssd_group = "5/metal/ssd-equivalence"
     tok = s4.full_tok()
     bodies = json.loads((directory / "bodies.json").read_text())
     req, prompt, cpu_result = expected_gen(tok, bodies["mstream"])
     rel, absolute = 2e-2, 5e-2
     eos = [tok.special["<|eot|>"], tok.special["<|end_of_text|>"]]
 
-    def check_rows(name, rows, tokens):
+    def check_rows(g, name, rows, tokens):
         if not isinstance(rows, list) or not isinstance(tokens, list):
-            rep.check(group, f"{name}.shape", "bad", "lists")
+            rep.check(g, f"{name}.shape", "bad", "lists")
             return False
         if len(rows) != len(tokens) + 1:
-            rep.check(group, f"{name}.row_count", len(rows), len(tokens) + 1)
+            rep.check(g, f"{name}.row_count", len(rows), len(tokens) + 1)
             return False
         model = s3.ReferenceModel(MINI_S, seed=SEED4)
         cache = model.cache()
@@ -1235,35 +1237,35 @@ def check_gpu(records, directory):
         for token in tokens:
             ref_rows.append(model.step(token, cache))
         for i in range(len(tokens) + 1):
-            rep.close(group, f"{name}.row.{i}", rows[i], ref_rows[i], rel, absolute)
+            rep.close(g, f"{name}.row.{i}", rows[i], ref_rows[i], rel, absolute)
         picks = []
         for i in range(len(tokens)):
             top = sorted(range(len(rows[i])), key=lambda k: (-rows[i][k], k))[0]
             picks.append(top)
-        rep.check(group, f"{name}.tokens", tokens, picks)
+        rep.check(g, f"{name}.tokens", tokens, picks)
         return True
 
-    def check_finish(name, rows, tokens, finish, max_tokens):
+    def check_finish(g, name, rows, tokens, finish, max_tokens):
         if len(tokens) == max_tokens:
-            rep.check(group, f"{name}.finish", finish, "length")
+            rep.check(g, f"{name}.finish", finish, "length")
         else:
-            rep.check(group, f"{name}.finish", finish, "stop")
+            rep.check(g, f"{name}.finish", finish, "stop")
             if rows:
                 last = rows[len(tokens)]
                 top = sorted(range(len(last)), key=lambda k: (-last[k], k))[0]
-                rep.check(group, f"{name}.eos", top in eos, True)
+                rep.check(g, f"{name}.eos", top in eos, True)
 
-    def check_doc(name, events, tokens, finish, prompt_len):
+    def check_doc(g, name, events, tokens, finish, prompt_len, request_id="m1"):
         norm = s4.norm_events(events or [])
         if len(norm) != 1 or norm[0][3][0] != "json":
-            rep.check(group, f"{name}.events", norm, "one completion doc")
+            rep.check(g, f"{name}.events", norm, "one completion doc")
             return
         doc = norm[0][3][1]
         s4.validate_completion(doc)
         text = tok.decode(tokens)
         reasoning, content = s4.split_text(text)
         expected_doc = {
-            "id": "chatcmpl-m1", "object": "chat.completion", "model": MODEL,
+            "id": f"chatcmpl-{request_id}", "object": "chat.completion", "model": MODEL,
             "choices": [{"index": 0, "message": {"role": "assistant", "content": content,
                                                  "reasoning_content": reasoning if reasoning else None,
                                                  "tool_calls": None},
@@ -1271,13 +1273,24 @@ def check_gpu(records, directory):
             "usage": {"prompt_tokens": prompt_len, "completion_tokens": len(tokens),
                       "total_tokens": prompt_len + len(tokens)},
         }
-        rep.check(group, f"{name}.doc", doc, expected_doc)
+        rep.check(g, f"{name}.doc", doc, expected_doc)
+
+    def check_equivalence(g, name, restored_rows, restored_tokens, cold_rows, cold_tokens):
+        rep.check(g, f"{name}.tokens_equal", restored_tokens, cold_tokens)
+        if not isinstance(restored_rows, list) or not isinstance(cold_rows, list):
+            rep.check(g, f"{name}.rows_shape", "bad", "lists")
+            return
+        if len(restored_rows) != len(cold_rows):
+            rep.check(g, f"{name}.rows_count", len(restored_rows), len(cold_rows))
+            return
+        for i in range(len(cold_rows)):
+            rep.close(g, f"{name}.equiv.row.{i}", restored_rows[i], cold_rows[i], rel, absolute)
 
     before_tokens = records.get("metal.before.tokens")
     before_rows = records.get("metal.before.step_logits")
-    if check_rows("before", before_rows, before_tokens):
-        check_finish("before", before_rows, before_tokens, records.get("metal.before.finish"), req["max_tokens"])
-        check_doc("before", records.get("metal.before.events"), before_tokens,
+    if check_rows(group, "before", before_rows, before_tokens):
+        check_finish(group, "before", before_rows, before_tokens, records.get("metal.before.finish"), req["max_tokens"])
+        check_doc(group, "before", records.get("metal.before.events"), before_tokens,
                   records.get("metal.before.finish"), len(prompt))
     before_stats = records.get("metal.before.stats", {})
     exp_before = {"hits": 0, "misses": 1, "evictions": 0, "stored": 3, "restored": 0,
@@ -1292,9 +1305,9 @@ def check_gpu(records, directory):
     rep.check(group, "submit.pending", records.get("metal.submit.pending"), len(prompt) - expected_matched)
     after_tokens = records.get("metal.after.tokens")
     after_rows = records.get("metal.after.step_logits")
-    if check_rows("after", after_rows, after_tokens):
-        check_finish("after", after_rows, after_tokens, records.get("metal.after.finish"), req["max_tokens"])
-        check_doc("after", records.get("metal.after.events"), after_tokens,
+    if check_rows(group, "after", after_rows, after_tokens):
+        check_finish(group, "after", after_rows, after_tokens, records.get("metal.after.finish"), req["max_tokens"])
+        check_doc(group, "after", records.get("metal.after.events"), after_tokens,
                   records.get("metal.after.finish"), len(prompt))
         if records.get("metal.after.finish") == "length" and len(after_tokens) != req["max_tokens"]:
             rep.check(group, "after.length", len(after_tokens), req["max_tokens"])
@@ -1306,7 +1319,57 @@ def check_gpu(records, directory):
     exp_after = {"hits": 2, "misses": 0, "evictions": 0, "stored": len(new_blocks), "restored": 2,
                  "corrupt": 0, "invalidated": 0, "blocks": len(stored_before) + len(new_blocks)}
     rep.check(group, "after.stats", stats_without_bytes(after_stats), exp_after)
-    return finish_report(rep, group)
+
+    # Hot (in-memory) restore equivalence: a second request on the same store restores the
+    # matched blocks from the hot entries without a reopen; output must equal the cold first run.
+    matched_blocks = expected_matched // 6
+    hot_first_tokens = records.get("hot.first.tokens")
+    hot_first_rows = records.get("hot.first.step_logits")
+    if check_rows(hot_group, "first", hot_first_rows, hot_first_tokens):
+        check_finish(hot_group, "first", hot_first_rows, hot_first_tokens, records.get("hot.first.finish"),
+                     req["max_tokens"])
+    rep.check(hot_group, "first.stats", stats_without_bytes(records.get("hot.first.stats", {})), exp_before)
+    rep.check(hot_group, "submit.matched", records.get("hot.submit.matched"), expected_matched)
+    rep.check(hot_group, "submit.offset", records.get("hot.submit.offset"), expected_matched)
+    rep.check(hot_group, "submit.pending", records.get("hot.submit.pending"), len(prompt) - expected_matched)
+    hot_second_tokens = records.get("hot.second.tokens")
+    hot_second_rows = records.get("hot.second.step_logits")
+    if check_rows(hot_group, "second", hot_second_rows, hot_second_tokens):
+        check_finish(hot_group, "second", hot_second_rows, hot_second_tokens, records.get("hot.second.finish"),
+                     req["max_tokens"])
+        check_doc(hot_group, "second", records.get("hot.second.events"), hot_second_tokens,
+                  records.get("hot.second.finish"), len(prompt), "h2")
+        check_equivalence(hot_group, "second", hot_second_rows, hot_second_tokens, hot_first_rows, hot_first_tokens)
+    exp_hot_second = {"hits": matched_blocks, "misses": 1, "evictions": 0, "stored": 3,
+                      "restored": matched_blocks, "corrupt": 0, "invalidated": 0, "blocks": 3}
+    rep.check(hot_group, "second.stats", stats_without_bytes(records.get("hot.second.stats", {})), exp_hot_second)
+
+    # SSD restore equivalence: after committing to disk and reopening the store, the restored
+    # request must equal the cold first run of the same store.
+    ssd_warm_tokens = records.get("ssd.warm.tokens")
+    ssd_warm_rows = records.get("ssd.warm.step_logits")
+    if check_rows(ssd_group, "warm", ssd_warm_rows, ssd_warm_tokens):
+        check_finish(ssd_group, "warm", ssd_warm_rows, ssd_warm_tokens, records.get("ssd.warm.finish"), req["max_tokens"])
+    rep.check(ssd_group, "warm.stats", stats_without_bytes(records.get("ssd.warm.stats", {})), exp_before)
+    rep.check(ssd_group, "reopen.stats", stats_without_bytes(records.get("ssd.reopen.stats", {})),
+              {"hits": 0, "misses": 0, "evictions": 0, "stored": 0, "restored": 0,
+               "corrupt": 0, "invalidated": 0, "blocks": 3})
+    rep.check(ssd_group, "submit.matched", records.get("ssd.submit.matched"), expected_matched)
+    rep.check(ssd_group, "submit.offset", records.get("ssd.submit.offset"), expected_matched)
+    rep.check(ssd_group, "submit.pending", records.get("ssd.submit.pending"), len(prompt) - expected_matched)
+    ssd_restored_tokens = records.get("ssd.restored.tokens")
+    ssd_restored_rows = records.get("ssd.restored.step_logits")
+    if check_rows(ssd_group, "restored", ssd_restored_rows, ssd_restored_tokens):
+        check_finish(ssd_group, "restored", ssd_restored_rows, ssd_restored_tokens,
+                     records.get("ssd.restored.finish"), req["max_tokens"])
+        check_doc(ssd_group, "restored", records.get("ssd.restored.events"), ssd_restored_tokens,
+                  records.get("ssd.restored.finish"), len(prompt), "s2")
+        check_equivalence(ssd_group, "restored", ssd_restored_rows, ssd_restored_tokens, ssd_warm_rows, ssd_warm_tokens)
+    exp_ssd_restored = {"hits": matched_blocks, "misses": 0, "evictions": 0, "stored": 0,
+                        "restored": matched_blocks, "corrupt": 0, "invalidated": 0, "blocks": 3}
+    rep.check(ssd_group, "restored.stats", stats_without_bytes(records.get("ssd.restored.stats", {})),
+              exp_ssd_restored)
+    return finish_report(rep, group, hot_group, ssd_group)
 
 
 def finish_report(rep, *groups):

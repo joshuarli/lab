@@ -511,6 +511,73 @@ if dev == "cpu" {
     emit(f"metal.{key}.logits", slot.gen.logits)?
     emit(f"metal.{key}.step_logits", step_rows.get(key) ?? [])?
   }
+
+  ## Multi-turn GPU identity: turn 1 generates a reply on the GPU stream; turn 2 replays the
+  ## conversation with that reply as the assistant turn.
+  var mt = server.start_server("fx", tok, "native", dev, cfg, quant, weights, empty_logits, 8, 1)?
+  mt = server.submit(mt, "mt1", native.bodies.get("n1")?)?
+  var mt1_rows: List[List[Float]] = []
+  var mt1_events: List[server.OutEvent] = []
+  var mt1_steps = 0
+  while mt1_steps < 80 {
+    let slot = mt.requests.get("mt1")?
+    if slot.closed {
+      break
+    }
+    mt = server.tick(mt, false, false)?
+    let taken = server.take_events(mt)
+    mt = taken.server
+    mt1_events += taken.events
+    let after = mt.requests.get("mt1")?
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and mt1_rows.len() == after.gen.tokens.len() {
+      mt1_rows += [after.gen.logits]
+    }
+    mt1_steps += 1
+  }
+  let mt1 = mt.requests.get("mt1")?
+  if mt1.gen.logits.len() > 0 and mt1.gen.pending_prompt.len() == 0 and mt1_rows.len() == mt1.gen.tokens.len() {
+    mt1_rows += [mt1.gen.logits]
+  }
+  emit("multi.turn1.tokens", mt1.gen.tokens)?
+  emit("multi.turn1.finish", mt1.finish_reason)?
+  emit("multi.turn1.step_logits", mt1_rows)?
+  let mt1_text = match tokenizer.decode(tok, mt1.gen.tokens) {
+    Err(_) => "",
+    Ok(value) => value
+  }
+  emit("multi.turn1.text", mt1_text)?
+  let mt2_text = mt1_text.replace("\\", with: "\\\\").replace("\"", with: "\\\"").replace("\n", with: "\\n").replace("\r", with: "\\r").replace("\t", with: "\\t")
+  let mt2_body = "{\"model\":\"fx\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello.\"},{\"role\":\"assistant\",\"content\":\"" + mt2_text + "\"},{\"role\":\"user\",\"content\":\"again\"}],\"stream\":false,\"max_tokens\":5,\"temperature\":0.0}"
+  let mt2_request = server.parse_server_request(mt, mt2_body)?
+  let mt2_prompt = server.request_prompt(tok, mt2_request)?
+  emit("multi.turn2.prompt", mt2_prompt)?
+  mt = server.submit(mt, "mt2", mt2_body)?
+  var mt2_rows: List[List[Float]] = []
+  var mt2_events: List[server.OutEvent] = []
+  var mt2_steps = 0
+  while mt2_steps < 80 {
+    let slot = mt.requests.get("mt2")?
+    if slot.closed {
+      break
+    }
+    mt = server.tick(mt, false, false)?
+    let taken = server.take_events(mt)
+    mt = taken.server
+    mt2_events += taken.events
+    let after = mt.requests.get("mt2")?
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and mt2_rows.len() == after.gen.tokens.len() {
+      mt2_rows += [after.gen.logits]
+    }
+    mt2_steps += 1
+  }
+  let mt2 = mt.requests.get("mt2")?
+  if mt2.gen.logits.len() > 0 and mt2.gen.pending_prompt.len() == 0 and mt2_rows.len() == mt2.gen.tokens.len() {
+    mt2_rows += [mt2.gen.logits]
+  }
+  emit("multi.turn2.tokens", mt2.gen.tokens)?
+  emit("multi.turn2.finish", mt2.finish_reason)?
+  emit("multi.turn2.step_logits", mt2_rows)?
+  emit("multi.turn2.events", mt2_events)?
 }
 
 root.close()?

@@ -383,3 +383,10 @@ host only. What closed the earlier gaps:
   listed, record inaccuracies) were resolved and the fix round re-verified (see the record).
   XINF-7 proposal recorded in [the XINF-7 proposal](2026-12-26-xinfer-xinf7-proposal.md); not
   started.
+
+- 2027-01-01 addendum (XINF-7 lane B): the three obligations carried above
+  (`4/metal/multi-turn`, `5/metal/hot-equivalence`, `5/metal/ssd-equivalence`) are delivered on the
+  GPU stream; see the addenda in the [XINF-4 closing set](2026-12-25-xinfer-xinf4.md) and
+  [XINF-5 closing set](2026-12-25-xinfer-xinf5.md). `6/pending` now carries only
+  `context-beyond-16k`.
+

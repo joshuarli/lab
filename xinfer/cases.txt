@@ -16,4 +16,4 @@
 6 real-short logits greedy cold warm streaming tools tools-followup cancellation
 6 real-manual long-context mixed-lanes ssd-restart memory fx sealed tools-followup
 6 release release-build bf16-exactness fx-turn context-8k context-16k speed-vs-mlx windowed-causal memory-guard ceiling-checks windowed-exact unbounded-causal rss-guard tools-followup ssd-pending context-16k-real host-paired-receipts
-6 pending context-beyond-16k hot-equivalence ssd-equivalence multi-turn
+6 pending context-beyond-16k

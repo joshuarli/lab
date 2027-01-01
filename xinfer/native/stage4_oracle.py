@@ -1745,15 +1745,92 @@ def check_cpu(records: dict, directory: Path) -> int:
     return finish(rep, names)
 
 
+def run_multi_turn(records: dict, rep: Report, directory: Path, group: str, dev: str) -> None:
+    """Multi-turn GPU identity: turn 1 generates a reply on the GPU stream; turn 2 sends the
+    conversation with that reply as the assistant turn, checked against the reference along the
+    candidate's own token sequence within the Metal tolerance."""
+    fake = json.loads((directory / "fake.json").read_text())
+    section = fake["native"]
+    tok = full_tok()
+    rel, absolute = 2e-2, 5e-2
+
+    def check_turn(name: str, prompt: list[int], req: dict) -> str | None:
+        tokens = records.get(f"multi.{name}.tokens")
+        rows = records.get(f"multi.{name}.step_logits")
+        finish = records.get(f"multi.{name}.finish")
+        if not isinstance(tokens, list) or not isinstance(rows, list):
+            rep.check(group, f"{name}.shape", "bad", "tokens and step_logits lists")
+            return None
+        if len(rows) != len(tokens) + 1:
+            rep.check(group, f"{name}.row_count", len(rows), len(tokens) + 1)
+            return None
+        if finish == "length" and len(tokens) != req["max_tokens"]:
+            rep.check(group, f"{name}.length", len(tokens), req["max_tokens"])
+        if finish not in ("length", "stop"):
+            rep.check(group, f"{name}.finish", finish, "length or stop")
+        ref_rows = reference_rows_along(prompt, tokens)
+        for i in range(len(tokens) + 1):
+            rep.close(group, f"{name}.row.{i}", rows[i], ref_rows[i], rel, absolute)
+        for i, token in enumerate(tokens):
+            top = sorted(range(len(rows[i])), key=lambda k: (-rows[i][k], k))[0]
+            rep.check(group, f"{name}.pick.{i}", token, top)
+        text = records.get(f"multi.{name}.text")
+        if text is not None:
+            rep.check(group, f"{name}.text", text, tok.decode(tokens))
+        return tok.decode(tokens)
+
+    status, req1 = parse_chat_request(section["bodies"]["n1"])
+    assert status == "ok", req1
+    pstatus, prompt1 = request_prompt(tok, req1)
+    assert pstatus == "ok", prompt1
+    reply = check_turn("turn1", prompt1, req1)
+
+    turn2 = {
+        "model": MODEL,
+        "messages": [
+            {"role": "user", "content": "Hello."},
+            {"role": "assistant", "content": reply if isinstance(reply, str) else ""},
+            {"role": "user", "content": "again"},
+        ],
+        "stream": False,
+        "max_tokens": 5,
+        "temperature": 0.0,
+    }
+    status2, req2 = parse_chat_request(json.dumps(turn2))
+    assert status2 == "ok", req2
+    pstatus2, prompt2 = request_prompt(tok, req2)
+    assert pstatus2 == "ok", prompt2
+    rep.check(group, "turn2.prompt", records.get("multi.turn2.prompt"), prompt2)
+    content = check_turn("turn2", prompt2, req2)
+    events = norm_events(records.get("multi.turn2.events") or [])
+    if len(events) != 1 or events[0][3][0] != "json":
+        rep.check(group, "turn2.events", events, "one completion doc")
+        return
+    doc = events[0][3][1]
+    validate_completion(doc)
+    if isinstance(content, str):
+        reasoning, text = split_text(content)
+        message = doc["choices"][0]["message"]
+        rep.check(group, "turn2.doc.content", message.get("content"), text)
+        rep.check(group, "turn2.doc.reasoning", message.get("reasoning_content"), reasoning if reasoning else None)
+        rep.check(group, "turn2.doc.finish", doc["choices"][0]["finish_reason"],
+                  records.get("multi.turn2.finish"))
+        rep.check(group, "turn2.doc.id", doc.get("id"), "chatcmpl-mt2")
+
+
 def check_gpu(records: dict, directory: Path) -> int:
     rep = Report()
-    group = "4/metal/native-loop"
-    try:
-        run_native(records, rep, directory, group, "gpu")
-    except Exception as exc:
-        print(f"FAIL {group}: oracle error: {exc!r}")
-        rep.failures[group] = rep.failures.get(group, 0) + 1
-    return finish(rep, [group])
+    groups = ["4/metal/native-loop", "4/metal/multi-turn"]
+    for group, run in [
+        ("4/metal/native-loop", lambda g: run_native(records, rep, directory, g, "gpu")),
+        ("4/metal/multi-turn", lambda g: run_multi_turn(records, rep, directory, g, "gpu")),
+    ]:
+        try:
+            run(group)
+        except Exception as exc:
+            print(f"FAIL {group}: oracle error: {exc!r}")
+            rep.failures[group] = rep.failures.get(group, 0) + 1
+    return finish(rep, groups)
 
 
 def finish(rep: Report, groups: list[str]) -> int:
