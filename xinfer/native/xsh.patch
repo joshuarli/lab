@@ -1,8 +1,10 @@
 diff --git a/build.rs b/build.rs
-index 9df231e..7a5a8af 100644
 --- a/build.rs
 +++ b/build.rs
-@@ -7,0 +8,8 @@ fn main() {
+@@ -5,6 +5,14 @@
+ use xsh_registry::symbols::preloaded_symbol_names;
+ 
+ fn main() {
 +    let base = std::env::current_dir().unwrap().parent().unwrap().to_owned();
 +    println!("cargo:rustc-link-search=native={}/build", base.display());
 +    println!("cargo:rustc-link-search=native={}/mlx/lib", base.display());
@@ -11,11 +13,16 @@ index 9df231e..7a5a8af 100644
 +    println!("cargo:rustc-link-lib=dylib=c++");
 +    println!("cargo:rerun-if-changed=../build/libmlxc.a");
 +    println!("cargo:rerun-if-changed=../mlx/lib/libmlx.dylib");
+     println!("cargo:rerun-if-changed=crates/xsh-registry/src/lib.rs");
+     println!("cargo:rerun-if-changed=crates/xsh-registry/src/errors.rs");
+     println!("cargo:rerun-if-changed=crates/xsh-registry/src/records.rs");
 diff --git a/crates/xsh-registry/src/managed_resource.rs b/crates/xsh-registry/src/managed_resource.rs
-index 8069bb4..0f6bf08 100644
 --- a/crates/xsh-registry/src/managed_resource.rs
 +++ b/crates/xsh-registry/src/managed_resource.rs
-@@ -135,0 +136,7 @@ resource_table! {
+@@ -140,6 +140,13 @@
+         scope_release: ResourceScopeRelease::CloseRoot,
+         with_release: Some(RuntimeOp::SshCloseIfOpen),
+     }),
 +    Tensor => (Type::Tensor, ResourceRule {
 +        kind: ResourceKind::Capability,
 +        consuming: &[ResourceConsumption::Operation(RuntimeOp::TensorClose)],
@@ -23,13 +30,24 @@ index 8069bb4..0f6bf08 100644
 +        scope_release: ResourceScopeRelease::CloseRoot,
 +        with_release: Some(RuntimeOp::TensorCloseIfOpen),
 +    }),
-@@ -229,0 +237 @@ mod tests {
+     SqliteDb => (Type::SqliteDb, ResourceRule {
+         kind: ResourceKind::Capability,
+         consuming: &[ResourceConsumption::Operation(RuntimeOp::SqliteClose)],
+@@ -235,6 +242,7 @@
+                 ManagedResource::FsFile,
+                 ManagedResource::SharedMap,
+                 ManagedResource::SshSession,
 +                ManagedResource::Tensor,
+                 ManagedResource::SqliteDb,
+                 ManagedResource::TcpListener,
+                 ManagedResource::TcpConnection,
 diff --git a/crates/xsh-registry/src/runtime_op.rs b/crates/xsh-registry/src/runtime_op.rs
-index 25d1a5f..a8f2187 100644
 --- a/crates/xsh-registry/src/runtime_op.rs
 +++ b/crates/xsh-registry/src/runtime_op.rs
-@@ -860,0 +861,40 @@ pub enum RuntimeOp {
+@@ -953,4 +953,44 @@
+     DarwinHvGicDestroy,
+     DarwinHvSetSpi,
+     DarwinHvSetIrq,
 +    TensorFromF32,
 +    TensorAdd,
 +    TensorEval,
@@ -70,13 +88,22 @@ index 25d1a5f..a8f2187 100644
 +    TensorSdpa,
 +    TensorRope,
 +    TensorSdpaWindowed,
+ }
 diff --git a/crates/xsh-registry/src/signature/docs.rs b/crates/xsh-registry/src/signature/docs.rs
-index 53093bc..2575604 100644
 --- a/crates/xsh-registry/src/signature/docs.rs
 +++ b/crates/xsh-registry/src/signature/docs.rs
-@@ -188,0 +189 @@ fn module_docs(module: &str) -> ApiDocs {
+@@ -192,6 +192,7 @@
+             "HTTP request, transfer, and connection-pool helpers.",
+             "Network failures remain typed error data. Every HTTP request timeout (timeout, dns_timeout, connect_timeout, tls_timeout, headers_timeout, body_idle_timeout) and a pool's idle_timeout must be positive. HTTPS clients read the optional administrator policy at /etc/laputa/trust-policy: UTF-8 with LF line endings and a final LF, the first line laputa-trust-policy-v1, then a line generation N where N is a positive canonical decimal u64, then zero or more lines blocked-spki-sha256 followed by 64 lowercase hexadecimal digits. Duplicate hashes, unknown lines, CRLF and files larger than 1 MiB fail. XSH does not authenticate the policy or enforce monotonic generations; Laputa authenticates it before it atomically publishes this root-administered file, and Laputa installations must provide it. A truly absent path allows general XSH use; an installed dangling symlink fails. A blocked SHA-256 SPKI digest rejects every supplied peer certificate with that key, including unused intermediates and alternate cross-signed certificates; a custom CA bundle cannot override a block, and blocked anchors are excluded even when the peer omits them from its chain. With a policy installed, tls_verify: false is rejected, because an unverified peer can omit its issuer and hide that issuer's key; without a policy the option remains. Verified TLS keeps hostname and handshake-signature checks. On Linux SSL_CERT_FILE selects the authoritative bundle; otherwise XSH selects the first existing canonical bundle and never scans implicit certificate directories. Directories named by SSL_CERT_DIR add roots from regular files, following symlinks. An unreadable or malformed selected bundle or configured extra root fails closed. macOS uses the native platform verifier unless a CA bundle is selected; supplied peer certificates still follow the SPKI policy, but native anchors the peer omits stay under macOS policy because the platform verifier does not expose its selected anchor, while explicit bundles follow XSH anchor blocks. Custom CA bundles are read when the client is created. The first HTTPS request snapshots the policy and system root bytes. Before each later admission to the HTTP transport, including redirects and pooled connections, XSH compares the current files with that snapshot, and an observed change, removal or malformed replacement permanently rejects further HTTPS requests from that client: recreate the pool with net.close_pool, net.close_all_pools or net.pool, or restart the process, to load new trust. Operations already admitted to the transport may finish, including internal queues, retries, TLS resumption and response streams; operations submitted but not yet admitted must pass the current snapshot check, so immediate cutover requires draining or restarting the workload. Plain HTTP does not load TLS policy or roots. Requests, downloads and uploads use the HTTP proxy that the environment of the call names, by curl's rules: https_proxy or HTTPS_PROXY for https URLs, http_proxy for http URLs, and all_proxy or ALL_PROXY where the variable of the scheme is unset. The lowercase name wins and an empty value counts as unset. HTTP_PROXY is ignored, because a CGI server fills it from a client's request header. no_proxy or NO_PROXY lists hosts, domains with their subdomains, addresses and address ranges that connect directly, or is * for every host. Unlike curl, localhost names and loopback addresses always connect directly. An https request opens a CONNECT tunnel, so TLS, certificate checks and the trust policy apply to the server as without a proxy; for a proxy that issues its own certificates, SSL_CERT_FILE or ca_certificate names a bundle with its CA. An http request is sent to the proxy whole. A user and password in the proxy URL are sent to the proxy only and never appear in an error. Only http:// proxies are supported. A proxy that is unusable, unreachable or refuses the tunnel fails the request with NetError.Connect; XSH never falls back to a direct connection. connect_timeout bounds the connection to the proxy and then its answer. A caller's own Proxy-Authorization header replaces the URL's user and password on a forwarded http request; where the environment names a proxy, that header is dropped from a request that the server itself reads, through a tunnel or directly. The TCP and TLS sockets of net.connect, SSH and DNS queries do not use a proxy. Releases before proxy support connected directly whatever these variables said, so a program that already runs with them set starts using the proxy.",
+         ),
 +        "tensor" => ("Experimental MLX CPU tensors.", "Handles belong to one evaluator. Close invalidates aliases."),
-@@ -591,0 +593,39 @@ fn function_doc(module: &str, function: &str) -> Option<DocRow> {
+         "sqlite" => (
+             "Embedded SQLite databases and transactions.",
+             "Connections are evaluator-owned resources: a handle belongs to its evaluator and cannot be used by another worker. Foreign keys are enabled for every connection. The module does not change the journal or synchronization mode and does not load extensions. busy_timeout bounds lock waiting only; cancellation and within deadlines govern computation. Closing a database rolls back unfinished work, and with releases its database on every exit; cleanup never commits. An adapter error does not undo earlier SQL effects, so use an explicit transaction when a group of statements must be atomic. Operations fail with SqliteError, which carries an operation and a message; engine errors carry SQLite's primary and extended numeric codes where available, and errors raised by the adapter have null codes. External commands may run while a database is open; a child created for a command does not use or close the inherited connection before exec or exit. SQLite may create journal or shared-memory files beside a file database. Typed paths and effects do not provide an operating-system sandbox.",
+@@ -735,6 +736,45 @@
+             "public_key is a DER-encoded PKCS#1 RSAPublicKey, not a certificate or SubjectPublicKeyInfo. A well-formed invalid signature returns Ok(false); a malformed key returns an error.",
+             &["crypto", "rsa", "sha256", "verification", "signature"],
+         )),
 +        ("tensor", "from_f32") => Some(("Copy finite FP32 values.", "Supply positive dimensions, an explicit cpu or gpu device and exactly the dimension product in values.", &["tensor"])),
 +        ("tensor", "from_u32") => Some(("Copy unsigned 32-bit words.", "Supply positive dimensions, an explicit cpu or gpu device, values from 0 to 4294967295 and exactly the dimension product.", &["tensor"])),
 +        ("tensor", "from_le_bytes") => Some(("Copy little-endian tensor bytes.", "Accepts u32, f32, f16 and bf16 with exact count times element width; device is cpu or gpu.", &["tensor"])),
@@ -116,12 +143,16 @@ index 53093bc..2575604 100644
 +        ("tensor", "read_f32") => Some(("Copy FP32 values to a list.", "Requires explicit eval, f32 dtype and finite values.", &["tensor"])),
 +        ("tensor", "read_u32") => Some(("Copy u32 words to a list.", "Requires explicit eval and u32 dtype.", &["tensor"])),
 +        ("tensor", "close") => Some(("Release the handle.", "Closing a second time fails.", &["tensor"])),
+         ("sqlite", "open") => Some((
+             "Opens a file database in the current working-directory scope.",
+             "mode defaults to .Create; .ReadWrite requires an existing database and .ReadOnly cannot write or create. busy_timeout defaults to 5s and accepts zero through 2147483647ms. Paths retain native bytes and are not SQLite URIs. Foreign keys are enabled. The owning scope closes the connection and rolls back unfinished work. Busy timeout bounds lock waiting only.",
 diff --git a/crates/xsh-registry/src/signature/modules.rs b/crates/xsh-registry/src/signature/modules.rs
-index d094ab1..9237df7 100644
 --- a/crates/xsh-registry/src/signature/modules.rs
 +++ b/crates/xsh-registry/src/signature/modules.rs
-@@ -194,0 +195,95 @@ pub(in crate::signature) fn build_api_spec() -> ApiSpec {
-+            ModuleEntry {
+@@ -197,6 +197,101 @@
+             },
+             ModuleEntry { name: "yaml", sig: yaml_module() },
+             ModuleEntry {
 +                name: "tensor",
 +                sig: module_sig(vec![
 +                    ("from_f32", sig(vec![
@@ -216,134 +247,329 @@ index d094ab1..9237df7 100644
 +                    ("close", sig(vec![param("input", Type::Tensor)], result(Type::Unit), false, RuntimeOp::TensorClose)),
 +                ]),
 +            },
++            ModuleEntry {
+                 name: "sqlite",
+                 sig: sqlite_module(),
+             },
 diff --git a/crates/xsh-registry/src/symbols.rs b/crates/xsh-registry/src/symbols.rs
-index d0a35b9..0ef2291 100644
 --- a/crates/xsh-registry/src/symbols.rs
 +++ b/crates/xsh-registry/src/symbols.rs
-@@ -124,0 +125,3 @@ fn collect_type_symbols(ty: &Type, output: &mut BTreeSet<String>) {
+@@ -122,6 +122,9 @@
+             collect_type_symbols(ok, output);
+             collect_type_symbols(err, output);
+         }
 +        Type::Tensor => {
 +            output.insert("Tensor".to_string());
 +        }
-@@ -366,0 +370 @@ mod tests {
+         Type::SqliteDb => {
+             output.insert("SqliteDb".to_string());
+         }
+@@ -366,6 +369,7 @@
+             | Type::SharedMap
+             | Type::SshSession
+             | Type::SqliteDb
 +            | Type::Tensor
+             | Type::TcpListener
+             | Type::TcpConnection
+             | Type::UdpSocket
 diff --git a/crates/xsh-registry/src/types.rs b/crates/xsh-registry/src/types.rs
-index 19c4e89..1f5d5e7 100644
 --- a/crates/xsh-registry/src/types.rs
 +++ b/crates/xsh-registry/src/types.rs
-@@ -64,0 +65 @@ builtin_type_names!(
+@@ -62,6 +62,7 @@
+     (RelPath, "RelPath"),
+     (Result, "Result"),
+     (SqliteDb, "SqliteDb"),
 +    (Tensor, "Tensor"),
-@@ -135,0 +137 @@ pub enum Type {
+     (TcpListener, "TcpListener"),
+     (TcpConnection, "TcpConnection"),
+     (UdpSocket, "UdpSocket"),
+@@ -134,6 +135,7 @@
+     FsFile,
+     SshSession,
+     SqliteDb,
 +    Tensor,
-@@ -171 +173 @@ impl Type {
+     TcpListener,
+     TcpConnection,
+     UdpSocket,
+@@ -170,7 +172,7 @@
+             | Self::Bytes | Self::Digest | Self::FsTree | Self::Regex | Self::Path | Self::Status
+             | Self::EnvPathList | Self::Error | Self::ProcessError | Self::ErrorFamily(_)
+             | Self::Enum(_) | Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsLock | Self::FsFile
 -            | Self::SshSession | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection
 +            | Self::SshSession | Self::Tensor | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection
+             | Self::SharedMap | Self::Unit | Self::RelPath => false,
+         }
+     }
 diff --git a/crates/xsht/src/api.rs b/crates/xsht/src/api.rs
-index d3bded6..1d470d5 100644
 --- a/crates/xsht/src/api.rs
 +++ b/crates/xsht/src/api.rs
-@@ -993,0 +994 @@ fn render_type(ty: &Type) -> String {
+@@ -992,6 +992,7 @@
+         Type::FsLock => "FsLock".to_string(),
+         Type::SshSession => "SshSession".to_string(),
+         Type::SqliteDb => "SqliteDb".to_string(),
 +        Type::Tensor => "Tensor".to_string(),
+         Type::TcpListener => "TcpListener".to_string(),
+         Type::TcpConnection => "TcpConnection".to_string(),
+         Type::UdpSocket => "UdpSocket".to_string(),
+diff --git a/crates/xsht/src/cli/surface.rs b/crates/xsht/src/cli/surface.rs
+--- a/crates/xsht/src/cli/surface.rs
++++ b/crates/xsht/src/cli/surface.rs
+@@ -1479,6 +1479,9 @@
+         Type::Regex => {
+             forms.insert("Regex".to_string());
+         }
++        Type::Tensor => {
++            forms.insert("Tensor".to_string());
++        }
+         Type::Path => {
+             forms.insert("Path".to_string());
+         }
 diff --git a/src/modules/signature.rs b/src/modules/signature.rs
-index 69aa67a..72686ef 100644
 --- a/src/modules/signature.rs
 +++ b/src/modules/signature.rs
-@@ -1061,0 +1062 @@ pub(crate) fn convert_type(ty: &xsh_registry::types::Type) -> Type {
+@@ -1052,6 +1052,7 @@
+         xsh_registry::types::Type::SharedMap => Type::SharedMap,
+         xsh_registry::types::Type::SshSession => Type::SshSession,
+         xsh_registry::types::Type::SqliteDb => Type::SqliteDb,
 +        xsh_registry::types::Type::Tensor => Type::Tensor,
-diff --git a/src/runtime/eval.rs b/src/runtime/eval.rs
-index 656ac60..4c87928 100644
---- a/src/runtime/eval.rs
-+++ b/src/runtime/eval.rs
-@@ -21 +21 @@ use crate::runtime::value::{
--    AbortSignal, CommandPlan, DigestValue, DurationValue, ErrorContext, FloatValue, FsFileValue, FsLockValue, FsRootValue, SshSessionValue, SqliteDbValue, NetSocketValue,
-+    AbortSignal, CommandPlan, DigestValue, DurationValue, ErrorContext, FloatValue, FsFileValue, FsLockValue, FsRootValue, SshSessionValue, SqliteDbValue, TensorValue, NetSocketValue,
-@@ -2118,0 +2119 @@ enum LoweredType {
-+    Tensor,
-@@ -2664,0 +2666 @@ enum LoweredValue {
-+    Tensor(TensorValue),
-@@ -3032,0 +3035 @@ impl PartialEq for LoweredValue {
-+            (Self::Tensor(left), Self::Tensor(right)) => left == right,
-@@ -3581,0 +3585 @@ impl LoweredValue {
-+            Self::Tensor(value) => Value::Tensor(value),
-@@ -4641 +4645,3 @@ struct OwnedHostCapability { owner_scope: u64, value: HostCapability }
--enum HostCapability { Root(Box<FsRootHandle>), File(std::fs::File), Lock(std::fs::File), Sqlite(crate::modules::sqlite::Database), Socket(crate::modules::net_socket::NetSocket) }
-+enum HostCapability { Tensor(tensor::Tensor), Root(Box<FsRootHandle>), File(std::fs::File), Lock(std::fs::File), Sqlite(crate::modules::sqlite::Database), Socket(crate::modules::net_socket::NetSocket) }
-+
-+mod tensor;
-@@ -9055,0 +9062,3 @@ impl Evaluator {
-+            LoweredValue::Tensor(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
-+                self.collect_capability(handle.id, worklist);
-+            }
-@@ -9115,0 +9125,3 @@ impl Evaluator {
-+                Value::Tensor(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
-+                    self.collect_capability(handle.id, worklist);
-+                }
-diff --git a/src/runtime/eval/indexed/full.rs b/src/runtime/eval/indexed/full.rs
-index f805a33..681a472 100644
---- a/src/runtime/eval/indexed/full.rs
-+++ b/src/runtime/eval/indexed/full.rs
-@@ -1366 +1366 @@ fn link_plain_type(ty: &Type) -> bool {
--        | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::SqliteDb
-+        | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb
-@@ -7776,0 +7777 @@ pub(in crate::runtime::eval) fn lowered_type_to_type(ty: LoweredType) -> Option<
-+        LoweredType::Tensor => Type::Tensor,
-@@ -7918,0 +7920 @@ pub(in crate::runtime::eval) fn lowered_type_for_type(ty: &Type) -> Option<Lower
-+        Type::Tensor => LoweredType::Tensor,
-@@ -10006 +10008 @@ impl<'a> FullDecoder<'a> {
--            | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::SqliteDb | Type::TcpListener
-+            | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener
-@@ -25233,0 +25236 @@ lowered_value_schema! {
-+        | Self::Tensor(_)
+         xsh_registry::types::Type::TcpListener => Type::TcpListener,
+         xsh_registry::types::Type::TcpConnection => Type::TcpConnection,
+         xsh_registry::types::Type::UdpSocket => Type::UdpSocket,
 diff --git a/src/runtime/eval/indexed/full/program_image.rs b/src/runtime/eval/indexed/full/program_image.rs
-index 2df51da..6d544f1 100644
 --- a/src/runtime/eval/indexed/full/program_image.rs
 +++ b/src/runtime/eval/indexed/full/program_image.rs
-@@ -861,0 +862 @@ image_unit_enums! {
+@@ -1273,6 +1273,7 @@
+         EnvPathList, Error, ErrorFamily, ErrorVariant, ErrorFacet, ProcessError, Function, Command, ProcessHandle, NetJob, FsRoot,
+         FsFile, Unit, Tag, Optional, UInt, ErasedRecord, DynamicModule, ExactModule, Union, Callable, Validated, Nominal, Set, Bounded,
+         FsLock, SchemeCallable, SshSession, SqliteDb, TcpListener, TcpConnection, UdpSocket, HttpStream, Http2Connection, SharedMap,
 +        Tensor,
-@@ -1806,0 +1808 @@ image_type! {
-+    Tensor = 54,
+     }
+     crate::runtime::eval::indexed::full::schema::FullSchemeTypeTag {
+         Ground, SchemeCallable, Parameter, Callable, List, Map, Stream, Set, Result, Optional, Record, Union, Validated,
+@@ -2327,6 +2328,7 @@
+     Callable(callable) = 43, SchemeCallable(id) = 44, Validated(validated) = 45, SqliteDb = 46,
+     TcpListener = 47, TcpConnection = 48,
+     UdpSocket = 49, FsTree = 50, HttpStream = 51, Http2Connection = 52, FsFile = 53, SharedMap = 54,
++    Tensor = 55,
+ }
+ 
+ #[test]
 diff --git a/src/runtime/eval/indexed/full/verify_schemes.rs b/src/runtime/eval/indexed/full/verify_schemes.rs
-index 5090be5..c17c4d5 100644
 --- a/src/runtime/eval/indexed/full/verify_schemes.rs
 +++ b/src/runtime/eval/indexed/full/verify_schemes.rs
-@@ -6630 +6630 @@ fn runtime_complete_check_type(
+@@ -6677,7 +6677,7 @@
+         | Type::SharedMap
+         | Type::FsLock
+         | Type::SshSession
 -        | Type::SqliteDb
 +        | Type::Tensor | Type::SqliteDb
+         | Type::TcpListener
+         | Type::TcpConnection
+         | Type::UdpSocket
+diff --git a/src/runtime/eval/indexed/full.rs b/src/runtime/eval/indexed/full.rs
+--- a/src/runtime/eval/indexed/full.rs
++++ b/src/runtime/eval/indexed/full.rs
+@@ -1389,7 +1389,7 @@
+ fn link_plain_type(ty: &Type) -> bool {
+     if matches!(ty, Type::Callable(_) | Type::SchemeCallable(_) | Type::Function(_) | Type::Module(_) | Type::DynamicModule | Type::Stream(_) | Type::EnvPathList
+         | Type::BuiltinParameter(_) | Type::Inference(_) | Type::Unknown | Type::Invalid | Type::Command | Type::ProcessHandle | Type::NetJob
+-        | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::SqliteDb
++        | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb
+         | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection) || ty.contains_inference() || ty.contains_recovery() {
+         return false;
+     }
+@@ -8111,6 +8111,7 @@
+         LoweredType::FsLock => Type::FsLock,
+         LoweredType::SshSession => Type::SshSession,
+         LoweredType::SqliteDb => Type::SqliteDb,
++        LoweredType::Tensor => Type::Tensor,
+         LoweredType::TcpListener => Type::TcpListener,
+         LoweredType::TcpConnection => Type::TcpConnection,
+         LoweredType::UdpSocket => Type::UdpSocket,
+@@ -8254,6 +8255,7 @@
+         Type::FsLock => LoweredType::FsLock,
+         Type::SshSession => LoweredType::SshSession,
+         Type::SqliteDb => LoweredType::SqliteDb,
++        Type::Tensor => LoweredType::Tensor,
+         Type::TcpListener => LoweredType::TcpListener,
+         Type::TcpConnection => LoweredType::TcpConnection,
+         Type::UdpSocket => LoweredType::UdpSocket,
+@@ -8326,6 +8328,7 @@
+         TypeTag::NetJob => LoweredType::NetJob,
+         TypeTag::FsRoot => LoweredType::FsRoot,
+         TypeTag::FsFile => LoweredType::FsFile,
++        TypeTag::Tensor => LoweredType::Tensor,
+         TypeTag::SharedMap => LoweredType::SharedMap,
+         TypeTag::FsLock => LoweredType::FsLock,
+         TypeTag::SshSession => LoweredType::SshSession,
+@@ -10546,7 +10549,7 @@
+     fn holds_scoped_value(&self, ty: &Type, enums: &mut Vec<Name>) -> bool {
+         match ty {
+             Type::Stream(_) | Type::Module(_) | Type::DynamicModule | Type::Function(_) | Type::Callable(_) | Type::SchemeCallable(_)
+-            | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::SqliteDb | Type::TcpListener
++            | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener
+             | Type::TcpConnection | Type::UdpSocket | Type::HttpStream | Type::Http2Connection => true,
+             Type::List(item) | Type::Set(item) | Type::Optional(item) => self.holds_scoped_value(item, enums),
+             Type::Map(key, value) | Type::Result(key, value) => self.holds_scoped_value(key, enums) || self.holds_scoped_value(value, enums),
+@@ -25927,6 +25930,7 @@
+         | Self::FsLock(_)
+         | Self::SshSession(_)
+         | Self::SqliteDb(_)
++        | Self::Tensor(_)
+         | Self::NetSocket(_)
+         | Self::Stream(_)
+         | Self::Callable(_)
 diff --git a/src/runtime/eval/indexed/semantic.rs b/src/runtime/eval/indexed/semantic.rs
-index 904c4ad..719b8ee 100644
 --- a/src/runtime/eval/indexed/semantic.rs
 +++ b/src/runtime/eval/indexed/semantic.rs
-@@ -182,0 +183 @@ pub(super) enum TypeTag {
+@@ -188,6 +188,7 @@
+     SchemeCallable,
+     SshSession,
+     SqliteDb,
 +    Tensor,
-@@ -220,0 +222 @@ impl TypeTag {
+     TcpListener,
+     TcpConnection,
+     UdpSocket,
+@@ -227,6 +228,7 @@
+                 | Self::FsLock
+                 | Self::SshSession
+                 | Self::SqliteDb
 +                | Self::Tensor
-@@ -966,0 +969 @@ impl SemanticPools {
+                 | Self::TcpListener
+                 | Self::TcpConnection
+                 | Self::UdpSocket
+@@ -1153,6 +1155,7 @@
+             TypeTag::FsLock => Type::FsLock,
+             TypeTag::SshSession => Type::SshSession,
+             TypeTag::SqliteDb => Type::SqliteDb,
 +            TypeTag::Tensor => Type::Tensor,
-@@ -1115,0 +1119 @@ impl SemanticPools {
+             TypeTag::TcpListener => Type::TcpListener,
+             TypeTag::TcpConnection => Type::TcpConnection,
+             TypeTag::UdpSocket => Type::UdpSocket,
+@@ -1303,6 +1306,7 @@
+             TypeTag::FsLock => Some("FsLock"),
+             TypeTag::SshSession => Some("SshSession"),
+             TypeTag::SqliteDb => Some("SqliteDb"),
 +            TypeTag::Tensor => Some("Tensor"),
-@@ -1762,0 +1767 @@ impl SemanticPoolBuilder {
+             TypeTag::TcpListener => Some("TcpListener"),
+             TypeTag::TcpConnection => Some("TcpConnection"),
+             TypeTag::UdpSocket => Some("UdpSocket"),
+@@ -1952,6 +1956,7 @@
+             Type::FsLock => scalar(TypeTag::FsLock),
+             Type::SshSession => scalar(TypeTag::SshSession),
+             Type::SqliteDb => scalar(TypeTag::SqliteDb),
 +            Type::Tensor => scalar(TypeTag::Tensor),
+             Type::TcpListener => scalar(TypeTag::TcpListener),
+             Type::TcpConnection => scalar(TypeTag::TcpConnection),
+             Type::UdpSocket => scalar(TypeTag::UdpSocket),
+diff --git a/src/runtime/eval/indexed/semantic_match.rs b/src/runtime/eval/indexed/semantic_match.rs
+--- a/src/runtime/eval/indexed/semantic_match.rs
++++ b/src/runtime/eval/indexed/semantic_match.rs
+@@ -327,6 +327,7 @@
+             TypeTag::NetJob => Ok(value.scalar_type() == Some(Type::NetJob)),
+             TypeTag::FsRoot => Ok(value.scalar_type() == Some(Type::FsRoot)),
+             TypeTag::FsFile => Ok(value.scalar_type() == Some(Type::FsFile)),
++            TypeTag::Tensor => Ok(value.scalar_type() == Some(Type::Tensor)),
+             TypeTag::SharedMap => Ok(value.scalar_type() == Some(Type::SharedMap)),
+             TypeTag::FsLock => Ok(value.scalar_type() == Some(Type::FsLock)),
+             TypeTag::SshSession => Ok(value.scalar_type() == Some(Type::SshSession)),
 diff --git a/src/runtime/eval/lowered_ops.rs b/src/runtime/eval/lowered_ops.rs
-index d5ed3ae..9c1c963 100644
 --- a/src/runtime/eval/lowered_ops.rs
 +++ b/src/runtime/eval/lowered_ops.rs
-@@ -1252,0 +1253 @@ pub(super) fn lowered_value_matches(kind: LoweredType, value: &LoweredValue) ->
+@@ -1379,6 +1379,7 @@
+             | (LoweredType::FsLock, LoweredValue::FsLock(_))
+             | (LoweredType::SshSession, LoweredValue::SshSession(_))
+             | (LoweredType::SqliteDb, LoweredValue::SqliteDb(_))
 +            | (LoweredType::Tensor, LoweredValue::Tensor(_))
-@@ -1324,0 +1326 @@ pub(super) fn lowered_type_name(kind: LoweredType) -> &'static str {
+             | (LoweredType::Stream, LoweredValue::Stream(_))
+             | (LoweredType::Error, LoweredValue::Error(_))
+             | (LoweredType::Record, LoweredValue::Record(_))
+@@ -1452,6 +1453,7 @@
+         LoweredType::FsLock => "FsLock",
+         LoweredType::SshSession => "SshSession",
+         LoweredType::SqliteDb => "SqliteDb",
 +        LoweredType::Tensor => "Tensor",
-@@ -1382,0 +1385 @@ pub(super) fn lowered_value_from_runtime(value: &Value, kind: LoweredType) -> Op
+         LoweredType::TcpListener => "TcpListener",
+         LoweredType::TcpConnection => "TcpConnection",
+         LoweredType::UdpSocket => "UdpSocket",
+@@ -1511,6 +1513,7 @@
+         (LoweredType::FsLock, Value::FsLock(value)) => Some(LoweredValue::FsLock(value.clone())),
+         (LoweredType::SshSession, Value::SshSession(value)) => Some(LoweredValue::SshSession(*value)),
+         (LoweredType::SqliteDb, Value::SqliteDb(value)) => Some(LoweredValue::SqliteDb(value.clone())),
 +        (LoweredType::Tensor, Value::Tensor(value)) => Some(LoweredValue::Tensor(value.clone())),
-@@ -1440,0 +1444 @@ pub(super) fn lowered_value_from_runtime_any(value: &Value) -> Option<LoweredVal
+         (kind, Value::NetSocket(value)) if kind == socket_lowered_type(&value.endpoint) => Some(LoweredValue::NetSocket(value.clone())),
+         (LoweredType::Stream, Value::Stream(value)) => Some(LoweredValue::Stream(value.clone())),
+         (LoweredType::Function(kind), Value::Callable(value)) if kind == value.kind() => Some(LoweredValue::Callable(value.clone())),
+@@ -1570,6 +1573,7 @@
+         Value::FsLock(value) => Some(LoweredValue::FsLock(value.clone())),
+         Value::SshSession(value) => Some(LoweredValue::SshSession(*value)),
+         Value::SqliteDb(value) => Some(LoweredValue::SqliteDb(value.clone())),
 +        Value::Tensor(value) => Some(LoweredValue::Tensor(value.clone())),
-@@ -1610,0 +1615 @@ pub(super) fn lowered_binding_for_kind(value: &LoweredValue, kind: LoweredType)
+         Value::NetSocket(value) => Some(LoweredValue::NetSocket(value.clone())),
+         Value::Stream(value) => Some(LoweredValue::Stream(value.clone())),
+         Value::Callable(value) => Some(LoweredValue::Callable(value.clone())),
+@@ -1744,6 +1748,7 @@
+         | (LoweredType::FsLock, LoweredValue::FsLock(_))
+         | (LoweredType::SshSession, LoweredValue::SshSession(_))
+         | (LoweredType::SqliteDb, LoweredValue::SqliteDb(_))
 +        | (LoweredType::Tensor, LoweredValue::Tensor(_))
+         | (LoweredType::Stream, LoweredValue::Stream(_))
+         | (
+             LoweredType::Record,
+diff --git a/src/runtime/eval/lowered_run/module_fs.rs b/src/runtime/eval/lowered_run/module_fs.rs
+--- a/src/runtime/eval/lowered_run/module_fs.rs
++++ b/src/runtime/eval/lowered_run/module_fs.rs
+@@ -70,7 +70,7 @@
+                         None => lowered_result_err_value(
+                             RuntimeError::new("fs-root", "root handle is not active").with_span(span),
+                         ),
+-                        Some(super::super::HostCapability::File(_) | super::super::HostCapability::Map(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsRoot identity names a root"),
++                        Some(super::super::HostCapability::File(_) | super::super::HostCapability::Map(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Tensor(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsRoot identity names a root"),
+                     }
+                 }
+                 None => lowered_result_err_value(
+@@ -670,7 +670,7 @@
+             }
+             let file = match self.take_host_capability(index) {
+                 Some(super::super::HostCapability::Lock(file)) => file,
+-                Some(super::super::HostCapability::Root(_) | super::super::HostCapability::File(_) | super::super::HostCapability::Map(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsLock identity names a lock"),
++                Some(super::super::HostCapability::Root(_) | super::super::HostCapability::File(_) | super::super::HostCapability::Map(_) | super::super::HostCapability::Tensor(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsLock identity names a lock"),
+                 None => {
+                     if op == RuntimeOp::FsUnlockIfHeld {
+                         return Ok(ControlFlow::Continue(lowered_result_ok(LoweredValue::Unit)));
+@@ -715,7 +715,7 @@
+                     None => Ok(ControlFlow::Continue(lowered_result_err_value(
+                         RuntimeError::new("fs-file", "file handle is not active").with_span(span),
+                     ))),
+-                    Some(super::super::HostCapability::Root(_) | super::super::HostCapability::Map(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsFile identity names an open file"),
++                    Some(super::super::HostCapability::Root(_) | super::super::HostCapability::Map(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Tensor(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsFile identity names an open file"),
+                 };
+             }
+             let operation = match op {
+@@ -953,6 +953,7 @@
+                         super::super::HostCapability::Root(_)
+                         | super::super::HostCapability::File(_)
+                         | super::super::HostCapability::Lock(_)
++                        | super::super::HostCapability::Tensor(_)
+                         | super::super::HostCapability::Sqlite(_)
+                         | super::super::HostCapability::Socket(_),
+                     ) => unreachable!("SharedMap identity names a mapping"),
 diff --git a/src/runtime/eval/lowered_run.rs b/src/runtime/eval/lowered_run.rs
-index 8ea8f7a..e612be3 100644
 --- a/src/runtime/eval/lowered_run.rs
 +++ b/src/runtime/eval/lowered_run.rs
-@@ -4174 +4174 @@ fn lowered_fs_root_dir<'a>(
--        super::HostCapability::File(_) | super::HostCapability::Lock(_) | super::HostCapability::Sqlite(_) | super::HostCapability::Socket(_) => {
-+        super::HostCapability::File(_) | super::HostCapability::Lock(_) | super::HostCapability::Tensor(_) | super::HostCapability::Sqlite(_) | super::HostCapability::Socket(_) => {
-@@ -7473,0 +7474,11 @@ impl Evaluator {
+@@ -4578,7 +4578,7 @@
+     };
+     match &slot.value {
+         super::HostCapability::Root(root) => Ok(root.root()),
+-        super::HostCapability::File(_) | super::HostCapability::Map(_) | super::HostCapability::Lock(_) | super::HostCapability::Sqlite(_) | super::HostCapability::Socket(_) => {
++        super::HostCapability::File(_) | super::HostCapability::Map(_) | super::HostCapability::Lock(_) | super::HostCapability::Tensor(_) | super::HostCapability::Sqlite(_) | super::HostCapability::Socket(_) => {
+             Err(RuntimeError::new("fs-root", "root handle is not active").with_span(span))
+         }
+     }
+@@ -8434,6 +8434,17 @@
+                 | RuntimeOp::DarwinHvGicDestroy
+                 | RuntimeOp::DarwinHvSetSpi
+                 | RuntimeOp::DarwinHvSetIrq => return self.eval_lowered_darwin_hv(op, values, span),
 +            callable; RuntimeOp::TensorFromF32 | RuntimeOp::TensorFromU32 | RuntimeOp::TensorFromLeBytes | RuntimeOp::TensorLoadSafetensors | RuntimeOp::TensorAdd | RuntimeOp::TensorSub | RuntimeOp::TensorMul | RuntimeOp::TensorDiv | RuntimeOp::TensorMatmul | RuntimeOp::TensorScale | RuntimeOp::TensorAstype | RuntimeOp::TensorReshape | RuntimeOp::TensorTranspose | RuntimeOp::TensorBroadcastTo | RuntimeOp::TensorSlice | RuntimeOp::TensorConcatenate | RuntimeOp::TensorNegative | RuntimeOp::TensorExp | RuntimeOp::TensorLog | RuntimeOp::TensorSqrt | RuntimeOp::TensorRsqrt | RuntimeOp::TensorRepeat | RuntimeOp::TensorTanh | RuntimeOp::TensorSigmoid | RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax | RuntimeOp::TensorDequantize | RuntimeOp::TensorQuantizedMatmul | RuntimeOp::TensorSdpa | RuntimeOp::TensorSdpaWindowed | RuntimeOp::TensorRope | RuntimeOp::TensorEval | RuntimeOp::TensorShape | RuntimeOp::TensorDtype | RuntimeOp::TensorDevice | RuntimeOp::TensorRead | RuntimeOp::TensorReadU32 | RuntimeOp::TensorClose | RuntimeOp::TensorCloseIfOpen => {
 +                self.service_pending_signal(span)?;
 +                let result = self.tensor_call(op, &values.0);
@@ -355,43 +581,140 @@ index 8ea8f7a..e612be3 100644
 +                    }
 +                }));
 +            }
-diff --git a/src/runtime/eval/lowered_run/module_fs.rs b/src/runtime/eval/lowered_run/module_fs.rs
-index df1f1f7..5025706 100644
---- a/src/runtime/eval/lowered_run/module_fs.rs
-+++ b/src/runtime/eval/lowered_run/module_fs.rs
-@@ -73 +73 @@ impl Evaluator {
--                        Some(super::super::HostCapability::File(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsRoot identity names a root"),
-+                        Some(super::super::HostCapability::File(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Tensor(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsRoot identity names a root"),
-@@ -673 +673 @@ impl Evaluator {
--                Some(super::super::HostCapability::Root(_) | super::super::HostCapability::File(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsLock identity names a lock"),
-+                Some(super::super::HostCapability::Root(_) | super::super::HostCapability::File(_) | super::super::HostCapability::Tensor(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsLock identity names a lock"),
-@@ -718 +718 @@ impl Evaluator {
--                    Some(super::super::HostCapability::Root(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsFile identity names an open file"),
-+                    Some(super::super::HostCapability::Root(_) | super::super::HostCapability::Lock(_) | super::super::HostCapability::Tensor(_) | super::super::HostCapability::Sqlite(_) | super::super::HostCapability::Socket(_)) => unreachable!("FsFile identity names an open file"),
+             callable; RuntimeOp::SqliteOpen | RuntimeOp::SqliteMemory => return self.eval_lowered_sqlite_open(op, values, span),
+             callable; RuntimeOp::SqliteExecute | RuntimeOp::SqliteQuery | RuntimeOp::SqliteBegin | RuntimeOp::SqliteCommit | RuntimeOp::SqliteRollback | RuntimeOp::SqliteInTransaction | RuntimeOp::SqliteClose | RuntimeOp::SqliteCloseIfOpen => return self.eval_lowered_sqlite_call(op, values, span),
+             callable; RuntimeOp::NetRequest if values.len() == 1 => return self.eval_lowered_net_request_values(values, span),
 diff --git a/src/runtime/eval/modules.rs b/src/runtime/eval/modules.rs
-index 73bda56..1b39b8b 100644
 --- a/src/runtime/eval/modules.rs
 +++ b/src/runtime/eval/modules.rs
-@@ -606,0 +607 @@ pub(super) fn encode_cache_key_value(value: &Value) -> Result<String, &'static s
+@@ -610,6 +610,7 @@
+         Value::FsLock(_) => return Err("FsLock"),
+         Value::SshSession(_) => return Err("SshSession"),
+         Value::SqliteDb(_) => return Err("SqliteDb"),
 +        Value::Tensor(_) => return Err("Tensor"),
+         Value::FsTree(_) => return Err("FsTree"),
+         Value::NetSocket(socket) => return Err(socket.endpoint.type_name()),
+         Value::Unit => return Err("Unit"),
 diff --git a/src/runtime/eval/type_view.rs b/src/runtime/eval/type_view.rs
-index 592dff4..dfdbf72 100644
 --- a/src/runtime/eval/type_view.rs
 +++ b/src/runtime/eval/type_view.rs
-@@ -123,0 +124 @@ impl<'a> ValueView<'a> {
+@@ -123,6 +123,7 @@
+                 Value::FsLock(_) => Type::FsLock,
+                 Value::SshSession(_) => Type::SshSession,
+                 Value::SqliteDb(_) => Type::SqliteDb,
 +                Value::Tensor(_) => Type::Tensor,
-@@ -155,0 +157 @@ impl<'a> ValueView<'a> {
+                 Value::NetSocket(socket) => socket.endpoint.value_type(),
+                 Value::Unit => Type::Unit,
+                 Value::Tag { type_name, .. } => Type::Tag(*type_name),
+@@ -156,6 +157,7 @@
+                 LoweredValue::FsLock(_) => Type::FsLock,
+                 LoweredValue::SshSession(_) => Type::SshSession,
+                 LoweredValue::SqliteDb(_) => Type::SqliteDb,
 +                LoweredValue::Tensor(_) => Type::Tensor,
-@@ -461 +463 @@ pub(super) fn value_matches_type_with_contract_paths(
--        | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection
-+        | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection
+                 LoweredValue::NetSocket(socket) => socket.endpoint.value_type(),
+                 LoweredValue::Unit => Type::Unit,
+                 LoweredValue::Tag(tag) => Type::Tag(tag.type_name),
+@@ -463,7 +465,7 @@
+         Type::Null | Type::Bool | Type::Int | Type::Float | Type::Duration
+         | Type::Str | Type::Bytes | Type::Digest | Type::FsTree | Type::Regex | Type::Path
+         | Type::Status | Type::ProcessError | Type::Function(_) | Type::Command | Type::ProcessHandle | Type::NetJob
+-        | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection
++        | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection
+         | Type::Unit | Type::Tag(_) => value.scalar_type().as_ref() == Some(ty),
+         Type::EnvPathList => accepts_contract(value, RetainedValueContract::EnvironmentPathList, path),
+         Type::List(item) => match value {
+diff --git a/src/runtime/eval.rs b/src/runtime/eval.rs
+--- a/src/runtime/eval.rs
++++ b/src/runtime/eval.rs
+@@ -17,7 +17,7 @@
+ };
+ use xsh_registry::managed_resource::ResourceKind;
+ use crate::runtime::value::{
+-    AbortSignal, CommandPlan, DigestValue, DurationValue, ErrorContext, FloatValue, FsFileValue, SharedMapValue, FsLockValue, FsRootValue, SshSessionValue, SqliteDbValue, NetSocketValue,
++    AbortSignal, CommandPlan, DigestValue, DurationValue, ErrorContext, FloatValue, FsFileValue, SharedMapValue, FsLockValue, FsRootValue, SshSessionValue, SqliteDbValue, TensorValue, NetSocketValue,
+     CallableValue, EnvPathListSnapshot, FunctionName, NetJobValue, PathValue, ProcessHandleValue, RecordMap, RegexValue, ResultValue,
+     RuntimeError, StreamOwner, StreamSource, StreamValue, Value,
+ };
+@@ -1965,6 +1965,7 @@
+     FsLock,
+     SshSession,
+     SqliteDb,
++    Tensor,
+     TcpListener,
+     TcpConnection,
+     UdpSocket,
+@@ -2749,6 +2750,7 @@
+     FsLock(Box<FsLockValue>),
+     SshSession(SshSessionValue),
+     SqliteDb(SqliteDbValue),
++    Tensor(TensorValue),
+     NetSocket(Box<NetSocketValue>),
+     Stream(Box<StreamValue>),
+     Callable(CallableValue),
+@@ -3210,6 +3212,7 @@
+             (Self::FsFile(left), Self::FsFile(right)) => left == right,
+             (Self::SharedMap(left), Self::SharedMap(right)) => left == right,
+             (Self::SqliteDb(left), Self::SqliteDb(right)) => left == right,
++            (Self::Tensor(left), Self::Tensor(right)) => left == right,
+             (Self::NetSocket(left), Self::NetSocket(right)) => left == right,
+             (Self::FsLock(left), Self::FsLock(right)) => left == right,
+             (Self::Stream(left), Self::Stream(right)) => left == right,
+@@ -4016,6 +4019,7 @@
+             Self::FsLock(value) => Value::FsLock(value),
+             Self::SshSession(value) => Value::SshSession(value),
+             Self::SqliteDb(value) => Value::SqliteDb(value),
++            Self::Tensor(value) => Value::Tensor(value),
+             Self::NetSocket(value) => Value::NetSocket(value),
+             Self::Stream(value) => Value::Stream(value),
+             Self::Callable(value) => Value::Callable(value),
+@@ -5149,8 +5153,10 @@
+ /// belongs to the live slot, so aliases cannot disagree about their lifetime.
+ struct OwnedHostCapability { owner_scope: u64, value: HostCapability }
+ 
+-enum HostCapability { Root(Box<FsRootHandle>), File(std::fs::File), Map(crate::modules::fs::SharedMapping), Lock(std::fs::File), Sqlite(crate::modules::sqlite::Database), Socket(crate::modules::net_socket::NetSocket) }
++enum HostCapability { Tensor(tensor::Tensor), Root(Box<FsRootHandle>), File(std::fs::File), Map(crate::modules::fs::SharedMapping), Lock(std::fs::File), Sqlite(crate::modules::sqlite::Database), Socket(crate::modules::net_socket::NetSocket) }
+ 
++mod tensor;
++
+ #[derive(Clone)]
+ enum OwnedHostResource { Process(u64), Net(u64), Capability(usize), Ssh(u64) }
+ 
+@@ -9710,6 +9716,9 @@
+             LoweredValue::SharedMap(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
+                 self.collect_capability(handle.id, worklist);
+             }
++            LoweredValue::Tensor(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
++                self.collect_capability(handle.id, worklist);
++            }
+             LoweredValue::SqliteDb(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
+                 self.collect_capability(handle.id, worklist);
+             }
+@@ -9771,6 +9780,9 @@
+                     self.collect_capability(handle.id, worklist);
+                 }
+                 Value::SharedMap(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
++                    self.collect_capability(handle.id, worklist);
++                }
++                Value::Tensor(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
+                     self.collect_capability(handle.id, worklist);
+                 }
+                 Value::SqliteDb(handle) if Arc::ptr_eq(&handle.owner, &self.resource_owner) => {
 diff --git a/src/runtime/value.rs b/src/runtime/value.rs
-index 9fe23b9..0e86bd9 100644
 --- a/src/runtime/value.rs
 +++ b/src/runtime/value.rs
-@@ -993,0 +994 @@ pub enum Value {
+@@ -998,6 +998,7 @@
+     FsLock(Box<FsLockValue>),
+     SshSession(SshSessionValue),
+     SqliteDb(SqliteDbValue),
 +    Tensor(TensorValue),
-@@ -1246,0 +1248,13 @@ impl Eq for SqliteDbValue {}
+     NetSocket(Box<NetSocketValue>),
+     Unit,
+     Tag {
+@@ -1275,6 +1276,19 @@
+     }
+ }
+ impl Eq for SqliteDbValue {}
++
 +#[derive(Clone, Debug)]
 +pub struct TensorValue {
 +    pub(crate) id: i64,
@@ -404,90 +727,184 @@ index 9fe23b9..0e86bd9 100644
 +    }
 +}
 +impl Eq for TensorValue {}
-+
+ 
+ /// A live network connection of this evaluator. The fields of its endpoint were
+ /// read when it was opened, so they stay readable after it is closed.
 diff --git a/src/sema/check/expr.rs b/src/sema/check/expr.rs
-index bd8493f..7f2a1be 100644
 --- a/src/sema/check/expr.rs
 +++ b/src/sema/check/expr.rs
-@@ -2308 +2308 @@ impl Checker {
--            Some(Type::Status | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::SqliteDb
-+            Some(Type::Status | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb
-@@ -2338,0 +2339,4 @@ impl Checker {
-+            if matches!(expected, Some(Type::Tensor)) {
-+                self.error(span, "Tensor is opaque. Use tensor.from_f32", DiagnosticCode::CheckTypeMismatch);
+@@ -2314,7 +2314,7 @@
+         }
+         if matches!(
+             expected,
+-            Some(Type::Status | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::SqliteDb
++            Some(Type::Status | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb
+                 | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection)
+         ) {
+             for field in fields {
+@@ -2343,6 +2343,10 @@
+             }
+             if matches!(expected, Some(Type::FsLock)) {
+                 self.error(span, "`FsLock` is an opaque runtime capability and cannot be constructed with a record literal; obtain it from `fs.lock`", DiagnosticCode::CheckTypeMismatch);
 +                return Type::Unknown;
 +            }
++            if matches!(expected, Some(Type::Tensor)) {
++                self.error(span, "Tensor is opaque. Use tensor.from_f32", DiagnosticCode::CheckTypeMismatch);
+                 return Type::Unknown;
+             }
+             if matches!(expected, Some(Type::SqliteDb)) {
 diff --git a/src/sema/check/resource.rs b/src/sema/check/resource.rs
-index 8a9d9d5..0166443 100644
 --- a/src/sema/check/resource.rs
 +++ b/src/sema/check/resource.rs
-@@ -377,0 +378 @@ impl Analyzer<'_> {
+@@ -376,6 +376,7 @@
+             Type::FsLock => ManagedResource::FsLock,
+             Type::SshSession => ManagedResource::SshSession,
+             Type::SqliteDb => ManagedResource::SqliteDb,
 +            Type::Tensor => ManagedResource::Tensor,
+             Type::TcpListener => ManagedResource::TcpListener,
+             Type::TcpConnection => ManagedResource::TcpConnection,
+             Type::UdpSocket => ManagedResource::UdpSocket,
 diff --git a/src/sema/check/stream_origins.rs b/src/sema/check/stream_origins.rs
-index 627feb2..7ebc722 100644
 --- a/src/sema/check/stream_origins.rs
 +++ b/src/sema/check/stream_origins.rs
-@@ -1946 +1946 @@ fn type_may_carry_stream_origin(ty: &Type) -> bool {
--        | Type::NetJob | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection | Type::Unit => false,
-+        | Type::NetJob | Type::FsRoot | Type::FsFile | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection | Type::Unit => false,
+@@ -1944,7 +1944,7 @@
+         Type::Null | Type::Bool | Type::Int | Type::UInt | Type::Float | Type::Duration | Type::Str | Type::Bytes
+         | Type::Digest | Type::FsTree | Type::Regex | Type::Path | Type::Status | Type::EnvPathList | Type::Error | Type::ErrorFamily(_)
+         | Type::ErrorVariant { .. } | Type::ErrorFacet(_) | Type::ProcessError | Type::Command | Type::ProcessHandle
+-        | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection | Type::Unit => false,
++        | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection | Type::Unit => false,
+         Type::List(item) | Type::Set(item) | Type::Optional(item) => type_may_carry_stream_origin(item),
+         Type::Map(_, item) => type_may_carry_stream_origin(item),
+         Type::Result(ok, error) => type_may_carry_stream_origin(ok) || type_may_carry_stream_origin(error),
 diff --git a/src/sema/constants.rs b/src/sema/constants.rs
-index d769a35..4eec4c7 100644
 --- a/src/sema/constants.rs
 +++ b/src/sema/constants.rs
-@@ -4631,0 +4632 @@ enum ValueClass {
+@@ -4630,6 +4630,7 @@
+     Http2Connection,
+     SshSession,
+     SqliteDb,
 +    Tensor,
-@@ -4692,0 +4694 @@ fn value_classes(ty: &Type) -> Option<Vec<ValueClass>> {
+ }
+ 
+ /// `None` means any value may fit: `Any`, rigid type parameters, and types
+@@ -4692,6 +4693,7 @@
+         Type::Http2Connection => ValueClass::Http2Connection,
+         Type::SshSession => ValueClass::SshSession,
+         Type::SqliteDb => ValueClass::SqliteDb,
 +        Type::Tensor => ValueClass::Tensor,
+         Type::EnvPathList => ValueClass::EnvPathList,
+         Type::Module(_) | Type::DynamicModule => ValueClass::Module,
+         Type::Tag(name) => ValueClass::Tag(*name),
 diff --git a/src/sema/json_schema.rs b/src/sema/json_schema.rs
-index 6949227..32aeaae 100644
 --- a/src/sema/json_schema.rs
 +++ b/src/sema/json_schema.rs
-@@ -134 +134 @@ fn keywords(ty: &Type, enums: &PreparedWireEnums) -> Result<Keywords, NoJsonForm
+@@ -132,7 +132,7 @@
+         | Type::FsLock
+         | Type::FsTree
+         | Type::SshSession
 -        | Type::SqliteDb
 +        | Type::Tensor | Type::SqliteDb
+         | Type::TcpListener
+         | Type::TcpConnection
+         | Type::UdpSocket
 diff --git a/src/sema/scheme_callable.rs b/src/sema/scheme_callable.rs
-index 904e193..1aba405 100644
 --- a/src/sema/scheme_callable.rs
 +++ b/src/sema/scheme_callable.rs
-@@ -270 +270 @@ impl SchemeCallableRebaser {
+@@ -267,7 +267,7 @@
+                 | Type::DynamicModule | Type::Status | Type::EnvPathList | Type::Error | Type::ErrorFamily(_)
+                 | Type::ErrorVariant { .. } | Type::ErrorFacet(_) | Type::ProcessError | Type::Function(_)
+                 | Type::Command | Type::ProcessHandle | Type::NetJob | Type::FsRoot | Type::FsFile | Type::SharedMap | Type::FsLock
 -                | Type::SshSession | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection | Type::Unit | Type::Tag(_))
 +                | Type::SshSession | Type::Tensor | Type::SqliteDb | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection | Type::Unit | Type::Tag(_))
-diff --git a/src/sema/types.rs b/src/sema/types.rs
-index c21b46b..3b5a4a8 100644
---- a/src/sema/types.rs
-+++ b/src/sema/types.rs
-@@ -136,0 +137 @@ pub enum Type {
-+    Tensor,
-@@ -967 +968 @@ impl Type {
--            | Self::Command | Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsLock | Self::FsFile | Self::SshSession | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::Unit | Self::Tag(_) => {}
-+            | Self::Command | Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsLock | Self::FsFile | Self::SshSession | Self::Tensor | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::Unit | Self::Tag(_) => {}
-@@ -1233,0 +1235 @@ impl Type {
-+            BuiltinTypeName::Tensor => Self::Tensor,
-@@ -1278,0 +1281 @@ impl Type {
-+            Self::Tensor => Some(BuiltinTypeName::Tensor),
-@@ -1889,0 +1893 @@ impl Type {
-+            Self::Tensor => Some("Tensor".to_string()),
-@@ -1996,0 +2001 @@ impl fmt::Display for Type {
-+            Self::Tensor => write!(f, "Tensor"),
+             { return; }
+             match self.ty_at_depth(ty, source, depth + 1) {
+                 Ok(mapped) => *ty = mapped,
 diff --git a/src/sema/types/resource.rs b/src/sema/types/resource.rs
-index e8bf16c..b360523 100644
 --- a/src/sema/types/resource.rs
 +++ b/src/sema/types/resource.rs
-@@ -12 +12 @@ impl Type {
--                Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsFile | Self::FsLock | Self::SshSession | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::Stream(_) => {
-+                Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsFile | Self::FsLock | Self::SshSession | Self::Tensor | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::Stream(_) => {
+@@ -9,7 +9,7 @@
+         let mut current = self;
+         loop {
+             match current {
+-                Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsFile | Self::SharedMap | Self::FsLock | Self::SshSession | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::Stream(_) => {
++                Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsFile | Self::SharedMap | Self::FsLock | Self::SshSession | Self::Tensor | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::Stream(_) => {
+                     return true;
+                 }
+                 Self::List(item) | Self::Set(item) | Self::Optional(item) => {
 diff --git a/src/sema/types/typing_corpus.rs b/src/sema/types/typing_corpus.rs
-index b5ca2ee..130a923 100644
 --- a/src/sema/types/typing_corpus.rs
 +++ b/src/sema/types/typing_corpus.rs
-@@ -214 +214 @@ impl Encoder {
+@@ -211,7 +211,7 @@
+ 
+     fn ty(&mut self, ty: &Type, out: &mut String) -> Option<()> {
+         let primitive = match ty {
 -            Type::BuiltinParameter(_) | Type::Inference(_) | Type::Unknown | Type::Invalid | Type::SqliteDb | Type::FsTree
 +            Type::BuiltinParameter(_) | Type::Inference(_) | Type::Unknown | Type::Invalid | Type::Tensor | Type::SqliteDb | Type::FsTree
+             | Type::TcpListener | Type::TcpConnection | Type::UdpSocket | Type::HttpStream| Type::Http2Connection => {
+                 return None;
+             }
+diff --git a/src/sema/types.rs b/src/sema/types.rs
+--- a/src/sema/types.rs
++++ b/src/sema/types.rs
+@@ -135,6 +135,7 @@
+     SharedMap,
+     SshSession,
+     SqliteDb,
++    Tensor,
+     TcpListener,
+     TcpConnection,
+     UdpSocket,
+@@ -965,7 +966,7 @@
+             | Self::Str | Self::Bytes | Self::Digest | Self::FsTree | Self::Regex | Self::Path | Self::ErasedRecord
+             | Self::DynamicModule | Self::Status | Self::EnvPathList | Self::Error | Self::ErrorFamily(_)
+             | Self::ErrorVariant { .. } | Self::ErrorFacet(_) | Self::ProcessError | Self::Function(_) | Self::SchemeCallable(_)
+-            | Self::Command | Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsLock | Self::FsFile | Self::SshSession | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::SharedMap | Self::Unit | Self::Tag(_) => {}
++            | Self::Command | Self::ProcessHandle | Self::NetJob | Self::FsRoot | Self::FsLock | Self::FsFile | Self::SshSession | Self::Tensor | Self::SqliteDb | Self::TcpListener | Self::TcpConnection | Self::UdpSocket | Self::HttpStream| Self::Http2Connection | Self::SharedMap | Self::Unit | Self::Tag(_) => {}
+         }
+     }
+ 
+@@ -1233,6 +1234,7 @@
+             BuiltinTypeName::SharedMap => Self::SharedMap,
+             BuiltinTypeName::SshSession => Self::SshSession,
+             BuiltinTypeName::SqliteDb => Self::SqliteDb,
++            BuiltinTypeName::Tensor => Self::Tensor,
+             BuiltinTypeName::TcpListener => Self::TcpListener,
+             BuiltinTypeName::TcpConnection => Self::TcpConnection,
+             BuiltinTypeName::UdpSocket => Self::UdpSocket,
+@@ -1279,6 +1281,7 @@
+             Self::SharedMap => Some(BuiltinTypeName::SharedMap),
+             Self::SshSession => Some(BuiltinTypeName::SshSession),
+             Self::SqliteDb => Some(BuiltinTypeName::SqliteDb),
++            Self::Tensor => Some(BuiltinTypeName::Tensor),
+             Self::TcpListener => Some(BuiltinTypeName::TcpListener),
+             Self::TcpConnection => Some(BuiltinTypeName::TcpConnection),
+             Self::UdpSocket => Some(BuiltinTypeName::UdpSocket),
+@@ -1921,6 +1924,7 @@
+             Self::SharedMap => Some("SharedMap".to_string()),
+             Self::SshSession => Some("SshSession".to_string()),
+             Self::SqliteDb => Some("SqliteDb".to_string()),
++            Self::Tensor => Some("Tensor".to_string()),
+             Self::TcpListener => Some("TcpListener".to_string()),
+             Self::TcpConnection => Some("TcpConnection".to_string()),
+             Self::UdpSocket => Some("UdpSocket".to_string()),
+@@ -2029,6 +2033,7 @@
+             Self::SharedMap => write!(f, "SharedMap"),
+             Self::SshSession => write!(f, "SshSession"),
+             Self::SqliteDb => write!(f, "SqliteDb"),
++            Self::Tensor => write!(f, "Tensor"),
+             Self::TcpListener => write!(f, "TcpListener"),
+             Self::TcpConnection => write!(f, "TcpConnection"),
+             Self::UdpSocket => write!(f, "UdpSocket"),
 diff --git a/src/syntax/effects.rs b/src/syntax/effects.rs
-index 178f041..92f532b 100644
 --- a/src/syntax/effects.rs
 +++ b/src/syntax/effects.rs
-@@ -55,0 +56,3 @@ pub fn module_call_effects(module: &str, function: &str) -> Option<&'static [Eff
+@@ -53,6 +53,9 @@
+ 
+ /// The effects of a nonpure module overload, if it has a classification.
+ pub fn module_call_effects(module: &str, function: &str) -> Option<&'static [Effect]> {
 +    if module == "tensor" {
 +        return Some(&[Effect::Io]);
 +    }
+     module_call_effects_for(module, function, cfg!(target_os = "linux"))
+ }
+ 

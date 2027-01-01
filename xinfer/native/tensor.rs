@@ -1402,10 +1402,11 @@ fn quant_options(bits: i64, group_size: i64) -> Checked<(OptionalInt, OptionalIn
         OptionalInt { value: group_size as i32, has_value: true }))
 }
 
-fn list(arg: Option<&V>) -> Checked<&[V]> {
+fn list(arg: Option<&V>) -> Checked<Vec<V>> {
     match arg {
-        Some(V::List(items)) => Ok(items),
-        Some(V::SharedList(items)) => Ok(items),
+        Some(V::List(items)) => Ok(items.clone()),
+        Some(V::SharedList(items)) => Ok(items.as_ref().clone()),
+        Some(V::DenseList(dense)) => Ok(dense.to_values()),
         _ => Err(Fault::List),
     }
 }
@@ -1493,9 +1494,9 @@ impl Evaluator {
             return Ok(V::Str(Arc::from(device.name())));
         }
         let tensor = match op {
-            RuntimeOp::TensorFromF32 => Tensor::from_f32(list(arg(0))?, list(arg(1))?, text(arg(2))?)?,
-            RuntimeOp::TensorFromU32 => Tensor::from_u32(list(arg(0))?, list(arg(1))?, text(arg(2))?)?,
-            RuntimeOp::TensorFromLeBytes => Tensor::from_le_bytes(list(arg(0))?, text(arg(1))?, bytes(arg(2))?, text(arg(3))?)?,
+            RuntimeOp::TensorFromF32 => Tensor::from_f32(&list(arg(0))?, &list(arg(1))?, text(arg(2))?)?,
+            RuntimeOp::TensorFromU32 => Tensor::from_u32(&list(arg(0))?, &list(arg(1))?, text(arg(2))?)?,
+            RuntimeOp::TensorFromLeBytes => Tensor::from_le_bytes(&list(arg(0))?, text(arg(1))?, bytes(arg(2))?, text(arg(3))?)? ,
             RuntimeOp::TensorLoadSafetensors => {
                 let Some(V::FsRoot(root)) = arg(0) else { return Err(Fault::Handle) };
                 if !Arc::ptr_eq(&root.owner, &self.resource_owner) {
@@ -1545,9 +1546,9 @@ impl Evaluator {
                 let dtype = dtype_from(text(arg(1))?)?;
                 self.tensor(self.tensor_index(arg(0))?)?.astype(dtype)?
             }
-            RuntimeOp::TensorReshape => self.tensor(self.tensor_index(arg(0))?)?.reshape(list(arg(1))?)?,
-            RuntimeOp::TensorTranspose => self.tensor(self.tensor_index(arg(0))?)?.transpose(list(arg(1))?)?,
-            RuntimeOp::TensorBroadcastTo => self.tensor(self.tensor_index(arg(0))?)?.broadcast_to(list(arg(1))?)?,
+            RuntimeOp::TensorReshape => self.tensor(self.tensor_index(arg(0))?)?.reshape(&list(arg(1))?)? ,
+            RuntimeOp::TensorTranspose => self.tensor(self.tensor_index(arg(0))?)?.transpose(&list(arg(1))?)? ,
+            RuntimeOp::TensorBroadcastTo => self.tensor(self.tensor_index(arg(0))?)?.broadcast_to(&list(arg(1))?)? ,
             RuntimeOp::TensorSlice => {
                 let (Some(V::Int(axis)), Some(V::Int(start)), Some(V::Int(stop))) = (arg(1), arg(2), arg(3)) else {
                     return Err(Fault::Axis);
@@ -1558,7 +1559,7 @@ impl Evaluator {
                 let items = list(arg(0))?;
                 let axis = match arg(1) { Some(V::Int(value)) => *value, _ => return Err(Fault::Axis) };
                 let mut indices = Vec::with_capacity(items.len());
-                for item in items {
+                for item in &items {
                     indices.push(self.tensor_index(Some(item))?);
                 }
                 let mut parts = Vec::with_capacity(indices.len());

@@ -5,7 +5,7 @@ root=$PWD
 native=$root/xinfer/native
 export TMPDIR="$root/.work/tmp"
 work=$TMPDIR/xinfer-native
-export XSH_SOURCE_REVISION=ba7e3f2ce8bb3d7f5c5b855e8fe7761cdfe15c44
+export XSH_SOURCE_REVISION=252324ac82cfd54fd9cb2679bb10d8d9f5088dab
 export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4
 mkdir -p "$work"
 shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
@@ -73,7 +73,7 @@ case "$1" in
 esac
 
 shasum -a 256 -c <<'HASHES'
-85198f41b0915af4a8eb1076d6bb42bc36ec9dfa66b8d7779bd1ad410d9e1b13  xsh.tar.gz
+9e3389ebf30a5ba9e1c71c51e9d2bfaf1a7d1e8e764a51d9ddaabf57cd8ae943  xsh.tar.gz
 e8d73bed53523e617eec26b6f896f1d70c31dde1ffb610b4efaba2cdfe365a28  mlx-c.tar.gz
 94b91ccb496760bf0f72e0a8f766fadd020c2772ca8fc93105b1620f015fb11d  mlx/lib/libjaccl.dylib
 0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750  mlx/lib/libmlx.dylib
