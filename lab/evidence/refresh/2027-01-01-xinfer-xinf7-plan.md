@@ -102,15 +102,15 @@ stack (pinned fork `5a4b2262`, rebuilt on sentry, later native Metal kernels); t
 is measured same-host on sentry with the same harness workloads (short runs; full runs only for
 the gate).
 
-| Front | Measurement | xinfer | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
+| Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/128K, chunk 64/512 | 16K: 286.6, 128K: 402.9 | 16K: 420.2, 128K: 449.3 | pending | ≥ oMLX |
-| TTFT warm (prefix cache hit) | seconds to first token | pending | — | pending | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 8.02, 128K: 6.39 | 16K: 21.1, 128K: 19.7 | pending | ≥ oMLX |
+| Prefill cold | tok/s at 2K/8K/16K/128K | 16K: 286.6, 128K: 402.9 | 16K: 420.2, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | pending (in-process cache path exists) | — | 2K: 0.37 s (2259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 8.02, 128K: 6.39 | 16K: 21.1, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
-| Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | pending | ≤ oMLX |
-| Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | pending | equal or better |
-| Numerical correctness | prompt/argmax/greedy tokens/probe logits | 32/32 tokens, 0.000 diff at 16K | reference | pending | equal within `max(2e-2, 2e-2*abs)` |
+| Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
+| Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
+| Numerical correctness | prompt/argmax/greedy tokens/probe logits | 32/32 tokens, 0.000 diff at 16K and 128K | reference | not compared here (no probes in HTTP path) | equal within `max(2e-2, 2e-2*abs)` |
 
 Intermediate checkpoint: at least 90% of same-host plain MLX throughput. Then beat oMLX in
 accepted XSH tasks per hour or memory efficiency without correctness regressions. Long term: an
@@ -406,3 +406,29 @@ decode tokens, both arms 2 GiB MLX cache limit):
   passes ≥90% at 128K, fails at 16K chunk 64; decode 32–38% everywhere measured). oMLX 0.8.8
   reference numbers on sentry are next.
 
+
+
+### 2027-01-01 — oMLX 0.8.8 reference measured on sentry (short runs: 2K and 16K, 16 tokens)
+
+oMLX 0.8.8 (pinned fork `5a4b2262`, rebuilt on sentry, attested) served the pinned Glimmer oQ4e
+on `127.0.0.1:8010` with the Fleet profile (4 slots, 4 GB hot cache, 32 GB SSD cache, memory
+guard 48 GB); `xinfer/native/omlx_speed.py` sent the same prompts as `glimmer_real_speed.py`
+through the streaming HTTP API, cold then warm (16 completion tokens each). Server-reported
+timings (`prompt_eval_duration`, `generation_tokens_per_second`, `cached_tokens`):
+
+| case | cached | prompt eval | prefill tok/s | generation tok/s | total |
+|---|---|---|---|---|---|
+| 2K cold (first request, kernel warm-up) | 0 | 7.71 s | 293 | 14.95 | 8.78 s |
+| 2K warm | 2259 | 0.25 s (TTFT 0.37 s) | — | 28.83 | 0.80 s |
+| 16K cold (2048 prefix cached) | 2048 | 28.46 s (TTFT 28.62 s) | 502.96 (14313 suffix) | 23.93 | 29.13 s |
+| 16K warm | 16359 | 1.14 s (TTFT 1.31 s) | — | 27.18 | 1.73 s |
+
+Server footprint 17 GB idle after the 16K warm request (engine loaded 15.93 GB). Notes: the
+16K "cold" request reused 2048 tokens of the 2K prompt prefix from oMLX's own paged cache, so
+its 502.96 tok/s is over the 14313-token suffix; the 2K cold number includes the first-use
+kernel warm-up; oMLX reports its own `generation_tokens_per_second` (16 tokens / generation
+duration) — short-run, not steady-state. Gap vs xinfer on the same host: prefill ~1.75× (503 vs
+287 tok/s at 16K), decode ~3× (24–27 vs 8.0 tok/s at 16K), memory similar (17 vs 18.4 GB).
+The server was stopped after the run to free the GPU. Evidence:
+`2027-01-01-xinfer-speed-omlx-0.8.8-2k-16k-sentry.{json,log}`; launcher
+`.work/tmp/xinf7/omlx_serve.sh`, harness `xinfer/native/omlx_speed.py`.
