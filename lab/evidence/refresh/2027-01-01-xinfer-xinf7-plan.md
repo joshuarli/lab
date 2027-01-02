@@ -721,3 +721,36 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   `2027-01-02-omlx-0.8.8-conc-run.sh`. `xinfer/native/omlx_speed.py` is the measurement client.
 - All numbers recorded above (2026-12-28…2027-01-02) were measured on sentry before this policy.
   Later measurements are on m1-max and are marked as such.
+
+
+### 2027-01-02 — lane B: head-first full-attention KV cache; retry-safe cache retirement (after the host move)
+
+- **Retry-safe cache retirement (fixes a pre-existing gate regression).** `stage5.sh cpu`
+  `5/synthetic/disk-failure` had been failing with `tensor-closed` on the retry tick since the
+  161d3bc6 cache-close change (verified pre-existing: it fails on the unmodified tree and passes
+  with `07ab3b12` sources). Cause: `server.tick` closed the KV caches it replaced in place, but a
+  prefix-cache commit failure leaves the caller's `Session` unchanged and retries the tick from
+  the previous server, whose slot caches were the closed ones. Fix: `tick` no longer closes;
+  `server.retire_replaced(prior, next)` closes a tick's replaced caches (a replaced cache has a
+  new `offset`, which identifies it) once the ticked server is accepted —
+  `prefix_cache.session_tick` after the commit loop and `http_transport.hub_step` after taking
+  events. Dropped ticked servers (failed commits) also had their handles released by XSH scope
+  release, so a retired list on the returned server was not viable (tested, same failure).
+- **Head-first full-attention KV cache.** Full-attention layers now store KV as
+  `[kv_heads, length, dim]`: a step concatenates on axis 1 and reshapes straight to
+  `[1, kv_heads, length, dim]` for sdpa (no per-step transpose of the whole cache; 3 transposes
+  per layer instead of 7 for decode). Sliding layers keep the position-major layout. Block
+  payload format is unchanged: `prefix_cache` commit slices axis 1 and transposes the 64-row
+  block (`tensor_le_bytes_hf`) and restore transposes back; `stage3` transposes full-layer
+  caches for the oracle emission.
+- **Gates (all pass):** sentry CPU — stage3, stage4, stage5 (including disk-failure) and the
+  glimmer suite (bf16, sdpa, memory-guard, ceiling, template, protocol, tokenizer); m1-max GPU —
+  stage3 (cached-equivalence, batched-equivalence), stage4 (native-loop, multi-turn), stage5
+  (server-restart, hot-equivalence, ssd-equivalence).
+- **m1-max 2K arm (first run on the new host, head-first build):** c64 prefill 60.2 / decode
+  8.18 tok/s; c512 75.5 / 10.36 (pre-change on m1-max: 64.7 / 11.04 and 75.5 / 10.45 — host-noise
+  band; m1-max prefill is ~6x slower than sentry). A 16K arm is running for the first
+  long-context number on m1-max; the sentry 128K number (7.05 tok/s) predates this layout.
+  Synthetic weight-free probe (`2027-01-02-xinfer-kv-layout-probe.xsh`, one full layer, 32K):
+  old path 2-3 ms, head-first 1-2.7 ms per layer (ms-granularity noise, directionally no worse).
+  Evidence: `2027-01-02-xinfer-kv-layout-probe.xsh`; commits `0d745056`.
