@@ -946,3 +946,17 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   m1-max. oMLX 0.8.8 warm 16K TTFT on m1-max: 975 ms. Lever: block 64 (v2 stores only own
   positions: ~3.4 MB/block), matching 16320 of 16361 (41 suffix = 1 chunk ≈ 1 s) — testing on
   the 2K probe next. Evidence: `2027-01-02-xinfer-warm16k-v2-m1max.log`.
+
+
+### 2027-01-02 — block size is the warm-TTFT lever: block 64 warm 2K 3.64 s -> 1.03 s
+
+- Warm 2K on m1-max with block 64 (probe variant: `open_store(..., 64, 256, 64, 64)`, v2 store,
+  in-place KV): matched 2240 of 2261 tokens (21-token suffix, one chunk of 787 ms), **first
+  token 1.03 s** vs 3.64 s at block 512 (2048 matched, 213 suffix = 4 chunks); tokens equal
+  cold. Decode ticks in this run read 211-319 ms vs 124-132 ms in the block-512 run (same
+  decode path; either host noise or the restored graph shape — not chased; the 2K real arm
+  decode is 10.4 tok/s). oMLX 0.8.8 warm 2K TTFT on m1-max: 543 ms. Recommendation for the
+  server: use a small block size (64) with `max_persisted >= sliding_window / block_size`
+  (32 blocks cover a 2048 window; more files, each ~3.4 MB at the real config; v2 capture is
+  per-block own positions so 8x more blocks cost the same bytes plus ~1.8 KB descriptors each).
+  Evidence: `2027-01-02-xinfer-warm2k-b64-m1max.log`.
