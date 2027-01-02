@@ -628,6 +628,7 @@ def prepare(directory: Path) -> None:
         "r1": body("Hello.", 4),
         "rstream": body("Hello.", 4, stream=True),
         "fail1": body("ace", 2),
+        "t1": body("Hello.", 1),
         "mstream": body("Hello.", 4),
         "q1": body("delta", 1),
         "q2": body("echo", 1),
@@ -722,9 +723,11 @@ def expected_document(tok, req, prompt, result, request_id):
     return doc
 
 
-def hot_view(blocks, nbytes, budget, hits, misses, stored, promoted, evictions):
+def hot_view(blocks, nbytes, budget, hits, misses, stored, promoted, evictions,
+             tail_hits=0, tail_tokens=0):
     return {"blocks": blocks, "bytes": nbytes, "budget": budget, "hits": hits, "misses": misses,
-            "stored": stored, "promoted": promoted, "evictions": evictions}
+            "stored": stored, "promoted": promoted, "evictions": evictions,
+            "tail_hits": tail_hits, "tail_tokens": tail_tokens}
 
 
 def check_hot(rep, group, records, prefix, prompt, tokens, bs=2):
@@ -738,14 +741,21 @@ def check_hot(rep, group, records, prefix, prompt, tokens, bs=2):
     for kind in MINI_S.layers:
         rows += min(bs, window) if kind != "full" else bs
     block_bytes = rows * MINI_S.kv_heads * MINI_S.head_dim * 4 * 2
+    rem = (len(prompt) + len(tokens)) % bs
+    tail_rows = 0
+    if rem > 0:
+        for kind in MINI_S.layers:
+            tail_rows += min(rem, window) if kind != "full" else rem
+    tail_bytes = tail_rows * MINI_S.kv_heads * MINI_S.head_dim * 4 * 2
     budget = 1048576
     tiny_budget = 3 * block_bytes
     rep.check(group, f"{prefix}.commit.tokens", records.get(f"{prefix}.commit.tokens"), tokens)
     rep.check(group, f"{prefix}.lookup.matched", records.get(f"{prefix}.lookup.matched"), matched)
     rep.check(group, f"{prefix}.commit.hot", records.get(f"{prefix}.commit.hot"),
-              hot_view(committed, committed * block_bytes, budget, 0, 0, committed, 0, 0))
+              hot_view(committed, committed * block_bytes + tail_bytes, budget, 0, 0, committed, 0, 0))
     rep.check(group, f"{prefix}.hot.restore.hot", records.get(f"{prefix}.hot.restore.hot"),
-              hot_view(committed, committed * block_bytes, budget, matched_blocks, 0, committed, 0, 0))
+              hot_view(committed, committed * block_bytes + tail_bytes, budget, matched_blocks, 0,
+                       committed, 0, 0))
     zeros = hot_view(0, 0, 0, 0, 0, 0, 0, 0)
     rep.check(group, f"{prefix}.disk.open.hot", records.get(f"{prefix}.disk.open.hot"), zeros)
     rep.check(group, f"{prefix}.disk.restore.hot", records.get(f"{prefix}.disk.restore.hot"), zeros)
@@ -773,6 +783,45 @@ def check_hot(rep, group, records, prefix, prompt, tokens, bs=2):
                        2 * matched_blocks - capacity, 0, 2 * matched_blocks - capacity,
                        2 * (matched_blocks - capacity)))
     rep.check(group, f"{prefix}.tiny.digest_equal", records.get(f"{prefix}.tiny.digest_equal"), True)
+
+
+def check_hot_tail(rep, group, records, prefix, prompt, tokens, bs=6):
+    """Hot partial-block tail: a commit past the last full block stores the trailing rows hot-only;
+    a repeat prompt restores to one token before its end with identical tokens and close rows."""
+    committed_blocks = (len(prompt) + len(tokens)) // bs
+    rem = (len(prompt) + len(tokens)) % bs
+    window = 4
+    layers = MINI_S.layers
+    def rows_of(pos):
+        rows = 0
+        for kind in layers:
+            rows += min(pos, window) if kind != "full" else pos
+        return rows
+    unit = MINI_S.kv_heads * MINI_S.head_dim * 4 * 2
+    block_bytes = rows_of(bs) * unit
+    tail_bytes = rows_of(rem) * unit
+    budget = 1048576
+    rep.check(group, f"{prefix}.cold.tokens", records.get(f"{prefix}.cold.tokens"), tokens)
+    rep.check(group, f"{prefix}.cold.hot", records.get(f"{prefix}.cold.hot"),
+              hot_view(committed_blocks, committed_blocks * block_bytes + tail_bytes, budget, 0, 0,
+                       committed_blocks, 0, 0))
+    matched = len(prompt) - 1
+    tail_used = matched - (len(prompt) // bs) * bs
+    rep.check(group, f"{prefix}.warm.matched", records.get(f"{prefix}.warm.matched"), matched)
+    rep.check(group, f"{prefix}.warm.pending", records.get(f"{prefix}.warm.pending"), len(prompt) - matched)
+    rep.check(group, f"{prefix}.warm.restore.offset", records.get(f"{prefix}.warm.restore.offset"), matched)
+    rep.check(group, f"{prefix}.warm.restore.tokens", records.get(f"{prefix}.warm.restore.tokens"), [])
+    rep.check(group, f"{prefix}.warm.restore.hot", records.get(f"{prefix}.warm.restore.hot"),
+              hot_view(committed_blocks, committed_blocks * block_bytes + tail_bytes, budget,
+                       len(prompt) // bs, 0, committed_blocks, 0, 0, 1, tail_used))
+    rep.check(group, f"{prefix}.warm.tokens", records.get(f"{prefix}.warm.tokens"), tokens)
+    rep.check(group, f"{prefix}.warm.finish", records.get(f"{prefix}.warm.finish"),
+              records.get(f"{prefix}.cold.finish"))
+    cold_rows = records.get(f"{prefix}.cold.rows") or []
+    warm_rows = records.get(f"{prefix}.warm.rows") or []
+    rep.check(group, f"{prefix}.rows_count", [len(cold_rows), len(warm_rows)], [len(tokens) + 1] * 2)
+    for i in range(min(len(cold_rows), len(warm_rows))):
+        rep.close(group, f"{prefix}.warm_row.{i}", warm_rows[i], cold_rows[i], 1e-4, 1e-4)
 
 
 class Report:
@@ -1330,15 +1379,18 @@ def check_cpu(records, directory):
         rep.check(group, f"{mode}.stale.blocks", stale.get("blocks"), 0)
         rep.check(group, f"{mode}.stale.files", records.get(f"{mode}.stale.files"), {"files": 0, "bytes": 0})
 
-    # hot-cache (device-resident block layer)
+    # hot-cache (device-resident block layer) and its partial-block tail
     group = "5/synthetic/hot-cache"
     _req_hc, prompt_hc, result_hc = expected("c1")
     check_hot(rep, group, records, "hotcache", prompt_hc, result_hc["tokens"])
+    tail_group = "5/synthetic/hot-tail"
+    _req_t, prompt_t, result_t = expected("t1")
+    check_hot_tail(rep, tail_group, records, "hotcache-tail", prompt_t, result_t["tokens"])
 
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
                         "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded",
                         "5/synthetic/disk-failure", "5/synthetic/pressure", "5/synthetic/window-rebuild",
-                        "5/synthetic/hot-cache"])
+                        "5/synthetic/hot-cache", "5/synthetic/hot-tail"])
 
 
 def expected_norm_from(actual_events, expected_events):
@@ -1522,7 +1574,10 @@ def check_gpu(records, directory):
     metal_hot_group = "5/metal/hot-cache"
     _req_mh, prompt_mh, result_mh = expected_gen(tok, bodies["c1"])
     check_hot(rep, metal_hot_group, records, "hotcache-metal", prompt_mh, result_mh["tokens"])
-    return finish_report(rep, group, hot_group, ssd_group, metal_hot_group)
+    metal_tail_group = "5/metal/hot-tail"
+    _req_mt, prompt_mt, result_mt = expected_gen(tok, bodies["t1"])
+    check_hot_tail(rep, metal_tail_group, records, "hotcache-tail-metal", prompt_mt, result_mt["tokens"])
+    return finish_report(rep, group, hot_group, ssd_group, metal_hot_group, metal_tail_group)
 
 
 def finish_report(rep, *groups):

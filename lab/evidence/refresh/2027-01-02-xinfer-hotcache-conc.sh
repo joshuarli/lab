@@ -11,7 +11,7 @@ HOT_MB=$1; OUTDIR=$2; PORT=${3:-8077}
 mkdir -p "$OUTDIR"
 OUTDIR=$(cd "$OUTDIR" && pwd)
 run=$(mktemp -d "$W/.work/tmp/measure/conc.XXXXXX")
-trap 'kill ${gpid:-0} 2>/dev/null || true; rm -rf "$run"' EXIT
+trap 'kill ${gpid:-} 2>/dev/null || true; rm -rf "$run"' EXIT
 for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh http_transport.xsh prefix_cache.xsh; do cp "$W/xinfer/$f" "$run/"; done
 cp "$W/xinfer/policy/admission.xsh" "$W/xinfer/policy/memory.xsh" "$W/xinfer/policy/blocks.xsh" "$run/"
 cp "$W/xinfer/native/serve_glimmer.xsh" "$run/"
@@ -21,7 +21,7 @@ export DYLD_LIBRARY_PATH=$K/mlx/lib XSH_PREPARED_CACHE=off
 $K/xsh/target/release/xsht check serve_glimmer.xsh
 peakfile="$OUTDIR/conc-peak-hot${HOT_MB}.kb"
 sh "$W/xinfer/native/rss_guard.sh" 24576 "$peakfile" \
-  $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 8 100000000 2048 8 64 512 "$HOT_MB" > server.log 2>&1 &
+  /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 8 100000000 2048 8 64 512 "$HOT_MB" > server.log 2>&1 &
 gpid=$!
 i=0; ready=0
 while [ $i -lt 120 ]; do

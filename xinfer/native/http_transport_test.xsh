@@ -19,7 +19,8 @@ type CacheView = {name: Str, conns: Map[Str, Str], completed: Int, aborted: Int,
                   misses: Int, stored: Int, restored: Int, blocks: Int,
                   tokens_cold: List[Int], tokens_warm: List[Int], hot_cold_blocks: Int,
                   hot_cold_stored: Int, hot_blocks: Int, hot_bytes: Int, hot_hits: Int,
-                  hot_misses: Int, hot_promoted: Int, hot_evictions: Int}
+                  hot_misses: Int, hot_promoted: Int, hot_evictions: Int, hot_tail_hits: Int,
+                  hot_tail_tokens: Int}
 
 let tok = tokenizer.parse_tokenizer(root.read_text(p"tok-full.json")?)?
 let cfg = glimmer.parse_config(root.read_text(p"mini-s.json")?)?
@@ -354,7 +355,8 @@ proc scenario_cache_hub() -> Result[Unit, Error] {
     restored: stats.restored, blocks: stats.blocks, tokens_cold: tokens_cold,
     tokens_warm: tokens_warm, hot_cold_blocks: hot_cold_blocks, hot_cold_stored: hot_cold_stored,
     hot_blocks: hot.blocks, hot_bytes: hot.bytes, hot_hits: hot.hits, hot_misses: hot.misses,
-    hot_promoted: hot.promoted, hot_evictions: hot.evictions)
+    hot_promoted: hot.promoted, hot_evictions: hot.evictions, hot_tail_hits: hot.tail_hits,
+    hot_tail_tokens: hot.tail_tokens)
   emit_event("http.cache_hub", view)
 }
 

@@ -871,14 +871,23 @@ def check_cache(fx: Fixture, views: dict[str, dict]) -> None:
     assert view["guard_ticks"] > 0, view
     assert view["completed"] == 2 and view["aborted"] == 0 and view["failed"] == 0, view
     cfg_hot = s4.MINI_S
+    unit = cfg_hot.kv_heads * cfg_hot.head_dim * 4 * 2
     rows_hot = 0
     for kind in cfg_hot.layers:
         rows_hot += min(CACHE_BLOCK, cfg_hot.window) if kind != "full" else CACHE_BLOCK
-    block_bytes = rows_hot * cfg_hot.kv_heads * cfg_hot.head_dim * 4 * 2
+    block_bytes = rows_hot * unit
+    rem = (len(prompt) + usage["completion_tokens"]) % CACHE_BLOCK
+    tail_rows = 0
+    for kind in cfg_hot.layers:
+        tail_rows += min(rem, cfg_hot.window) if kind != "full" else rem
+    tail_bytes = tail_rows * unit if rem > 0 else 0
     assert view["hot_cold_blocks"] == committed and view["hot_cold_stored"] == committed, view
     assert view["hot_hits"] == matched // CACHE_BLOCK, view
     assert view["hot_misses"] == 0 and view["hot_promoted"] == 0 and view["hot_evictions"] == 0, view
-    assert view["hot_blocks"] == committed and view["hot_bytes"] == committed * block_bytes, view
+    assert view["hot_blocks"] == committed, view
+    assert view["hot_bytes"] == committed * block_bytes + tail_bytes, view
+    # window 2 < block 64: the tail keeps only its last 2 sliding rows so it must not be matched
+    assert view["hot_tail_hits"] == 0 and view["hot_tail_tokens"] == 0, view
 
 
 def check(actual_path: Path) -> int:

@@ -26,7 +26,8 @@ pure raw_hash(hex: Str) -> Result[Bytes] {
   bytes.from_ints([f"0x{hex.byte_slice(i * 2, length: 2)}".parse_int()? for i in range(32)])
 }
 
-pure chain_hash(model: Str, parent: Str?, tokens: List[Int]) -> Str {
+## Digest of one block's tokens chained onto its parent block digest.
+export pure chain_hash(model: Str, parent: Str?, tokens: List[Int]) -> Str {
   let start = if parent == null { b"omlx-root" } else { raw_hash(parent)? }
   let fields = [f"{token}" for token in tokens]
   bytes.concat([bytes.from_text(model), start, bytes.from_text("(" + fields.join(", ") + ")")]).sha256().hex()

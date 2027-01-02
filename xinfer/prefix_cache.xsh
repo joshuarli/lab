@@ -65,10 +65,25 @@ export type HotBlock = {
   touched: Int,
 }
 
+## Trailing partial-block KV rows of the most recent commit (hot-only, never persisted):
+## positions after the last complete block of the committed token sequence. Matching a later
+## prompt's continuation against `tokens` extends a block restore by up to positions tokens so
+## the suffix prefill is only the final token.
+export type HotTail = {
+  hash: Str,
+  parent: Str?,
+  tokens: List[Int],
+  device: Str,
+  full: List[HotLayer],
+  tail: List[HotLayer],
+  bytes: Int,
+}
+
 ## Bounded LRU cache of device-resident blocks layered over the SSD store. `budget` is the
 ## maximum resident tensor bytes; 0 disables the hot layer.
 export type HotCache = {
   blocks: Map[Str, HotBlock],
+  tail: HotTail?,
   bytes: Int,
   budget: Int,
   clock: Int,
@@ -77,6 +92,8 @@ export type HotCache = {
   stored: Int,
   promoted: Int,
   evictions: Int,
+  tail_hits: Int,
+  tail_tokens: Int,
 }
 
 ## Hot-cache statistics.
@@ -89,6 +106,8 @@ export type HotStats = {
   stored: Int,
   promoted: Int,
   evictions: Int,
+  tail_hits: Int,
+  tail_tokens: Int,
 }
 
 ## The persistent prefix store.
@@ -272,8 +291,8 @@ proc layer_data_find(items: List[LayerData], index: Int) -> Result[LayerData, Er
 
 pure hot_empty() -> HotCache {
   let none: Map[Str, HotBlock] = map.empty()
-  HotCache(blocks: none, bytes: 0, budget: 0, clock: 0, hits: 0, misses: 0, stored: 0,
-           promoted: 0, evictions: 0)
+  HotCache(blocks: none, tail: null, bytes: 0, budget: 0, clock: 0, hits: 0, misses: 0,
+           stored: 0, promoted: 0, evictions: 0, tail_hits: 0, tail_tokens: 0)
 }
 
 proc hot_layer_find(items: List[HotLayer], index: Int) -> Result[HotLayer, Error] {
@@ -322,6 +341,146 @@ proc hot_layers_bytes(full: List[HotLayer], tail: List[HotLayer]) -> Result[Int,
     total += tensor_nbytes(item.keys)? + tensor_nbytes(item.values)?
   }
   Ok(total)
+}
+
+proc hot_clear_tail(hot: HotCache) -> HotCache {
+  var h = hot
+  if let tail = h.tail {
+    h.bytes -= tail.bytes
+    h.tail = null
+  }
+  h
+}
+
+proc hot_install_tail(hot: HotCache, tail: HotTail) -> HotCache {
+  var h = hot_clear_tail(hot)
+  if h.budget <= 0 or tail.bytes > h.budget {
+    return h
+  }
+  h.tail = tail
+  h.bytes += tail.bytes
+  while h.bytes > h.budget and h.blocks.len() > 0 {
+    let before = h.blocks.len()
+    h = hot_evict_one(h)
+    if h.blocks.len() == before {
+      break
+    }
+  }
+  if h.bytes > h.budget {
+    h = hot_clear_tail(h)
+  }
+  h
+}
+
+proc hot_tail_valid(tail: HotTail, cfg: glimmer.Config, device: Str, parent: Str?,
+                    tail_used: Int) -> Result[Bool, Error] {
+  if tail.device != device or tail.parent != parent {
+    return Ok(false)
+  }
+  let r = tail.tokens.len()
+  if tail_used < 1 or tail_used > r {
+    return Ok(false)
+  }
+  let window = cfg.sliding_window
+  let take_t = smaller(r, window)
+  # The tail keeps only its last min(r, window) sliding rows.
+  if r > window and tail_used != r {
+    return Ok(false)
+  }
+  if tail_used <= r - take_t {
+    return Ok(false)
+  }
+  let kv_heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  for li in range(cfg.num_hidden_layers) {
+    let kind = cfg.layer_types.get(li)?
+    if kind == "full_attention" {
+      match hot_layer_find(tail.full, li) {
+        Err(_) => {
+          return Ok(false)
+        },
+        Ok(item) => {
+          if item.positions != r or tensor.shape(item.keys)? != [kv_heads, r, dim]
+             or tensor.shape(item.values)? != [kv_heads, r, dim]
+             or tensor.dtype(item.keys)? != cfg.dtype or tensor.dtype(item.values)? != cfg.dtype {
+            return Ok(false)
+          }
+        }
+      }
+    } else {
+      match hot_layer_find(tail.tail, li) {
+        Err(_) => {
+          return Ok(false)
+        },
+        Ok(item) => {
+          if item.positions != take_t or tensor.shape(item.keys)? != [kv_heads, take_t, dim]
+             or tensor.shape(item.values)? != [kv_heads, take_t, dim]
+             or tensor.dtype(item.keys)? != cfg.dtype or tensor.dtype(item.values)? != cfg.dtype {
+            return Ok(false)
+          }
+        }
+      }
+    }
+  }
+  Ok(true)
+}
+
+# Head-first temporal rows [kv_heads, count, dim] of the last `count` positions ending at
+# `offset` of a sliding ring [kv_heads, window, dim], as an independent snapshot.
+proc ring_hf_rows(ring: Tensor, offset: Int, count: Int, window: Int) -> Result[Tensor, Error] {
+  if count < 1 or count > window or offset < count {
+    return Err(error.failure("cache-shape"))
+  }
+  let start = (offset - count) % window
+  let first = smaller(count, window - start)
+  let head = tensor.slice(ring, 1, start, start + first)?
+  if first < count {
+    let rest = tensor.slice(ring, 1, 0, count - first)?
+    return hot_snapshot(tensor.concatenate([head, rest], 1)?)
+  }
+  hot_snapshot(head)
+}
+
+proc hot_tail_from_commit(model: Str, cfg: glimmer.Config, cache: generation.Cache, bs: Int,
+                          total_blocks: Int, parent: Str?, tail_tokens: List[Int],
+                          device: Str) -> Result[HotTail, Error] {
+  let consumed = total_blocks * bs
+  let r = tail_tokens.len()
+  if r < 1 or r >= bs or cache.offset < consumed + r {
+    return Err(error.failure("cache-tail"))
+  }
+  let kv_heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  let window = cfg.sliding_window
+  let take_t = smaller(r, window)
+  var full_layers: List[HotLayer] = []
+  var slide_layers: List[HotLayer] = []
+  for li in range(cfg.num_hidden_layers) {
+    let kind = cfg.layer_types.get(li)?
+    let layer = cache.layers.get(li)?
+    let maybe_keys = layer.keys
+    let maybe_values = layer.values
+    if maybe_keys == null or maybe_values == null {
+      return Err(error.failure("cache-shape"))
+    }
+    let keys = maybe_keys
+    let values = maybe_values
+    if kind == "full_attention" {
+      let kpart = tensor.slice(keys, 1, consumed, consumed + r)?
+      let vpart = tensor.slice(values, 1, consumed, consumed + r)?
+      let kcopy = hot_snapshot(kpart)?
+      let vcopy = hot_snapshot(vpart)?
+      full_layers += [HotLayer(index: li, positions: r, keys: kcopy, values: vcopy)]
+    } else {
+      let kcopy = ring_hf_rows(keys, cache.offset, take_t, window)?
+      let vcopy = ring_hf_rows(values, cache.offset, take_t, window)?
+      slide_layers += [HotLayer(index: li, positions: take_t, keys: kcopy, values: vcopy)]
+    }
+  }
+  let total_bytes = hot_layers_bytes(full_layers, slide_layers)?
+  Ok(HotTail(hash: blocks.chain_hash(model, parent, tail_tokens), parent: parent,
+             tokens: tail_tokens, device: device, full: full_layers, tail: slide_layers,
+             bytes: total_bytes))
 }
 
 proc hot_block_valid(block: HotBlock, cfg: glimmer.Config, device: Str, bs: Int) -> Result[Bool, Error] {
@@ -459,6 +618,7 @@ export proc set_hot_budget(store: Store, budget_bytes: Int) -> Store {
   if budget_bytes <= 0 {
     let none: Map[Str, HotBlock] = map.empty()
     h.blocks = none
+    h.tail = null
     h.bytes = 0
   } else {
     while h.bytes > h.budget and h.blocks.len() > 0 {
@@ -477,7 +637,8 @@ export proc set_hot_budget(store: Store, budget_bytes: Int) -> Store {
 export proc hot_stats(store: Store) -> HotStats {
   HotStats(blocks: store.hot.blocks.len(), bytes: store.hot.bytes, budget: store.hot.budget,
            hits: store.hot.hits, misses: store.hot.misses, stored: store.hot.stored,
-           promoted: store.hot.promoted, evictions: store.hot.evictions)
+           promoted: store.hot.promoted, evictions: store.hot.evictions,
+           tail_hits: store.hot.tail_hits, tail_tokens: store.hot.tail_tokens)
 }
 
 proc validate_layer_data(cfg: glimmer.Config, layer: LayerData, full: Bool, block_size: Int) -> Bool {
@@ -1166,22 +1327,47 @@ export proc lookup(store: Store, tokens: List[Int]) -> Match {
   Match(store: s, matched: found.tokens, hashes: found.hashes, ids: found.blocks)
 }
 
-## Restore the KV cache for a matched full-block prefix. With a hot budget configured, blocks
-## resident in the hot cache are concatenated directly in cache layout, disk blocks are decoded
-## per block and promoted; output is bit-identical between hot and disk blocks.
+## Restore the KV cache for a matched full-block prefix, optionally extended by `matched - base`
+## trailing tokens from the hot tail record (hot-only partial block rows, never persisted). With
+## a hot budget configured, hot blocks and the tail are concatenated directly in cache layout,
+## disk blocks are decoded per block and promoted; outputs are bit-identical between hot and
+## disk blocks.
 export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: List[Str],
                     device: Str) -> Result[Restored, Error] {
   let bs = store.block_size
   if matched == 0 {
     return Ok(Restored(store: store, cache: generation.cache_empty(cfg), matched: 0, hashes: hashes))
   }
-  if hashes.len() * bs != matched {
+  let base = hashes.len() * bs
+  if matched < base {
     return Err(error.failure("cache-match"))
   }
+  let tail_used = matched - base
   let kv_heads = cfg.num_key_value_heads
   let head_dim = cfg.head_dim
   var hot = store.hot
   let use_hot = hot.budget > 0
+  if tail_used > 0 and !use_hot {
+    return Err(error.failure("cache-tail"))
+  }
+  var full_tail: List[HotLayer] = []
+  var slide_tail: List[HotLayer] = []
+  var tail_tokens_len = 0
+  if tail_used > 0 {
+    let parent: Str? = if hashes.len() > 0 { hashes.get(hashes.len() - 1)? } else { null }
+    var tail_ok = false
+    if let tail = hot.tail {
+      tail_ok = hot_tail_valid(tail, cfg, device, parent, tail_used)?
+      if tail_ok {
+        full_tail = tail.full
+        slide_tail = tail.tail
+        tail_tokens_len = tail.tokens.len()
+      }
+    }
+    if !tail_ok {
+      return Err(error.failure("cache-tail"))
+    }
+  }
   var hot_flags: List[Bool] = []
   var hot_count = 0
   for hash in hashes {
@@ -1219,6 +1405,11 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
           let item = hot_layer_find(block.full, li)?
           key_parts += [item.keys]
           value_parts += [item.values]
+        }
+        if tail_used > 0 {
+          let titem = hot_layer_find(full_tail, li)?
+          key_parts += [tensor.slice(titem.keys, 1, 0, tail_used)?]
+          value_parts += [tensor.slice(titem.values, 1, 0, tail_used)?]
         }
         let khf = tensor.concatenate(key_parts, 1)?
         let vhf = tensor.concatenate(value_parts, 1)?
@@ -1269,44 +1460,21 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
             promo_full = promo_full.set(hash, existing_f + [HotLayer(index: li, positions: data.positions, keys: khf_b, values: vhf_b)])
           }
         }
+        if tail_used > 0 {
+          let titem = hot_layer_find(full_tail, li)?
+          key_parts += [tensor.slice(titem.keys, 1, 0, tail_used)?]
+          value_parts += [tensor.slice(titem.values, 1, 0, tail_used)?]
+        }
         let khf = tensor.concatenate(key_parts, 1)?
         let vhf = tensor.concatenate(value_parts, 1)?
         layers += [generation.LayerCache(keys: khf, values: vhf, length: matched)]
       }
     } else {
       # A block stores only its own positions; rebuild the sliding window from the last matched
-      # blocks, newest first, until they cover the window or the matched prefix runs out.
+      # blocks, newest first, plus the hot tail rows when the match extends into the tail.
       let window = cfg.sliding_window
       let take = smaller(matched, window)
-      if all_hot {
-        var collected = 0
-        var key_rows: List[Tensor] = []
-        var value_rows: List[Tensor] = []
-        var cursor = hashes.len()
-        while cursor > 0 and collected < take {
-          cursor -= 1
-          let hash = hashes.get(cursor)?
-          let block = hot.blocks.get(hash)?
-          let item = hot_layer_find(block.tail, li)?
-          key_rows = [item.keys] + key_rows
-          value_rows = [item.values] + value_rows
-          collected += item.positions
-        }
-        if collected < take {
-          return Err(error.failure("cache-shape"))
-        }
-        var kt = tensor.concatenate(key_rows, 1)?
-        var vt = tensor.concatenate(value_rows, 1)?
-        if collected > take {
-          kt = tensor.slice(kt, 1, collected - take, collected)?
-          vt = tensor.slice(vt, 1, collected - take, collected)?
-        }
-        # Sliding caches are head-first rings [kv_heads, window, dim]; the restored window rows are
-        # positions matched-take .. matched-1 and sit at their absolute slots p % window.
-        let ring_k = ring_from_headfirst(kt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
-        let ring_v = ring_from_headfirst(vt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
-        layers += [generation.LayerCache(keys: ring_k, values: ring_v, length: take)]
-      } else if !per_block {
+      if !use_hot {
         var collected = 0
         var key_parts: List[Bytes] = []
         var value_parts: List[Bytes] = []
@@ -1338,45 +1506,72 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
         let ring_v = ring_from_temporal(vt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
         layers += [generation.LayerCache(keys: ring_k, values: ring_v, length: take)]
       } else {
-        var collected = 0
-        var key_rows: List[Tensor] = []
-        var value_rows: List[Tensor] = []
-        var cursor = hashes.len()
-        while cursor > 0 and collected < take {
-          cursor -= 1
-          let hash = hashes.get(cursor)?
-          if hot_flags.get(cursor)? {
-            let block = hot.blocks.get(hash)?
-            let item = hot_layer_find(block.tail, li)?
-            key_rows = [item.keys] + key_rows
-            value_rows = [item.values] + value_rows
-            collected += item.positions
-          } else {
-            let entry = match store.entries.get(hash) {
-              Err(_) => {
-                return Err(error.failure("cache-entry"))
-              },
-              Ok(value) => value
-            }
-            let data = layer_data_find(entry.tail, li)?
-            let khf_b = hf_decode(data.keys, data.positions, kv_heads, head_dim, cfg.dtype, device)?
-            let vhf_b = hf_decode(data.values, data.positions, kv_heads, head_dim, cfg.dtype, device)?
-            key_rows = [khf_b] + key_rows
-            value_rows = [vhf_b] + value_rows
-            collected += data.positions
-            let existing_t = promo_tail.get(hash) ?? []
-            promo_tail = promo_tail.set(hash, existing_t + [HotLayer(index: li, positions: data.positions, keys: khf_b, values: vhf_b)])
-          }
+        var tail_rows = 0
+        if tail_used > 0 {
+          tail_rows = smaller(tail_used, window)
         }
-        if collected < take {
+        let need_blocks = take - tail_rows
+        var key_parts: List[Tensor] = []
+        var value_parts: List[Tensor] = []
+        if need_blocks > 0 {
+          var collected = 0
+          var block_key_rows: List[Tensor] = []
+          var block_value_rows: List[Tensor] = []
+          var cursor = hashes.len()
+          while cursor > 0 and collected < need_blocks {
+            cursor -= 1
+            let hash = hashes.get(cursor)?
+            if hot_flags.get(cursor)? {
+              let block = hot.blocks.get(hash)?
+              let item = hot_layer_find(block.tail, li)?
+              block_key_rows = [item.keys] + block_key_rows
+              block_value_rows = [item.values] + block_value_rows
+              collected += item.positions
+            } else {
+              let entry = match store.entries.get(hash) {
+                Err(_) => {
+                  return Err(error.failure("cache-entry"))
+                },
+                Ok(value) => value
+              }
+              let data = layer_data_find(entry.tail, li)?
+              let khf_b = hf_decode(data.keys, data.positions, kv_heads, head_dim, cfg.dtype, device)?
+              let vhf_b = hf_decode(data.values, data.positions, kv_heads, head_dim, cfg.dtype, device)?
+              block_key_rows = [khf_b] + block_key_rows
+              block_value_rows = [vhf_b] + block_value_rows
+              collected += data.positions
+              let existing_t = promo_tail.get(hash) ?? []
+              promo_tail = promo_tail.set(hash, existing_t + [HotLayer(index: li, positions: data.positions, keys: khf_b, values: vhf_b)])
+            }
+          }
+          if collected < need_blocks {
+            return Err(error.failure("cache-shape"))
+          }
+          var bk = tensor.concatenate(block_key_rows, 1)?
+          var bv = tensor.concatenate(block_value_rows, 1)?
+          if collected > need_blocks {
+            bk = tensor.slice(bk, 1, collected - need_blocks, collected)?
+            bv = tensor.slice(bv, 1, collected - need_blocks, collected)?
+          }
+          key_parts += [bk]
+          value_parts += [bv]
+        }
+        if tail_rows > 0 {
+          let titem = hot_layer_find(slide_tail, li)?
+          let idx0 = tail_used - tail_rows - tail_tokens_len + titem.positions
+          if idx0 < 0 {
+            return Err(error.failure("cache-tail"))
+          }
+          let tk = tensor.slice(titem.keys, 1, idx0, idx0 + tail_rows)?
+          let tv = tensor.slice(titem.values, 1, idx0, idx0 + tail_rows)?
+          key_parts += [tk]
+          value_parts += [tv]
+        }
+        if key_parts.len() == 0 {
           return Err(error.failure("cache-shape"))
         }
-        var kt = tensor.concatenate(key_rows, 1)?
-        var vt = tensor.concatenate(value_rows, 1)?
-        if collected > take {
-          kt = tensor.slice(kt, 1, collected - take, collected)?
-          vt = tensor.slice(vt, 1, collected - take, collected)?
-        }
+        let kt = tensor.concatenate(key_parts, 1)?
+        let vt = tensor.concatenate(value_parts, 1)?
         let ring_k = ring_from_headfirst(kt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
         let ring_v = ring_from_headfirst(vt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
         layers += [generation.LayerCache(keys: ring_k, values: ring_v, length: take)]
@@ -1388,6 +1583,10 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
   if use_hot {
     hot.hits += hot_count
     hot.misses += hashes.len() - hot_count
+    if tail_used > 0 {
+      hot.tail_hits += 1
+      hot.tail_tokens += tail_used
+    }
     for idx in range(hashes.len()) {
       let hash = hashes.get(idx)?
       if hot_flags.get(idx)? {
@@ -1576,6 +1775,18 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
         }
       }
     }
+    let consumed = total_blocks * bs
+    if tokens.len() > consumed {
+      let last_id = ids.get(total_blocks - 1)?
+      let last_row = published.pool.get(last_id)?
+      match hot_tail_from_commit(filled.model, cfg, cache, bs, total_blocks, last_row.hash,
+                                 tokens[consumed..], device) {
+        Err(_) => (),
+        Ok(tail) => {
+          hot = hot_install_tail(hot, tail)
+        }
+      }
+    }
     filled.hot = hot
   }
   Ok(filled)
@@ -1646,6 +1857,10 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
     matched -= s.store.block_size
     hashes = hashes[0..hashes.len() - 1]
   }
+  if s.store.hot.budget > 0 and matched < prompt.len() - 1 {
+    let extra = tail_match(s.store, cfg, prompt, matched, hashes, device)?
+    matched += extra
+  }
   if matched > 0 {
     let restored = restore(s.store, cfg, matched, hashes, device)?
     s.store = restored.store
@@ -1659,6 +1874,41 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
   s.matched_tokens = s.matched_tokens.set(id, matched)
   s.matched = matched
   Ok(s)
+}
+
+# Longest token-prefix continuation of prompt[base..] against the hot tail record, capped to keep
+# at least one prompt token pending for the first logits.
+proc tail_match(store: Store, cfg: glimmer.Config, prompt: List[Int], base: Int,
+                hashes: List[Str], device: Str) -> Result[Int, Error] {
+  if base % store.block_size != 0 or base > prompt.len() {
+    return Ok(0)
+  }
+  if let tail = store.hot.tail {
+    let parent: Str? = if hashes.len() > 0 { hashes.get(hashes.len() - 1)? } else { null }
+    if tail.device != device or tail.parent != parent {
+      return Ok(0)
+    }
+    let rest = prompt[base..]
+    let limit = smaller(rest.len(), tail.tokens.len())
+    var common = 0
+    while common < limit and rest.get(common)? == tail.tokens.get(common)? {
+      common += 1
+    }
+    if base + common >= prompt.len() {
+      common -= 1
+    }
+    let r = tail.tokens.len()
+    let window = cfg.sliding_window
+    let take_t = smaller(r, window)
+    if r > window and common != r {
+      return Ok(0)
+    }
+    if common < 1 or common <= r - take_t {
+      return Ok(0)
+    }
+    return Ok(common)
+  }
+  Ok(0)
 }
 
 proc append_boundary(items: List[Boundary], boundary: Boundary) -> List[Boundary] {

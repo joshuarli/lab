@@ -103,6 +103,42 @@ proc new_server(store: prefix_cache.Store, use_cfg: glimmer.Config, device: Str,
   Ok(prefix_cache.session_start(store, srv))
 }
 
+## Hot tail (partial-block rows) case: a commit stores the trailing tokens past the last full
+## block in the hot cache only; a repeat prompt then restores to one token before its end and
+## must produce the same tokens and logits rows as the cold run.
+proc hot_tail_case(name: Str, device: Str) -> Result[Unit, Error] {
+  let cfg_text_w = root.read_text(p"mini-s-wide.json")?
+  let cfg_w = glimmer.parse_config(cfg_text_w)?
+  let model_id_w = prefix_cache.identity_of("fx", cfg_text_w, quant_text)
+  let raw = tensor.load_safetensors(root, p"mini-s.safetensors", device)?
+  let sanitized = glimmer.sanitize(raw)?
+  glimmer.validate(cfg_w, quant, sanitized)?
+  let weights_w = glimmer.prepare_weights(cfg_w, sanitized)?
+  let opened = open_case(name, 6, 64, 8, 32, model_id_w)?
+  let store = prefix_cache.set_hot_budget(opened.store, 1048576)
+  var s = new_server(store, cfg_w, device, weights_w, 6)?
+  s = prefix_cache.session_submit(s, "t1", bodies.get("t1")?, cfg_w, device)?
+  let cold = run_collected(s, cfg_w, "t1", device)?
+  s = cold.session
+  emit(name + ".cold.tokens", slot_tokens(s, "t1")?)?
+  emit(name + ".cold.finish", slot_finish(s, "t1")?)?
+  emit(name + ".cold.rows", cold.rows)?
+  emit(name + ".cold.hot", hot_view(s.store))?
+  s = prefix_cache.session_submit(s, "t2", bodies.get("t1")?, cfg_w, device)?
+  emit(name + ".warm.matched", s.matched)?
+  emit(name + ".warm.pending", slot_pending(s, "t2")?)?
+  let warm_restored = slot_tokens(s, "t2")?
+  emit(name + ".warm.restore.offset", slot_offset(s, "t2")?)?
+  emit(name + ".warm.restore.hot", hot_view(s.store))?
+  let warm = run_collected(s, cfg_w, "t2", device)?
+  s = warm.session
+  emit(name + ".warm.tokens", slot_tokens(s, "t2")?)?
+  emit(name + ".warm.finish", slot_finish(s, "t2")?)?
+  emit(name + ".warm.rows", warm.rows)?
+  emit(name + ".warm.restore.tokens", warm_restored)?
+  Ok(())
+}
+
 proc run_until_closed(session: prefix_cache.Session, id: Str, device: Str) -> Result[prefix_cache.Session, Error] {
   var s = session
   var steps = 0
@@ -118,12 +154,13 @@ proc run_until_closed(session: prefix_cache.Session, id: Str, device: Str) -> Re
 }
 
 type HotView = {blocks: Int, bytes: Int, budget: Int, hits: Int, misses: Int, stored: Int,
-                promoted: Int, evictions: Int}
+                promoted: Int, evictions: Int, tail_hits: Int, tail_tokens: Int}
 
 proc hot_view(store: prefix_cache.Store) -> HotView {
   let hs = prefix_cache.hot_stats(store)
   HotView(blocks: hs.blocks, bytes: hs.bytes, budget: hs.budget, hits: hs.hits, misses: hs.misses,
-          stored: hs.stored, promoted: hs.promoted, evictions: hs.evictions)
+          stored: hs.stored, promoted: hs.promoted, evictions: hs.evictions,
+          tail_hits: hs.tail_hits, tail_tokens: hs.tail_tokens)
 }
 
 proc cache_digest(cache: generation.Cache) -> Result[List[Str], Error] {
@@ -983,8 +1020,9 @@ if dev == "cpu" {
   v2_mode("v2bf16", "mini-s-wide-bf16.json", "mini-s-bf16.safetensors")?
   v2_mode("v2bf16w3", "mini-s-wide3-bf16.json", "mini-s-bf16.safetensors")?
 
-  ## Hot (device-resident) block cache on CPU.
+  ## Hot (device-resident) block cache on CPU, then the hot partial-block tail case.
   hot_case("hotcache", "cpu", weights)?
+  hot_tail_case("hotcache-tail", "cpu")?
 } else {
   ## Metal restart identity.
   let weights_m = load_weights(root, "gpu")?
@@ -1098,8 +1136,9 @@ if dev == "cpu" {
   emit("ssd.restored.stats", stats_view(ss2.store))?
   emit("ssd.restored.events", server.take_events(ss2.server).events)?
 
-  ## Hot (device-resident) block cache on Metal.
+  ## Hot (device-resident) block cache on Metal, then the hot partial-block tail case.
   hot_case("hotcache-metal", "gpu", weights_m)?
+  hot_tail_case("hotcache-tail-metal", "gpu")?
 }
 
 root.close()?
