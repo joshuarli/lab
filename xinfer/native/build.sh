@@ -5,8 +5,12 @@ root=$PWD
 native=$root/xinfer/native
 export TMPDIR="$root/.work/tmp"
 work=$TMPDIR/xinfer-native
-export XSH_SOURCE_REVISION=252324ac82cfd54fd9cb2679bb10d8d9f5088dab
+export XSH_SOURCE_REVISION=088cdca9a8f0c395cb20486eb3e496510198f185
 export XSH_SOURCE_DIRTY=1 CARGO_BUILD_JOBS=4
+# XSH's macOS cargo config compiles C through `zig cc`; kache's rustc wrapper is
+# prepended to CC by cc-rs and kache rejects the `zig` subcommand, so keep Cargo
+# from passing the wrapper for this build.
+export RUSTC_WRAPPER= CARGO_BUILD_RUSTC_WRAPPER=
 mkdir -p "$work"
 shasum -a 256 xinfer/native/build.sh xinfer/native/FindMLX.cmake \
   xinfer/native/tensor.rs xinfer/native/xsh.patch \
@@ -73,7 +77,7 @@ case "$1" in
 esac
 
 shasum -a 256 -c <<'HASHES'
-9e3389ebf30a5ba9e1c71c51e9d2bfaf1a7d1e8e764a51d9ddaabf57cd8ae943  xsh.tar.gz
+d54d42ff7d2a16e87cacaea1c5d00de8d2c7db4b5c455637eff66662a303249d  xsh.tar.gz
 e8d73bed53523e617eec26b6f896f1d70c31dde1ffb610b4efaba2cdfe365a28  mlx-c.tar.gz
 94b91ccb496760bf0f72e0a8f766fadd020c2772ca8fc93105b1620f015fb11d  mlx/lib/libjaccl.dylib
 0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750  mlx/lib/libmlx.dylib
@@ -93,6 +97,10 @@ elif ! git apply --reverse --check --directory=.work/tmp/xinfer-native/xsh --uni
   exit 1
 fi
 cp "$native/tensor.rs" "$work/xsh/src/runtime/eval/tensor.rs"
+# The vendor patch links libmlxc.a, which needs the C++ runtime; the XSH SDK
+# stubs carry no C++ library, so add the host macOS SDK's exact stubs.
+sdk=$(xcrun --sdk macosx --show-sdk-path)
+cp "$sdk/usr/lib/libc++.tbd" "$sdk/usr/lib/libc++abi.tbd" "$work/xsh/sdk/usr/lib/"
 cd "$work/xsh"
 cargo build --release --locked -p xsh -p xsht
 cargo test --release --locked -p xsh-registry --lib managed_resource
