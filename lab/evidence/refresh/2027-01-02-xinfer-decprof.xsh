@@ -56,7 +56,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
       size = chunk
     }
     let out = generation.forward_cached(cfg, quant, weights, prompt[pos..pos + size], cache, dev)?
-    generation.cache_close(cache)?
+    generation.cache_retire(cache, out.cache)?
     cache = out.cache
     pos += size
   }
@@ -67,7 +67,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     let t1 = time.now()
     let out = generation.forward_cached(cfg, quant, weights, [42], cache, dev)?
     let t2 = time.now()
-    generation.cache_close(cache)?
+    generation.cache_retire(cache, out.cache)?
     cache = out.cache
     row = out.logits
     let pick = out.argmax
