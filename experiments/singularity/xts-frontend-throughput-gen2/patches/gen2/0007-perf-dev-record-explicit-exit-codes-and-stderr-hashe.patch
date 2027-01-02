@@ -1,0 +1,129 @@
+From 10161519b4ecf13f9fe5c52900c43ab3f8b92ee2 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 19:39:33 +0000
+Subject: [PATCH 7/7] perf(dev): record explicit exit codes and stderr hashes
+ for every Bun-equivalent row
+
+---
+ dev/perf/xsh-bun-equivalent.xsh | 27 ++++++++++++++++++++++++---
+ 1 file changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/dev/perf/xsh-bun-equivalent.xsh b/dev/perf/xsh-bun-equivalent.xsh
+index 6dcd1f1..4cbdd0b 100644
+--- a/dev/perf/xsh-bun-equivalent.xsh
++++ b/dev/perf/xsh-bun-equivalent.xsh
+@@ -74,8 +74,14 @@ type RowResult = {
+   target_met: Bool?,
+   xts_stdout_sha256: Str,
+   xts_stdout_bytes: Int,
++  xts_exit: Int,
++  xts_stderr_sha256: Str,
++  xts_stderr_bytes: Int,
+   bun_stdout_sha256: Str,
+   bun_stdout_bytes: Int,
++  bun_exit: Int,
++  bun_stderr_sha256: Str,
++  bun_stderr_bytes: Int,
+   xts_artifacts: List[Artifact],
+   bun_artifacts: List[Artifact],
+   artifacts_identical: Bool,
+@@ -211,6 +217,7 @@ proc expand(arg: Str, work: Str, stage_root: Str, xts_out: Str, bun_out: Str) ->
+ proc xts_step(env: List[Str], xsh: Str, steps: List[List[Str]], work: Str, stage_root: Str, xts_out: Str, bun_out: Str) -> Result[Chain, Error] {
+   var total = 0
+   var text = ""
++  var err_text = ""
+   for step in steps {
+     let argv: List[Str] = collect {
+       yield xsh
+@@ -221,16 +228,18 @@ proc xts_step(env: List[Str], xsh: Str, steps: List[List[Str]], work: Str, stage
+     let timed = timed_here([@env, @argv])?
+     total += timed.ms
+     text += timed.stdout as Str
++    err_text += timed.stderr as Str
+     if timed.exit != 0 {
+       return Err(error.failure(f"xts step failed (exit {timed.exit}): {step.join(" ")}: {(timed.stderr as Str).trim()}"))
+     }
+   }
+-  Ok(Chain(ms: total, exit: 0, stdout_text: text, stderr_text: ""))
++  Ok(Chain(ms: total, exit: 0, stdout_text: text, stderr_text: err_text))
+ }
+ 
+ proc bun_step(bun: Str, cwd: Path, steps: List[List[Str]], work: Str, stage_root: Str, xts_out: Str, bun_out: Str) -> Result[Chain, Error] {
+   var total = 0
+   var text = ""
++  var err_text = ""
+   for step in steps {
+     let argv: List[Str] = collect {
+       yield bun
+@@ -240,11 +249,12 @@ proc bun_step(bun: Str, cwd: Path, steps: List[List[Str]], work: Str, stage_root
+     let timed = timed_in(cwd, argv)?
+     total += timed.ms
+     text += timed.stdout as Str
++    err_text += timed.stderr as Str
+     if timed.exit != 0 {
+       return Err(error.failure(f"bun step failed (exit {timed.exit}): {step.join(" ")}: {(timed.stderr as Str).trim()}"))
+     }
+   }
+-  Ok(Chain(ms: total, exit: 0, stdout_text: text, stderr_text: ""))
++  Ok(Chain(ms: total, exit: 0, stdout_text: text, stderr_text: err_text))
+ }
+ 
+ proc artifact_list(root: Path) -> Result[List[Artifact], Error] {
+@@ -577,7 +587,7 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+       bun_ms: null, bun_walls_ms: [],
+       bun_over_xts_warm_permille: null, gap_to_0_80_x100: null,
+       baseline_warm_ms: spec.baseline_warm_ms, target_ms: spec.target_ms, target_class: spec.target_class, target_met: null,
+-      xts_stdout_sha256: "", xts_stdout_bytes: 0, bun_stdout_sha256: "", bun_stdout_bytes: 0,
++      xts_stdout_sha256: "", xts_stdout_bytes: 0, xts_exit: 0, xts_stderr_sha256: "", xts_stderr_bytes: 0, bun_stdout_sha256: "", bun_stdout_bytes: 0, bun_exit: 0, bun_stderr_sha256: "", bun_stderr_bytes: 0,
+       xts_artifacts: [], bun_artifacts: [], artifacts_identical: false,
+       skipped: true, note: f"skipped: {missing} not present",
+     ))
+@@ -603,12 +613,16 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+   var cold_ms = null
+   var stdout_sha = ""
+   var stdout_bytes = 0
++  var xts_stderr_sha = ""
++  var xts_stderr_bytes = 0
+   if ctx.want_cold {
+     for _ in range(ctx.rounds) {
+       let chain = xts_step(ctx.cold_env, ctx.xsh, spec.xts_steps, ctx.work, ctx.stage_root, xts_out, bun_out)?
+       cold_walls += [chain.ms]
+       stdout_sha = bytes.from_text(chain.stdout_text).sha256().hex()
+       stdout_bytes = chain.stdout_text.byte_len()
++      xts_stderr_sha = bytes.from_text(chain.stderr_text).sha256().hex()
++      xts_stderr_bytes = chain.stderr_text.byte_len()
+     }
+     cold_ms = median(cold_walls)
+   }
+@@ -636,6 +650,8 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+       warm_walls += [chain.ms]
+       stdout_sha = bytes.from_text(chain.stdout_text).sha256().hex()
+       stdout_bytes = chain.stdout_text.byte_len()
++      xts_stderr_sha = bytes.from_text(chain.stderr_text).sha256().hex()
++      xts_stderr_bytes = chain.stderr_text.byte_len()
+     }
+     warm_ms = median(warm_walls)
+     var hits = 0
+@@ -664,6 +680,9 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+   let bun_stdout = bun_runs[-1].stdout_text
+   let bun_stdout_sha = bytes.from_text(bun_stdout).sha256().hex()
+   let bun_stdout_size = bun_stdout.byte_len()
++  let bun_stderr = bun_runs[-1].stderr_text
++  let bun_stderr_sha = bytes.from_text(bun_stderr).sha256().hex()
++  let bun_stderr_size = bun_stderr.byte_len()
+ 
+   let xts_artifacts = artifact_list(xts_out_path)?
+   let bun_artifacts = artifact_list(bun_out_path)?
+@@ -695,7 +714,9 @@ proc run_row(ctx: Ctx, spec: RowSpec) -> Result[RowResult, Error] {
+     bun_over_xts_warm_permille: ratio_permille, gap_to_0_80_x100: gap_x100,
+     baseline_warm_ms: spec.baseline_warm_ms, target_ms: spec.target_ms, target_class: spec.target_class, target_met:,
+     xts_stdout_sha256: stdout_sha, xts_stdout_bytes: stdout_bytes,
++    xts_exit: 0, xts_stderr_sha256: xts_stderr_sha, xts_stderr_bytes: xts_stderr_bytes,
+     bun_stdout_sha256: bun_stdout_sha, bun_stdout_bytes: bun_stdout_size,
++    bun_exit: 0, bun_stderr_sha256: bun_stderr_sha, bun_stderr_bytes: bun_stderr_size,
+     xts_artifacts:, bun_artifacts:, artifacts_identical: identical,
+     skipped: false, note: spec.note,
+   ))
+-- 
+2.56.1
+

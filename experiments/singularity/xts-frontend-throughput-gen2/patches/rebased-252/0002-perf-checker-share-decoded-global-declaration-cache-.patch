@@ -1,0 +1,434 @@
+From 455a5477b9d8d0e96df5c66fcb509bf61cd58ae3 Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 17:21:09 +0000
+Subject: [PATCH 2/6] perf(checker): share decoded global declaration cache and
+ preserve BFS order with O(1) dedup
+
+---
+ src/checker/checker.xsh | 214 +++++++++++++++++++++++++++++-----------
+ 1 file changed, 156 insertions(+), 58 deletions(-)
+
+diff --git a/src/checker/checker.xsh b/src/checker/checker.xsh
+index cbd79e6..7b40a41 100644
+--- a/src/checker/checker.xsh
++++ b/src/checker/checker.xsh
+@@ -754,7 +754,7 @@ type DefaultSignature = {
+   result: model.SignatureType?,
+ }
+ 
+-type LibraryTypes = {interfaces: Map[model.InterfaceTemplate], aliases: Map[model.AliasDeclaration]}
++type LibraryTypes = {interfaces: Map[model.InterfaceTemplate], aliases: Map[model.AliasDeclaration], closed: Bool = false}
+ 
+ type TypeBinding = {name: Str, target: model.SignatureType}
+ 
+@@ -3119,10 +3119,12 @@ pure expand_declared_aliases(view: EntryEnv, target: model.SignatureType, depth:
+   if let .ParenthesizedType(inner) = target { return expand_declared_aliases(view, inner, depth + 1) }
+   if let .NamedType(path, arguments) = target {
+     if path.len() == 1 {
+-      if let _ = environment_cache.alias_named(view.declarations, path[0]) {
+-        var roots = [path[0]]
+-        for argument in arguments { roots = heads_in_type(argument, roots) }
+-        let types = global_library(view.declarations, roots)
++      let has_alias = path[0] in view.global_types.aliases or environment_cache.alias_named(view.declarations, path[0]) != null
++      if has_alias {
++        let s0: Set[Str] = set.empty()
++        var heads = HeadCollector(seen: s0.add(path[0]), list: [path[0]])
++        for argument in arguments { heads = heads_in_type(argument, heads) }
++        let types = cached_global_library(view, heads.list)
+         if let evaluated = eval_type(target, [], types, view.shapes, 0) {
+           return expand_declared_aliases(view, evaluated, depth + 1) when evaluated != target
+         }
+@@ -3218,8 +3220,10 @@ pure template_assignable(view: EntryEnv, source: model.SignatureType, template:
+     if path.len() == 1 {
+       if let Ok(found) = types.interfaces.get(path[0]) {
+         present = template_members_with_bases(found, types, depth + 1)
++      } else if let Ok(cached) = view.global_types.interfaces.get(path[0]) {
++        present = template_members_with_bases(cached, cached_global_library(view, [path[0]]), depth + 1)
+       } else if let found = environment_cache.interface_named(view.declarations, path[0]) {
+-        present = template_members_with_bases(plain_template(found), global_library(view.declarations, [path[0]]), depth + 1)
++        present = template_members_with_bases(plain_template(found), global_library_with_cache(view.declarations, [path[0]], view.global_types, 192), depth + 1)
+       }
+     }
+   } else {
+@@ -3277,8 +3281,11 @@ pure declared_structural(view: EntryEnv, source: model.SignatureType, target: mo
+   }
+   if let .NamedType(path, arguments) = target {
+     if path.len() == 1 and arguments.is_empty() {
++      if let Ok(cached) = view.global_types.interfaces.get(path[0]) {
++        return template_assignable(view, source, cached, cached_global_library(view, [path[0]]), depth + 1)
++      }
+       if let template = environment_cache.interface_named(view.declarations, path[0]) {
+-        let types = global_library(view.declarations, [path[0]])
++        let types = global_library_with_cache(view.declarations, [path[0]], view.global_types, 192)
+         return template_assignable(view, source, plain_template(template), types, depth + 1)
+       }
+     }
+@@ -3326,10 +3333,12 @@ pure declared_compare(view: EntryEnv, source: model.SignatureType, target: model
+     return deep_verdict when deep_verdict != null
+   }
+   if !view.declarations.files.is_empty() {
+-    var roots = heads_in_type(right_entry, [])
+-    roots = heads_in_type(left_entry, roots)
++    var heads = HeadCollector(seen: set.empty(), list: [])
++    heads = heads_in_type(right_entry, heads)
++    heads = heads_in_type(left_entry, heads)
++    let roots = heads.list
+     if !roots.is_empty() {
+-      let types = global_library(view.declarations, roots)
++      let types = cached_global_library(view, roots)
+       let left = eval_type(left_entry, [], types, view.shapes, 0) ?? left_entry
+       let right = eval_type(right_entry, [], types, view.shapes, 0) ?? right_entry
+       if let .NamedType(source_path, source_arguments) = left {
+@@ -3856,6 +3865,7 @@ type EntryEnv = {
+   no_implicit_any: Bool = true,
+   env: environment.Environment,
+   declarations: environment_cache.Declarations,
++  global_types: LibraryTypes,
+ }
+ 
+ type LocalBinding = {type: model.SignatureType, instance: InterfaceInstance? = null, wide: model.SignatureType? = null}
+@@ -3883,7 +3893,7 @@ pure with_locals(view: EntryEnv, locals: Map[LocalBinding]) -> EntryEnv {
+     file: view.file, entry: view.entry, text: view.text, objects: view.objects, overloads: view.overloads,
+     functions: view.functions, export_names: view.export_names, exports: view.exports, types: view.types,
+     entry_types: view.entry_types, scope: view.scope, ids: view.ids, shapes: view.shapes, handlers: view.handlers, locals:, ambient_values: view.ambient_values, ambient_typed: view.ambient_typed, classes: view.classes, env: view.env,
+-    declarations: view.declarations, no_implicit_any: view.no_implicit_any,
++    declarations: view.declarations, no_implicit_any: view.no_implicit_any, global_types: view.global_types,
+   )
+ }
+ 
+@@ -4221,11 +4231,16 @@ pure array_member_type(item: model.SignatureType, member: Str) -> model.Signatur
+   null
+ }
+ 
+-# The names of types a signature type mentions, for collecting the templates a global member lookup can reach.
+-pure heads_in_type(target: model.SignatureType, names0: List[Str]) -> List[Str] {
++type HeadCollector = {seen: Set[Str], list: List[Str]}
++
++# The names of types a signature type mentions, in deterministic declaration order with O(1) deduplication.
++pure heads_in_type(target: model.SignatureType, names0: HeadCollector) -> HeadCollector {
+   var names = names0
+   if let .NamedType(path, arguments) = target {
+-    if path.len() == 1 and path[0] not in names { names += [path[0]] }
++    if path.len() == 1 and path[0] not in names.seen {
++      names.seen = names.seen.add(path[0])
++      names.list += [path[0]]
++    }
+     for argument in arguments { names = heads_in_type(argument, names) }
+     return names
+   }
+@@ -4292,7 +4307,7 @@ pure heads_in_type(target: model.SignatureType, names0: List[Str]) -> List[Str]
+   names
+ }
+ 
+-pure heads_in_signature(signature: model.Signature, names0: List[Str]) -> List[Str] {
++pure heads_in_signature(signature: model.Signature, names0: HeadCollector) -> HeadCollector {
+   var names = names0
+   for parameter in signature.type_parameters {
+     if let constraint = parameter.constraint { names = heads_in_type(constraint, names) }
+@@ -4302,7 +4317,7 @@ pure heads_in_signature(signature: model.Signature, names0: List[Str]) -> List[S
+   heads_in_type(signature.result, names)
+ }
+ 
+-pure heads_in_members(members: List[model.InterfaceMember], names0: List[Str]) -> List[Str] {
++pure heads_in_members(members: List[model.InterfaceMember], names0: HeadCollector) -> HeadCollector {
+   var names = names0
+   for member in members {
+     if let .RequiredProperty(property) = member { names = heads_in_type(typeref_type(property.target), names); continue }
+@@ -4346,46 +4361,87 @@ pure plain_template(template: model.InterfaceTemplate) -> model.InterfaceTemplat
+   model.InterfaceTemplate(exported: template.exported, parameters: template.parameters, bases: template.bases, members: [plain_member(member) for member in template.members])
+ }
+ 
+-# The declaration library reachable from these global names: their templates and aliases decoded from the declarations index, following base interfaces and the names their members mention.
+-pure global_library(decls: environment_cache.Declarations, roots: List[Str]) -> LibraryTypes {
++# The declaration library reachable from these global names: their templates and aliases decoded once from the declarations index, reusing already-decoded entries from cache while preserving exact declaration BFS order.
++pure global_library_with_cache(decls: environment_cache.Declarations, roots: List[Str], cache: LibraryTypes, limit: Int) -> LibraryTypes {
+   return LibraryTypes(interfaces: {}, aliases: {}) when decls.files.is_empty()
+   var interfaces: Map[model.InterfaceTemplate] = {}
+   var aliases: Map[model.AliasDeclaration] = {}
+   var seen: Set[Str] = set.empty()
+-  var pending = roots
+-  while !pending.is_empty() and seen.len() < 192 {
+-    let name = pending[0]
+-    pending = pending[1..]
++  var queue = HeadCollector(seen: set.empty(), list: [])
++  for root in roots {
++    if root not in queue.seen {
++      queue.seen = queue.seen.add(root)
++      queue.list += [root]
++    }
++  }
++  var idx = 0
++  while idx < queue.list.len() and seen.len() < limit {
++    let name = queue.list[idx]
++    idx += 1
+     continue when name in seen
+     seen = seen.add(name)
+-    if let template = environment_cache.interface_named(decls, name) {
+-      interfaces[name] = plain_template(template)
+-      var next = []
+-      for base in template.bases { next = heads_in_type(base, next) }
+-      next = heads_in_members(template.members, next)
+-      for head in next { if head not in seen and head not in pending { pending += [head] } }
++    var found_template: model.InterfaceTemplate? = null
++    if let Ok(cached) = cache.interfaces.get(name) {
++      found_template = cached
++    } else if let decoded = environment_cache.interface_named(decls, name) {
++      found_template = plain_template(decoded)
++    }
++    if let template = found_template {
++      interfaces[name] = template
++      for base in template.bases { queue = heads_in_type(base, queue) }
++      queue = heads_in_members(template.members, queue)
+       continue
+     }
+-    if let alias = environment_cache.alias_named(decls, name) {
++    var found_alias: model.AliasDeclaration? = null
++    if let Ok(cached) = cache.aliases.get(name) {
++      found_alias = cached
++    } else if let decoded = environment_cache.alias_named(decls, name) {
++      found_alias = decoded
++    }
++    if let alias = found_alias {
+       aliases[name] = alias
+-      var next = []
+       for parameter in alias.type_parameters {
+-        if let constraint = parameter.constraint { next = heads_in_type(constraint, next) }
+-        if let fallback = parameter.fallback { next = heads_in_type(fallback, next) }
++        if let constraint = parameter.constraint { queue = heads_in_type(constraint, queue) }
++        if let fallback = parameter.fallback { queue = heads_in_type(fallback, queue) }
+       }
+-      next = heads_in_type(alias.target, next)
+-      for head in next { if head not in seen and head not in pending { pending += [head] } }
++      queue = heads_in_type(alias.target, queue)
+     }
+   }
+-  LibraryTypes(interfaces:, aliases:)
++  LibraryTypes(interfaces:, aliases:, closed: idx >= queue.list.len())
++}
++
++pure global_library(decls: environment_cache.Declarations, roots: List[Str]) -> LibraryTypes {
++  global_library_with_cache(decls, roots, LibraryTypes(interfaces: {}, aliases: {}), 192)
++}
++
++# Reuse view.global_types directly only when it is transitively closed and contains every global root; otherwise perform the 192-node rooted BFS while still reusing cached decoded templates/aliases.
++pure cached_global_library(view: EntryEnv, roots: List[Str]) -> LibraryTypes {
++  if view.global_types.closed {
++    var all_cached = true
++    for r in roots {
++      if r in view.env.types and r not in view.global_types.interfaces and r not in view.global_types.aliases {
++        all_cached = false
++        break
++      }
++    }
++    return view.global_types when all_cached
++  }
++  global_library_with_cache(view.declarations, roots, view.global_types, 192)
+ }
+ 
+ # The interface instance of a global declared type under a name with its type arguments bound; null when the declarations do not name it or too many arguments are given.
+ pure global_instance(view: EntryEnv, name: Str, arguments: List[model.SignatureType]) -> InterfaceInstance? {
+   return null when view.declarations.files.is_empty()
+-  guard let template = environment_cache.interface_named(view.declarations, name) else { return null }
++  var flattened: model.InterfaceTemplate? = null
++  var hit_cache = false
++  if let Ok(cached) = view.global_types.interfaces.get(name) {
++    flattened = cached
++    hit_cache = true
++  } else if let decoded = environment_cache.interface_named(view.declarations, name) {
++    flattened = plain_template(decoded)
++  }
++  guard let template = flattened else { return null }
+   return null when arguments.len() > template.parameters.len()
+-  let flattened = plain_template(template)
+   let bindings: List[TypeBinding] = collect {
+     for i in range(template.parameters.len()) {
+       guard i >= arguments.len() else {
+@@ -4399,7 +4455,8 @@ pure global_instance(view: EntryEnv, name: Str, arguments: List[model.SignatureT
+       yield TypeBinding(template.parameters[i].name, .NamedType(["unknown"], []))
+     }
+   }
+-  InterfaceInstance(declaration: name, bindings:, template: flattened, types: global_library(view.declarations, [name]))
++  let types = if view.global_types.closed and hit_cache { view.global_types } else { global_library_with_cache(view.declarations, [name], view.global_types, 192) }
++  InterfaceInstance(declaration: name, bindings:, template:, types:)
+ }
+ 
+ # The interface that declares the members of a primitive type: its wrapper interface name, or the name itself when it is not a primitive.
+@@ -4483,16 +4540,16 @@ pure declared_function_signatures(view: EntryEnv, name: Str) -> List[DefaultSign
+ 
+ # The declaration library reachable from declared function signatures: the templates and aliases their type parameters, parameters and results name.
+ pure declared_function_types(view: EntryEnv, signatures: List[DefaultSignature]) -> LibraryTypes {
+-  var roots = []
++  var heads = HeadCollector(seen: set.empty(), list: [])
+   for signature in signatures {
+     for parameter in signature.type_parameters {
+-      if let constraint = parameter.constraint { roots = heads_in_type(constraint, roots) }
+-      if let fallback = parameter.fallback { roots = heads_in_type(fallback, roots) }
++      if let constraint = parameter.constraint { heads = heads_in_type(constraint, heads) }
++      if let fallback = parameter.fallback { heads = heads_in_type(fallback, heads) }
+     }
+-    for parameter in signature.parameters { roots = heads_in_type(parameter.target, roots) }
+-    if let result = signature.result { roots = heads_in_type(result, roots) }
++    for parameter in signature.parameters { heads = heads_in_type(parameter.target, heads) }
++    if let result = signature.result { heads = heads_in_type(result, heads) }
+   }
+-  global_library(view.declarations, roots)
++  cached_global_library(view, heads.list)
+ }
+ 
+ # The construct signatures of an interface instance, including those inherited from its bases.
+@@ -4689,10 +4746,12 @@ pure entry_member(view: EntryEnv, receiver: ExprOutcome, member: Str, span: mode
+         }
+       }
+       if path.len() == 1 and !view.declarations.files.is_empty() {
+-        if let _ = environment_cache.alias_named(view.declarations, path[0]) {
+-          var roots = [path[0]]
+-          for argument in arguments { roots = heads_in_type(argument, roots) }
+-          let types = global_library(view.declarations, roots)
++        let has_alias = path[0] in view.global_types.aliases or environment_cache.alias_named(view.declarations, path[0]) != null
++        if has_alias {
++          let s0: Set[Str] = set.empty()
++          var heads = HeadCollector(seen: s0.add(path[0]), list: [path[0]])
++          for argument in arguments { heads = heads_in_type(argument, heads) }
++          let types = cached_global_library(view, heads.list)
+           if let evaluated = eval_type(target, [], types, view.shapes, 0) {
+             return entry_member(view, ExprOutcome(reason: "", diagnostics: receiver.diagnostics, type: evaluated, types:), member, span) when evaluated != target
+           }
+@@ -7424,7 +7483,10 @@ pure narrow_discriminant(view: EntryEnv, locals: Map[LocalBinding], left: model.
+ 
+ # Narrow the locals a guard condition proves in its truthy or falsy direction; nullable guards, typeof strings and conjunctions are followed.
+ pure narrowed_condition(view: EntryEnv, condition: model.ValueExpression, truthy: Bool) -> EntryEnv {
+-  with_locals(view, narrowed_locals(view, view.locals, condition, truthy))
++  return view unless condition is .ParenthesizedValue(_) or condition is .Negate(_) or condition is .ReadName(_) or condition is .PropertyAccess(_, _) or condition is .OptionalCall(_, _) or condition is .Apply(.OptionalAccess(_, _), _) or condition is .Apply(.OptionalCall(_, _), _) or condition is .Binary(_, _, _)
++  let next = narrowed_locals(view, view.locals, condition, truthy)
++  return view when next == view.locals
++  with_locals(view, next)
+ }
+ 
+ pure narrowed_locals(view: EntryEnv, locals: Map[LocalBinding], condition: model.ValueExpression, truthy: Bool) -> Map[LocalBinding] {
+@@ -10546,6 +10608,42 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       handlers[stmt.name] = EntryFunction(parameters: binding_parameters(function.parameters), result: declared_result, type_parameters: function.type_parameters)
+     }
+   }
++  var shared_global_types = LibraryTypes(interfaces: {}, aliases: {})
++  if !declarations.files.is_empty() {
++    var seed = HeadCollector(seen: set.empty(), list: [])
++    for core_name in [
++      "String", "Number", "Boolean", "Symbol", "BigInt", "Array", "ReadonlyArray",
++      "Promise", "PromiseLike", "RegExp", "Object", "Function", "Map", "Set", "Error",
++      "Uint8Array", "ArrayBuffer", "ArrayBufferView", "Response", "Request", "Headers",
++      "URL", "URLSearchParams", "TextEncoder", "TextDecoder", "JSON", "Math", "Date",
++      "Console", "Record", "Partial", "Required", "Readonly", "Pick", "Omit",
++    ] {
++      if core_name in global_env.types and core_name not in seed.seen {
++        seed.seen = seed.seen.add(core_name)
++        seed.list += [core_name]
++      }
++    }
++    for {key: _, value: tmpl} in entry_templates {
++      for base in tmpl.bases { seed = heads_in_type(base, seed) }
++      seed = heads_in_members(tmpl.members, seed)
++    }
++    for {key: _, value: al} in entry_aliases {
++      seed = heads_in_type(al.target, seed)
++    }
++    for {key: _, value: target} in ambient_typed {
++      seed = heads_in_type(target, seed)
++    }
++    for {key: _, value: handler} in handlers {
++      for param in handler.parameters { seed = heads_in_type(param.target, seed) }
++      if let result = handler.result { seed = heads_in_type(result, seed) }
++    }
++    let seed_roots: List[Str] = collect {
++      for cand in seed.list {
++        yield cand when cand in global_env.types
++      }
++    }
++    shared_global_types = global_library_with_cache(declarations, seed_roots, LibraryTypes(interfaces: {}, aliases: {}), 512)
++  }
+   # Top-level variables are visible to functions declared before them: bind each declaration's annotated or inferred type before walking bodies.
+   for stmt in entry.statements {
+     if let .ModuleStatement(_, .Declaration(kind, declarators)) = stmt.kind {
+@@ -10553,7 +10651,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       var pre = EntryEnv(
+         file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+         export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-        handlers:, locals: pre_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++        handlers:, locals: pre_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+       )
+       for declarator in declarators {
+         if let .NamePattern(name) = declarator.target {
+@@ -10717,7 +10815,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+         let ambient_view = EntryEnv(
+           file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+           export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         entry_locals[name] = LocalBinding(expand_annotation(ambient_view, declared))
+       }
+@@ -10855,7 +10953,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       let view = EntryEnv(
+         file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+         export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-        handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++        handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+       )
+       var call_arguments: List[model.ValueExpression] = []
+       if let given = argument { call_arguments = [.Scalar(.NumberLiteral(f"{given}"))] }
+@@ -10889,7 +10987,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       let view = EntryEnv(
+         file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+         export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-        handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++        handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+       )
+       let outcome = entry_expression(view, expression, span, 0)
+       if outcome.reason != "" {
+@@ -10904,7 +11002,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+         let view = EntryEnv(
+           file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+           export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let outcome = entry_expression(view, expression, span, 0)
+         if outcome.reason != "" {
+@@ -11009,7 +11107,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+         let view = EntryEnv(
+           file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+           export_names: library_export_names, exports:, types: type_models, entry_types:, scope: generic_scope, ids:, shapes: entry_shapes,
+-          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let walked = entry_local_function(view, function, span, 0)
+         if walked.reason != "" {
+@@ -11041,7 +11139,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+         let view = EntryEnv(
+           file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+           export_names: library_export_names, exports:, types: type_models, entry_types:, scope: generic_scope, ids:, shapes: entry_shapes,
+-          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let walked = entry_local_function(view, function, span, 0)
+         if walked.reason != "" {
+@@ -11077,7 +11175,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+           let view = EntryEnv(
+             file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+             export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-            handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++            handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+           )
+           let outcome = entry_statement(view, inner, span, 0)
+           if outcome.reason != "" {
+@@ -11094,7 +11192,7 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+         let view = EntryEnv(
+           file:, entry:, text:, objects: ambient_objects, overloads: library_overloads, functions: library_functions,
+           export_names: library_export_names, exports:, types: type_models, entry_types:, scope: entry_scope, ids:, shapes: entry_shapes,
+-          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:,
++          handlers:, locals: entry_locals, ambient_values:, ambient_typed:, classes: ambient_classes, env: global_env, declarations:, no_implicit_any:, global_types: shared_global_types,
+         )
+         let outcome = entry_local_class(view, stmt.name, implementation, span, 0)
+         if outcome.reason != "" {
+-- 
+2.56.1
+

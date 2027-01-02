@@ -1,0 +1,215 @@
+From 361e368558041d71e151d7c48d223e7e16c4436e Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 10:50:52 +0000
+Subject: [PATCH 5/7] test(scanner): add tape-vs-bytewise differential and
+ rewind controls with pre-tape golden digest
+
+---
+ buildlib.toml                 |   8 +-
+ tests/frontend_throughput.xsh | 168 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 175 insertions(+), 1 deletion(-)
+ create mode 100644 tests/frontend_throughput.xsh
+
+diff --git a/buildlib.toml b/buildlib.toml
+index 71027af..5019327 100644
+--- a/buildlib.toml
++++ b/buildlib.toml
+@@ -20,7 +20,7 @@ level = "local"
+ timeout = 30
+ 
+ [profiles.conformance]
+-checks = ["smoke", "controls", "parser", "frontend", "operators", "forms", "labels", "switch", "optional", "classes", "spread", "numeric", "toplevel", "statements", "library", "standard", "environment", "environment_codec", "environment_cache", "config", "async", "calltypes", "regex", "members", "genericarrows", "quotedkeys", "constructions", "ambient", "scripts", "reexports", "emit", "resolve", "install", "project", "scanner", "relations", "edits", "modules", "sourcemap", "binder", "names", "accessors", "linking", "differential", "native_acceptance"]
++checks = ["smoke", "controls", "parser", "frontend", "operators", "forms", "labels", "switch", "optional", "classes", "spread", "numeric", "toplevel", "statements", "library", "standard", "environment", "environment_codec", "environment_cache", "config", "async", "calltypes", "regex", "members", "genericarrows", "quotedkeys", "constructions", "ambient", "scripts", "reexports", "emit", "resolve", "install", "project", "scanner", "relations", "edits", "modules", "sourcemap", "binder", "names", "accessors", "linking", "differential", "native_acceptance", "frontend_throughput"]
+ 
+ [profiles.performance]
+ checks = ["graph", "kernel", "controls", "pages", "dense", "arena"]
+@@ -298,6 +298,12 @@ command = ["xsh", "tests/scanner.xsh"]
+ level = "local"
+ timeout = 60
+ 
++[checks.frontend_throughput]
++needs = ["check"]
++command = ["xsh", "tests/frontend_throughput.xsh"]
++level = "local"
++timeout = 120
++
+ [checks.relations]
+ needs = ["check"]
+ command = ["xsh", "tests/relations.xsh"]
+diff --git a/tests/frontend_throughput.xsh b/tests/frontend_throughput.xsh
+new file mode 100644
+index 0000000..0ac8ff3
+--- /dev/null
++++ b/tests/frontend_throughput.xsh
+@@ -0,0 +1,168 @@
++## Permanent differential controls for the frontend token engine.
++##
++## The batch token tape in `scanner.first` is an acceleration of the byte-wise scanner. This file
++## keeps the two equivalent: it walks adversarial and real sources once through the tape fast path
++## (`scanner.first`) and once through a tape-less cursor (the byte-wise `scan_slow` path), applying
++## the same parser-style rescans, and requires identical tokens, trivia flags, diagnostics and
++## directives. It also rewinds saved cursors (the parser backtracks) and compares `peek`/`next_offset`.
++use src.core.model
++use src.parser.parser
++use src.scanner.scanner
++
++type Corpus = {name: Str, text: Str}
++
++const adversarial: List[Corpus] = [
++  Corpus(name: "empty", text: ""),
++  Corpus(name: "trivia-only", text: "  \t\n// c\n/* d */\r\n"),
++  Corpus(name: "hashbang-crlf", text: "#!/usr/bin/env bun\r\n// @ts-ignore\nconst x = 1\r\n"),
++  Corpus(name: "line-separators", text: "a\u{2028}b\u{2029}c\rd\r\ne\nf"),
++  Corpus(name: "unicode-ids", text: "const αβγ = δ; \\u0061bc; 𐐀x; #priv; x.#y; \u{feff}z"),
++  Corpus(name: "comments-quotes", text: "a /* ' \" ` */ b // ' \" `\nc /* @ts-ignore */ d // @ts-expect-error\ne"),
++  Corpus(name: "strings", text: "'a\\'b' \"c\\\"d\" 'x\\u{1f600}' '\\x41' 'multi\\\nline' 'unterminated\nnext"),
++  Corpus(name: "templates", text: r"""`a'b ${x} c"d` `${`${y}`}` `\u{zz}` tag`raw\n${1}` `unterminated"""),
++  Corpus(name: "template-braces", text: r"""`a ${ {b: 1}.b } c ${ (() => { return `${2}` })() }`"""),
++  Corpus(name: "regex-literals", text: "x = /a\"b/gi; y = /[/]\\//u; z = a / b / c; w = a /= 2; /(?<n>x)/dgimsuy"),
++  Corpus(name: "greater-than", text: "a >> b >>> c >>= d >>>= e => f > g; A<B<C>>; x as Array<Array<number>>=y"),
++  Corpus(name: "numerics", text: "0x1f 0b101 0o17 1_000 1e+3 .5 5. 10n 0x 0b 0o 007 08.5e2 1e+ 0_1 1__2 1.2n 3e2n"),
++  Corpus(name: "punctuators", text: "a ?. b ?? c ??= d **= e ... f |> g ++ -- && || &&= ||= !== === <= >= << <<="),
++  Corpus(name: "asi", text: "let a = 1\n++b\nreturn\nx\nvar c = d\n(e)\n[f]\n`g`"),
++  Corpus(name: "malformed", text: "@ # \\ ` \u{0} \u{fffd} 'a\u{0}b' /* unterminated"),
++  Corpus(name: "late-hashbang", text: "x #!late\n #! y"),
++]
++
++const real_files = [
++  "tests/external/mitt/src/index.ts",
++  "tests/external/tinyspy/src/spyOn.ts",
++  "tests/external/tinyspy/src/internal.ts",
++  "tests/external/stuff/src/sigv4.ts",
++  "tests/external/stuff/src/s3.ts",
++  "tests/external/stuff/vendor/stats-producer/protocol.d.ts",
++  "dev/external/runtime/operators/flow.ts",
++  "dev/external/runtime/regexes/main.ts",
++]
++
++const walk_limit = 6000
++
++pure kind_name(k: scanner.Kind) -> Str {
++  if k == .Word { "word" } else if k == .Integer { "int" } else if k == .Numeric { "num" } else if k == .Quoted { "quoted" } else if k == .TemplateHead { "thead" } else if k == .TemplateMiddle { "tmid" } else if k == .TemplateTail { "ttail" } else if k == .NoSubstitutionTemplate { "tnosub" } else if k == .Punctuation { "punct" } else { "end" }
++}
++
++pure drop_last(xs: List[Int]) -> List[Int] {
++  collect { for i in range(xs.len() - 1) { yield xs[i] } }
++}
++
++pure line(c: scanner.Cursor) -> Str {
++  f"{kind_name(c.kind)}|{c.start}|{c.end}|{c.text}|{c.newline}|{c.diagnostics.len()}|{c.directives.len()}"
++}
++
++## Parser-style rescans applied identically on both paths.
++pure rescan(c: scanner.Cursor) -> scanner.Cursor {
++  if c.text == ">" {
++    scanner.re_scan_greater_than_token(c)
++  } else if c.text == "/" or c.text == "/=" {
++    scanner.re_scan_slash_token(c)
++  } else {
++    c
++  }
++}
++
++## A cursor that never consults a token tape: every `scan` takes the byte-wise path.
++pure bytewise_first(source: model.Source) -> scanner.Cursor {
++  let seed = scanner.first(source)
++  let bare = scanner.Cursor(source:, previous_end: 0, start: 0, end: 0, kind: .End, text: "", newline: false, diagnostics: [], directives: [], deferred: [], context: scanner.CursorContext(), tape_idx: 0, tape_sync: 0)
++  assert seed.context.cfg.tape.len() >= 0
++  scanner.scan(bare)
++}
++
++type Walk = {lines: List[Str], cursors: List[scanner.Cursor], peeks: List[Str]}
++
++pure walk(first: scanner.Cursor) -> Walk {
++  var lines: List[Str] = []
++  var cursors: List[scanner.Cursor] = []
++  var peeks: List[Str] = []
++  var c = first
++  var more = true
++  var braces: List[Int] = []
++  while more {
++    lines += [line(c)]
++    cursors += [c]
++    let p = scanner.peek(c)
++    peeks += [f"{kind_name(p.kind)}|{p.text}|{p.newline}|{scanner.next_offset(c)}"]
++    var r = rescan(c)
++    if c.kind == .TemplateHead {
++      braces += [0]
++    } else if c.kind == .Punctuation and c.text == "{" and braces.len() > 0 {
++      braces = drop_last(braces) + [braces[-1] + 1]
++    } else if c.kind == .Punctuation and c.text == "}" and braces.len() > 0 {
++      if braces[-1] == 0 {
++        r = scanner.re_scan_template_token(c)
++        if r.kind == .TemplateTail or r.kind == .NoSubstitutionTemplate { braces = drop_last(braces) }
++      } else {
++        braces = drop_last(braces) + [braces[-1] - 1]
++      }
++    }
++    more = c.kind != .End and lines.len() < walk_limit
++    c = scanner.scan(r)
++  }
++  Walk(lines:, cursors:, peeks:)
++}
++
++var total_tokens = 0
++var digest_lines: List[Str] = []
++
++pure check(name: Str, text: Str) -> List[Str] {
++  let source = model.Source(id: model.FileId(3), name:, text:)
++  let fast = walk(scanner.first(source))
++  let slow = walk(bytewise_first(source))
++  assert fast.lines == slow.lines, f"{name}: tape/bytewise token streams diverge"
++  assert fast.peeks == slow.peeks, f"{name}: tape/bytewise peek streams diverge"
++  # Diagnostics and directives are compared structurally at the end of each stream.
++  assert fast.cursors[-1].diagnostics == slow.cursors[-1].diagnostics, f"{name}: diagnostics diverge"
++  assert fast.cursors[-1].directives == slow.cursors[-1].directives, f"{name}: directives diverge"
++  # Rewinds: rescanning from any saved cursor reproduces the recorded continuation.
++  var k = 0
++  while k < fast.cursors.len() - 1 {
++    let a = scanner.scan(rescan(fast.cursors[k]))
++    let b = scanner.scan(rescan(slow.cursors[k]))
++    assert line(a) == line(b), f"{name}: rewind at token {k} diverges"
++    k += 5
++  }
++  fast.lines
++}
++
++for item in adversarial {
++  let lines = check(item.name, item.text)
++  total_tokens += lines.len()
++  digest_lines += [f"{item.name}\n" + lines.join("\n")]
++}
++for path in real_files {
++  let text = fp"{path}".read_text()?
++  let lines = check(path, text)
++  total_tokens += lines.len()
++  digest_lines += [f"{path}\n" + lines.join("\n")]
++}
++
++## Whole-parser controls on malformed input: recovery diagnostics and spans.
++pure codes(text: Str) -> List[Str] {
++  let parsed = parser.parse(model.Source(id: model.FileId(5), name: "m.ts", text:))
++  collect { for d in parsed.diagnostics { yield f"{d.code}@{d.span.start}-{d.span.end}" } }
++}
++digest_lines += ["parser-malformed"]
++for text in [
++  "let a = 1 let b",
++  r"""const x = `a ${ b""",
++  "let r = /abc",
++  "a >> = b",
++  "function f( { return 1 }",
++  "x = 08.5e2 + 0x + 1__2",
++  "class C { constructor() { super( } }",
++] {
++  digest_lines += [f"{text.byte_len()}:" + codes(text).join(",")]
++}
++
++let digest = bytes.from_text(digest_lines.join("\n") + "\n").sha256().hex()
++print f"frontend_throughput: tokens={total_tokens} digest={digest}"
++## The digest was computed on the pre-tape #252 base (byte-wise scanner only) and must not move.
++assert total_tokens == 6859
++assert digest == "b638f0b4ee62b4b472ffac54346714d2bad7170a652d4fda72f8f249becbcbe4", "token/diagnostic digest moved"
++print "frontend throughput controls passed"
+-- 
+2.56.1
+

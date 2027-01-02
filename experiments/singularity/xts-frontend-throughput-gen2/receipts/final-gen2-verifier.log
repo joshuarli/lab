@@ -1,0 +1,60 @@
+Independent cache correctness evidence verified; collector did not execute cache phases
+SEMANTIC/INTEGRITY GATES PASS; PERFORMANCE INCONCLUSIVE OR REGRESSION:
+bun/stuff-dashboard-transpile: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/stuff-dashboard-transpile: Bun A/A timing contaminated
+bun/stuff-worker-transpile: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/stuff-worker-transpile: Bun A/A timing contaminated
+bun/stuff-worker-transpile: small-project non-regression not established
+bun/voxl-bundles: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/voxl-bundles: Bun A/A timing contaminated
+bun/xts-bundle-mitt: XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-bundle-mitt: Bun A/A timing contaminated
+bun/xts-bundle-mitt: small-project non-regression not established
+bun/xts-bundle-tinyspy: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-bundle-tinyspy: Bun A/A timing contaminated
+bun/xts-bundle-tinyspy: small-project non-regression not established
+bun/xts-emit-mitt: XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-emit-mitt: Bun A/A timing contaminated
+bun/xts-emit-mitt: small-project non-regression not established
+bun/xts-emit-project: XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-emit-project: Bun A/A timing contaminated
+bun/xts-emit-tinyspy: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-emit-tinyspy: Bun A/A timing contaminated
+bun/xts-emit-tinyspy: small-project non-regression not established
+bun/xts-transpile-mitt: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-transpile-mitt: Bun A/A timing contaminated
+bun/xts-transpile-mitt: small-project non-regression not established
+bun/xts-transpile-tinyspy: A/A allocation mismatch, XTS A/A timing contaminated, Bun A/A timing contaminated
+bun/xts-transpile-tinyspy: Bun A/A timing contaminated
+bun/xts-transpile-tinyspy: small-project non-regression not established
+consumer/mitt-check-clean: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/mitt-check-clean: small-project non-regression not established
+consumer/stuff-catalog-bundle: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/stuff-check-clean: A/A allocation mismatch
+consumer/stuff-check-coord-ctrl: A/A allocation mismatch
+consumer/stuff-check-entry-ctrl: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/stuff-dashboard-transpile: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/stuff-worker-transpile: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/stuff-worker-transpile: small-project non-regression not established
+consumer/tinyspy-check-clean: A/A allocation mismatch
+consumer/tinyspy-check-clean: small-project non-regression not established
+consumer/voxl-bundle-client: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/voxl-page-real-check: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/voxl-worker-real-check: A/A allocation mismatch, XTS A/A timing contaminated
+consumer/voxl-worker-real-check: small-project non-regression not established
+consumer/voxl-worklet-real-check: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_body_spans/100: A/A allocation mismatch
+scaling/check_body_spans/200: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_body_spans/25: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_body_spans/50: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_multi_module/1: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_multi_module/2: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_multi_module/4: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/check_multi_module/8: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/emit_sourcemap/100: XTS A/A timing contaminated
+scaling/emit_sourcemap/200: XTS A/A timing contaminated
+scaling/emit_sourcemap/400: XTS A/A timing contaminated
+scaling/parse_calls_transpile/100: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/parse_calls_transpile/200: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/parse_calls_transpile/400: A/A allocation mismatch, XTS A/A timing contaminated
+scaling/parse_calls_transpile/50: A/A allocation mismatch, XTS A/A timing contaminated

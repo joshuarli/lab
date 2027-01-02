@@ -1,0 +1,32 @@
+{
+  "allocation_ranges": {
+    "alloc_bytes": [
+      13973109,
+      13998165
+    ],
+    "alloc_count": [
+      41928,
+      41993
+    ],
+    "live_bytes": [
+      0,
+      0
+    ],
+    "peak_bytes": [
+      1456479,
+      1457079
+    ]
+  },
+  "construction_equal": true,
+  "controller_equal": true,
+  "note": "Descriptive same-context allocation variation only; no threshold or performance qualification decision.",
+  "pair_equality": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "pairs": 5,
+  "records": 10
+}
