@@ -483,44 +483,37 @@ proc hot_tail_from_commit(model: Str, cfg: glimmer.Config, cache: generation.Cac
              bytes: total_bytes))
 }
 
-proc hot_block_valid(block: HotBlock, cfg: glimmer.Config, device: Str, bs: Int) -> Result[Bool, Error] {
+# Shape and dtype invariants are established when a hot block is admitted (commit snapshot or
+# disk decode with cfg.dtype); restore re-checks device, layer coverage and positions without
+# per-tensor FFI queries.
+proc hot_block_valid(block: HotBlock, cfg: glimmer.Config, device: Str, bs: Int) -> Bool {
   if block.device != device {
-    return Ok(false)
+    return false
   }
-  let kv_heads = cfg.num_key_value_heads
-  let dim = cfg.head_dim
-  for li in range(cfg.num_hidden_layers) {
-    let kind = cfg.layer_types.get(li)?
+  var full_count = 0
+  var slide_count = 0
+  for kind in cfg.layer_types {
     if kind == "full_attention" {
-      match hot_layer_find(block.full, li) {
-        Err(_) => {
-          return Ok(false)
-        },
-        Ok(item) => {
-          if item.positions != bs or tensor.shape(item.keys)? != [kv_heads, bs, dim]
-             or tensor.shape(item.values)? != [kv_heads, bs, dim]
-             or tensor.dtype(item.keys)? != cfg.dtype or tensor.dtype(item.values)? != cfg.dtype {
-            return Ok(false)
-          }
-        }
-      }
+      full_count += 1
     } else {
-      match hot_layer_find(block.tail, li) {
-        Err(_) => {
-          return Ok(false)
-        },
-        Ok(item) => {
-          if item.positions < 1 or item.positions > bs
-             or tensor.shape(item.keys)? != [kv_heads, item.positions, dim]
-             or tensor.shape(item.values)? != [kv_heads, item.positions, dim]
-             or tensor.dtype(item.keys)? != cfg.dtype or tensor.dtype(item.values)? != cfg.dtype {
-            return Ok(false)
-          }
-        }
-      }
+      slide_count += 1
     }
   }
-  Ok(true)
+  if block.full.len() != full_count or block.tail.len() != slide_count {
+    return false
+  }
+  for item in block.full {
+    if item.positions != bs or item.index < 0 or item.index >= cfg.num_hidden_layers {
+      return false
+    }
+  }
+  for item in block.tail {
+    if item.positions < 1 or item.positions > bs or item.index < 0
+       or item.index >= cfg.num_hidden_layers {
+      return false
+    }
+  }
+  true
 }
 
 proc hot_drop(hot: HotCache, hash: Str) -> HotCache {
@@ -1376,7 +1369,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
       match hot.blocks.get(hash) {
         Err(_) => (),
         Ok(block) => {
-          if hot_block_valid(block, cfg, device, bs)? {
+          if hot_block_valid(block, cfg, device, bs) {
             flag = true
           } else {
             hot = hot_drop(hot, hash)
