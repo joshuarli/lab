@@ -1,0 +1,8 @@
+READY pid=48726
+2k cold {"ttft_ms": 45685, "total_ms": 46445, "first_to_last_ms": 756, "deltas": 5, "usage": {"prompt_tokens": 2261, "completion_tokens": 16, "total_tokens": 2277, "input_tokens": 2261, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 13},
+2k warm {"ttft_ms": 543, "total_ms": 1298, "first_to_last_ms": 754, "deltas": 5, "usage": {"prompt_tokens": 2261, "completion_tokens": 16, "total_tokens": 2277, "input_tokens": 2261, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 2259}, "completion_tokens_details": {"reasoning_tokens": 13},
+16k cold {"ttft_ms": 187454, "total_ms": 188247, "first_to_last_ms": 790, "deltas": 5, "usage": {"prompt_tokens": 16361, "completion_tokens": 16, "total_tokens": 16377, "input_tokens": 16361, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 2048}, "completion_tokens_details": {"reasoning_token
+16k warm {"ttft_ms": 975, "total_ms": 1762, "first_to_last_ms": 786, "deltas": 5, "usage": {"prompt_tokens": 16361, "completion_tokens": 16, "total_tokens": 16377, "input_tokens": 16361, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 16359}, "completion_tokens_details": {"reasoning_tokens": 
+footprint_peak_kb 23068672
+.work/tmp/omlx_ref_m1max.sh: line 28: 48726 Terminated: 15          "$BIN" serve --base-path "$STATE" --model-dir "$STATE/models" --host 127.0.0.1 --port 8010 --memory-guard-gb 64 --max-concurrent-requests 4 --hot-cache-max-size 4GB --paged-ssd-cache-dir "$STATE/cache" --paged-ssd-cache-max-size 32GB --headless --no-hf-cache > "$OUT/serve.log" 2>&1  (wd: ~/.omlx)
+OMLX_REF_DONE

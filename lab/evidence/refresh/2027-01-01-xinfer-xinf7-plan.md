@@ -894,3 +894,27 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   (67.3 / 11.27): decode keeps 94% at 32K — the long-context collapse seen with the per-step
   concat (sentry: 17.2 -> 14.06 at 32K, 6.39/7.05 at 128K) is gone from the KV copy. A same-host
   MLX BF16 32K reference on m1-max is not yet run (16K MLX was 73.5 / 10.0).
+
+
+### 2027-01-02 — m1-max three-way table at 16K (oMLX 0.8.8 reference restored by artifact copy)
+
+- **oMLX 0.8.8 on m1-max** (`omlx_speed.py`, streaming, 16 completion tokens, warm-up-free: 2K
+  first request includes kernel warm-up): 2K cold TTFT 45.7 s (kernel warm-up), 2K warm TTFT
+  543 ms, decode ~19.9 tok/s (est. from first-to-last delta; deltas coalesced ~5 per 16 tokens);
+  16K request: 2048 tokens cached from the 2K prefix, 14313 re-prefilled in 187.45 s = 76.3
+  tok/s prefill, warm TTFT 975 ms, decode ~19.1 tok/s; server peak footprint 22 GB.
+- **m1-max same-host at 16K, chunk 64, 32 tokens:**
+
+| stack | prefill tok/s | decode tok/s | peak RSS | notes |
+|---|---|---|---|---|
+| xinfer (in-place KV, 75a99e6c) | 67.3 | 11.27 | 18.4 GB | exact probes vs its own prior run |
+| plain MLX BF16 | 73.5 | 10.0 | 18.4 GB | same session |
+| oMLX 0.8.8 | 76.3 (suffix; 2048 cached) | ~19.1-19.9 (warm) | 22 GB | custom Metal kernels |
+
+  xinfer = 92% / 113% of plain MLX on m1-max (prefill/decode), and 88% / 56-59% of oMLX. Decode
+  vs oMLX is now the main gap on m1-max as well; the remaining single-stream levers are eval
+  kernels (oMLX's custom Metal) and graph build (XSH native-lex). Under the concat path the
+  m1-max 16K decode was 2.78 tok/s, so the KV work closed nearly all of the gap to MLX and about
+  half of the gap to oMLX. Evidence:
+  `2027-01-02-omlx-0.8.8-2k-16k-m1max.{json,log}`,
+  `2027-01-02-xinfer-speed-xinfer-{16k,32k}-inplace-m1max.{jsonl,log}`.
