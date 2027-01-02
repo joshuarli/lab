@@ -997,3 +997,6 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
 - With block 64 the warm 2K session probe matched 2240/2261 (first token 1.03 s on m1-max, vs
   3.64 s at block 512, oMLX 0.54 s). An over-HTTP warm measurement on m1-max (serve_glimmer +
   two identical requests) is the next check when the host is quiet.
+- GPU gates re-run on m1-max on `6b6536cf` (includes the HTTP/session changes): stage5 GPU
+  (server-restart, hot-equivalence, ssd-equivalence) and stage4 GPU (native-loop, multi-turn)
+  pass.
