@@ -1,0 +1,15 @@
+xsht check: 1 file in 0.61s (thread time by stage: discover 0.00s, load 0.04s, check 0.32s, lower 0.23s)
+conc.1.steps 44
+conc.1.first_min_ms 40423.0
+conc.1.first_max_ms 40423.0
+conc.1.closed_max_ms 41575.0
+conc.1.tokens_total 8
+conc.1.decode_window_ms 1152.0
+conc.1.agg_decode_tps 6.076388888888889
+conc.2.steps 44
+conc.2.first_min_ms 66841.0
+conc.2.first_max_ms 66841.0
+conc.2.closed_max_ms 68618.0
+conc.2.tokens_total 16
+conc.2.decode_window_ms 1777.0
+conc.2.agg_decode_tps 7.878446820483962

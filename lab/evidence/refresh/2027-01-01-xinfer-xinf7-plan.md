@@ -960,3 +960,19 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   (32 blocks cover a 2048 window; more files, each ~3.4 MB at the real config; v2 capture is
   per-block own positions so 8x more blocks cost the same bytes plus ~1.8 KB descriptors each).
   Evidence: `2027-01-02-xinfer-warm2k-b64-m1max.log`.
+
+
+### 2027-01-02 — concurrency rerun on m1-max (partial; host was under other-agent load 15-40)
+
+- Probe updated first: `2027-01-02-xinfer-conc-probe.xsh` now calls `server.retire_replaced`
+  after each tick, like the HTTP hub and prefix session (the raw probe otherwise kept every
+  replaced sliding-layer cache alive).
+- m1-max run of the concurrency probe (2K prompt, 8 tokens, batched decode + in-place KV),
+  while other agents' builds held m1-max load at 15-24 (rising to 40 during n=4):
+  n=1 first token 40.4 s, decode window 1152 ms for 7 tokens = **6.08 tok/s**; n=2 first token
+  66.8 s, decode 1777 ms for 14 tokens = **7.88 tok/s** aggregate; n=4 was aborted at load 40
+  (efficiency rule). The sentry idle-host run before the in-place change was 12.6 / 17.3 / 31.0.
+  The absolute numbers are not comparable across hosts/loads; what this run shows is that the
+  batched path still scales n=1 -> n=2 under contention (1.3x). A clean m1-max concurrency
+  table (n=1/2/4, xinfer vs oMLX 0.8.8 with matched cache state) needs a quiet window on
+  m1-max. Evidence: `2027-01-02-xinfer-conc-m1max-load24.log`.
