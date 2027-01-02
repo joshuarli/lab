@@ -73,8 +73,9 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   glimmer.validate(cfg, quant, sanitized)?
   let weights = glimmer.prepare_weights(cfg, sanitized)?
   let empty_logits: Map[Str, List[List[Float]]] = map.empty()
-  let srv = server.start_server(model, tok, "native", device, cfg, quant, weights, empty_logits,
-                                chunk, slots)?
+  let served = server.start_server(model, tok, "native", device, cfg, quant, weights, empty_logits,
+                                   chunk, slots)?
+  let srv = server.set_keep_logits(served, false)
   let today = server.set_today(srv, "2026-12-25")
   var store: prefix_cache.Store? = null
   if cache_block > 0 {

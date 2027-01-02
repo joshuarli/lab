@@ -619,6 +619,25 @@ if dev == "cpu" {
   emit("metal.batch.lane.1.tokens", tokens_b)?
   emit("metal.batch.lane.0.logits", lane_a.logits)?
   emit("metal.batch.lane.1.logits", lane_b.logits)?
+  ## Greedy decode must produce the same tokens as the logits path, without host logits rows.
+  var gl_a = generation.Lane(cache: pre_a.cache, logits: [], argmax: pre_a.argmax)
+  var gl_b = generation.Lane(cache: pre_b.cache, logits: [], argmax: pre_b.argmax)
+  var g_a: List[Int] = []
+  var g_b: List[Int] = []
+  for step in range(batch.steps) {
+    g_a += [gl_a.argmax]
+    g_b += [gl_b.argmax]
+    let gl_next = generation.decode_batch_greedy(cfg, quant, weights, [gl_a, gl_b],
+                                                 [gl_a.argmax, gl_b.argmax], dev)?
+    gl_a = gl_next.get(0)?
+    gl_b = gl_next.get(1)?
+  }
+  emit("metal.greedy.lane.0.tokens", g_a)?
+  emit("metal.greedy.lane.1.tokens", g_b)?
+  emit("metal.greedy.lane.0.argmax", gl_a.argmax)?
+  emit("metal.greedy.lane.1.argmax", gl_b.argmax)?
+  emit("metal.greedy.lane.0.logits_empty", gl_a.logits.len())?
+  emit("metal.greedy.lane.1.logits_empty", gl_b.logits.len())?
   for lane_index in [0, 1] {
     let prompt = if lane_index == 0 { batch.lane_a } else { batch.lane_b }
     var lane_cache = generation.cache_empty(cfg)

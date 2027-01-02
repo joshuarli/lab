@@ -1630,6 +1630,10 @@ def check_gpu(records: dict, directory: Path) -> int:
         rep.close(group, f"lane.{lane}.full_logits", records.get(f"metal.batch.full.lane.{lane}.logits"), logits_expected, rel, absolute)
         rep.close(group, f"lane.{lane}.batch_vs_full", records.get(f"metal.batch.lane.{lane}.logits"),
                   records.get(f"metal.batch.full.lane.{lane}.logits"), rel, absolute)
+        rep.check(group, f"greedy.lane.{lane}.tokens", records.get(f"metal.greedy.lane.{lane}.tokens"), tokens_expected)
+        rep.check(group, f"greedy.lane.{lane}.argmax", records.get(f"metal.greedy.lane.{lane}.argmax"),
+                  argmax_index(logits_expected))
+        rep.check(group, f"greedy.lane.{lane}.logits_empty", records.get(f"metal.greedy.lane.{lane}.logits_empty"), 0)
     return finish(rep, [group for group in ("3/metal/cached-equivalence", "3/metal/batched-equivalence")])
 
 

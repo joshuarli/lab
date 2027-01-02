@@ -1015,14 +1015,9 @@ proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, T
   Ok(CoreOut(cache: Cache(layers: new_layers, offset: cache.offset + n), logits: logits))
 }
 
-## Run one token chunk through the graph using and updating the KV cache.
-export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
-                           tokens: List[Int], cache: Cache, device: Str) -> Result[Chunk, Error] {
-  let n = tokens.len()
-  if n == 0 {
-    return Err(error.failure("token-empty"))
-  }
-  check_cache_step(cfg, cache, n)?
+# Dequantize the embedding rows of `tokens` into [n, hidden].
+proc embed_rows(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                tokens: List[Int]) -> Result[Tensor, Error] {
   let hidden_size = cfg.hidden_size
   let embed_module = "language_model.model.embed_tokens"
   let embed_bits = glimmer.quant_bits(quant, embed_module)?
@@ -1040,7 +1035,18 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
     rows += [tensor.reshape(deq, [1, hidden_size])?]
   }
-  let embedded = tensor.concatenate(rows, 0)?
+  tensor.concatenate(rows, 0)
+}
+
+## Run one token chunk through the graph using and updating the KV cache.
+export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                           tokens: List[Int], cache: Cache, device: Str) -> Result[Chunk, Error] {
+  let n = tokens.len()
+  if n == 0 {
+    return Err(error.failure("token-empty"))
+  }
+  check_cache_step(cfg, cache, n)?
+  let embedded = embed_rows(cfg, quant, weights, tokens)?
   let core = forward_core(cfg, quant, weights, embedded, n, cache, device)?
   let last = tensor.slice(core.logits, 0, n - 1, n)?
   let last32 = glimmer.act_f32(last)?
@@ -1418,12 +1424,14 @@ export proc resume(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer
   run_generation(tok, cfg, quant, weights, from, options, device)
 }
 
-## Decode one token in every lane cache in a single call.
-## Decode one token for every lane in one batched forward: the shared layers (norm, projections,
-## MLP, lm_head) stack the lanes on axis 0 so each weight read serves the whole batch; RoPE, the
-## KV-cache update and attention stay per lane because each lane has its own cache and position.
-export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
-                         lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
+# Decode one token for every lane in one batched forward: the shared layers (norm, projections,
+# MLP, lm_head) stack the lanes on axis 0 so each weight read serves the whole batch; RoPE, the
+# KV-cache update and attention stay per lane because each lane has its own cache and position.
+# With `need_logits` false only the batched argmax is read back (one device eval and nb ints),
+# which is all greedy sampling needs; true also materializes every lane's logits row on the host.
+proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                       lanes: List[Lane], tokens: List[Int], device: Str,
+                       need_logits: Bool) -> Result[List[Lane], Error] {
   let nb = lanes.len()
   if nb != tokens.len() {
     return Err(error.failure("batch-length"))
@@ -1434,8 +1442,17 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
   if nb == 1 {
     let lane = lanes.get(0)?
     let token = tokens.get(0)?
-    let chunk = forward_cached(cfg, quant, weights, [token], lane.cache, device)?
-    return Ok([Lane(cache: chunk.cache, logits: chunk.logits, argmax: chunk.argmax)])
+    if need_logits {
+      let chunk = forward_cached(cfg, quant, weights, [token], lane.cache, device)?
+      return Ok([Lane(cache: chunk.cache, logits: chunk.logits, argmax: chunk.argmax)])
+    }
+    check_cache_step(cfg, lane.cache, 1)?
+    let embedded = embed_rows(cfg, quant, weights, [token])?
+    let core = forward_core(cfg, quant, weights, embedded, 1, lane.cache, device)?
+    let am = tensor.argmax(glimmer.act_f32(core.logits)?, -1)?
+    tensor.eval(am)?
+    let pick = tensor.read_u32(am)?.get(0)?
+    return Ok([Lane(cache: core.cache, logits: [], argmax: pick)])
   }
   let hidden_size = cfg.hidden_size
   let heads = cfg.num_attention_heads
@@ -1447,23 +1464,7 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
     let lane = lanes.get(bi)?
     check_cache_step(cfg, lane.cache, 1)?
   }
-  let embed_module = "language_model.model.embed_tokens"
-  let embed_bits = glimmer.quant_bits(quant, embed_module)?
-  let embed_weight = glimmer.must_get(weights, embed_module + ".weight")?
-  let embed_scales = glimmer.must_get(weights, embed_module + ".scales")?
-  let embed_biases = glimmer.must_get(weights, embed_module + ".biases")?
-  var rows: List[Tensor] = []
-  for token in tokens {
-    if token < 0 or token >= cfg.vocab_size {
-      return Err(error.failure("token-range"))
-    }
-    let pw = tensor.slice(embed_weight, 0, token, token + 1)?
-    let ps = tensor.slice(embed_scales, 0, token, token + 1)?
-    let pb = tensor.slice(embed_biases, 0, token, token + 1)?
-    let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
-    rows += [tensor.reshape(deq, [1, hidden_size])?]
-  }
-  let embedded = tensor.concatenate(rows, 0)?
+  let embedded = embed_rows(cfg, quant, weights, tokens)?
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
   let ones = tensor.broadcast_to(tensor.from_f32([1], [1.0], device)?, [hidden_size])?
   let group = heads / kv_heads
@@ -1551,19 +1552,45 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
   let capped = tensor.tanh(reduced)?
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
   var out: List[Lane] = []
-  for bi in range(nb) {
-    let lane = lanes.get(bi)?
-    let row = tensor.slice(logits, 0, bi, bi + 1)?
-    let row32 = glimmer.act_f32(row)?
-    let am = tensor.argmax(row32, -1)?
+  if need_logits {
+    for bi in range(nb) {
+      let lane = lanes.get(bi)?
+      let row = tensor.slice(logits, 0, bi, bi + 1)?
+      let row32 = glimmer.act_f32(row)?
+      let am = tensor.argmax(row32, -1)?
+      tensor.eval(am)?
+      let argmax = tensor.read_u32(am)?.get(0)?
+      tensor.eval(row32)?
+      let values = tensor.read_f32(row32)?
+      let layers = lane_layers.get(bi)?
+      out += [Lane(cache: Cache(layers: layers, offset: lane.cache.offset + 1), logits: values, argmax: argmax)]
+    }
+  } else {
+    let logits32 = glimmer.act_f32(logits)?
+    let am = tensor.argmax(logits32, -1)?
     tensor.eval(am)?
-    let argmax = tensor.read_u32(am)?.get(0)?
-    tensor.eval(row32)?
-    let values = tensor.read_f32(row32)?
-    let layers = lane_layers.get(bi)?
-    out += [Lane(cache: Cache(layers: layers, offset: lane.cache.offset + 1), logits: values, argmax: argmax)]
+    let picks = tensor.read_u32(am)?
+    for bi in range(nb) {
+      let lane = lanes.get(bi)?
+      let layers = lane_layers.get(bi)?
+      out += [Lane(cache: Cache(layers: layers, offset: lane.cache.offset + 1), logits: [],
+                   argmax: picks.get(bi)?)]
+    }
   }
   Ok(out)
+}
+
+## Decode one token in every lane cache, materializing each lane's logits row on the host.
+export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                         lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
+  decode_batch_impl(cfg, quant, weights, lanes, tokens, device, true)
+}
+
+## Decode one token in every lane cache for greedy sampling: the same batched forward, but only
+## the per-lane argmax is read back (no host logits rows).
+export proc decode_batch_greedy(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                                lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
+  decode_batch_impl(cfg, quant, weights, lanes, tokens, device, false)
 }
 
 ## Grammar state for the frozen compact JSON schema automaton.

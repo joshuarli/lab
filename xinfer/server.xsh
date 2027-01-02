@@ -175,6 +175,9 @@ export type Server = {
   today: Str = "",
   ctx_ceiling: Int = 131072,
   reply_ceiling: Int = 16384,
+  # Materialize every lane's logits row after a decode tick. Tests and callers that inspect
+  # slot.gen.logits keep it; greedy serving turns it off and reads the device argmax only.
+  keep_logits: Bool = true,
 }
 
 ## Parsed server events.
@@ -1052,6 +1055,13 @@ proc fresh_generation(cfg: glimmer.Config, prompt: List[Int], seed: Int) -> gene
                         pending_prompt: prompt, chunks_done: 0, teacher_pos: 0)
 }
 
+## Choose whether decode ticks materialize lane logits rows on the host.
+export proc set_keep_logits(server: Server, keep: Bool) -> Server {
+  var s = server
+  s.keep_logits = keep
+  s
+}
+
 ## Set the pinned date rendered by the real chat template.
 export proc set_today(server: Server, today: Str) -> Server {
   var s = server
@@ -1417,6 +1427,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   var decode_ids: List[Str] = []
   var decode_tokens: List[Int] = []
   var lanes: List[generation.Lane] = []
+  var need_logits = s.keep_logits
   for id in running_ids {
     let current = match s.requests.get(id) {
       Err(_) => {
@@ -1433,16 +1444,20 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       reasons_by_id = reasons_by_id.set(id, "max-tokens")
       continue
     }
-    if slot.gen.logits.len() == 0 {
+    let greedy_ok = request.temperature == 0.0 and slot.gen.greedy >= 0
+    if slot.gen.logits.len() == 0 and !greedy_ok {
       reasons_by_id = reasons_by_id.set(id, "server-error")
       continue
     }
     let sampler = generation.Sampler(temperature: request.temperature, top_k: request.top_k,
                                      top_p: request.top_p)
-    let picked = if sampler.temperature == 0.0 and slot.gen.greedy >= 0 {
+    let picked = if greedy_ok {
       generation.sample_greedy(sampler, slot.gen.rng, slot.gen.greedy)?
     } else {
       generation.sample(slot.gen.logits, sampler, slot.gen.rng)?
+    }
+    if !greedy_ok {
+      need_logits = true
     }
     var gen = slot.gen
     gen.rng = picked.rng
@@ -1470,7 +1485,11 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   }
   var next_lanes: List[generation.Lane] = []
   if s.mode == "native" and lanes.len() > 0 {
-    next_lanes = generation.decode_batch(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
+    if need_logits {
+      next_lanes = generation.decode_batch(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
+    } else {
+      next_lanes = generation.decode_batch_greedy(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
+    }
   } else {
     for id in decode_ids {
       let slot = s.requests.get(id)?
