@@ -1000,3 +1000,21 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
 - GPU gates re-run on m1-max on `6b6536cf` (includes the HTTP/session changes): stage5 GPU
   (server-restart, hot-equivalence, ssd-equivalence) and stage4 GPU (native-loop, multi-turn)
   pass.
+
+
+### 2027-01-02 — m1-max decode-token split at 16K (cheap real-model probe, no prefill): eval ~85%
+
+- `2027-01-02-xinfer-decprof-fast.xsh` loads the real weights, builds zero-filled KV caches at
+  the target offset (shapes/lengths only; the in-place full-attention buffers are preallocated
+  at the next 2048 multiple), and runs decode steps with the instrumented `generation.xsh`
+  (`BUILD n=1 total_ms=... graph_ms=... evalread_ms=...` printed from just before the argmax
+  eval). First two steps include one-time kernel/materialisation cost (5.8-6.6 s) and the
+  third is still warming (0.6-0.8 s); steps 3-7 are steady.
+- m1-max, 16K, load ~20 from other agents' builds (steps 3-7): build **14-15 ms** (one load
+  spike to 68 ms), eval+read **75-111 ms** (82, 75, 110, 103, 111). The real 16K arm measured
+  88.7 ms/token (11.27 tok/s) at lighter load. So on m1-max the decode token is ~15% host XSH
+  graph build and ~85% MLX GPU eval (contrast sentry: 14-16 ms build + 43 ms eval = ~25/75).
+  Plain MLX BF16 on m1-max is 100 ms/token and oMLX 0.8.8 ~50-53 ms/token: xinfer's build is
+  the same as on sentry; the whole m1-max gap to oMLX is GPU eval (bf16 is emulated on M1
+  Max). Levers for oMLX parity on m1-max: eval kernel efficiency (f16/f32 alternatives, lane C
+  substrate), not XSH graph build.
