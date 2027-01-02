@@ -933,3 +933,16 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   would match 2240 (21 suffix = 1 chunk, ~0.65 s). v2 makes block 64 cheap (each block stores
   only its own 64 positions: ~3.4 MB, 1.8 KB of descriptors). Evidence:
   `2027-01-02-xinfer-warm2k-v2-m1max.log`.
+
+
+### 2027-01-02 — warm 16K on m1-max with prefix-cache v2 (block 512): 8.28 s (suffix-dominated)
+
+- Warm 16K probe on m1-max (v2 store + in-place KV, block 512, chunk 64, 8 tokens): cold first
+  token 259.2 s (16361 tokens at ~63 tok/s), cold total 262.1 s; warm matched 15872 of 16361
+  tokens, restored them, prefilled the 489-token suffix in 8 chunks (each ~1.0 s on m1-max),
+  **first token 8.28 s**, tokens equal cold. The v1 collapse is gone (restore is no longer
+  visible: the first warm tick is the same 1.0 s as the others; on sentry v1 the restore added
+  4.7 s + 2.0 s to the first two chunks), but the 489-token suffix at block 512 costs 8 s on
+  m1-max. oMLX 0.8.8 warm 16K TTFT on m1-max: 975 ms. Lever: block 64 (v2 stores only own
+  positions: ~3.4 MB/block), matching 16320 of 16361 (41 suffix = 1 chunk ≈ 1 s) — testing on
+  the 2K probe next. Evidence: `2027-01-02-xinfer-warm16k-v2-m1max.log`.
