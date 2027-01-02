@@ -14,11 +14,13 @@ proc emit_logits(name: Str, values: List[Float]) -> Result[Unit, Error] {
   emit(name, values)
 }
 
-proc cache_position_major(cfg: glimmer.Config, li: Int, cache_tensor: Tensor) -> Result[Tensor, Error] {
-  # Full-attention caches are stored head-first [kv_heads, length, dim]; the oracle reads them
-  # position-major [length, kv_heads, dim] like the sliding-layer caches.
+proc cache_position_major(cfg: glimmer.Config, li: Int, cache_tensor: Tensor, positions: Int) -> Result[Tensor, Error] {
+  # Full-attention caches are preallocated head-first buffers [kv_heads, capacity, dim]; the
+  # oracle reads the filled prefix position-major [positions, kv_heads, dim] like the
+  # sliding-layer caches.
   if cfg.layer_types.get(li)? == "full_attention" {
-    tensor.transpose(cache_tensor, [1, 0, 2])
+    let filled = tensor.slice(cache_tensor, 1, 0, positions)?
+    tensor.transpose(filled, [1, 0, 2])
   } else {
     Ok(cache_tensor)
   }
@@ -28,14 +30,14 @@ proc emit_cache(cfg: glimmer.Config, prefix: Str, cache: generation.Cache) -> Re
   var li = 0
   for layer in cache.layers {
     if let keys = layer.keys {
-      let k_t = cache_position_major(cfg, li, keys)?
+      let k_t = cache_position_major(cfg, li, keys, layer.length)?
       tensor.eval(k_t)?
       emit(f"{prefix}.{li}.keys", tensor.read_f32(k_t)?)?
     } else {
       emit(f"{prefix}.{li}.keys", [])?
     }
     if let values = layer.values {
-      let v_t = cache_position_major(cfg, li, values)?
+      let v_t = cache_position_major(cfg, li, values, layer.length)?
       tensor.eval(v_t)?
       emit(f"{prefix}.{li}.values", tensor.read_f32(v_t)?)?
     } else {
@@ -477,14 +479,14 @@ if dev == "cpu" {
   for li in range(wrap_cache.layers.len()) {
     let layer = wrap_cache.layers.get(li)?
     if let keys = layer.keys {
-      let k_t = cache_position_major(cfg, li, keys)?
+      let k_t = cache_position_major(cfg, li, keys, layer.length)?
       tensor.eval(k_t)?
       emit(f"wraparound.layer.{li}.keys", tensor.read_f32(k_t)?)?
     } else {
       emit(f"wraparound.layer.{li}.keys", [])?
     }
     if let values = layer.values {
-      let v_t = cache_position_major(cfg, li, values)?
+      let v_t = cache_position_major(cfg, li, values, layer.length)?
       tensor.eval(v_t)?
       emit(f"wraparound.layer.{li}.values", tensor.read_f32(v_t)?)?
     } else {

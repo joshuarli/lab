@@ -812,3 +812,30 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   native-lex lane (`d85c0428`) to compile `glimmer.xsh` procs natively and test admitting opaque
   Tensor resource handles as values (the expected gate), measuring `decode_profile.xsh` build_ms
   before/after on sentry (weight-free).
+
+
+### 2027-01-02 — lane B: in-place appendable full-attention KV buffer (slice_update probe: 155 ms -> 1.5 ms at 128K)
+
+- **Probe (`2027-01-02-xinfer-kv-append-probe.xsh`, weight-free, 13 full-attention layers, kv 2,
+  dim 128, bf16, per decode step over all 13 layers):**
+
+| context | A concat (old) | B slice_update, old handle kept alive | C slice_update, old handle closed right after |
+|---|---|---|---|
+| 16K | 15.0 ms | 19.5 ms | 2.0 ms |
+| 128K | 155.25 ms | 285.25 ms | 1.5 ms |
+
+  The concat is the whole 128K decode gap: the measured 128K token was ~142 ms vs ~48 ms at 16K,
+  and the 13 full-attention layers' concat alone costs 155 ms at 128K. MLX only updates the buffer
+  in place when it is uniquely owned: keeping the previous array handle alive turns slice_update
+  into a copy-on-write copy (B); freeing the old array right after the call (C) makes it O(1) per
+  step regardless of context.
+- **Implementation.** `tensor.zeros(shape, dtype, device)`, `tensor.kv_append(buffer, update,
+  axis, start)` (mutates the capability's array in place: slice_update, free the previous array,
+  store the result — the handle id is kept, so every holder of that Cache sees the appended
+  buffer) and `tensor.same(a, b)` (same capability) added to tensor.rs + the XSH patch.
+  `glimmer` full-attention layers now store a preallocated head-first buffer `[kv_heads,
+  capacity, dim]` (capacity grown in 2048-position steps; a grown buffer is a new handle and the
+  old is retired); sdpa reads the filled prefix `slice(buffer, 1, 0, len_all)`. Because an
+  in-place buffer is the same handle across steps, `generation.cache_retire(prior, next)` closes
+  only handles the fresh cache does not share (used by `server.retire_replaced`, `real_speed`,
+  `real_short`, the real probes); `stage3` emits the filled prefix of full-attention buffers.

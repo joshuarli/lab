@@ -1621,7 +1621,7 @@ export proc retire_replaced(prior: Server, next: Server) -> Result[Unit, Error] 
       Ok(value) => value
     }
     if old_slot.gen.cache.offset != new_slot.gen.cache.offset {
-      generation.cache_close(old_slot.gen.cache)?
+      generation.cache_retire(old_slot.gen.cache, new_slot.gen.cache)?
     }
   }
   Ok(())

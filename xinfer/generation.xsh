@@ -587,6 +587,71 @@ export proc cache_close(cache: Cache) -> Result[Unit, Error] {
   Ok(())
 }
 
+proc same_opt(a: Tensor, b: Tensor?) -> Result[Bool, Error] {
+  if let other = b {
+    tensor.same(a, other)
+  } else {
+    Ok(false)
+  }
+}
+
+## Close the KV tensors a cache replacement left behind, skipping handles the fresh cache still
+## shares: a full-attention buffer is appended in place and is the same handle across steps.
+export proc cache_retire(prior: Cache, next: Cache) -> Result[Unit, Error] {
+  for li in range(prior.layers.len()) {
+    let old = prior.layers.get(li)?
+    if li < next.layers.len() {
+      let fresh = next.layers.get(li)?
+      if let old_keys = old.keys {
+        let shared = same_opt(old_keys, fresh.keys)?
+        if !shared {
+          tensor.close(old_keys)?
+        }
+      }
+      if let old_values = old.values {
+        let shared = same_opt(old_values, fresh.values)?
+        if !shared {
+          tensor.close(old_values)?
+        }
+      }
+    }
+  }
+  Ok(())
+}
+
+const KV_CAP_STEP = 2048
+
+pure kv_capacity(need: Int) -> Int {
+  ((need + KV_CAP_STEP - 1) / KV_CAP_STEP) * KV_CAP_STEP
+}
+
+# Append n rows (head-first update [kv_heads, n, dim]) at `positions` of a preallocated head-first
+# full-attention buffer [kv_heads, capacity, dim] in the model dtype. The append is in place when
+# the buffer has room (tensor.kv_append frees the previous array handle, so MLX donates the
+# buffer; a per-step concat copied the whole cache: 155 ms at 128K across 13 layers); when the
+# buffer is full a grown buffer is allocated and the old positions copied over.
+proc kv_append_buffer(buffer: Tensor?, positions: Int, update: Tensor, n: Int, kv_heads: Int, dim: Int,
+                      dtype: Str, device: Str) -> Result[Tensor, Error] {
+  if buffer != null {
+    let existing = buffer
+    let cap = tensor.shape(existing)?.get(1)?
+    if positions + n <= cap {
+      tensor.kv_append(existing, update, 1, positions)?
+      return Ok(existing)
+    }
+    let target = tensor.zeros([kv_heads, kv_capacity(positions + n), dim], dtype, device)?
+    if positions > 0 {
+      let old_part = tensor.slice(existing, 1, 0, positions)?
+      tensor.kv_append(target, old_part, 1, 0)?
+    }
+    tensor.kv_append(target, update, 1, positions)?
+    return Ok(target)
+  }
+  let fresh = tensor.zeros([kv_heads, kv_capacity(n), dim], dtype, device)?
+  tensor.kv_append(fresh, update, 1, positions)?
+  Ok(fresh)
+}
+
 proc chunk_mask(n: Int, stored: Int, offset: Int, window: Int, full: Bool, device: Str) -> Result[Tensor, Error] {
   var values: List[Float] = []
   let base = offset + n - stored
@@ -715,8 +780,9 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     let old = cache.layers.get(li)?
     var joined: Tensor = v3
     if kind == "full_attention" {
-      # Full-attention KV lives head-first ([kv_heads, length, dim]): a step concatenates axis 1
-      # and sdpa reads it as [1, kv_heads, length, dim] without a per-step transpose of the cache.
+      # Full-attention KV lives head-first in a preallocated buffer [kv_heads, capacity, dim]:
+      # each step appends its rows in place (tensor.kv_append) and sdpa reads the filled prefix
+      # as [1, kv_heads, len_all, dim]; no per-step copy of the cache.
       var q_hf = tensor.transpose(q_scaled, [1, 0, 2])?
       var k_hf = tensor.transpose(k3, [1, 0, 2])?
       if theta > 0.0 {
@@ -724,18 +790,14 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
         k_hf = glimmer.rope(k_hf, theta, cache.offset)?
       }
       let v_hf = tensor.transpose(v3, [1, 0, 2])?
-      var keys_all = k_hf
-      var values_all = v_hf
-      if let old_keys = old.keys {
-        keys_all = tensor.concatenate([old_keys, k_hf], 1)?
-      }
-      if let old_values = old.values {
-        values_all = tensor.concatenate([old_values, v_hf], 1)?
-      }
+      let keys_buf = kv_append_buffer(old.keys, old.length, k_hf, n, kv_heads, dim, cfg.dtype, device)?
+      let values_buf = kv_append_buffer(old.values, old.length, v_hf, n, kv_heads, dim, cfg.dtype, device)?
       let len_all = old.length + n
-      new_layers += [LayerCache(keys: keys_all, values: values_all, length: cache.offset + n)]
+      new_layers += [LayerCache(keys: keys_buf, values: values_buf, length: cache.offset + n)]
+      let k_view = tensor.slice(keys_buf, 1, 0, len_all)?
+      let v_view = tensor.slice(values_buf, 1, 0, len_all)?
       joined = if cfg.dtype == "bf16" {
-        full_attention_hf(q_hf, keys_all, values_all, n, heads, kv_heads, dim, attn_scale)?
+        full_attention_hf(q_hf, k_view, v_view, n, heads, kv_heads, dim, attn_scale)?
       } else {
         let mask = if full_masks.len() == 0 {
           full_masks += [chunk_mask(n, len_all, cache.offset, window, true, device)?]
@@ -743,7 +805,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
         } else {
           full_masks.get(0)?
         }
-        glimmer.attention_joined(q_hf, keys_all, values_all, mask, attn_scale, heads, n, dim, group)?
+        glimmer.attention_joined(q_hf, k_view, v_view, mask, attn_scale, heads, n, dim, group)?
       }
     } else {
       var q_ready = q_scaled
@@ -1161,21 +1223,17 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
           k_hf = glimmer.rope(k_hf, theta, lane.cache.offset)?
         }
         let v_hf = tensor.transpose(v_row, [1, 0, 2])?
-        var keys_all = k_hf
-        var values_all = v_hf
-        if let old_keys = old.keys {
-          keys_all = tensor.concatenate([old_keys, k_hf], 1)?
-        }
-        if let old_values = old.values {
-          values_all = tensor.concatenate([old_values, v_hf], 1)?
-        }
+        let keys_buf = kv_append_buffer(old.keys, old.length, k_hf, 1, kv_heads, dim, cfg.dtype, device)?
+        let values_buf = kv_append_buffer(old.values, old.length, v_hf, 1, kv_heads, dim, cfg.dtype, device)?
         let len_all = old.length + 1
-        lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: keys_all, values: values_all, length: lane.cache.offset + 1)]] + lane_layers[bi + 1..nb]
+        lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: keys_buf, values: values_buf, length: lane.cache.offset + 1)]] + lane_layers[bi + 1..nb]
+        let k_view = tensor.slice(keys_buf, 1, 0, len_all)?
+        let v_view = tensor.slice(values_buf, 1, 0, len_all)?
         joined = if cfg.dtype == "bf16" {
-          full_attention_hf(q_hf, keys_all, values_all, 1, heads, kv_heads, dim, attn_scale)?
+          full_attention_hf(q_hf, k_view, v_view, 1, heads, kv_heads, dim, attn_scale)?
         } else {
           let mask = chunk_mask(1, len_all, lane.cache.offset, window, true, device)?
-          glimmer.attention_joined(q_hf, keys_all, values_all, mask, attn_scale, heads, 1, dim, group)?
+          glimmer.attention_joined(q_hf, k_view, v_view, mask, attn_scale, heads, 1, dim, group)?
         }
       } else {
         var q_ready = q_row

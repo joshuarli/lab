@@ -137,6 +137,7 @@ unsafe extern "C" {
                         strides: *const i32, stride_count: usize, stream: Stream) -> i32;
     unsafe fn mlx_slice_update(out: *mut Array, src: Array, update: Array, start: *const i32, start_count: usize,
                                stop: *const i32, stop_count: usize, strides: *const i32, stride_count: usize, stream: Stream) -> i32;
+    unsafe fn mlx_zeros(out: *mut Array, shape: *const i32, shape_num: usize, dtype: i32, stream: Stream) -> i32;
     unsafe fn mlx_vector_array_new_data(data: *const Array, size: usize) -> VectorArray;
     unsafe fn mlx_vector_array_free(vector: VectorArray) -> i32;
     unsafe fn mlx_concatenate_axis(out: *mut Array, arrays: VectorArray, axis: i32, stream: Stream) -> i32;
@@ -600,6 +601,31 @@ impl Tensor {
         Ok(Self { array, owner: thread::current().id(), device, ready: false })
     }
 
+    fn zeros(dims: &[V], dtype: &str, device: &str) -> Checked<Self> {
+        let device = Device::parse(device)?;
+        let dtype = dtype_from(dtype)?;
+        if dtype != MLX_FLOAT32 && dtype != MLX_FLOAT16 && dtype != MLX_BFLOAT16 && dtype != MLX_UINT32 {
+            return Err(Fault::Dtype);
+        }
+        let shape = Self::parse_shape(dims)?;
+        let _count = Self::product(&shape)?;
+        let shape = Self::to_i32(&shape)?;
+        init_mlx();
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(device, |s| {
+            // SAFETY: shape outlives the call and the output pointer is local.
+            unsafe { mlx_zeros(&raw mut array, shape.as_ptr(), shape.len(), dtype, s) }
+        })?;
+        if code != 0 || array.ctx.is_null() {
+            if !array.ctx.is_null() {
+                // SAFETY: the failed call returned this owned wrapper and nothing else references it.
+                unsafe { mlx_array_free(array); }
+            }
+            return Err(Fault::Op);
+        }
+        Ok(Self { array, owner: thread::current().id(), device, ready: false })
+    }
+
     fn from_u32(dims: &[V], input: &[V], device: &str) -> Checked<Self> {
         let device = Device::parse(device)?;
         let shape = Self::parse_shape(dims)?;
@@ -963,6 +989,60 @@ impl Tensor {
             }
         })?;
         self.adopt(code, array)
+    }
+
+    /// In-place append into a preallocated buffer: replaces the capability's array with the
+    /// slice_update result and frees the previous array handle right away, so MLX sees a uniquely
+    /// owned buffer and updates it in place instead of copying the whole cache (16K, 13 layers:
+    /// concat 15 ms per step, slice_update with the old handle alive 19.5 ms, this 2 ms).
+    fn slice_update_inplace(&mut self, update: &Self, axis: i64, start: i64) -> Checked<()> {
+        if self.owner != thread::current().id() {
+            return Err(Fault::Thread);
+        }
+        if self.device != update.device || self.dtype() != update.dtype() {
+            return Err(Fault::Device);
+        }
+        let shape = self.shape();
+        let ushape = update.shape();
+        if shape.len() != ushape.len() {
+            return Err(Fault::Rank);
+        }
+        let axis = self.normalized_axis(axis)?;
+        let dim = shape[axis] as i64;
+        let extent = ushape[axis] as i64;
+        if start < 0 || start + extent > dim {
+            return Err(Fault::Slice);
+        }
+        for (i, (&a, &b)) in shape.iter().zip(ushape.iter()).enumerate() {
+            if i != axis && a != b {
+                return Err(Fault::Mismatch);
+            }
+        }
+        let starts: Vec<i32> = (0..shape.len()).map(|i| if i == axis { start as i32 } else { 0 }).collect();
+        let stops: Vec<i32> = (0..shape.len())
+            .map(|i| if i == axis { (start + extent) as i32 } else { shape[i] as i32 })
+            .collect();
+        let strides = vec![1i32; shape.len()];
+        let mut out = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the slices are live for the call, update is a live array, and the output pointer is local.
+            unsafe {
+                mlx_slice_update(&raw mut out, self.array, update.array, starts.as_ptr(), starts.len(),
+                                 stops.as_ptr(), stops.len(), strides.as_ptr(), strides.len(), s)
+            }
+        })?;
+        if code != 0 || out.ctx.is_null() {
+            if !out.ctx.is_null() {
+                // SAFETY: the failed call returned this owned wrapper.
+                unsafe { mlx_array_free(out); }
+            }
+            return Err(Fault::Op);
+        }
+        // SAFETY: self.array is the previous owned wrapper; its graph inputs stay referenced by out.
+        unsafe { mlx_array_free(self.array); }
+        self.array = out;
+        self.ready = false;
+        Ok(())
     }
 
     fn concatenate(parts: &[&Self], axis: i64) -> Checked<Self> {
@@ -1982,6 +2062,32 @@ impl Evaluator {
             let bytes = self.tensor(self.tensor_index(arg(0))?)?.to_le_bytes()?;
             return Ok(V::Bytes(bytes.into()));
         }
+        if op == RuntimeOp::TensorKvAppend {
+            let (Some(V::Int(axis)), Some(V::Int(start))) = (arg(2), arg(3)) else { return Err(Fault::Axis) };
+            let buffer_index = self.tensor_index(arg(0))?;
+            let update_index = self.tensor_index(arg(1))?;
+            if buffer_index == update_index {
+                return Err(Fault::Handle);
+            }
+            let (update_array, update_device, update_dtype) = match &self.host_capabilities[&update_index].value {
+                HostCapability::Tensor(tensor) => (tensor.array, tensor.device, tensor.dtype()),
+                _ => return Err(Fault::Handle),
+            };
+            let owned = self.host_capabilities.get_mut(&buffer_index).ok_or(Fault::Closed)?;
+            let HostCapability::Tensor(buffer) = &mut owned.value else { return Err(Fault::Handle) };
+            if buffer.device != update_device || buffer.dtype() != update_dtype {
+                return Err(Fault::Device);
+            }
+            // Borrowed view: ManuallyDrop keeps the update capability's array from being freed here.
+            let update = std::mem::ManuallyDrop::new(Tensor { array: update_array, owner: thread::current().id(), device: update_device, ready: false });
+            buffer.slice_update_inplace(&update, *axis, *start)?;
+            return Ok(V::Unit);
+        }
+        if op == RuntimeOp::TensorSame {
+            let a = self.tensor_index(arg(0))?;
+            let b = self.tensor_index(arg(1))?;
+            return Ok(V::Bool(a == b));
+        }
         if op == RuntimeOp::TensorShape {
             let shape = self.tensor(self.tensor_index(arg(0))?)?.shape();
             return Ok(V::List(shape.into_iter().map(|n| V::Int(n as i64)).collect()));
@@ -1996,6 +2102,7 @@ impl Evaluator {
         }
         let tensor = match op {
             RuntimeOp::TensorFromF32 => Tensor::from_f32(&list(arg(0))?, &list(arg(1))?, text(arg(2))?)?,
+            RuntimeOp::TensorZeros => Tensor::zeros(&list(arg(0))?, text(arg(1))?, text(arg(2))?)?,
             RuntimeOp::TensorFromU32 => Tensor::from_u32(&list(arg(0))?, &list(arg(1))?, text(arg(2))?)?,
             RuntimeOp::TensorFromLeBytes => Tensor::from_le_bytes(&list(arg(0))?, text(arg(1))?, bytes(arg(2))?, text(arg(3))?)? ,
             RuntimeOp::TensorLoadSafetensors => {
