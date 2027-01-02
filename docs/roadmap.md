@@ -742,6 +742,21 @@ Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB), heavy GPU runs one at a time pe
 weaken correctness gates; no live provider calls; weights downloads explicit, digest-verified and
 license-checked; keep oMLX 0.8.8 as rollback.
 
+**Status (2027-01-02, sentry M5 Max 48 GB, same-host, Glimmer oQ4e, short runs):** hard gates
+delivered — real 128K context exact against same-host MLX BF16 (32/32 tokens, 0.000 diff), the
+three Metal equivalence identities green, XSH pin refreshed. Decode at 16K improved 10.5 -> 17.2
+tok/s (in-graph GPU argmax, compiled centered and q/k RMSNorm closures; exact 32/32) against
+plain MLX BF16 21.1 and oMLX 0.8.8 23.9 cold / 27.2 warm; 32K decode 14.1 against MLX 19.9.
+Prefill 16K 444-457 tok/s against MLX BF16 420 and oMLX cold 503 (shared-host noisy). Warm TTFT
+through the in-process prefix cache at 2K is 0.80-0.96 s (2048 of 2261 tokens restored, tokens
+equal cold) against oMLX 0.37 s; `tensor.to_le_bytes` cut block capture from 3-10 s to
+174-267 ms. A real-model decode token splits ~16-17 ms host XSH graph build + ~43 ms MLX GPU
+eval + ~1 ms read; plain MLX BF16 runs the same packed weights, so eval is at plain-MLX parity
+and oMLX's edge is its custom Metal kernels. Open fronts: 64K arm, 128K re-measure on the new
+build, concurrency 1/2/4, warm 8K/16K, oMLX reference at 32K+. Evidence and the per-front table
+are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); the ticket is
+LABS-15.
+
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 
