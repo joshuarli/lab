@@ -918,3 +918,18 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   half of the gap to oMLX. Evidence:
   `2027-01-02-omlx-0.8.8-2k-16k-m1max.{json,log}`,
   `2027-01-02-xinfer-speed-xinfer-{16k,32k}-inplace-m1max.{jsonl,log}`.
+
+
+### 2027-01-02 — warm TTFT on m1-max with prefix-cache v2 (block 512): 2K 3.64 s
+
+- Warm 2K probe on m1-max (in-process `prefix_cache` session, block 512, chunk 64, 8 tokens,
+  v2 store + in-place KV): cold first token 45.37 s (m1-max prefill is ~65 tok/s), cold total
+  46.57 s; warm request matched 2048 of 2261 tokens, restored them, prefilled the 213-token
+  suffix in 4 chunks (973 / 946 / 945 / 640 ms), **first token 3.64 s**, decode ticks 124-132
+  ms, tokens equal cold. Restoration itself is no longer visible (the 4 suffix chunks dominate;
+  on sentry v1 the same 2K warm was 0.80-0.96 s because a 64-token chunk cost ~150-200 ms
+  there). oMLX 0.8.8 warm 2K TTFT on m1-max: 543 ms. The lever for warm TTFT is the matched
+  suffix: with block 512 a 2261-token prompt matches only 2048 (213 suffix = 4 chunks); block 64
+  would match 2240 (21 suffix = 1 chunk, ~0.65 s). v2 makes block 64 cheap (each block stores
+  only its own 64 positions: ~3.4 MB, 1.8 KB of descriptors). Evidence:
+  `2027-01-02-xinfer-warm2k-v2-m1max.log`.
