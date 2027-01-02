@@ -740,7 +740,11 @@ tasks/hour or memory efficiency without correctness regressions; long term an ML
 substrate for macOS arm64 and Linux musl.
 Hosts: sentry (M5 Max 48 GB) and m1-max (64 GB), heavy GPU runs one at a time per host. Do not
 weaken correctness gates; no live provider calls; weights downloads explicit, digest-verified and
-license-checked; keep oMLX 0.8.8 as rollback.
+license-checked; keep oMLX 0.8.8 as rollback. Host policy (2027-01-02 01:24Z): sentry is not an
+inference host — it keeps builds, CPU gates, weight-free synthetic probes and docs; all local
+inference (xinfer arms, MLX BF16 reference, oMLX server) runs on m1-max, where its oMLX install
+and model clone were removed on sentry and the oMLX 0.8.8 rebuild recipe is snapshotted in the
+evidence dir.
 
 **Status (2027-01-02, sentry M5 Max 48 GB, same-host, Glimmer oQ4e, short runs):** hard gates
 delivered — real 128K context exact against same-host MLX BF16 (32/32 tokens, 0.000 diff), the

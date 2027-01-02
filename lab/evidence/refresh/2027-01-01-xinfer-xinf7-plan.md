@@ -754,3 +754,22 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   Synthetic weight-free probe (`2027-01-02-xinfer-kv-layout-probe.xsh`, one full layer, 32K):
   old path 2-3 ms, head-first 1-2.7 ms per layer (ms-granularity noise, directionally no worse).
   Evidence: `2027-01-02-xinfer-kv-layout-probe.xsh`; commits `0d745056`.
+
+
+### 2027-01-02 — lane B: first arms on m1-max (the new inference host)
+
+- **m1-max 2K, head-first build (chunk 64 / 512, 32 greedy tokens):** prefill 60.2 / 75.5 tok/s,
+  decode 8.18 / 10.36 tok/s; tokens identical to sentry and to the pre-head-first m1-max run, and
+  the probe logits are bitwise identical before and after the head-first change on m1-max
+  (`xinfly_2k.jsonl` vs `xinfly_2k_b.jsonl`) — the layout change is numerically identical.
+- **m1-max 16K, head-first build:** prefill 60.7 tok/s (269.6 s), decode 2.78 tok/s (11.5 s for
+  32 tokens), peak RSS 18432 MB; argmax 328. The greedy sequence misses token 544 vs sentry's
+  exact run: on m1-max even the 2K probe logits differ from sentry's (e.g. probe 108746
+  -6.19 vs -5.34; M1 Max vs M5 Max GPU bf16 kernel differences), so cross-host logits are not
+  comparable; the exactness gate is against same-host MLX BF16.
+- **Anomaly to chase on m1-max:** Dec 28 on M1 Max, plain MLX BF16 at 16K was 14.6 tok/s vs
+  xinfer 2.0; today xinfer is 2.78 with the new build but there is no same-build MLX BF16
+  reference on m1-max. On sentry xinfer is 17.2 vs MLX 21.1 (82%), so a 5x relative gap on
+  m1-max would be a host-specific problem (M1 Max has no native bf16 ALU; its GPU may emulate
+  bf16 through f32 while some parts of our path differ from the donor's). Next: re-run the plain
+  MLX BF16 16K reference on m1-max and profile the decode split there.
