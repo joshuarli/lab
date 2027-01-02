@@ -104,9 +104,9 @@ the gate).
 
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/128K | 16K: 286.6, 128K: 402.9 | 16K: 420.2, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
+| Prefill cold | tok/s at 2K/8K/16K/128K | 16K: 456.9 (compiled centered norm; 286.6 before), 128K: 402.9 | 16K: 420.2, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | pending (in-process cache path exists) | — | 2K: 0.37 s (2259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 8.02, 128K: 6.39 | 16K: 21.1, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm (generation tok/s, 16 tokens) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 10.0 (compiled centered norm; 8.02 before), 128K: 6.39 | 16K: 21.1, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -462,3 +462,31 @@ weightless) and probed on bf16/f32 tensors.
   `2027-01-01-xinfer-speed-xinfer-16k-fastrms-rejected.jsonl` (A),
   `2027-01-01-xinfer-speed-xinfer-16k-qknorm-fast-sentry.jsonl` (B).
 
+### 2027-01-01/02 — lane B: compiled centered RMSNorm lands (prefill 286.6 -> 456.9 tok/s at 16K, exact)
+
+Following the rejected fast.rms_norm experiment, the centered norm now runs as one MLX-compiled
+function (`tensor.centered_rms_norm(input, weight, ones, eps)` in `tensor.rs`: a C closure over
+the exact manual f32 op sequence — astype, mul, sum_axis, mul by 1/N, add eps, rsqrt, reshape,
+mul, weight astype + ones, mul, astype — wrapped in `mlx_compile`, so MLX fuses the elementwise
+tail as the donor's `@mx.compile` `_centered_rms_norm` does). On CPU the same chain runs
+directly without compile (MLX's CPU compile shells out to g++ at runtime, which the sandboxed
+gates forbid; the XSH gate `glimmer-bf16` runs on CPU).
+
+- **Exactness (`cn_probe.xsh`, 16384 values, small and 50× magnitude bf16):** compiled output vs
+  the manual XSH chain → max abs 0.0, 0 unequal. Gates: glimmer-bf16 0 failures (CPU),
+  tensor-sdpa 536 values 0 failures, memory-guard, ceiling 21 checks, template 42, protocol 13,
+  `stage4.sh gpu` (native-loop + multi-turn), `stage5.sh gpu` (server-restart + hot/ssd
+  equivalence) all pass.
+- **16K chunk-64 arm (sentry, 32 greedy tokens), before → after:** prefill 286.6 → **456.9
+  tok/s** (35.81 s; +59%), decode 8.02 → **10.0 tok/s** (3.200 s; +25%), footprint 18.4 GB;
+  prompt/argmax/32 tokens equal, largest probe-logit difference 0.000.
+- **Against the references on the same host:** prefill 456.9 vs plain MLX BF16 420.2 (108.7%)
+  and vs oMLX 0.8.8 502.96 (90.8%); decode 10.0 vs MLX 21.1 (47%) and oMLX 23.9–27.2 (37–42%).
+  First front where xinfer now beats plain MLX; oMLX parity still open (decode, warm TTFT,
+  concurrency, 128K re-measure).
+- **Wiring:** `tensor.centered_rms_norm` RuntimeOp in `xsh.patch` (registry, signature, docs,
+  lowered dispatch) + `tensor.rs`; `glimmer.centered_norm` calls the op. `XINFER_TENSOR_DEBUG=1`
+  prints MLX's error text (the handler previously discarded it). Evidence:
+  `2027-01-01-xinfer-speed-xinfer-16k-compiledcn-sentry.{jsonl,log}`,
+  `2027-01-01-xinfer-compiledcn-probe.xsh`; `xsh.patch` regenerated from the built tree
+  (verified apply on a pristine release-252324ac copy).
