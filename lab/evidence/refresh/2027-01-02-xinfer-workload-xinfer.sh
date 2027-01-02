@@ -43,7 +43,7 @@ cd "$run"
 export DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off
 "$K/xsh/target/release/xsht" check serve_glimmer.xsh
 note "xinfer start" "$OUTDIR/load.log"
-sh "$W/xinfer/native/rss_guard.sh" 24576 "$OUTDIR/server-peak.kb" \
+sh "$W/xinfer/native/rss_guard.sh" "${XINFER_GUARD_MB:-24576}" "$OUTDIR/server-peak.kb" \
   /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off \
   "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 100000000 100000000 2048 8 512 512 4096 4 \
   > "$OUTDIR/server.log" 2>&1 &

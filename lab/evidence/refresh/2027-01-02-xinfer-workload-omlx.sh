@@ -34,7 +34,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 cd "$STATE"
 note "omlx start" "$OUTDIR/load.log"
-sh "$W/xinfer/native/rss_guard.sh" 24576 "$OUTDIR/server-peak.kb" \
+sh "$W/xinfer/native/rss_guard.sh" "${XINFER_GUARD_MB:-24576}" "$OUTDIR/server-peak.kb" \
   "$BIN" serve --base-path "$STATE" --model-dir "$STATE/models" \
   --host 127.0.0.1 --port "$PORT" --memory-guard-gb 64 \
   --max-concurrent-requests 4 --hot-cache-max-size 4GB \
