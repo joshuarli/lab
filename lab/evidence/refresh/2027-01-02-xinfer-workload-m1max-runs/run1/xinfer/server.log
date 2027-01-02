@@ -1,0 +1,8 @@
+READY 8077
+err[runtime.error]: slice must align to UTF-8 boundaries
+  generation.xsh:203:18
+      let suffix = text.byte_slice(n - size, size)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+err: text-byte-slice: slice must align to UTF-8 boundaries
+executable: /Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/xinfer-native/xsh/target/release/xsh
+at generation.xsh:203:18-203:49

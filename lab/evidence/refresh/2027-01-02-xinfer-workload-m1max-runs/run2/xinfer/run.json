@@ -1,0 +1,309 @@
+{
+ "schema": 1,
+ "kind": "labs17-workload-run",
+ "label": "xinfer-hot4096-b512-s4",
+ "base_url": "http://127.0.0.1:8077",
+ "model": "Muse-Glimmer-1.5-30B-oQ4e",
+ "tasks_file": "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-workload-tasks.json",
+ "n_sessions": 4,
+ "wall_seconds": 1200.0,
+ "max_turns": 10,
+ "max_tokens": 1024,
+ "request_timeout_s": 600.0,
+ "sampling": {
+  "temperature": 0.0,
+  "seed": 1,
+  "stream": true,
+  "stream_options": {
+   "include_usage": true
+  },
+  "chat_template_kwargs": {
+   "enable_thinking": true,
+   "preserve_thinking": true,
+   "reasoning_effort": "low"
+  }
+ },
+ "started_at": "2027-01-02T11:35:25.182Z",
+ "ended_at": "2027-01-02T11:55:46.493Z",
+ "elapsed_s": 1221.3,
+ "budget_exhausted": true,
+ "interrupted": false,
+ "interrupt_signal": null,
+ "tasks": {
+  "heads-write": {
+   "id": "heads-write",
+   "state": "cancelled",
+   "turns": 7,
+   "prompt_tokens": 20812,
+   "completion_tokens": 716,
+   "tool_calls": 6,
+   "ttft_ms": [
+    64895.4,
+    82618.1,
+    97926.9,
+    114265.5,
+    147033.6,
+    233453.2
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layout-repair": {
+   "id": "layout-repair",
+   "state": "cancelled",
+   "turns": 4,
+   "prompt_tokens": 4173,
+   "completion_tokens": 949,
+   "tool_calls": 5,
+   "ttft_ms": [
+    64895.0,
+    41483.8,
+    200466.6,
+    119796.8
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "unpack-write": {
+   "id": "unpack-write",
+   "state": "cancelled",
+   "turns": 5,
+   "prompt_tokens": 14843,
+   "completion_tokens": 592,
+   "tool_calls": 4,
+   "ttft_ms": [
+    64894.7,
+    83474.6,
+    116444.0,
+    196870.0
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "visible-repair": {
+   "id": "visible-repair",
+   "state": "done",
+   "turns": 5,
+   "prompt_tokens": 10665,
+   "completion_tokens": 595,
+   "tool_calls": 4,
+   "ttft_ms": [
+    64894.9,
+    40495.9,
+    116398.0,
+    114344.1,
+    130906.3
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layers-write": {
+   "id": "layers-write",
+   "state": "cancelled",
+   "turns": 3,
+   "prompt_tokens": 3322,
+   "completion_tokens": 228,
+   "tool_calls": 2,
+   "ttft_ms": [
+    12117.1,
+    53860.5
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "heads-repair": {
+   "id": "heads-repair",
+   "state": "not_started",
+   "turns": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layout-write": {
+   "id": "layout-write",
+   "state": "not_started",
+   "turns": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "unpack-repair": {
+   "id": "unpack-repair",
+   "state": "not_started",
+   "turns": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "visible-write": {
+   "id": "visible-write",
+   "state": "not_started",
+   "turns": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layers-repair": {
+   "id": "layers-repair",
+   "state": "not_started",
+   "turns": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  }
+ },
+ "metrics": {
+  "requests": 24,
+  "completed_requests": 20,
+  "failed_requests": 0,
+  "aborted_requests": 4,
+  "interrupted_requests": 0,
+  "prompt_tokens_total": 53815,
+  "completion_tokens_total": 3080,
+  "reported_cached_tokens_total": null,
+  "tokens_source": {
+   "usage": 20,
+   "deltas_fallback": 4
+  },
+  "ttft_ms": {
+   "median": 97926.9,
+   "p90": 196870.0,
+   "min": 12117.1,
+   "max": 233453.2,
+   "n": 21
+  },
+  "ttft_ms_first_turn": {
+   "median": 64894.9,
+   "p90": 64895.4,
+   "min": 12117.1,
+   "max": 64895.4,
+   "n": 5
+  },
+  "ttft_ms_continuation": {
+   "median": 115371.1,
+   "p90": 200466.6,
+   "min": 40495.9,
+   "max": 233453.2,
+   "n": 16
+  },
+  "decode": {
+   "definition": "sum(max(completion_tokens-1,0)) / union of [first_delta, end] intervals across completed streaming requests",
+   "tokens": 2555,
+   "wall_s": 963.6,
+   "agg_decode_tps": 2.65
+  },
+  "effective": {
+   "definition": "completion_tokens / union of [request start, request end] active intervals",
+   "wall_s": 1089.697,
+   "tps": 2.83
+  },
+  "wall_tps": 2.52,
+  "tool_calls": 21,
+  "tool_exec_ms_total": 1112.0,
+  "peak_rss_kb": 25165824,
+  "peak_rss_mb": 24576.0,
+  "rss_sampler": "footprint",
+  "reliability_events": {
+   "total": 8,
+   "by_kind": {
+    "budget_abort": 4,
+    "request_aborted_budget": 4
+   }
+  }
+ },
+ "events": [
+  {
+   "kind": "budget_abort",
+   "session": 0,
+   "task": "layers-write",
+   "detail": "aborted during turn 3",
+   "t_ms": 1201775.3,
+   "at": "2027-01-02T11:55:26.967Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 0,
+   "task": "layers-write",
+   "detail": "request 23",
+   "t_ms": 1201775.7,
+   "at": "2027-01-02T11:55:26.968Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 3,
+   "task": "unpack-write",
+   "detail": "aborted during turn 5",
+   "t_ms": 1201905.1,
+   "at": "2027-01-02T11:55:27.097Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 3,
+   "task": "unpack-write",
+   "detail": "request 20",
+   "t_ms": 1201905.5,
+   "at": "2027-01-02T11:55:27.098Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 1,
+   "task": "heads-write",
+   "detail": "aborted during turn 7",
+   "t_ms": 1203703.9,
+   "at": "2027-01-02T11:55:28.896Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 1,
+   "task": "heads-write",
+   "detail": "request 24",
+   "t_ms": 1203704.7,
+   "at": "2027-01-02T11:55:28.897Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 2,
+   "task": "layout-repair",
+   "detail": "aborted during turn 4",
+   "t_ms": 1221299.3,
+   "at": "2027-01-02T11:55:46.492Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 2,
+   "task": "layout-repair",
+   "detail": "request 16",
+   "t_ms": 1221299.6,
+   "at": "2027-01-02T11:55:46.492Z"
+  }
+ ],
+ "reliability_events": {
+  "total": 8,
+  "by_kind": {
+   "budget_abort": 4,
+   "request_aborted_budget": 4
+  }
+ },
+ "server": {
+  "pid": 29057,
+  "sampler": "footprint",
+  "sampler_samples": 1751,
+  "peak_rss_kb": 25165824,
+  "peak_rss_file_kb": null
+ }
+}

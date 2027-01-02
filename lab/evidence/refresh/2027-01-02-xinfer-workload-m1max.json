@@ -1,0 +1,52 @@
+{
+ "evidence": "2027-01-02-xinfer-workload-m1max.md",
+ "request": "728eb603-3d06-4c07-aacd-1ac795d8b84a",
+ "ticket": "LABS-17",
+ "harness_commit": "1068ddbd",
+ "fix_commits": ["bc690ab0", "f36181d4", "e36402c6"],
+ "window": "11:24-12:06Z",
+ "load1_range": [2.78, 4.33],
+ "budget_s": 1200,
+ "n_sessions": 4,
+ "arms": {
+  "run1_xinfer_crashed": {
+   "build": "e36402c6",
+   "accepted": 0, "accepted_per_hour": 0.0, "elapsed_s": 67.655,
+   "requests": 10, "completion_tokens": 22,
+   "events": {"request_error": 6, "missing_done_marker": 4},
+   "cause": "generation.xsh:203 partial_suffix_len text.byte_slice on multi-byte UTF-8; server tick died"
+  },
+  "run1_omlx": {
+   "accepted": 3, "accepted_per_hour": 19.08, "elapsed_s": 566.076,
+   "requests": 40, "completion_tokens": 4660, "decode_tps": 9.24,
+   "ttft_ms_median": 32990.6, "peak_rss_mb": 25600,
+   "events": {"missing_done_marker": 4, "request_error": 3},
+   "guard_killed": true
+  },
+  "run2_xinfer_matched": {
+   "build": "bc690ab0",
+   "accepted": 1, "accepted_per_hour": 2.95, "elapsed_s": 1221.3, "budget_exhausted": true,
+   "requests": 24, "completed": 20, "failed": 0, "aborted_budget": 4,
+   "completion_tokens": 3080, "decode_tps": 2.65, "effective_tps": 2.83, "wall_tps": 2.52,
+   "ttft_ms_median": 97926.9, "ttft_ms_p90": 196870.0, "ttft_ms_max": 233453.2,
+   "ttft_ms_first_turn_median": 64894.9, "ttft_ms_continuation_median": 115371.1,
+   "tool_calls": 21, "peak_rss_mb": 24576,
+   "events": {"budget_abort": 4, "request_aborted_budget": 4},
+   "accepted_ids": ["visible-repair"]
+  },
+  "run3_omlx_matched": {
+   "accepted": 3, "accepted_per_hour": 18.33, "elapsed_s": 589.342,
+   "requests": 40, "completed": 37, "failed": 3,
+   "completion_tokens": 4739, "decode_tps": 11.23, "effective_tps": 8.04, "wall_tps": 8.04,
+   "ttft_ms_median": 35010.2, "ttft_ms_p90": 82560.1, "ttft_ms_max": 95042.8,
+   "ttft_ms_first_turn_median": 33174.3, "ttft_ms_continuation_median": 36055.2,
+   "tool_calls": 30, "peak_rss_mb": 25600,
+   "reported_cached_tokens_total": 79681,
+   "events": {"missing_done_marker": 4, "request_error": 3},
+   "guard_killed": true,
+   "accepted_ids": ["heads-write", "visible-repair", "heads-repair"]
+  }
+ },
+ "cap_mb": 24576,
+ "raw_runs": "lab/evidence/refresh/2027-01-02-xinfer-workload-m1max-runs/"
+}

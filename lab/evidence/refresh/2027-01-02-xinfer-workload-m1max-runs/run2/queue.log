@@ -1,0 +1,4 @@
+QUEUE_START 2027-01-02T11:35:22Z wall=1200 n=4 load { 4.33 3.86 3.62 }
+== xinfer start 2027-01-02T11:35:22Z load { 4.33 3.86 3.62 }
+== xinfer rc=0 end 2027-01-02T11:55:49Z load { 3.68 4.38 4.11 }
+QUEUE_DONE 2027-01-02T11:55:49Z load { 3.68 4.38 4.11 }

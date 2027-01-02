@@ -873,7 +873,19 @@ was reverted. Hub/guard overhead measured: accept 1-2 ms, retire 0-1 ms, guard s
 macOS (`system.memory` returns zeros, never limits). Memory 20.0 GB peak vs oMLX 21.0 GB, cap
 24.6 GB. Sentry CPU gates (check, stage1-5, http 23, template 42, bf16, sdpa, memory_guard,
 ceiling) and m1-max Metal stage3/4/5 green. Remaining gap: tokenize (~0.1-0.34 s), restore build,
-first tick and hub framing; next LABS-17 workload milestone.
+first tick and hub framing. **LABS-17 sustained workload ran** (2027-01-02 11:24-12:06Z, m1-max
+quiet window load 2.8-4.4, N=4 sessions, 10 XINF-0 oracle tasks, 1200 s budget per arm,
+[evidence](../lab/evidence/refresh/2027-01-02-xinfer-workload-m1max.md)): run1 xinfer crashed on
+a real UTF-8 byte-slice bug (`partial_suffix_len` on multi-byte output, fixed `bc690ab0` +
+`f36181d4`, stage3/stage4 gate cases; siblings audited). Matched pair: xinfer (hot 4096, block
+512, 4 slots) **1/10 accepted = 2.95 accepted/hour**, 24 turns, 3080 tokens, aggregate decode
+2.65 tok/s, TTFT median 97.9 s, peak 24.0 GiB (cap 24 GiB); oMLX 0.8.8 **3/10 = 18.33/hour**
+(run1 19.08), 40 turns, 4739 tokens, decode 11.23 tok/s, TTFT median 35.0 s, cached 79.7K tokens,
+peak 25.0 GiB (over the 24 GiB rss guard cap, server killed at the end, last 3 tasks fail).
+xinfer's gap is the concurrent server path: serialized per-lane 64-token prefill chunks
+(first-turn TTFT 64.9 s for 4×1.1K prompts) and an expensive 4-lane `decode_batch` (2.65 agg vs
+14-15 tok/s single stream); next LABS-15 lever. LABS-17 closed (definition, independent grader
+with 25 self-test controls, matched run with accepted/hour reported).
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
