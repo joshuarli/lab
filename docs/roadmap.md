@@ -772,7 +772,13 @@ full-attention KV buffers (75a99e6c: `tensor.zeros`/`kv_append`/`same`; probe 13
 at 128K: concat 155 ms vs in-place 1.5 ms) lifted xinfer from 60.7 prefill / 2.78 decode to
 **67.3 prefill / 11.27 decode tok/s** (32K: 65.5 / 10.55), against plain MLX BF16 73.5 / 10.0
 and oMLX 0.8.8 (rebuilt on sentry, copied to m1-max as an artifact) **76.3 suffix-prefill /
-~19-20 decode** — 92% prefill / 113% decode of MLX, 88% / 56-59% of oMLX. Prefix-cache format
+16.4 decode (2K) / 16.1 (16K)** — the earlier ~19-20 tok/s oMLX decode was the coalesced
+client delta estimate; oMLX's own `generation_duration` (61.9 ms/token at 16K) matches
+stock-MLX pipelined 64.6-65.3 ms. Decode parity split (d56deea5, same window, load 7-10):
+xinfer 82.9 ms/token (2K) / 85.0 (16K) = ~15 ms serial XSH graph build + ~5-6 ms sliding-KV
+copies + ~4 ms norms + SDPA 1.36x on full layers at 16K; qmm at stock parity; oMLX runs no
+custom Glimmer decode kernels. Ranked levers: async-eval pipeline + device token gather ~15 ms,
+in-place rotating sliding KV ~6 ms, norm parity ~4-5 ms. Prefix-cache format
 v2 (d28cdc89: native-dtype payloads, per-block own positions, sliding windows rebuilt on
 restore) cut 16K cache files 5.43 GB -> 0.87 GB; warm TTFT on m1-max is suffix-dominated and
 block size is the lever (block 512: 2K 3.64 s / 16K 8.28 s; block 64: 2K 1.03 s; oMLX 0.54 s /
@@ -783,8 +789,7 @@ typed matches) are the XSH side's next lane. Marrow stays bounded; Glimmer defau
 serve path wired to the prefix cache (0c5d20de) with block 64 default (`cache_block`,
 `cache_blocks` argv). m1-max disk cleanup done (oMLX cache/src, kit build tree, scratch;
 oMLX model symlinked to the worktree model; ~1.3 GiB freed, only Glimmer weights remain).
-Open fronts: hot device-resident block cache, oMLX concurrency rerun on m1-max, 128K arm on
-m1-max, reliability re-run. Sentry numbers
+Open fronts: decode parity levers (async pipeline, rotating sliding KV, norms), hot device-resident block cache, clean concurrency table on m1-max, 128K arm on m1-max, reliability re-run. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.

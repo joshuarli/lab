@@ -106,8 +106,8 @@ the gate).
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
 | Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max: 16K 67.3, 32K 65.5 (in-place KV, 75a99e6c); 2K 60.2/75.5 (c64/512) | M1 Max: 16K 73.5 | M1 Max: 16K 76.3 suffix-prefill (14313 after 2048 cached) | ≥ oMLX |
-| TTFT warm (prefix cache hit) | seconds to first token | M1 Max session path (v2 cache): 2K block 512 3.64 s (2048/2261 matched), block 64 1.03 s (2240/2261); 16K block 512 8.28 s (15872/16361); suffix-dominated | — | M1 Max: 2K 0.54 s, 16K 0.98 s | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max: 16K 11.27 (2.78 before in-place KV), 32K 10.55 | M1 Max: 16K 10.0 | M1 Max: ~19-20 warm (deltas coalesced) | ≥ oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | M1 Max session path (v2 cache): 2K block 512 3.64 s (2048/2261 matched), block 64 1.03 s (2240/2261); 16K block 512 8.28 s (15872/16361); over HTTP (block 64, load 18): cold 63 s -> warm 3.9 s; suffix-dominated | — | M1 Max: 2K 0.54 s, 16K 0.98 s | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max: 16K 11.27 (2.78 before in-place KV), 32K 10.55; same-window 82.9 ms (2K) / 85.0 ms (16K) = 12.1 / 11.8 tok/s | M1 Max: 16K 10.0; same-window serial 64.0/68.0, pipelined 60.4/64.6 ms | M1 Max: 16K 61.9 ms = 16.1 tok/s (2K 61.3 = 16.4) from oMLX `generation_duration`; earlier ~19-20 was the coalesced client delta | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | M1 Max partial (host load 15-40): n=1 6.08, n=2 7.88 tok/s aggregate; sentry idle (pre-in-place): 12.6 / 17.3 / 31.0 | single stream | sentry: ~43.6 / 60.5 / 99.9 aggregate (2K warm; deltas coalesced); m1-max rerun pending | ≥ oMLX |
 | Memory | total footprint, wired, swap | M1 Max 16K: 18.4 GB (32K 19.5 GB) | M1 Max 16K: 18.4 GB | M1 Max: 22 GB peak | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01; stage3/4/5 GPU gates green on m1-max (v2 cache + in-place KV) | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -1064,3 +1064,27 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
     Glimmer model, ~0.8 GB oracle venv, 1.2 GB oMLX 0.8.8 build, 0.4 GB kit, oMLX venv python —
     is what remains: worktree 20 GB, ~/.omlx/builds 1.2 GB). m1-max disk stays at 95% used; the
     rest is other agents' data.
+
+### 2027-01-02 — decode parity split and oMLX 0.8.8's decode path (m1-max, quiet window)
+
+Worker record: `2027-01-02-xinfer-decode-parity.md` (probe sources, raw 2K/16K logs, oMLX JSON
+beside it; commit `d56deea5`). Same window (load 1-min 7.4-10.3), one shared `libmlx.dylib`,
+real weights, zero KV, no prefill:
+
+| arm | 2K ms/token | 16K ms/token |
+|---|---|---|
+| xinfer `forward_cached` | 82.9 (12.1 tok/s) | 85.0 (11.8) |
+| stock MLX serial | 64.0-65.8 | 68.0-69.1 |
+| stock MLX pipelined (`mx.async_eval` one step ahead) | 60.4-61.4 | 64.6-65.3 |
+| oMLX 0.8.8 `generation_duration` | 61.3 (16.4 tok/s) | 61.9 (16.1) |
+
+The earlier "~19-20 tok/s" oMLX decode was the client first-to-last-delta estimate with SSE burst
+coalescing; oMLX's own server accounting is 16.4/16.1 tok/s and oMLX runs **no custom Glimmer
+decode kernels** (stock `mx.quantized_matmul`, `RotatingKVCache` in-place, `mx.fast.rms_norm`,
+compiled `_centered_rms_norm`/`_prepare_mlp_input`/`_finish_mlp`, `mx.async_eval` pipeline).
+The 19-21 ms gap is ~13-15 ms serial XSH graph build (stock Python build 1.9 ms, hidden by its
+pipeline) + ~5-6 ms sliding KV copies/transposes (39 layers) + ~4 ms norms (4 separate compiled
+centered norms + compiled q/k closures vs `mx.fast.rms_norm` + 3 fused calls/layer) + full-layer
+SDPA 1.36x at 16K; quantized matmuls at stock parity (heavy 1.04-1.11x). Ranked levers:
+(1) async-eval pipeline + device-side token gather, hiding the build (~15 ms; ceiling 85 -> ~70
+ms); (2) in-place rotating sliding-window KV buffer (~6 ms); (3) norm parity (~4-5 ms).
