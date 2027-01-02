@@ -43,7 +43,9 @@ proc run_conc(dev: Str, weights: Map[Str, Tensor], tok: tokenizer.Tokenizer, cfg
   var steps = 0
   var done = false
   while steps < 100000 and !done {
+    let prior_srv = srv
     srv = server.tick(srv, false, false)?
+    server.retire_replaced(prior_srv, srv)?
     let now = (time.now() - t0).float()
     done = true
     for id in ids {
