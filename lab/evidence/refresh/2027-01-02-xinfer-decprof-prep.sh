@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-WT=/Users/josh/repos/lab/.work/wt/xinfer-7
+WT=${XINFER_WT:-$PWD}
 cd "$WT"
 rm -rf .work/tmp/decprof
 mkdir -p .work/tmp/decprof
@@ -11,5 +11,6 @@ cp xinfer/policy/admission.xsh xinfer/policy/memory.xsh xinfer/policy/blocks.xsh
 cp .work/tmp/x6/hf/config.json .work/tmp/decprof/
 cp .work/tmp/instrument.py .work/tmp/decprof/instrument.py
 cp .work/tmp/decprof.xsh .work/tmp/decprof/decprof.xsh
+cd "$WT"
 /usr/bin/python3 .work/tmp/decprof/instrument.py
 echo DECPROF_PREP_DONE
