@@ -17,7 +17,9 @@ type Scenario = {name: Str, steps: List[List[EmitRow]], conns: Map[Str, Str],
 type CacheView = {name: Str, conns: Map[Str, Str], completed: Int, aborted: Int, failed: Int,
                   guard_ticks: Int, matched_cold: Int, matched_warm: Int, hits: Int,
                   misses: Int, stored: Int, restored: Int, blocks: Int,
-                  tokens_cold: List[Int], tokens_warm: List[Int]}
+                  tokens_cold: List[Int], tokens_warm: List[Int], hot_cold_blocks: Int,
+                  hot_cold_stored: Int, hot_blocks: Int, hot_bytes: Int, hot_hits: Int,
+                  hot_misses: Int, hot_promoted: Int, hot_evictions: Int}
 
 let tok = tokenizer.parse_tokenizer(root.read_text(p"tok-full.json")?)?
 let cfg = glimmer.parse_config(root.read_text(p"mini-s.json")?)?
@@ -302,8 +304,8 @@ proc scenario_cache_hub() -> Result[Unit, Error] {
   let cfg_text = cache_root.read_text(p"mini-s.json")?
   let quant_text = cache_root.read_text(p"mini-s.quant.json")?
   let model_id = prefix_cache.identity_of(fixtures.model, cfg_text, quant_text)
-  let store = prefix_cache.open_store(cache_root, fixtures.model, model_id, cfg,
-                                      fixtures.chunk, 64, 8, 32)?
+  let store = prefix_cache.set_hot_budget(prefix_cache.open_store(cache_root, fixtures.model,
+                                      model_id, cfg, fixtures.chunk, 64, 8, 32)?, 1048576)
   let raw = tensor.load_safetensors(cache_root, p"mini-s.safetensors", "cpu")?
   let sanitized = glimmer.sanitize(raw)?
   glimmer.validate(cfg, quant, sanitized)?
@@ -318,10 +320,16 @@ proc scenario_cache_hub() -> Result[Unit, Error] {
   var matched_cold = -1
   var tokens_cold: List[Int] = []
   var stats = prefix_cache.stats(store)
+  var hot = prefix_cache.hot_stats(store)
+  var hot_cold_blocks = 0
+  var hot_cold_stored = 0
   if let session = d.hub.session {
     matched_cold = session.matched_tokens.get("r0") ?? -1
     let slot = session.server.requests.get("r0")?
     tokens_cold = slot.gen.tokens
+    let cold_hot = prefix_cache.hot_stats(session.store)
+    hot_cold_blocks = cold_hot.blocks
+    hot_cold_stored = cold_hot.stored
   }
   d = Drive(hub: http.hub_guard(d.hub, memory.start(0, 2)?), trace: d.trace)
   d = feed(d, "c1", chat_request(body, "close"))
@@ -334,6 +342,7 @@ proc scenario_cache_hub() -> Result[Unit, Error] {
     let slot = session.server.requests.get("r1")?
     tokens_warm = slot.gen.tokens
     stats = prefix_cache.stats(session.store)
+    hot = prefix_cache.hot_stats(session.store)
   }
   if let g = d.hub.guard {
     guard_ticks = g.ticks
@@ -343,7 +352,9 @@ proc scenario_cache_hub() -> Result[Unit, Error] {
     failed: d.hub.server.failed, guard_ticks: guard_ticks, matched_cold: matched_cold,
     matched_warm: matched_warm, hits: stats.hits, misses: stats.misses, stored: stats.stored,
     restored: stats.restored, blocks: stats.blocks, tokens_cold: tokens_cold,
-    tokens_warm: tokens_warm)
+    tokens_warm: tokens_warm, hot_cold_blocks: hot_cold_blocks, hot_cold_stored: hot_cold_stored,
+    hot_blocks: hot.blocks, hot_bytes: hot.bytes, hot_hits: hot.hits, hot_misses: hot.misses,
+    hot_promoted: hot.promoted, hot_evictions: hot.evictions)
   emit_event("http.cache_hub", view)
 }
 

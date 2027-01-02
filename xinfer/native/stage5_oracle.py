@@ -722,6 +722,59 @@ def expected_document(tok, req, prompt, result, request_id):
     return doc
 
 
+def hot_view(blocks, nbytes, budget, hits, misses, stored, promoted, evictions):
+    return {"blocks": blocks, "bytes": nbytes, "budget": budget, "hits": hits, "misses": misses,
+            "stored": stored, "promoted": promoted, "evictions": evictions}
+
+
+def check_hot(rep, group, records, prefix, prompt, tokens, bs=2):
+    """Hot (device-resident) block cache identity: commit fill, hot==disk digests, promotion,
+    and LRU eviction under a three-block budget."""
+    matched = (len(prompt) // bs) * bs
+    matched_blocks = matched // bs
+    committed = (len(prompt) + len(tokens)) // bs
+    window = MINI_S.window
+    rows = 0
+    for kind in MINI_S.layers:
+        rows += min(bs, window) if kind != "full" else bs
+    block_bytes = rows * MINI_S.kv_heads * MINI_S.head_dim * 4 * 2
+    budget = 1048576
+    tiny_budget = 3 * block_bytes
+    rep.check(group, f"{prefix}.commit.tokens", records.get(f"{prefix}.commit.tokens"), tokens)
+    rep.check(group, f"{prefix}.lookup.matched", records.get(f"{prefix}.lookup.matched"), matched)
+    rep.check(group, f"{prefix}.commit.hot", records.get(f"{prefix}.commit.hot"),
+              hot_view(committed, committed * block_bytes, budget, 0, 0, committed, 0, 0))
+    rep.check(group, f"{prefix}.hot.restore.hot", records.get(f"{prefix}.hot.restore.hot"),
+              hot_view(committed, committed * block_bytes, budget, matched_blocks, 0, committed, 0, 0))
+    zeros = hot_view(0, 0, 0, 0, 0, 0, 0, 0)
+    rep.check(group, f"{prefix}.disk.open.hot", records.get(f"{prefix}.disk.open.hot"), zeros)
+    rep.check(group, f"{prefix}.disk.restore.hot", records.get(f"{prefix}.disk.restore.hot"), zeros)
+    rep.check(group, f"{prefix}.digest_equal", records.get(f"{prefix}.digest_equal"), True)
+    disk_digest = records.get(f"{prefix}.disk_digest")
+    rep.check(group, f"{prefix}.digest_len", len(disk_digest or []), len(MINI_S.layers) * 2)
+    for label in ("hot_digest", "promo_digest", "warm_digest", "tiny.first_digest", "tiny.second_digest"):
+        rep.check(group, f"{prefix}.{label}", records.get(f"{prefix}.{label}"), disk_digest)
+    rep.check(group, f"{prefix}.promo.open.hot", records.get(f"{prefix}.promo.open.hot"),
+              hot_view(0, 0, budget, 0, 0, 0, 0, 0))
+    rep.check(group, f"{prefix}.promo.restore.hot", records.get(f"{prefix}.promo.restore.hot"),
+              hot_view(matched_blocks, matched_blocks * block_bytes, budget, 0, matched_blocks, 0,
+                       matched_blocks, 0))
+    rep.check(group, f"{prefix}.warm.restore.hot", records.get(f"{prefix}.warm.restore.hot"),
+              hot_view(matched_blocks, matched_blocks * block_bytes, budget, matched_blocks,
+                       matched_blocks, 0, matched_blocks, 0))
+    rep.check(group, f"{prefix}.tiny.open.hot", records.get(f"{prefix}.tiny.open.hot"),
+              hot_view(0, 0, tiny_budget, 0, 0, 0, 0, 0))
+    capacity = tiny_budget // block_bytes
+    rep.check(group, f"{prefix}.tiny.first.hot", records.get(f"{prefix}.tiny.first.hot"),
+              hot_view(capacity, capacity * block_bytes, tiny_budget, 0, matched_blocks, 0,
+                       matched_blocks, matched_blocks - capacity))
+    rep.check(group, f"{prefix}.tiny.second.hot", records.get(f"{prefix}.tiny.second.hot"),
+              hot_view(capacity, capacity * block_bytes, tiny_budget, capacity,
+                       2 * matched_blocks - capacity, 0, 2 * matched_blocks - capacity,
+                       2 * (matched_blocks - capacity)))
+    rep.check(group, f"{prefix}.tiny.digest_equal", records.get(f"{prefix}.tiny.digest_equal"), True)
+
+
 class Report:
     def __init__(self):
         self.failures = {}
@@ -1277,9 +1330,15 @@ def check_cpu(records, directory):
         rep.check(group, f"{mode}.stale.blocks", stale.get("blocks"), 0)
         rep.check(group, f"{mode}.stale.files", records.get(f"{mode}.stale.files"), {"files": 0, "bytes": 0})
 
+    # hot-cache (device-resident block layer)
+    group = "5/synthetic/hot-cache"
+    _req_hc, prompt_hc, result_hc = expected("c1")
+    check_hot(rep, group, records, "hotcache", prompt_hc, result_hc["tokens"])
+
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
                         "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded",
-                        "5/synthetic/disk-failure", "5/synthetic/pressure", "5/synthetic/window-rebuild"])
+                        "5/synthetic/disk-failure", "5/synthetic/pressure", "5/synthetic/window-rebuild",
+                        "5/synthetic/hot-cache"])
 
 
 def expected_norm_from(actual_events, expected_events):
@@ -1460,7 +1519,10 @@ def check_gpu(records, directory):
                         "restored": matched_blocks, "corrupt": 0, "invalidated": 0, "blocks": 3}
     rep.check(ssd_group, "restored.stats", stats_without_bytes(records.get("ssd.restored.stats", {})),
               exp_ssd_restored)
-    return finish_report(rep, group, hot_group, ssd_group)
+    metal_hot_group = "5/metal/hot-cache"
+    _req_mh, prompt_mh, result_mh = expected_gen(tok, bodies["c1"])
+    check_hot(rep, metal_hot_group, records, "hotcache-metal", prompt_mh, result_mh["tokens"])
+    return finish_report(rep, group, hot_group, ssd_group, metal_hot_group)
 
 
 def finish_report(rep, *groups):

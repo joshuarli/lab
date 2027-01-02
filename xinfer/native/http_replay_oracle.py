@@ -870,6 +870,15 @@ def check_cache(fx: Fixture, views: dict[str, dict]) -> None:
     assert len(view["tokens_cold"]) == usage["completion_tokens"], view
     assert view["guard_ticks"] > 0, view
     assert view["completed"] == 2 and view["aborted"] == 0 and view["failed"] == 0, view
+    cfg_hot = s4.MINI_S
+    rows_hot = 0
+    for kind in cfg_hot.layers:
+        rows_hot += min(CACHE_BLOCK, cfg_hot.window) if kind != "full" else CACHE_BLOCK
+    block_bytes = rows_hot * cfg_hot.kv_heads * cfg_hot.head_dim * 4 * 2
+    assert view["hot_cold_blocks"] == committed and view["hot_cold_stored"] == committed, view
+    assert view["hot_hits"] == matched // CACHE_BLOCK, view
+    assert view["hot_misses"] == 0 and view["hot_promoted"] == 0 and view["hot_evictions"] == 0, view
+    assert view["hot_blocks"] == committed and view["hot_bytes"] == committed * block_bytes, view
 
 
 def check(actual_path: Path) -> int:

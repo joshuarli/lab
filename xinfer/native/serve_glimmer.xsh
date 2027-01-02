@@ -39,7 +39,8 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let guard_sample_every = (argv.get(6) ?? "8").parse_int()?
   let cache_block = (argv.get(7) ?? "64").parse_int()?
   let cache_blocks = (argv.get(8) ?? "512").parse_int()?
-  if cache_block < 0 or cache_blocks < 1 {
+  let cache_hot_mb = (argv.get(9) ?? "4096").parse_int()?
+  if cache_block < 0 or cache_blocks < 1 or cache_hot_mb < 0 {
     return Err(error.failure("cache-config"))
   }
   if cache_block > 0 and (cache_block < 2 or cache_block % chunk != 0) {
@@ -72,7 +73,8 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let today = server.set_today(srv, "2026-12-25")
   var store: prefix_cache.Store? = null
   if cache_block > 0 {
-    store = open_cache(root, model, cfg_text, cfg, cache_block, cache_blocks)?
+    let opened = open_cache(root, model, cfg_text, cfg, cache_block, cache_blocks)?
+    store = prefix_cache.set_hot_budget(opened, cache_hot_mb * 1048576)
   }
   let listener = net.listen("127.0.0.1", port)?
   let port_path: Path = "port.txt"

@@ -117,6 +117,94 @@ proc run_until_closed(session: prefix_cache.Session, id: Str, device: Str) -> Re
   Ok(s)
 }
 
+type HotView = {blocks: Int, bytes: Int, budget: Int, hits: Int, misses: Int, stored: Int,
+                promoted: Int, evictions: Int}
+
+proc hot_view(store: prefix_cache.Store) -> HotView {
+  let hs = prefix_cache.hot_stats(store)
+  HotView(blocks: hs.blocks, bytes: hs.bytes, budget: hs.budget, hits: hs.hits, misses: hs.misses,
+          stored: hs.stored, promoted: hs.promoted, evictions: hs.evictions)
+}
+
+proc cache_digest(cache: generation.Cache) -> Result[List[Str], Error] {
+  var out: List[Str] = []
+  for layer in cache.layers {
+    if let k = layer.keys {
+      tensor.eval(k)?
+      let raw_k = tensor.to_le_bytes(k)?
+      out += [raw_k.sha256().hex()]
+    }
+    if let v = layer.values {
+      tensor.eval(v)?
+      let raw_v = tensor.to_le_bytes(v)?
+      out += [raw_v.sha256().hex()]
+    }
+  }
+  Ok(out)
+}
+
+## Hot (device-resident) block cache: commit fills it from the live cache, hot restore must be
+## bit-identical to the disk path, a reopened store promotes disk blocks on restore, and a tiny
+## budget evicts LRU blocks while mixed hot/cold restores stay correct.
+proc hot_case(name: Str, device: Str, weights: Map[Str, Tensor]) -> Result[Unit, Error] {
+  let opened = open_case(name, 2, 64, 8, 32, model_id)?
+  let hot_store = prefix_cache.set_hot_budget(opened.store, 1048576)
+  var s = new_server(hot_store, cfg, device, weights, 2)?
+  s = prefix_cache.session_submit(s, "h1", bodies.get("c1")?, cfg, device)?
+  let cold = run_collected(s, cfg, "h1", device)?
+  s = cold.session
+  emit(name + ".commit.tokens", slot_tokens(s, "h1")?)?
+  emit(name + ".commit.finish", slot_finish(s, "h1")?)?
+  emit(name + ".commit.stats", stats_view(s.store))?
+  emit(name + ".commit.hot", hot_view(s.store))?
+  let prompt = prompt_of(bodies.get("c1")?)?
+  let look_hot = prefix_cache.lookup(s.store, prompt)
+  emit(name + ".lookup.matched", look_hot.matched)?
+  let restored_hot = prefix_cache.restore(look_hot.store, cfg, look_hot.matched, look_hot.hashes, device)?
+  emit(name + ".hot.restore.hot", hot_view(restored_hot.store))?
+  let hot_digest = cache_digest(restored_hot.cache)?
+  emit(name + ".hot_digest", hot_digest)?
+
+  let disk_store = prefix_cache.open_store(opened.case_root, "fx", model_id, cfg, 2, 64, 8, 32)?
+  emit(name + ".disk.open.hot", hot_view(disk_store))?
+  let look_disk = prefix_cache.lookup(disk_store, prompt)
+  let restored_disk = prefix_cache.restore(look_disk.store, cfg, look_disk.matched, look_disk.hashes, device)?
+  emit(name + ".disk.restore.hot", hot_view(restored_disk.store))?
+  let disk_digest = cache_digest(restored_disk.cache)?
+  emit(name + ".disk_digest", disk_digest)?
+  emit(name + ".digest_equal", hot_digest == disk_digest)?
+
+  let promo_open = prefix_cache.open_store(opened.case_root, "fx", model_id, cfg, 2, 64, 8, 32)?
+  let promo_store = prefix_cache.set_hot_budget(promo_open, 1048576)
+  emit(name + ".promo.open.hot", hot_view(promo_store))?
+  let look_promo = prefix_cache.lookup(promo_store, prompt)
+  let restored_promo = prefix_cache.restore(look_promo.store, cfg, look_promo.matched, look_promo.hashes, device)?
+  emit(name + ".promo.restore.hot", hot_view(restored_promo.store))?
+  let promo_digest = cache_digest(restored_promo.cache)?
+  emit(name + ".promo_digest", promo_digest)?
+  let look_warm = prefix_cache.lookup(restored_promo.store, prompt)
+  let restored_warm = prefix_cache.restore(look_warm.store, cfg, look_warm.matched, look_warm.hashes, device)?
+  emit(name + ".warm.restore.hot", hot_view(restored_warm.store))?
+  let warm_digest = cache_digest(restored_warm.cache)?
+  emit(name + ".warm_digest", warm_digest)?
+
+  let tiny_open = prefix_cache.open_store(opened.case_root, "fx", model_id, cfg, 2, 64, 8, 32)?
+  let tiny_store = prefix_cache.set_hot_budget(tiny_open, 3072)
+  emit(name + ".tiny.open.hot", hot_view(tiny_store))?
+  let look_tiny = prefix_cache.lookup(tiny_store, prompt)
+  let tiny_first = prefix_cache.restore(look_tiny.store, cfg, look_tiny.matched, look_tiny.hashes, device)?
+  emit(name + ".tiny.first.hot", hot_view(tiny_first.store))?
+  let tiny_first_digest = cache_digest(tiny_first.cache)?
+  emit(name + ".tiny.first_digest", tiny_first_digest)?
+  let look_tiny2 = prefix_cache.lookup(tiny_first.store, prompt)
+  let tiny_second = prefix_cache.restore(look_tiny2.store, cfg, look_tiny2.matched, look_tiny2.hashes, device)?
+  emit(name + ".tiny.second.hot", hot_view(tiny_second.store))?
+  let tiny_second_digest = cache_digest(tiny_second.cache)?
+  emit(name + ".tiny.second_digest", tiny_second_digest)?
+  emit(name + ".tiny.digest_equal", tiny_first_digest == disk_digest and tiny_second_digest == disk_digest)?
+  Ok(())
+}
+
 type CollectedRun = {session: prefix_cache.Session, rows: List[List[Float]]}
 
 proc run_collected(session: prefix_cache.Session, use_cfg: glimmer.Config, id: Str,
@@ -894,6 +982,9 @@ if dev == "cpu" {
   v2_mode("v2f32", "mini-s-wide.json", "mini-s.safetensors")?
   v2_mode("v2bf16", "mini-s-wide-bf16.json", "mini-s-bf16.safetensors")?
   v2_mode("v2bf16w3", "mini-s-wide3-bf16.json", "mini-s-bf16.safetensors")?
+
+  ## Hot (device-resident) block cache on CPU.
+  hot_case("hotcache", "cpu", weights)?
 } else {
   ## Metal restart identity.
   let weights_m = load_weights(root, "gpu")?
@@ -1006,6 +1097,9 @@ if dev == "cpu" {
   emit("ssd.restored.step_logits", ssd_restored.rows)?
   emit("ssd.restored.stats", stats_view(ss2.store))?
   emit("ssd.restored.events", server.take_events(ss2.server).events)?
+
+  ## Hot (device-resident) block cache on Metal.
+  hot_case("hotcache-metal", "gpu", weights_m)?
 }
 
 root.close()?
