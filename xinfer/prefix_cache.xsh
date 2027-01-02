@@ -2142,6 +2142,10 @@ proc session_accept(session: Session, ticked: server.Server, cfg: glimmer.Config
         }
       }
       s.committed = s.committed.set(id, true)
+      # Drop the boundary snapshots (tens of MB per committed block) once the slot is closed;
+      # the small per-request counters stay for inspection (matched_tokens, prompts).
+      s.boundaries = s.boundaries.remove(id)
+      s.prefix_committed = s.prefix_committed.remove(id)
       continue
     }
     # Commit the prompt's complete blocks while the request is still prefilling (or decoding):
