@@ -1,0 +1,5 @@
+xsht check: 1 file in 0.39s (thread time by stage: discover 0.00s, load 0.05s, check 0.20s, lower 0.12s)
+ready block=64 blocks=512 repeats=1080 load={ 5.88 4.88 4.44 }
+tee: .work/tmp/measure/warm-b64-r1080.log: No such file or directory
+cold {"ttft_ms": 252952, "total_ms": 259928, "deltas": 5, "text": "Read and reply with last"}
+warm {"ttft_ms": 3740, "total_ms": 4932, "deltas": 5, "text": "Read and reply with last"}

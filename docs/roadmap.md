@@ -823,7 +823,20 @@ inference orchestration system). Marrow stays bounded; MLX independence is a lon
 not a prerequisite. Next meaningful milestone = a sustained multi-agent coding workload through
 the real HTTP server, independently graded, with matched oMLX 0.8.8 controls in a protected
 window. Tickets: LABS-16 (P0 hot cache + concurrency), LABS-17 (P0 sustained workload milestone),
-LABS-18 (P1 protected capacity). Sentry numbers
+LABS-18 (P1 protected capacity). **Three-way re-measure with lever 3** (2027-01-02 06:34-08:12Z,
+m1-max, quiet window load 3.0-5.9, [evidence](../lab/evidence/refresh/2027-01-02-xinfer-threeway-lever3-m1max.md)):
+prefill 2K 62.7/76.3 (c64/c512), 16K 68.4, 32K 65.5, 128K 60.1 tok/s (2150 s, peak RSS 21.5
+GB) vs stock MLX BF16 73.4/81.8, 75.2, 72.3 and oMLX 16K 76.4 suffix-prefill; decode lever 3
+pipelined 66.8/71.6 ms (harness `generation.resume` after real prefill 2K 67.5 ms = 14.82
+tok/s) vs oMLX same-window `generation_duration` 62.7/66.0 ms (15.96/15.15 tok/s) = ~94%/92%
+of oMLX; warm TTFT HTTP (SSD block store) block 64 **2K 1.34 s / 16K 3.74 s** (block 512 4.12
+/ 9.37) vs oMLX 0.617 / 1.030 s from its 4 GB hot cache; concurrency partial: xinfer cold
+in-process 11.9/14.3/20.0 agg decode tok/s vs oMLX warm HTTP 25.8/17.1/42.5 (matched
+re-measure in LABS-16); memory 19.5 GB (21.5 GB at 128K) vs oMLX 22.0 GB; reliability stage4/5
+GPU + http_transport + real_short decode/server/cancel/warm equivalence green. agent-admit
+(LABS-18): present on sentry/m1-max but on macOS there is no cgroup tree and no registry
+limits, so it `exec`s directly and grants no quiet window; the quiet window was observed load
+3.0-5.9, no grant. LABS-17 workload design noted in the evidence file. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.

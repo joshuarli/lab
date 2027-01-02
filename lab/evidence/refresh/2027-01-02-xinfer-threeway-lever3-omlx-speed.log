@@ -1,0 +1,11 @@
+/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-threeway-lever3-omlx.sh: line 14: .work/tmp/measure/omlx-speed-serve.log: No such file or directory
+NOT_READY
+tail: .work/tmp/measure/omlx-speed-serve.log: No such file or directory
+READY pid=48000 mode=speed load={ 5.16 4.61 4.59 }
+2k cold {"ttft_ms": 43397, "total_ms": 44158, "first_to_last_ms": 754, "deltas": 5, "usage": {"prompt_tokens": 2261, "completion_tokens": 16, "total_tokens": 2277, "input_tokens": 2261, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 13},
+2k warm {"ttft_ms": 617, "total_ms": 1367, "first_to_last_ms": 748, "deltas": 5, "usage": {"prompt_tokens": 2261, "completion_tokens": 16, "total_tokens": 2277, "input_tokens": 2261, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 2259}, "completion_tokens_details": {"reasoning_tokens": 13},
+16k cold {"ttft_ms": 187390, "total_ms": 188183, "first_to_last_ms": 793, "deltas": 5, "usage": {"prompt_tokens": 16361, "completion_tokens": 16, "total_tokens": 16377, "input_tokens": 16361, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 2048}, "completion_tokens_details": {"reasoning_token
+16k warm {"ttft_ms": 1030, "total_ms": 1828, "first_to_last_ms": 797, "deltas": 5, "usage": {"prompt_tokens": 16361, "completion_tokens": 16, "total_tokens": 16377, "input_tokens": 16361, "output_tokens": 16, "prompt_tokens_details": {"cached_tokens": 16359}, "completion_tokens_details": {"reasoning_tokens":
+footprint_peak_kb 23068672
+end mode=speed load={ 5.21 4.85 4.69 }
+/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-threeway-lever3-omlx.sh: line 36: 48000 Terminated: 15          "$BIN" serve --base-path "$STATE" --model-dir "$STATE/models" --host 127.0.0.1 --port 8010 --memory-guard-gb 64 --max-concurrent-requests 4 --hot-cache-max-size 4GB --paged-ssd-cache-dir "$STATE/cache" --paged-ssd-cache-max-size 32GB --headless --no-hf-cache > "$OUTDIR/omlx-$MODE-serve.log" 2>&1  (wd: ~/.omlx)

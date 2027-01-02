@@ -105,12 +105,12 @@ the gate).
 
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max: 16K 67.3, 32K 65.5 (in-place KV, 75a99e6c); 2K 60.2/75.5 (c64/512) | M1 Max: 16K 73.5 | M1 Max: 16K 76.3 suffix-prefill (14313 after 2048 cached) | ≥ oMLX |
-| TTFT warm (prefix cache hit) | seconds to first token | M1 Max session path (v2 cache): 2K block 512 3.64 s (2048/2261 matched), block 64 1.03 s (2240/2261); 16K block 512 8.28 s (15872/16361); over HTTP (block 64, load 18): cold 63 s -> warm 3.9 s; suffix-dominated | — | M1 Max: 2K 0.54 s, 16K 0.98 s | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max after levers 1-3 (f7f0d7c9, same-window load 4.9-6.5): 66.8 ms (2K) / 71.6 ms (16K) = 15.0 / 14.0 tok/s (was 85.0/87.3 = 11.8/11.5); 16K 11.27 at 32K 10.55 pre-levers | M1 Max: 16K 10.0; same-window serial 64.0/68.0, pipelined 60.6/64.2 ms | M1 Max: 16K 61.9 ms = 16.1 tok/s (2K 61.3 = 16.4) from oMLX `generation_duration`; earlier ~19-20 was the coalesced client delta | ≥ oMLX (~91% 2K / ~87% 16K now) |
-| Concurrency | decode/prefill at 1/2/4 slots | M1 Max partial (host load 15-40): n=1 6.08, n=2 7.88 tok/s aggregate; sentry idle (pre-in-place): 12.6 / 17.3 / 31.0 | single stream | sentry: ~43.6 / 60.5 / 99.9 aggregate (2K warm; deltas coalesced); m1-max rerun pending | ≥ oMLX |
-| Memory | total footprint, wired, swap | M1 Max 16K: 18.4 GB (32K 19.5 GB) | M1 Max 16K: 18.4 GB | M1 Max: 22 GB peak | ≤ oMLX |
-| Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01; stage3/4/5 GPU gates green on m1-max (v2 cache + in-place KV) | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
+| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max (lever 3, same-window load 3.0-4.6): 2K 62.7/76.3 (c64/c512), 16K 68.4 (c64), 32K 65.5 (c64), 128K 60.1 (c512; 2150 s, peak RSS 21.5 GB) | M1 Max same window: 2K 73.4/81.8, 16K 75.2, 32K 72.3 | M1 Max same window: 16K 76.4 suffix-prefill (14313 after 2048 cached) | >= oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | M1 Max lever 3 HTTP (serve_glimmer + prefix cache v2, load 3.8-5.9): block 64 **2K 1.34 s** (cold 43.10), **16K 3.74 s** (cold 252.95); block 512 2K 4.12 s, 16K 9.37 s; SSD-only block store, suffix re-prefill | — | M1 Max same window: **2K 0.617 s, 16K 1.030 s** (4 GB hot in-memory cache, 2259/2261 and 16359/16361 cached) | >= oMLX (LABS-16 hot cache) |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max lever 3: pipelined probe 2K 66.8 ms / 16K 71.6 ms = 15.0 / 14.0 tok/s; harness `generation.resume` after real prefill 2K 67.5 ms = 14.82 tok/s (16K see threeway evidence); serial `real_speed` 12.58/11.57 (2K c64/c512), 11.88 (16K), 11.56 (32K), 8.23 (128K) | M1 Max same window: serial `real_speed` 15.25/14.04 (2K), 14.42 (16K), 13.43 (32K); pipelined probe 60.4-61.4 (2K) / 64.6-65.3 (16K) | M1 Max same window `generation_duration`: 2K 62.7 ms (15.96 tok/s), 16K 66.0 ms (15.15 tok/s); earlier 61.3/61.9 | >= oMLX (~94% 2K / ~92% 16K now) |
+| Concurrency | decode/prefill at 1/2/4 slots | M1 Max lever 3 in-process probe (cold cache per case, load 4.1-3.3): aggregate decode **11.9 / 14.3 / 20.0 tok/s**; first token 34.4 / 64.8 / 129.5 s — **partial** (not matched to oMLX warm HTTP) | single stream | M1 Max same window HTTP (warm prefix, coalesced SSE): **25.8 / 17.1 / 42.5** aggregate — partial | matched re-measure in LABS-16 |
+| Memory | total footprint, wired, swap | M1 Max lever 3 peak RSS 19.5 GB (2K/16K/32K), **21.5 GB (128K)**, cap 24.6 GB | M1 Max same window `mx` peak 17.7 GB | M1 Max same window footprint peak **22.0 GB** | <= oMLX |
+| Reliability | multi-turn tools, cancellation, cache restore | M1 Max lever 3: stage4/5 GPU re-run green (native-loop, multi-turn, server-restart, hot/ssd equivalence); http_transport; real_short decode/server/stream/cancel + warm equivalence pass (logits.* rows are the documented sentry-receipt drift) | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
 | Numerical correctness | prompt/argmax/greedy tokens/probe logits | M1 Max 16K: exact probes, tokens match its own prior run; 15/32 of MLX BF16 tokens (near-tie, probes 0.000; cross-stack divergence on M1 Max emulated bf16) | reference | not compared here (no probes in HTTP path) | equal within `max(2e-2, 2e-2*abs)` |
 
 Sentry (M5 Max) before the 2027-01-02 host policy — historical, predates the in-place KV buffers:
@@ -1088,3 +1088,48 @@ centered norms + compiled q/k closures vs `mx.fast.rms_norm` + 3 fused calls/lay
 SDPA 1.36x at 16K; quantized matmuls at stock parity (heavy 1.04-1.11x). Ranked levers:
 (1) async-eval pipeline + device-side token gather, hiding the build (~15 ms; ceiling 85 -> ~70
 ms); (2) in-place rotating sliding-window KV buffer (~6 ms); (3) norm parity (~4-5 ms).
+
+### 2027-01-02 — lever-3 three-way re-measure on m1-max, 128K arm, reliability re-run, LABS-18 agent-admit finding
+
+Worker record: `2027-01-02-xinfer-threeway-lever3-m1max.md` (+ `.json`, raw logs
+`2027-01-02-xinfer-threeway-lever3-*`; probes and queue scripts beside them). Build f7f0d7c9
+with the sentry-rebuilt kit (sha256 `94535a88…`), the read-only xinfer-7 checkpoint, the
+oracle venv/vendored oMLX control and oMLX 0.8.8 on the same libmlx.dylib. m1-max quiet window
+06:34-08:12Z, 1-min load 3.0-5.9, one GPU arm at a time through `queue.sh`/`queue2.sh`.
+
+- **Three-way (same window).** Prefill cold tok/s — xinfer lever 3: 2K 62.7/76.3 (c64/c512),
+  16K 68.4, 32K 65.5, 128K 60.1 (c512, 2150.2 s); stock MLX BF16: 2K 73.4/81.8, 16K 75.2,
+  32K 72.3; oMLX 0.8.8: 16K 76.4 suffix-prefill (14313 re-prefilled in 187.4 s, 2048 cached).
+  Decode — xinfer lever 3 pipelined probe 66.8 (2K) / 71.6 (16K) ms/token; through the harness
+  path (`generation.resume` after a real chunk-64 prefill) 67.5 ms = 14.82 tok/s at 2K and
+  73.2 ms = 13.67 tok/s at 16K; serial `real_speed` 12.58/11.57 (2K c64/c512), 11.88 (16K),
+  11.56 (32K), 8.23 (128K); oMLX same-window `generation_duration` 62.7 ms (15.96 tok/s) at
+  2K and 66.0 ms (15.15 tok/s) at 16K — xinfer ~94% (2K) / ~92% (16K) of oMLX. Warm TTFT
+  over HTTP — xinfer block 64 **2K 1.34 s, 16K 3.74 s** (cold 43.10 / 252.95 s), block 512
+  4.12 / 9.37 s; oMLX **0.617 s / 1.030 s** from its 4 GB hot in-memory cache (2259/2261 and
+  16359/16361 prompt tokens cached). Concurrency partial (not matched): xinfer cold
+  in-process `server.tick` probe 11.9 / 14.3 / 20.0 aggregate decode tok/s (first token 34.4 /
+  64.8 / 129.5 s), oMLX warm HTTP 25.8 / 17.1 / 42.5 with burst-coalesced SSE. Memory —
+  xinfer peak RSS 19456 MB (2K/16K/32K), 21504 MB (128K), cap 24576 MB; stock MLX BF16
+  17.72 GB; oMLX footprint peak 22.0 GB.
+- **128K arm.** Real 129161-token prompt, chunk 512: prefill 2150.2 s = 60.07 tok/s, decode
+  8.23 tok/s (serial harness loop, 32 tokens), peak RSS 21504 MB, tokens [328, 19669, 200023,
+  5859] and argmax 328 as at 2K/16K/32K. The pipelined `generation.resume` was measured at
+  2K/16K only; 128K pipelined is not claimed.
+- **Reliability re-run post-lever-3:** stage4 gpu (native-loop, multi-turn), stage5 gpu
+  (server-restart, hot-equivalence, ssd-equivalence) and http_transport (23 scenarios) pass;
+  `real_short.sh gpu` decode/server/stream/cancel tokens and warm equivalence pass (max diff
+  0.359375 <= 0.5, argmax 328); its 191 `logits.*` failures are the documented sentry-receipt
+  host drift on m1-max (unchanged full-graph forward, max_abs 1.15625). Host-paired receipts
+  remain an open gap.
+- **LABS-18 agent-admit:** `~/usr/bin/agent-admit` exists on sentry and m1-max (symlink into
+  `~/usr/dotfiles/base/.local/bin/agent-admit`), as does `agent-admit-stats`; job lines go to
+  `~/.local/state/agent-admit/jobs.tsv`; the tool requires a cgroup tree
+  (`/sys/fs/cgroup/experimental`) and registry limits (`tools/sync/hosts.json`). On macOS
+  there is neither, so it takes `direct()`: it execs the command unchanged, records no job
+  (`~/.local/state/agent-admit` absent on m1-max) and grants no exclusive/quiet window. The
+  lever-3 queue ran through `agent-admit --class agent --name xinfer-threeway --memory-max 64G
+  -- sh queue.sh` at observed load 3.0-5.9 (quiet by observation, no grant). No new
+  orchestration was built. Threadripper move is not applicable to these Mac GPU measurements.
+- **LABS-17 design** (sustained multi-agent coding workload through HTTP, independent grading,
+  matched oMLX control) is noted in the threeway evidence file for the next milestone.

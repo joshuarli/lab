@@ -1,0 +1,209 @@
+{
+ "date": "2027-01-02",
+ "host": "m1-max (Apple M1 Max, 64 GB, macOS)",
+ "build": {
+  "commit": "f7f0d7c9",
+  "xsh_sha256": "94535a888543a48b4720daf5a80065cf0e12d27c18b5637a89d4579824193142",
+  "xsht_sha256": "48b9b41cc04923df5a4bd1dd9cbc338a393ab7050aad7c7a82b6efe5a4955771",
+  "libmlx_sha256": "0b8158bf29ecac60049f9163dda9537aab10d6fd8aa3d7614c646c3e6f810750"
+ },
+ "window": {
+  "start_utc": "2027-01-02T06:34:40Z",
+  "end_utc": "2027-01-02T08:12:00Z",
+  "load1_min": [
+   3.0,
+   5.9
+  ],
+  "note": "m1-max quiet window; one GPU arm at a time via lab/evidence/refresh/2027-01-02-xinfer-threeway-lever3-queue.sh and -queue2.sh; per-step start/end UTC + 1-min load in queue.log/queue2.log"
+ },
+ "prefill_cold_tok_s": {
+  "xinfer_lever3_real_speed": {
+   "2k/chunk64": 62.74,
+   "2k/chunk512": 76.3,
+   "16k/chunk64": 68.41,
+   "32k/chunk64": 65.48,
+   "128k/chunk512": 60.07
+  },
+  "stock_mlx_bf16_real_speed": {
+   "2k/chunk64": 73.37,
+   "2k/chunk512": 81.79,
+   "16k/chunk64": 75.21,
+   "32k/chunk64": 72.28
+  },
+  "omlx_0_8_8_suffix_prefill_16k": {
+   "tok_s": 76.4,
+   "reprefilled_tokens": 14313,
+   "cached": 2048,
+   "seconds": 187.4
+  }
+ },
+ "decode": {
+  "xinfer_lever3_probe_pipelined_ms_per_token": {
+   "2k": 66.8,
+   "16k": 71.6
+  },
+  "xinfer_lever3_harness_generation_resume": {
+   "2k": {
+    "ms_per_token": 67.47,
+    "tok_s": 14.82,
+    "tokens": 32
+   },
+   "16k": {
+    "ms_per_token": 73.16,
+    "tok_s": 13.67,
+    "tokens": 32
+   }
+  },
+  "xinfer_lever3_serial_real_speed_tok_s": {
+   "2k/chunk64": 12.58,
+   "2k/chunk512": 11.57,
+   "16k": 11.88,
+   "32k": 11.56,
+   "128k": 8.23
+  },
+  "stock_mlx_bf16_serial_real_speed_tok_s": {
+   "2k/chunk64": 15.25,
+   "2k/chunk512": 14.04,
+   "16k": 14.42,
+   "32k": 13.43
+  },
+  "stock_mlx_bf16_pipelined_probe_ms_per_token": {
+   "2k": [
+    60.4,
+    61.4
+   ],
+   "16k": [
+    64.6,
+    65.3
+   ]
+  },
+  "omlx_0_8_8_generation_duration_ms_per_token": {
+   "2k": {
+    "ms": 62.7,
+    "tok_s": 15.96
+   },
+   "16k": {
+    "ms": 66.0,
+    "tok_s": 15.15
+   },
+   "note": "same window: 2k warm 0.94 s/15, 16k warm 0.99 s/15; earlier same-day 61.3/61.9"
+  }
+ },
+ "warm_ttft_http_s": {
+  "xinfer_lever3_block64": {
+   "2k": {
+    "warm": 1.34,
+    "cold": 43.1
+   },
+   "16k": {
+    "warm": 3.74,
+    "cold": 252.95
+   }
+  },
+  "xinfer_lever3_block512": {
+   "2k": {
+    "warm": 4.12,
+    "cold": 37.99
+   },
+   "16k": {
+    "warm": 9.37,
+    "cold": 248.0
+   }
+  },
+  "omlx_0_8_8": {
+   "2k": 0.617,
+   "16k": 1.03,
+   "cached_same_window": {
+    "2k": "2259/2261",
+    "16k": "16359/16361"
+   }
+  },
+  "note": "xinfer: SSD-only prefix-cache v2 in serve_glimmer chunk 64, cold+warm in one process, 8 tokens, first streamed delta. oMLX: 4 GB hot in-memory cache."
+ },
+ "concurrency_agg_decode_tok_s_partial": {
+  "xinfer_lever3_in_process_cold": {
+   "n1": 11.93,
+   "n2": 14.3,
+   "n4": 20.04,
+   "first_token_s": [
+    34.4,
+    64.8,
+    129.5
+   ]
+  },
+  "omlx_0_8_8_http_warm": {
+   "n1": 25.79,
+   "n2": 17.05,
+   "n4": 42.54,
+   "ttft_s": {
+    "n1": [
+     1.55
+    ],
+    "n2": [
+     0.93,
+     0.82
+    ],
+    "n4": [
+     1.32,
+     1.63,
+     1.2,
+     1.5
+    ]
+   }
+  },
+  "note": "not matched: xinfer is in-process server.tick with cold caches, oMLX is HTTP with warm prefix and burst-coalesced SSE; partial until LABS-16 matched re-measure"
+ },
+ "memory": {
+  "xinfer_lever3_peak_rss_mb": {
+   "2k_16k_32k": 19456,
+   "128k": 21504,
+   "cap_mb": 24576
+  },
+  "stock_mlx_bf16_peak_gb": 17.72,
+  "omlx_0_8_8_footprint_peak_kb": 23068672,
+  "omlx_0_8_8_footprint_peak_gb": 22.0
+ },
+ "arm_128k": {
+  "prompt_tokens": 129161,
+  "chunk": 512,
+  "prefill_s": 2150.2,
+  "prefill_tok_s": 60.07,
+  "decode_tok_s_serial": 8.23,
+  "decode_ms_per_token": 121.5,
+  "decode_tokens": 32,
+  "peak_rss_mb": 21504,
+  "tokens": [
+   328,
+   19669,
+   200023,
+   5859
+  ],
+  "argmax": 328
+ },
+ "reliability": {
+  "stage4_gpu": "pass (native-loop, multi-turn)",
+  "stage5_gpu": "pass (server-restart, hot-equivalence, ssd-equivalence)",
+  "http_transport": "pass (6/http/transport, 23 scenarios)",
+  "real_short": {
+   "warm_equivalence_max_diff": 0.359375,
+   "warm_argmax": 328,
+   "greedy_tokens_match": true,
+   "tools_tokens": 71,
+   "stream_tokens_match": true,
+   "logits_rows_failures": 191,
+   "note": "logits.* rows are the documented sentry-receipt host drift on m1-max (unchanged full-graph forward); max_abs 1.15625"
+  }
+ },
+ "agent_admit": {
+  "present_on": [
+   "sentry",
+   "m1-max"
+  ],
+  "m1_max_behavior": "direct exec (no /sys/fs/cgroup tree, registry limits null null); records no job, grants no exclusive window; queue invoked through agent-admit with --memory-max 64G as pass-through"
+ },
+ "sources": [
+  "2027-01-02-xinfer-threeway-lever3-m1max.md",
+  "raw logs in m1-max .work/wt/xinfer-levers/.work/tmp/measure/ (queue.log, queue2.log, bf16-speed.log, omlx-speed.log, warm-b64-*.log, warm-b512-*.log, xinfer-conc.log, omlx-conc.log, xinfer-128k.log, dh-2k.log, dh-16k.log, real-short.log, stage4-gpu.log, stage5-gpu.log, http-transport.log)",
+  "2027-01-02-xinfer-threeway-lever3-raw-* beside this file (copies of m1-max .work/tmp/measure/*)"
+ ]
+}

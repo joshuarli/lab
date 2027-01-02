@@ -1,0 +1,12 @@
+xsht check: 1 file in 0.33s (thread time by stage: discover 0.00s, load 0.05s, check 0.17s, lower 0.08s)
+prompt_tokens 2261
+prefill_ms 36779.0
+prefill_tps 61.47529840398053
+decode_ms 2159.0
+decode_tokens 32
+decode_tps 14.821676702176934
+decode_ms_per_token 67.46875
+tokens [328,19669,200023,5859,544,341,22383,517,290,2954,2918,4568,1452,21902,26,13708,2918,38,392,20620,22766,36077,37,4743,1663,2931,2918,43,97147,2954,7233,38]
+first_token 328
+prefill_pick 328
+offset 2293

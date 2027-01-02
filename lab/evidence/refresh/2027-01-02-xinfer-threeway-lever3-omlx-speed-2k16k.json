@@ -1,0 +1,124 @@
+{
+ "url": "http://127.0.0.1:8010",
+ "tokens": 16,
+ "cases": {
+  "2k": {
+   "cold": {
+    "ttft_ms": 43397,
+    "total_ms": 44158,
+    "first_to_last_ms": 754,
+    "deltas": 5,
+    "usage": {
+     "prompt_tokens": 2261,
+     "completion_tokens": 16,
+     "total_tokens": 2277,
+     "input_tokens": 2261,
+     "output_tokens": 16,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "model_load_duration": 10.05,
+     "time_to_first_token": 32.46,
+     "time_to_first_visible_token": 33.25,
+     "total_time": 34.02,
+     "prompt_eval_duration": 32.46,
+     "generation_duration": 1.56,
+     "prompt_tokens_per_second": 69.66,
+     "generation_tokens_per_second": 10.27
+    },
+    "finish": "length",
+    "text_head": "Read this and reply with the last word:\n\nText repeated. Last"
+   },
+   "warm": {
+    "ttft_ms": 617,
+    "total_ms": 1367,
+    "first_to_last_ms": 748,
+    "deltas": 5,
+    "usage": {
+     "prompt_tokens": 2261,
+     "completion_tokens": 16,
+     "total_tokens": 2277,
+     "input_tokens": 2261,
+     "output_tokens": 16,
+     "prompt_tokens_details": {
+      "cached_tokens": 2259
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "time_to_first_token": 0.42,
+     "time_to_first_visible_token": 0.6,
+     "total_time": 1.35,
+     "prompt_eval_duration": 0.42,
+     "generation_duration": 0.94,
+     "prompt_tokens_per_second": 4.81,
+     "generation_tokens_per_second": 17.06
+    },
+    "finish": "length",
+    "text_head": "Read this and reply with the last word:\n\nText repeated. Last"
+   }
+  },
+  "16k": {
+   "cold": {
+    "ttft_ms": 187390,
+    "total_ms": 188183,
+    "first_to_last_ms": 793,
+    "deltas": 5,
+    "usage": {
+     "prompt_tokens": 16361,
+     "completion_tokens": 16,
+     "total_tokens": 16377,
+     "input_tokens": 16361,
+     "output_tokens": 16,
+     "prompt_tokens_details": {
+      "cached_tokens": 2048
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "time_to_first_token": 187.16,
+     "time_to_first_visible_token": 187.36,
+     "total_time": 188.16,
+     "prompt_eval_duration": 187.16,
+     "generation_duration": 1.0,
+     "prompt_tokens_per_second": 76.47,
+     "generation_tokens_per_second": 16.06
+    },
+    "finish": "length",
+    "text_head": "Read and reply with last word. Text repeated. Last word?"
+   },
+   "warm": {
+    "ttft_ms": 1030,
+    "total_ms": 1828,
+    "first_to_last_ms": 797,
+    "deltas": 5,
+    "usage": {
+     "prompt_tokens": 16361,
+     "completion_tokens": 16,
+     "total_tokens": 16377,
+     "input_tokens": 16361,
+     "output_tokens": 16,
+     "prompt_tokens_details": {
+      "cached_tokens": 16359
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "time_to_first_token": 0.81,
+     "time_to_first_visible_token": 1.0,
+     "total_time": 1.8,
+     "prompt_eval_duration": 0.81,
+     "generation_duration": 0.99,
+     "prompt_tokens_per_second": 2.48,
+     "generation_tokens_per_second": 16.11
+    },
+    "finish": "length",
+    "text_head": "Read and reply with last word. Text repeated. Last word?"
+   }
+  }
+ },
+ "footprint_peak_kb": 23068672
+}

@@ -1,0 +1,27 @@
+== bf16-speed start 06:49:00 load { 3.07 3.84 4.66 }
+== bf16-speed rc=0 end 07:01:27 load { 4.98 4.41 4.24 }
+== omlx-speed start 07:01:27 load { 4.98 4.41 4.24 }
+== omlx-speed rc=1 end 07:03:39 load { 5.03 4.55 4.31 }
+== warm-b64-2k start 07:03:39 load { 5.03 4.55 4.31 }
+== warm-b64-2k rc=1 end 07:04:28 load { 5.87 4.86 4.44 }
+== warm-b64-16k start 07:04:28 load { 5.87 4.86 4.44 }
+== warm-b64-16k rc=1 end 07:08:57 load { 3.84 4.35 4.32 }
+== warm-b512-2k start 07:08:57 load { 3.84 4.35 4.32 }
+== warm-b512-2k rc=1 end 07:09:43 load { 5.14 4.54 4.39 }
+== warm-b512-16k start 07:09:43 load { 5.14 4.54 4.39 }
+== warm-b512-16k rc=1 end 07:14:08 load { 4.13 4.16 4.24 }
+== xinfer-conc start 07:14:08 load { 4.13 4.16 4.24 }
+== xinfer-conc rc=0 end 07:18:03 load { 3.29 3.78 4.06 }
+== omlx-conc start 07:18:03 load { 3.29 3.78 4.06 }
+== omlx-conc rc=0 end 07:18:30 load { 3.66 3.83 4.07 }
+== xinfer-128k start 07:18:30 load { 3.66 3.83 4.07 }
+== xinfer-128k rc=0 end 07:54:32 load { 4.55 4.56 4.67 }
+== stage4-gpu start 07:54:32 load { 4.55 4.56 4.67 }
+== stage4-gpu rc=0 end 07:54:38 load { 4.83 4.61 4.69 }
+== stage5-gpu start 07:54:38 load { 4.83 4.61 4.69 }
+== stage5-gpu rc=0 end 07:54:42 load { 5.08 4.67 4.71 }
+== http-transport start 07:54:42 load { 5.08 4.67 4.71 }
+== http-transport rc=0 end 07:54:45 load { 4.92 4.64 4.70 }
+== real-short start 07:54:45 load { 4.92 4.64 4.70 }
+== real-short rc=1 end 07:57:29 load { 3.98 4.42 4.59 }
+QUEUE_DONE 07:57:29
