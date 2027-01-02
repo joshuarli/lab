@@ -1403,6 +1403,12 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
           let titem = hot_layer_find(full_tail, li)?
           key_parts += [tensor.slice(titem.keys, 1, 0, tail_used)?]
           value_parts += [tensor.slice(titem.values, 1, 0, tail_used)?]
+          # Pad to the next append's capacity so the first continuation token appends in place.
+          let pad = generation.kv_capacity(matched + 1) - matched
+          if pad > 0 {
+            key_parts += [tensor.zeros([kv_heads, pad, head_dim], cfg.dtype, device)?]
+            value_parts += [tensor.zeros([kv_heads, pad, head_dim], cfg.dtype, device)?]
+          }
         }
         let khf = tensor.concatenate(key_parts, 1)?
         let vhf = tensor.concatenate(value_parts, 1)?
@@ -1457,6 +1463,12 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
           let titem = hot_layer_find(full_tail, li)?
           key_parts += [tensor.slice(titem.keys, 1, 0, tail_used)?]
           value_parts += [tensor.slice(titem.values, 1, 0, tail_used)?]
+          # Pad to the next append's capacity so the first continuation token appends in place.
+          let pad = generation.kv_capacity(matched + 1) - matched
+          if pad > 0 {
+            key_parts += [tensor.zeros([kv_heads, pad, head_dim], cfg.dtype, device)?]
+            value_parts += [tensor.zeros([kv_heads, pad, head_dim], cfg.dtype, device)?]
+          }
         }
         let khf = tensor.concatenate(key_parts, 1)?
         let vhf = tensor.concatenate(value_parts, 1)?
@@ -1857,9 +1869,9 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
   if matched > 0 {
     let restored = restore(s.store, cfg, matched, hashes, device)?
     s.store = restored.store
-    srv = server.submit_restored(srv, id, body, matched, restored.cache)?
+    srv = server.submit_restored_parsed(srv, id, request, prompt, matched, restored.cache)?
   } else {
-    srv = server.submit(srv, id, body)?
+    srv = server.submit_parsed(srv, id, request, prompt)?
   }
   s.server = srv
   s.prompts = s.prompts.set(id, prompt)

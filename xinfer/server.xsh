@@ -1059,6 +1059,45 @@ proc parse_request_for(server: Server, body: Str) -> Result[ChatRequest, Error] 
   request
 }
 
+proc enqueue_request(server: Server, id: Str, request: ChatRequest, prompt: List[Int],
+                     restored: generation.Cache?) -> Result[Server, Error] {
+  if request.model != server.model {
+    return Err(error.failure("request-model"))
+  }
+  if request.max_tokens > server.reply_ceiling {
+    return Err(error.failure("request-max-tokens"))
+  }
+  if prompt.len() > server.ctx_ceiling {
+    return Err(error.failure("context-length"))
+  }
+  let admit = admission.submit(server.admit, id, prompt.len())?
+  let base = fresh_generation(server.cfg, prompt, request.seed)
+  var gen = base
+  if let cache = restored {
+    if cache.offset < 1 or cache.offset > prompt.len() {
+      return Err(error.failure("restore-range"))
+    }
+    gen = generation.Generation(tokens: base.tokens, text: base.text, reason: base.reason,
+      cache: cache, logits: base.logits, greedy: base.greedy, rng: base.rng, detok: base.detok,
+      channel: base.channel, committed: base.committed, pending: base.pending,
+      pending_prompt: prompt[cache.offset..prompt.len()], chunks_done: base.chunks_done,
+      teacher_pos: base.teacher_pos)
+  }
+  let slot = Slot(request: request, prompt_len: prompt.len(), gen: gen, role_sent: false,
+                  sent: "", think: think_new(), raw_text: "", step: 0, closed: false,
+                  finish_reason: "", completion_tokens: 0)
+  var s = server
+  s.admit = admit
+  s.requests = s.requests.set(id, slot)
+  Ok(s)
+}
+
+## Enqueue an already parsed request and tokenized prompt. Codes are the rejection codes.
+export proc submit_parsed(server: Server, id: Str, request: ChatRequest,
+                          prompt: List[Int]) -> Result[Server, Error] {
+  enqueue_request(server, id, request, prompt, null)
+}
+
 ## Validate one chat body, enqueue it and prepare its slot. Codes are the rejection codes.
 export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] {
   let request = parse_request_for(server, body)?
@@ -1069,51 +1108,31 @@ export proc submit(server: Server, id: Str, body: Str) -> Result[Server, Error] 
     return Err(error.failure("request-max-tokens"))
   }
   let prompt = request_prompt(server.tok, request)?
-  if prompt.len() > server.ctx_ceiling {
-    return Err(error.failure("context-length"))
-  }
-  let admit = admission.submit(server.admit, id, prompt.len())?
-  let slot = Slot(request: request, prompt_len: prompt.len(),
-                  gen: fresh_generation(server.cfg, prompt, request.seed), role_sent: false,
-                  sent: "", think: think_new(), raw_text: "", step: 0, closed: false,
-                  finish_reason: "", completion_tokens: 0)
-  var s = server
-  s.admit = admit
-  s.requests = s.requests.set(id, slot)
-  Ok(s)
+  submit_parsed(server, id, request, prompt)
 }
 
-## Validate one chat body, enqueue it and prepare its slot with a restored prefix cache.
-export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
-                            restored: generation.Cache) -> Result[Server, Error] {
-  let request = parse_request_for(server, body)?
+## Enqueue an already parsed request whose prompt cache is restored to `matched` tokens.
+export proc submit_restored_parsed(server: Server, id: Str, request: ChatRequest,
+                                   prompt: List[Int], matched: Int,
+                                   restored: generation.Cache) -> Result[Server, Error] {
   if request.model != server.model {
     return Err(error.failure("request-model"))
   }
   if request.max_tokens > server.reply_ceiling {
     return Err(error.failure("request-max-tokens"))
   }
-  let prompt = request_prompt(server.tok, request)?
   if matched <= 0 or matched >= prompt.len() or restored.offset != matched {
     return Err(error.failure("restore-range"))
   }
-  if prompt.len() > server.ctx_ceiling {
-    return Err(error.failure("context-length"))
-  }
-  let admit = admission.submit(server.admit, id, prompt.len())?
-  let base = fresh_generation(server.cfg, prompt, request.seed)
-  let slot = Slot(request: request, prompt_len: prompt.len(),
-                  gen: generation.Generation(tokens: base.tokens, text: base.text, reason: base.reason,
-                    cache: restored, logits: base.logits, greedy: base.greedy, rng: base.rng, detok: base.detok,
-                    channel: base.channel, committed: base.committed, pending: base.pending,
-                    pending_prompt: prompt[matched..prompt.len()], chunks_done: base.chunks_done,
-                    teacher_pos: base.teacher_pos),
-                  role_sent: false, sent: "", think: think_new(), raw_text: "", step: 0,
-                  closed: false, finish_reason: "", completion_tokens: 0)
-  var s = server
-  s.admit = admit
-  s.requests = s.requests.set(id, slot)
-  Ok(s)
+  enqueue_request(server, id, request, prompt, restored)
+}
+
+## Validate one chat body, enqueue it and prepare its slot with a restored prefix cache.
+export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
+                            restored: generation.Cache) -> Result[Server, Error] {
+  let request = parse_request_for(server, body)?
+  let prompt = request_prompt(server.tok, request)?
+  submit_restored_parsed(server, id, request, prompt, matched, restored)
 }
 
 ## Record a client disconnect abort for the next tick.

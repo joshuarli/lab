@@ -621,7 +621,8 @@ export proc cache_retire(prior: Cache, next: Cache) -> Result[Unit, Error] {
 
 const KV_CAP_STEP = 2048
 
-pure kv_capacity(need: Int) -> Int {
+## Rounded full-attention KV buffer capacity for `need` positions.
+export pure kv_capacity(need: Int) -> Int {
   ((need + KV_CAP_STEP - 1) / KV_CAP_STEP) * KV_CAP_STEP
 }
 
