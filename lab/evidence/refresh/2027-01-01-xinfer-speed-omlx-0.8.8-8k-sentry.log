@@ -1,0 +1,98 @@
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2027-01-01 16:20:37,401 - omlx.settings - INFO - Saved settings to /Users/josh/.omlx/settings.json
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+2027-01-01 16:20:38,238 - omlx.scheduler - INFO - ChunkedKVCache patch: methods already present upstream, skipped: size
+2027-01-01 16:20:39,525 - omlx.server - INFO - Headless mode: serving the API without the web UI
+2027-01-01 16:20:39,531 - omlx.server - INFO - CORS origins: ['*']
+2027-01-01 16:20:39,532 - omlx.model_settings - INFO - Loaded settings for 1 models
+2027-01-01 16:20:39,541 - omlx.model_discovery - INFO - Discovered model: Muse-Glimmer-1.5-30B-oQ4e (type: vlm, engine: vlm, size: 20.10GB, text-only: 16.35GB)
+2027-01-01 16:20:39,541 - omlx.engine_pool - INFO - Pinned model: Muse-Glimmer-1.5-30B-oQ4e
+2027-01-01 16:20:39,541 - omlx.engine_pool - INFO - Discovered 1 models
+2027-01-01 16:20:39,541 - omlx.server_metrics - INFO - Loaded all-time stats from /Users/josh/.omlx/stats.json
+2027-01-01 16:20:39,547 - omlx.server - INFO - Server initialized with 1 models
+2027-01-01 16:20:39,547 - omlx.server - INFO - Default model: Muse-Glimmer-1.5-30B-oQ4e
+2027-01-01 16:20:39,547 - omlx.server - INFO - Memory guard tier: custom (guard on)
+2027-01-01 16:20:39,547 - omlx.server - INFO - Default max tokens: 32768
+2027-01-01 16:20:39,547 - omlx.server - INFO - HF Downloader initialized
+2027-01-01 16:20:39,547 - omlx.server - INFO - ModelScope SDK not installed, MS downloader disabled
+2027-01-01 16:20:39,555 - omlx.server - INFO - oQ Quantizer initialized
+2027-01-01 16:20:39,556 - omlx.server - INFO - HF Uploader initialized
+INFO:     Started server process [84826]
+INFO:     Waiting for application startup.
+2027-01-01 16:20:39,599 - omlx.process_memory_enforcer - WARNING - Metal cap (37.4GB, Apple max_recommended_working_set_size) is below the oMLX memory ceiling (46.0GB); leaving Apple's default Metal cap active because iogpu.wired_limit_mb is unset. Raise it with: sudo sysctl iogpu.wired_limit_mb=46694
+2027-01-01 16:20:39,599 - omlx.process_memory_enforcer - INFO - Process memory enforcer started (tier=custom, ceiling=37.6GB, interval=1.0s)
+2027-01-01 16:20:39,607 - omlx.engine_pool - INFO - Preloading pinned model: Muse-Glimmer-1.5-30B-oQ4e
+2027-01-01 16:20:39,607 - omlx.engine_pool - INFO - Loading model: Muse-Glimmer-1.5-30B-oQ4e
+INFO:     Application startup complete.
+2027-01-01 16:20:39,611 - omlx.utils.model_loading - INFO - M5 sorted gather_qmm reroute installed (issue #2267)
+2027-01-01 16:20:39,616 - omlx.patches.mlx_vlm_muse_glimmer_compat - INFO - Muse Glimmer mlx-vlm compatibility patch applied
+2027-01-01 16:20:39,616 - omlx.utils.model_loading - INFO - Muse Glimmer mlx-vlm compatibility patch applied for /Users/josh/.omlx/models/Muse-Glimmer-1.5-30B-oQ4e
+2027-01-01 16:20:42,362 - omlx.engine.vlm - INFO - Vision feature cache enabled (SSD: /Users/josh/.omlx/cache/vision_features)
+2027-01-01 16:20:43,321 - omlx.scheduler - INFO - Loaded 1 additional EOS token(s) from generation_config.json: {200008}
+2027-01-01 16:20:43,321 - omlx.scheduler - INFO - Paged cache block_size=256 set to 2048 for the model's cache layers
+2027-01-01 16:20:43,323 - omlx.memory_monitor - INFO - MemoryMonitor initialized (estimator-only, eviction disabled)
+2027-01-01 16:20:43,335 - omlx.memory_monitor - INFO - Model info set: 52 layers (13 KVCache, rotating 39x@2048), 2 KV heads, 32 Q heads, 128 head_dim. Estimated memory per 64-token block: 832.00 KB
+2027-01-01 16:20:43,335 - omlx.scheduler - INFO - paged SSD-only mode: max_blocks=100000, block_size=2048 tokens
+2027-01-01 16:20:43,336 - omlx.cache.paged_cache - INFO - PagedCacheManager initialized: block_size=2048, initial_blocks=256, max_blocks=100000, max_tokens=204800000
+2027-01-01 16:20:43,336 - omlx.cache.paged_ssd_cache - INFO - Scanning SSD cache directory: /Users/josh/.omlx/cache
+2027-01-01 16:20:43,344 - omlx.cache.paged_ssd_cache - INFO - SSD cache scan complete: scanned=9, indexed=9, errors=0, total_size=912.50 MB, gdn_sidecars=0
+2027-01-01 16:20:43,344 - omlx.cache.paged_ssd_cache - INFO - PagedSSDCacheManager initialized: dir=/Users/josh/.omlx/cache, max_size=32.00 GB, hot_cache=4.00 GB, auto_size=False, existing_files=9, disk_free=377.04 GB, cache_used=912.50 MB, incompatible_files=0
+2027-01-01 16:20:43,344 - omlx.cache.paged_cache - INFO - paged SSD cache manager connected to PagedCacheManager
+2027-01-01 16:20:43,344 - omlx.cache.prefix_cache - INFO - Indexed 2 tail blocks from SSD cache
+2027-01-01 16:20:43,344 - omlx.cache.prefix_cache - INFO - PagedSSDCacheManager connected to BlockAwarePrefixCache
+2027-01-01 16:20:43,345 - omlx.scheduler - INFO - paged SSD cache enabled: cache_dir=/Users/josh/.omlx/cache, max_size=32.00 GB, block_size=2048 tokens
+2027-01-01 16:20:43,345 - omlx.scheduler - INFO - paged SSD cache enabled: /Users/josh/.omlx/cache, block_size=2048, max_blocks=100000
+2027-01-01 16:20:43,345 - omlx.scheduler - INFO - Output parser detected: muse_glimmer for Muse-Glimmer-1.5-30B-oQ4e, stop_tokens=[200001, 200008]
+2027-01-01 16:20:43,346 - omlx.engine_core - INFO - Engine started
+2027-01-01 16:20:43,347 - omlx.patches.sdpa256_attention - INFO - sdpa256 attention patch applied (head_dim=256 prefill, kv_len>=8192, always force bounded for qualifying calls (#2025))
+2027-01-01 16:20:43,348 - omlx.patches.qwen35_fa256_attention - INFO - Qwen FA-256 steel patch skipped: NAX GPU, MLX native fused SDPA is faster
+2027-01-01 16:20:43,349 - omlx.patches.qwen35_gdn_prework - INFO - mlx-vlm Qwen3.5 GDN q/k normalization follows mlx-lm normalize_qk
+2027-01-01 16:20:43,349 - omlx.patches.qwen35_gdn_verify_fused - INFO - GDN verify replay commit patch applied
+2027-01-01 16:20:43,349 - omlx.patches.qwen35_gdn_prework - INFO - Qwen fused GDN prework patch applied
+2027-01-01 16:20:43,702 - omlx.patches.qwen35_verify_sdpa_split - INFO - Qwen3.5/3.6 verify-width causal vector attention patch applied
+2027-01-01 16:20:43,703 - omlx.patches.qwen35_gdn_chunked - INFO - Qwen3.5/3.6 GDN prefill kernel patch applied (Metal, impl=pipelined, min_t=64)
+2027-01-01 16:20:43,708 - omlx.patches.qwen35_q4_mlp - INFO - Qwen quantized MLP prefill patch applied (variant=8, min_tokens=2048, q8_min_tokens=16384)
+2027-01-01 16:20:43,710 - omlx.patches.qwen35_q4_mlp - INFO - Muse Glimmer quantized prefill patch applied (variant=8, min_tokens=2048, q8_min_tokens=16384)
+2027-01-01 16:20:43,714 - omlx.patches.qwen35_moe_router - INFO - Qwen MoE fused router top-k patch applied
+2027-01-01 16:20:43,715 - omlx.patches.qwen35_moe_routed_decode - INFO - Qwen MoE fused routed-expert decode patch applied
+2027-01-01 16:20:43,716 - omlx.patches.qwen35_moe_weighted_sum - INFO - Qwen3.5/3.6 MoE weighted-sum patch applied (min_tokens=1024)
+2027-01-01 16:20:43,716 - omlx.patches.qwen35_ragged_decode - INFO - qwen3_5 ragged decode threadgroup fallback patch applied
+2027-01-01 16:20:43,717 - omlx.patches.qwen35_padded_row_attention - INFO - qwen3_5 padded-row attention patch applied
+2027-01-01 16:20:43,717 - omlx.patches.qwen35_deferred_realign - INFO - qwen3_5 deferred ragged-rollback realignment patch applied
+2027-01-01 16:20:43,723 - omlx.cache.paged_ssd_cache - INFO - PagedSSDCacheManager updated layer cache signature (52 layers, 2 unique types, turboquant_kv_bits=None, cachelist_subtypes=no, numerics=None)
+2027-01-01 16:20:43,778 - omlx.engine.vlm - INFO - VLMBatchedEngine loaded: /Users/josh/.omlx/models/Muse-Glimmer-1.5-30B-oQ4e
+2027-01-01 16:20:43,783 - omlx.engine_pool - INFO - Loaded model: Muse-Glimmer-1.5-30B-oQ4e (actual: 15.94GB, local estimate: 16.35GB, full model: 20.10GB, total: 16.35GB)
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-01 16:20:43,849 - omlx.scheduler - INFO - Enabled boundary cache snapshots for stateful non-sliceable cache layers
+2027-01-01 16:20:43,850 - omlx.scheduler - INFO - SSD prefetch for e491957d-f490-48c5-a3b8-0f9484d3d837 started: 4 blocks, 0.41 GB
+2027-01-01 16:20:43,902 - omlx.scheduler - INFO - SSD prefetch for e491957d-f490-48c5-a3b8-0f9484d3d837 done: 4/4 blocks, 0.41 GB in 0.1s (7991 MB/s)
+2027-01-01 16:20:44,657 - omlx.scheduler - INFO - Prefix cache restore for e491957d-f490-48c5-a3b8-0f9484d3d837: source=paged cached=8192 suffix=69 blocks=4 lookup=0.354ms reconstruct=263.148ms promote=True
+2027-01-01 16:20:44,687 - omlx.scheduler - INFO - Reserved prefill capacity for 8261 tokens across 13 caches (+0.00GB)
+2027-01-01 16:20:46,010 - omlx.scheduler - INFO - Using boundary cache snapshot for e491957d-f490-48c5-a3b8-0f9484d3d837: storing 8259/8277 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-01 16:20:46,010 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.0ms/1, prefix_cache_lookup=0.3ms/1, prefix_cache_reconstruct=263.1ms/1, store_cache_main_boundary=6.2ms/1, store_cache_main_collect=0.0ms/1, store_cache_main_dispatch=0.1ms/1
+2027-01-01 16:20:46,016 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 16 tokens in 2.17s (15.2 tok/s), prompt: 8261, finish_reason=length, max_tokens=16, request_max_tokens=16, stream_model_ttft=1.12s, stream_visible_ttft=1.70s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-01 16:20:46,148 - omlx.scheduler - INFO - Prefix cache restore for fd82495b-a42e-44c5-a742-ff207b1e74ca: source=paged cached=8259 suffix=2 blocks=5 lookup=0.241ms reconstruct=63.084ms promote=True
+2027-01-01 16:20:46,167 - omlx.scheduler - INFO - Reserved prefill capacity for 8261 tokens across 13 caches (+0.00GB)
+2027-01-01 16:20:46,849 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.1ms/2, prefix_cache_lookup=0.6ms/2, prefix_cache_reconstruct=326.2ms/2, store_cache_main_boundary=6.3ms/2, store_cache_main_collect=0.0ms/1, store_cache_main_dispatch=0.1ms/1, store_cache_worker_sync=0.3ms/1
+2027-01-01 16:20:46,850 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 16 tokens in 0.77s (28.1 tok/s), prompt: 8261, finish_reason=length, max_tokens=16, request_max_tokens=16, stream_model_ttft=0.20s, stream_visible_ttft=0.31s
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2027-01-01 16:20:52,563 - omlx.process_memory_enforcer - INFO - Process memory enforcer stopped
+2027-01-01 16:20:52,563 - omlx.server - INFO - Process memory enforcer stopped
+2027-01-01 16:20:52,563 - omlx.admin.hf_downloader - INFO - HF Downloader shut down
+2027-01-01 16:20:52,563 - omlx.server - INFO - HF Downloader stopped
+2027-01-01 16:20:52,563 - omlx.engine_pool - INFO - Unloading model: Muse-Glimmer-1.5-30B-oQ4e (immediate abort)
+2027-01-01 16:20:52,563 - omlx.engine_core - INFO - Engine stopped
+2027-01-01 16:20:52,570 - omlx.scheduler - INFO - Scheduler shutdown initiated...
+2027-01-01 16:20:52,571 - omlx.cache.paged_ssd_cache - INFO - Shutting down PagedSSDCacheManager...
+2027-01-01 16:20:52,571 - omlx.cache.paged_ssd_cache - INFO - Flushed 1 hot cache blocks to SSD
+2027-01-01 16:20:52,590 - omlx.scheduler - INFO - Scheduler shutdown completed
+2027-01-01 16:20:52,590 - omlx.cache.paged_cache - INFO - PagedCacheManager cleared (reset to 256 initial blocks)
+2027-01-01 16:20:52,651 - omlx.scheduler - INFO - Deep reset completed - all caches cleared
+2027-01-01 16:20:52,755 - omlx.engine.vlm - INFO - VLMBatchedEngine stopped
+2027-01-01 16:20:53,383 - omlx.engine_pool - INFO - Unloaded model: Muse-Glimmer-1.5-30B-oQ4e, freed=15.57GB (expected>=14.35GB), active_memory: 1.02KB (settled)
+2027-01-01 16:20:53,466 - omlx.engine_pool - INFO - Engine pool shutdown complete
+2027-01-01 16:20:53,467 - omlx.server - INFO - Engine pool shutdown
+INFO:     Application shutdown complete.
+INFO:     Finished server process [84826]

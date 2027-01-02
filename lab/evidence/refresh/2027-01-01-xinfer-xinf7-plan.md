@@ -504,3 +504,14 @@ were reverted (tensor layer back to `5fa2d339`). The qk norm is small ([1,32,128
 token; prefill chunks of 64 rows) — its 22 nodes/layer are not where the remaining decode gap
 is. Evidence: `2027-01-01-xinfer-speed-xinfer-16k-fastqk-rejected.jsonl`.
 
+### 2027-01-02 — oMLX 0.8.8 reference at 8K (short run, cold + warm, 16 tokens)
+
+oMLX 0.8.8 restarted on sentry (same pinned Glimmer oQ4e, port 8010, server stopped after):
+8K prompt 8261 tokens. The "cold" request restored 8192 tokens from the server's persisted SSD
+prefix cache (the 8K prompt shares its prefix with the earlier 2K/16K prompts), so its TTFT
+5225 ms covers a 69-token suffix plus block restore — not a prefill rate (server-reported
+prompt_tokens_per_second 61.8 over 69 tokens); decode 15.2 tok/s. Warm request: 8259 cached,
+TTFT 320 ms, total 776 ms, decode 28.14 tok/s. Server footprint 17 GB. Evidence:
+`2027-01-01-xinfer-speed-omlx-0.8.8-8k-sentry.{json,log}`. A clean oMLX 8K cold-prefill
+number needs a prefix-disjoint prompt; not run (efficiency rule).
+
