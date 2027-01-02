@@ -875,6 +875,27 @@ def check_hot_tails(rep, group, records, prefix, prompt_a, prompt_b, tokens_a, t
     return 0
 
 
+def check_shared_prefix(rep, group, records, prefix, tokens_c, tokens_q):
+    """Shared-prefix deferral: a request sharing full blocks with a lane that has not finished
+    prefilling waits until the blocks are committed mid-prefill, then restores them (matched 12
+    of a 15-token prompt instead of 0); a held request whose client disconnects never reaches
+    the server."""
+    rep.check(group, f"{prefix}.after_submit.deferred", records.get(f"{prefix}.after_submit.deferred"), 1)
+    rep.check(group, f"{prefix}.after_submit.requests", records.get(f"{prefix}.after_submit.requests"), 1)
+    rep.check(group, f"{prefix}.tick1.deferred", records.get(f"{prefix}.tick1.deferred"), 1)
+    rep.check(group, f"{prefix}.tick1.requests", records.get(f"{prefix}.tick1.requests"), 1)
+    rep.check(group, f"{prefix}.tick2.deferred", records.get(f"{prefix}.tick2.deferred"), 0)
+    rep.check(group, f"{prefix}.tick2.requests", records.get(f"{prefix}.tick2.requests"), 2)
+    rep.check(group, f"{prefix}.tb.matched", records.get(f"{prefix}.tb.matched"), 12)
+    rep.check(group, f"{prefix}.ta.tokens", records.get(f"{prefix}.ta.tokens"), tokens_c)
+    rep.check(group, f"{prefix}.tb.tokens", records.get(f"{prefix}.tb.tokens"), tokens_c)
+    rep.check(group, f"{prefix}.tb.deferred_after", records.get(f"{prefix}.tb.deferred_after"), 0)
+    rep.check(group, f"{prefix}.cancel.deferred_before", records.get(f"{prefix}.cancel.deferred_before"), 1)
+    rep.check(group, f"{prefix}.cancel.deferred_after", records.get(f"{prefix}.cancel.deferred_after"), 0)
+    rep.check(group, f"{prefix}.cancel.tc.tokens", records.get(f"{prefix}.cancel.tc.tokens"), tokens_q)
+    rep.check(group, f"{prefix}.cancel.td.present", records.get(f"{prefix}.cancel.td.present"), False)
+
+
 class Report:
     def __init__(self):
         self.failures = {}
@@ -1062,7 +1083,8 @@ def check_cpu(records, directory):
     rep.check(group, "stream.events", s4.norm_events(stream_events),
               expected_norm_from(stream_events, expected_stream_events(tok, reqs, prompt_s, result_s, "rs")))
     s4.validate_stream(s4.norm_events(stream_events))
-    # failed request is not committed
+    # a failed request keeps only the prompt blocks committed during prefill; its generated
+    # token is never committed
     reqf, prompt_f, result_f = expected("fail1")
     fstore = PyPrefix(6, 8)
     fstore.lookup(prompt_f)
@@ -1071,8 +1093,9 @@ def check_cpu(records, directory):
               s4.norm_events(records.get("restart.fail.events") or []),
               [["fail1", False, True, ["json", json.loads(s4.server_error_document("server-error"))]]])
     rep.check(group, "fail.finish", records.get("restart.fail.finish"), "error")
+    fstore.commit(prompt_f, len(prompt_f))
     stats_checked(rep, group, "fail.stats", records.get("restart.fail.stats"), fstore.stats())
-    rep.check(group, "fail.files", records.get("restart.fail.files"), {"files": 0, "bytes": 0})
+    check_consistency(rep, group, "fail", records.get("restart.fail.stats"), records.get("restart.fail.files"))
 
     # invalidation
     group = "5/synthetic/invalidation"
@@ -1309,6 +1332,10 @@ def check_cpu(records, directory):
     ev_store.lookup(prompt_e3)
     stats_checked(rep, group, "evict.after_submit", records.get("diskfail.evict.after_submit"), ev_store.stats())
     rep.check(group, "evict.code", records.get("diskfail.evict.code"), "cache-remove")
+    # The first prompt block is committed during prefill (evicting b1's oldest block); the next
+    # mid-prefill commit evicts the sabotaged block whose removal fails and leaves the store as
+    # it was after the first commit.
+    ev_store.commit(prompt_e3[:6], 6)
     stats_checked(rep, group, "evict.stats", records.get("diskfail.evict.stats"), ev_store.stats())
     rep.check(group, "evict.files_restored", records.get("diskfail.evict.files"), ev_base_files)
     ev_store.commit(prompt_e3 + result_e3["tokens"], len(prompt_e3) + len(result_e3["tokens"]))
@@ -1442,11 +1469,15 @@ def check_cpu(records, directory):
     _req_tb, prompt_tb, result_tb = expected("q3")
     check_hot_tails(rep, tails_group, records, "hotcache-tails", prompt_ta, prompt_tb,
                     result_ta["tokens"], result_tb["tokens"])
+    sp_group = "5/synthetic/shared-prefix"
+    _req_sp, prompt_sp, result_sp = expected("c1")
+    _req_sq, prompt_sq, result_sq = expected("q1")
+    check_shared_prefix(rep, sp_group, records, "shared-prefix", result_sp["tokens"], result_sq["tokens"])
 
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
                         "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded",
                         "5/synthetic/disk-failure", "5/synthetic/pressure", "5/synthetic/window-rebuild",
-                        "5/synthetic/hot-cache", "5/synthetic/hot-tail"])
+                        "5/synthetic/hot-cache", "5/synthetic/hot-tail", "5/synthetic/shared-prefix"])
 
 
 def expected_norm_from(actual_events, expected_events):
@@ -1637,7 +1668,13 @@ def check_gpu(records, directory):
     _req_mtb, prompt_mtb, result_mtb = expected_gen(tok, bodies["q3"])
     check_hot_tails(rep, metal_tail_group, records, "hotcache-tails-metal", prompt_mta, prompt_mtb,
                     result_mta["tokens"], result_mtb["tokens"])
-    return finish_report(rep, group, hot_group, ssd_group, metal_hot_group, metal_tail_group)
+    metal_sp_group = "5/metal/shared-prefix"
+    _req_msp, prompt_msp, result_msp = expected_gen(tok, bodies["c1"])
+    _req_msq, prompt_msq, result_msq = expected_gen(tok, bodies["q1"])
+    check_shared_prefix(rep, metal_sp_group, records, "shared-prefix-metal",
+                        result_msp["tokens"], result_msq["tokens"])
+    return finish_report(rep, group, hot_group, ssd_group, metal_hot_group, metal_tail_group,
+                         metal_sp_group)
 
 
 def finish_report(rep, *groups):

@@ -157,6 +157,15 @@ export type Restored = {store: Store, cache: generation.Cache, matched: Int, has
 ## The prefix-aware server after a guarded tick and the next guard state.
 export type GuardedSession = {session: Session, guard: memory.State}
 
+## A request held back until the prefix blocks it shares with a not-yet-prefilled lane are
+## committed, so its lookup restores them instead of re-prefilling the shared rows.
+export type Deferred = {
+  id: Str,
+  request: server.ChatRequest,
+  prompt: List[Int],
+  waited: Int,
+}
+
 ## A request tracked by the prefix-aware server driver.
 export type Session = {
   store: Store,
@@ -166,6 +175,9 @@ export type Session = {
   matched_tokens: Map[Str, Int],
   matched: Int,
   committed: Map[Str, Bool],
+  # Number of prompt blocks already committed (restored + committed during prefill), per request.
+  prefix_committed: Map[Str, Int],
+  deferred: List[Deferred],
 }
 
 ## The typed block payload carried by one binary block file.
@@ -1734,7 +1746,23 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
   let found = blocks.lookup(store.pool, tokens)
   let cached_blocks = found.tokens / bs
   if cached_blocks >= total_blocks {
-    return Ok(store)
+    # Every block is already persisted (committed during prefill or by an earlier request); the
+    # trailing partial-block rows still belong in the hot tail record.
+    var existing = store
+    if existing.hot.budget > 0 and tokens.len() > total_blocks * bs {
+      let last_id = found.blocks.get(total_blocks - 1)?
+      let last_row = existing.pool.pool.get(last_id)?
+      match hot_tail_from_commit(existing.model, cfg, cache, bs, total_blocks, last_row.hash,
+                                 tokens[total_blocks * bs..], device) {
+        Err(_) => (),
+        Ok(tail) => {
+          var hot = existing.hot
+          hot = hot_install_tail(hot, tail)
+          existing.hot = hot
+        }
+      }
+    }
+    return Ok(existing)
   }
   let fresh = total_blocks - cached_blocks
   let allocated = blocks.allocate(found.state, fresh)
@@ -1909,7 +1937,58 @@ export proc stats(store: Store) -> PrefixStats {
               blocks: store.entries.len(), disk_bytes: store.disk_bytes)
 }
 
-## Submit a chat request through the prefix store, restoring a matched prefix cache.
+# Block-aligned token prefix that `prompt` shares with any request the server has not finished
+# prefilling (waiting or prefilling): those lanes commit their prompt blocks as they go.
+proc pending_shared_prefix(s: Session, prompt: List[Int]) -> Result[Int, Error] {
+  let bs = s.store.block_size
+  var best = 0
+  for id in s.server.admit.waiting {
+    let other = s.prompts.get(id) ?? []
+    let limit = smaller(prompt.len(), other.len())
+    var common = 0
+    while common < limit and prompt.get(common)? == other.get(common)? {
+      common += 1
+    }
+    let shared = (common / bs) * bs
+    if shared > best {
+      best = shared
+    }
+  }
+  for id in s.server.admit.prefilling {
+    let other = s.prompts.get(id) ?? []
+    let limit = smaller(prompt.len(), other.len())
+    var common = 0
+    while common < limit and prompt.get(common)? == other.get(common)? {
+      common += 1
+    }
+    let shared = (common / bs) * bs
+    if shared > best {
+      best = shared
+    }
+  }
+  Ok(best)
+}
+
+proc stored_prefix_tokens(store: Store, prompt: List[Int]) -> Int {
+  match blocks.lookup(store.pool, prompt) {
+    Err(_) => 0,
+    Ok(found) => found.tokens
+  }
+}
+
+# True while a not-yet-prefilled lane shares a full block prefix with `prompt` whose blocks are
+# not all in the store yet; the request is held until they are committed.
+proc shared_prefix_blocked(s: Session, prompt: List[Int]) -> Result[Bool, Error] {
+  let shared = pending_shared_prefix(s, prompt)?
+  if shared == 0 {
+    return Ok(false)
+  }
+  Ok(stored_prefix_tokens(s.store, prompt) < shared)
+}
+
+## Submit a chat request through the prefix store, restoring a matched prefix cache. A request
+## that shares a block prefix with a lane that is still waiting or prefilling is held until
+## those blocks are committed, then looked up at admission so it restores them.
 export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Config,
                            device: Str) -> Result[Session, Error] {
   var s = session
@@ -1922,6 +2001,17 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
   }
   let prompt = server.request_prompt(s.server.tok, request)?
   s.committed = s.committed.set(id, false)
+  if s.deferred.len() < 32 and shared_prefix_blocked(s, prompt)? {
+    s.deferred = s.deferred + [Deferred(id: id, request: request, prompt: prompt, waited: 0)]
+    return Ok(s)
+  }
+  submit_lookup(s, id, request, prompt, cfg, device)
+}
+
+# Look up the prompt prefix in the store and submit the request restored to it (or fresh).
+proc submit_lookup(session: Session, id: Str, request: server.ChatRequest, prompt: List[Int],
+                   cfg: glimmer.Config, device: Str) -> Result[Session, Error] {
+  var s = session
   let match_result = lookup(s.store, prompt)
   s.store = match_result.store
   var srv = s.server
@@ -1949,6 +2039,7 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
   s.prompts = s.prompts.set(id, prompt)
   s.boundaries = s.boundaries.set(id, [])
   s.matched_tokens = s.matched_tokens.set(id, matched)
+  s.prefix_committed = s.prefix_committed.set(id, matched / s.store.block_size)
   s.matched = matched
   Ok(s)
 }
@@ -2053,6 +2144,36 @@ proc session_accept(session: Session, ticked: server.Server, cfg: glimmer.Config
       s.committed = s.committed.set(id, true)
       continue
     }
+    # Commit the prompt's complete blocks while the request is still prefilling (or decoding):
+    # concurrent sessions sharing that prefix can then restore it instead of re-prefilling it.
+    let prompt = s.prompts.get(id) ?? []
+    let upto = smaller(done_blocks, prompt.len() / bs)
+    let committed_prefix = s.prefix_committed.get(id) ?? restored_blocks
+    if upto > committed_prefix and upto > 0 and offset >= upto * bs {
+      let prefix_tokens = prompt[0..upto * bs]
+      let boundaries = s.boundaries.get(id) ?? []
+      s.store = commit(s.store, cfg, prefix_tokens, slot.gen.cache, boundaries, device)?
+      s.prefix_committed = s.prefix_committed.set(id, upto)
+    }
+  }
+  # Retry held requests: once the shared blocks are committed (or no lane will commit them), do
+  # the lookup and submit.
+  if s.deferred.len() > 0 {
+    var remaining: List[Deferred] = []
+    var pending = s.deferred
+    var index = 0
+    while index < pending.len() {
+      let item = pending.get(index)?
+      index += 1
+      let blocked = if item.waited < 1200 { shared_prefix_blocked(s, item.prompt)? } else { false }
+      if blocked {
+        remaining += [Deferred(id: item.id, request: item.request, prompt: item.prompt,
+                               waited: item.waited + 1)]
+      } else {
+        s = submit_lookup(s, item.id, item.request, item.prompt, cfg, device)?
+      }
+    }
+    s.deferred = remaining
   }
   server.retire_replaced(prior_server, s.server)?
   # Release the KV caches of finished requests: a closed slot keeps its tokens, logits and
@@ -2086,12 +2207,22 @@ export proc session_tick_guarded(session: Session, cfg: glimmer.Config, gate: me
   Ok(GuardedSession(session: next, guard: step.guard))
 }
 
+## Drop a held request (client disconnect): no slot was created for it yet.
+export proc session_cancel(session: Session, id: Str) -> Session {
+  var s = session
+  s.deferred = [item for item in s.deferred if item.id != id]
+  s
+}
+
 ## Start a prefix-cache session around a server.
 export proc session_start(store: Store, srv: server.Server) -> Session {
   let no_boundaries: Map[Str, List[Boundary]] = map.empty()
   let no_prompts: Map[Str, List[Int]] = map.empty()
   let no_restored: Map[Str, Int] = map.empty()
   let no_committed: Map[Str, Bool] = map.empty()
+  let no_prefix: Map[Str, Int] = map.empty()
+  let no_deferred: List[Deferred] = []
   Session(store: store, server: srv, boundaries: no_boundaries, prompts: no_prompts,
-          matched_tokens: no_restored, matched: 0, committed: no_committed)
+          matched_tokens: no_restored, matched: 0, committed: no_committed,
+          prefix_committed: no_prefix, deferred: no_deferred)
 }

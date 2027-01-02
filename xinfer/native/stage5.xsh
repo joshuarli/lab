@@ -187,6 +187,65 @@ proc hot_tails_case(name: Str, device: Str) -> Result[Unit, Error] {
   Ok(())
 }
 
+## Shared-prefix reuse: a request sharing full blocks with a lane that has not finished
+## prefilling is held until those blocks are committed mid-prefill, then restores them (matched
+## 12 of a 15-token prompt instead of 0). A held request whose client disconnects is dropped
+## and never reaches the server.
+proc shared_prefix_case(name: Str, device: Str) -> Result[Unit, Error] {
+  let cfg_text_w = root.read_text(p"mini-s-wide.json")?
+  let cfg_w = glimmer.parse_config(cfg_text_w)?
+  let model_id_w = prefix_cache.identity_of("fx", cfg_text_w, quant_text)
+  let raw = tensor.load_safetensors(root, p"mini-s.safetensors", device)?
+  let sanitized = glimmer.sanitize(raw)?
+  glimmer.validate(cfg_w, quant, sanitized)?
+  let weights_w = glimmer.prepare_weights(cfg_w, sanitized)?
+  let opened = open_case(name, 6, 64, 8, 32, model_id_w)?
+  let store = prefix_cache.set_hot_budget(opened.store, 1048576)
+  let empty_logits: Map[Str, List[List[Float]]] = map.empty()
+  let srv = server.start_server("fx", tok, "native", device, cfg_w, quant, weights_w, empty_logits, 6, 2)?
+  var s = prefix_cache.session_start(store, srv)
+  s = prefix_cache.session_submit(s, "ta", bodies.get("c1")?, cfg_w, device)?
+  s = prefix_cache.session_submit(s, "tb", bodies.get("c1")?, cfg_w, device)?
+  emit(name + ".after_submit.deferred", s.deferred.len())?
+  emit(name + ".after_submit.requests", s.server.requests.len())?
+  s = prefix_cache.session_tick(s, cfg_w, false, false, device)?
+  emit(name + ".tick1.deferred", s.deferred.len())?
+  emit(name + ".tick1.requests", s.server.requests.len())?
+  s = prefix_cache.session_tick(s, cfg_w, false, false, device)?
+  emit(name + ".tick2.deferred", s.deferred.len())?
+  emit(name + ".tick2.requests", s.server.requests.len())?
+  emit(name + ".tb.matched", s.matched_tokens.get("tb")?)?
+  var steps = 0
+  while steps < 100 {
+    let a_closed = match s.server.requests.get("ta") {
+      Err(_) => false,
+      Ok(v) => v.closed
+    }
+    let b_closed = match s.server.requests.get("tb") {
+      Err(_) => true,
+      Ok(v) => v.closed
+    }
+    if a_closed and b_closed {
+      break
+    }
+    s = prefix_cache.session_tick(s, cfg_w, false, false, device)?
+    steps += 1
+  }
+  emit(name + ".ta.tokens", slot_tokens(s, "ta")?)?
+  emit(name + ".tb.tokens", slot_tokens(s, "tb")?)?
+  emit(name + ".tb.deferred_after", s.deferred.len())?
+  # A held request whose client disconnects is dropped before it ever reaches the server.
+  s = prefix_cache.session_submit(s, "tc", bodies.get("q1")?, cfg_w, device)?
+  s = prefix_cache.session_submit(s, "td", bodies.get("q1")?, cfg_w, device)?
+  emit(name + ".cancel.deferred_before", s.deferred.len())?
+  s = prefix_cache.session_cancel(s, "td")
+  emit(name + ".cancel.deferred_after", s.deferred.len())?
+  s = run_until_closed(s, "tc", device)?
+  emit(name + ".cancel.tc.tokens", slot_tokens(s, "tc")?)?
+  emit(name + ".cancel.td.present", match s.server.requests.get("td") { Err(_) => false, Ok(_) => true })?
+  Ok(())
+}
+
 proc run_until_closed(session: prefix_cache.Session, id: Str, device: Str) -> Result[prefix_cache.Session, Error] {
   var s = session
   var steps = 0
@@ -1072,6 +1131,7 @@ if dev == "cpu" {
   hot_case("hotcache", "cpu", weights)?
   hot_tail_case("hotcache-tail", "cpu")?
   hot_tails_case("hotcache-tails", "cpu")?
+  shared_prefix_case("shared-prefix", "cpu")?
 } else {
   ## Metal restart identity.
   let weights_m = load_weights(root, "gpu")?
@@ -1189,6 +1249,7 @@ if dev == "cpu" {
   hot_case("hotcache-metal", "gpu", weights_m)?
   hot_tail_case("hotcache-tail-metal", "gpu")?
   hot_tails_case("hotcache-tails-metal", "gpu")?
+  shared_prefix_case("shared-prefix-metal", "gpu")?
 }
 
 root.close()?

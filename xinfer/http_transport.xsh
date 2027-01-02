@@ -430,6 +430,11 @@ export proc hub_disconnect(hub: Hub, id: Str) -> Hub {
       if let active = c.active {
         h.server = server.cancel(h.server, active)
         h = hub_session_sync(h)
+        if let session = h.session {
+          var dropped = prefix_cache.session_cancel(session, active)
+          dropped.server = h.server
+          h.session = dropped
+        }
         c.active = null
         c.closed = true
       } else if c.inbuf.len() == 0 {
