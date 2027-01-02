@@ -36,7 +36,7 @@ export DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off
 echo "== probe start $(date -u +%FT%TZ) load=$(/usr/sbin/sysctl -n vm.loadavg)" >> "$OUT/queue.log"
 sh "$W/xinfer/native/rss_guard.sh" "${XINFER_GUARD_MB:-28672}" "$OUT/peak.kb" \
   /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off \
-  "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 100000000 100000000 2048 8 512 512 "${XINFER_HOT_MB:-4096}" 4 \
+  "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 100000000 100000000 2048 8 "${XINFER_CACHE_BLOCK:-512}" 512 "${XINFER_HOT_MB:-4096}" 4 \
   > "$OUT/server.log" 2>&1 &
 gpid=$!
 i=0; ready=0

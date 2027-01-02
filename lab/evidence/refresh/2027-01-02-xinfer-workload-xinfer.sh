@@ -45,7 +45,7 @@ export DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off
 note "xinfer start" "$OUTDIR/load.log"
 sh "$W/xinfer/native/rss_guard.sh" "${XINFER_GUARD_MB:-24576}" "$OUTDIR/server-peak.kb" \
   /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off \
-  "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 100000000 100000000 2048 8 512 512 "${XINFER_HOT_MB:-4096}" 4 \
+  "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 100000000 100000000 2048 8 "${XINFER_CACHE_BLOCK:-512}" 512 "${XINFER_HOT_MB:-4096}" 4 \
   > "$OUTDIR/server.log" 2>&1 &
 gpid=$!
 i=0; ready=0
@@ -60,7 +60,7 @@ lv=$(load_now)
 printf 'xinfer ready port=%s server_pid=%s load=%s\n' "$PORT" "${server_pid:-?}" "$lv"
 /opt/homebrew/bin/python3 -B "$EV/2027-01-02-xinfer-workload-run.py" \
   --base-url "http://127.0.0.1:$PORT" --model "$MODEL" \
-  --tasks-file "$TASKS" --out "$OUTDIR" --label "xinfer-hot${XINFER_HOT_MB:-4096}-b512-s4" \
+  --tasks-file "$TASKS" --out "$OUTDIR" --label "xinfer-hot${XINFER_HOT_MB:-4096}-b${XINFER_CACHE_BLOCK:-512}-s4" \
   --n "$N" --wall-seconds "$WALL" \
   --server-pid "${server_pid:-0}" --peak-rss-file "$OUTDIR/server-peak.kb" \
   --toolbin "$K/xsh/target/release" --tool-lib "$K/mlx/lib"

@@ -16,6 +16,7 @@ ticks = []
 submits = []
 accepts = []
 hubs = []
+defers = []
 pat_tick = re.compile(r"^TICK ms=(\d+) fwd=(\d+) rows=(\d+) pf=(\d+) pfr=(\d+) dec=(\d+) run=(\d+) pfl=(\d+)")
 for line in log:
     m = pat_tick.match(line)
@@ -25,6 +26,9 @@ for line in log:
     if line.startswith("SUBMIT "):
         d = dict(kv.split("=") for kv in line.split()[1:])
         submits.append((int(d["ms"]), int(d["prompt"]), int(d["matched"])))
+    elif line.startswith("DEFER "):
+        d = dict(kv.split("=") for kv in line.split()[1:])
+        defers.append(int(d["prompt"]))
     elif line.startswith("ACCEPT "):
         accepts.append(int(line.split("=")[1]))
     elif line.startswith("HUB "):
@@ -50,6 +54,7 @@ print(f"ticks {n} tick_ms_sum {tick_ms} ({tick_ms / max(wall, 1) / 10:.1f}% of w
       f"fwd_ms_sum {fwd_ms} ({fwd_ms / max(wall, 1) / 10:.1f}% of wall)")
 print(f"rows {rows} (prefill {pfr} decode {dec}) rows/s {rows / max(wall, 1):.1f} "
       f"tiles {tiles} ms/row {fwd_ms / max(rows, 1):.2f} ms/tile {fwd_ms / max(tiles, 1):.0f}")
+print(f"defers n {len(defers)} prompts {defers}")
 print(f"submit n {len(submits)} sum_ms {sum(s[0] for s in submits)} mean_ms {sum(s[0] for s in submits) / max(len(submits), 1):.0f} "
       f"max_ms {max([s[0] for s in submits], default=0)}; matched {sum(s[2] for s in submits)} of prompt {sum(s[1] for s in submits)}")
 print(f"accept n {len(accepts)} sum_ms {sum(accepts)} mean_ms {sum(accepts) / max(len(accepts), 1):.0f} max_ms {max(accepts, default=0)}")
