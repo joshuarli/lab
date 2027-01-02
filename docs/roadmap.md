@@ -778,10 +778,13 @@ restore) cut 16K cache files 5.43 GB -> 0.87 GB; warm TTFT on m1-max is suffix-d
 block size is the lever (block 512: 2K 3.64 s / 16K 8.28 s; block 64: 2K 1.03 s; oMLX 0.54 s /
 0.98 s). XSH native-lex PR #1958 admits Tensor handles as compiled values: `glimmer.xsh` went
 4/36 -> 18/36 procs compiled; remaining gates (Float params/results, map.empty/set, rest params,
-typed matches) are the XSH side's next lane. Marrow stays bounded; Puli secondary; Glimmer
-default. HTTP serve path wired to the prefix cache (0c5d20de) with block 64 default (`cache_block`,
-`cache_blocks` argv). Open fronts: hot device-resident block cache, oMLX concurrency rerun on
-m1-max, 128K arm on m1-max, reliability re-run. Sentry numbers
+typed matches) are the XSH side's next lane. Marrow stays bounded; Glimmer default. **Lane D (model tournament) parked again (principal
+2027-01-02 03:30Z): Glimmer 1.5 30B oQ4e only while xinfer focuses on oMLX parity.** HTTP
+serve path wired to the prefix cache (0c5d20de) with block 64 default (`cache_block`,
+`cache_blocks` argv). m1-max disk cleanup done (oMLX cache/src, kit build tree, scratch;
+oMLX model symlinked to the worktree model; ~1.3 GiB freed, only Glimmer weights remain).
+Open fronts: hot device-resident block cache, oMLX concurrency rerun on m1-max, 128K arm on
+m1-max, reliability re-run. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.
