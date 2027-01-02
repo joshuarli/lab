@@ -885,3 +885,12 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
 - A 32K arm on m1-max is running to check the long-context shape; the sentry numbers (17.2 tok/s
   at 16K, 14.06 at 32K, 14.08 at 64K, 7.05 at 128K with concat) predate this change and are
   expected to be substantially better now (they are not re-measured: sentry is non-inference).
+
+
+### 2027-01-02 — m1-max 32K with in-place KV buffers: 65.5 prefill / 10.55 decode tok/s
+
+- m1-max, 32K chunk 64, 32 tokens, in-place buffers: prompt 32861 tokens, prefill 65.5 tok/s
+  (501.8 s), decode 10.55 tok/s (3.034 s), argmax 328, peak RSS 19456 MB. Against m1-max 16K
+  (67.3 / 11.27): decode keeps 94% at 32K — the long-context collapse seen with the per-step
+  concat (sentry: 17.2 -> 14.06 at 32K, 6.39/7.05 at 128K) is gone from the KV copy. A same-host
+  MLX BF16 32K reference on m1-max is not yet run (16K MLX was 73.5 / 10.0).
