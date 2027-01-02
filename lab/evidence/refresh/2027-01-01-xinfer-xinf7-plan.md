@@ -789,3 +789,26 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
 - The 16K decode split (decprof) on m1-max is next: the relative gap is wider there (28% vs
   82% of MLX on sentry), so the bottleneck profile on M1 Max may differ (bf16 emulation makes
   GPU compute, not bandwidth, the cost).
+
+
+### 2027-01-02 — oMLX 0.8.8 reference restored on m1-max by artifact copy (no Xcode Metal needed)
+
+- m1-max has no Xcode Metal toolchain (`xcrun metal` absent; CommandLineTools only), so the
+  pinned oMLX 0.8.8 (laputa-systems/omlx @ 5a4b2262) cannot be rebuilt there. Instead it was
+  rebuilt on sentry (build only, allowed under the host policy) with `bin/build-omlx` (Xcode
+  Metal present there) and the built venv (`~/.omlx/builds/omlx.FLd91vGm`, 1.2 GB) plus the uv
+  CPython 3.11.18 it runs on (111 MB) were copied to m1-max (artifact copy; nothing executed on
+  sentry). Model dir cloned from the worktree model (`cp -Rc`) to
+  `~/.omlx/models/Muse-Glimmer-1.5-30B-oQ4e`. Smoke test on m1-max: `omlx serve` on port 8010
+  becomes ready and `/v1/models` lists `Muse-Glimmer-1.5-30B-oQ4e` (max_model_len 1048576);
+  server stopped. Driver: `2027-01-02-omlx-0.8.8-conc-run.sh` / `omlx_speed.py`.
+- Principal review (2027-01-02) priorities: (1) KV head-first completion + verification (done:
+  0d745056, m1-max 16K verified; next: appendable preallocated buffer via `tensor.slice_update`);
+  (2) persistent prefix-cache redesign (delegated: worker `xinfer prefix-cache v2`, format v2 =
+  native dtype + per-block sliding slices, window rebuilt on restore); (3) m1-max rebaseline
+  incl. oMLX reference (oMLX restored as above; matched cache-state reruns needed; the earlier
+  oMLX concurrency numbers were warm-prefix); (4) graph-build input to XSH — sent to the XSH
+  captain (b559b4e3) with the 16K build breakdown and micro-benchmarks; XSH captain spawned a
+  native-lex lane (`d85c0428`) to compile `glimmer.xsh` procs natively and test admitting opaque
+  Tensor resource handles as values (the expected gate), measuring `decode_profile.xsh` build_ms
+  before/after on sentry (weight-free).
