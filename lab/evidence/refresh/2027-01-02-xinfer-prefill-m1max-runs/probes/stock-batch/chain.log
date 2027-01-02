@@ -1,0 +1,8 @@
+== gates start 15:54:35 load { 3.19 4.40 5.12 }
+== metal stage3 rc=0 end 15:54:38 load { 3.19 4.40 5.12 }
+== metal stage4 rc=0 end 15:54:46 load { 3.30 4.38 5.10 }
+== metal stage5 rc=0 end 15:54:53 load { 3.28 4.36 5.09 }
+== batch probe start 15:54:53 load { 3.28 4.36 5.09 }
+== batch probe rc=3 end 15:56:23 load { 4.87 4.62 5.11 }
+== stock batch rc=0 end 15:58:13 load { 5.06 4.72 5.08 }
+CHAIN_PF2_DONE

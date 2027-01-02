@@ -1,0 +1,15 @@
+wall_s 173 requests ? tokens ? errors ?
+ticks 382 tick_ms_sum 161541 (93.6% of wall) fwd_ms_sum 160095 (92.8% of wall)
+rows 8975 (prefill 7915 decode 1060) rows/s 52.0 tiles 563 ms/row 17.84 ms/tile 284
+submit n 9 sum_ms 1203 mean_ms 134 max_ms 362; matched 6841 of prompt 16312
+accept n 454 sum_ms 3909 mean_ms 9 max_ms 557
+hub_steps 454 sum_ms 171530 mean_ms 377.82 (covers tick+framing)
+tick buckets (rows): bucket count mean_ms p50_ms mean_rows mean_pf_lanes mean_pfr mean_dec mean_tiles
+  decode_only<=4: n 308 mean_ms 165 p50_ms 176 mean_rows 2.9 mean_pf_lanes 0.00 mean_pfr 0.0 mean_dec 2.9 mean_tiles 1.0
+  33..64: n 54 mean_ms 934 p50_ms 929 mean_rows 63.1 mean_pf_lanes 1.00 mean_pfr 60.1 mean_dec 3.0 mean_tiles 2.0
+  65..128: n 3 mean_ms 1639 p50_ms 1764 mean_rows 106.7 mean_pf_lanes 2.67 mean_pfr 105.3 mean_dec 1.3 mean_tiles 3.7
+  129..256: n 17 mean_ms 3266 p50_ms 3259 mean_rows 256.0 mean_pf_lanes 4.00 mean_pfr 256.0 mean_dec 0.0 mean_tiles 8.0
+mixed ticks (pf>0 and dec>0) n 56 mean_ms 957 sum_ms 53580 (31.0% of wall)
+prefill-only ticks n 18 mean_ms 3183 sum_ms 57288
+decode-only ticks n 308 mean_ms 165 sum_ms 50673
+non-tick wall (wall*1000 - tick_ms) 11029 ms

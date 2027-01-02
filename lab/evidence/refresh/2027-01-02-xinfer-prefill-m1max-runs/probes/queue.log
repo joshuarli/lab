@@ -1,0 +1,10 @@
+== xsh probe start 15:35:35 load { 3.52 3.96 6.67 }
+== xsh probe rc=0 end 15:39:55 load { 3.01 3.45 5.72 }
+== stock probe start 15:39:55 load { 3.01 3.45 5.72 }
+== stock probe rc=1 end 15:39:55 load { 3.01 3.45 5.72 }
+PREFILL_PROBE_DONE
+== stock probe2 start 15:40:40 load { 3.98 3.63 5.67 }
+== stock probe2 start 15:40:53 load { 4.14 3.68 5.66 }
+== stock probe2 start 15:42:43 load { 5.66 4.44 5.72 }
+== stock probe2 rc=1 end 15:46:59 load { 5.10 4.71 5.49 }
+STOCK2_DONE

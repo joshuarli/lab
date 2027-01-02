@@ -1,0 +1,78 @@
+1024 32 453
+1024 64 870
+1024 128 1707
+1024 256 3368
+1024 512 6675
+4096 64 886
+4096 128 1744
+4096 256 3449
+8192 64 902
+8192 128 1772
+8192 256 3505
+{
+ "prefill512.offset1024": {
+  "ms": 13239,
+  "tok_per_s": 77.3
+ },
+ "chunk.offset1024.m32": {
+  "ms": 452.6,
+  "ms_per_tok": 14.14
+ },
+ "chunk.offset1024.m64": {
+  "ms": 870.3,
+  "ms_per_tok": 13.6
+ },
+ "chunk.offset1024.m128": {
+  "ms": 1706.9,
+  "ms_per_tok": 13.34
+ },
+ "chunk.offset1024.m256": {
+  "ms": 3368.3,
+  "ms_per_tok": 13.16
+ },
+ "chunk.offset1024.m512": {
+  "ms": 6675.0,
+  "ms_per_tok": 13.04
+ },
+ "prefill512.offset4096": {
+  "ms": 53727,
+  "tok_per_s": 76.2
+ },
+ "chunk.offset4096.m64": {
+  "ms": 886.4,
+  "ms_per_tok": 13.85
+ },
+ "chunk.offset4096.m128": {
+  "ms": 1744.0,
+  "ms_per_tok": 13.62
+ },
+ "chunk.offset4096.m256": {
+  "ms": 3449.0,
+  "ms_per_tok": 13.47
+ },
+ "prefill512.offset8192": {
+  "ms": 108534,
+  "tok_per_s": 75.5
+ },
+ "chunk.offset8192.m64": {
+  "ms": 901.8,
+  "ms_per_tok": 14.09
+ },
+ "chunk.offset8192.m128": {
+  "ms": 1771.6,
+  "ms_per_tok": 13.84
+ },
+ "chunk.offset8192.m256": {
+  "ms": 3505.5,
+  "ms_per_tok": 13.69
+ },
+ "head.m1": {
+  "ms": 3.7
+ },
+ "head.m64": {
+  "ms": 41.7
+ },
+ "head.m256": {
+  "ms": 164.9
+ }
+}

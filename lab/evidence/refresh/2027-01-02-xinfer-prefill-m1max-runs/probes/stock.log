@@ -1,0 +1,19 @@
+1024 32 452
+1024 64 864
+1024 128 1692
+1024 256 3345
+1024 512 6598
+4096 64 886
+4096 128 1740
+4096 256 3436
+8192 64 903
+8192 128 1779
+8192 256 3456
+Traceback (most recent call last):
+  File "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-prefill-stock.py", line 109, in <module>
+    main()
+    ~~~~^^
+  File "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-prefill-stock.py", line 88, in main
+    hidden_size = language.config.text_config.hidden_size
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'TextConfig' object has no attribute 'text_config'

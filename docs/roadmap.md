@@ -941,6 +941,35 @@ XSH captain estimated 26/36; remaining 7 refusals are map.empty/set and typed
 patterns/Union). Pending: m1-max single-stream prefill A/B (2K/16K, c64/c512) and 64-row
 chunk graph-build timing.
 
+**Prefill-path profile and head/tail fixes** (2027-01-02 15:35-16:44Z, m1-max, load 2.9-8.1,
+commits `b58903b6` (head trim) and `e4bd97ef` (per-parent hot tails), rebased on `f589dfd3`;
+[evidence](../lab/evidence/refresh/2027-01-02-xinfer-prefill-path-m1max.md)): the chunk forward
+is qmm-bound at the MLX kernel floor — quantized matmuls (8 linears + lm_head) are 90-95% of a
+64-256-row forward at contexts 1K-8K, 12.45 ms/row at 2048 rows and linear in 32-row tiles with
+no per-call overhead; attention is 2.6% net at 1K and 6.7% at 8K (sliding layers 75% of it),
+elementwise ~3%, XSH graph build 15-16 ms (1.7%). Stock MLX BF16 at the same shapes is 12.9-13.6
+ms/row and oMLX 0.8.8 single-stream prompt eval 82.85 tok/s (12.07 ms/row); oMLX's first-turn
+TTFT advantage in the workload is prefix sharing across the four concurrent prompts (they share
+~930 of ~1110 tokens; three unique concurrent cold prompts take oMLX 31-51 tok/s each), not
+kernel speed. Head trim: `forward_core` slices the last hidden row before the final norm and
+lm_head and `forward_lanes` gathers each lane's last row on the device, so `[rows, vocab]`
+logits and softcap exist only for sampled rows (256-row forward 3409 -> ~3250 ms; 4-lane tick
+3374 -> 3257-3292 ms; 12.5 ms/row at 512-2048 rows). Per-parent hot tails: the hot layer keeps
+up to 8 partial-block tails (content-matched per parent chain) so concurrent sessions no longer
+clobber each other (stage5 concurrent-tails gate CPU + metal); the 150 s probe shows no matched
+change (6841 vs 6843 of ~16.3K) — a robustness fix. Instrumented 4-slot probe: ticks 94% of
+wall (never idle), 52-53 rows/s; tick mix 29% decode-only (165 ms, bandwidth floor) / 31%
+1-prefill+3-decode (934 ms) / 33% four prefill lanes (3266 ms). Matched 28 GiB pair `conc6`
+(16:04-16:44Z, load 1-min 4.8-8.1): xinfer **5/10 = 15.02 accepted/hour** (63 requests, 8649
+tokens, decode 7.54 tok/s, per-turn decode median 2.47, TTFT median 23.9 s (19.9/24.5), peak
+29.0 GiB — the 28 GiB guard aborted the server on the last request) vs oMLX 0.8.8 **8/10 =
+24.41/hour** (84 requests, 12364 tokens, cached 86.6%, decode 11.69, per-turn 4.46, TTFT 17.6 s,
+peak 27.0 GiB) = 61.5% accepted/hour; vs LABS-20 conc3 (pre-trim) xinfer 14.73/h, decode 7.09,
+per-turn 2.06, TTFT 24.5. Gates: sentry CPU check, stage1-5 (+sealed), http 23, bf16, template
+42, sdpa 536, memory-guard, ceiling on the rebuilt release-088cdca9 kit; m1-max Metal stage3/4/5
+green. LABS-21 opened for concurrent cold-start shared-prefix reuse (~2790 rows ~= 35 s/run);
+the remaining concurrent gap is scheduling/cache-hit and cap headroom, not the prefill kernel.
+
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 

@@ -1,0 +1,22 @@
+{
+ "capabilities": [],
+ "done_when": [
+  "Concurrent cold prompts that share a long prefix compute the shared rows once (prefix-aware admission or KV reuse from a live/committed prefix) and later sessions restore them from the hot cache.",
+  "First-turn TTFT for four concurrent ~1.1K workload prompts drops from ~60 s toward oMLX's 19-26 s and the matched pair's cold-start rows drop by ~2.8K.",
+  "Exactness: restored lanes bit-identical to cold prefill of the same prompt (stage gate) and matched N=4 pair re-run."
+ ],
+ "kind": "ticket",
+ "priority": "P1",
+ "problem": "In the LABS-20/21 matched N=4 pairs xinfer's first-turn TTFT is ~60 s for four concurrent ~1.1K-token prompts vs oMLX 0.8.8's 19-26 s. Profile (2027-01-02-xinfer-prefill-path-m1max.md): the four workload prompts share ~930 of ~1110 tokens (system prompt + tool schema + template), and xinfer's lockstep prefill computes each lane's copy of the shared prefix (4 x ~930 rows instead of ~930), ~2790 wasted rows ~= 35 s of GPU per run. oMLX's advantage there is prefix sharing (mid-prefill block commits + later sessions hitting them), not kernel speed: three unique concurrent cold prompts take oMLX 25-47 s (31-51 tok/s each).",
+ "recommendation": "Commit block-boundary blocks to the hot store during prefill (boundaries are already captured each tick in session_accept) and hold admissions whose prompt shares a prefix with an already-prefilling lane until those blocks are committed, so the held request's lookup hits them (session_submit's lookup would have to be deferred to admission time, or re-run at admission). Measure with the instrumented 4-slot probe (SUBMIT matched/prompt, tick rows) and the matched N=4 pair; expected ~3% fewer rows and ~40 s earlier first token for sessions 2-4.",
+ "ref": {
+  "id": "LABS-21",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "open",
+ "title": "P1: concurrent cold-start shared-prefix reuse (mid-prefill block commit + prefix-aware admission)",
+ "version": 1
+}

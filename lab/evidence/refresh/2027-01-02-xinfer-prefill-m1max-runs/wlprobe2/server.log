@@ -1,0 +1,1307 @@
+READY 8079
+ACCEPT ms=0
+HUB ms=7
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=9
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=4
+ACCEPT ms=0
+HUB ms=4
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=1
+HUB ms=9
+ACCEPT ms=0
+HUB ms=9
+ACCEPT ms=0
+HUB ms=7
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=9
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=4
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=4
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=1
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=9
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=2
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=1
+HUB ms=3
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=8
+ACCEPT ms=0
+HUB ms=7
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=4
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=12
+ACCEPT ms=0
+HUB ms=10
+ACCEPT ms=0
+HUB ms=14
+ACCEPT ms=0
+HUB ms=7
+SUBMIT ms=64 prompt=1101 matched=0
+SUBMIT ms=52 prompt=1120 matched=0
+SUBMIT ms=77 prompt=1121 matched=0
+SUBMIT ms=82 prompt=1135 matched=0
+TICK ms=3436 fwd=3433 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=1
+HUB ms=3895
+TICK ms=3223 fwd=3223 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3229
+TICK ms=3242 fwd=3242 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3248
+TICK ms=3215 fwd=3215 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3221
+TICK ms=3248 fwd=3248 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3253
+TICK ms=3269 fwd=3268 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=5
+HUB ms=3287
+TICK ms=3264 fwd=3264 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3270
+TICK ms=3265 fwd=3264 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=557
+HUB ms=3832
+TICK ms=3236 fwd=3236 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3241
+TICK ms=3288 fwd=3287 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=1
+HUB ms=3293
+TICK ms=3252 fwd=3252 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=1
+HUB ms=3257
+TICK ms=3218 fwd=3217 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3222
+TICK ms=3282 fwd=3282 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=8
+HUB ms=3300
+TICK ms=3286 fwd=3285 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3291
+TICK ms=3249 fwd=3249 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=1
+HUB ms=3255
+TICK ms=3259 fwd=3258 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=531
+HUB ms=3793
+TICK ms=3292 fwd=3291 rows=256 pf=4 pfr=256 dec=0 run=0 pfl=4
+ACCEPT ms=2
+HUB ms=3296
+TICK ms=1764 fwd=1764 rows=125 pf=4 pfr=125 dec=0 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=1775
+TICK ms=233 fwd=230 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=241
+TICK ms=182 fwd=180 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=197
+TICK ms=210 fwd=191 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=231
+TICK ms=231 fwd=223 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=235
+TICK ms=215 fwd=205 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=219
+TICK ms=217 fwd=210 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=221
+TICK ms=226 fwd=223 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=232
+TICK ms=174 fwd=171 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=182
+TICK ms=186 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=199
+TICK ms=202 fwd=199 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=206
+TICK ms=174 fwd=172 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=179
+TICK ms=189 fwd=186 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=193
+TICK ms=187 fwd=181 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=192
+TICK ms=176 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=181
+TICK ms=204 fwd=201 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=208
+TICK ms=187 fwd=184 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=192
+TICK ms=218 fwd=213 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=243
+TICK ms=203 fwd=200 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=208
+TICK ms=208 fwd=206 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=218
+TICK ms=195 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=208
+TICK ms=178 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=184
+TICK ms=268 fwd=265 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=274
+TICK ms=211 fwd=199 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=9
+HUB ms=234
+TICK ms=195 fwd=191 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=200
+TICK ms=176 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=180
+TICK ms=204 fwd=201 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=209
+TICK ms=175 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=186
+TICK ms=202 fwd=200 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=207
+TICK ms=224 fwd=212 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=230
+TICK ms=179 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=184
+TICK ms=219 fwd=212 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=242
+TICK ms=189 fwd=183 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=194
+TICK ms=176 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=181
+TICK ms=179 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=183
+TICK ms=212 fwd=209 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=216
+TICK ms=187 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=195
+TICK ms=177 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=183
+TICK ms=176 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=180
+TICK ms=178 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=182
+TICK ms=180 fwd=177 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=185
+TICK ms=196 fwd=188 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=210
+TICK ms=190 fwd=187 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=195
+TICK ms=224 fwd=221 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=7
+HUB ms=241
+TICK ms=201 fwd=197 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=205
+TICK ms=192 fwd=188 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=196
+TICK ms=186 fwd=183 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=191
+TICK ms=180 fwd=178 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=187
+TICK ms=180 fwd=177 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=184
+TICK ms=221 fwd=219 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=226
+TICK ms=176 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=181
+TICK ms=260 fwd=257 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=265
+TICK ms=173 fwd=171 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=177
+TICK ms=175 fwd=172 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=180
+TICK ms=176 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=180
+TICK ms=243 fwd=240 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=249
+TICK ms=215 fwd=211 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=225
+TICK ms=175 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=190
+TICK ms=182 fwd=182 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=187
+TICK ms=195 fwd=194 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=201
+TICK ms=229 fwd=229 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=235
+TICK ms=176 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=181
+TICK ms=175 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=181
+TICK ms=221 fwd=220 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=231
+TICK ms=172 fwd=172 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=178
+TICK ms=195 fwd=195 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=201
+TICK ms=203 fwd=202 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=209
+TICK ms=220 fwd=219 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=10
+HUB ms=243
+TICK ms=182 fwd=181 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=191
+TICK ms=187 fwd=187 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=192
+TICK ms=197 fwd=196 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=247
+TICK ms=205 fwd=205 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=210
+TICK ms=199 fwd=198 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=203
+TICK ms=174 fwd=172 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=179
+TICK ms=185 fwd=184 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=7
+HUB ms=201
+TICK ms=176 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=181
+TICK ms=220 fwd=220 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=225
+TICK ms=176 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=182
+TICK ms=179 fwd=165 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=331
+HUB ms=615
+TICK ms=187 fwd=186 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=4
+HUB ms=201
+SUBMIT ms=151 prompt=1334 matched=1145
+TICK ms=930 fwd=924 rows=64 pf=1 pfr=62 dec=2 run=2 pfl=1
+ACCEPT ms=110
+HUB ms=1511
+TICK ms=917 fwd=915 rows=64 pf=1 pfr=62 dec=2 run=2 pfl=1
+ACCEPT ms=1
+HUB ms=922
+SUBMIT ms=151 prompt=1296 matched=1131
+TICK ms=1771 fwd=1769 rows=128 pf=2 pfr=126 dec=2 run=2 pfl=2
+ACCEPT ms=2
+HUB ms=2192
+TICK ms=1383 fwd=1383 rows=67 pf=2 pfr=65 dec=2 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=1389
+TICK ms=936 fwd=935 rows=42 pf=1 pfr=39 dec=3 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=940
+TICK ms=174 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=179
+TICK ms=202 fwd=195 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=7
+HUB ms=221
+TICK ms=178 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=183
+TICK ms=180 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=185
+TICK ms=187 fwd=183 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=192
+TICK ms=180 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=185
+TICK ms=216 fwd=211 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=220
+TICK ms=177 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=182
+TICK ms=180 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=184
+TICK ms=204 fwd=200 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=209
+TICK ms=228 fwd=217 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=242
+TICK ms=195 fwd=190 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=200
+TICK ms=207 fwd=203 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=212
+TICK ms=213 fwd=208 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=225
+TICK ms=207 fwd=203 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=211
+TICK ms=212 fwd=194 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=229
+TICK ms=190 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=8
+HUB ms=207
+TICK ms=187 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=199
+TICK ms=182 fwd=178 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=187
+TICK ms=177 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=182
+TICK ms=233 fwd=226 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=238
+TICK ms=191 fwd=182 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=195
+TICK ms=176 fwd=172 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=180
+TICK ms=210 fwd=206 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=214
+TICK ms=206 fwd=202 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=210
+TICK ms=183 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=189
+TICK ms=183 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=187
+TICK ms=186 fwd=175 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=200
+TICK ms=196 fwd=178 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=203
+TICK ms=181 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=185
+TICK ms=217 fwd=213 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=222
+TICK ms=179 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=184
+TICK ms=207 fwd=184 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=8
+HUB ms=233
+TICK ms=223 fwd=192 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=228
+TICK ms=189 fwd=184 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=193
+TICK ms=184 fwd=177 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=189
+TICK ms=178 fwd=173 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=184
+TICK ms=268 fwd=263 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=273
+TICK ms=173 fwd=165 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=125
+HUB ms=393
+TICK ms=210 fwd=202 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=6
+HUB ms=233
+TICK ms=176 fwd=165 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=4
+HUB ms=190
+SUBMIT ms=139 prompt=2211 matched=1131
+TICK ms=930 fwd=925 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=1271
+TICK ms=1026 fwd=982 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=1031
+TICK ms=913 fwd=909 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=918
+TICK ms=910 fwd=907 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=915
+TICK ms=901 fwd=897 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=906
+TICK ms=906 fwd=903 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=910
+TICK ms=934 fwd=930 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=165
+HUB ms=1102
+TICK ms=960 fwd=956 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=965
+TICK ms=905 fwd=901 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=911
+TICK ms=944 fwd=941 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=948
+TICK ms=997 fwd=901 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=5
+HUB ms=1009
+TICK ms=928 fwd=924 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=933
+TICK ms=917 fwd=909 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=922
+TICK ms=913 fwd=911 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=918
+TICK ms=940 fwd=913 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=944
+TICK ms=992 fwd=974 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=117
+HUB ms=1221
+TICK ms=975 fwd=973 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=980
+TICK ms=982 fwd=978 rows=46 pf=1 pfr=43 dec=3 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=986
+TICK ms=180 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=184
+TICK ms=182 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=190
+TICK ms=192 fwd=185 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=197
+TICK ms=189 fwd=181 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=196
+TICK ms=202 fwd=198 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=208
+TICK ms=194 fwd=187 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=198
+TICK ms=194 fwd=190 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=200
+TICK ms=184 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=189
+TICK ms=179 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=185
+TICK ms=205 fwd=201 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=211
+TICK ms=217 fwd=213 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=226
+TICK ms=212 fwd=204 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=219
+TICK ms=193 fwd=185 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=205
+TICK ms=198 fwd=187 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=8
+HUB ms=216
+TICK ms=195 fwd=192 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=203
+TICK ms=202 fwd=200 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=206
+TICK ms=194 fwd=185 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=199
+TICK ms=184 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=189
+TICK ms=202 fwd=198 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=209
+TICK ms=206 fwd=184 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=138
+HUB ms=454
+TICK ms=207 fwd=202 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=2
+HUB ms=213
+SUBMIT ms=125 prompt=2311 matched=1161
+TICK ms=909 fwd=904 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=1270
+TICK ms=944 fwd=940 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=948
+TICK ms=905 fwd=899 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=912
+TICK ms=896 fwd=892 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=900
+TICK ms=908 fwd=904 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=912
+TICK ms=930 fwd=900 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=4
+HUB ms=939
+TICK ms=912 fwd=904 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=84
+HUB ms=1000
+TICK ms=919 fwd=911 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=3
+HUB ms=929
+TICK ms=916 fwd=911 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=4
+HUB ms=925
+TICK ms=924 fwd=920 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=928
+TICK ms=917 fwd=910 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=3
+HUB ms=926
+TICK ms=938 fwd=930 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=942
+TICK ms=940 fwd=929 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=945
+TICK ms=919 fwd=915 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=925
+TICK ms=925 fwd=923 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=88
+HUB ms=1096
+TICK ms=1021 fwd=1015 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=5
+HUB ms=1031
+TICK ms=942 fwd=936 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=946
+TICK ms=911 fwd=905 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=3
+HUB ms=919
+TICK ms=977 fwd=965 rows=55 pf=1 pfr=52 dec=3 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=990
+TICK ms=224 fwd=222 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=229
+TICK ms=195 fwd=183 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=209
+TICK ms=199 fwd=186 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=203
+TICK ms=183 fwd=177 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=188
+TICK ms=212 fwd=207 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=216
+TICK ms=196 fwd=191 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=202
+TICK ms=212 fwd=192 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=7
+HUB ms=234
+TICK ms=225 fwd=197 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=232
+TICK ms=217 fwd=198 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=221
+TICK ms=182 fwd=179 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=187
+TICK ms=192 fwd=184 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=198
+TICK ms=194 fwd=189 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=198
+TICK ms=179 fwd=176 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=184
+TICK ms=221 fwd=216 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=225
+TICK ms=177 fwd=174 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=1
+HUB ms=180
+TICK ms=217 fwd=209 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=244
+TICK ms=214 fwd=211 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=218
+TICK ms=227 fwd=221 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=232
+TICK ms=191 fwd=187 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=3
+HUB ms=198
+TICK ms=206 fwd=193 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=5
+HUB ms=220
+TICK ms=188 fwd=184 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=2
+HUB ms=192
+TICK ms=193 fwd=190 rows=4 pf=0 pfr=0 dec=4 run=4 pfl=0
+ACCEPT ms=4
+HUB ms=204
+TICK ms=191 fwd=184 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=271
+HUB ms=596
+TICK ms=186 fwd=184 rows=3 pf=0 pfr=0 dec=3 run=3 pfl=0
+ACCEPT ms=1
+HUB ms=190
+SUBMIT ms=362 prompt=4683 matched=2273
+TICK ms=937 fwd=934 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=4
+HUB ms=1529
+TICK ms=951 fwd=949 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=3
+HUB ms=958
+TICK ms=913 fwd=909 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=940
+TICK ms=955 fwd=951 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=961
+TICK ms=921 fwd=919 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=139
+HUB ms=1063
+TICK ms=944 fwd=940 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=3
+HUB ms=953
+TICK ms=932 fwd=930 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=4
+HUB ms=940
+TICK ms=940 fwd=934 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=4
+HUB ms=951
+TICK ms=920 fwd=916 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=924
+TICK ms=912 fwd=908 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=917
+TICK ms=929 fwd=923 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=935
+TICK ms=923 fwd=921 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=2
+HUB ms=927
+TICK ms=930 fwd=929 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=1
+HUB ms=935
+TICK ms=910 fwd=909 rows=64 pf=1 pfr=61 dec=3 run=3 pfl=1
+ACCEPT ms=79
+HUB ms=995
+TICK ms=148 fwd=142 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=6
+HUB ms=158
+TICK ms=135 fwd=134 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=143
+TICK ms=167 fwd=166 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=6
+HUB ms=208
+TICK ms=178 fwd=178 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=3
+HUB ms=187
+TICK ms=143 fwd=142 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=3
+HUB ms=152
+TICK ms=139 fwd=138 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=145
+TICK ms=141 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=0
+HUB ms=145
+TICK ms=135 fwd=134 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=3
+HUB ms=151
+TICK ms=146 fwd=146 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=150
+TICK ms=143 fwd=143 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=147
+TICK ms=145 fwd=145 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=153
+TICK ms=138 fwd=138 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=142
+TICK ms=149 fwd=148 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=4
+HUB ms=171
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=144
+TICK ms=138 fwd=137 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=146
+TICK ms=137 fwd=137 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=142
+TICK ms=147 fwd=147 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=151
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=144
+TICK ms=132 fwd=131 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=139
+TICK ms=153 fwd=153 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=184
+TICK ms=140 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=146
+TICK ms=145 fwd=144 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=153
+TICK ms=136 fwd=136 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=143
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=0
+HUB ms=145
+TICK ms=180 fwd=179 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=0
+HUB ms=186
+TICK ms=135 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=143
+TICK ms=133 fwd=133 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=139
+TICK ms=135 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=142
+TICK ms=138 fwd=137 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=146
+TICK ms=147 fwd=147 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=158
+TICK ms=141 fwd=141 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=145
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=143
+TICK ms=149 fwd=149 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=153
+TICK ms=133 fwd=132 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=0
+HUB ms=137
+TICK ms=165 fwd=165 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=173
+TICK ms=131 fwd=131 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=135
+TICK ms=133 fwd=132 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=138
+TICK ms=149 fwd=148 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=153
+TICK ms=132 fwd=131 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=137
+TICK ms=135 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=139
+TICK ms=138 fwd=138 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=142
+TICK ms=142 fwd=141 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=145
+TICK ms=146 fwd=146 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=150
+TICK ms=131 fwd=131 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=184
+TICK ms=133 fwd=133 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=139
+TICK ms=131 fwd=131 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=136
+TICK ms=133 fwd=133 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=143
+TICK ms=170 fwd=168 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=0
+HUB ms=174
+TICK ms=140 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=145
+TICK ms=136 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=141
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=146
+TICK ms=138 fwd=138 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=142
+TICK ms=136 fwd=136 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=141
+TICK ms=145 fwd=145 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=149
+TICK ms=135 fwd=134 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=6
+HUB ms=155
+TICK ms=154 fwd=154 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=188
+TICK ms=145 fwd=144 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=151
+TICK ms=150 fwd=149 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=157
+TICK ms=145 fwd=144 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=149
+TICK ms=137 fwd=136 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=4
+HUB ms=157
+TICK ms=136 fwd=136 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=140
+TICK ms=137 fwd=137 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=144
+TICK ms=151 fwd=150 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=158
+TICK ms=136 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=72
+HUB ms=212
+TICK ms=190 fwd=189 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=201
+TICK ms=141 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=4
+HUB ms=149
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=145
+TICK ms=148 fwd=148 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=154
+TICK ms=141 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=164
+TICK ms=146 fwd=146 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=155
+TICK ms=138 fwd=137 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=147
+TICK ms=144 fwd=143 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=148
+TICK ms=140 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=148
+TICK ms=140 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=3
+HUB ms=160
+TICK ms=139 fwd=138 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=147
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=146
+TICK ms=135 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=143
+TICK ms=135 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=142
+TICK ms=140 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=148
+TICK ms=153 fwd=153 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=157
+TICK ms=135 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=141
+TICK ms=144 fwd=143 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=149
+TICK ms=136 fwd=134 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=143
+TICK ms=146 fwd=146 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=153
+TICK ms=172 fwd=172 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=182
+TICK ms=133 fwd=132 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=148
+TICK ms=131 fwd=130 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=0
+HUB ms=139
+TICK ms=134 fwd=133 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=140
+TICK ms=141 fwd=141 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=148
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=145
+TICK ms=133 fwd=132 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=137
+TICK ms=141 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=149
+TICK ms=133 fwd=132 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=142
+TICK ms=143 fwd=143 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=202
+TICK ms=156 fwd=155 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=163
+TICK ms=141 fwd=140 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=148
+TICK ms=136 fwd=135 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=142
+TICK ms=139 fwd=139 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=1
+HUB ms=162
+TICK ms=154 fwd=153 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=3
+HUB ms=164
+TICK ms=142 fwd=141 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=150
+TICK ms=138 fwd=138 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=143
+TICK ms=149 fwd=149 rows=2 pf=0 pfr=0 dec=2 run=2 pfl=0
+ACCEPT ms=2
+HUB ms=156
+TICK ms=95 fwd=82 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=237
+HUB ms=427
+TICK ms=92 fwd=92 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=98
+TICK ms=78 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=87
+TICK ms=81 fwd=80 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=2
+HUB ms=92
+TICK ms=95 fwd=95 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=114
+TICK ms=106 fwd=105 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=109
+TICK ms=78 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=88
+TICK ms=103 fwd=103 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=107
+TICK ms=82 fwd=81 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=86
+TICK ms=101 fwd=100 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=113
+TICK ms=94 fwd=93 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=100
+TICK ms=79 fwd=79 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=83
+TICK ms=86 fwd=86 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=94
+TICK ms=109 fwd=109 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=167
+TICK ms=79 fwd=79 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=82
+TICK ms=84 fwd=82 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=2
+HUB ms=98
+TICK ms=119 fwd=118 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=133
+TICK ms=91 fwd=91 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=95
+TICK ms=78 fwd=78 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=82
+TICK ms=77 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=89
+TICK ms=82 fwd=81 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=101
+TICK ms=83 fwd=83 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=98
+TICK ms=83 fwd=82 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=2
+HUB ms=98
+TICK ms=87 fwd=87 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=98
+TICK ms=83 fwd=83 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=94
+TICK ms=108 fwd=108 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=112
+TICK ms=77 fwd=76 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=2
+HUB ms=110
+TICK ms=77 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=82
+TICK ms=114 fwd=114 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=118
+TICK ms=79 fwd=78 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=86
+TICK ms=77 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=82
+TICK ms=93 fwd=92 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=96
+TICK ms=79 fwd=78 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=82
+TICK ms=78 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=2
+HUB ms=91
+TICK ms=108 fwd=108 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=113
+TICK ms=77 fwd=77 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=81
+TICK ms=97 fwd=97 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=102
+TICK ms=121 fwd=120 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=137
+TICK ms=88 fwd=88 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=100
+TICK ms=86 fwd=86 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=0
+HUB ms=91
+TICK ms=97 fwd=96 rows=1 pf=0 pfr=0 dec=1 run=1 pfl=0
+ACCEPT ms=1
+HUB ms=111
+ACCEPT ms=117
+HUB ms=194
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=0
+HUB ms=5
+ACCEPT ms=0
+HUB ms=3
+ACCEPT ms=1
+HUB ms=5
+ACCEPT ms=0
+HUB ms=5
+err[runtime.error]: process work was canceled by signal 15
+  http_transport.xsh:682:13
+        match net.wait_ready(readable: reads, listeners: [listener], timeout: 10ms) {
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+err: canceled: process work was canceled by signal 15
+executable: /Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/xinfer-native/xsh/target/release/xsh
+at http_transport.xsh:682:13-682:82
