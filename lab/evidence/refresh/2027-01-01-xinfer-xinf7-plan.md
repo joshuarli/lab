@@ -104,13 +104,17 @@ the gate).
 
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 64K: 297.3 (host load 21-26), 128K: 438.0 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 64K: 379.9, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
-| TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.96 s (2048 of 2261 restored); 16K: 8.27 s (15872 of 16361 restored, tokens equal) — `prefix_cache` session, block 512 | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 64K: 14.1, 128K: 7.05 (438 prefill) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 64K: 23.8, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
-| Concurrency | decode/prefill at 1/2/4 slots | 2K prompt, 8 tokens, batched decode: aggregate decode 12.6 / 17.3 / 31.0 tok/s at n=1/2/4 (serial loop before: ~14 / 11 / 18, flat) | single stream only | n=1/2/4 decode window ≈ 43.6 / 60.5 / 99.9 tok/s, TTFT 0.28 / 0.41 / 1.08 s (warm cache, streamed deltas coalesced: approximate) | ≥ oMLX |
-| Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
-| Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
-| Numerical correctness | prompt/argmax/greedy tokens/probe logits | 32/32 tokens, 0.000 diff at 16K and 128K | reference | not compared here (no probes in HTTP path) | equal within `max(2e-2, 2e-2*abs)` |
+| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max: 16K 67.3, 32K 65.5 (in-place KV, 75a99e6c); 2K 60.2/75.5 (c64/512) | M1 Max: 16K 73.5 | M1 Max: 16K 76.3 suffix-prefill (14313 after 2048 cached) | ≥ oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | M1 Max session path (v2 cache): 2K block 512 3.64 s (2048/2261 matched), block 64 1.03 s (2240/2261); 16K block 512 8.28 s (15872/16361); suffix-dominated | — | M1 Max: 2K 0.54 s, 16K 0.98 s | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | M1 Max: 16K 11.27 (2.78 before in-place KV), 32K 10.55 | M1 Max: 16K 10.0 | M1 Max: ~19-20 warm (deltas coalesced) | ≥ oMLX |
+| Concurrency | decode/prefill at 1/2/4 slots | M1 Max partial (host load 15-40): n=1 6.08, n=2 7.88 tok/s aggregate; sentry idle (pre-in-place): 12.6 / 17.3 / 31.0 | single stream | sentry: ~43.6 / 60.5 / 99.9 aggregate (2K warm; deltas coalesced); m1-max rerun pending | ≥ oMLX |
+| Memory | total footprint, wired, swap | M1 Max 16K: 18.4 GB (32K 19.5 GB) | M1 Max 16K: 18.4 GB | M1 Max: 22 GB peak | ≤ oMLX |
+| Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01; stage3/4/5 GPU gates green on m1-max (v2 cache + in-place KV) | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
+| Numerical correctness | prompt/argmax/greedy tokens/probe logits | M1 Max 16K: exact probes, tokens match its own prior run; 15/32 of MLX BF16 tokens (near-tie, probes 0.000; cross-stack divergence on M1 Max emulated bf16) | reference | not compared here (no probes in HTTP path) | equal within `max(2e-2, 2e-2*abs)` |
+
+Sentry (M5 Max) before the 2027-01-02 host policy — historical, predates the in-place KV buffers:
+prefill 16K 444-457, 32K 376, 64K 297, 128K 438; decode 16K 17.2, 32K 14.1, 64K 14.1, 128K 7.05;
+oMLX 0.8.8: 16K 503 suffix-prefill, decode 23.9 cold / 27.2 warm, 8K warm TTFT 0.32 s, 17 GB idle.
 
 Intermediate checkpoint: at least 90% of same-host plain MLX throughput. Then beat oMLX in
 accepted XSH tasks per hour or memory efficiency without correctness regressions. Long term: an
