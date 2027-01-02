@@ -1216,6 +1216,46 @@ proc settle_step(st: Generation, step: Step) -> Result[Generation, Error] {
   Ok(out)
 }
 
+## Build one greedy decode step for `token` on `cache` and schedule it with tensor.async_eval.
+## The step's argmax and logits tensors are in flight; read them with step_argmax / step_logits.
+export proc step_from_token(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                            token: Int, cache: Cache, device: Str) -> Result[Step, Error] {
+  if token < 0 or token >= cfg.vocab_size {
+    return Err(error.failure("token-range"))
+  }
+  let token_t = tensor.from_u32([1], [token], device)?
+  let step = forward_step_device(cfg, quant, weights, token_t, cache, device)?
+  tensor.async_eval([step.logits, step.argmax])?
+  Ok(step)
+}
+
+## Schedule the next greedy step from a step's device argmax without a host round trip.
+export proc step_from_argmax(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                             prev: Step, device: Str) -> Result[Step, Error] {
+  let next = forward_step_device(cfg, quant, weights, prev.argmax, prev.cache, device)?
+  tensor.async_eval([next.logits, next.argmax])?
+  Ok(next)
+}
+
+## Wait for a step's own argmax and read the greedy token to the host.
+export proc step_argmax(step: Step) -> Result[Int, Error] {
+  tensor.wait(step.argmax)?
+  Ok(tensor.read_u32(step.argmax)?.get(0)?)
+}
+
+## Materialize a step's logits row as host floats.
+export proc step_logits(step: Step) -> Result[List[Float], Error] {
+  tensor.wait(step.logits)?
+  tensor.read_f32(step.logits)
+}
+
+## Release a step's argmax and logits tensors; the step's cache stays live for its owner.
+export proc step_release(step: Step) -> Result[Unit, Error] {
+  tensor.close(step.argmax)?
+  tensor.close(step.logits)?
+  Ok(())
+}
+
 ## Pipelined greedy decode: step i+1's graph is built from step i's device argmax and scheduled
 ## with tensor.async_eval before waiting for step i's argmax, so the ~15 ms host graph build
 ## overlaps the ~68 ms GPU step; the next token stays a device array (take on the quantized
