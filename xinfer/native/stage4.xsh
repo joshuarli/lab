@@ -191,6 +191,21 @@ if dev == "cpu" {
     emit("request.submit." + name, submitted.code)?
   }
 
+  ## Think-splitter UTF-8 identity: multi-byte text split across deltas, including a suffix
+  ## starting inside a UTF-8 character, and a think marker split across chunks.
+  var tf_state = server.ThinkState(open: false, pending: "")
+  let tf_chunks = ["to=user reasoning héllo — ", "世界 done", " more é<thi", "nk>inside — 世", "</think>after é"]
+  for i in range(tf_chunks.len()) {
+    let fed = server.think_feed(tf_state, tf_chunks.get(i)?)?
+    tf_state = fed.state
+    emit(f"thinkutf8.{i}.deltas", fed.deltas)?
+  }
+  emit("thinkutf8.pending", tf_state.pending)?
+  ## Tool-call extraction with a multi-byte header before the recipient marker.
+  let tf_tools: List[generation.ToolDef] = []
+  let tf_raw = "<|start|>é to=bash<|message|><atem:invoke name=\"bash\"><atem:parameter name=\"command\">ls</atem:parameter></atem:invoke>"
+  emit("thinkutf8.invokes", server.extract_tool_calls(tf_raw, "req", tf_tools)?)?
+
   ## Admission identity.
   let zero = match admission.start(0) {
     Err(e) => e.message,

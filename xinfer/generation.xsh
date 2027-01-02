@@ -235,7 +235,7 @@ pure recipient_from_head(head: Str) -> Str? {
   let n = head.byte_len()
   var start = 0
   while start + 3 <= n {
-    if head.byte_slice(start, 3) == "to=" {
+    if bytes_prefix_eq("to=", head, start, 3) {
       var boundary = start == 0
       if start > 0 {
         let before = head.byte_at(start - 1) ?? 0
@@ -1173,9 +1173,8 @@ proc stop_suffix_len(text: Str, stops: List[Str]) -> Int {
   }
   var size = max_len
   while size > 0 {
-    let suffix = text.byte_slice(n - size, size)
     for stop in stops {
-      if stop.byte_len() >= size and stop.starts_with(suffix) {
+      if stop.byte_len() >= size and bytes_prefix_eq(stop, text, n - size, size) {
         return size
       }
     }

@@ -666,6 +666,19 @@ proc push_delta(deltas: List[ThinkDelta], kind: Str, text: Str) -> List[ThinkDel
   }
 }
 
+# True when `marker`'s first `count` bytes equal `text`'s bytes at `start`; never slices
+# `text`, so a suffix starting inside a multi-byte UTF-8 character is handled safely.
+pure marker_prefix_at(marker: Str, text: Str, start: Int, count: Int) -> Bool {
+  var i = 0
+  while i < count {
+    if (marker.byte_at(i) ?? -1) != (text.byte_at(start + i) ?? -2) {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
 ## Split one visible-stream delta into reasoning and content deltas.
 export proc think_feed(state: ThinkState, text: Str) -> Result[ThinkFeed, Error] {
   let open_marker = "<think>"
@@ -705,8 +718,8 @@ export proc think_feed(state: ThinkState, text: Str) -> Result[ThinkFeed, Error]
   }
   var size = max_len
   while size > 0 and keep == 0 {
-    let suffix = buffer.byte_slice(n - size, size)
-    if open_marker.starts_with(suffix) or close_marker.starts_with(suffix) {
+    if marker_prefix_at(open_marker, buffer, n - size, size)
+       or marker_prefix_at(close_marker, buffer, n - size, size) {
       keep = size
     }
     size -= 1
@@ -722,7 +735,7 @@ proc to_recipient(head: Str) -> Str? {
   let n = head.byte_len()
   var start = 0
   while start + 3 <= n {
-    if head.byte_slice(start, 3) == "to=" {
+    if marker_prefix_at("to=", head, start, 3) {
       var boundary = start == 0
       if start > 0 {
         let before = head.byte_at(start - 1) ?? 0

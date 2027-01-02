@@ -1726,6 +1726,7 @@ def check_cpu(records: dict, directory: Path) -> int:
     rep = Report()
     groups = [
         ("4/synthetic/request", lambda: run_request(records, rep, directory)),
+        ("4/synthetic/think-utf8", lambda: run_think_utf8(records, rep)),
         ("4/synthetic/admission", lambda: run_admission(records, rep, directory)),
         ("4/synthetic/bounds", lambda: run_bounds(records, rep, directory)),
         ("4/synthetic/scheduler", lambda: run_scheduler(records, rep, directory)),
@@ -1743,6 +1744,22 @@ def check_cpu(records: dict, directory: Path) -> int:
             print(f"FAIL {name}: oracle error: {exc!r}")
             rep.failures[name] = rep.failures.get(name, 0) + 1
     return finish(rep, names)
+
+
+def run_think_utf8(records: dict, rep: Report) -> None:
+    """Think-splitter UTF-8 identity: multi-byte text split across deltas."""
+    group = "4/synthetic/think-utf8"
+    chunks = ["to=user reasoning h\u00e9llo \u2014 ", "\u4e16\u754c done", " more \u00e9<thi",
+              "nk>inside \u2014 \u4e16", "</think>after \u00e9"]
+    state = {"open": False, "pending": ""}
+    for i, chunk in enumerate(chunks):
+        state, deltas = think_feed(state, chunk)
+        want = [{"kind": kind, "text": text} for kind, text in deltas]
+        rep.check(group, f"{i}.deltas", records.get(f"thinkutf8.{i}.deltas"), want)
+    rep.check(group, "pending", records.get("thinkutf8.pending"), state["pending"])
+    raw = "<|start|>é to=bash<|message|><atem:invoke name=\"bash\"><atem:parameter name=\"command\">ls</atem:parameter></atem:invoke>"
+    rep.check(group, "invokes", records.get("thinkutf8.invokes"),
+              extract_tool_calls(raw, "req", []))
 
 
 def run_multi_turn(records: dict, rep: Report, directory: Path, group: str, dev: str) -> None:

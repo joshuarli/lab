@@ -248,8 +248,13 @@ X6=/Users/josh/repos/lab/.work/wt/xinfer-7/.work/tmp/x6
 sh "$W/xinfer/native/rss_guard.sh" 24576 "$OUTDIR/server-peak.kb" \
   /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off \
   "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" 8077 \
-  64 100000000 2048 8 64 512 4096
+  100000000 100000000 2048 8 512 512 4096 4
 ```
+
+(argv: max_chats, max_steps, guard_floor_mb, guard_sample_every, cache_block 512 =
+the hot-cache default, cache_blocks 512, cache_hot_mb 4096, slots 4 matching oMLX
+`--max-concurrent-requests 4`; `serve_glimmer` gained the optional slots argv 10 in
+`e36402c6`. The earlier draft pinned block 64 and the server's one-slot default.)
 
 **oMLX 0.8.8 control arm** (`2027-01-02-xinfer-workload-omlx.sh`, exact reference
 flags):
@@ -282,7 +287,7 @@ protected window (one GPU arm at a time) and record 1-min load.
   --base-url http://127.0.0.1:PORT \
   --model Muse-Glimmer-1.5-30B-oQ4e \
   --tasks-file /path/to/2027-01-02-xinfer-workload-tasks.json \
-  --out "$OUTDIR" --label xinfer-hot4096-b64 \
+  --out "$OUTDIR" --label xinfer-hot4096-b512-s4 \
   --n 4 --wall-seconds 1200 \
   --server-pid "$SERVER_PID" --peak-rss-file "$OUTDIR/server-peak.kb" \
   --toolbin "$K/xsh/target/release" --tool-lib "$K/mlx/lib"
