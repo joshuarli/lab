@@ -1,1 +1,21 @@
-{"capabilities":[],"done_when":["xinfer matches oMLX 0.8.8 on prefill/TTFT (cold+warm), decode tok/s (2K-128K), concurrency 1/2/4, footprint, reliability and numerical correctness on the same host, or a measured blocker is recorded per front.","Every number in the per-front table is backed by a committed evidence file and a same-host run."],"kind":"ticket","priority":"P1","problem":"oMLX 0.8.8 on the same host is faster than xinfer on prefill (503 vs 287 tok/s at 16K) and decode (24-27 vs 8.0 tok/s at 16K); the per-front table in the XINF-7 plan lists xinfer/MLX/oMLX numbers and gaps.","recommendation":"Close the three-way table front by front with short, cheap runs. State (2027-01-02 03:35Z, m1-max = inference host, sentry = builds/CPU gates/docs). Focus (principal 03:30Z): xinfer to oMLX parity on Glimmer oQ4e only — model tournament (lane D: Puli etc.) parked. m1-max same-host 16K c64: xinfer 67.3 prefill / 11.27 decode vs MLX BF16 73.5 / 10.0 and oMLX 0.8.8 76.3 suffix-prefill / ~19-20 decode; 32K 65.5/10.55. Decode split on m1-max (decprof_fast, zero caches, real weights): build 14-15 ms, eval+read 75-111 ms at 16K (71-84 at 2K) — eval is 85% and at plain-MLX parity; oMLX's edge is custom Metal kernels. Landed: in-place KV buffers (75a99e6c), prefix v2 (d28cdc89), HTTP serve path uses prefix cache with block 64 default (0c5d20de; warm HTTP 2K 3.9-4.7 s vs cold 63 s at load ~18), stage4/5 GPU gates re-run on m1-max OK. Cleanup on m1-max done (oMLX cache/src removed, kit slimmed, scratch removed, oMLX model symlinked to worktree model; 1.29 GiB freed, 51.4M KB free; disk 95% from other agents). Open: 128K arm on m1-max, clean concurrency table + oMLX conc when load allows, reliability re-run, eval-kernel lever for oMLX parity, XSH native-lex next gates (Float, map.empty/set, rest, typed matches).","ref":{"id":"LABS-15","repo":"joshuarli/lab"},"scope":["xinfer"],"state":"open","title":"Lane B: reach oMLX 0.8.8 parity on the admitted Glimmer profile (primary XINF-7 milestone)","version":2}
+{
+ "capabilities": [],
+ "done_when": [
+  "xinfer matches oMLX 0.8.8 on prefill/TTFT (cold+warm), decode tok/s (2K-128K), concurrency 1/2/4, footprint, reliability and numerical correctness on the same host, or a measured blocker is recorded per front.",
+  "Every number in the per-front table is backed by a committed evidence file and a same-host run."
+ ],
+ "kind": "ticket",
+ "priority": "P1",
+ "problem": "oMLX 0.8.8 on the same host is faster than xinfer on prefill (503 vs 287 tok/s at 16K) and decode (24-27 vs 8.0 tok/s at 16K); the per-front table in the XINF-7 plan lists xinfer/MLX/oMLX numbers and gaps.",
+ "recommendation": "Close the three-way table front by front with short, cheap runs. State (2027-01-02 04:00Z, m1-max = inference host, sentry = builds/CPU gates/docs). Focus (principal 03:30Z): xinfer to oMLX parity on Glimmer oQ4e only \u2014 model tournament parked. CORRECTED DECODE REFERENCE (d56deea5, same window load 7-10, one shared libmlx.dylib): oMLX 0.8.8 server decode 61.3 ms/token at 2K (16.4 tok/s) / 61.9 ms at 16K (16.1); the earlier ~19-20 tok/s was the coalesced client delta. Stock MLX serial 64.0/68.0, pipelined 60.4/64.6. xinfer 82.9/85.0 ms = ~15 ms serial XSH graph build + ~5-6 ms sliding KV copies + ~4 ms norms + SDPA 1.36x on full layers at 16K; qmm at stock parity; oMLX runs no custom Glimmer decode kernels. Landed: in-place KV buffers (75a99e6c), prefix v2 (d28cdc89), HTTP serve path uses prefix cache block 64 (0c5d20de; warm HTTP 2K 3.9 s vs cold 63 s), stage4/5 GPU gates re-run on m1-max OK, m1-max cleanup done. Active: levers worker \u2014 (1) async-eval pipeline + device token gather ~15 ms, (2) in-place rotating sliding KV ~6 ms, (3) norm parity (mx_fast_rms_norm) ~4-5 ms. Open: 128K arm on m1-max, clean concurrency table, reliability re-run, eval-kernel lever, XSH native-lex next gates (Float, map.empty/set, rest, typed matches).",
+ "ref": {
+  "id": "LABS-15",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "open",
+ "title": "Lane B: reach oMLX 0.8.8 parity on the admitted Glimmer profile (primary XINF-7 milestone)",
+ "version": 2
+}
