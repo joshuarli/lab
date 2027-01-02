@@ -857,8 +857,23 @@ load 3.1-7.2): xinfer hot streaming first-delta 930 ms n=1, 970/1729 n=2, 2270-3
 non-streaming completion 7.22/7.56/7.54 agg tok/s vs hot off 4.85/4.89/4.73 and oMLX 12.01/12.38/
 14.30 (55-63% of oMLX; first token 2.1-2.4x); hot cache+tail cuts xinfer latency 1.5x. Memory
 with hot on at 16K: 20.0 GB peak footprint vs oMLX 21.0 GB, cap 24.6 GB. LABS-16 done_when met
-(decomposition recorded); the residual warm/concurrency gap is the server decode/request path
-(host-logit decode tick, block-64 per-request build) and is the next LABS-17/LABS-15 lever.
+(decomposition recorded). **Server-path follow-up** (2027-01-02 10:58-11:17Z, m1-max, load
+1.5-5.2, commits `26ef4a5f`/`e8276ff2`/`ef34b3fc`,
+[evidence](../lab/evidence/refresh/2027-01-02-xinfer-server-path-m1max.md)): block 512 is now
+the `serve_glimmer` default when the hot cache is on (argv 7 still selects block 64; 16K b64
+submit was tokenize 342 ms + restore 217 ms for 255 blocks; block 512 cuts to 31 blocks and
+keeps the hot tail): warm TTFT HTTP **2K 0.679 s, 16K 1.176 s** (warm2 0.689/1.033), block 64
+1.038/3.324, hot off b64 1.303/2.525; oMLX same window 0.399/0.552 (earlier 0.75/0.90,
+0.42/0.64) = 1.70x/2.13x, 16K 1.15-1.47x vs the earlier oMLX window. Matched HTTP concurrency
+2K/8 tokens: **7.70/7.95/8.16 agg tok/s** vs oMLX 11.57/11.29/12.19 = 66-67% (was 55-63%),
+first delta 737 ms vs 402 (was 930). Pipelined device-step server decode (single greedy lane
+keeps its step on the device, async_eval one step ahead, logits tensor in the slot) was exact
+and faster in-tick (2K 83→67 ms) but slower to first delta end-to-end (A/B 971→1426 ms warm) and
+was reverted. Hub/guard overhead measured: accept 1-2 ms, retire 0-1 ms, guard sampling 0 on
+macOS (`system.memory` returns zeros, never limits). Memory 20.0 GB peak vs oMLX 21.0 GB, cap
+24.6 GB. Sentry CPU gates (check, stage1-5, http 23, template 42, bf16, sdpa, memory_guard,
+ceiling) and m1-max Metal stage3/4/5 green. Remaining gap: tokenize (~0.1-0.34 s), restore build,
+first tick and hub framing; next LABS-17 workload milestone.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.

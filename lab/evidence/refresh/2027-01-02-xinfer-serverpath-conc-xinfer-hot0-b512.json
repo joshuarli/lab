@@ -1,0 +1,230 @@
+{
+ "url": "http://127.0.0.1:8080",
+ "prompt": "2k",
+ "tokens": 8,
+ "cases": {
+  "stream_n1": {
+   "n": 1,
+   "stream": true,
+   "wall_ms": 4320,
+   "tokens_total": 8,
+   "per_request": [
+    {
+     "stream": true,
+     "started": 4511.3649,
+     "first": 4515.3491,
+     "last": 4515.6851,
+     "ended": 4515.6852,
+     "ttft_ms": 3984,
+     "first_to_last_ms": 336,
+     "total_ms": 4320,
+     "deltas": 5,
+     "tokens": 8
+    }
+   ],
+   "ttft_ms": [
+    3984
+   ],
+   "ttft_max_ms": 3984,
+   "agg_decode_tps_wall": 20.82,
+   "decode_span_ms": 336,
+   "agg_decode_tps_span": 20.83
+  },
+  "stream_n2": {
+   "n": 2,
+   "stream": true,
+   "wall_ms": 8718,
+   "tokens_total": 16,
+   "per_request": [
+    {
+     "stream": true,
+     "started": 4515.6856,
+     "first": 4524.0625,
+     "last": 4524.4039,
+     "ended": 4524.404,
+     "ttft_ms": 8377,
+     "first_to_last_ms": 341,
+     "total_ms": 8718,
+     "deltas": 5,
+     "tokens": 8
+    },
+    {
+     "stream": true,
+     "started": 4515.6858,
+     "first": 4519.9409,
+     "last": 4520.2901,
+     "ended": 4520.2902,
+     "ttft_ms": 4255,
+     "first_to_last_ms": 349,
+     "total_ms": 4604,
+     "deltas": 5,
+     "tokens": 8
+    }
+   ],
+   "ttft_ms": [
+    8377,
+    4255
+   ],
+   "ttft_max_ms": 8377,
+   "agg_decode_tps_wall": 41.01,
+   "decode_span_ms": 4463,
+   "agg_decode_tps_span": 3.14
+  },
+  "stream_n4": {
+   "n": 4,
+   "stream": true,
+   "wall_ms": 17322,
+   "tokens_total": 32,
+   "per_request": [
+    {
+     "stream": true,
+     "started": 4524.4043,
+     "first": 4533.2191,
+     "last": 4533.5527,
+     "ended": 4533.5528,
+     "ttft_ms": 8815,
+     "first_to_last_ms": 334,
+     "total_ms": 9148,
+     "deltas": 5,
+     "tokens": 8
+    },
+    {
+     "stream": true,
+     "started": 4524.4045,
+     "first": 4529.115,
+     "last": 4529.4586,
+     "ended": 4529.4586,
+     "ttft_ms": 4711,
+     "first_to_last_ms": 344,
+     "total_ms": 5054,
+     "deltas": 5,
+     "tokens": 8
+    },
+    {
+     "stream": true,
+     "started": 4524.4047,
+     "first": 4537.2677,
+     "last": 4537.616,
+     "ended": 4537.6161,
+     "ttft_ms": 12863,
+     "first_to_last_ms": 348,
+     "total_ms": 13211,
+     "deltas": 5,
+     "tokens": 8
+    },
+    {
+     "stream": true,
+     "started": 4524.4048,
+     "first": 4541.3686,
+     "last": 4541.7265,
+     "ended": 4541.7265,
+     "ttft_ms": 16964,
+     "first_to_last_ms": 358,
+     "total_ms": 17322,
+     "deltas": 5,
+     "tokens": 8
+    }
+   ],
+   "ttft_ms": [
+    8815,
+    4711,
+    12863,
+    16964
+   ],
+   "ttft_max_ms": 16964,
+   "agg_decode_tps_wall": 78.17,
+   "decode_span_ms": 12611,
+   "agg_decode_tps_span": 2.22
+  },
+  "plain_n1": {
+   "n": 1,
+   "stream": false,
+   "wall_ms": 4322,
+   "tokens_total": 8,
+   "per_request": [
+    {
+     "stream": false,
+     "started": 4541.727,
+     "ended": 4546.0489,
+     "total_ms": 4322,
+     "tokens": 8
+    }
+   ],
+   "total_ms": [
+    4322
+   ],
+   "agg_tps": 1.85
+  },
+  "plain_n2": {
+   "n": 2,
+   "stream": false,
+   "wall_ms": 8674,
+   "tokens_total": 16,
+   "per_request": [
+    {
+     "stream": false,
+     "started": 4546.0492,
+     "ended": 4554.7234,
+     "total_ms": 8674,
+     "tokens": 8
+    },
+    {
+     "stream": false,
+     "started": 4546.0493,
+     "ended": 4550.6394,
+     "total_ms": 4590,
+     "tokens": 8
+    }
+   ],
+   "total_ms": [
+    8674,
+    4590
+   ],
+   "agg_tps": 1.84
+  },
+  "plain_n4": {
+   "n": 4,
+   "stream": false,
+   "wall_ms": 17478,
+   "tokens_total": 32,
+   "per_request": [
+    {
+     "stream": false,
+     "started": 4554.7238,
+     "ended": 4568.1097,
+     "total_ms": 13386,
+     "tokens": 8
+    },
+    {
+     "stream": false,
+     "started": 4554.724,
+     "ended": 4559.8856,
+     "total_ms": 5162,
+     "tokens": 8
+    },
+    {
+     "stream": false,
+     "started": 4554.7242,
+     "ended": 4563.9922,
+     "total_ms": 9268,
+     "tokens": 8
+    },
+    {
+     "stream": false,
+     "started": 4554.7244,
+     "ended": 4572.2022,
+     "total_ms": 17478,
+     "tokens": 8
+    }
+   ],
+   "total_ms": [
+    13386,
+    5162,
+    9268,
+    17478
+   ],
+   "agg_tps": 1.83
+  }
+ },
+ "warmup_completion_tokens": 1
+}

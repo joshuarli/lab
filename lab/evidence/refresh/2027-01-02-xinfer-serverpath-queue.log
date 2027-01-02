@@ -1,0 +1,21 @@
+== warm-default-2k start 10:58:27 load { 4.94 3.43 3.79 }
+== warm-default-2k rc=0 end 10:59:07 load { 3.94 3.40 3.75 }
+== warm-default-16k start 10:59:07 load { 3.94 3.40 3.75 }
+== warm-default-16k rc=0 end 11:03:21 load { 4.99 3.99 3.89 }
+== warm-b64-hot4096-2k start 11:03:21 load { 4.99 3.99 3.89 }
+== warm-b64-hot4096-2k rc=0 end 11:04:03 load { 5.24 4.18 3.96 }
+== warm-b64-hot4096-16k start 11:04:03 load { 5.24 4.18 3.96 }
+== warm-b64-hot4096-16k rc=0 end 11:08:38 load { 4.44 4.16 3.98 }
+== warm-b64-hot0-2k start 11:08:38 load { 4.44 4.16 3.98 }
+== warm-b64-hot0-2k rc=0 end 11:09:21 load { 2.89 3.81 3.86 }
+== warm-b64-hot0-16k start 11:09:21 load { 2.89 3.81 3.86 }
+== warm-b64-hot0-16k rc=0 end 11:13:48 load { 3.94 3.72 3.78 }
+== conc-hot4096-b512 start 11:13:48 load { 3.94 3.72 3.78 }
+== conc-hot4096-b512 rc=0 end 11:14:40 load { 3.98 3.80 3.81 }
+== conc-hot0-b512 start 11:14:40 load { 3.98 3.80 3.81 }
+== conc-hot0-b512 rc=0 end 11:16:18 load { 3.02 3.36 3.62 }
+== conc-hot4096-b64 start 11:16:18 load { 3.02 3.36 3.62 }
+== conc-hot4096-b64 rc=0 end 11:17:13 load { 2.80 3.23 3.55 }
+== omlx start 11:17:13 load { 2.80 3.23 3.55 }
+== omlx rc=0 end 11:17:42 load { 2.80 3.19 3.53 }
+QUEUE_DONE 11:17:42

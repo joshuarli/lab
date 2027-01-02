@@ -1,0 +1,64 @@
+{
+ "evidence": "2027-01-02-xinfer-server-path-m1max.md",
+ "request": "c8dc36b2-5bef-44da-aab4-f337c8b669ad",
+ "ticket": "LABS-16 residual",
+ "commits": ["26ef4a5f", "e8276ff2", "ef34b3fc"],
+ "build_m1max": "ef34b3fc",
+ "warm_ttft_http_s": {
+  "window": "10:58-11:17Z",
+  "load1_range": [1.5, 5.2],
+  "probe": "cold/warm/warm2 identical streaming requests, 8 tokens, first streamed delta",
+  "xinfer_ef34b3fc": {
+   "default_b512_hot4096_2k": {"cold": 32.92, "warm": 0.679, "warm2": 0.689},
+   "default_b512_hot4096_16k": {"cold": 242.83, "warm": 1.176, "warm2": 1.033},
+   "b64_hot4096_2k": {"cold": 33.50, "warm": 1.038, "warm2": 0.729},
+   "b64_hot4096_16k": {"cold": 248.05, "warm": 3.324, "warm2": 3.313},
+   "b64_hot0_2k": {"warm": 1.303, "warm2": 1.323},
+   "b64_hot0_16k": {"cold": 248.23, "warm": 2.525, "warm2": 3.392}
+  },
+  "earlier_labs16_window": {
+   "xinfer_b512_hot4096_2k": 0.707, "xinfer_b512_hot4096_16k": 1.320,
+   "xinfer_b64_hot4096_2k": 1.029, "xinfer_b64_hot4096_16k": 2.877
+  },
+  "omlx_0_8_8_same_window": {
+   "2k_warm_client_ttft": 0.399, "2k_server_time_to_first_token": 0.21,
+   "16k_warm_client_ttft": 0.552, "16k_server_time_to_first_token": 0.32,
+   "cached": [[2259, 2261], [16359, 16361]]
+  }
+ },
+ "concurrency_http_2k_8tok": {
+  "window": "11:13-11:17Z",
+  "load1_range": [2.7, 4.0],
+  "method": "one 1-token non-stream warmup; n=1/2/4 concurrent streaming (delta timestamps) then non-streaming completions (usage tokens, client wall)",
+  "xinfer_b512_hot4096": {
+   "stream_ttft_ms": {"n1": [737], "n2": [1662, 897], "n4": [1343, 3606, 2097, 2853]},
+   "plain_wall_ms": {"n1": 1039, "n2": 2012, "n4": 3920},
+   "plain_agg_tps": {"n1": 7.70, "n2": 7.95, "n4": 8.16}
+  },
+  "xinfer_b512_hot0": {
+   "stream_ttft_ms": {"n1": [3984], "n2": [8377, 4255], "n4": [8815, 4711, 12863, 16964]},
+   "plain_wall_ms": {"n1": 4322, "n2": 8674, "n4": 17478},
+   "plain_agg_tps": {"n1": 1.85, "n2": 1.84, "n4": 1.83}
+  },
+  "xinfer_b64_hot4096": {
+   "stream_ttft_ms": {"n1": [987], "n2": [1729, 950], "n4": [3746, 2178, 1395, 2965]},
+   "plain_wall_ms": {"n1": 1070, "n2": 2064, "n4": 4140},
+   "plain_agg_tps": {"n1": 7.47, "n2": 7.75, "n4": 7.73}
+  },
+  "omlx_0_8_8": {
+   "stream_ttft_ms": {"n1": [402], "n2": [776, 885], "n4": [1373, 1506, 1681, 1817]},
+   "plain_wall_ms": {"n1": 692, "n2": 1417, "n4": 2625},
+   "plain_agg_tps": {"n1": 11.57, "n2": 11.29, "n4": 12.19}
+  }
+ },
+ "memory_mb": {
+  "warm_peak": 20480, "conc_peak": 19456, "cap_mb": 24576,
+  "omlx_same_window_peak_kb": 22020096
+ },
+ "submit_breakdown_16k_b64_ms": {"parse": 0, "tokenize": 342, "lookup": 21, "restore": 217, "submit_restored": 22, "total": 602, "hash_chain": 15, "first_tick": 1176},
+ "pipelined_server_tick_ab_2k_b64": {"old_warm": 0.971, "old_warm2": 0.733, "new_warm": 1.426, "new_warm2": 1.181},
+ "gates": {
+  "sentry_cpu": ["check", "stage1", "stage2", "stage3", "stage4", "stage5", "http_transport 23", "template 42", "glimmer_bf16", "tensor_sdpa", "memory_guard", "ceiling"],
+  "m1max_metal": ["stage3 gpu", "stage4 gpu", "stage5 gpu"]
+ }
+}

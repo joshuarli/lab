@@ -1,6 +1,6 @@
 #!/bin/sh
 # Warm-TTFT HTTP arm on m1-max with the hot-cache xinfer build (serve_glimmer + prefix cache).
-# usage: warm.sh BLOCK BLOCKS HOT_MB REPEATS TOKENS OUTDIR [PORT]
+# usage: warm.sh BLOCK|default BLOCKS HOT_MB REPEATS TOKENS OUTDIR [PORT]
 set -eu
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 W=/Users/josh/repos/lab/.work/wt/xinfer-levers
@@ -20,8 +20,13 @@ cd "$run"
 export DYLD_LIBRARY_PATH=$K/mlx/lib XSH_PREPARED_CACHE=off
 $K/xsh/target/release/xsht check serve_glimmer.xsh
 peakfile="$OUTDIR/peak-b${BLOCK}-hot${HOT_MB}.kb"
-sh "$W/xinfer/native/rss_guard.sh" 24576 "$peakfile" \
-  /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 3 100000000 2048 8 "$BLOCK" "$BLOCKS" "$HOT_MB" > server.log 2>&1 &
+if [ "$BLOCK" = default ]; then
+  sh "$W/xinfer/native/rss_guard.sh" 24576 "$peakfile" \
+    /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 3 100000000 2048 8 > server.log 2>&1 &
+else
+  sh "$W/xinfer/native/rss_guard.sh" 24576 "$peakfile" \
+    /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 3 100000000 2048 8 "$BLOCK" "$BLOCKS" "$HOT_MB" > server.log 2>&1 &
+fi
 gpid=$!
 i=0; ready=0
 while [ $i -lt 120 ]; do
