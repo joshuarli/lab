@@ -165,5 +165,6 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   emit(f"exact.offset{offset}.last_token_equal", result.greedy == token)?
   emit(f"exact.offset{offset}.logits_max_diff", max_diff(serial_logits, result.logits))?
   emit(f"exact.offset{offset}.logits_len", result.logits.len())?
+  emit(f"out.offset{offset}.logits_head", [result.logits.get(0)?, result.logits.get(1)?, result.logits.get(2)?, result.logits.get(3)?])?
   Ok(())
 }

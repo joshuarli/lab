@@ -262,15 +262,6 @@ proc max_block_bytes(cfg: glimmer.Config, block_size: Int) -> Result[Int, Error]
   Ok(header + positions * width * 8 + CHECKSUM_BYTES)
 }
 
-proc tensor_le_bytes(source: Tensor, start: Int, count: Int) -> Result[Bytes, Error] {
-  if start < 0 or count < 1 {
-    return Err(error.failure("cache-shape"))
-  }
-  let piece = tensor.slice(source, 0, start, start + count)?
-  tensor.eval(piece)?
-  tensor.to_le_bytes(piece)
-}
-
 # Head-first full-attention cache [kv_heads, length, dim]: slice positions on axis 1 and lay the
 # block payload out position-major ([count, kv_heads, dim]) like the sliding-layer payloads.
 proc tensor_le_bytes_hf(source: Tensor, start: Int, count: Int) -> Result[Bytes, Error] {
@@ -281,6 +272,42 @@ proc tensor_le_bytes_hf(source: Tensor, start: Int, count: Int) -> Result[Bytes,
   let ordered = tensor.transpose(piece, [1, 0, 2])?
   tensor.eval(ordered)?
   tensor.to_le_bytes(ordered)
+}
+
+# Position-major bytes of the last `count` positions (ending at `offset`) of a sliding ring
+# [kv_heads, window, dim], whose slot for absolute position p is p % window.
+proc ring_tail_bytes(ring: Tensor, offset: Int, count: Int, window: Int) -> Result[Bytes, Error] {
+  if count < 1 or count > window or offset < count {
+    return Err(error.failure("cache-shape"))
+  }
+  let start = (offset - count) % window
+  let first = smaller(count, window - start)
+  var hf = tensor.slice(ring, 1, start, start + first)?
+  if first < count {
+    let rest = tensor.slice(ring, 1, 0, count - first)?
+    hf = tensor.concatenate([hf, rest], 1)?
+  }
+  let ordered = tensor.transpose(hf, [1, 0, 2])?
+  tensor.eval(ordered)?
+  tensor.to_le_bytes(ordered)
+}
+
+# Head-first ring [kv_heads, window, dim] holding the temporal window rows [take, kv_heads, dim]
+# of positions end-take..end-1 at their absolute slots p % window.
+proc ring_from_temporal(temporal: Tensor, take: Int, end: Int, kv_heads: Int, window: Int,
+                        dim: Int, dtype: Str, device: Str) -> Result[Tensor, Error] {
+  let hf = tensor.transpose(temporal, [1, 0, 2])?
+  if take < window {
+    let ring = tensor.zeros([kv_heads, window, dim], dtype, device)?
+    tensor.kv_append(ring, hf, 1, 0)?
+    return Ok(ring)
+  }
+  let shift = end % window
+  if shift == 0 {
+    return Ok(hf)
+  }
+  tensor.concatenate([tensor.slice(hf, 1, window - shift, window)?,
+                      tensor.slice(hf, 1, 0, window - shift)?], 1)
 }
 
 proc descriptor_bytes(cfg: glimmer.Config, layer: LayerData, kind: Int) -> Result[Bytes, Error] {
@@ -945,7 +972,11 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
         kt = tensor.slice(kt, 0, collected - take, collected)?
         vt = tensor.slice(vt, 0, collected - take, collected)?
       }
-      layers += [generation.LayerCache(keys: kt, values: vt, length: take)]
+      # Sliding caches are head-first rings [kv_heads, window, dim]; the restored window rows are
+      # positions matched-take .. matched-1 and sit at their absolute slots p % window.
+      let ring_k = ring_from_temporal(kt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
+      let ring_v = ring_from_temporal(vt, take, matched, kv_heads, window, head_dim, cfg.dtype, device)?
+      layers += [generation.LayerCache(keys: ring_k, values: ring_v, length: take)]
     }
   }
   var s = store
@@ -979,9 +1010,8 @@ export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: In
     let keys = maybe_keys
     let values = maybe_values
     let take = smaller(layer.length, block_size)
-    let start = layer.length - take
-    let key_bytes = tensor_le_bytes(keys, start, take)?
-    let value_bytes = tensor_le_bytes(values, start, take)?
+    let key_bytes = ring_tail_bytes(keys, offset, take, cfg.sliding_window)?
+    let value_bytes = ring_tail_bytes(values, offset, take, cfg.sliding_window)?
     layers += [LayerData(index: li, positions: take, keys: key_bytes, values: value_bytes)]
   }
   Ok(Boundary(block: block, layers: layers))

@@ -96,5 +96,6 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   emit(f"serial.offset{offset}.last_token", token)?
   emit(f"serial.offset{offset}.tokens", serial_tokens)?
   emit(f"serial.offset{offset}.logits_len", serial_logits.len())?
+  emit(f"out.offset{offset}.logits_head", [serial_logits.get(0)?, serial_logits.get(1)?, serial_logits.get(2)?, serial_logits.get(3)?])?
   Ok(())
 }

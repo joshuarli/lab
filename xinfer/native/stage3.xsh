@@ -14,15 +14,27 @@ proc emit_logits(name: Str, values: List[Float]) -> Result[Unit, Error] {
   emit(name, values)
 }
 
-proc cache_position_major(cfg: glimmer.Config, li: Int, cache_tensor: Tensor, positions: Int) -> Result[Tensor, Error] {
+proc cache_position_major(cfg: glimmer.Config, li: Int, cache_tensor: Tensor, positions: Int, offset: Int) -> Result[Tensor, Error] {
   # Full-attention caches are preallocated head-first buffers [kv_heads, capacity, dim]; the
   # oracle reads the filled prefix position-major [positions, kv_heads, dim] like the
-  # sliding-layer caches.
+  # sliding-layer caches. Sliding caches are head-first rings [kv_heads, window, dim] whose slot
+  # for absolute position p is p % window; the oracle reads the temporal window position-major.
   if cfg.layer_types.get(li)? == "full_attention" {
     let filled = tensor.slice(cache_tensor, 1, 0, positions)?
     tensor.transpose(filled, [1, 0, 2])
   } else {
-    Ok(cache_tensor)
+    let window = cfg.sliding_window
+    var temporal = cache_tensor
+    if offset <= window {
+      temporal = tensor.slice(cache_tensor, 1, 0, offset)?
+    } else {
+      let start = offset % window
+      if start != 0 {
+        temporal = tensor.concatenate([tensor.slice(cache_tensor, 1, start, window)?,
+                                       tensor.slice(cache_tensor, 1, 0, start)?], 1)?
+      }
+    }
+    tensor.transpose(temporal, [1, 0, 2])
   }
 }
 
@@ -30,14 +42,14 @@ proc emit_cache(cfg: glimmer.Config, prefix: Str, cache: generation.Cache) -> Re
   var li = 0
   for layer in cache.layers {
     if let keys = layer.keys {
-      let k_t = cache_position_major(cfg, li, keys, layer.length)?
+      let k_t = cache_position_major(cfg, li, keys, layer.length, cache.offset)?
       tensor.eval(k_t)?
       emit(f"{prefix}.{li}.keys", tensor.read_f32(k_t)?)?
     } else {
       emit(f"{prefix}.{li}.keys", [])?
     }
     if let values = layer.values {
-      let v_t = cache_position_major(cfg, li, values, layer.length)?
+      let v_t = cache_position_major(cfg, li, values, layer.length, cache.offset)?
       tensor.eval(v_t)?
       emit(f"{prefix}.{li}.values", tensor.read_f32(v_t)?)?
     } else {
@@ -435,6 +447,20 @@ if dev == "cpu" {
     Ok(_) => "UNEXPECTED"
   }
   emit("decode.error.cache-shape-keys", error_cache_shape_keys)?
+  let ring_ok = tensor.zeros([2, 3, 16], "f32", dev)?
+  let full_ok = tensor.zeros([2, 1, 16], "f32", dev)?
+  let ring_bad = tensor.zeros([3, 2, 16], "f32", dev)?
+  let bad_ring_layers = generation.Cache(layers: [
+    generation.LayerCache(keys: ring_ok, values: ring_ok, length: 1),
+    generation.LayerCache(keys: ring_bad, values: ring_bad, length: 1),
+    generation.LayerCache(keys: full_ok, values: full_ok, length: 1),
+    generation.LayerCache(keys: ring_ok, values: ring_ok, length: 1)
+  ], offset: 1)
+  let error_cache_shape_ring = match generation.forward_cached(cfg, quant, weights, [3], bad_ring_layers, dev) {
+    Err(e) => e.message,
+    Ok(_) => "UNEXPECTED"
+  }
+  emit("decode.error.cache-shape-ring", error_cache_shape_ring)?
   let long_prompt = [0 for i in range(cfg.max_position_embeddings + 1)]
   let long_options = generation.GenOptions(max_tokens: 1,
     sampler: generation.Sampler(temperature: 0.0, top_k: 0, top_p: 1.0), seed: 1,
@@ -479,14 +505,14 @@ if dev == "cpu" {
   for li in range(wrap_cache.layers.len()) {
     let layer = wrap_cache.layers.get(li)?
     if let keys = layer.keys {
-      let k_t = cache_position_major(cfg, li, keys, layer.length)?
+      let k_t = cache_position_major(cfg, li, keys, layer.length, wrap_cache.offset)?
       tensor.eval(k_t)?
       emit(f"wraparound.layer.{li}.keys", tensor.read_f32(k_t)?)?
     } else {
       emit(f"wraparound.layer.{li}.keys", [])?
     }
     if let values = layer.values {
-      let v_t = cache_position_major(cfg, li, values, layer.length)?
+      let v_t = cache_position_major(cfg, li, values, layer.length, wrap_cache.offset)?
       tensor.eval(v_t)?
       emit(f"wraparound.layer.{li}.values", tensor.read_f32(v_t)?)?
     } else {

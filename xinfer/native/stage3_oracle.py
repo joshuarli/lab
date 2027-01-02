@@ -1485,6 +1485,7 @@ def check_cpu(records: dict, directory: Path) -> int:
         "cache-layers": "cache-layers",
         "cache-shape-length": "cache-shape",
         "cache-shape-keys": "cache-shape",
+        "cache-shape-ring": "cache-shape",
         "context-length": "context-length",
         "token-range": "token-range",
         "batch-length": "batch-length",
