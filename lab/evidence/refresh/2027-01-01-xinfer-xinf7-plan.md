@@ -106,7 +106,7 @@ the gate).
 |---|---|---|---|---|---|
 | Prefill cold | tok/s at 2K/8K/16K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | pending (in-process cache path exists) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 15.1 (in-graph GPU argmax; 10.0/10.5 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -554,3 +554,30 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
 - Gates on this change: glimmer-bf16, tensor-sdpa, memory-guard, ceiling, template/protocol
   vectors, stage4 (native-loop, multi-turn) and stage5 (server-restart, hot/ssd equivalence) all
   pass. Remaining decode gap to oMLX (23.9 cold / 27.2 warm) is inside `forward_cached`.
+
+
+### 2027-01-02 — lane B: compiled q/k RMSNorm tensors; decode split from the real model (16K decode 15.1 -> 17.2 tok/s)
+
+- **Where the decode token goes (real model, `decprof.xsh` a copy of `generation.xsh` with timers
+  around the graph build and the single eval, prefix 16384, chunk 512, 4 decode steps):**
+  build ~16–20 ms, eval ~42–47 ms, read ~1 ms. Same at prefix 2048: build ~10–11 ms, eval
+  ~39–40 ms. So the host-side XSH graph construction is ~20–25% of a decode token (more at longer
+  context in two of three runs) and MLX's GPU eval is the rest.
+- **Micro-costs of the XSH tensor layer (`2027-01-02-xinfer-micro-ops.xsh`, 2000/500 iterations,
+  build only):** plain tensor op 1.5 µs, MLX-compiled op apply 4 µs (rms_norm) / 6 µs (centered
+  rms norm), XSH proc call 0.5 µs, single-entry map get 1.5 µs. The 52 layers issue ~35 tensor
+  ops, ~40 proc calls and ~24 string-keyed weight lookups each (~200 µs/layer at 2K observed).
+- **Compiled q/k norm.** `tensor.rms_norm(input, eps)` runs the same f32 op sequence as the
+  previous XSH manual chain inside one `mlx_compile` closure (CPU direct). `glimmer.rms_core`
+  now calls it; the op is added to the XSH patch (`xsh.patch`, regenerated unified-0 against the
+  pinned tarball). Bitwise equal to the manual chain on every probe shape/dtype (`bf16`
+  [1,32,128], [64,32,128], [1,8,128], [1,4096]; `f32` [64,32,128]: max_abs 0.0, 0 unequal;
+  `2027-01-02-xinfer-rms-compiled-probe.xsh`).
+- **16K arm (sentry, chunk 64, 32 greedy tokens, same prompts as the MLX reference):** prefill
+  355.5 tok/s (host-load noisy; 454.2 in the previous arm), decode 17.2 tok/s (1.865 s; 15.1
+  before, 10.5 before in-graph argmax), 32/32 tokens exact, largest logit difference 0.000,
+  peak RSS 19456 MB. Same-host plain MLX BF16 reference: 420.2 prefill / 21.1 decode. Gates:
+  glimmer-bf16, tensor-sdpa, memory-guard, ceiling, template/protocol vectors, stage4 and stage5
+  all pass. Evidence:
+  `2027-01-02-xinfer-speed-xinfer-16k-rmscompiled-sentry.{jsonl,log}`,
+  `2027-01-02-xinfer-micro-ops.xsh`.

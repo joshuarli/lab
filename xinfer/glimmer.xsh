@@ -476,10 +476,8 @@ proc rms_core_f32(x32: Tensor, eps: Float, device: Str) -> Result[Tensor, Error]
 
 ## RMS-normalize the last axis with the given epsilon, keeping the activation dtype.
 export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
-  let dtype = tensor.dtype(x)?
-  let x32 = to_f32_act(x)?
-  let normalized = rms_core_f32(x32, eps, device)?
-  cast_act(normalized, dtype)
+  # One compiled tensor op: the same f32 op sequence as rms_core_f32 wrapped in MLX's compiler.
+  tensor.rms_norm(x, eps)
 }
 
 ## Centered norm: scale by `1 + weight` after RMS normalization in FP32 then round to the input dtype.
