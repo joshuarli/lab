@@ -104,9 +104,9 @@ the gate).
 
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 64K: 297.3 (host load 21-26), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 64K: 379.9, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
+| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 64K: 297.3 (host load 21-26), 128K: 438.0 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 64K: 379.9, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.96 s (2048 of 2261 restored); 16K: 8.27 s (15872 of 16361 restored, tokens equal) — `prefix_cache` session, block 512 | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 64K: 14.1, 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 64K: 23.8, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 64K: 14.1, 128K: 7.05 (438 prefill) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 64K: 23.8, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | 2K prompt, 8 tokens, batched decode: aggregate decode 12.6 / 17.3 / 31.0 tok/s at n=1/2/4 (serial loop before: ~14 / 11 / 18, flat) | single stream only | n=1/2/4 decode window ≈ 43.6 / 60.5 / 99.9 tok/s, TTFT 0.28 / 0.41 / 1.08 s (warm cache, streamed deltas coalesced: approximate) | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -674,3 +674,50 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   block's payload bytes in the in-memory entry, concatenates them per layer and casts f32 -> bf16
   on the device. The payload format (f32 tail per block) is the next prefix-cache lever.
   Evidence: `2027-01-02-xinfer-warm16k-sentry.log`.
+
+
+### 2027-01-02 — lane B: 128K re-measured on the new build (exact, decode 6.39 -> 7.05 tok/s)
+
+- 128K arm (chunk 512, 32 greedy tokens, prompt 129161 tokens, host load 40+ for the first half of
+  the run then ~15): xinfer prefill 438.0 tok/s (294.9 s), decode 7.05 tok/s (4.536 s), peak RSS
+  21504 MB; 32/32 tokens exact, largest logit difference 0.000 against the same-host plain MLX
+  BF16 reference (449.3 tok/s prefill / 19.7 decode, 21.5 GB) measured earlier on the same build
+  of the harness. Versus the pre-optimization arm (402.9 / 6.39).
+- Decode against context: xinfer 58 ms/token at 16K, 71 ms at 32K and 64K, 142 ms at 128K; MLX
+  BF16 stays ~47-51 ms/token (21.1 -> 19.9 -> 23.8 -> 19.7 tok/s). The 128K token is dominated
+  by the 13 full-attention layers: per step each concatenates its full KV cache (66 MB/layer),
+  transposes to head-first layout, reshapes and runs sdpa over 129K keys. That per-step
+  concat+transpose+reshape of the whole key cache is the long-context decode lever (keep full
+  KV caches head-first, or append in place). Evidence:
+  `2027-01-02-xinfer-speed-xinfer-128k-sentry.jsonl`,
+  `2027-01-02-xinfer-speed-xinfer-128k-sentry.log`.
+- **Build-section breakdown (instrumented `generation.xsh` copy, 16K decode token, real model,
+  `decprof.xsh gpu MODEL 16384 512 4`):** total graph build 14-16 ms = emb ~1-3, lin (input norm
+  + q/k/v/gate-attn projections) 2-4, qk norm + scale 2, rope 0-1, KV concat/slice 0, attention
+  graph 1-2, post-attn (o_proj, norm, residual, pre-ff norm) 2-3, MLP 1-3, final norm + lm_head
+  0-1. The cost is spread thinly across ~35 ops and ~40 proc calls per layer at ~1.5-4 us each
+  (micro-bench: plain tensor op 1.5 us, compiled closure apply 4-6 us, proc call 0.5 us), so a
+  build cut needs fewer ops per layer, not one slow spot. Under host load 30-50 the same probe
+  reports 30-220 ms per build, so only comparable-load runs count. `glimmer.ones_list(hidden_size)`
+  built a 6656-element list per forward call; replaced by `broadcast_to(from_f32([1],[1.0]))`
+  (exact, emb 3 -> 1-3 ms within noise; smaller for every prefill chunk too). Evidence:
+  `2027-01-02-xinfer-decprof-build16k-sentry.log`, `2027-01-02-xinfer-decprof-instrument.py`.
+
+
+### 2027-01-02 — host policy: all local inference moves to m1-max (principal directive, 01:24Z)
+
+- **Sentry (M5 Max) is no longer an inference host.** Per principal directive 2027-01-02 01:24Z,
+  sentry keeps only non-inference work: code, XSH/xsht builds, CPU gates, weight-free synthetic
+  micro-probes, docs and git. No model weights, no GPU eval, no oMLX server on sentry.
+- **m1-max is the inference host** (restriction lifted): every xinfer inference arm
+  (`real_speed`, `real_short`, real probes, 32K/64K/128K, warm TTFT, concurrency), the plain MLX
+  BF16 reference arm and the oMLX 0.8.8 reference server run there.
+- Cleanup done on sentry: removed `~/.omlx` (the pinned oMLX 0.8.8 build, its model clone and
+  paged cache) and `.work/tmp/x6/model` + `.work/tmp/x6/venv-oracle` (the Glimmer oQ4e weights at
+  pinned revision `a1db109e`, re-downloadable; the MLX python venv). The oMLX 0.8.8 rebuild
+  recipe is kept in `2027-01-02-omlx-0.8.8-build-sentry.sh` (fork `laputa-systems/omlx` commit
+  `5a4b2262`, built with `bin/build-omlx`), its server command in
+  `2027-01-02-omlx-0.8.8-serve.sh` and the concurrency driver in
+  `2027-01-02-omlx-0.8.8-conc-run.sh`. `xinfer/native/omlx_speed.py` is the measurement client.
+- All numbers recorded above (2026-12-28…2027-01-02) were measured on sentry before this policy.
+  Later measurements are on m1-max and are marked as such.

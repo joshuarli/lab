@@ -1,0 +1,2 @@
+BUILD n=1 total_ms=14 emb=3 lin=2 qkn=2 rope=1 kv=0 att=1 post=2 mlp=1 head=1
+warm_ms 1584.0

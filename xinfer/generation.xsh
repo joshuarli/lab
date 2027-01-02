@@ -678,7 +678,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   }
   let embedded = tensor.concatenate(rows, 0)?
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
-  let ones = tensor.from_f32([hidden_size], glimmer.ones_list(hidden_size), device)?
+  let ones = tensor.broadcast_to(tensor.from_f32([1], [1.0], device)?, [hidden_size])?
   let group = heads / kv_heads
   var new_layers: List[LayerCache] = []
   var full_masks: List[Tensor] = []
@@ -1080,7 +1080,7 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
   }
   let embedded = tensor.concatenate(rows, 0)?
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
-  let ones = tensor.from_f32([hidden_size], glimmer.ones_list(hidden_size), device)?
+  let ones = tensor.broadcast_to(tensor.from_f32([1], [1.0], device)?, [hidden_size])?
   let group = heads / kv_heads
   var lane_layers: List[List[LayerCache]] = []
   for bi in range(nb) {
