@@ -1637,12 +1637,17 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
 }
 
 ## Capture each sliding layer's own block positions at the current cache offset.
-export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: Int) -> Result[Boundary, Error] {
+## Snapshot the sliding-window ring rows of block `block` (positions ending at the block end).
+## The cache offset may be past the block end by up to `sliding_window - block_size` positions:
+## prefills cross block boundaries mid-chunk (and restores may start non-aligned), so the ring
+## is read at the block end rather than only when the offset lands on it.
+export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: Int,
+                    block: Int) -> Result[Boundary, Error] {
   let offset = cache.offset
-  if offset <= 0 or offset % block_size != 0 {
+  let end = (block + 1) * block_size
+  if block < 0 or end <= 0 or end > offset {
     return Err(error.failure("boundary-offset"))
   }
-  let block = offset / block_size - 1
   var layers: List[LayerData] = []
   for li in range(cfg.num_hidden_layers) {
     let kind = cfg.layer_types.get(li)?
@@ -1660,9 +1665,9 @@ export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: In
     }
     let keys = maybe_keys
     let values = maybe_values
-    let take = smaller(layer.length, block_size)
-    let key_bytes = ring_tail_bytes(keys, offset, take, cfg.sliding_window)?
-    let value_bytes = ring_tail_bytes(values, offset, take, cfg.sliding_window)?
+    let take = smaller(smaller(end, cfg.sliding_window), block_size)
+    let key_bytes = ring_tail_bytes(keys, end, take, cfg.sliding_window)?
+    let value_bytes = ring_tail_bytes(values, end, take, cfg.sliding_window)?
     layers += [LayerData(index: li, positions: take, keys: key_bytes, values: value_bytes)]
   }
   Ok(Boundary(block: block, layers: layers))
@@ -1940,19 +1945,29 @@ proc session_accept(session: Session, ticked: server.Server, cfg: glimmer.Config
   for id in s.server.requests.keys() {
     let slot = s.server.requests.get(id)?
     let offset = slot.gen.cache.offset
-    if offset > 0 and offset % bs == 0 {
-      let block = offset / bs - 1
-      let restored = s.matched_tokens.get(id) ?? 0
-      let restored_blocks = restored / bs
-      if block >= restored_blocks {
-        let boundary = capture(cfg, slot.gen.cache, bs)?
-        let existing = s.boundaries.get(id) ?? []
-        s.boundaries = s.boundaries.set(id, append_boundary(existing, boundary))
+    let restored = s.matched_tokens.get(id) ?? 0
+    let restored_blocks = restored / bs
+    let done_blocks = offset / bs
+    if done_blocks > restored_blocks {
+      var boundaries = s.boundaries.get(id) ?? []
+      for block in range(restored_blocks, done_blocks) {
+        var present = false
+        for item in boundaries {
+          if item.block == block {
+            present = true
+          }
+        }
+        if !present {
+          let boundary = capture(cfg, slot.gen.cache, bs, block)?
+          boundaries = append_boundary(boundaries, boundary)
+        }
       }
+      s.boundaries = s.boundaries.set(id, boundaries)
     }
     if slot.closed {
       let already = s.committed.get(id) ?? false
-      if !already and (slot.finish_reason == "stop" or slot.finish_reason == "length") {
+      if !already and (slot.finish_reason == "stop" or slot.finish_reason == "length"
+                       or slot.finish_reason == "tool_calls") {
         let prompt = s.prompts.get(id) ?? []
         let tokens = prompt + slot.gen.tokens
         let boundaries = s.boundaries.get(id) ?? []
