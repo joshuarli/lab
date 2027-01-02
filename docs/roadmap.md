@@ -789,7 +789,14 @@ typed matches) are the XSH side's next lane. Marrow stays bounded; Glimmer defau
 serve path wired to the prefix cache (0c5d20de) with block 64 default (`cache_block`,
 `cache_blocks` argv). m1-max disk cleanup done (oMLX cache/src, kit build tree, scratch;
 oMLX model symlinked to the worktree model; ~1.3 GiB freed, only Glimmer weights remain).
-Open fronts: decode parity levers (async pipeline, rotating sliding KV, norms), hot device-resident block cache, clean concurrency table on m1-max, 128K arm on m1-max, reliability re-run. Sentry numbers
+Open fronts: decode parity levers (async pipeline delivered, rotating sliding KV and norms next), hot device-resident block cache, clean concurrency table on m1-max, 128K arm on m1-max, reliability re-run. **Decode lever 1 delivered**
+(2027-01-02 05:20-05:42Z, m1-max, load 9-12, 3 interleaved rounds): async-eval decode
+pipeline + device-side token gather (`decode_pipelined`/`forward_step_device`/`tensor.take`,
+`async_eval`, `wait`; [evidence](../lab/evidence/refresh/2027-01-02-xinfer-lever1-async-pipeline.md))
+cut decode **85.0 -> 72.5 ms/token at 2K (12.1 -> 13.8 tok/s) and 87.3 -> 77.0 ms/token at 16K
+(11.5 -> 13.0 tok/s)** against stock-MLX pipelined 61.3 / 64.2 ms in the same window, greedy
+tokens and logits bit-identical (max diff 0.0); all stage GPU gates green on m1-max and CPU
+gates on sentry. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.

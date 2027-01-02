@@ -141,6 +141,7 @@ unsafe extern "C" {
     unsafe fn mlx_vector_array_new_data(data: *const Array, size: usize) -> VectorArray;
     unsafe fn mlx_vector_array_free(vector: VectorArray) -> i32;
     unsafe fn mlx_concatenate_axis(out: *mut Array, arrays: VectorArray, axis: i32, stream: Stream) -> i32;
+    unsafe fn mlx_take_axis(out: *mut Array, input: Array, indices: Array, axis: i32, stream: Stream) -> i32;
     unsafe fn mlx_dequantize(out: *mut Array, weight: Array, scales: Array, biases: Array,
                              group_size: OptionalInt, bits: OptionalInt, mode: *const c_char, global_scale: Array,
                              dtype: OptionalDtype, stream: Stream) -> i32;
@@ -153,6 +154,7 @@ unsafe extern "C" {
     unsafe fn mlx_fast_rope(out: *mut Array, input: Array, dims: i32, traditional: bool, base: OptionalFloat,
                             scale: f32, offset: i32, freqs: Array, stream: Stream) -> i32;
     unsafe fn mlx_array_eval(array: Array) -> i32;
+    unsafe fn mlx_async_eval(outputs: VectorArray) -> i32;
     unsafe fn mlx_closure_new_func_payload(fun: extern "C" fn(*mut VectorArray, VectorArray, *mut c_void) -> i32,
                                             payload: *mut c_void, dtor: Option<extern "C" fn(*mut c_void)>) -> Closure;
     unsafe fn mlx_closure_free(closure: Closure) -> i32;
@@ -1404,6 +1406,64 @@ impl Tensor {
         Ok(())
     }
 
+    /// Schedule evaluation of these tensors on their device without waiting. Unlike `eval` it
+    /// does not synchronize the stream, so later queued work can overlap; `wait` blocks on one
+    /// output's own completion only. The outputs are scheduled together, as MLX's async_eval.
+    fn async_eval(tensors: &[&Self]) -> Checked<()> {
+        let Some(first) = tensors.first() else { return Err(Fault::List) };
+        for tensor in tensors {
+            if tensor.device != first.device {
+                return Err(Fault::Device);
+            }
+        }
+        init_mlx();
+        let inputs: Vec<Array> = tensors.iter().map(|tensor| tensor.array).collect();
+        // SAFETY: the vector copies the live array handles and is freed once after the call.
+        let vector = unsafe { mlx_vector_array_new_data(inputs.as_ptr(), inputs.len()) };
+        if vector.ctx.is_null() {
+            return Err(Fault::Op);
+        }
+        // SAFETY: async_eval schedules the graphs and keeps its own references to the outputs.
+        let code = unsafe { mlx_async_eval(vector) };
+        // SAFETY: the vector is freed once after the call.
+        unsafe { mlx_vector_array_free(vector); }
+        if code != 0 {
+            return Err(Fault::Eval);
+        }
+        Ok(())
+    }
+
+    /// Wait for this tensor's own evaluation to complete without synchronizing unrelated queued
+    /// stream work (an `async_eval` issued later stays in flight).
+    fn wait(&mut self) -> Checked<()> {
+        init_mlx();
+        // SAFETY: the evaluator holds the only mutable borrow and the array is live.
+        let code = unsafe { mlx_array_eval(self.array) };
+        if code != 0 {
+            return Err(Fault::Eval);
+        }
+        self.ready = true;
+        Ok(())
+    }
+
+    /// Gather rows of `self` along `axis` using an integer device index tensor.
+    fn take_axis(&self, indices: &Self, axis: i64) -> Checked<Self> {
+        if self.device != indices.device {
+            return Err(Fault::Device);
+        }
+        let index_dtype = indices.dtype();
+        if index_dtype != MLX_UINT32 && index_dtype != MLX_INT32 {
+            return Err(Fault::Dtype);
+        }
+        let axis = i32::try_from(self.normalized_axis(axis)?).map_err(|_| Fault::Axis)?;
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: both arrays are live borrows on this device and the output pointer is local.
+            unsafe { mlx_take_axis(&raw mut array, self.array, indices.array, axis, s) }
+        })?;
+        self.adopt(code, array)
+    }
+
     fn read_f32(&self) -> Checked<V> {
         if !self.ready {
             return Err(Fault::Pending);
@@ -2044,6 +2104,26 @@ impl Evaluator {
             tensor.eval()?;
             return Ok(V::Unit);
         }
+        if op == RuntimeOp::TensorAsyncEval {
+            let items = list(arg(0))?;
+            let mut indices = Vec::with_capacity(items.len());
+            for item in &items {
+                indices.push(self.tensor_index(Some(item))?);
+            }
+            let mut tensors = Vec::with_capacity(indices.len());
+            for index in indices {
+                tensors.push(self.tensor(index)?);
+            }
+            Tensor::async_eval(&tensors)?;
+            return Ok(V::Unit);
+        }
+        if op == RuntimeOp::TensorWait {
+            let index = self.tensor_index(arg(0))?;
+            let owned = self.host_capabilities.get_mut(&index).ok_or(Fault::Closed)?;
+            let HostCapability::Tensor(tensor) = &mut owned.value else { return Err(Fault::Handle) };
+            tensor.wait()?;
+            return Ok(V::Unit);
+        }
         if op == RuntimeOp::TensorClose || op == RuntimeOp::TensorCloseIfOpen {
             let index = match self.tensor_index(arg(0)) {
                 Err(Fault::Closed) if op == RuntimeOp::TensorCloseIfOpen => return Ok(V::Unit),
@@ -2183,6 +2263,12 @@ impl Evaluator {
                     parts.push(self.tensor(index)?);
                 }
                 Tensor::concatenate(&parts, axis)?
+            }
+            RuntimeOp::TensorTake => {
+                let axis = match arg(2) { Some(V::Int(value)) => *value, _ => return Err(Fault::Axis) };
+                let input = self.tensor(self.tensor_index(arg(0))?)?;
+                let indices = self.tensor(self.tensor_index(arg(1))?)?;
+                input.take_axis(indices, axis)?
             }
             RuntimeOp::TensorNegative => self.unary_tensor(arg(0), mlx_negative)?,
             RuntimeOp::TensorExp => self.unary_tensor(arg(0), mlx_exp)?,

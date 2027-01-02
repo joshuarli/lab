@@ -707,25 +707,15 @@ proc donor_window_attention(q_ready: Tensor, keys_all: Tensor, values_all: Tenso
   tensor.reshape(context_t, [n, heads * dim])
 }
 
-## Run one token chunk through the graph using and updating the KV cache.
-export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
-                           tokens: List[Int], cache: Cache, device: Str) -> Result[Chunk, Error] {
-  let n = tokens.len()
-  if n == 0 {
-    return Err(error.failure("token-empty"))
-  }
+# Validate the cache shape for consuming `n` tokens at the current offset.
+proc check_cache_step(cfg: glimmer.Config, cache: Cache, n: Int) -> Result[Unit, Error] {
   if cache.layers.len() != cfg.num_hidden_layers {
     return Err(error.failure("cache-layers"))
   }
   if cache.offset + n > cfg.max_position_embeddings {
     return Err(error.failure("context-length"))
   }
-  let hidden_size = cfg.hidden_size
-  let heads = cfg.num_attention_heads
-  let kv_heads = cfg.num_key_value_heads
-  let dim = cfg.head_dim
   let window = cfg.sliding_window
-  let attn_scale = 1.0 / dim.float().sqrt()
   for li in range(cfg.num_hidden_layers) {
     let layer = cache.layers.get(li)?
     let kind = cfg.layer_types.get(li)?
@@ -740,23 +730,22 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
       return Err(error.failure("cache-shape"))
     }
   }
-  let embed_module = "language_model.model.embed_tokens"
-  let embed_bits = glimmer.quant_bits(quant, embed_module)?
-  let embed_weight = glimmer.must_get(weights, embed_module + ".weight")?
-  let embed_scales = glimmer.must_get(weights, embed_module + ".scales")?
-  let embed_biases = glimmer.must_get(weights, embed_module + ".biases")?
-  var rows: List[Tensor] = []
-  for token in tokens {
-    if token < 0 or token >= cfg.vocab_size {
-      return Err(error.failure("token-range"))
-    }
-    let pw = tensor.slice(embed_weight, 0, token, token + 1)?
-    let ps = tensor.slice(embed_scales, 0, token, token + 1)?
-    let pb = tensor.slice(embed_biases, 0, token, token + 1)?
-    let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
-    rows += [tensor.reshape(deq, [1, hidden_size])?]
-  }
-  let embedded = tensor.concatenate(rows, 0)?
+  Ok(())
+}
+
+# Lazy hidden-state core shared by the host-token chunk path and the device-token step path:
+# `embedded` ([n, hidden]) through every layer, the final norm, lm_head and the softcap. The
+# returned logits ([n, vocab]) are not evaluated here.
+type CoreOut = {cache: Cache, logits: Tensor}
+
+proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                  embedded: Tensor, n: Int, cache: Cache, device: Str) -> Result[CoreOut, Error] {
+  let hidden_size = cfg.hidden_size
+  let heads = cfg.num_attention_heads
+  let kv_heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  let window = cfg.sliding_window
+  let attn_scale = 1.0 / dim.float().sqrt()
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
   let ones = tensor.broadcast_to(tensor.from_f32([1], [1.0], device)?, [hidden_size])?
   let group = heads / kv_heads
@@ -879,15 +868,77 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   let reduced = tensor.div(scaled, cap_b)?
   let capped = tensor.tanh(reduced)?
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
-  let last = tensor.slice(logits, 0, n - 1, n)?
+  Ok(CoreOut(cache: Cache(layers: new_layers, offset: cache.offset + n), logits: logits))
+}
+
+## Run one token chunk through the graph using and updating the KV cache.
+export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                           tokens: List[Int], cache: Cache, device: Str) -> Result[Chunk, Error] {
+  let n = tokens.len()
+  if n == 0 {
+    return Err(error.failure("token-empty"))
+  }
+  check_cache_step(cfg, cache, n)?
+  let hidden_size = cfg.hidden_size
+  let embed_module = "language_model.model.embed_tokens"
+  let embed_bits = glimmer.quant_bits(quant, embed_module)?
+  let embed_weight = glimmer.must_get(weights, embed_module + ".weight")?
+  let embed_scales = glimmer.must_get(weights, embed_module + ".scales")?
+  let embed_biases = glimmer.must_get(weights, embed_module + ".biases")?
+  var rows: List[Tensor] = []
+  for token in tokens {
+    if token < 0 or token >= cfg.vocab_size {
+      return Err(error.failure("token-range"))
+    }
+    let pw = tensor.slice(embed_weight, 0, token, token + 1)?
+    let ps = tensor.slice(embed_scales, 0, token, token + 1)?
+    let pb = tensor.slice(embed_biases, 0, token, token + 1)?
+    let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
+    rows += [tensor.reshape(deq, [1, hidden_size])?]
+  }
+  let embedded = tensor.concatenate(rows, 0)?
+  let core = forward_core(cfg, quant, weights, embedded, n, cache, device)?
+  let last = tensor.slice(core.logits, 0, n - 1, n)?
   let last32 = glimmer.act_f32(last)?
   let am = tensor.argmax(last32, -1)?
   tensor.eval(am)?
   let argmax = tensor.read_u32(am)?.get(0)?
   tensor.eval(last32)?
   let values = tensor.read_f32(last32)?
-  Ok(Chunk(cache: Cache(layers: new_layers, offset: cache.offset + n),
-           logits: values, argmax: argmax))
+  Ok(Chunk(cache: core.cache, logits: values, argmax: argmax))
+}
+
+## One device-token decode step: the advanced cache and the lazy last-position outputs
+## (u32 argmax [1] and f32 logits row [1, vocab]). Nothing is evaluated here.
+export type Step = {cache: Cache, argmax: Tensor, logits: Tensor}
+
+## Build one decode step whose token id is a device tensor: the quantized embedding row is
+## gathered with take, so the next token can stay on the device across pipelined steps.
+export proc forward_step_device(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                                token: Tensor, cache: Cache, device: Str) -> Result[Step, Error] {
+  if tensor.device(token)? != device {
+    return Err(error.failure("token-device"))
+  }
+  let token_shape = tensor.shape(token)?
+  if token_shape.len() != 1 or token_shape.get(0)? != 1 {
+    return Err(error.failure("token-shape"))
+  }
+  check_cache_step(cfg, cache, 1)?
+  let hidden_size = cfg.hidden_size
+  let embed_module = "language_model.model.embed_tokens"
+  let embed_bits = glimmer.quant_bits(quant, embed_module)?
+  let embed_weight = glimmer.must_get(weights, embed_module + ".weight")?
+  let embed_scales = glimmer.must_get(weights, embed_module + ".scales")?
+  let embed_biases = glimmer.must_get(weights, embed_module + ".biases")?
+  let pw = tensor.take(embed_weight, token, 0)?
+  let ps = tensor.take(embed_scales, token, 0)?
+  let pb = tensor.take(embed_biases, token, 0)?
+  let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
+  let embedded = tensor.reshape(deq, [1, hidden_size])?
+  let core = forward_core(cfg, quant, weights, embedded, 1, cache, device)?
+  let last32 = glimmer.act_f32(core.logits)?
+  let am = tensor.argmax(last32, -1)?
+  Ok(Step(cache: core.cache, argmax: am, logits: last32))
 }
 
 ## Generation options for the stateful loop.
@@ -989,6 +1040,127 @@ proc stop_suffix_len(text: Str, stops: List[Str]) -> Int {
   0
 }
 
+# Emitted-token side effects shared by the serial and pipelined decode loops: append the token,
+# advance detokenization and channel splitting, and apply the stop-string and stop-reasoning
+# checks. Returns the updated state and a stop reason ("" to continue).
+type EmitResult = {st: Generation, reason: Str}
+
+proc emit_token(st: Generation, tok: tokenizer.Tokenizer, token: Int, options: GenOptions) -> Result[EmitResult, Error] {
+  var next = st
+  next.tokens += [token]
+  let step = tokenizer.detok_add(tok, next.detok, token)?
+  next.detok = step.detok
+  let before_open = next.channel.think_open
+  let delta = channel_feed(next.channel, step.text)?
+  next.channel = delta.state
+  next.pending += delta.visible
+  let stop_at = earliest_stop(next.pending, options.stop_strings)
+  if stop_at >= 0 {
+    next.committed += next.pending.byte_slice(0, stop_at)
+    next.pending = ""
+    return Ok(EmitResult(st: next, reason: "stop-string"))
+  }
+  let keep = stop_suffix_len(next.pending, options.stop_strings)
+  let pending_len = next.pending.byte_len()
+  if pending_len > keep {
+    next.committed += next.pending.byte_slice(0, pending_len - keep)
+    next.pending = next.pending.byte_slice(pending_len - keep, keep)
+  }
+  if options.stop_reasoning and before_open and !next.channel.think_open {
+    return Ok(EmitResult(st: next, reason: "reasoning-stop"))
+  }
+  Ok(EmitResult(st: next, reason: ""))
+}
+
+# Fill the host decode state after consuming one token from a built step: wait only for the
+# step's own outputs, read the argmax and f32 logits row, and adopt its cache.
+proc settle_step(st: Generation, step: Step) -> Result[Generation, Error] {
+  var out = st
+  out.cache = step.cache
+  tensor.wait(step.logits)?
+  out.logits = tensor.read_f32(step.logits)?
+  tensor.wait(step.argmax)?
+  out.greedy = tensor.read_u32(step.argmax)?.get(0)?
+  Ok(out)
+}
+
+## Pipelined greedy decode: step i+1's graph is built from step i's device argmax and scheduled
+## with tensor.async_eval before waiting for step i's argmax, so the ~15 ms host graph build
+## overlaps the ~68 ms GPU step; the next token stays a device array (take on the quantized
+## embedding) and is read to the host only for output and stop-token checks. Preconditions match
+## the serial loop exactly; host logits are materialized only when a step settles the state.
+export proc decode_pipelined(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer.Quant,
+                             weights: Map[Str, Tensor], st_in: Generation, options: GenOptions,
+                             device: Str) -> Result[Generation, Error] {
+  var st = st_in
+  if options.cancel_after >= 0 and st.tokens.len() >= options.cancel_after {
+    st.reason = "cancelled"
+    return Ok(st)
+  }
+  if st.tokens.len() >= options.max_tokens {
+    st.reason = "max-tokens"
+    return Ok(st)
+  }
+  var token = st.greedy
+  if token in options.stop_tokens {
+    st.reason = "stop-token"
+    return Ok(st)
+  }
+  if token < 0 or token >= cfg.vocab_size {
+    return Err(error.failure("token-range"))
+  }
+  let first = tensor.from_u32([1], [token], device)?
+  var pending = forward_step_device(cfg, quant, weights, first, st.cache, device)?
+  tensor.async_eval([pending.logits, pending.argmax])?
+  while st.reason == "" {
+    let emitted = emit_token(st, tok, token, options)?
+    st = emitted.st
+    var stop_reason = emitted.reason
+    if stop_reason == "" {
+      if options.cancel_after >= 0 and st.tokens.len() >= options.cancel_after {
+        stop_reason = "cancelled"
+      } else if st.tokens.len() >= options.max_tokens {
+        stop_reason = "max-tokens"
+      }
+    }
+    if stop_reason != "" {
+      st = settle_step(st, pending)?
+      tensor.close(pending.logits)?
+      tensor.close(pending.argmax)?
+      st.reason = stop_reason
+      break
+    }
+    # Commit this step: adopt its cache and retire the previous step's unique KV handles.
+    let prior_cache = st.cache
+    st.cache = pending.cache
+    cache_retire(prior_cache, pending.cache)?
+    # Schedule the next step from this step's device argmax while it is still in flight, then
+    # wait only for this step's own argmax to read the next token.
+    let next_step = forward_step_device(cfg, quant, weights, pending.argmax, pending.cache, device)?
+    tensor.async_eval([next_step.logits, next_step.argmax])?
+    tensor.wait(pending.argmax)?
+    let next_token = tensor.read_u32(pending.argmax)?.get(0)?
+    if next_token in options.stop_tokens {
+      st = settle_step(st, pending)?
+      tensor.close(pending.logits)?
+      tensor.close(pending.argmax)?
+      tensor.close(next_step.logits)?
+      tensor.close(next_step.argmax)?
+      st.reason = "stop-token"
+      break
+    }
+    if next_token < 0 or next_token >= cfg.vocab_size {
+      return Err(error.failure("token-range"))
+    }
+    tensor.close(pending.logits)?
+    tensor.close(pending.argmax)?
+    st.greedy = next_token
+    token = next_token
+    pending = next_step
+  }
+  Ok(st)
+}
+
 proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer.Quant,
                     weights: Map[Str, Tensor], start: Generation, options: GenOptions,
                     device: Str) -> Result[Generation, Error] {
@@ -1014,6 +1186,9 @@ proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimme
     st.greedy = chunk.argmax
     st.pending_prompt = st.pending_prompt[n..remaining]
     st.chunks_done += 1
+  }
+  if st.reason == "" and options.teacher.len() == 0 and options.sampler.temperature == 0.0 and st.greedy >= 0 and st.logits.len() > 0 {
+    st = decode_pipelined(tok, cfg, quant, weights, st, options, device)?
   }
   while st.reason == "" {
     if options.cancel_after >= 0 and st.tokens.len() >= options.cancel_after {
@@ -1052,28 +1227,10 @@ proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimme
     st.cache = chunk.cache
     st.logits = chunk.logits
     st.greedy = chunk.argmax
-    st.tokens += [token]
-    let step = tokenizer.detok_add(tok, st.detok, token)?
-    st.detok = step.detok
-    let before_open = st.channel.think_open
-    let delta = channel_feed(st.channel, step.text)?
-    st.channel = delta.state
-    st.pending += delta.visible
-    let stop_at = earliest_stop(st.pending, options.stop_strings)
-    if stop_at >= 0 {
-      st.committed += st.pending.byte_slice(0, stop_at)
-      st.pending = ""
-      st.reason = "stop-string"
-      break
-    }
-    let keep = stop_suffix_len(st.pending, options.stop_strings)
-    let pending_len = st.pending.byte_len()
-    if pending_len > keep {
-      st.committed += st.pending.byte_slice(0, pending_len - keep)
-      st.pending = st.pending.byte_slice(pending_len - keep, keep)
-    }
-    if options.stop_reasoning and before_open and !st.channel.think_open {
-      st.reason = "reasoning-stop"
+    let emitted = emit_token(st, tok, token, options)?
+    st = emitted.st
+    if emitted.reason != "" {
+      st.reason = emitted.reason
       break
     }
   }
