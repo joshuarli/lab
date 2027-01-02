@@ -770,21 +770,20 @@ m1-max as an artifact and smoke-tested there: `/v1/models` lists the model).
 **m1-max same-host (2027-01-02, 16K c64), after the KV-cache work:** in-place appendable
 full-attention KV buffers (75a99e6c: `tensor.zeros`/`kv_append`/`same`; probe 13 layers per step
 at 128K: concat 155 ms vs in-place 1.5 ms) lifted xinfer from 60.7 prefill / 2.78 decode to
-**67.3 prefill / 11.27 decode tok/s**, against plain MLX BF16 73.5 / 10.0 — 92% prefill and
-113% decode of MLX at 16K on m1-max; probe logits identical. Prefix-cache format v2 (d28cdc89:
-native-dtype payloads, per-block own positions, sliding windows rebuilt on restore) cut 16K
-cache files 5.43 GB -> 0.87 GB (block 169 -> 26 MiB). oMLX 0.8.8 was restored on m1-max as an
-artifact copy (rebuilt on sentry; smoke-tested `/v1/models`). XSH native-lex PR #1958 admits
-Tensor handles as compiled values: `glimmer.xsh` went 4/36 -> 18/36 procs compiled; remaining
-gates (Float params/results, map.empty/set, rest params, typed matches) are the XSH side's next
-lane. **Principal review priorities:** (1) KV representation — head-first + in-place landed; (2)
-prefix cache — v2 landed, next hot device-resident blocks if warm TTFT still trails oMLX; (3)
-m1-max rebaseline + matched oMLX reference/concurrency reruns in progress; (4) XSH
-native-compilation lane open with the XSH captain. Marrow stays bounded; Puli secondary; Glimmer
-default. Open fronts: 32K arm on m1-max, warm TTFT rerun on v2, oMLX matched references on
-m1-max, reliability re-run. Sentry numbers predate the in-place change and are not re-measured
-(sentry is non-inference). Evidence and the per-front table are in the
-[XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); the ticket is LABS-15.
+**67.3 prefill / 11.27 decode tok/s** (32K: 65.5 / 10.55), against plain MLX BF16 73.5 / 10.0
+and oMLX 0.8.8 (rebuilt on sentry, copied to m1-max as an artifact) **76.3 suffix-prefill /
+~19-20 decode** — 92% prefill / 113% decode of MLX, 88% / 56-59% of oMLX. Prefix-cache format
+v2 (d28cdc89: native-dtype payloads, per-block own positions, sliding windows rebuilt on
+restore) cut 16K cache files 5.43 GB -> 0.87 GB; warm TTFT on m1-max is suffix-dominated and
+block size is the lever (block 512: 2K 3.64 s / 16K 8.28 s; block 64: 2K 1.03 s; oMLX 0.54 s /
+0.98 s). XSH native-lex PR #1958 admits Tensor handles as compiled values: `glimmer.xsh` went
+4/36 -> 18/36 procs compiled; remaining gates (Float params/results, map.empty/set, rest params,
+typed matches) are the XSH side's next lane. Marrow stays bounded; Puli secondary; Glimmer
+default. Open fronts: block-size default in the server config, hot device-resident block cache,
+oMLX concurrency rerun on m1-max, 128K arm on m1-max, reliability re-run. Sentry numbers
+predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
+per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
+the ticket is LABS-15.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
