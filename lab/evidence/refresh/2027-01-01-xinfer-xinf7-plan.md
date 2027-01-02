@@ -1025,3 +1025,18 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   custom Metal kernels over emulated bf16 on M1 Max.
 - First two decode steps in both runs cost 4.7-6.6 s of one-time kernel/materialisation work
   (then 0.4-0.8 s on the third) — first-token latency on m1-max includes that.
+
+
+### 2027-01-02 — warm TTFT over HTTP (serve_glimmer + prefix cache, block 64) on m1-max
+
+- Two identical 2K requests (2261 tokens) over HTTP to `serve_glimmer` (port 8077, chunk 64,
+  `cache_block` 64, `cache_blocks` 512, guard floor 2048 MB), run twice while other agents
+  held m1-max load at 17-20: run 1 cold TTFT 61.45 s, warm TTFT 4.67 s; run 2 cold 63.34 s,
+  warm 3.91 s (cold total 67.3 s, warm total 6.0 s; 5 streamed deltas each, same text). The run
+  directory store held 36 block files (114 MB) after the cold request — 2261/64 ≈ 35 blocks of
+  3.2 MB each, so the HTTP commit path works.
+- The warm 3.9-4.7 s at load ~18 compares with 1.03 s for the in-process session probe at block
+  64 measured at load ~5; on a loaded m1-max a single 64-token chunk plus the 36-block restore
+  costs that much (the session probe's four-tick timings were ~0.95-1.0 s each at load 5).
+  oMLX 0.8.8 warm 2K TTFT on m1-max: 0.54 s (idle). A quiet-window HTTP warm measure is pending.
+  Before HTTP wiring the same server did a full cold prefill on the warm request too.
