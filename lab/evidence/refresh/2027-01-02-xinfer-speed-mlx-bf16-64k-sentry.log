@@ -1,0 +1,5 @@
+memory_pressure_level=1 System-wide memory free percentage: 88%
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+64k 64 172.77 1.34
+memory peak_rss_mb=19456 cap_mb=24576
+SPEED64K_MLX_DONE

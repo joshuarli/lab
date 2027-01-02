@@ -104,9 +104,9 @@ the gate).
 
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
+| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 64K: 297.3 (host load 21-26), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 64K: 379.9, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.90 s (in-process `prefix_cache` session, block 512: 2048 of 2261 restored, 213 prefilled; tokens equal to cold; capture cost dominated the cold run — see 2027-01-02 capture note) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 64K: 14.1, 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 64K: 23.8, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -618,3 +618,16 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   (server-restart, hot-equivalence, ssd-equivalence) all pass. Evidence:
   `2027-01-02-xinfer-warm-probe.xsh`, `2027-01-02-xinfer-warm2k-sentry.log` (after),
   `2027-01-02-xinfer-warm2k-before-sentry.log` (before).
+
+
+### 2027-01-02 — lane B: 64K arm (exact) on a loaded host
+
+- **64K arm (sentry, chunk 64, 32 greedy tokens, host load 21-26 from other agents' builds
+  throughout):** prompt 65636 tokens. xinfer prefill 297.3 tok/s (220.8 s), decode 14.08 tok/s
+  (2.273 s), peak RSS 20480 MB; 32/32 tokens exact, largest logit difference 0.000 against
+  same-host plain MLX BF16 (379.9 tok/s prefill / 23.8 tok/s decode, peak 19456 MB). Decode is
+  flat from 32K to 64K (14.06 -> 14.08 tok/s): the 13 full-attention layers' KV concat/slice and
+  sdpa growth past 32K is not yet visible in the decode rate; the 16K -> 32K drop (17.2 -> 14.1)
+  is where the context cost shows. Both arms ran under the same host load, so the prefill ratio
+  is comparable even though the absolute rates are low. Evidence:
+  `2027-01-02-xinfer-speed-{xinfer,mlx-bf16}-64k-sentry.*`.

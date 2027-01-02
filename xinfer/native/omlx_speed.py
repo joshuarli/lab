@@ -7,6 +7,7 @@ total time, completion tokens, cached prompt tokens (for warm reuse), and sample
 server process's footprint. Stdlib only; needs an oMLX server already listening.
 
 usage: omlx_speed.py URL MODEL SERVER_PID [2k,16k,128k] [TOKENS] [OUT]
+       omlx_speed.py conc URL MODEL SERVER_PID [2k] [TOKENS] [OUT]
 """
 
 from __future__ import annotations
@@ -112,6 +113,81 @@ def stream_once(url: str, payload: dict) -> dict:
             "deltas": deltas, "usage": usage, "finish": finish, "text_head": text[:80]}
 
 
+
+
+import concurrent.futures
+
+
+def conc_once(url: str, payload: dict) -> dict:
+    started = time.perf_counter()
+    req = urllib.request.Request(url + "/v1/chat/completions", data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    first = None
+    deltas = 0
+    usage = None
+    with urllib.request.urlopen(req, timeout=3600) as response:
+        for raw in response:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                chunk = json.loads(data)
+            except json.JSONDecodeError:
+                continue
+            now = time.perf_counter()
+            if chunk.get("usage"):
+                usage = chunk["usage"]
+            for choice in chunk.get("choices") or []:
+                delta = choice.get("delta") or {}
+                piece = delta.get("content") or delta.get("reasoning_content") or delta.get("reasoning") or ""
+                if piece:
+                    if first is None:
+                        first = now
+                    deltas += 1
+    ended = time.perf_counter()
+    return {"ttft_ms": round((first - started) * 1000) if first else None,
+            "total_ms": round((ended - started) * 1000),
+            "deltas": deltas,
+            "usage": usage,
+            "tokens": (usage or {}).get("completion_tokens", deltas) if usage else deltas,
+            "_started": started}
+
+
+def conc_case(url: str, name: str, tokens: int, n: int) -> dict:
+    payload = body(name, tokens)
+    started = time.perf_counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=n) as pool:
+        futures = [pool.submit(conc_once, url, payload) for _ in range(n)]
+        results = [f.result() for f in futures]
+    ended = time.perf_counter()
+    ttfts = [r["ttft_ms"] for r in results if r["ttft_ms"] is not None]
+    total_tokens = sum(r["tokens"] for r in results)
+    decode_window = (ended - started) * 1000.0
+    per = [{k: v for k, v in r.items() if k != "_started"} for r in results]
+    return {"n": n, "tokens_each": tokens, "first_max_ms": max(ttfts) if ttfts else None,
+            "wall_ms": round(decode_window),
+            "tokens_total": total_tokens,
+            "agg_decode_tps": round(total_tokens * 1000.0 / decode_window, 2) if decode_window > 0 else None,
+            "per_request": per}
+
+
+def conc_main(url: str, name: str, tokens: int, out: Path | None) -> int:
+    result = {"url": url, "prompt": name, "tokens": tokens, "cases": {}}
+    for n in (1, 2, 4):
+        try:
+            case = conc_case(url, name, tokens, n)
+        except Exception as exc:  # pragma: no cover - diagnostic path
+            case = {"error": repr(exc)}
+        result["cases"][f"n{n}"] = case
+        print(f"conc n={n} {json.dumps(case)[:300]}", flush=True)
+    if out is not None:
+        out.write_text(json.dumps(result, indent=1) + "\n")
+    return 0
+
+
 def main() -> int:
     url, model, pid = sys.argv[1], sys.argv[2], int(sys.argv[3])  # noqa: F841 (model: future use)
     names = (sys.argv[4] if len(sys.argv) > 4 else "2k,16k").split(",")
@@ -140,4 +216,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "conc":
+        url = sys.argv[2]
+        model = sys.argv[3]
+        _ = int(sys.argv[4])
+        name = sys.argv[5] if len(sys.argv) > 5 else "2k"
+        tokens = int(sys.argv[6]) if len(sys.argv) > 6 else 8
+        out = Path(sys.argv[7]) if len(sys.argv) > 7 else None
+        raise SystemExit(conc_main(url, name, tokens, out))
     raise SystemExit(main())
