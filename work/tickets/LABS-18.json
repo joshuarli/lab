@@ -1,0 +1,21 @@
+{
+ "capabilities": [],
+ "done_when": [
+  "agent-admit request path documented in the XINF-7 plan and used for at least one protected measurement window.",
+  "Measurement evidence files record window grant + observed load; contended runs marked partial."
+ ],
+ "kind": "ticket",
+ "priority": "P1",
+ "problem": "Host contention on m1-max repeatedly invalidated measurements (loads >40 from other agents, disk ~95% used), and inference shares the GPU with other agents' test suites. Principal steering 2027-01-02 06:45Z.",
+ "recommendation": "Use the fleet's existing resource-admission efforts (agent-admit) to request exclusive/quiet windows for xinfer and oMLX measurements and for the sustained workload run; move eligible non-Mac workloads to threadripper; do NOT build a separate inference-specific orchestration system. Keep a short log of requested/granted windows and observed 1-min load per measurement in the evidence files.",
+ "ref": {
+  "id": "LABS-18",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "open",
+ "title": "P1: protected inference capacity on m1-max (coordinate via agent-admit; no new orchestration)",
+ "version": 1
+}

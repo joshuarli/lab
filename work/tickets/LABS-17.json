@@ -1,0 +1,22 @@
+{
+ "capabilities": [],
+ "done_when": [
+  "Workload definition committed with prompts, concurrency, budget and grading procedure.",
+  "Independent grader script committed and shown to reject a broken/empty result.",
+  "Matched same-window run of xinfer + hot cache vs oMLX 0.8.8 with load recorded; report accepted tasks/hour, decode/prefill, memory, reliability."
+ ],
+ "kind": "ticket",
+ "priority": "P0",
+ "problem": "All xinfer numbers so far are isolated short runs (decode ms/token, prefill tok/s, 8-token concurrency). The principal's next meaningful milestone (2027-01-02 06:45Z) is a sustained multi-agent coding workload through the actual HTTP server with independent grading and matched oMLX 0.8.8 controls, in a protected window.",
+ "recommendation": "Define the workload (e.g. N concurrent XSH coding sessions via the OpenAI-compatible HTTP streaming API with tool calls, multi-turn, per-request prefixes; fixed seeds/prompts; a wall-clock budget), build an independent grader (e.g. acceptance by the existing XSH task oracle/tests, not by the engine), script the matched oMLX 0.8.8 control run with the same workload, and run both in a protected m1-max window (coordinate via agent-admit, LABS-18). Primary metric: independently accepted tasks per machine-hour (+ efficiency, memory, reliability: multi-turn tools, cancellation, cache restore).",
+ "ref": {
+  "id": "LABS-17",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "open",
+ "title": "P0: sustained multi-agent coding workload through the HTTP server, independently graded, matched oMLX control",
+ "version": 1
+}

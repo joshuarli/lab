@@ -1,0 +1,22 @@
+{
+ "capabilities": [],
+ "done_when": [
+  "Warm TTFT on m1-max with the hot cache is within 2x of oMLX 0.8.8 at 2K and 16K (block 64), or the gap is decomposed with evidence.",
+  "Concurrency 1/2/4 numbers on m1-max for xinfer lever-3 + hot cache vs oMLX 0.8.8 in the same window, with load recorded.",
+  "Hot/ssd equivalence and all stage gates green; memory budget stays within the same cap as oMLX (<= ~22 GB at 16K)."
+ ],
+ "kind": "ticket",
+ "priority": "P0",
+ "problem": "Continuation from a cached prefix currently restores blocks from the SSD store or recomputes the suffix; oMLX keeps hot caches device-resident (hot cache 4 GB, warm TTFT 0.54 s 2K / 0.98 s 16K) and serves concurrent requests far faster (sentry 2K warm aggregate 43.6/60.5/99.9 tok/s at 1/2/4 vs xinfer 12.6/17.3/31.0 pre-lever). Principal steering 2027-01-02 06:45Z: subsecond continuation latency and good parallel agent throughput matter more than the last 10% of single-stream decode.",
+ "recommendation": "Add a host/device-resident hot block cache (memory-resident blocks, LRU by block, bounded by a configurable budget alongside the 2 GiB MLX cache limit and the model/activation footprint) so a prefix hit restores KV to device without an SSD read or suffix re-prefill; wire it into both the HTTP hub path (hub_cached / session_tick_guarded) and prefix_cache with block 64. Then re-measure warm TTFT (2K/16K, block 64 and 512) and concurrency 1/2/4 on m1-max against oMLX 0.8.8 in the same quiet window, with the lever-3 build; record evidence and update the per-front table. Keep correctness gates (stage3/4/5 CPU+Metal, hot/ssd equivalence).",
+ "ref": {
+  "id": "LABS-16",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "open",
+ "title": "P0: device-resident hot prefix cache and matched concurrent inference",
+ "version": 1
+}

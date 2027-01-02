@@ -814,7 +814,16 @@ norms, compiled `tensor.prepare_mlp_input` / `tensor.finish_mlp` closures mirror
 cut the pipelined decode **70.0 -> 66.8 ms/token at 2K (-4.6%) and 73.9 -> 71.6 ms/token at
 16K (-3.2%)** against stock-MLX pipelined 60.6 / 64.2 ms; real-weight 16K decode logits
 bit-identical to lever 2, all stage CPU + Metal gates and real_short decode/server/warm
-equivalence green. Sentry numbers
+equivalence green. **Principal steering (2027-01-02 06:45Z, after review of 998bb768):**
+P0 = device-resident hot prefix cache + matched concurrent inference (subsecond continuation
+latency and multi-agent throughput over the last 10% of single-stream decode); P1 = protected
+inference capacity on m1-max (coordinate exclusive windows through the fleet's existing
+agent-admit resource admission, move eligible non-Mac workloads to threadripper; no separate
+inference orchestration system). Marrow stays bounded; MLX independence is a longer-term goal,
+not a prerequisite. Next meaningful milestone = a sustained multi-agent coding workload through
+the real HTTP server, independently graded, with matched oMLX 0.8.8 controls in a protected
+window. Tickets: LABS-16 (P0 hot cache + concurrency), LABS-17 (P0 sustained workload milestone),
+LABS-18 (P1 protected capacity). Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.
