@@ -1590,10 +1590,20 @@ proc stop_suffix_length(text: Str, stops: List[Str]) -> Int {
   }
   var size = max_len
   while size > 0 {
-    let suffix = text.byte_slice(n - size, size)
+    let start = n - size
     for stop in stops {
-      if stop.byte_len() >= size and stop.starts_with(suffix) {
-        return size
+      if stop.byte_len() >= size {
+        var same = true
+        var i = 0
+        while i < size {
+          if (stop.byte_at(i) ?? -1) != (text.byte_at(start + i) ?? -2) {
+            same = false
+          }
+          i += 1
+        }
+        if same {
+          return size
+        }
       }
     }
     size -= 1

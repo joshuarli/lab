@@ -191,6 +191,19 @@ export proc channel_new() -> ChannelState {
   ChannelState(buffer: "", channel: "", head: "", think_open: false, stopped: false)
 }
 
+# Byte-wise prefix comparison: a suffix may start inside a multi-byte UTF-8 character, so the
+# scan never slices text at an arbitrary byte offset.
+pure bytes_prefix_eq(prefix: Str, text: Str, start: Int, count: Int) -> Bool {
+  var i = 0
+  while i < count {
+    if (prefix.byte_at(i) ?? -1) != (text.byte_at(start + i) ?? -2) {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
 pure partial_suffix_len(text: Str) -> Int {
   let n = text.byte_len()
   var max_len = n
@@ -200,9 +213,8 @@ pure partial_suffix_len(text: Str) -> Int {
   let markers = channel_markers()
   var size = max_len
   while size > 0 {
-    let suffix = text.byte_slice(n - size, size)
     for marker in markers {
-      if marker.starts_with(suffix) {
+      if marker.byte_len() >= size and bytes_prefix_eq(marker, text, n - size, size) {
         return size
       }
     }

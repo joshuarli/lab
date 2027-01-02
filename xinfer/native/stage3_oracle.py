@@ -261,6 +261,10 @@ THINKING_CASES = [
         "name": "empty-to-prefix",
         "chunks": [" to= to=self", "<|message|>", "think", "<|eot|>"],
     },
+    {
+        "name": "utf8-multibyte",
+        "chunks": ["to=user", "<|message|>", "h\u00e9llo \u2014 \u4e16\u754c", "<|eom|>", "done"],
+    },
 ]
 
 SAMPLE_LOGITS = [round(math.sin(i * 1.7 + 0.3) * 6.0, 3) for i in range(48)]
@@ -1296,6 +1300,7 @@ def check_cpu(records: dict, directory: Path) -> int:
         "start-closes-think": ("<think>r</think>a", False),
         "partial-suffix": ("xafter", True),
         "empty-to-prefix": ("<think>think</think>", True),
+        "utf8-multibyte": ("h\u00e9llo \u2014 \u4e16\u754cdone", False),
     }
     for case in json.loads((directory / "thinking.json").read_text()):
         name = case["name"]
