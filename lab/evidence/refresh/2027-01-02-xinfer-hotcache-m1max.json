@@ -1,0 +1,71 @@
+{
+ "evidence": "2027-01-02-xinfer-hotcache-m1max.md",
+ "request": "90b0021b-95d7-4f49-bcb8-066d7f239eef",
+ "ticket": "LABS-16",
+ "build": {
+  "master_before": "f77cb4c8",
+  "commits": ["b48ad085", "3417dc1a", "0aba9bc3", "63e7461f"],
+  "host": "m1-max",
+  "kit": "sentry-built xsh/xsht, built manifest refreshed on m1-max"
+ },
+ "warm_ttft_http_s": {
+  "window": "09:30-09:49Z",
+  "load1_range": [3.5, 5.7],
+  "probe": "cold/warm/warm2 identical streaming requests, 8 tokens, first streamed delta",
+  "xinfer": {
+   "b64_hot4096_2k": {"cold": 34.98, "warm": 1.029, "warm2": 0.739, "matched": [2260, 2261]},
+   "b64_hot4096_16k": {"cold": 249.67, "warm": 2.877, "warm2": 3.241, "matched": [16360, 16361]},
+   "b512_hot4096_2k": {"cold": 34.07, "warm": 0.707, "warm2": 0.708, "matched": [2260, 2261]},
+   "b512_hot4096_16k": {"cold": 244.63, "warm": 1.320, "warm2": 1.032, "matched": [16360, 16361]},
+   "b64_hot0_2k": {"cold": 34.97, "warm": 1.326, "warm2": 1.299, "matched": [2240, 2261]},
+   "b64_hot0_16k": {"cold": 249.66, "warm": 2.694, "warm2": 3.498, "matched": [16320, 16361]}
+  },
+  "omlx_0_8_8": {
+   "run_0948": {"2k_warm": 0.751, "16k_warm": 0.896, "cached": [[2259, 2261], [16359, 16361]]},
+   "run_0953": {"2k_warm": 0.421, "16k_warm": 0.643},
+   "earlier_window": {"2k_warm": 0.617, "16k_warm": 1.030}
+  },
+  "ratio_vs_adjacent_omlx": {
+   "b64_2k": 1.37, "b512_2k": 0.94, "b512_16k": 1.47, "b64_16k": 3.21
+  }
+ },
+ "concurrency_http_2k_8tok": {
+  "window": "09:49-09:55Z",
+  "load1_range": [3.1, 7.2],
+  "xim": 8,
+  "method": "one 1-token non-stream warmup; n=1/2/4 concurrent streaming (delta timestamps) then non-streaming completions (usage tokens, client wall)",
+  "xinfer_hot4096": {
+   "load1": [3.1, 4.2],
+   "stream_ttft_ms": {"n1": [930], "n2": [970, 1729], "n4": [2270, 1498, 3037, 3818]},
+   "plain_wall_ms": {"n1": 1107, "n2": 2117, "n4": 4245},
+   "plain_agg_tps": {"n1": 7.22, "n2": 7.56, "n4": 7.54},
+   "stream_agg_wall_formula_tps": {"n1": 20.07, "n2": 41.26, "n4": 79.44}
+  },
+  "xinfer_hot0": {
+   "load1": [5.7, 7.2],
+   "stream_ttft_ms": {"n1": [1443], "n2": [1593, 2930], "n4": [2321, 5039, 3691, 6388]},
+   "plain_wall_ms": {"n1": 1651, "n2": 3273, "n4": 6771},
+   "plain_agg_tps": {"n1": 4.85, "n2": 4.89, "n4": 4.73}
+  },
+  "omlx_0_8_8": {
+   "load1": [4.9, 5.7],
+   "stream_ttft_ms": {"n1": [395], "n2": [836, 728], "n4": [1616, 1324, 1203, 1492]},
+   "stream_visible_deltas": {"n1": 3, "n2": [3, 4], "n4": [3, 4, 5, 4]},
+   "plain_wall_ms": {"n1": 666, "n2": 1293, "n4": 2239},
+   "plain_agg_tps": {"n1": 12.01, "n2": 12.38, "n4": 14.30}
+  }
+ },
+ "memory_16k_mb": {
+  "xinfer_hot4096_b64_peak": 20480,
+  "xinfer_hot4096_b512_peak": 20480,
+  "xinfer_hot0_b64_peak": 20480,
+  "xinfer_hot_resident_bytes_16k_b64": 871616512,
+  "omlx_same_window_peak_kb": 22020096,
+  "cap_mb": 24576
+ },
+ "gates": {
+  "metal_m1max": ["stage3 gpu", "stage4 gpu", "stage5 gpu (5/metal/hot-cache, 5/metal/hot-tail)"],
+  "cpu_sentry": ["check", "stage1", "stage2", "stage3", "stage4", "stage5 (5/synthetic/hot-cache, 5/synthetic/hot-tail)", "http_transport 23 scenarios", "template 42", "bf16", "sdpa", "memory_guard", "ceiling"],
+  "not_run_on_sentry": ["glimmer protocol/tokenizer (need pinned metadata)"]
+ }
+}

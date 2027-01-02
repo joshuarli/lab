@@ -21,7 +21,7 @@ export DYLD_LIBRARY_PATH=$K/mlx/lib XSH_PREPARED_CACHE=off
 $K/xsh/target/release/xsht check serve_glimmer.xsh
 peakfile="$OUTDIR/conc-peak-hot${HOT_MB}.kb"
 sh "$W/xinfer/native/rss_guard.sh" 24576 "$peakfile" \
-  /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 8 100000000 2048 8 64 512 "$HOT_MB" > server.log 2>&1 &
+  /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" $K/xsh/target/release/xsh serve_glimmer.xsh gpu "$X6/model" "$PORT" 64 100000000 2048 8 64 512 "$HOT_MB" > server.log 2>&1 &
 gpid=$!
 i=0; ready=0
 while [ $i -lt 120 ]; do

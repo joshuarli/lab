@@ -1,0 +1,6 @@
+xsht check: 1 file in 0.40s (thread time by stage: discover 0.00s, load 0.04s, check 0.21s, lower 0.13s)
+ready block=64 blocks=512 hot_mb=4096 repeats=1080 load={ 4.82 4.43 4.71 }
+cold {"ttft_ms": 249665, "total_ms": 261709, "deltas": 5, "text": "Read and reply with last"}
+warm {"ttft_ms": 2877, "total_ms": 4239, "deltas": 5, "text": "Read and reply with last"}
+warm2 {"ttft_ms": 3241, "total_ms": 4654, "deltas": 5, "text": "Read and reply with last"}
+end block=64 hot=4096 repeats=1080 load={ 5.38 4.96 4.87 }

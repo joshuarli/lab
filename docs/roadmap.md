@@ -839,7 +839,26 @@ limits, so it `exec`s directly and grants no quiet window; the quiet window was 
 3.0-5.9, no grant. LABS-17 workload design noted in the evidence file. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
-the ticket is LABS-15.
+the ticket is LABS-15. **LABS-16 device-resident hot cache landed** (2027-01-02, commits
+`b48ad085`..`63e7461f`,
+[evidence](../lab/evidence/refresh/2027-01-02-xinfer-hotcache-m1max.md)): a bounded LRU hot block
+layer in `prefix_cache.Store` (resident GPU tensors in cache layouts, `cache_hot_mb` default
+4096) plus a hot-only partial-block tail so a repeat prompt restores to `prompt_len - 1` and
+leaves one token of suffix prefill; disk write-through and block format v2 unchanged; stage5
+CPU/Metal `hot-cache` and `hot-tail` groups and the http_transport hub assertion pass. Same-window
+warm TTFT HTTP (09:30-09:49Z, load 3.5-5.7): block 64 **2K 1.029 s** (warm2 0.739; matched
+2260/2261), 16K 2.877 s (warm2 3.241); block 512 2K **0.707 s**, 16K **1.320 s** (warm2 1.032);
+hot off 1.326 / 2.694 s; oMLX 0.8.8 same window 0.751 / 0.896 s (09:53 rerun 0.421 / 0.643,
+earlier window 0.617 / 1.030) = 2K block 64 1.37x, block 512 0.94x, 16K block 512 1.47x, block 64
+3.21x with the gap decomposed (1.05 s submit incl. lookup/restore build of 255 blocks, 0.47-0.68
+s first tick, 3-4 server decode ticks 0.17-0.20 s each via host-logit `forward_cached`, hub/guard
+~35 ms/tick; restore eval itself 0.08-0.14 s). Matched concurrency HTTP 2K/8 tokens (09:49-09:55Z,
+load 3.1-7.2): xinfer hot streaming first-delta 930 ms n=1, 970/1729 n=2, 2270-3818 n=4,
+non-streaming completion 7.22/7.56/7.54 agg tok/s vs hot off 4.85/4.89/4.73 and oMLX 12.01/12.38/
+14.30 (55-63% of oMLX; first token 2.1-2.4x); hot cache+tail cuts xinfer latency 1.5x. Memory
+with hot on at 16K: 20.0 GB peak footprint vs oMLX 21.0 GB, cap 24.6 GB. LABS-16 done_when met
+(decomposition recorded); the residual warm/concurrency gap is the server decode/request path
+(host-logit decode tick, block-64 per-request build) and is the next LABS-17/LABS-15 lever.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
