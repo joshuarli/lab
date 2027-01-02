@@ -1030,8 +1030,11 @@ proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, T
     let post_ff_w = glimmer.must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
     hidden = tensor.finish_mlp(residual, down, post_ff_w, ones, cfg.post_norm_eps)?
   }
+  # Every caller reads only the last position's logits, so slice it before the final norm and
+  # lm_head: the [n, vocab] logits and softcap never exist for the other n-1 rows.
+  let tail = tensor.slice(hidden, 0, n - 1, n)?
   let final_w = glimmer.must_get(weights, "language_model.model.norm.weight")?
-  let final_norm = glimmer.weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
+  let final_norm = glimmer.weighted_norm(tail, final_w, cfg.rms_norm_eps, device)?
   let logits_raw = glimmer.linear(final_norm, weights, quant, "language_model.lm_head")?
   let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
   let shape = tensor.shape(scaled)?
@@ -1076,8 +1079,7 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   check_cache_step(cfg, cache, n)?
   let embedded = embed_rows(cfg, quant, weights, tokens)?
   let core = forward_core(cfg, quant, weights, embedded, n, cache, device)?
-  let last = tensor.slice(core.logits, 0, n - 1, n)?
-  let last32 = glimmer.act_f32(last)?
+  let last32 = glimmer.act_f32(core.logits)?
   let am = tensor.argmax(last32, -1)?
   tensor.eval(am)?
   let argmax = tensor.read_u32(am)?.get(0)?
@@ -1596,8 +1598,17 @@ export proc forward_lanes(cfg: glimmer.Config, quant: glimmer.Quant, weights: Ma
     let post_ff_w = glimmer.must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
     hidden = tensor.finish_mlp(residual, down, post_ff_w, ones, cfg.post_norm_eps)?
   }
+  # Only each lane's last row is sampled: gather those nb rows on the device before the final
+  # norm and lm_head so the vocab-sized logits and softcap are built for nb rows, not for all
+  # of the tick's prefill chunk rows.
+  var last_rows: List[Int] = []
+  for plan in plans {
+    last_rows += [plan.row0 + plan.rows.len() - 1]
+  }
+  let sel_t = tensor.from_u32([nb], last_rows, device)?
+  let tail = tensor.take(hidden, sel_t, 0)?
   let final_w = glimmer.must_get(weights, "language_model.model.norm.weight")?
-  let final_norm = glimmer.weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
+  let final_norm = glimmer.weighted_norm(tail, final_w, cfg.rms_norm_eps, device)?
   let logits_raw = glimmer.linear(final_norm, weights, quant, "language_model.lm_head")?
   let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
   let shape = tensor.shape(scaled)?
@@ -1610,8 +1621,7 @@ export proc forward_lanes(cfg: glimmer.Config, quant: glimmer.Quant, weights: Ma
   if need_logits {
     for bi in range(nb) {
       let plan = plans.get(bi)?
-      let last = plan.row0 + plan.rows.len() - 1
-      let row = tensor.slice(logits, 0, last, last + 1)?
+      let row = tensor.slice(logits, 0, bi, bi + 1)?
       let row32 = glimmer.act_f32(row)?
       let am = tensor.argmax(row32, -1)?
       tensor.eval(am)?
@@ -1624,13 +1634,7 @@ export proc forward_lanes(cfg: glimmer.Config, quant: glimmer.Quant, weights: Ma
     }
   } else {
     let logits32 = glimmer.act_f32(logits)?
-    var last_rows: List[Int] = []
-    for plan in plans {
-      last_rows += [plan.row0 + plan.rows.len() - 1]
-    }
-    let idx_t = tensor.from_u32([nb], last_rows, device)?
-    let picked = tensor.take(logits32, idx_t, 0)?
-    let am = tensor.argmax(picked, -1)?
+    let am = tensor.argmax(logits32, -1)?
     tensor.eval(am)?
     let picks = tensor.read_u32(am)?
     for bi in range(nb) {
