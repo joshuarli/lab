@@ -313,7 +313,8 @@ sh xinfer/native/glimmer_tokenizer_test.sh fuzz 777 500   # random encode differ
   `to_f32` through the generic tensor substrate.
 - [prefix_cache.xsh](prefix_cache.xsh) persists prefix blocks in a typed binary
   format (`XINFBLK` header, model identity, layer descriptors, little-endian
-  FP32 payload, SHA-256 trailer) with atomic writes and bounded persistence;
+  native-dtype payload of each block's own positions, SHA-256 trailer) with
+  atomic writes and bounded persistence;
   [stage5.oracle](native/stage5_oracle.py) implements the format independently
   and the two new required identities `5/synthetic/disk-failure` and
   `5/synthetic/pressure` are in the CPU gate.

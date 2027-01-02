@@ -1,8 +1,8 @@
 ##! Persistent paged prefix cache over blocks and FsRoot.
 #
-# XINF-6 binary block format (version 1), little-endian, all offsets in bytes:
+# XINF-6 binary block format (version 2), little-endian, all offsets in bytes:
 #   0..8    magic "XINFBLK\0"
-#   8..12   version u32 = 1
+#   8..12   version u32 = 2
 #   12..16  token_count u32 (block_size)
 #   16..20  layer_count u32
 #   20..52  model_id SHA-256 raw digest (32 bytes)
@@ -12,12 +12,16 @@
 #   117..125 seq u64 (least-recently-touched persistence sequence)
 #   125..125+4*token_count tokens u32 each
 #   descriptors: layer_count fixed 31-byte records, full layers then tail layers:
-#     index u32, kind u8 (0 full, 1 sliding tail), key_dtype u8 (0 f32),
+#     index u32, kind u8 (0 full, 1 sliding tail), key_dtype u8 (0 f32, 1 bf16),
 #     key_length u32, key_heads u32, key_dim u32,
-#     value_dtype u8 (0 f32), value_length u32, value_heads u32, value_dim u32
+#     value_dtype u8 (0 f32, 1 bf16), value_length u32, value_heads u32, value_dim u32
 #   payload: per descriptor in order, keys then values, each
-#     length*heads*dim*4 raw little-endian f32 bytes compatible with
-#     tensor.from_le_bytes(..., "f32", ...)
+#     length*heads*dim*itemsize raw little-endian bytes in the model's native
+#     dtype (cfg.dtype), compatible with tensor.from_le_bytes(..., cfg.dtype, ...)
+#   A block stores only its own positions for every layer: full-attention layers
+#   carry the block's block_size positions; sliding layers carry the last
+#   min(length, block_size) positions of the window at block completion.
+#   restore() rebuilds each sliding window from the last matched blocks.
 #   trailer: 64 ASCII bytes of lowercase SHA-256 hex over all preceding bytes.
 # Writes use FsRoot.write_atomic (data synced before rename; crash leaves the
 # old or the new file). Reading validates the size bound, checksum, header,
@@ -29,10 +33,10 @@ use glimmer
 use tokenizer
 use server
 
-## Captured key/value slice for one layer, raw little-endian f32 payloads.
+## Captured key/value slice for one layer, raw little-endian payloads in cfg.dtype.
 export type LayerData = {index: Int, positions: Int, keys: Bytes, values: Bytes}
 
-## Boundary snapshot of the sliding layers captured when a block completes.
+## Boundary snapshot of each sliding layer's own block positions when a block completes.
 export type Boundary = {block: Int, layers: List[LayerData]}
 
 ## One persisted block's in-memory record.
@@ -130,7 +134,9 @@ type PreparedBlock = {entry: Entry, encoded: Bytes}
 type BoundPlan = {store: Store, evicted: List[Str]}
 
 const BLOCK_MAGIC = b"XINFBLK\x00"
-const BLOCK_VERSION = 1
+const BLOCK_VERSION = 2
+const DTYPE_F32 = 0
+const DTYPE_BF16 = 1
 const FIXED_HEADER_BYTES = 125
 const LAYER_DESC_BYTES = 31
 const CHECKSUM_BYTES = 64
@@ -184,6 +190,30 @@ pure block_name(name: Str) -> Bool {
   name.starts_with("block-") and name.ends_with(".bin")
 }
 
+pure smaller(a: Int, b: Int) -> Int {
+  if a < b { a } else { b }
+}
+
+pure dtype_code(dtype: Str) -> Result[Int, Error] {
+  if dtype == "f32" {
+    return Ok(DTYPE_F32)
+  }
+  if dtype == "bf16" {
+    return Ok(DTYPE_BF16)
+  }
+  Err(error.failure("cache-dtype"))
+}
+
+pure dtype_itemsize(dtype: Str) -> Result[Int, Error] {
+  if dtype == "f32" {
+    return Ok(4)
+  }
+  if dtype == "bf16" {
+    return Ok(2)
+  }
+  Err(error.failure("cache-dtype"))
+}
+
 proc layer_data_find(items: List[LayerData], index: Int) -> Result[LayerData, Error] {
   for item in items {
     if item.index == index {
@@ -195,16 +225,24 @@ proc layer_data_find(items: List[LayerData], index: Int) -> Result[LayerData, Er
 
 proc validate_layer_data(cfg: glimmer.Config, layer: LayerData, full: Bool, block_size: Int) -> Bool {
   let width = cfg.num_key_value_heads * cfg.head_dim
-  let expected = layer.positions * width * 4
+  let itemsize = match dtype_itemsize(cfg.dtype) {
+    Err(_) => {
+      return false
+    },
+    Ok(value) => value
+  }
+  let expected = layer.positions * width * itemsize
   if layer.positions < 1 or layer.keys.len() != expected or layer.values.len() != expected {
     return false
   }
   if full {
     return layer.positions == block_size
   }
-  layer.positions <= cfg.sliding_window
+  layer.positions <= block_size and layer.positions <= cfg.sliding_window
 }
 
+# Conservative upper bound: 4-byte elements for every key and value, and a full window for every
+# sliding layer, even though blocks store native-dtype payloads of their own positions only.
 proc max_block_bytes(cfg: glimmer.Config, block_size: Int) -> Result[Int, Error] {
   let width = cfg.num_key_value_heads * cfg.head_dim
   var positions = 0
@@ -225,9 +263,8 @@ proc tensor_le_bytes(source: Tensor, start: Int, count: Int) -> Result[Bytes, Er
     return Err(error.failure("cache-shape"))
   }
   let piece = tensor.slice(source, 0, start, start + count)?
-  let piece32 = if tensor.dtype(piece)? == "f32" { piece } else { tensor.astype(piece, "f32")? }
-  tensor.eval(piece32)?
-  tensor.to_le_bytes(piece32)
+  tensor.eval(piece)?
+  tensor.to_le_bytes(piece)
 }
 
 # Head-first full-attention cache [kv_heads, length, dim]: slice positions on axis 1 and lay the
@@ -237,8 +274,7 @@ proc tensor_le_bytes_hf(source: Tensor, start: Int, count: Int) -> Result[Bytes,
     return Err(error.failure("cache-shape"))
   }
   let piece = tensor.slice(source, 1, start, start + count)?
-  let piece32 = if tensor.dtype(piece)? == "f32" { piece } else { tensor.astype(piece, "f32")? }
-  let ordered = tensor.transpose(piece32, [1, 0, 2])?
+  let ordered = tensor.transpose(piece, [1, 0, 2])?
   tensor.eval(ordered)?
   tensor.to_le_bytes(ordered)
 }
@@ -246,14 +282,15 @@ proc tensor_le_bytes_hf(source: Tensor, start: Int, count: Int) -> Result[Bytes,
 proc descriptor_bytes(cfg: glimmer.Config, layer: LayerData, kind: Int) -> Result[Bytes, Error] {
   let heads = cfg.num_key_value_heads
   let dim = cfg.head_dim
+  let dtype = dtype_code(cfg.dtype)?
   Ok(bytes.concat([
     bytes.pack_le(layer.index, 4)?,
     bytes.pack_le(kind, 1)?,
-    bytes.pack_le(0, 1)?,
+    bytes.pack_le(dtype, 1)?,
     bytes.pack_le(layer.positions, 4)?,
     bytes.pack_le(heads, 4)?,
     bytes.pack_le(dim, 4)?,
-    bytes.pack_le(0, 1)?,
+    bytes.pack_le(dtype, 1)?,
     bytes.pack_le(layer.positions, 4)?,
     bytes.pack_le(heads, 4)?,
     bytes.pack_le(dim, 4)?,
@@ -391,7 +428,11 @@ proc parse_descriptor(data: Bytes, offset: Int, cfg: glimmer.Config) -> Result[L
   if kind != 0 and kind != 1 {
     return Err(error.failure("layer"))
   }
-  if key_dtype != 0 or value_dtype != 0 {
+  if key_dtype != value_dtype {
+    return Err(error.failure("layer"))
+  }
+  let dtype = dtype_code(cfg.dtype)?
+  if key_dtype != dtype {
     return Err(error.failure("layer"))
   }
   if key_heads != cfg.num_key_value_heads or value_heads != cfg.num_key_value_heads {
@@ -507,12 +548,13 @@ proc read_payload(store: Store, child: RelPath, hash_part: Str,
         return Err(error.failure("layer"))
       }
     } else {
-      if desc.key_length > cfg.sliding_window {
+      if desc.key_length > store.block_size or desc.key_length > cfg.sliding_window {
         return Err(error.failure("layer"))
       }
     }
     let width = cfg.num_key_value_heads * cfg.head_dim
-    let byte_len = desc.key_length * width * 4
+    let itemsize = dtype_itemsize(cfg.dtype)?
+    let byte_len = desc.key_length * width * itemsize
     if cursor + byte_len * 2 > checksum_offset {
       return Err(error.failure("layer"))
     }
@@ -753,7 +795,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
     Ok(_) => ()
   }
   let id_path = identity_rel(store)?
-  let wanted = Identity(version: 3, model_id: model_id, model: model, block_size: block_size)
+  let wanted = Identity(version: 4, model_id: model_id, model: model, block_size: block_size)
   var fresh = true
   var mismatch = false
   match root.read_text(id_path) {
@@ -769,7 +811,7 @@ export proc open_store(root: FsRoot, model: Str, model_id: Str, cfg: glimmer.Con
               mismatch = true
             },
             Ok(existing) => {
-              if existing.version != 3 or existing.model_id != model_id or existing.model != model
+              if existing.version != 4 or existing.model_id != model_id or existing.model != model
                  or existing.block_size != block_size {
                 mismatch = true
               } else {
@@ -861,27 +903,45 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
         key_parts += [data.keys]
         value_parts += [data.values]
       }
-      let kt_f32 = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(key_parts), device)?
-      let vt_f32 = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(value_parts), device)?
+      let kt = tensor.from_le_bytes([matched, kv_heads, head_dim], cfg.dtype, bytes.concat(key_parts), device)?
+      let vt = tensor.from_le_bytes([matched, kv_heads, head_dim], cfg.dtype, bytes.concat(value_parts), device)?
       # Full-attention caches are head-first [kv_heads, length, dim].
-      let kt = glimmer.act_cast(tensor.transpose(kt_f32, [1, 0, 2])?, cfg.dtype)?
-      let vt = glimmer.act_cast(tensor.transpose(vt_f32, [1, 0, 2])?, cfg.dtype)?
-      layers += [generation.LayerCache(keys: kt, values: vt, length: matched)]
+      let khf = tensor.transpose(kt, [1, 0, 2])?
+      let vhf = tensor.transpose(vt, [1, 0, 2])?
+      layers += [generation.LayerCache(keys: khf, values: vhf, length: matched)]
     } else {
-      let last_hash = hashes.get(hashes.len() - 1)?
-      let entry = match store.entries.get(last_hash) {
-        Err(_) => {
-          return Err(error.failure("cache-entry"))
-        },
-        Ok(value) => value
+      # A block stores only its own positions; rebuild the sliding window from the last matched
+      # blocks, newest first, until they cover the window or the matched prefix runs out.
+      let window = cfg.sliding_window
+      let take = smaller(matched, window)
+      var collected = 0
+      var key_parts: List[Bytes] = []
+      var value_parts: List[Bytes] = []
+      var cursor = hashes.len()
+      while cursor > 0 and collected < window {
+        cursor -= 1
+        let hash = hashes.get(cursor)?
+        let entry = match store.entries.get(hash) {
+          Err(_) => {
+            return Err(error.failure("cache-entry"))
+          },
+          Ok(value) => value
+        }
+        let data = layer_data_find(entry.tail, li)?
+        key_parts = [data.keys] + key_parts
+        value_parts = [data.values] + value_parts
+        collected += data.positions
       }
-      let data = layer_data_find(entry.tail, li)?
-      let positions = data.positions
-      let kt_f32 = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.keys, device)?
-      let vt_f32 = tensor.from_le_bytes([positions, kv_heads, head_dim], "f32", data.values, device)?
-      let kt = glimmer.act_cast(kt_f32, cfg.dtype)?
-      let vt = glimmer.act_cast(vt_f32, cfg.dtype)?
-      layers += [generation.LayerCache(keys: kt, values: vt, length: positions)]
+      if collected < take {
+        return Err(error.failure("cache-shape"))
+      }
+      var kt = tensor.from_le_bytes([collected, kv_heads, head_dim], cfg.dtype, bytes.concat(key_parts), device)?
+      var vt = tensor.from_le_bytes([collected, kv_heads, head_dim], cfg.dtype, bytes.concat(value_parts), device)?
+      if collected > take {
+        kt = tensor.slice(kt, 0, collected - take, collected)?
+        vt = tensor.slice(vt, 0, collected - take, collected)?
+      }
+      layers += [generation.LayerCache(keys: kt, values: vt, length: take)]
     }
   }
   var s = store
@@ -890,7 +950,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
               hashes: hashes))
 }
 
-## Capture the sliding-layer boundary snapshot at the current cache offset.
+## Capture each sliding layer's own block positions at the current cache offset.
 export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: Int) -> Result[Boundary, Error] {
   let offset = cache.offset
   if offset <= 0 or offset % block_size != 0 {
@@ -914,9 +974,11 @@ export proc capture(cfg: glimmer.Config, cache: generation.Cache, block_size: In
     }
     let keys = maybe_keys
     let values = maybe_values
-    let key_bytes = tensor_le_bytes(keys, 0, layer.length)?
-    let value_bytes = tensor_le_bytes(values, 0, layer.length)?
-    layers += [LayerData(index: li, positions: layer.length, keys: key_bytes, values: value_bytes)]
+    let take = smaller(layer.length, block_size)
+    let start = layer.length - take
+    let key_bytes = tensor_le_bytes(keys, start, take)?
+    let value_bytes = tensor_le_bytes(values, start, take)?
+    layers += [LayerData(index: li, positions: take, keys: key_bytes, values: value_bytes)]
   }
   Ok(Boundary(block: block, layers: layers))
 }

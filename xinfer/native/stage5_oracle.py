@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import struct
 import sys
+from dataclasses import replace
 from enum import Enum
 from hashlib import sha256
 from pathlib import Path
@@ -36,10 +37,12 @@ def chain_hash(model: str, parent: str | None, tokens: list[int]) -> str:
 
 
 BLOCK_MAGIC = b"XINFBLK\x00"
-BLOCK_VERSION = 1
+BLOCK_VERSION = 2
 FIXED_HEADER_BYTES = 125
 LAYER_DESC_BYTES = 31
 CHECKSUM_BYTES = 64
+DTYPE_CODES = {"f32": 0, "bf16": 1}
+DTYPE_ITEMSIZE = {"f32": 4, "bf16": 2}
 
 
 class BlockErrorCode(Enum):
@@ -102,14 +105,26 @@ def valid_digest(text: str) -> bool:
 
 
 def max_block_bytes(cfg: ref.Config, block_size: int) -> int:
+    """Conservative upper bound: 4-byte elements and a full sliding window per tail layer."""
     width = cfg.kv_heads * cfg.head_dim
     positions = sum(block_size if t == "full" else cfg.window for t in cfg.layers)
     header = FIXED_HEADER_BYTES + block_size * 4 + len(cfg.layers) * LAYER_DESC_BYTES
     return header + positions * width * 8 + CHECKSUM_BYTES
 
 
-def encode_block(cfg: ref.Config, payload: BlockRecord) -> bytes:
-    """Independent writer for the XINF-6 binary block format."""
+def block_file_bytes(cfg: ref.Config, block_size: int, dtype: str, tail_positions: int) -> int:
+    """Exact v2 block size: native-dtype payloads of each block's own positions."""
+    width = cfg.kv_heads * cfg.head_dim
+    itemsize = DTYPE_ITEMSIZE[dtype]
+    positions = sum(block_size if t == "full" else tail_positions for t in cfg.layers)
+    header = FIXED_HEADER_BYTES + block_size * 4 + len(cfg.layers) * LAYER_DESC_BYTES
+    return header + positions * width * 2 * itemsize + CHECKSUM_BYTES
+
+
+def encode_block(cfg: ref.Config, payload: BlockRecord, dtype: str = "f32") -> bytes:
+    """Independent writer for the XINF-6 version 2 binary block format."""
+    code = DTYPE_CODES[dtype]
+    itemsize = DTYPE_ITEMSIZE[dtype]
     tokens = payload["tokens"]
     full = payload["full"]
     tail = payload["tail"]
@@ -149,15 +164,16 @@ def encode_block(cfg: ref.Config, payload: BlockRecord) -> bytes:
             positions = layer["positions"]
             if kind == 0 and positions != len(tokens):
                 raise BlockFormatError(BlockErrorCode.LAYER)
-            if kind == 1 and (positions < 1 or positions > cfg.window):
+            if kind == 1 and (positions < 1 or positions > len(tokens) or positions > cfg.window):
                 raise BlockFormatError(BlockErrorCode.LAYER)
             width = cfg.kv_heads * cfg.head_dim
-            if len(layer["keys"]) != positions * width * 4 or len(layer["values"]) != positions * width * 4:
+            expected = positions * width * itemsize
+            if len(layer["keys"]) != expected or len(layer["values"]) != expected:
                 raise BlockFormatError(BlockErrorCode.LAYER)
             body += struct.pack("<I", index)
-            body += bytes([kind, 0])
+            body += bytes([kind, code])
             body += struct.pack("<III", positions, cfg.kv_heads, cfg.head_dim)
-            body += bytes([0])
+            body += bytes([code])
             body += struct.pack("<III", positions, cfg.kv_heads, cfg.head_dim)
             data_parts.extend([layer["keys"], layer["values"]])
     body += b"".join(data_parts)
@@ -165,8 +181,10 @@ def encode_block(cfg: ref.Config, payload: BlockRecord) -> bytes:
 
 
 def decode_block(cfg: ref.Config, data: bytes, expected_hash: str, model_id: str,
-                 block_size: int) -> BlockRecord:
-    """Independent reader and validator for the XINF-6 binary block format."""
+                 block_size: int, dtype: str = "f32") -> BlockRecord:
+    """Independent reader and validator for the XINF-6 version 2 binary block format."""
+    code = DTYPE_CODES[dtype]
+    itemsize = DTYPE_ITEMSIZE[dtype]
     size = len(data)
     if size > max_block_bytes(cfg, block_size):
         raise BlockFormatError(BlockErrorCode.OVERSIZED)
@@ -225,7 +243,7 @@ def decode_block(cfg: ref.Config, data: bytes, expected_hash: str, model_id: str
             raise BlockFormatError(BlockErrorCode.LAYER)
         seen_indices.add(index)
         expected_kind = 0 if cfg.layers[index] == "full" else 1
-        if kind not in (0, 1) or kind != expected_kind or key_dtype != 0 or value_dtype != 0:
+        if kind not in (0, 1) or kind != expected_kind or key_dtype != value_dtype or key_dtype != code:
             raise BlockFormatError(BlockErrorCode.LAYER)
         if key_heads != cfg.kv_heads or value_heads != cfg.kv_heads:
             raise BlockFormatError(BlockErrorCode.LAYER)
@@ -235,14 +253,14 @@ def decode_block(cfg: ref.Config, data: bytes, expected_hash: str, model_id: str
             raise BlockFormatError(BlockErrorCode.LAYER)
         if kind == 0 and key_length != block_size:
             raise BlockFormatError(BlockErrorCode.LAYER)
-        if kind == 1 and key_length > cfg.window:
+        if kind == 1 and (key_length > block_size or key_length > cfg.window):
             raise BlockFormatError(BlockErrorCode.LAYER)
         descs.append((index, kind, key_length, key_heads, key_dim))
     cursor = payload_offset
     full: list[LayerRecord] = []
     tail: list[LayerRecord] = []
     for index, kind, positions, heads, dim in descs:
-        byte_len = positions * heads * dim * 4
+        byte_len = positions * heads * dim * itemsize
         if cursor + 2 * byte_len > checksum_offset:
             raise BlockFormatError(BlockErrorCode.LAYER)
         keys = data[cursor:cursor + byte_len]
@@ -582,6 +600,18 @@ def prepare(directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     toklib.write_fixture(directory, "tok-full", toklib.full_fixture())
     ref.export(MINI_S, SEED4, directory)
+    # v2 native-dtype and sliding-window rebuild fixtures: the same exported weights under
+    # configs whose window exceeds block_size 2, in f32 and bf16.
+    wide = ref.metadata_fixture(MINI_S)
+    wide["text_config"]["sliding_window"] = 4
+    (directory / "mini-s-wide.json").write_text(json.dumps(wide, indent=1) + "\n")
+    wide_bf16 = json.loads(json.dumps(wide))
+    wide_bf16["dtype"] = "bfloat16"
+    (directory / "mini-s-wide-bf16.json").write_text(json.dumps(wide_bf16, indent=1) + "\n")
+    wide3_bf16 = ref.metadata_fixture(MINI_S)
+    wide3_bf16["text_config"]["sliding_window"] = 3
+    wide3_bf16["dtype"] = "bfloat16"
+    (directory / "mini-s-wide3-bf16.json").write_text(json.dumps(wide3_bf16, indent=1) + "\n")
 
     def body(content, max_tokens, stream=False):
         return json.dumps({"model": MODEL, "messages": [{"role": "user", "content": content}],
@@ -959,7 +989,7 @@ def check_cpu(records, directory):
     decoded = reader.read_block_file(valid_path, MINI_S, hashes[0], model_id)
     rep.check(group, "layout.length", records.get("layout.length"), len(valid_bytes))
     rep.check(group, "layout.magic", records.get("layout.magic"), BLOCK_MAGIC.hex())
-    rep.check(group, "layout.version", records.get("layout.version"), 1)
+    rep.check(group, "layout.version", records.get("layout.version"), 2)
     rep.check(group, "layout.token_count", records.get("layout.token_count"), 2)
     rep.check(group, "layout.layer_count", records.get("layout.layer_count"), len(MINI_S.layers))
     rep.check(group, "layout.model_id", records.get("layout.model_id"), model_id)
@@ -975,15 +1005,25 @@ def check_cpu(records, directory):
     expected_checksum = sha256(valid_bytes[:-CHECKSUM_BYTES]).hexdigest()
     rep.check(group, "layout.checksum", records.get("layout.checksum"), expected_checksum)
     rep.check(group, "layout.body_sha256", records.get("layout.body_sha256"), expected_checksum)
-    rep.check(group, "layout.size_formula", len(valid_bytes), max_block_bytes(MINI_S, 2))
+    tail_positions = min(2, MINI_S.window)
+    rep.check(group, "layout.size_formula", len(valid_bytes), block_file_bytes(MINI_S, 2, "f32", tail_positions))
+    rep.check(group, "layout.size_bound", len(valid_bytes) <= max_block_bytes(MINI_S, 2), True)
     rep.check(group, "layout.tokens", decoded["tokens"], tokens_all[:2])
     rep.check(group, "layout.parent_none", decoded["parent"], None)
+    rep.check(group, "layout.desc0.kind", records.get("layout.desc0_kind"), 0)
+    rep.check(group, "layout.desc0.dtype", records.get("layout.desc0_dtype"), 0)
+    rep.check(group, "layout.desc0.value_dtype", records.get("layout.desc0_value_dtype"), 0)
+    rep.check(group, "layout.desc1.kind", records.get("layout.desc1_kind"), 1)
+    rep.check(group, "layout.desc1.dtype", records.get("layout.desc1_dtype"), 0)
+    rep.check(group, "layout.desc1.value_dtype", records.get("layout.desc1_value_dtype"), 0)
+    rep.check(group, "layout.desc1.positions", records.get("layout.desc1_positions"), tail_positions)
     rep.check(group, "layout.full_layers",
               [[layer["index"], layer["positions"], len(layer["keys"]), len(layer["values"])] for layer in decoded["full"]],
               [[1, 2, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4]])
     rep.check(group, "layout.tail_layers",
               [[layer["index"], layer["positions"], len(layer["keys"]), len(layer["values"])] for layer in decoded["tail"]],
-              [[0, 2, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4, 2 * MINI_S.kv_heads * MINI_S.head_dim * 4]])
+              [[0, tail_positions, tail_positions * MINI_S.kv_heads * MINI_S.head_dim * 4,
+                tail_positions * MINI_S.kv_heads * MINI_S.head_dim * 4]])
     rep.check(group, "layout.encode_roundtrip", encode_block(MINI_S, decoded), valid_bytes)
     round_path = case_dir / "oracle-roundtrip.bin"
     written = reader.write_block_file(round_path, MINI_S, decoded)
@@ -1132,7 +1172,9 @@ def check_cpu(records, directory):
     group = "5/synthetic/pressure"
     max_blocks = 12
     max_persisted = 4
-    block_bytes = max_block_bytes(MINI_S, 6)
+    block_bytes = block_file_bytes(MINI_S, 6, "f32", min(6, window))
+    if block_bytes > max_block_bytes(MINI_S, 6):
+        raise AssertionError("exact block size exceeds the conservative bound")
     p_store = PyPrefix(6, max_persisted)
     preqs = {}
     for name in ("q1", "q2", "q3", "q4", "q5"):
@@ -1186,9 +1228,58 @@ def check_cpu(records, directory):
     if records.get("pressure.lookup_q2_matched") is None:
         raise AssertionError("pressure lookup q2 missing")
 
+    # v2 native-dtype payloads and sliding-window rebuild across matched blocks
+    group = "5/synthetic/window-rebuild"
+    v2_blocks = (len(prompt_c) + len(result_c["tokens"])) // 2
+    matched_v2 = (len(prompt_c) // 2) * 2
+    if v2_blocks < 2 or matched_v2 < 2:
+        raise AssertionError(f"window-rebuild fixture too short: blocks={v2_blocks} matched={matched_v2}")
+    v2_modes = [
+        ("v2f32", "mini-s-wide.json", "f32", 0, 4),
+        ("v2bf16", "mini-s-wide-bf16.json", "bf16", 1, 4),
+        ("v2bf16w3", "mini-s-wide3-bf16.json", "bf16", 1, 3),
+    ]
+    for mode, cfg_file, dtype, code, wide_window in v2_modes:
+        cfg_text_m = (directory / cfg_file).read_text()
+        if json.loads(cfg_text_m)["text_config"]["sliding_window"] != wide_window:
+            raise AssertionError(f"{cfg_file} window mismatch")
+        wide_cfg = replace(MINI_S, window=wide_window)
+        rep.check(group, f"{mode}.cold_tokens", records.get(f"{mode}.cold_tokens"), result_c["tokens"])
+        rep.check(group, f"{mode}.warm_tokens", records.get(f"{mode}.warm_tokens"), result_c["tokens"])
+        cold_rows = records.get(f"{mode}.cold_rows")
+        warm_rows = records.get(f"{mode}.warm_rows")
+        rep.check(group, f"{mode}.row_count",
+                  [len(cold_rows or []), len(warm_rows or [])],
+                  [len(result_c["tokens"]) + 1, len(result_c["tokens"]) + 1])
+        if isinstance(cold_rows, list) and isinstance(warm_rows, list):
+            for i in range(min(len(cold_rows), len(warm_rows))):
+                rep.close(group, f"{mode}.warm_row.{i}", warm_rows[i], cold_rows[i], 1e-6, 1e-6)
+        rep.check(group, f"{mode}.matched", records.get(f"{mode}.matched"), matched_v2)
+        rep.check(group, f"{mode}.restore_lengths", records.get(f"{mode}.restore_lengths"),
+                  [min(matched_v2, wide_window), matched_v2])
+        rep.check(group, f"{mode}.restore_dtypes", records.get(f"{mode}.restore_dtypes"), [dtype, dtype])
+        tail_positions = min(2, wide_window)
+        expected_bytes = block_file_bytes(wide_cfg, 2, dtype, tail_positions)
+        if expected_bytes > max_block_bytes(wide_cfg, 2):
+            raise AssertionError("exact block size exceeds the conservative bound")
+        rep.check(group, f"{mode}.layout.version", records.get(f"{mode}.layout.version"), BLOCK_VERSION)
+        rep.check(group, f"{mode}.layout.block_bytes", records.get(f"{mode}.layout.block_bytes"), expected_bytes)
+        rep.check(group, f"{mode}.layout.desc0_kind", records.get(f"{mode}.layout.desc0_kind"), 0)
+        rep.check(group, f"{mode}.layout.desc0_dtype", records.get(f"{mode}.layout.desc0_dtype"), code)
+        rep.check(group, f"{mode}.layout.desc0_positions", records.get(f"{mode}.layout.desc0_positions"), 2)
+        rep.check(group, f"{mode}.layout.desc1_kind", records.get(f"{mode}.layout.desc1_kind"), 1)
+        rep.check(group, f"{mode}.layout.desc1_dtype", records.get(f"{mode}.layout.desc1_dtype"), code)
+        rep.check(group, f"{mode}.layout.desc1_positions", records.get(f"{mode}.layout.desc1_positions"), tail_positions)
+        rep.check(group, f"{mode}.files", records.get(f"{mode}.files"),
+                  {"files": v2_blocks, "bytes": v2_blocks * expected_bytes})
+        stale = records.get(f"{mode}.stale.stats") or {}
+        rep.check(group, f"{mode}.stale.invalidated", stale.get("invalidated"), 1)
+        rep.check(group, f"{mode}.stale.blocks", stale.get("blocks"), 0)
+        rep.check(group, f"{mode}.stale.files", records.get(f"{mode}.stale.files"), {"files": 0, "bytes": 0})
+
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
                         "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded",
-                        "5/synthetic/disk-failure", "5/synthetic/pressure"])
+                        "5/synthetic/disk-failure", "5/synthetic/pressure", "5/synthetic/window-rebuild"])
 
 
 def expected_norm_from(actual_events, expected_events):

@@ -96,10 +96,10 @@ proc load_weights(root_fs: FsRoot, device: Str) -> Result[Map[Str, Tensor], Erro
   glimmer.sanitize(raw)
 }
 
-proc new_server(store: prefix_cache.Store, device: Str, weights: Map[Str, Tensor], bs: Int,
-                chunk: Int) -> Result[prefix_cache.Session, Error] {
+proc new_server(store: prefix_cache.Store, use_cfg: glimmer.Config, device: Str,
+                weights: Map[Str, Tensor], chunk: Int) -> Result[prefix_cache.Session, Error] {
   let empty_logits: Map[Str, List[List[Float]]] = map.empty()
-  let srv = server.start_server("fx", tok, "native", device, cfg, quant, weights, empty_logits, chunk, 1)?
+  let srv = server.start_server("fx", tok, "native", device, use_cfg, quant, weights, empty_logits, chunk, 1)?
   Ok(prefix_cache.session_start(store, srv))
 }
 
@@ -119,7 +119,8 @@ proc run_until_closed(session: prefix_cache.Session, id: Str, device: Str) -> Re
 
 type CollectedRun = {session: prefix_cache.Session, rows: List[List[Float]]}
 
-proc run_collected(session: prefix_cache.Session, id: Str, device: Str) -> Result[CollectedRun, Error] {
+proc run_collected(session: prefix_cache.Session, use_cfg: glimmer.Config, id: Str,
+                   device: Str) -> Result[CollectedRun, Error] {
   var s = session
   var rows: List[List[Float]] = []
   var steps = 0
@@ -128,7 +129,7 @@ proc run_collected(session: prefix_cache.Session, id: Str, device: Str) -> Resul
     if slot.closed {
       break
     }
-    s = prefix_cache.session_tick(s, cfg, false, false, device)?
+    s = prefix_cache.session_tick(s, use_cfg, false, false, device)?
     let after = s.server.requests.get(id)?
     if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and rows.len() == after.gen.tokens.len() {
       rows += [after.gen.logits]
@@ -287,6 +288,73 @@ proc pressure_step(session: prefix_cache.Session, name: Str, id: Str, body: Str,
   Ok(PressureOutcome(session: s, row: row))
 }
 
+proc layer_dtype(layer: generation.LayerCache) -> Result[Str, Error] {
+  if let k = layer.keys {
+    return tensor.dtype(k)
+  }
+  Ok("null")
+}
+
+proc v2_mode(name: Str, cfg_file: Str, weights_file: Str) -> Result[Unit, Error] {
+  let cfg_text2 = root.read_text(Path(cfg_file).require(RelPath)?)?
+  let cfg2 = glimmer.parse_config(cfg_text2)?
+  let quant2 = glimmer.parse_quant(quant_text)?
+  let raw = tensor.load_safetensors(root, Path(weights_file).require(RelPath)?, "cpu")?
+  let sanitized = glimmer.sanitize(raw)?
+  glimmer.validate(cfg2, quant2, sanitized)?
+  let weights2 = glimmer.prepare_weights(cfg2, sanitized)?
+  let model_id2 = prefix_cache.identity_of("fx", cfg_text2, quant_text)
+  let case_name = "case-" + name
+  match root.mkdir(Path(case_name).require(RelPath)?) {
+    Err(_) => (),
+    Ok(_) => ()
+  }
+  let case_root = fs.open_root(Path(case_name).require(RelPath)?)?
+  let store = prefix_cache.open_store(case_root, "fx", model_id2, cfg2, 2, 64, 8, 32)?
+  let body = bodies.get("c1")?
+  let cold_server = new_server(store, cfg2, "cpu", weights2, 2)?
+  let cold_session = prefix_cache.session_submit(cold_server, "c1", body, cfg2, "cpu")?
+  let cold = run_collected(cold_session, cfg2, "c1", "cpu")?
+  emit(name + ".cold_tokens", slot_tokens(cold.session, "c1")?)?
+  emit(name + ".cold_rows", cold.rows)?
+  let prompt = prompt_of(body)?
+  let look = prefix_cache.lookup(cold.session.store, prompt)
+  emit(name + ".matched", look.matched)?
+  let restored = prefix_cache.restore(look.store, cfg2, look.matched, look.hashes, "cpu")?
+  var lengths: List[Int] = []
+  var dtypes: List[Str] = []
+  for layer in restored.cache.layers {
+    lengths += [layer.length]
+    dtypes += [layer_dtype(layer)?]
+  }
+  emit(name + ".restore_lengths", lengths)?
+  emit(name + ".restore_dtypes", dtypes)?
+  let store2 = prefix_cache.open_store(case_root, "fx", model_id2, cfg2, 2, 64, 8, 32)?
+  let warm_server = new_server(store2, cfg2, "cpu", weights2, 2)?
+  let warm_session = prefix_cache.session_submit(warm_server, "c1", body, cfg2, "cpu")?
+  let warm = run_collected(warm_session, cfg2, "c1", "cpu")?
+  emit(name + ".warm_tokens", slot_tokens(warm.session, "c1")?)?
+  emit(name + ".warm_rows", warm.rows)?
+  emit(name + ".files", cache_files(case_root)?)?
+  let h0 = first_block_hash(2, prompt)?
+  let bytes0 = case_root.read_bytes(Path("cache/block-" + h0 + ".bin").require(RelPath)?)?
+  let desc_offset = 125 + 2 * 4
+  emit(name + ".layout.version", bytes.unpack_le(bytes0, 4, 8)?)?
+  emit(name + ".layout.block_bytes", bytes0.len())?
+  emit(name + ".layout.desc0_kind", bytes.unpack_le(bytes0, 1, desc_offset + 4)?)?
+  emit(name + ".layout.desc0_dtype", bytes.unpack_le(bytes0, 1, desc_offset + 5)?)?
+  emit(name + ".layout.desc0_positions", bytes.unpack_le(bytes0, 4, desc_offset + 6)?)?
+  emit(name + ".layout.desc1_kind", bytes.unpack_le(bytes0, 1, desc_offset + 31 + 4)?)?
+  emit(name + ".layout.desc1_dtype", bytes.unpack_le(bytes0, 1, desc_offset + 31 + 5)?)?
+  emit(name + ".layout.desc1_positions", bytes.unpack_le(bytes0, 4, desc_offset + 31 + 6)?)?
+  let stale = "{\"version\":3,\"model_id\":\"" + model_id2 + "\",\"model\":\"fx\",\"block_size\":2}"
+  case_root.write(p"cache/identity.json", stale)?
+  let reopened = prefix_cache.open_store(case_root, "fx", model_id2, cfg2, 2, 64, 8, 32)?
+  emit(name + ".stale.stats", stats_view(reopened))?
+  emit(name + ".stale.files", cache_files(case_root)?)?
+  Ok(())
+}
+
 if dev == "cpu" {
   emit("identity.model_id", model_id)?
   let other_id = prefix_cache.identity_of("fx", cfg_text, "{\"bits\":5,\"group_size\":64,\"mode\":\"affine\"}")
@@ -369,7 +437,7 @@ if dev == "cpu" {
   ## Prefix stats identity.
   let weights = load_weights(root, "cpu")?
   let opened = open_case("case-prefix", 6, 64, 8, 32, model_id)?
-  var sa = new_server(opened.store, "cpu", weights, 6, 6)?
+  var sa = new_server(opened.store, cfg, "cpu", weights, 6)?
   let prompt1 = prompt_of(bodies.get("p1")?)?
   sa = prefix_cache.session_submit(sa, "a1", bodies.get("p1")?, cfg, "cpu")?
   emit("prefix.first_submit_matched", sa.matched)?
@@ -401,7 +469,7 @@ if dev == "cpu" {
   emit("prefix.after_lookups", stats_view(look_miss.store))?
   ## Chunk rule and restore-range rejections.
   let chunked = new_server(prefix_cache.open_store(opened.case_root, "fx", model_id, cfg, 6, 64, 8, 32)?,
-                           "cpu", weights, 6, 4)?
+                           cfg, "cpu", weights, 4)?
   let chunk_outcome = submit_code(chunked, "ce", bodies.get("p1")?, "cpu")?
   emit("prefix.chunk_error", chunk_outcome.code)?
   let empty_server = server.start_server("fx", tok, "native", "cpu", cfg, quant, weights,
@@ -414,7 +482,7 @@ if dev == "cpu" {
   emit("prefix.restore_range_offset", chunk_empty)?
   ## Full-match handling on a block-aligned prompt.
   let full_open = open_case("case-full", 3, 16, 8, 16, model_id)?
-  var sf = new_server(full_open.store, "cpu", weights, 3, 3)?
+  var sf = new_server(full_open.store, cfg, "cpu", weights, 3)?
   sf = prefix_cache.session_submit(sf, "f1", bodies.get("c1")?, cfg, "cpu")?
   sf = run_until_closed(sf, "f1", "cpu")?
   emit("prefix.full.first_tokens", slot_tokens(sf, "f1"?)?)?
@@ -434,7 +502,7 @@ if dev == "cpu" {
     Ok(_) => "UNEXPECTED"
   }
   emit("prefix.full.restore_range", range_outcome)?
-  var sf2 = new_server(sf.store, "cpu", weights, 3, 3)?
+  var sf2 = new_server(sf.store, cfg, "cpu", weights, 3)?
   sf2 = prefix_cache.session_submit(sf2, "f2", bodies.get("c1")?, cfg, "cpu")?
   emit("prefix.full.second_matched", sf2.matched)?
   emit("prefix.full.second_offset", slot_offset(sf2, "f2"?)?)?
@@ -446,7 +514,7 @@ if dev == "cpu" {
 
   ## Persist-restart identity.
   let restart_open = open_case("case-restart", 6, 64, 8, 32, model_id)?
-  var sb = new_server(restart_open.store, "cpu", weights, 6, 6)?
+  var sb = new_server(restart_open.store, cfg, "cpu", weights, 6)?
   sb = prefix_cache.session_submit(sb, "r1", bodies.get("r1")?, cfg, "cpu")?
   sb = run_until_closed(sb, "r1", "cpu")?
   emit("restart.before.tokens", slot_tokens(sb, "r1"?)?)?
@@ -455,7 +523,7 @@ if dev == "cpu" {
   emit("restart.before.files", cache_files(restart_open.case_root)?)?
   let store_b2 = prefix_cache.open_store(restart_open.case_root, "fx", model_id, cfg, 6, 64, 8, 32)?
   emit("restart.reopen.stats", stats_view(store_b2))?
-  var sb2 = new_server(store_b2, "cpu", weights, 6, 6)?
+  var sb2 = new_server(store_b2, cfg, "cpu", weights, 6)?
   sb2 = prefix_cache.session_submit(sb2, "r1", bodies.get("r1")?, cfg, "cpu")?
   emit("restart.submit.matched", sb2.matched)?
   emit("restart.submit.offset", slot_offset(sb2, "r1"?)?)?
@@ -480,7 +548,7 @@ if dev == "cpu" {
   emit("restart.stream.events", stream_events.events)?
   ## Failed request is not committed.
   let fail_open = open_case("case-fail", 6, 8, 8, 8, model_id)?
-  var sfl = new_server(fail_open.store, "cpu", weights, 6, 6)?
+  var sfl = new_server(fail_open.store, cfg, "cpu", weights, 6)?
   sfl = prefix_cache.session_submit(sfl, "fail1", bodies.get("fail1")?, cfg, "cpu")?
   var fail_steps = 0
   while fail_steps < 40 {
@@ -506,7 +574,7 @@ if dev == "cpu" {
   let store_b3 = prefix_cache.open_store(restart_open.case_root, "fx", other_id, cfg, 6, 64, 8, 32)?
   emit("restart.invalidate.stats", stats_view(store_b3))?
   emit("restart.invalidate.files_old", cache_files(restart_open.case_root)?)?
-  var sb3 = new_server(store_b3, "cpu", weights, 6, 6)?
+  var sb3 = new_server(store_b3, cfg, "cpu", weights, 6)?
   sb3 = prefix_cache.session_submit(sb3, "r1", bodies.get("r1")?, cfg, "cpu")?
   emit("invalidate.submit_matched", sb3.matched)?
   sb3 = run_until_closed(sb3, "r1", "cpu")?
@@ -516,7 +584,7 @@ if dev == "cpu" {
   emit("invalidate.files_new", cache_files(restart_open.case_root)?)?
   ## Malformed identity file.
   let badid_open = open_case("case-badid", 6, 64, 8, 32, model_id)?
-  var sbad = new_server(badid_open.store, "cpu", weights, 6, 6)?
+  var sbad = new_server(badid_open.store, cfg, "cpu", weights, 6)?
   sbad = prefix_cache.session_submit(sbad, "b1", bodies.get("r1")?, cfg, "cpu")?
   sbad = run_until_closed(sbad, "b1", "cpu")?
   emit("badid.before.stats", stats_view(sbad.store))?
@@ -524,7 +592,7 @@ if dev == "cpu" {
   let store_bad = prefix_cache.open_store(badid_open.case_root, "fx", model_id, cfg, 6, 64, 8, 32)?
   emit("badid.reopen.stats", stats_view(store_bad))?
   emit("badid.reopen.files", cache_files(badid_open.case_root)?)?
-  var sbad2 = new_server(store_bad, "cpu", weights, 6, 6)?
+  var sbad2 = new_server(store_bad, cfg, "cpu", weights, 6)?
   sbad2 = prefix_cache.session_submit(sbad2, "b2", bodies.get("r1")?, cfg, "cpu")?
   emit("badid.submit_matched", sbad2.matched)?
   sbad2 = run_until_closed(sbad2, "b2", "cpu")?
@@ -544,7 +612,7 @@ if dev == "cpu" {
 
   ## Corruption identity (binary block format).
   let corrupt_open = open_case("case-corrupt", 2, 16, 8, 16, model_id)?
-  var sc = new_server(corrupt_open.store, "cpu", weights, 2, 2)?
+  var sc = new_server(corrupt_open.store, cfg, "cpu", weights, 2)?
   sc = prefix_cache.session_submit(sc, "c1", bodies.get("c1")?, cfg, "cpu")?
   sc = run_until_closed(sc, "c1", "cpu")?
   emit("corrupt.before.stats", stats_view(sc.store))?
@@ -573,7 +641,8 @@ if dev == "cpu" {
   let h5_bytes = cache_root.read_bytes(Path("cache/block-" + h5 + ".bin").require(RelPath)?)?
   let h6_bytes = cache_root.read_bytes(Path("cache/block-" + h6 + ".bin").require(RelPath)?)?
   let h8_bytes = cache_root.read_bytes(Path("cache/block-" + h8 + ".bin").require(RelPath)?)?
-  let payload_offset = 125 + 2 * 4 + 2 * 31
+  let desc_offset = 125 + 2 * 4
+  let payload_offset = desc_offset + 2 * 31
   emit("layout.length", h0_bytes.len())?
   emit("layout.magic", h0_bytes.slice(0, 8).hex())?
   emit("layout.version", bytes.unpack_le(h0_bytes, 4, 8)?)?
@@ -587,6 +656,13 @@ if dev == "cpu" {
   emit("layout.tokens_offset", 125)?
   emit("layout.descriptors_offset", 125 + 2 * 4)?
   emit("layout.payload_offset", payload_offset)?
+  emit("layout.desc0_kind", bytes.unpack_le(h0_bytes, 1, desc_offset + 4)?)?
+  emit("layout.desc0_dtype", bytes.unpack_le(h0_bytes, 1, desc_offset + 5)?)?
+  emit("layout.desc0_value_dtype", bytes.unpack_le(h0_bytes, 1, desc_offset + 18)?)?
+  emit("layout.desc1_kind", bytes.unpack_le(h0_bytes, 1, desc_offset + 31 + 4)?)?
+  emit("layout.desc1_dtype", bytes.unpack_le(h0_bytes, 1, desc_offset + 31 + 5)?)?
+  emit("layout.desc1_value_dtype", bytes.unpack_le(h0_bytes, 1, desc_offset + 31 + 18)?)?
+  emit("layout.desc1_positions", bytes.unpack_le(h0_bytes, 4, desc_offset + 31 + 6)?)?
   let layout_cut = h0_bytes.len() - 64
   emit("layout.checksum_offset", layout_cut)?
   emit("layout.checksum", h0_bytes.slice(layout_cut, 64).utf8()?)?
@@ -631,7 +707,7 @@ if dev == "cpu" {
   emit("corrupt.after.hashes", look_after.hashes)?
   ## Token count and layer shape corruptions (valid checksum).
   let shape_open = open_case("case-shape", 3, 8, 8, 16, model_id)?
-  var ss = new_server(shape_open.store, "cpu", weights, 3, 3)?
+  var ss = new_server(shape_open.store, cfg, "cpu", weights, 3)?
   ss = prefix_cache.session_submit(ss, "s1", bodies.get("c2")?, cfg, "cpu")?
   ss = run_until_closed(ss, "s1", "cpu")?
   let prompt_c2 = prompt_of(bodies.get("c2")?)?
@@ -659,7 +735,7 @@ if dev == "cpu" {
   emit("shape.after.hashes", look_sh.hashes)?
   ## Recovery pool capacity failure counts corrupt.
   let cap_open = open_case("case-cap", 3, 8, 8, 16, model_id)?
-  var scap = new_server(cap_open.store, "cpu", weights, 3, 3)?
+  var scap = new_server(cap_open.store, cfg, "cpu", weights, 3)?
   scap = prefix_cache.session_submit(scap, "k1", bodies.get("c1")?, cfg, "cpu")?
   scap = run_until_closed(scap, "k1", "cpu")?
   emit("cap.before.stats", stats_view(scap.store))?
@@ -672,7 +748,7 @@ if dev == "cpu" {
 
   ## Bounded persistence identity.
   let bounded_open = open_case("case-bounded", 6, 64, 8, 5, model_id)?
-  var sd = new_server(bounded_open.store, "cpu", weights, 6, 6)?
+  var sd = new_server(bounded_open.store, cfg, "cpu", weights, 6)?
   sd = prefix_cache.session_submit(sd, "b1", bodies.get("b1")?, cfg, "cpu")?
   sd = run_until_closed(sd, "b1", "cpu")?
   emit("bounded.after_a", stats_view(sd.store))?
@@ -697,7 +773,7 @@ if dev == "cpu" {
 
   ## Disk-failure identity.
   let disk_open = open_case("case-diskfail", 6, 64, 8, 32, model_id)?
-  var sd0 = new_server(disk_open.store, "cpu", weights, 6, 6)?
+  var sd0 = new_server(disk_open.store, cfg, "cpu", weights, 6)?
   sd0 = prefix_cache.session_submit(sd0, "da", bodies.get("b1")?, cfg, "cpu")?
   sd0 = run_until_closed(sd0, "da", "cpu")?
   emit("diskfail.base.stats", stats_view(sd0.store))?
@@ -715,7 +791,7 @@ if dev == "cpu" {
     Ok(_) => true
   }
   emit("diskfail.write.dir_ready", dir_ready)?
-  var sw = new_server(sd0.store, "cpu", weights, 6, 6)?
+  var sw = new_server(sd0.store, cfg, "cpu", weights, 6)?
   sw = prefix_cache.session_submit(sw, "df1", bodies.get("r1")?, cfg, "cpu")?
   emit("diskfail.write.matched", sw.matched)?
   emit("diskfail.write.after_submit", stats_view(sw.store))?
@@ -738,7 +814,7 @@ if dev == "cpu" {
 
   ## Disk-failure during eviction removal.
   let evict_open = open_case("case-diskfail-evict", 6, 16, 8, 3, model_id)?
-  var se = new_server(evict_open.store, "cpu", weights, 6, 6)?
+  var se = new_server(evict_open.store, cfg, "cpu", weights, 6)?
   se = prefix_cache.session_submit(se, "ea", bodies.get("r1")?, cfg, "cpu")?
   se = run_until_closed(se, "ea", "cpu")?
   emit("diskfail.evict.base.stats", stats_view(se.store))?
@@ -757,7 +833,7 @@ if dev == "cpu" {
     Ok(_) => true
   }
   emit("diskfail.evict.sabotage", [removed, made_dir])?
-  var se2 = new_server(se.store, "cpu", weights, 6, 6)?
+  var se2 = new_server(se.store, cfg, "cpu", weights, 6)?
   se2 = prefix_cache.session_submit(se2, "eb", bodies.get("b3")?, cfg, "cpu")?
   emit("diskfail.evict.after_submit", stats_view(se2.store))?
   let er = run_ticks(se2, "eb", "cpu")?
@@ -778,7 +854,7 @@ if dev == "cpu" {
 
   ## Pressure identity.
   let pressure_open = open_case("case-pressure", 6, 12, 2, 4, model_id)?
-  var sp = new_server(pressure_open.store, "cpu", weights, 6, 6)?
+  var sp = new_server(pressure_open.store, cfg, "cpu", weights, 6)?
   var prows: List[PressureRow] = []
   let p1out = pressure_step(sp, "q1", "pq1", bodies.get("q1")?, "cpu")?
   sp = p1out.session
@@ -813,11 +889,16 @@ if dev == "cpu" {
   let look_q2_p = prefix_cache.lookup(look_q1_p.store, prompt_q2_p)
   emit("pressure.lookup_q2_matched", look_q2_p.matched)?
   emit("pressure.lookup_q2_stats", stats_view(look_q2_p.store))?
+
+  ## v2 native dtype payloads and sliding-window rebuild across matched blocks.
+  v2_mode("v2f32", "mini-s-wide.json", "mini-s.safetensors")?
+  v2_mode("v2bf16", "mini-s-wide-bf16.json", "mini-s-bf16.safetensors")?
+  v2_mode("v2bf16w3", "mini-s-wide3-bf16.json", "mini-s-bf16.safetensors")?
 } else {
   ## Metal restart identity.
   let weights_m = load_weights(root, "gpu")?
   let metal_open = open_case("case-metal", 6, 64, 8, 32, model_id)?
-  var sm = new_server(metal_open.store, "gpu", weights_m, 6, 6)?
+  var sm = new_server(metal_open.store, cfg, "gpu", weights_m, 6)?
   sm = prefix_cache.session_submit(sm, "m1", bodies.get("mstream")?, cfg, "gpu")?
   var before_rows: List[List[Float]] = []
   var before_steps = 0
@@ -844,7 +925,7 @@ if dev == "cpu" {
   emit("metal.before.events", server.take_events(sm.server).events)?
   let store_m2 = prefix_cache.open_store(metal_open.case_root, "fx", model_id, cfg, 6, 64, 8, 32)?
   emit("metal.reopen.stats", stats_view(store_m2))?
-  var sm2 = new_server(store_m2, "gpu", weights_m, 6, 6)?
+  var sm2 = new_server(store_m2, cfg, "gpu", weights_m, 6)?
   sm2 = prefix_cache.session_submit(sm2, "m1", bodies.get("mstream")?, cfg, "gpu")?
   emit("metal.submit.matched", sm2.matched)?
   emit("metal.submit.offset", slot_offset(sm2, "m1"?)?)?
@@ -877,9 +958,9 @@ if dev == "cpu" {
   ## a second request for the same prompt on the same store restores the matched prefix from
   ## the hot entries without a reopen. Output must equal the cold first run.
   let hot_open = open_case("case-hot", 6, 64, 8, 32, model_id)?
-  var sh = new_server(hot_open.store, "gpu", weights_m, 6, 6)?
+  var sh = new_server(hot_open.store, cfg, "gpu", weights_m, 6)?
   sh = prefix_cache.session_submit(sh, "h1", bodies.get("mstream")?, cfg, "gpu")?
-  let hot_first = run_collected(sh, "h1", "gpu")?
+  let hot_first = run_collected(sh, cfg, "h1", "gpu")?
   sh = hot_first.session
   emit("hot.first.tokens", slot_tokens(sh, "h1")?)?
   emit("hot.first.finish", slot_finish(sh, "h1")?)?
@@ -892,7 +973,7 @@ if dev == "cpu" {
   emit("hot.submit.matched", sh.matched)?
   emit("hot.submit.offset", slot_offset(sh, "h2")?)?
   emit("hot.submit.pending", slot_pending(sh, "h2")?)?
-  let hot_second = run_collected(sh, "h2", "gpu")?
+  let hot_second = run_collected(sh, cfg, "h2", "gpu")?
   sh = hot_second.session
   emit("hot.second.tokens", slot_tokens(sh, "h2")?)?
   emit("hot.second.finish", slot_finish(sh, "h2")?)?
@@ -903,9 +984,9 @@ if dev == "cpu" {
   ## SSD restore equivalence: after committing to disk and reopening the store, the restored
   ## request must equal the cold first run of the same store.
   let ssd_open = open_case("case-ssd", 6, 64, 8, 32, model_id)?
-  var ss = new_server(ssd_open.store, "gpu", weights_m, 6, 6)?
+  var ss = new_server(ssd_open.store, cfg, "gpu", weights_m, 6)?
   ss = prefix_cache.session_submit(ss, "s1", bodies.get("mstream")?, cfg, "gpu")?
-  let ssd_warm = run_collected(ss, "s1", "gpu")?
+  let ssd_warm = run_collected(ss, cfg, "s1", "gpu")?
   ss = ssd_warm.session
   emit("ssd.warm.tokens", slot_tokens(ss, "s1")?)?
   emit("ssd.warm.finish", slot_finish(ss, "s1")?)?
@@ -913,12 +994,12 @@ if dev == "cpu" {
   emit("ssd.warm.stats", stats_view(ss.store))?
   let store_ssd = prefix_cache.open_store(ssd_open.case_root, "fx", model_id, cfg, 6, 64, 8, 32)?
   emit("ssd.reopen.stats", stats_view(store_ssd))?
-  var ss2 = new_server(store_ssd, "gpu", weights_m, 6, 6)?
+  var ss2 = new_server(store_ssd, cfg, "gpu", weights_m, 6)?
   ss2 = prefix_cache.session_submit(ss2, "s2", bodies.get("mstream")?, cfg, "gpu")?
   emit("ssd.submit.matched", ss2.matched)?
   emit("ssd.submit.offset", slot_offset(ss2, "s2")?)?
   emit("ssd.submit.pending", slot_pending(ss2, "s2")?)?
-  let ssd_restored = run_collected(ss2, "s2", "gpu")?
+  let ssd_restored = run_collected(ss2, cfg, "s2", "gpu")?
   ss2 = ssd_restored.session
   emit("ssd.restored.tokens", slot_tokens(ss2, "s2")?)?
   emit("ssd.restored.finish", slot_finish(ss2, "s2")?)?
