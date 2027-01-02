@@ -105,7 +105,7 @@ the gate).
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
 | Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 64K: 297.3 (host load 21-26), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 64K: 379.9, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
-| TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.90 s (in-process `prefix_cache` session, block 512: 2048 of 2261 restored, 213 prefilled; tokens equal to cold; capture cost dominated the cold run — see 2027-01-02 capture note) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.96 s (2048 of 2261 restored); 16K: 8.27 s (15872 of 16361 restored, tokens equal) — `prefix_cache` session, block 512 | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
 | Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 64K: 14.1, 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 64K: 23.8, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | 2K prompt, 8 tokens, batched decode: aggregate decode 12.6 / 17.3 / 31.0 tok/s at n=1/2/4 (serial loop before: ~14 / 11 / 18, flat) | single stream only | n=1/2/4 decode window ≈ 43.6 / 60.5 / 99.9 tok/s, TTFT 0.28 / 0.41 / 1.08 s (warm cache, streamed deltas coalesced: approximate) | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
@@ -659,3 +659,18 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   Evidence: `2027-01-02-xinfer-conc-probe.xsh`,
   `2027-01-02-xinfer-conc-{serial,batched}-sentry.log`,
   `2027-01-02-omlx-conc-2k-sentry.{json,log}`.
+
+
+### 2027-01-02 — lane B: warm 16K through the prefix-cache session (first token 8.27 s)
+
+- Warm 16K probe (in-process `prefix_cache` session, block 512, chunk 64, 8 tokens): cold first
+  token 59.56 s (prefill 16.3K tokens), cold total 73.87 s — the last ~13 s is the commit of 32
+  blocks (each block at 16K carries a 164 MB sliding-layer tail plus 13.6 MB of full-layer KV:
+  5.7 GB on disk, 4.9 GB measured for the cache dir). Warm request matches 15872 of 16361 tokens
+  (31 blocks), restores, prefills 489 tokens in 8 chunks; first token at 8.27 s (4.7 s + 2.0 s
+  for the first two chunks — the restored tensors evaluate lazily on first use — then 0.19-0.45 s
+  per chunk, decode ~0.10 s/token); warm tokens equal cold (`tokens_equal true`). oMLX 0.8.8 warm
+  16K TTFT is 1.31 s (hot cache in RAM); xinfer's restore path reads 31 block files, keeps every
+  block's payload bytes in the in-memory entry, concatenates them per layer and casts f32 -> bf16
+  on the device. The payload format (f32 tail per block) is the next prefix-cache lever.
+  Evidence: `2027-01-02-xinfer-warm16k-sentry.log`.
