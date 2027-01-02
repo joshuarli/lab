@@ -454,6 +454,15 @@ export proc argmax_index(logits: List[Float]) -> Result[Int, Error] {
   Ok(best)
 }
 
+## Greedy pick from the argmax already computed on the device by forward_cached.
+export proc sample_greedy(sampler: Sampler, rng: Rng, greedy: Int) -> Result[SampleResult, Error] {
+  validate_sampler(sampler)?
+  if greedy < 0 {
+    return Err(error.failure("sampling-greedy"))
+  }
+  Ok(SampleResult(token: greedy, rng: rng))
+}
+
 ## Apply a grammar mask: allowed token ids keep their logit, others become -1e30.
 export proc grammar_apply(logits: List[Float], allowed: List[Int]) -> List[Float] {
   let allow = allowed.to_set()
@@ -552,7 +561,7 @@ export type LayerCache = {keys: Tensor?, values: Tensor?, length: Int}
 export type Cache = {layers: List[LayerCache], offset: Int}
 
 ## One cached forward chunk: the updated cache and last-position logits row.
-export type Chunk = {cache: Cache, logits: List[Float]}
+export type Chunk = {cache: Cache, logits: List[Float], argmax: Int}
 
 ## Empty cache for a config.
 export proc cache_empty(cfg: glimmer.Config) -> Cache {
@@ -767,10 +776,13 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
   let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
   let last = tensor.slice(logits, 0, n - 1, n)?
   let last32 = glimmer.act_f32(last)?
+  let am = tensor.argmax(last32, -1)?
+  tensor.eval(am)?
+  let argmax = tensor.read_u32(am)?.get(0)?
   tensor.eval(last32)?
   let values = tensor.read_f32(last32)?
   Ok(Chunk(cache: Cache(layers: new_layers, offset: cache.offset + n),
-           logits: values))
+           logits: values, argmax: argmax))
 }
 
 ## Generation options for the stateful loop.
@@ -788,7 +800,7 @@ export type GenOptions = {
 }
 
 ## One lane's decode state for batch decode.
-export type Lane = {cache: Cache, logits: List[Float]}
+export type Lane = {cache: Cache, logits: List[Float], argmax: Int = -1}
 
 ## Result of a constrained greedy generation.
 export type Constrained = {tokens: List[Int], text: Str, reason: Str}
@@ -800,6 +812,7 @@ export type Generation = {
   reason: Str,
   cache: Cache,
   logits: List[Float],
+  greedy: Int,
   rng: Rng,
   detok: tokenizer.Detok,
   channel: ChannelState,
@@ -875,7 +888,7 @@ proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimme
                     weights: Map[Str, Tensor], start: Generation, options: GenOptions,
                     device: Str) -> Result[Generation, Error] {
   var st = Generation(tokens: start.tokens, text: "", reason: "", cache: start.cache,
-                      logits: start.logits, rng: start.rng, detok: start.detok,
+                      logits: start.logits, greedy: start.greedy, rng: start.rng, detok: start.detok,
                       channel: start.channel, committed: start.committed, pending: start.pending,
                       pending_prompt: start.pending_prompt, chunks_done: start.chunks_done,
                       teacher_pos: start.teacher_pos)
@@ -893,6 +906,7 @@ proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimme
     let chunk = forward_cached(cfg, quant, weights, piece, st.cache, device)?
     st.cache = chunk.cache
     st.logits = chunk.logits
+    st.greedy = chunk.argmax
     st.pending_prompt = st.pending_prompt[n..remaining]
     st.chunks_done += 1
   }
@@ -914,7 +928,11 @@ proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimme
       token = options.teacher.get(st.teacher_pos)?
       st.teacher_pos += 1
     } else {
-      let picked = sample(st.logits, options.sampler, st.rng)?
+      let picked = if options.sampler.temperature == 0.0 and st.greedy >= 0 {
+        sample_greedy(options.sampler, st.rng, st.greedy)?
+      } else {
+        sample(st.logits, options.sampler, st.rng)?
+      }
       token = picked.token
       st.rng = picked.rng
     }
@@ -928,6 +946,7 @@ proc run_generation(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimme
     let chunk = forward_cached(cfg, quant, weights, [token], st.cache, device)?
     st.cache = chunk.cache
     st.logits = chunk.logits
+    st.greedy = chunk.argmax
     st.tokens += [token]
     let step = tokenizer.detok_add(tok, st.detok, token)?
     st.detok = step.detok
@@ -980,7 +999,7 @@ export proc generate(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimm
     return Err(error.failure("context-length"))
   }
   let start = Generation(tokens: [], text: "", reason: "", cache: cache_empty(cfg), logits: [],
-                         rng: Rng(state: options.seed), detok: tokenizer.Detok(first: true),
+                         greedy: -1, rng: Rng(state: options.seed), detok: tokenizer.Detok(first: true),
                          channel: channel_new(), committed: "", pending: "",
                          pending_prompt: prompt, chunks_done: 0, teacher_pos: 0)
   run_generation(tok, cfg, quant, weights, start, options, device)
@@ -1005,7 +1024,7 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
     let lane = lanes.get(i)?
     let token = tokens.get(i)?
     let chunk = forward_cached(cfg, quant, weights, [token], lane.cache, device)?
-    out += [Lane(cache: chunk.cache, logits: chunk.logits)]
+    out += [Lane(cache: chunk.cache, logits: chunk.logits, argmax: chunk.argmax)]
   }
   Ok(out)
 }

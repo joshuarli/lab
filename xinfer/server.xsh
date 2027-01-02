@@ -1034,7 +1034,7 @@ export proc start_server(model: Str, tok: tokenizer.Tokenizer, mode: Str, device
 
 proc fresh_generation(cfg: glimmer.Config, prompt: List[Int], seed: Int) -> generation.Generation {
   generation.Generation(tokens: [], text: "", reason: "", cache: generation.cache_empty(cfg), logits: [],
-                        rng: generation.Rng(state: seed), detok: tokenizer.Detok(first: true),
+                        greedy: -1, rng: generation.Rng(state: seed), detok: tokenizer.Detok(first: true),
                         channel: generation.channel_new(), committed: "", pending: "",
                         pending_prompt: prompt, chunks_done: 0, teacher_pos: 0)
 }
@@ -1104,7 +1104,7 @@ export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
   let base = fresh_generation(server.cfg, prompt, request.seed)
   let slot = Slot(request: request, prompt_len: prompt.len(),
                   gen: generation.Generation(tokens: base.tokens, text: base.text, reason: base.reason,
-                    cache: restored, logits: base.logits, rng: base.rng, detok: base.detok,
+                    cache: restored, logits: base.logits, greedy: base.greedy, rng: base.rng, detok: base.detok,
                     channel: base.channel, committed: base.committed, pending: base.pending,
                     pending_prompt: prompt[matched..prompt.len()], chunks_done: base.chunks_done,
                     teacher_pos: base.teacher_pos),
@@ -1367,6 +1367,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       generation.cache_close(gen.cache)?
       gen.cache = out.cache
       gen.logits = out.logits
+      gen.greedy = out.argmax
       gen.pending_prompt = pending[size..pending.len()]
       slot.prefill_tokens += size
     }
@@ -1407,7 +1408,11 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
     }
     let sampler = generation.Sampler(temperature: request.temperature, top_k: request.top_k,
                                      top_p: request.top_p)
-    let picked = generation.sample(slot.gen.logits, sampler, slot.gen.rng)?
+    let picked = if sampler.temperature == 0.0 and slot.gen.greedy >= 0 {
+      generation.sample_greedy(sampler, slot.gen.rng, slot.gen.greedy)?
+    } else {
+      generation.sample(slot.gen.logits, sampler, slot.gen.rng)?
+    }
     var gen = slot.gen
     gen.rng = picked.rng
     slot.gen = gen
@@ -1483,6 +1488,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       generation.cache_close(gen.cache)?
       gen.cache = next.cache
       gen.logits = next.logits
+      gen.greedy = next.argmax
       gen.tokens = gen.tokens + [token]
       slot.completion_tokens += 1
       s.generated += 1

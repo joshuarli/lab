@@ -106,7 +106,7 @@ the gate).
 |---|---|---|---|---|---|
 | Prefill cold | tok/s at 2K/8K/16K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | pending (in-process cache path exists) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 10.0/10.5 (compiled norm, then iterator argmax), 2K: 9.6 (c64) / 8.9 (c512), 128K: 6.39 | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 15.1 (in-graph GPU argmax; 10.0/10.5 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -537,3 +537,20 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   to MLX BF16 (~47 ms/token) is inside `forward_cached`. Evidence:
   `2027-01-02-xinfer-row-bench.xsh`, `2027-01-02-xinfer-speed-xinfer-16k-iterargmax-sentry.jsonl`.
 
+
+
+### 2027-01-02 — lane B: greedy argmax computed in the graph (16K decode 10.5 -> 15.1 tok/s)
+
+- The host argmax (even the iterator form) still copied the 202048-logit row to the host every
+  token. `forward_cached` now computes `tensor.argmax(logits, -1)` on the device after the f32
+  cast (`Chunk.argmax`, `Lane.argmax`, `Generation.greedy`); greedy sampling (temperature 0, no
+  grammar mask in the server path) uses it directly (`generation.sample_greedy`), and the logits
+  row is unchanged. `real_speed.xsh` picks from `Chunk.argmax` instead of `argmax_of(row)`.
+- **16K arm (sentry, chunk 64, 32 greedy tokens):** prefill 454.2 tok/s (36.02 s), decode 15.12
+  tok/s (2.117 s; was 3.054 s with iterator argmax, 3.20–3.99 s before), 32/32 tokens exact,
+  largest logit difference 0.000, peak RSS 18432 MB. Against same-host plain MLX BF16 (420.2 /
+  21.1) xinfer is now 108% prefill, 72% decode. Evidence:
+  `2027-01-02-xinfer-speed-xinfer-16k-gpuargmax-sentry.{jsonl,log}`.
+- Gates on this change: glimmer-bf16, tensor-sdpa, memory-guard, ceiling, template/protocol
+  vectors, stage4 (native-loop, multi-turn) and stage5 (server-restart, hot/ssd equivalence) all
+  pass. Remaining decode gap to oMLX (23.9 cold / 27.2 warm) is inside `forward_cached`.

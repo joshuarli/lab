@@ -120,6 +120,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
     for chunk in chunk_list {
       var cache = generation.cache_empty(cfg)
       var row: List[Float] = []
+      var pick = 0
       var pos = 0
       let started = time.now()
       while pos < prompt.len() {
@@ -131,6 +132,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
         generation.cache_close(cache)?
         cache = out.cache
         row = out.logits
+        pick = out.argmax
         pos += size
       }
       let prefill_ms = time.now() - started
@@ -138,12 +140,13 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
       var tokens: List[Int] = []
       let decoding = time.now()
       while tokens.len() < cases.decode {
-        let token = argmax_of(row)?
+        let token = pick
         tokens += [token]
         let out = generation.forward_cached(cfg, quant, weights, [token], cache, device)?
         generation.cache_close(cache)?
         cache = out.cache
         row = out.logits
+        pick = out.argmax
       }
       let decode_ms = time.now() - decoding
       emit(f"case.{entry.name}/{chunk}", {prompt_tokens: prompt.len(), prompt_sha256: digest,
