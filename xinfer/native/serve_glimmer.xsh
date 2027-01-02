@@ -37,9 +37,12 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let max_steps = (argv.get(4) ?? "100000000").parse_int()?
   let guard_floor_mb = (argv.get(5) ?? "2048").parse_int()?
   let guard_sample_every = (argv.get(6) ?? "8").parse_int()?
-  let cache_block = (argv.get(7) ?? "64").parse_int()?
-  let cache_blocks = (argv.get(8) ?? "512").parse_int()?
   let cache_hot_mb = (argv.get(9) ?? "4096").parse_int()?
+  # Block 512 trims the per-request restore build (31 blocks instead of 255 at 16K) when the
+  # hot cache is on; smaller blocks stay selectable through argv 7 for finer prefix reuse.
+  let default_block = if cache_hot_mb > 0 { "512" } else { "64" }
+  let cache_block = (argv.get(7) ?? default_block).parse_int()?
+  let cache_blocks = (argv.get(8) ?? "512").parse_int()?
   if cache_block < 0 or cache_blocks < 1 or cache_hot_mb < 0 {
     return Err(error.failure("cache-config"))
   }
