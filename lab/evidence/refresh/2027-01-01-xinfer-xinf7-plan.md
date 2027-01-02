@@ -773,3 +773,19 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   m1-max would be a host-specific problem (M1 Max has no native bf16 ALU; its GPU may emulate
   bf16 through f32 while some parts of our path differ from the donor's). Next: re-run the plain
   MLX BF16 16K reference on m1-max and profile the decode split there.
+
+
+### 2027-01-02 — lane B: m1-max same-host 16K baseline (xinfer head-first build vs plain MLX BF16)
+
+- First same-host pair on the new inference host (m1-max, M1 Max; `real_speed.sh xinfer` and
+  `real_speed.sh bf16`, chunk 64, 32 tokens, prompt 16361): xinfer prefill 60.7 tok/s (269.6 s),
+  decode 2.78 tok/s (11.5 s); plain MLX BF16 prefill 73.5 tok/s (222.7 s), decode 10.0 tok/s
+  (3.19 s). xinfer = 83% prefill, 28% decode of plain MLX on this host. Token prefix agrees 15
+  of 32 (probes 0.000); greedy diverges at a near tie (bf16 kernels on M1 Max are emulated; the
+  same-host reference is what counts). Dec 28 on m1-max was 63.6 vs 75.2 prefill and 2.0 vs
+  14.6 decode (MLX decode was faster then; the MLX arm numbers move with host load and mlx
+  version). m1-max is ~6x slower than sentry at prefill (M5 Max 420 tok/s MLX, 444-457 xinfer)
+  and ~2x slower at decode (M5 Max MLX 21.1, xinfer 17.2).
+- The 16K decode split (decprof) on m1-max is next: the relative gap is wider there (28% vs
+  82% of MLX on sentry), so the bottleneck profile on M1 Max may differ (bf16 emulation makes
+  GPU compute, not bandwidth, the cost).
