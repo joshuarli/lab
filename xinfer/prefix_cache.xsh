@@ -83,7 +83,9 @@ export type HotTail = {
 ## maximum resident tensor bytes; 0 disables the hot layer.
 export type HotCache = {
   blocks: Map[Str, HotBlock],
-  tail: HotTail?,
+  # Hot-only partial-block tails, most recent first, one per parent chain (concurrent sessions
+  # each keep their own tail instead of the latest commit clobbering the others).
+  tails: List[HotTail],
   bytes: Int,
   budget: Int,
   clock: Int,
@@ -291,7 +293,8 @@ proc layer_data_find(items: List[LayerData], index: Int) -> Result[LayerData, Er
 
 pure hot_empty() -> HotCache {
   let none: Map[Str, HotBlock] = map.empty()
-  HotCache(blocks: none, tail: null, bytes: 0, budget: 0, clock: 0, hits: 0, misses: 0,
+  let no_tails: List[HotTail] = []
+  HotCache(blocks: none, tails: no_tails, bytes: 0, budget: 0, clock: 0, hits: 0, misses: 0,
            stored: 0, promoted: 0, evictions: 0, tail_hits: 0, tail_tokens: 0)
 }
 
@@ -343,22 +346,40 @@ proc hot_layers_bytes(full: List[HotLayer], tail: List[HotLayer]) -> Result[Int,
   Ok(total)
 }
 
-proc hot_clear_tail(hot: HotCache) -> HotCache {
+const HOT_TAIL_MAX = 8
+
+proc hot_clear_tails(hot: HotCache) -> HotCache {
   var h = hot
-  if let tail = h.tail {
+  for tail in h.tails {
     h.bytes -= tail.bytes
-    h.tail = null
   }
+  let none: List[HotTail] = []
+  h.tails = none
   h
 }
 
 proc hot_install_tail(hot: HotCache, tail: HotTail) -> HotCache {
-  var h = hot_clear_tail(hot)
+  var h = hot
   if h.budget <= 0 or tail.bytes > h.budget {
     return h
   }
-  h.tail = tail
+  # Drop an identical tail (same content hash) before prepending; tails of the same parent
+  # chain with different rows coexist (concurrent sessions branch off a shared prefix).
+  var kept: List[HotTail] = []
+  for item in h.tails {
+    if item.hash == tail.hash {
+      h.bytes -= item.bytes
+    } else {
+      kept += [item]
+    }
+  }
+  h.tails = [tail] + kept
   h.bytes += tail.bytes
+  while h.tails.len() > HOT_TAIL_MAX {
+    let last = h.tails.get(h.tails.len() - 1)?
+    h.bytes -= last.bytes
+    h.tails = h.tails[0..h.tails.len() - 1]
+  }
   while h.bytes > h.budget and h.blocks.len() > 0 {
     let before = h.blocks.len()
     h = hot_evict_one(h)
@@ -366,8 +387,10 @@ proc hot_install_tail(hot: HotCache, tail: HotTail) -> HotCache {
       break
     }
   }
-  if h.bytes > h.budget {
-    h = hot_clear_tail(h)
+  while h.bytes > h.budget and h.tails.len() > 0 {
+    let last = h.tails.get(h.tails.len() - 1)?
+    h.bytes -= last.bytes
+    h.tails = h.tails[0..h.tails.len() - 1]
   }
   h
 }
@@ -611,7 +634,7 @@ export proc set_hot_budget(store: Store, budget_bytes: Int) -> Store {
   if budget_bytes <= 0 {
     let none: Map[Str, HotBlock] = map.empty()
     h.blocks = none
-    h.tail = null
+    h.tails = []
     h.bytes = 0
   } else {
     while h.bytes > h.budget and h.blocks.len() > 0 {
@@ -1343,7 +1366,7 @@ export proc lookup(store: Store, tokens: List[Int]) -> Match {
 ## disk blocks are decoded per block and promoted; outputs are bit-identical between hot and
 ## disk blocks.
 export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: List[Str],
-                    device: Str) -> Result[Restored, Error] {
+                    device: Str, tail_choice: HotTail?) -> Result[Restored, Error] {
   let bs = store.block_size
   if matched == 0 {
     return Ok(Restored(store: store, cache: generation.cache_empty(cfg), matched: 0, hashes: hashes))
@@ -1366,7 +1389,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
   if tail_used > 0 {
     let parent: Str? = if hashes.len() > 0 { hashes.get(hashes.len() - 1)? } else { null }
     var tail_ok = false
-    if let tail = hot.tail {
+    if let tail = tail_choice {
       tail_ok = hot_tail_valid(tail, cfg, device, parent, tail_used)?
       if tail_ok {
         full_tail = tail.full
@@ -1908,12 +1931,15 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
     matched -= s.store.block_size
     hashes = hashes[0..hashes.len() - 1]
   }
+  let no_tail: HotTail? = null
+  var tail_used: HotTail? = no_tail
   if s.store.hot.budget > 0 and matched < prompt.len() - 1 {
-    let extra = tail_match(s.store, cfg, prompt, matched, hashes, device)?
-    matched += extra
+    let pick = tail_match(s.store, cfg, prompt, matched, hashes, device)?
+    matched += pick.common
+    tail_used = pick.tail
   }
   if matched > 0 {
-    let restored = restore(s.store, cfg, matched, hashes, device)?
+    let restored = restore(s.store, cfg, matched, hashes, device, tail_used)?
     s.store = restored.store
     srv = server.submit_restored_parsed(srv, id, request, prompt, matched, restored.cache)?
   } else {
@@ -1927,39 +1953,47 @@ export proc session_submit(session: Session, id: Str, body: Str, cfg: glimmer.Co
   Ok(s)
 }
 
-# Longest token-prefix continuation of prompt[base..] against the hot tail record, capped to keep
-# at least one prompt token pending for the first logits.
+type TailPick = {common: Int, tail: HotTail?}
+
+# Longest token-prefix continuation of prompt[base..] against any hot tail of this parent chain,
+# capped to keep at least one prompt token pending for the first logits.
 proc tail_match(store: Store, cfg: glimmer.Config, prompt: List[Int], base: Int,
-                hashes: List[Str], device: Str) -> Result[Int, Error] {
+                hashes: List[Str], device: Str) -> Result[TailPick, Error] {
+  let none: HotTail? = null
   if base % store.block_size != 0 or base > prompt.len() {
-    return Ok(0)
+    return Ok(TailPick(common: 0, tail: none))
   }
-  if let tail = store.hot.tail {
-    let parent: Str? = if hashes.len() > 0 { hashes.get(hashes.len() - 1)? } else { null }
-    if tail.device != device or tail.parent != parent {
-      return Ok(0)
+  let parent: Str? = if hashes.len() > 0 { hashes.get(hashes.len() - 1)? } else { null }
+  let rest = prompt[base..]
+  let window = cfg.sliding_window
+  var best = 0
+  var chosen = none
+  for tail in store.hot.tails {
+    if tail.device == device and tail.parent == parent {
+      let limit = smaller(rest.len(), tail.tokens.len())
+      var common = 0
+      while common < limit and rest.get(common)? == tail.tokens.get(common)? {
+        common += 1
+      }
+      if base + common >= prompt.len() {
+        common -= 1
+      }
+      let r = tail.tokens.len()
+      let take_t = smaller(r, window)
+      var ok = true
+      if r > window and common != r {
+        ok = false
+      }
+      if common < 1 or common <= r - take_t {
+        ok = false
+      }
+      if ok and common > best {
+        best = common
+        chosen = tail
+      }
     }
-    let rest = prompt[base..]
-    let limit = smaller(rest.len(), tail.tokens.len())
-    var common = 0
-    while common < limit and rest.get(common)? == tail.tokens.get(common)? {
-      common += 1
-    }
-    if base + common >= prompt.len() {
-      common -= 1
-    }
-    let r = tail.tokens.len()
-    let window = cfg.sliding_window
-    let take_t = smaller(r, window)
-    if r > window and common != r {
-      return Ok(0)
-    }
-    if common < 1 or common <= r - take_t {
-      return Ok(0)
-    }
-    return Ok(common)
   }
-  Ok(0)
+  Ok(TailPick(common: best, tail: chosen))
 }
 
 proc append_boundary(items: List[Boundary], boundary: Boundary) -> List[Boundary] {

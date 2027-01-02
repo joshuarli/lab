@@ -824,6 +824,57 @@ def check_hot_tail(rep, group, records, prefix, prompt, tokens, bs=6):
         rep.close(group, f"{prefix}.warm_row.{i}", warm_rows[i], cold_rows[i], 1e-4, 1e-4)
 
 
+def expected_tail_match(prompt_len, rows, bs=6, window=4):
+    """Matched tokens a repeat prompt gets: full blocks of the prompt, plus the hot-tail rows
+    when the record's trailing rows cover them and the prompt ends one token later."""
+    base = (prompt_len // bs) * bs
+    rest = prompt_len - base
+    tail_r = rows - base
+    if tail_r < 1 or rest < 1:
+        return base
+    common = min(rest, tail_r)
+    if base + common >= prompt_len:
+        common -= 1
+    take_t = min(tail_r, window)
+    if tail_r > window and common != tail_r:
+        return base
+    if common < 1 or common <= tail_r - take_t:
+        return base
+    return base + common
+
+
+def check_hot_tails(rep, group, records, prefix, prompt_a, prompt_b, tokens_a, tokens_b, bs=6):
+    """Concurrent hot tails: two slots commit different partial-block tails; both tails stay
+    resident and each repeat prompt matches its own tail to one token before its end."""
+    window = 4
+    layers = MINI_S.layers
+    def rows_of(pos):
+        rows = 0
+        for kind in layers:
+            rows += min(pos, window) if kind != "full" else pos
+        return rows
+    unit = MINI_S.kv_heads * MINI_S.head_dim * 4 * 2
+    budget = 1048576
+    ra = len(prompt_a) + len(tokens_a)
+    rb = len(prompt_b) + len(tokens_b)
+    blocks = ra // bs + rb // bs
+    tail_bytes = (rows_of(ra % bs) if ra % bs else 0) * unit + (rows_of(rb % bs) if rb % bs else 0) * unit
+    rep.check(group, f"{prefix}.cold.tokens.a", records.get(f"{prefix}.cold.tokens.a"), tokens_a)
+    rep.check(group, f"{prefix}.cold.tokens.b", records.get(f"{prefix}.cold.tokens.b"), tokens_b)
+    rep.check(group, f"{prefix}.cold.tails", records.get(f"{prefix}.cold.tails"), 2)
+    rep.check(group, f"{prefix}.cold.hot", records.get(f"{prefix}.cold.hot"),
+              hot_view(blocks, blocks * rows_of(bs) * unit + tail_bytes, budget, 0, 0, blocks, 0, 0,
+                       0, 0))
+    for name, prompt, tokens, rows in (("a", prompt_a, tokens_a, ra), ("b", prompt_b, tokens_b, rb)):
+        matched = expected_tail_match(len(prompt), rows, bs, window)
+        rep.check(group, f"{prefix}.repeat.{name}.matched", records.get(f"{prefix}.repeat.{name}.matched"), matched)
+        rep.check(group, f"{prefix}.repeat.{name}.pending", records.get(f"{prefix}.repeat.{name}.pending"),
+                  len(prompt) - matched)
+        rep.check(group, f"{prefix}.repeat.{name}.tokens", records.get(f"{prefix}.repeat.{name}.tokens"), tokens)
+    rep.check(group, f"{prefix}.warm.tails", records.get(f"{prefix}.warm.tails"), 2)
+    return 0
+
+
 class Report:
     def __init__(self):
         self.failures = {}
@@ -1386,6 +1437,11 @@ def check_cpu(records, directory):
     tail_group = "5/synthetic/hot-tail"
     _req_t, prompt_t, result_t = expected("t1")
     check_hot_tail(rep, tail_group, records, "hotcache-tail", prompt_t, result_t["tokens"])
+    tails_group = "5/synthetic/hot-tail"
+    _req_ta, prompt_ta, result_ta = expected("t1")
+    _req_tb, prompt_tb, result_tb = expected("q3")
+    check_hot_tails(rep, tails_group, records, "hotcache-tails", prompt_ta, prompt_tb,
+                    result_ta["tokens"], result_tb["tokens"])
 
     return finish(rep, ["5/synthetic/blocks", "5/synthetic/prefix-stats", "5/synthetic/persist-restart",
                         "5/synthetic/invalidation", "5/synthetic/corruption", "5/synthetic/bounded",
@@ -1577,6 +1633,10 @@ def check_gpu(records, directory):
     metal_tail_group = "5/metal/hot-tail"
     _req_mt, prompt_mt, result_mt = expected_gen(tok, bodies["t1"])
     check_hot_tail(rep, metal_tail_group, records, "hotcache-tail-metal", prompt_mt, result_mt["tokens"])
+    _req_mta, prompt_mta, result_mta = expected_gen(tok, bodies["t1"])
+    _req_mtb, prompt_mtb, result_mtb = expected_gen(tok, bodies["q3"])
+    check_hot_tails(rep, metal_tail_group, records, "hotcache-tails-metal", prompt_mta, prompt_mtb,
+                    result_mta["tokens"], result_mtb["tokens"])
     return finish_report(rep, group, hot_group, ssd_group, metal_hot_group, metal_tail_group)
 
 
