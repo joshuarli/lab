@@ -63,7 +63,7 @@ grader, budget 1200 s per arm, 1-min-ish load in `load.log`/`queue.log`.
 Notes: with the hot-cache fix, continuation TTFTs dropped from 41–233 s to 3–57 s (median 115.4 →
 22.9 s); the first-turn TTFT is unchanged (66.4 s for 4×1.1K prompts, prefill-bound). The run was
 now bounded by the 24 GiB guard: the server peaked at 25.0 GiB when the next four tasks started
-prefilling and the guard aborted it, failing 5 tasks that had begun (22 of the 37 requests
+prefilling and the guard aborted it, failing 5 tasks that had begun (32 of the 37 requests
 completed before the kill). The decode rate still depends on how many lanes prefill: a turn
 decoding alone runs at 1/0.077 s ≈ 13 tok/s, the 4-lane batch at 22 tok/s, but each 64-token
 prefill chunk in the tick costs 0.9 s for every decoding lane.
