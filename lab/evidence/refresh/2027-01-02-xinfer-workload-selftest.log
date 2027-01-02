@@ -1,0 +1,248 @@
+{
+ "ok": true,
+ "checks_total": 48,
+ "checks_failed": 0,
+ "checks": [
+  {
+   "check": "run_main_rc",
+   "ok": true,
+   "detail": "rc=0"
+  },
+  {
+   "check": "task_states",
+   "ok": true,
+   "detail": "{'heads-write': 'done', 'layout-repair': 'done', 'visible-repair': 'failed', 'layers-write': 'done', 'heads-repair': 'done'}"
+  },
+  {
+   "check": "request_error_event",
+   "ok": true,
+   "detail": "{'request_error': 1, 'tool_error': 1}"
+  },
+  {
+   "check": "tool_error_event",
+   "ok": true,
+   "detail": "{'request_error': 1, 'tool_error': 1}"
+  },
+  {
+   "check": "done_marker_parsed",
+   "ok": true,
+   "detail": "{'request_error': 1, 'tool_error': 1}"
+  },
+  {
+   "check": "tokens_sources",
+   "ok": true,
+   "detail": "{'usage': 11, 'deltas_fallback': 2}"
+  },
+  {
+   "check": "ttft_stats",
+   "ok": true,
+   "detail": "{'median': 1.7, 'p90': 5.6, 'min': 0.8, 'max': 10.6, 'n': 12}"
+  },
+  {
+   "check": "decode_metric",
+   "ok": true,
+   "detail": "{'definition': 'sum(max(completion_tokens-1,0)) / union of [first_delta, end] intervals across completed streaming requests', 'tokens': 230, 'wall_s': 0.0, 'agg_decode_tps': 562347.19}"
+  },
+  {
+   "check": "turns_recorded",
+   "ok": true,
+   "detail": "13 turns"
+  },
+  {
+   "check": "turns_timing_fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "concurrent_sessions",
+   "ok": true,
+   "detail": "[0, 1]"
+  },
+  {
+   "check": "good_write_present",
+   "ok": true,
+   "detail": "/Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/main/workspaces/heads-write/xinfer/fixtures/heads.xsh"
+  },
+  {
+   "check": "run_tool_xsht_check",
+   "ok": true,
+   "detail": "[{'state': 'completed', 'exit_code': 0, 'output_delta': '/Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/main/workspaces/heads-write\\n'}, {'state': 'completed', 'exit_code': 0, 'output_delta': 'xsht check: 1 file in 0.01s (thread time by stage: discover 0.00s, load 0.00s, check 0.00s, lower 0.00s)\\n'}]"
+  },
+  {
+   "check": "write_escape_blocked",
+   "ok": true,
+   "detail": "[PosixPath('/Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/main/workspaces/escape.txt'), PosixPath('/Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/main/workspaces/layers-write/escape.txt')]"
+  },
+  {
+   "check": "run_escape_blocked",
+   "ok": true,
+   "detail": "[PosixPath('/Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/main/workspaces/escape2'), PosixPath('/Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/main/workspaces/layers-write/escape2')]"
+  },
+  {
+   "check": "escape_tool_result_error",
+   "ok": true,
+   "detail": "[{'id': 'call_esc_0', 'name': 'write_file', 'ok': False, 'ms': 0.2, 'error': 'error: path escapes workspace: ../escape.txt'}, {'id': 'call_esc_1', 'name': 'run', 'ok': True, 'ms': 554.5, 'error': None}]"
+  },
+  {
+   "check": "request_count",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "check": "request_schema",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "check": "request_multiturn_history",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "grade_main_rc",
+   "ok": true,
+   "detail": "rc=0"
+  },
+  {
+   "check": "grader_accepts_known_good_only",
+   "ok": true,
+   "detail": "['heads-write', 'layers-write']; heads-write:; layout-repair:layout: incorrect result on 30/42 rows, first index 0; visible-repair:visible: incorrect result on 8/18 rows, first index 3; layers-write:; heads-repair:heads: incorrect result on 8/18 rows, first index 0"
+  },
+  {
+   "check": "grader_per_hour",
+   "ok": true,
+   "detail": "6371.68"
+  },
+  {
+   "check": "grader_peak_file",
+   "ok": true,
+   "detail": "123456"
+  },
+  {
+   "check": "grade_selftest_rc",
+   "ok": true,
+   "detail": "rc=0"
+  },
+  {
+   "check": "grade_selftest_ok",
+   "ok": true,
+   "detail": "0 failed controls"
+  },
+  {
+   "check": "grade_selftest_controls",
+   "ok": true,
+   "detail": "25 cases"
+  },
+  {
+   "check": "budget_rc",
+   "ok": true,
+   "detail": "rc=0"
+  },
+  {
+   "check": "budget_exhausted",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "check": "budget_elapsed",
+   "ok": true,
+   "detail": "1.05"
+  },
+  {
+   "check": "budget_task_cancelled",
+   "ok": true,
+   "detail": "{'id': 'heads-write', 'state': 'cancelled', 'turns': 1, 'prompt_tokens': 0, 'completion_tokens': 6, 'tool_calls': 0, 'ttft_ms': [9.3], 'final_finish_reason': None, 'error': None}"
+  },
+  {
+   "check": "budget_event",
+   "ok": true,
+   "detail": "{'total': 2, 'by_kind': {'budget_abort': 1, 'request_aborted_budget': 1}}"
+  },
+  {
+   "check": "budget_turn_aborted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "max_turns_rc",
+   "ok": true,
+   "detail": "rc=0"
+  },
+  {
+   "check": "max_turns_state",
+   "ok": true,
+   "detail": "{'id': 'heads-write', 'state': 'max_turns', 'turns': 2, 'prompt_tokens': 100, 'completion_tokens': 8, 'tool_calls': 2, 'ttft_ms': [4.3, 1.0], 'final_finish_reason': 'tool_calls', 'error': None}"
+  },
+  {
+   "check": "max_turns_event",
+   "ok": true,
+   "detail": "{'total': 1, 'by_kind': {'max_turns_reached': 1}}"
+  },
+  {
+   "check": "loop_done_marker",
+   "ok": true,
+   "detail": "{'total': 1, 'by_kind': {'max_turns_reached': 1}}"
+  },
+  {
+   "check": "max_turns_count",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "check": "delay_rc",
+   "ok": true,
+   "detail": "rc=0"
+  },
+  {
+   "check": "delay_tolerant_ttft",
+   "ok": true,
+   "detail": "[{'request_id': 1, 'session': 0, 'task': 'heads-write', 'turn': 1, 'started_at': '2027-01-02T10:22:20.200Z', 'started_ms': 0.108, 'ended_ms': 914.502, 'first_delta_ms': 914.483, 'ttft_ms': 914.4, 'total_ms': 914.4, 'decode_ms': 0.0, 'http_status': 200, 'error': None, 'aborted_budget': False, 'aborted_interrupt': False, 'finish_reason': 'stop', 'usage': {'prompt_tokens': 30, 'completion_tokens': 2, 'total_tokens': 32}, 'prompt_tokens': 30, 'completion_tokens': 2, 'tokens_source': 'usage', 'deltas': {'content': 1, 'reasoning': 0, 'tool_calls': 0}, 'chunks': 3, 'malformed_chunks': 0, 'saw_done': True, 'content_chars': 7, 'reasoning_chars': 0, 'tool_calls': [], 'tool_results': []}]"
+  },
+  {
+   "check": "interrupt_signal_death",
+   "ok": true,
+   "detail": "rc=-2 stderr=interrupted by signal 2; partial results written to /Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/interrupt/run.json\n"
+  },
+  {
+   "check": "interrupt_partial_json",
+   "ok": true,
+   "detail": "{'total': 1, 'by_kind': {'request_aborted_interrupt': 1}}"
+  },
+  {
+   "check": "interrupt_notice",
+   "ok": true,
+   "detail": "interrupted by signal 2; partial results written to /Users/josh/repos/lab/.work/wt/xinfer-workload/.work/tmp/xinfer-workload-selftest/run-6qxyrf_2/interrupt/run.json\n"
+  },
+  {
+   "check": "interrupt_no_partial_tmp",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "containment_rejects_../escape.txt",
+   "ok": true,
+   "detail": "../escape.txt"
+  },
+  {
+   "check": "containment_rejects_/etc/passwd",
+   "ok": true,
+   "detail": "/etc/passwd"
+  },
+  {
+   "check": "containment_rejects_a/../../escape.txt",
+   "ok": true,
+   "detail": "a/../../escape.txt"
+  },
+  {
+   "check": "containment_rejects_empty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "containment_allows_relative",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "workdir": null
+}

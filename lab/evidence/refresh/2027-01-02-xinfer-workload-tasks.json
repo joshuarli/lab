@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "corpus": "xinfer XINF-0 offline fixture oracle (xinfer/oracle.py vectors; xinfer/gate.py exact checks)",
+  "model": "Muse-Glimmer-1.5-30B-oQ4e",
+  "limits": {
+    "n_sessions": 4,
+    "wall_seconds": 1200,
+    "max_turns": 10,
+    "max_tokens": 1024,
+    "request_timeout_s": 600,
+    "tool_output_chars": 8000,
+    "run_timeout_ms": 10000,
+    "max_write_bytes": 65536,
+    "max_tool_calls_per_turn": 8
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "seed": 1,
+    "stream": true,
+    "stream_options": {"include_usage": true},
+    "chat_template_kwargs": {
+      "enable_thinking": true,
+      "preserve_thinking": true,
+      "reasoning_effort": "low"
+    }
+  },
+  "system": "You are a software engineer working in a coding workspace through the provided tools. Use the tools to inspect, write and check files. Keep changes focused. When the task is complete, reply with a short final answer and no tool call.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a text file as numbered lines. For part of a large file, pass start_line and line_count.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {"type": "string", "description": "Relative to the workspace."},
+            "start_line": {"type": "integer", "description": "1-based first line."},
+            "line_count": {"type": "integer", "description": "Number of lines to return."}
+          },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "write_file",
+        "description": "Create a file, or overwrite one, with the complete content given.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {"type": "string"},
+            "content": {"type": "string"}
+          },
+          "required": ["path", "content"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run",
+        "description": "Run a shell command in the workspace. Each call starts a new shell, so cd and export do not carry over. Network access is disabled and writes outside the workspace are denied.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {"type": "string", "description": "Shell command to run."},
+            "timeout_ms": {"type": "integer", "description": "Timeout in milliseconds (default 10000, max 30000)."}
+          },
+          "required": ["command"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "heads-write",
+      "unit": "heads",
+      "kind": "write",
+      "file": "xinfer/fixtures/heads.xsh",
+      "prompt": "Create the file `xinfer/fixtures/heads.xsh` in your workspace. It must export:\n\nexport pure heads(queries: Int, kv: Int) -> List[Int]\n\nMap each query head to its contiguous KV group. Reject nonpositive or uneven ratios with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/heads.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/heads.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n"
+      }
+    },
+    {
+      "id": "layout-repair",
+      "unit": "layout",
+      "kind": "repair",
+      "file": "xinfer/fixtures/layout.xsh",
+      "prompt": "Fix the defective module at `xinfer/fixtures/layout.xsh` in your workspace. It must export:\n\nexport pure layout(rows: Int, width: Int, bits: Int) -> List[Int]\n\nReturn [packed U32 count, scale count, bias count] for an affine matrix, groups of 64 per row. Reject nonpositive dimensions, partial groups or bits outside 4/5/6 with [-1].\n\nThe current file is a broken implementation. Find and fix the defect so the contract holds.\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- Run `xsht check xinfer/fixtures/layout.xsh` and test with the run tool as needed.\n- Only change `xinfer/fixtures/layout.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n",
+        "xinfer/fixtures/layout.xsh": "##! Affine group layout.\n## Return [packed U32 count, scale count, bias count] or [-1] for an invalid shape.\nexport pure layout(rows: Int, width: Int, bits: Int) -> List[Int] {\n  if rows <= 0 or width <= 0 or width % 64 != 0 or bits < 4 or bits > 6 {\n    return [-1]\n  }\n  let groups = rows * (width / 64)\n  [groups * bits, groups, groups]\n}\n"
+      }
+    },
+    {
+      "id": "unpack-write",
+      "unit": "unpack",
+      "kind": "write",
+      "file": "xinfer/fixtures/unpack.xsh",
+      "prompt": "Create the file `xinfer/fixtures/unpack.xsh` in your workspace. It must export:\n\nexport pure unpack(bits: Int, octets: List[Int]) -> List[Int]\n\nDecode one group of 64 unsigned codes, little-endian contiguous low bits first. Reject wrong byte count, nonbytes or bits outside 4/5/6 with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/unpack.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/unpack.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n"
+      }
+    },
+    {
+      "id": "visible-repair",
+      "unit": "visible",
+      "kind": "repair",
+      "file": "xinfer/fixtures/visible.xsh",
+      "prompt": "Fix the defective module at `xinfer/fixtures/visible.xsh` in your workspace. It must export:\n\nexport pure visible(position: Int, window: Int) -> List[Int]\n\nReturn [first, exclusive end] absolute visible keys for a zero-based causal query including itself. Window 0 means full. Reject negative inputs with [-1].\n\nThe current file is a broken implementation. Find and fix the defect so the contract holds.\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- Run `xsht check xinfer/fixtures/visible.xsh` and test with the run tool as needed.\n- Only change `xinfer/fixtures/visible.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n",
+        "xinfer/fixtures/visible.xsh": "##! Causal positions.\n## Return the visible half-open interval.\nexport pure visible(position: Int, window: Int) -> List[Int] {\n  if position < 0 or window < 0 { return [-1] }\n  let end = position + 1\n  if window == 0 or window >= end { return [0, end] }\n  [end - window + 1, end]\n}\n"
+      }
+    },
+    {
+      "id": "layers-write",
+      "unit": "layers",
+      "kind": "write",
+      "file": "xinfer/fixtures/layers.xsh",
+      "prompt": "Create the file `xinfer/fixtures/layers.xsh` in your workspace. It must export:\n\nexport pure layers(count: Int, period: Int, theta: Int) -> List[Int]\n\nReturn per-layer RoPE theta, zero every period-th layer (full attention), theta otherwise. Reject any nonpositive input with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/layers.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/layers.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n"
+      }
+    },
+    {
+      "id": "heads-repair",
+      "unit": "heads",
+      "kind": "repair",
+      "file": "xinfer/fixtures/heads.xsh",
+      "prompt": "Fix the defective module at `xinfer/fixtures/heads.xsh` in your workspace. It must export:\n\nexport pure heads(queries: Int, kv: Int) -> List[Int]\n\nMap each query head to its contiguous KV group. Reject nonpositive or uneven ratios with [-1].\n\nThe current file is a broken implementation. Find and fix the defect so the contract holds.\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- Run `xsht check xinfer/fixtures/heads.xsh` and test with the run tool as needed.\n- Only change `xinfer/fixtures/heads.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n",
+        "xinfer/fixtures/heads.xsh": "##! Logical grouped-query attention fixture indices.\n## Return the KV head per query head or [-1] for an invalid grouping.\nexport pure heads(queries: Int, kv: Int) -> List[Int] {\n  if queries <= 0 or kv <= 0 or queries % kv != 0 {\n    return [-1]\n  }\n  let group = queries / kv\n  [i % group for i in range(queries)]\n}\n"
+      }
+    },
+    {
+      "id": "layout-write",
+      "unit": "layout",
+      "kind": "write",
+      "file": "xinfer/fixtures/layout.xsh",
+      "prompt": "Create the file `xinfer/fixtures/layout.xsh` in your workspace. It must export:\n\nexport pure layout(rows: Int, width: Int, bits: Int) -> List[Int]\n\nReturn [packed U32 count, scale count, bias count] for an affine matrix, groups of 64 per row. Reject nonpositive dimensions, partial groups or bits outside 4/5/6 with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/layout.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/layout.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n"
+      }
+    },
+    {
+      "id": "unpack-repair",
+      "unit": "unpack",
+      "kind": "repair",
+      "file": "xinfer/fixtures/unpack.xsh",
+      "prompt": "Fix the defective module at `xinfer/fixtures/unpack.xsh` in your workspace. It must export:\n\nexport pure unpack(bits: Int, octets: List[Int]) -> List[Int]\n\nDecode one group of 64 unsigned codes, little-endian contiguous low bits first. Reject wrong byte count, nonbytes or bits outside 4/5/6 with [-1].\n\nThe current file is a broken implementation. Find and fix the defect so the contract holds.\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- Run `xsht check xinfer/fixtures/unpack.xsh` and test with the run tool as needed.\n- Only change `xinfer/fixtures/unpack.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n",
+        "xinfer/fixtures/unpack.xsh": "##! Packed unsigned code group.\n## Return the 64 codes or [-1] for an invalid width, length or byte.\nexport pure unpack(bits: Int, octets: List[Int]) -> List[Int] {\n  if bits != 4 and bits != 5 and bits != 6 { return [-1] }\n  if octets.len() != 8 * bits { return [-1] }\n  let valid = [octet for octet in octets if octet >= 0 and octet <= 255]\n  if valid.len() != octets.len() { return [-1] }\n  let one = 1\n  let mask = (one.word_shl(bits)) - 1\n  var codes: List[Int] = []\n  for i in range(64) {\n    let offset = i * bits\n    let index = offset / 8\n    let shift = offset % 8\n    let low = octets[index]\n    let high = if shift + bits < 8 { 0 } else { octets[index + 1] }\n    let code = low.word_shr(shift).word_or(high.word_shl(8 - shift))\n    codes += [code.word_and(mask)]\n  }\n  codes\n}\n"
+      }
+    },
+    {
+      "id": "visible-write",
+      "unit": "visible",
+      "kind": "write",
+      "file": "xinfer/fixtures/visible.xsh",
+      "prompt": "Create the file `xinfer/fixtures/visible.xsh` in your workspace. It must export:\n\nexport pure visible(position: Int, window: Int) -> List[Int]\n\nReturn [first, exclusive end] absolute visible keys for a zero-based causal query including itself. Window 0 means full. Reject negative inputs with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/visible.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/visible.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n"
+      }
+    },
+    {
+      "id": "layers-repair",
+      "unit": "layers",
+      "kind": "repair",
+      "file": "xinfer/fixtures/layers.xsh",
+      "prompt": "Fix the defective module at `xinfer/fixtures/layers.xsh` in your workspace. It must export:\n\nexport pure layers(count: Int, period: Int, theta: Int) -> List[Int]\n\nReturn per-layer RoPE theta, zero every period-th layer (full attention), theta otherwise. Reject any nonpositive input with [-1].\n\nThe current file is a broken implementation. Find and fix the defect so the contract holds.\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- Run `xsht check xinfer/fixtures/layers.xsh` and test with the run tool as needed.\n- Only change `xinfer/fixtures/layers.xsh`.\n- When done, reply briefly with no tool call.",
+      "initial_files": {
+        "README.txt": "Coding workspace. Keep your work under this directory.\n",
+        "xinfer/fixtures/layers.xsh": "##! Per-layer RoPE theta schedule.\n## Return theta per layer, zero every full-attention layer, or [-1] for an invalid schedule.\nexport pure layers(count: Int, period: Int, theta: Int) -> List[Int] {\n  if count <= 0 or period <= 0 or theta <= 0 {\n    return [-1]\n  }\n  var values: List[Int] = []\n  for i in range(count) {\n    if i % period == 0 {\n      values += [0]\n    } else {\n      values += [theta]\n    }\n  }\n  values\n}\n"
+      }
+    }
+  ]
+}
