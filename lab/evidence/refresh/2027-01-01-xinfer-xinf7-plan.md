@@ -59,10 +59,11 @@ The principal cut auxiliary local-inference breadth: focus on what works. Priori
    interface plus one op path (matmul or attention), measure before committing to a full port.
    Do not build a second server around it; apply the Transfusion donor policy (GPL/unconfirmed
    study-only).
-4. **D — trimmed to the incumbent and one challenger.** Glimmer 1.5 30B oQ4e stays the incumbent
-   default; Loyal Puli 1.5 30B (LoyalAI, ternary, 6.9 GB, derived from Glimmer, ~90% of parent
-   average on 7 evals, specialized kernels, nonstandard license) is the single bounded
-   challenger try if kernels and license allow a check.
+4. **D — PARKED (principal steering 2027-01-02 03:30Z): Glimmer 1.5 30B oQ4e only; no model
+   experiments while the focus is xinfer reaching oMLX parity.** The earlier trimmed challenger
+   Loyal Puli 1.5 30B (LoyalAI, ternary, 6.9 GB, derived from Glimmer, ~90% of parent average on
+   7 evals, specialized kernels, nonstandard license) is parked with the rest of the model
+   tournament; only Glimmer oQ4e weights stay staged on m1-max.
 5. **E — trimmed to the controls needed to judge xinfer.** Plain MLX and refreshed oMLX as
    references, with xinfer + MLX as the candidate; matched workloads only.
 
@@ -1040,3 +1041,26 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   costs that much (the session probe's four-tick timings were ~0.95-1.0 s each at load 5).
   oMLX 0.8.8 warm 2K TTFT on m1-max: 0.54 s (idle). A quiet-window HTTP warm measure is pending.
   Before HTTP wiring the same server did a full cold prefill on the warm request too.
+
+
+### 2027-01-02 03:30Z — m1-max disk cleanup (principal directive) and focus steering
+
+- **Focus:** xinfer reaching oMLX parity; the model tournament (lane D: Puli, Cascade-3, etc.)
+  is parked again by principal steering — Glimmer 1.5 30B oQ4e only.
+- **Cleanup on m1-max** (48 GiB free / 95% used before; other agents own most of the disk;
+  nothing under ~/repos/swarmholler or other agents' repos touched):
+  - `~/.omlx/cache` (913 MB oMLX paged SSD prefix cache) and `~/.omlx/src` (219 MB oMLX source
+    checkout + build worktree; the rebuild recipe re-clones) removed;
+  - `~/.omlx/models/Muse-Glimmer-1.5-30B-oQ4e` (19 GB, an APFS clone of the worktree model —
+    removing it freed ~0 KB, confirmed by df) replaced by a symlink to the worktree model;
+    oMLX 0.8.8 starts and `/v1/models` lists the model after the change;
+  - build kit `.work/tmp/xinfer-native` slimmed (kept `xsh/target/release/{xsh,xsht}` + `mlx/`,
+    `built`, `build/`; removed the xsh source tree and target build artifacts);
+  - stale scratch removed: `~/repos/lab/.work/tmp/x6` (pre-move logs/cache), the worktree
+    `.work/tmp/{quiet,conc,warm,decprof}` run outputs and run logs;
+  - verified: manifest `shasum -c built` clean, `xsh -V` runs, oMLX server ready;
+  - sentry side: debug scratch dirs and old logs pruned (21 MB); sentry has 384 GiB free.
+  - df: 50,090,756 KB -> 51,441,604 KB free (~1.29 GiB freed; the required state — one 19 GB
+    Glimmer model, ~0.8 GB oracle venv, 1.2 GB oMLX 0.8.8 build, 0.4 GB kit, oMLX venv python —
+    is what remains: worktree 20 GB, ~/.omlx/builds 1.2 GB). m1-max disk stays at 95% used; the
+    rest is other agents' data.
