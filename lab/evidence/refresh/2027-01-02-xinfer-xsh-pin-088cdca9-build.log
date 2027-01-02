@@ -1,0 +1,369 @@
+xsh.tar.gz: OK
+mlx-c.tar.gz: OK
+mlx/lib/libjaccl.dylib: OK
+mlx/lib/libmlx.dylib: OK
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/build
+[100%] Built target mlxc
+   Compiling libc v0.2.191
+   Compiling zeroize v1.9.0
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.46
+   Compiling unicode-ident v1.0.24
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.4
+   Compiling pin-project-lite v0.2.17
+   Compiling find-msvc-tools v0.1.9
+   Compiling shlex v2.0.1
+   Compiling syn v3.0.9
+   Compiling jobserver v0.1.35
+   Compiling bitflags v2.13.0
+   Compiling portable-atomic v1.15.0
+   Compiling cc v1.2.66
+   Compiling hybrid-array v0.4.12
+   Compiling critical-section v1.2.0
+   Compiling crossbeam-utils v0.8.21
+   Compiling once_cell v1.21.4
+   Compiling subtle v2.6.1
+   Compiling synstructure v0.14.0
+   Compiling version_check v0.9.5
+   Compiling pkg-config v0.3.34
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.2.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling errno v0.3.14
+   Compiling futures-core v0.3.34
+   Compiling zerofrom v0.1.8
+   Compiling zerovec-derive v0.11.7
+   Compiling cmov v0.5.4
+   Compiling itoa v1.0.18
+   Compiling yoke v0.8.4
+   Compiling laputa-parking v0.4.0
+   Compiling ctutils v0.4.2
+   Compiling displaydoc v0.2.7
+   Compiling block-buffer v0.12.0
+   Compiling futures-io v0.3.34
+   Compiling zerovec v0.11.9
+   Compiling const-oid v0.10.2
+   Compiling rustix v1.1.6
+   Compiling digest v0.11.3
+   Compiling laputa-fastrand v0.4.0
+   Compiling getrandom v0.4.2
+   Compiling cpufeatures v0.3.0
+   Compiling rustls-pki-types v1.15.0
+   Compiling smallvec v1.15.2
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.1
+   Compiling tinystr v0.8.5
+   Compiling laputa-futures-lite v0.4.0 (registry `mycrates`)
+   Compiling syn v2.0.118
+   Compiling writeable v0.6.4
+   Compiling bytes v1.11.1
+   Compiling utf_types v1.0.0
+   Compiling log v0.4.33
+   Compiling litemap v0.8.3
+   Compiling slab v0.4.12
+   Compiling icu_locale_core v2.4.0
+   Compiling http v1.5.0
+   Compiling utf8_iter v1.1.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling laputa-concurrent-queue v0.4.0
+   Compiling core-foundation-sys v0.8.7
+   Compiling rustls v0.23.46
+   Compiling equivalent v1.0.2
+   Compiling untrusted v0.9.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling laputa-atomic-waker v0.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling rustls-webpki v0.103.16
+   Compiling indexmap v2.14.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling crypto-common v0.1.7
+   Compiling zstd-sys v2.1.0+zstd.1.5.7
+   Compiling zmij v1.0.23
+   Compiling laputa-rustix v1.1.7 (registry `mycrates`)
+   Compiling autocfg v1.5.1
+   Compiling laputa-deser-core v0.10.4 (registry `mycrates`)
+   Compiling thiserror v2.0.18
+   Compiling laputa-async-io v0.4.0 (registry `mycrates`)
+   Compiling tracing-attributes v0.1.31
+   Compiling thiserror-impl v2.0.18
+   Compiling security-framework-sys v2.17.0
+   Compiling core-foundation v0.10.1
+   Compiling laputa-event-listener v0.4.0
+   Compiling tracing-core v0.1.36
+   Compiling rand_core v0.6.4
+   Compiling httparse v1.10.1
+   Compiling tracing v0.1.44
+   Compiling laputa-event-listener-strategy v0.4.0
+   Compiling security-framework v3.7.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling http-body v1.1.0
+   Compiling laputa-polling v0.4.0
+   Compiling laputa-graviola v0.4.5 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/oxish-client/vendor/graviola)
+   Compiling block-buffer v0.10.4
+   Compiling liblzma-sys v0.4.9
+   Compiling futures-sink v0.3.33
+   Compiling zstd-safe v7.3.0
+   Compiling fnv v1.0.7
+   Compiling laputa-async-task v0.4.0
+   Compiling data-encoding v2.11.0
+   Compiling try-lock v0.2.5
+   Compiling const-oid v0.9.6
+   Compiling memchr v2.8.1
+   Compiling aho-corasick v1.1.4
+   Compiling der v0.7.10
+   Compiling want v0.3.2
+   Compiling laputa-h2-futures-lite v0.4.20-beta.3
+   Compiling digest v0.10.7
+   Compiling idna_adapter v1.2.1
+   Compiling laputa-async-channel v0.4.0
+   Compiling ff v0.13.1
+   Compiling laputa-piper v0.4.0
+   Compiling futures-channel v0.3.34
+   Compiling percent-encoding v2.3.2
+   Compiling regex-syntax v0.8.11
+   Compiling vcpkg v0.2.15
+   Compiling base16ct v0.2.0
+   Compiling rustc-hash v2.1.3
+   Compiling rand_core v0.10.1
+   Compiling fastrand v2.4.1
+   Compiling chacha20 v0.10.2
+   Compiling tempfile v3.27.0
+   Compiling regex-automata v0.4.18
+   Compiling libsqlite3-sys v0.40.0
+   Compiling sec1 v0.7.3
+   Compiling form_urlencoded v1.2.2
+   Compiling laputa-hyper-futures-lite v1.12.0-beta.2
+   Compiling laputa-blocking v0.4.0
+   Compiling group v0.13.0
+   Compiling idna v1.1.0
+   Compiling rustls-native-certs v0.8.5
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling crypto-bigint v0.5.5
+   Compiling sha2 v0.11.0
+   Compiling inout v0.1.4
+   Compiling crossbeam-epoch v0.9.18
+   Compiling inout v0.2.6
+   Compiling tinyvec v1.13.3
+   Compiling futures-task v0.3.34
+   Compiling openssl-probe v0.2.1
+   Compiling base64 v0.23.1
+   Compiling libbz2-rs-sys v0.2.5
+   Compiling unicode-general-category v1.1.0
+   Compiling simdutf8 v0.1.5
+   Compiling zlib-rs v0.6.8
+   Compiling bzip2 v0.6.1
+   Compiling h12tiny-tls-system v0.10.0
+   Compiling futures-util v0.3.34
+   Compiling cipher v0.5.2
+   Compiling crossbeam-deque v0.8.6
+   Compiling elliptic-curve v0.13.8
+   Compiling cipher v0.4.4
+   Compiling flate2 v1.1.9
+   Compiling lzma-rust2 v0.16.5
+   Compiling url v2.5.8
+   Compiling h12tiny-core v0.10.0
+   Compiling bstr v1.12.1
+   Compiling zstd v0.13.3
+   Compiling laputa-async-net v0.4.0 (registry `mycrates`)
+   Compiling xsh-root v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-root)
+   Compiling rand v0.10.3
+   Compiling laputa-rustls-graviola v0.4.0
+   Compiling oxish-proto v0.2.0 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/oxish-client/vendor/oxish-proto)
+   Compiling futures-rustls v0.26.0
+   Compiling h12tiny-client-normalize v0.10.0
+   Compiling keccak v0.2.2
+   Compiling blake3 v1.8.7
+   Compiling filetime v0.2.29
+   Compiling ipnet v2.12.2
+   Compiling winnow v1.0.5
+   Compiling same-file v1.0.6
+   Compiling sponge-cursor v0.1.0
+   Compiling cpubits v0.1.1
+   Compiling option-ext v0.2.0
+   Compiling xsh-registry v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-registry)
+   Compiling dirs-sys v0.5.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling aes v0.9.4
+   Compiling walkdir v2.5.0
+   Compiling laputa-hickory-proto v0.26.3 (registry `mycrates`)
+   Compiling tar v0.4.46
+   Compiling liblzma v0.4.9
+   Compiling xsh-codec v0.1.0 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-codec)
+   Compiling h12tiny-client v0.10.0
+   Compiling xsh v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh)
+   Compiling oxish-graviola v0.2.0 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/oxish-client/vendor/oxish-graviola)
+   Compiling laputa-globset v0.4.20 (registry `mycrates`)
+   Compiling primeorder v0.13.6
+   Compiling laputa-async-executor v0.4.0 (registry `mycrates`)
+   Compiling http-body-util v0.1.4
+   Compiling rustls-pemfile v2.2.0
+   Compiling dbl v0.3.2
+   Compiling crossbeam-channel v0.5.15
+   Compiling laputa-deser-derive v0.10.3 (registry `mycrates`)
+   Compiling cpufeatures v0.2.17
+   Compiling rawzip v0.5.2
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling constant_time_eq v0.4.2
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling arrayvec v0.7.8
+   Compiling fallible-iterator v0.3.0
+   Compiling graviola-cpu v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/graviola-cpu)
+   Compiling xsh-net v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-net)
+   Compiling rusqlite v0.43.0
+   Compiling xsh-archive v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-archive)
+   Compiling laputa-deser v0.10.3 (registry `mycrates`)
+   Compiling toml_edit v0.25.21+spec-1.1.0
+   Compiling aes v0.8.4
+   Compiling cmac v0.7.2
+   Compiling regex-lite v0.1.9 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/third_party/regex-lite)
+   Compiling laputa-ignore v0.4.33 (registry `mycrates`)
+   Compiling p256 v0.13.2
+   Compiling oxish-client v0.1.0 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/oxish-client)
+   Compiling aes-kw v0.3.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/vendor/aes-kw)
+   Compiling directories v6.0.0
+   Compiling shake v0.1.0
+   Compiling sha3 v0.12.0
+   Compiling xsh-fs v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-fs)
+   Compiling laputa-deser-toml v0.10.3 (registry `mycrates`)
+   Compiling laputa-deser-json v0.10.4 (registry `mycrates`)
+   Compiling laputa-deser-yaml v0.10.4 (registry `mycrates`)
+   Compiling unicode-normalization v0.1.26
+   Compiling laputa-fz v0.1.0 (registry `mycrates`)
+   Compiling laputa-deser-csv v0.10.3 (registry `mycrates`)
+   Compiling laputa-deser-ini v0.10.3 (registry `mycrates`)
+   Compiling laputa-deser-value v0.10.3 (registry `mycrates`)
+   Compiling diffy v0.5.0
+   Compiling sha1 v0.11.0
+   Compiling pbkdf2 v0.13.0
+   Compiling md-5 v0.11.0
+   Compiling hmac v0.13.0
+   Compiling sm3 v0.5.0
+   Compiling unicode-width v0.2.2
+   Compiling xsht v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsht)
+    Finished `release` profile [optimized] target(s) in 3m 52s
+   Compiling xsh-registry v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/crates/xsh-registry)
+    Finished `release` profile [optimized] target(s) in 5.96s
+     Running unittests src/lib.rs (target/release/build/xsh-registry/29f42396dfa13e1e/out/xsh_registry-29f42396dfa13e1e)
+
+running 2 tests
+test managed_resource::tests::each_resource_kind_has_one_rule_and_its_own_type ... ok
+test managed_resource::tests::with_accepts_only_fallible_capabilities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+xinfer/native/build.sh: OK
+xinfer/native/FindMLX.cmake: OK
+xinfer/native/tensor.rs: OK
+xinfer/native/xsh.patch: OK
+xinfer/native/stage1.xsh: OK
+xinfer/native/stage1.sh: OK
+xinfer/native/stage1_oracle.py: OK
+xinfer/native/stage2.xsh: OK
+xinfer/native/stage2_sealed.xsh: OK
+xinfer/native/stage2.sh: OK
+xinfer/native/stage2_sealed.sh: OK
+xinfer/native/stage2_oracle.py: OK
+xinfer/native/stage3.xsh: OK
+xinfer/native/stage3.sh: OK
+xinfer/native/stage3_oracle.py: OK
+xinfer/native/stage4.xsh: OK
+xinfer/native/stage4.sh: OK
+xinfer/native/stage4_oracle.py: OK
+xinfer/native/stage5.xsh: OK
+xinfer/native/stage5.sh: OK
+xinfer/native/stage5_oracle.py: OK
+xinfer/glimmer.xsh: OK
+xinfer/tokenizer.xsh: OK
+xinfer/generation.xsh: OK
+xinfer/server.xsh: OK
+xinfer/prefix_cache.xsh: OK
+xinfer/policy/admission.xsh: OK
+xinfer/policy/blocks.xsh: OK
+xinfer/policy/memory.xsh: OK
+xinfer/glimmer_template.xsh: OK
+xinfer/glimmer_unicode.xsh: OK
+xinfer/wire_json.xsh: OK
+xinfer/http_transport.xsh: OK
+xinfer/reference/glimmer.py: OK
+xinfer/reference/tokenizer.py: OK
+xinfer/fixtures/glimmer-pin.json: OK
+xinfer/fixtures/glimmer-tensors.json: OK
+xinfer/fixtures/glimmer-vendor.json: OK
+xinfer/native/glimmer_tokenizer_test.sh: OK
+xinfer/native/glimmer_tokenizer_test.xsh: OK
+xinfer/native/glimmer_tokenizer_oracle.py: OK
+xinfer/native/glimmer_tokenizer_vectors.json: OK
+xinfer/native/glimmer_template_test.sh: OK
+xinfer/native/glimmer_template_test.xsh: OK
+xinfer/native/glimmer_template_oracle.py: OK
+xinfer/native/glimmer_template_vectors.json: OK
+xinfer/native/http_transport_test.sh: OK
+xinfer/native/http_transport_test.xsh: OK
+xinfer/native/http_replay_oracle.py: OK
+xinfer/native/http_fixtures.py: OK
+xinfer/native/http_serve_smoke.xsh: OK
+xinfer/native/http_live_smoke.py: OK
+xinfer/native/glimmer_protocol_test.sh: OK
+xinfer/native/glimmer_protocol_test.xsh: OK
+xinfer/native/glimmer_protocol_oracle.py: OK
+xinfer/native/glimmer_protocol_vectors.json: OK
+xinfer/native/glimmer_bf16_test.sh: OK
+xinfer/native/glimmer_bf16_test.xsh: OK
+xinfer/native/glimmer_bf16_oracle.py: OK
+xinfer/native/glimmer_bf16_oracle.json: OK
+xinfer/native/glimmer_real_trace.py: OK
+xinfer/native/glimmer_real_trace.xsh: OK
+xinfer/native/glimmer_real_chunk.py: OK
+xinfer/native/glimmer_real_chunk_probe.xsh: OK
+xinfer/native/tensor_sdpa_test.sh: OK
+xinfer/native/tensor_sdpa_test.xsh: OK
+xinfer/native/tensor_sdpa_oracle.py: OK
+xinfer/native/memory_guard_test.sh: OK
+xinfer/native/memory_guard_test.xsh: OK
+xinfer/native/memory_guard_oracle.py: OK
+xinfer/native/ceiling_test.sh: OK
+xinfer/native/ceiling_test.xsh: OK
+xinfer/native/ceiling_oracle.py: OK
+xinfer/fixtures/glimmer-protocol-bodies.json: OK
+xinfer/fixtures/mini-a-bf16.json: OK
+xinfer/fixtures/mini-a-bf16.safetensors: OK
+xinfer/fixtures/glimmer-real-cases.json: OK
+xinfer/fixtures/glimmer-real-sealed.json: OK
+xinfer/native/glimmer_real_cases.py: OK
+xinfer/native/glimmer_real_reference.py: OK
+xinfer/native/glimmer_real_short_oracle.py: OK
+xinfer/native/glimmer_real_manual_oracle.py: OK
+xinfer/native/glimmer_real_sealed.py: OK
+xinfer/native/glimmer_pin_verify.py: OK
+xinfer/native/glimmer_metadata_fetch.py: OK
+xinfer/native/rss_guard.sh: OK
+xinfer/native/glimmer_real_probe.xsh: OK
+xinfer/native/real_short.xsh: OK
+xinfer/native/real_short.sh: OK
+xinfer/native/real_manual.xsh: OK
+xinfer/native/real_manual.sh: OK
+xinfer/native/real_short_extra.xsh: OK
+xinfer/native/real_short_extra.sh: OK
+xinfer/native/serve_glimmer.xsh: OK
+xinfer/native/real_fx.sh: OK
+xinfer/native/glimmer_real_speed.py: OK
+xinfer/native/real_speed.sh: OK
+xinfer/native/real_speed.xsh: OK
+xinfer/native/glimmer_real_receipts.json: OK
+xinfer/native/glimmer_real_receipts_f32.json: OK
+xinfer/native/glimmer_real_sealed_receipts.json: OK
+xinfer/native/check.sh: OK
+xinfer/native/witness.xsh: OK
+/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/target/release/xsh: OK
+/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh/target/release/xsht: OK
+/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/mlx/lib/libmlx.dylib: OK
+/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/mlx/lib/libjaccl.dylib: OK

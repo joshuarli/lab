@@ -118,6 +118,12 @@ Sentry (M5 Max) before the 2027-01-02 host policy — historical, predates the i
 prefill 16K 444-457, 32K 376, 64K 297, 128K 438; decode 16K 17.2, 32K 14.1, 64K 14.1, 128K 7.05;
 oMLX 0.8.8: 16K 503 suffix-prefill, decode 23.9 cold / 27.2 warm, 8K warm TTFT 0.32 s, 17 GB idle.
 
+**XSH pin refresh (2027-01-02, sentry):** the native kit is now on XSH `release-088cdca9`
+(from `252324ac`); every sentry CPU gate passes and `native-lex --hybrid glimmer.xsh` compiles
+28 of 35 functions. The per-front rows above were measured on earlier builds/kits; the new
+kit's m1-max prefill A/B (2K/16K, c64/c512) and 64-row chunk graph-build timing are pending
+([evidence](2027-01-02-xinfer-xsh-pin-088cdca9.md)).
+
 Intermediate checkpoint: at least 90% of same-host plain MLX throughput. Then beat oMLX in
 accepted XSH tasks per hour or memory efficiency without correctness regressions. Long term: an
 MLX-independent native substrate for macOS arm64 and Linux musl (Marrow-derived).
@@ -1134,3 +1140,20 @@ oracle venv/vendored oMLX control and oMLX 0.8.8 on the same libmlx.dylib. m1-ma
   orchestration was built. Threadripper move is not applicable to these Mac GPU measurements.
 - **LABS-17 design** (sustained multi-agent coding workload through HTTP, independent grading,
   matched oMLX control) is noted in the threeway evidence file for the next milestone.
+
+### 2027-01-02 — XSH pin refresh to release-088cdca9 (sentry, CPU gates)
+
+Worker record: `2027-01-02-xinfer-xsh-pin-088cdca9.md` (+ `.json`, `-build.log`, `-gates.log`,
+`-native-lex.log`). XSH `252324ac` -> `release-088cdca9a8f0c395cb20486eb3e496510198f185` (#1958
+Tensor handles, #1967 Float values/parameters/results). The vendor patch was rebased by a
+three-way merge of the old patch over the old and new tarballs (no textual conflicts); it adds
+`Type::Tensor` to the new `expanded_record_mismatch_label` leaf inventory and three libc
+symbols to the new XSH macOS SDK `libSystem.tbd` stub for static `libmlxc.a`; `tensor.rs` is
+unchanged. build.sh sets `RUSTC_WRAPPER=`/`CARGO_BUILD_RUSTC_WRAPPER=` because kache rejects
+the new `zig cc` target config, and copies the host SDK's libc++ stubs into the kit sysroot.
+New `xsh` sha256 `67a3226a...` (old `94535a88...`), `xsht` `64c9d35d...`; all sentry CPU
+gates pass (check, stage1-5 + sealed, glimmer-bf16, tensor-sdpa 536 values, memory guard,
+ceiling 21, http 23, template 42; protocol/tokenizer skipped for missing pinned metadata).
+`native-lex package --hybrid glimmer.xsh` compiles **28 of 35** functions (7 refusals:
+map.empty/set, typed patterns/Union). Open: m1-max single-stream prefill A/B at 2K/16K
+c64/c512 new vs old kit and 64-row chunk graph-build timing.

@@ -1,0 +1,74 @@
+{
+  "date": "2027-01-02",
+  "host": "sentry",
+  "xsh_pin": {
+    "old_revision": "252324ac82cfd54fd9cb2679bb10d8d9f5088dab",
+    "new_revision": "088cdca9a8f0c395cb20486eb3e496510198f185",
+    "new_tag": "release-088cdca9a8f0c395cb20486eb3e496510198f185",
+    "source_dirty": true,
+    "tarball_sha256": "d54d42ff7d2a16e87cacaea1c5d00de8d2c7db4b5c455637eff66662a303249d",
+    "version": "xsh 0.0.1 (088cdca9a8f0c395cb20486eb3e496510198f185-dirty)"
+  },
+  "binaries": {
+    "xsh_old_sha256": "94535a888543a48b4720daf5a80065cf0e12d27c18b5637a89d4579824193142",
+    "xsh_sha256": "67a3226ad4abcc34da6459ec4c4fb04012ca3da419bd05070ce33111c070b2f2",
+    "xsht_sha256": "64c9d35d901e3fb5987ba197c05e19e9f36b001c06ed617d056ff46b9e4ef9fd",
+    "native_lex_sha256": "db250042a774359ea68218b11acbe1f6e455b191529c3a3aad0b6aaec1c9bf07",
+    "built_manifest_sha256": "312e4703470a1a604c89d7609795b3548a818abdd3472856bcbe67e64a5ec87d"
+  },
+  "sources": {
+    "build_sh_sha256": "4798401dcbf6e3710344567baa0e245539661071b944be32604c889a49636a0a",
+    "xsh_patch_sha256": "aead828db9d3ae65ab102d6d8b23dfdaa86b183471d1ca210cfa54c374dbb94e",
+    "tensor_rs_sha256": "14381c8b543606d381a6879ac9b69fe3bce3d6dedd7f674035683db37d38859d",
+    "xsh_patch_files": 34,
+    "xsh_patch_hunks": 76
+  },
+  "gates": {
+    "check": "pass",
+    "stage1_cpu": "pass",
+    "stage2_cpu": "pass",
+    "stage2_sealed_cpu": "pass",
+    "stage3_cpu": "pass",
+    "stage4_cpu": "pass",
+    "stage5_cpu": "pass",
+    "glimmer_bf16": "pass: glimmer-bf16: 0 failures",
+    "tensor_sdpa": "pass: tensor-sdpa: 0 failures; 536 values; max diff to scalar reference=4.993e-06; max windowed-additive pair diff=0.000e+00",
+    "memory_guard": "pass: memory-guard: 0 failures; ticks=6 policy=9",
+    "ceiling": "pass: ceiling: 0 failures; checks=21",
+    "http_transport": "pass: 6/http/transport passed (23 scenarios, 23 exact checks, 2 semantic suite)",
+    "glimmer_template": "pass: template vectors: 42 passed, 0 failed, 42 actual rows, 42 cases",
+    "skipped": {
+      "glimmer_protocol": "missing pinned metadata .work/tmp/x6/hf/config.json on sentry",
+      "glimmer_tokenizer": "missing pinned metadata .work/tmp/x6/hf/tokenizer.json on sentry"
+    }
+  },
+  "native_lex": {
+    "command": "native-lex package --hybrid xinfer/glimmer.xsh <dir>",
+    "compiled": 28,
+    "functions": 35,
+    "boundaries_sites": 6,
+    "boundaries_functions": 6,
+    "interpreted": [
+      "parse_config: pattern Type",
+      "parse_quant: map.empty",
+      "sanitize: map.empty",
+      "to_f32: map.empty",
+      "theta_float: Union parameter and pattern Type",
+      "record: map.set Map(Str, List(Float))",
+      "graph: map.empty"
+    ],
+    "patch_changes_needed": false,
+    "note": "XSH captain measured 26/36 at an earlier snapshot; this checkout's glimmer.xsh at 7e62fcaa has 35 functions and the patch includes later lever ops"
+  },
+  "adaptations": [
+    "three-way merge of the old patch between 252324ac and 088cdca9a; no textual conflicts in the 32 old files",
+    "src/sema/check/types.rs: added Type::Tensor to the new expanded_record_mismatch_label leaf inventory (E0004)",
+    "sdk/usr/lib/libSystem.tbd: added ___cxa_atexit, _printf, _vsnprintf for static libmlxc.a",
+    "xinfer/native/build.sh: RUSTC_WRAPPER=/CARGO_BUILD_RUSTC_WRAPPER= so kache does not wrap zig cc; copies host macOS SDK libc++.tbd and libc++abi.tbd into xsh/sdk/usr/lib"
+  ],
+  "pending": [
+    "m1-max short single-stream prefill A/B at 2K/16K c64/c512 new kit vs old kit",
+    "m1-max graph-build timing for a 64-row chunk",
+    "m1-max protocol/tokenizer gates with pinned metadata"
+  ]
+}

@@ -1,0 +1,17 @@
+=== native-lex build (cargo build --release --locked -p xsh --features native-lex --bin native-lex)
+   Compiling xsh v0.0.1 (/Users/josh/repos/lab/.work/wt/xinfer-pin/.work/tmp/xinfer-native/xsh)
+    Finished `release` profile [optimized] target(s) in 2m 02s
+
+=== native-lex package --hybrid xinfer/glimmer.xsh
+interpreted: parse_config: pattern Type
+interpreted: parse_quant: method set with 2 arguments on Map(Str, Record([("bits", Int), ("group_size", Int), ("mode", Str)])), ExprModuleCall[map.empty]: a result of an unknown type
+interpreted: sanitize: method set with 2 arguments on Map(Str, Other("Tensor")), ExprModuleCall[map.empty]: a result of an unknown type
+interpreted: to_f32: method set with 2 arguments on Map(Str, Other("Tensor")), ExprModuleCall[map.empty]: a result of an unknown type
+interpreted: theta_float: a parameter of Union([Int, Other("Float")]), pattern Type
+interpreted: record: method set with 2 arguments on Map(Str, List(Other("Float")))
+interpreted: graph: ExprModuleCall[map.empty]: a result of an unknown type
+compiled: 28 of 35 functions
+boundaries: 6 sites in 6 functions
+
+=== binary sha256
+db250042a774359ea68218b11acbe1f6e455b191529c3a3aad0b6aaec1c9bf07  .work/tmp/xinfer-native/xsh/target/release/native-lex
