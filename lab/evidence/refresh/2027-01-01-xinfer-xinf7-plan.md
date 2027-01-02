@@ -1018,3 +1018,10 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   the same as on sentry; the whole m1-max gap to oMLX is GPU eval (bf16 is emulated on M1
   Max). Levers for oMLX parity on m1-max: eval kernel efficiency (f16/f32 alternatives, lane C
   substrate), not XSH graph build.
+- m1-max 2K split (same probe, load ~20, steps 4-7): build 17-51 ms, eval+read **71-84 ms**
+  (76, 84, 71, 78) vs ~90-100 ms at 16K — the context-dependent part (13 full layers' attention
+  over 16K keys) is only ~15-25 ms; ~75 ms is the context-free per-layer weight compute, i.e.
+  the eval is at plain-MLX parity (plain MLX 100 ms/token) and oMLX's ~50 ms comes from its
+  custom Metal kernels over emulated bf16 on M1 Max.
+- First two decode steps in both runs cost 4.7-6.6 s of one-time kernel/materialisation work
+  (then 0.4-0.8 s on the third) — first-token latency on m1-max includes that.
