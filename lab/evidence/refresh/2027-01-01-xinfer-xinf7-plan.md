@@ -107,7 +107,7 @@ the gate).
 | Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 64K: 297.3 (host load 21-26), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 64K: 379.9, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
 | TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.90 s (in-process `prefix_cache` session, block 512: 2048 of 2261 restored, 213 prefilled; tokens equal to cold; capture cost dominated the cold run — see 2027-01-02 capture note) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
 | Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 64K: 14.1, 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 64K: 23.8, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
-| Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
+| Concurrency | decode/prefill at 1/2/4 slots | 2K prompt, 8 tokens, batched decode: aggregate decode 12.6 / 17.3 / 31.0 tok/s at n=1/2/4 (serial loop before: ~14 / 11 / 18, flat) | single stream only | n=1/2/4 decode window ≈ 43.6 / 60.5 / 99.9 tok/s, TTFT 0.28 / 0.41 / 1.08 s (warm cache, streamed deltas coalesced: approximate) | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
 | Numerical correctness | prompt/argmax/greedy tokens/probe logits | 32/32 tokens, 0.000 diff at 16K and 128K | reference | not compared here (no probes in HTTP path) | equal within `max(2e-2, 2e-2*abs)` |
@@ -631,3 +631,31 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   is where the context cost shows. Both arms ran under the same host load, so the prefill ratio
   is comparable even though the absolute rates are low. Evidence:
   `2027-01-02-xinfer-speed-{xinfer,mlx-bf16}-64k-sentry.*`.
+
+
+### 2027-01-02 — lane B: concurrency 1/2/4 and the batched decode forward
+
+- **Before (`decode_batch` looped over lanes calling `forward_cached` per lane):** a second or
+  third lane re-read all weights, so aggregate decode throughput stayed at single-stream while
+  per-request latency grew linearly. Probe (in-process server, 2K prompt, 8 tokens, no prefix
+  cache, host load 20+): n=1 14.4 tok/s decode window; n=2 10.8; n=4 18.3 (~flat).
+- **Batched `decode_batch`:** lanes stack on axis 0 for the input RMSNorm, q/k/v/gate
+  projections, centered norms, o_proj, MLP, final norm and lm_head (each weight read serves the
+  whole batch); RoPE, KV-cache update and attention stay per lane (own cache and position).
+  `stage3.sh gpu` `3/metal/batched-equivalence` passes (per-lane tokens equal, logits within the
+  existing tolerance vs sequential `forward_cached`); glimmer-bf16, tensor-sdpa, memory-guard,
+  ceiling, template/protocol vectors, stage4 and stage5 pass.
+- **After (2K prompt, 8 tokens):** n=1 prefill 6.3 s, decode 7 tokens in 555 ms = 12.6 tok/s;
+  n=2 first token 9.85 s, aggregate decode 17.3 tok/s (810 ms for 14); n=4 first token 23.4 s,
+  aggregate decode 31.0 tok/s (904 ms for 28). Aggregate decode scales ~2.5x at n=4 vs n=1;
+  prefill is still per-request serial inside a tick (first token 3.7x at n=4).
+- **oMLX 0.8.8 reference (sentry, warm prefix cache, 2K prompt, 8 tokens, streaming, warm-up
+  request first):** n=1 TTFT 279 ms, wall 439 ms; n=2 TTFT 366-405 ms, wall 636 ms; n=4 TTFT
+  945-1079 ms, wall 1359 ms → decode-window aggregate ≈ 43.6 / 60.5 / 99.9 tok/s. Streamed
+  deltas arrive coalesced (2-4 per 8 tokens), so oMLX's decay window is approximate; TTFT
+  scales ~3.9x at n=4 because its warm prefill of 8-21 tokens is batched per tick. xinfer at
+  n=4 is 31 vs ~100 tok/s aggregate; its probe number has no prefix-cache restore (see the warm
+  2K session: 0.80-0.96 s first token with 2048 of 2261 tokens restored).
+  Evidence: `2027-01-02-xinfer-conc-probe.xsh`,
+  `2027-01-02-xinfer-conc-{serial,batched}-sentry.log`,
+  `2027-01-02-omlx-conc-2k-sentry.{json,log}`.

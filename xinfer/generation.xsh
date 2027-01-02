@@ -1014,17 +1014,182 @@ export proc resume(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer
 }
 
 ## Decode one token in every lane cache in a single call.
+## Decode one token for every lane in one batched forward: the shared layers (norm, projections,
+## MLP, lm_head) stack the lanes on axis 0 so each weight read serves the whole batch; RoPE, the
+## KV-cache update and attention stay per lane because each lane has its own cache and position.
 export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
                          lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
-  if lanes.len() != tokens.len() {
+  let nb = lanes.len()
+  if nb != tokens.len() {
     return Err(error.failure("batch-length"))
   }
-  var out: List[Lane] = []
-  for i in range(lanes.len()) {
-    let lane = lanes.get(i)?
-    let token = tokens.get(i)?
+  if nb == 0 {
+    return Ok([])
+  }
+  if nb == 1 {
+    let lane = lanes.get(0)?
+    let token = tokens.get(0)?
     let chunk = forward_cached(cfg, quant, weights, [token], lane.cache, device)?
-    out += [Lane(cache: chunk.cache, logits: chunk.logits, argmax: chunk.argmax)]
+    return Ok([Lane(cache: chunk.cache, logits: chunk.logits, argmax: chunk.argmax)])
+  }
+  let hidden_size = cfg.hidden_size
+  let heads = cfg.num_attention_heads
+  let kv_heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  let window = cfg.sliding_window
+  let attn_scale = 1.0 / dim.float().sqrt()
+  for bi in range(nb) {
+    let lane = lanes.get(bi)?
+    let cache = lane.cache
+    if cache.layers.len() != cfg.num_hidden_layers {
+      return Err(error.failure("cache-layers"))
+    }
+    if cache.offset + 1 > cfg.max_position_embeddings {
+      return Err(error.failure("context-length"))
+    }
+    for li in range(cfg.num_hidden_layers) {
+      let layer = cache.layers.get(li)?
+      let kind = cfg.layer_types.get(li)?
+      var expected = cache.offset
+      if kind != "full_attention" and cache.offset > window {
+        expected = window
+      }
+      if layer.length != expected {
+        return Err(error.failure("cache-shape"))
+      }
+      if (layer.keys == null) != (layer.length == 0) {
+        return Err(error.failure("cache-shape"))
+      }
+    }
+  }
+  let embed_module = "language_model.model.embed_tokens"
+  let embed_bits = glimmer.quant_bits(quant, embed_module)?
+  let embed_weight = glimmer.must_get(weights, embed_module + ".weight")?
+  let embed_scales = glimmer.must_get(weights, embed_module + ".scales")?
+  let embed_biases = glimmer.must_get(weights, embed_module + ".biases")?
+  var rows: List[Tensor] = []
+  for token in tokens {
+    if token < 0 or token >= cfg.vocab_size {
+      return Err(error.failure("token-range"))
+    }
+    let pw = tensor.slice(embed_weight, 0, token, token + 1)?
+    let ps = tensor.slice(embed_scales, 0, token, token + 1)?
+    let pb = tensor.slice(embed_biases, 0, token, token + 1)?
+    let deq = tensor.dequantize(pw, ps, pb, embed_bits, quant.group_size, quant.mode)?
+    rows += [tensor.reshape(deq, [1, hidden_size])?]
+  }
+  let embedded = tensor.concatenate(rows, 0)?
+  var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
+  let ones = tensor.from_f32([hidden_size], glimmer.ones_list(hidden_size), device)?
+  let group = heads / kv_heads
+  var lane_layers: List[List[LayerCache]] = []
+  for bi in range(nb) {
+    let none: List[LayerCache] = []
+    lane_layers += [none]
+  }
+  for li in range(cfg.num_hidden_layers) {
+    let prefix = f"language_model.model.layers.{li}"
+    let input_w = glimmer.must_get(weights, prefix + ".input_layernorm.weight")?
+    let normed = glimmer.centered_norm(hidden, input_w, cfg.rms_norm_eps, ones, device)?
+    let q_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.q_proj")?
+    let k_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.k_proj")?
+    let v_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.v_proj")?
+    let gate_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.gate_proj")?
+    let q3 = glimmer.rms_core(tensor.reshape(q_proj, [nb, heads, dim])?, cfg.rms_norm_eps, device)?
+    let q_scaled = glimmer.qk_scale(q3, cfg.qk_scale_factor, cfg)?
+    let k3 = glimmer.rms_core(tensor.reshape(k_proj, [nb, kv_heads, dim])?, cfg.rms_norm_eps, device)?
+    let v3 = tensor.reshape(v_proj, [nb, kv_heads, dim])?
+    let kind = cfg.layer_types.get(li)?
+    let theta = glimmer.theta_float(cfg.layer_rope_theta.get(li)?)?
+    var joined_rows: List[Tensor] = []
+    for bi in range(nb) {
+      let lane = lanes.get(bi)?
+      let old = lane.cache.layers.get(li)?
+      let q_row = tensor.slice(q_scaled, 0, bi, bi + 1)?
+      let k_row = tensor.slice(k3, 0, bi, bi + 1)?
+      let v_row = tensor.slice(v3, 0, bi, bi + 1)?
+      var q_ready = q_row
+      var k_ready = k_row
+      if theta > 0.0 {
+        let q_rot = glimmer.rope(tensor.transpose(q_row, [1, 0, 2])?, theta, lane.cache.offset)?
+        q_ready = tensor.transpose(q_rot, [1, 0, 2])?
+        let k_rot = glimmer.rope(tensor.transpose(k_row, [1, 0, 2])?, theta, lane.cache.offset)?
+        k_ready = tensor.transpose(k_rot, [1, 0, 2])?
+      }
+      var keys_all = k_ready
+      var values_all = v_row
+      if let old_keys = old.keys {
+        keys_all = tensor.concatenate([old_keys, k_ready], 0)?
+      }
+      if let old_values = old.values {
+        values_all = tensor.concatenate([old_values, v_row], 0)?
+      }
+      let len_all = old.length + 1
+      let total = lane.cache.offset + 1
+      var stored_k = keys_all
+      var stored_v = values_all
+      var stored_len = total
+      if kind != "full_attention" and total > window {
+        let start = len_all - window
+        stored_k = tensor.slice(keys_all, 0, start, len_all)?
+        stored_v = tensor.slice(values_all, 0, start, len_all)?
+        stored_len = window
+      }
+      let prior = lane_layers.get(bi)?
+      lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]] + lane_layers[bi + 1..nb]
+      let joined = if cfg.dtype == "bf16" {
+        let window_arg = if kind == "full_attention" { -1 } else { window }
+        donor_window_attention(q_ready, keys_all, values_all, old.length, 1, heads, kv_heads, dim,
+          window_arg, attn_scale)?
+      } else {
+        let q_h = tensor.transpose(q_ready, [1, 0, 2])?
+        let k_h = tensor.transpose(keys_all, [1, 0, 2])?
+        let v_h = tensor.transpose(values_all, [1, 0, 2])?
+        let mask = chunk_mask(1, len_all, lane.cache.offset, window, kind == "full_attention", device)?
+        glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, 1, dim, group)?
+      }
+      joined_rows += [tensor.reshape(joined, [1, heads * dim])?]
+    }
+    let joined_all = tensor.concatenate(joined_rows, 0)?
+    let sig = tensor.sigmoid(gate_proj)?
+    let gated = tensor.mul(joined_all, sig)?
+    let attn = glimmer.linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
+    let post_attn_w = glimmer.must_get(weights, prefix + ".post_attention_layernorm.weight")?
+    let post_attn_norm = glimmer.centered_norm(attn, post_attn_w, cfg.post_norm_eps, ones, device)?
+    let residual = tensor.add(hidden, post_attn_norm)?
+    let pre_ff_w = glimmer.must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
+    let mlp_in = glimmer.centered_norm(residual, pre_ff_w, cfg.rms_norm_eps, ones, device)?
+    let up = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.up_proj")?
+    let gate_mlp = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.gate_proj")?
+    let silu = tensor.mul(gate_mlp, tensor.sigmoid(gate_mlp)?)?
+    let swiglu = tensor.mul(silu, up)?
+    let down = glimmer.linear(swiglu, weights, quant, prefix + ".mlp.down_proj")?
+    let post_ff_w = glimmer.must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
+    let post_ff_norm = glimmer.centered_norm(down, post_ff_w, cfg.post_norm_eps, ones, device)?
+    hidden = tensor.add(residual, post_ff_norm)?
+  }
+  let final_w = glimmer.must_get(weights, "language_model.model.norm.weight")?
+  let final_norm = glimmer.weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
+  let logits_raw = glimmer.linear(final_norm, weights, quant, "language_model.lm_head")?
+  let scaled = tensor.scale(logits_raw, cfg.output_multiplier)?
+  let shape = tensor.shape(scaled)?
+  let cap = glimmer.act_cast(tensor.from_f32([1], [cfg.final_logit_softcapping], device)?, cfg.dtype)?
+  let cap_b = tensor.broadcast_to(cap, shape)?
+  let reduced = tensor.div(scaled, cap_b)?
+  let capped = tensor.tanh(reduced)?
+  let logits = tensor.scale(capped, cfg.final_logit_softcapping)?
+  var out: List[Lane] = []
+  for bi in range(nb) {
+    let lane = lanes.get(bi)?
+    let row = tensor.slice(logits, 0, bi, bi + 1)?
+    let row32 = glimmer.act_f32(row)?
+    let am = tensor.argmax(row32, -1)?
+    tensor.eval(am)?
+    let argmax = tensor.read_u32(am)?.get(0)?
+    tensor.eval(row32)?
+    let values = tensor.read_f32(row32)?
+    let layers = lane_layers.get(bi)?
+    out += [Lane(cache: Cache(layers: layers, offset: lane.cache.offset + 1), logits: values, argmax: argmax)]
   }
   Ok(out)
 }

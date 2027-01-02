@@ -1,0 +1,6 @@
+READY pid=72378
+conc n=1 {"n": 1, "tokens_each": 8, "ttft_ms": [279], "ttft_max_ms": 279, "wall_ms": 439, "tokens_total": 8, "decode_window_ms": 160, "agg_decode_tps": 43.62, "per_request": [{"ttft_ms": 279, "total_ms": 434, "deltas": 2, "usage": {"prompt_tokens": 2261, "completion_tokens": 8, "total_tokens": 2269, "input_t
+conc n=2 {"n": 2, "tokens_each": 8, "ttft_ms": [366, 405], "ttft_max_ms": 405, "wall_ms": 636, "tokens_total": 16, "decode_window_ms": 231, "agg_decode_tps": 60.52, "per_request": [{"ttft_ms": 366, "total_ms": 636, "deltas": 4, "usage": {"prompt_tokens": 2261, "completion_tokens": 8, "total_tokens": 2269, "i
+conc n=4 {"n": 4, "tokens_each": 8, "ttft_ms": [986, 945, 1038, 1079], "ttft_max_ms": 1079, "wall_ms": 1359, "tokens_total": 32, "decode_window_ms": 280, "agg_decode_tps": 99.89, "per_request": [{"ttft_ms": 986, "total_ms": 1244, "deltas": 4, "usage": {"prompt_tokens": 2261, "completion_tokens": 8, "total_to
+/Users/josh/repos/lab/.work/tmp/xinf7/omlx_conc.sh: line 28: 72378 Terminated: 15          "$BIN" serve --base-path "$STATE" --model-dir "$STATE/models" --host 127.0.0.1 --port 8010 --memory-guard-gb 48 --max-concurrent-requests 4 --hot-cache-max-size 4GB --paged-ssd-cache-dir "$STATE/cache" --paged-ssd-cache-max-size 32GB --headless --no-hf-cache > "$LOG" 2>&1  (wd: ~/.omlx)
+OMLX_CONC_DONE
