@@ -484,23 +484,9 @@ export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error
 
 ## Centered norm: scale by `1 + weight` after RMS normalization in FP32 then round to the input dtype.
 export proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, device: Str) -> Result[Tensor, Error] {
-  let dtype = tensor.dtype(x)?
-  let x32 = to_f32_act(x)?
-  let base = rms_core_f32(x32, eps, device)?
-  let weight32 = to_f32_act(weight)?
-  let scale = tensor.add(weight32, ones)?
-  let shape = tensor.shape(x32)?
-  let rank = shape.len()
-  let last = shape.get(rank - 1)?
-  var w_shape: List[Int] = []
-  for j in range(rank - 1) {
-    w_shape += [1]
-  }
-  w_shape += [last]
-  let w_r = tensor.reshape(scale, w_shape)?
-  let w_b = tensor.broadcast_to(w_r, shape)?
-  let out = tensor.mul(base, w_b)?
-  cast_act(out, dtype)
+  # One compiled tensor op: the same f32 op sequence as the previous manual XSH chain, wrapped in
+  # MLX's compiler so the elementwise tail is fused the way the donor's @mx.compile function is.
+  tensor.centered_rms_norm(x, weight, ones, eps)
 }
 
 ## Weighted norm: RMS-normalize, round the normalized activation to the input dtype, then scale by `weight`.

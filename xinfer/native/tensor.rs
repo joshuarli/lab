@@ -5,7 +5,7 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::io::{Read, Seek, SeekFrom};
 use std::os::fd::AsRawFd;
 use std::ptr::null_mut;
-use std::sync::Once;
+use std::sync::{Once, OnceLock};
 use std::thread::{self, ThreadId};
 
 type Checked<T> = Result<T, Fault>;
@@ -54,6 +54,10 @@ struct Array { ctx: *mut c_void }
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct Stream { ctx: *mut c_void }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Closure { ctx: *mut c_void }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -145,6 +149,12 @@ unsafe extern "C" {
     unsafe fn mlx_fast_rope(out: *mut Array, input: Array, dims: i32, traditional: bool, base: OptionalFloat,
                             scale: f32, offset: i32, freqs: Array, stream: Stream) -> i32;
     unsafe fn mlx_array_eval(array: Array) -> i32;
+    unsafe fn mlx_closure_new_func_payload(fun: extern "C" fn(*mut VectorArray, VectorArray, *mut c_void) -> i32,
+                                            payload: *mut c_void, dtor: Option<extern "C" fn(*mut c_void)>) -> Closure;
+    unsafe fn mlx_closure_free(closure: Closure) -> i32;
+    unsafe fn mlx_compile(res: *mut Closure, fun: Closure, shapeless: bool) -> i32;
+    unsafe fn mlx_closure_apply(res: *mut VectorArray, cls: Closure, input: VectorArray) -> i32;
+    unsafe fn mlx_vector_array_get(res: *mut Array, vec: VectorArray, index: usize) -> i32;
     unsafe fn mlx_copy(out: *mut Array, input: Array, stream: Stream) -> i32;
     unsafe fn mlx_load_safetensors(arrays: *mut MapStringToArray, metadata: *mut MapStringToString,
                                    file: *const c_char, stream: Stream) -> i32;
@@ -162,7 +172,14 @@ const MLX_FLOAT16: i32 = 9;
 const MLX_FLOAT32: i32 = 10;
 const MLX_BFLOAT16: i32 = 12;
 // MLX-C's default callback exits the process. The API returns status or null on failure.
-extern "C" fn return_error(_: *const c_char, _: *mut c_void) {}
+extern "C" fn return_error(message: *const c_char, _: *mut c_void) {
+    if std::env::var_os("XINFER_TENSOR_DEBUG").is_some() && !message.is_null() {
+        // SAFETY: MLX passes a NUL-terminated C string owned by the caller.
+        if let Ok(text) = unsafe { CStr::from_ptr(message) }.to_str() {
+            eprintln!("mlx error: {text}");
+        }
+    }
+}
 
 fn dtype_from(name: &str) -> Checked<i32> {
     match name {
@@ -220,6 +237,141 @@ fn init_mlx() {
         let mut previous: usize = 0;
         mlx_set_cache_limit(&raw mut previous, MLX_CACHE_LIMIT_BYTES);
     });
+}
+
+/// Centered RMSNorm arithmetic shared by the compiled GPU path and the direct CPU path:
+/// `x * rsqrt(mean(x^2) + eps) * (1 + weight)` in f32, cast back to x's dtype. Same op sequence
+/// as the XSH-side manual chain; on GPU it runs inside `mlx_compile` so MLX fuses the elementwise
+/// tail the way the donor's `@mx.compile` function does (the manual chain was 16 graph nodes per
+/// norm and 4x slower on prefill). CPU skips compile: MLX's CPU compile shells out to g++ at
+/// runtime, which the sandboxed gates forbid.
+/// SAFETY: all four arrays must be live tensors on `device`.
+unsafe fn centered_rms_norm_arrays(arrays: &[Array; 4], device: Device) -> Checked<Array> {
+    let owner = thread::current().id();
+    // Borrowed views: ManuallyDrop keeps the caller-owned arrays from being freed here.
+    let x = std::mem::ManuallyDrop::new(Tensor { array: arrays[0], owner, device, ready: false });
+    let weight = std::mem::ManuallyDrop::new(Tensor { array: arrays[1], owner, device, ready: false });
+    let ones = std::mem::ManuallyDrop::new(Tensor { array: arrays[2], owner, device, ready: false });
+    let eps = std::mem::ManuallyDrop::new(Tensor { array: arrays[3], owner, device, ready: false });
+    let dtype = x.dtype();
+    let shape = x.shape();
+    let rank = shape.len();
+    let last = *shape.last().ok_or(Fault::Rank)?;
+    if last == 0 {
+        return Err(Fault::Shape);
+    }
+    let mut inv_shape: Vec<i32> = shape[..rank - 1].iter().map(|&d| d as i32).collect();
+    inv_shape.push(1);
+    let inv_n = 1.0f32 / last as f32;
+    let inv_shape_ptr = inv_shape;
+    with_stream(device, |s| -> Checked<Array> {
+        // SAFETY: the inputs are live arrays on this device; each partial is freed on error.
+        unsafe {
+            let scale_arr = mlx_array_new_data((&raw const inv_n).cast(), [1i32].as_ptr(), 1, MLX_FLOAT32);
+            if scale_arr.ctx.is_null() {
+                return Err(Fault::Create);
+            }
+            let mut x32 = Array { ctx: null_mut() };
+            let mut sq = Array { ctx: null_mut() };
+            let mut summed = Array { ctx: null_mut() };
+            let mut mean = Array { ctx: null_mut() };
+            let mut var = Array { ctx: null_mut() };
+            let mut inv = Array { ctx: null_mut() };
+            let mut inv_r = Array { ctx: null_mut() };
+            let mut base = Array { ctx: null_mut() };
+            let mut weight32 = Array { ctx: null_mut() };
+            let mut gain = Array { ctx: null_mut() };
+            let mut out32 = Array { ctx: null_mut() };
+            let mut out = Array { ctx: null_mut() };
+            let mut status = 0;
+            if mlx_astype(&raw mut x32, x.array, MLX_FLOAT32, s) != 0 { status = 1; }
+            if status == 0 && mlx_multiply(&raw mut sq, x32, x32, s) != 0 { status = 1; }
+            if status == 0 && mlx_sum_axis(&raw mut summed, sq, (rank - 1) as i32, false, s) != 0 { status = 1; }
+            if status == 0 && mlx_multiply(&raw mut mean, summed, scale_arr, s) != 0 { status = 1; }
+            if status == 0 && mlx_add(&raw mut var, mean, eps.array, s) != 0 { status = 1; }
+            if status == 0 && mlx_rsqrt(&raw mut inv, var, s) != 0 { status = 1; }
+            if status == 0 && mlx_reshape(&raw mut inv_r, inv, inv_shape_ptr.as_ptr(), rank, s) != 0 { status = 1; }
+            if status == 0 && mlx_multiply(&raw mut base, x32, inv_r, s) != 0 { status = 1; }
+            if status == 0 && mlx_astype(&raw mut weight32, weight.array, MLX_FLOAT32, s) != 0 { status = 1; }
+            if status == 0 && mlx_add(&raw mut gain, weight32, ones.array, s) != 0 { status = 1; }
+            if status == 0 && mlx_multiply(&raw mut out32, base, gain, s) != 0 { status = 1; }
+            if status == 0 && mlx_astype(&raw mut out, out32, dtype, s) != 0 { status = 1; }
+            for a in [x32, sq, summed, mean, var, inv, inv_r, base, weight32, gain, out32, scale_arr] {
+                if !a.ctx.is_null() {
+                    let _ = mlx_array_free(a);
+                }
+            }
+            if status != 0 || out.ctx.is_null() {
+                if !out.ctx.is_null() {
+                    let _ = mlx_array_free(out);
+                }
+                return Err(Fault::Op);
+            }
+            Ok(out)
+        }
+    })?
+}
+
+extern "C" fn centered_rms_norm_closure(res: *mut VectorArray, inputs: VectorArray, payload: *mut c_void) -> i32 {
+    // SAFETY: payload is the leaked Box<Device> created by compiled_centered.
+    let device = *unsafe { &*(payload as *const Device) };
+    let run = std::panic::catch_unwind(|| -> Checked<()> {
+        let mut arrays = [Array { ctx: null_mut() }; 4];
+        for (i, slot) in arrays.iter_mut().enumerate() {
+            // SAFETY: arrays is writable and inputs is a live vector of four arrays.
+            if unsafe { mlx_vector_array_get(slot, inputs, i) } != 0 {
+                return Err(Fault::Op);
+            }
+        }
+        // SAFETY: the four handles were just taken from the live input vector on this device.
+        let out = unsafe { centered_rms_norm_arrays(&arrays, device) }?;
+        // Array is Copy: the output handle is placed in the result vector and no drop runs here.
+        unsafe { *res = mlx_vector_array_new_data(&raw const out, 1); }
+        Ok(())
+    });
+    match run {
+        Ok(Ok(())) => 0,
+        _ => 1,
+    }
+}
+
+extern "C" fn centered_rms_norm_payload_drop(payload: *mut c_void) {
+    // SAFETY: payload was created by Box::into_raw in compiled_centered.
+    drop(unsafe { Box::from_raw(payload as *mut Device) });
+}
+
+static CENTERED_CPU: OnceLock<usize> = OnceLock::new();
+static CENTERED_GPU: OnceLock<usize> = OnceLock::new();
+
+/// The compiled closure for a device, built once per process. The raw context pointer is kept as
+/// a usize because the evaluator runs on one thread; MLX's compile cache lives in the closure.
+fn compiled_centered(device: Device) -> Checked<Closure> {
+    let slot = match device {
+        Device::Cpu => &CENTERED_CPU,
+        Device::Gpu => &CENTERED_GPU,
+    };
+    let stored = *slot.get_or_init(|| {
+        // SAFETY: the payload owns a Box<Device>; the closure is freed after compile, the compiled
+        // closure takes over the traced function. Any failure stores 0 and falls back to Err.
+        unsafe {
+            let payload = Box::into_raw(Box::new(device)).cast::<c_void>();
+            let fun = mlx_closure_new_func_payload(centered_rms_norm_closure, payload, Some(centered_rms_norm_payload_drop));
+            if fun.ctx.is_null() {
+                return 0;
+            }
+            let mut compiled = Closure { ctx: null_mut() };
+            let code = mlx_compile(&raw mut compiled, fun, false);
+            let _ = mlx_closure_free(fun);
+            if code != 0 || compiled.ctx.is_null() {
+                return 0;
+            }
+            compiled.ctx as usize
+        }
+    });
+    if stored == 0 {
+        return Err(Fault::Op);
+    }
+    Ok(Closure { ctx: stored as *mut c_void })
 }
 
 fn with_stream<R>(device: Device, f: impl FnOnce(Stream) -> R) -> Checked<R> {
@@ -855,6 +1007,70 @@ impl Tensor {
             }
         })?;
         self.adopt(code, array)
+    }
+
+    fn centered_rms_norm(&self, weight: &Self, ones: &Self, eps: f32) -> Checked<Self> {
+        let dtype = self.dtype();
+        let wdtype = weight.dtype();
+        if dtype != MLX_FLOAT32 && dtype != MLX_BFLOAT16 {
+            return Err(Fault::Dtype);
+        }
+        if (wdtype != MLX_FLOAT32 && wdtype != MLX_BFLOAT16) || ones.dtype() != MLX_FLOAT32 {
+            return Err(Fault::Dtype);
+        }
+        if !eps.is_finite() || eps <= 0.0 {
+            return Err(Fault::Shape);
+        }
+        if self.device != weight.device || self.device != ones.device {
+            return Err(Fault::Device);
+        }
+        let shape = self.shape();
+        let last = *shape.last().ok_or(Fault::Rank)?;
+        if weight.shape() != [last] || ones.shape() != [last] {
+            return Err(Fault::Mismatch);
+        }
+        let scalar_shape = [1i32];
+        // SAFETY: the scalar and shape outlive the copy MLX-C performs.
+        let eps_array = unsafe { mlx_array_new_data((&raw const eps).cast(), scalar_shape.as_ptr(), 1, MLX_FLOAT32) };
+        if eps_array.ctx.is_null() {
+            return Err(Fault::Create);
+        }
+        let inputs = [self.array, weight.array, ones.array, eps_array];
+        // SAFETY: the vector copies the four live array handles; it is freed after the call.
+        let vector = unsafe { mlx_vector_array_new_data(inputs.as_ptr(), inputs.len()) };
+        let mut outputs = VectorArray { ctx: null_mut() };
+        if self.device == Device::Cpu {
+            let direct = unsafe { centered_rms_norm_arrays(&inputs, self.device) };
+            // SAFETY: the vector and the scalar are freed once after the call.
+            unsafe {
+                mlx_vector_array_free(vector);
+                mlx_array_free(eps_array);
+            }
+            return self.adopt(0, direct?);
+        }
+        let closure = compiled_centered(self.device);
+        let code = match closure {
+            Ok(closure) => unsafe { mlx_closure_apply(&raw mut outputs, closure, vector) },
+            Err(_) => 1,
+        };
+        // SAFETY: both vectors and the scalar are freed once after the call.
+        unsafe {
+            mlx_vector_array_free(vector);
+            mlx_array_free(eps_array);
+        }
+        if code != 0 {
+            if !outputs.ctx.is_null() {
+                unsafe { mlx_vector_array_free(outputs); }
+            }
+            return Err(Fault::Op);
+        }
+        let mut array = Array { ctx: null_mut() };
+        let got = unsafe { mlx_vector_array_get(&raw mut array, outputs, 0) };
+        unsafe { mlx_vector_array_free(outputs); }
+        if got != 0 {
+            return Err(Fault::Op);
+        }
+        self.adopt(0, array)
     }
 
     fn rope(&self, dims: i64, theta: f32, offset: i64) -> Checked<Self> {
@@ -1646,6 +1862,13 @@ impl Evaluator {
                     return Err(Fault::Shape);
                 };
                 self.tensor(self.tensor_index(arg(0))?)?.rope(*dims, base.0 as f32, *offset)?
+            }
+            RuntimeOp::TensorCenteredRmsNorm => {
+                let Some(V::Float(eps)) = arg(3) else { return Err(Fault::Shape) };
+                let input = self.tensor(self.tensor_index(arg(0))?)?;
+                let weight = self.tensor(self.tensor_index(arg(1))?)?;
+                let ones = self.tensor(self.tensor_index(arg(2))?)?;
+                input.centered_rms_norm(weight, ones, eps.0 as f32)?
             }
             _ => return Err(Fault::Closed),
         };

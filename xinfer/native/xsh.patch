@@ -44,7 +44,7 @@ diff --git a/crates/xsh-registry/src/managed_resource.rs b/crates/xsh-registry/s
 diff --git a/crates/xsh-registry/src/runtime_op.rs b/crates/xsh-registry/src/runtime_op.rs
 --- a/crates/xsh-registry/src/runtime_op.rs
 +++ b/crates/xsh-registry/src/runtime_op.rs
-@@ -953,4 +953,44 @@
+@@ -953,4 +953,45 @@
      DarwinHvGicDestroy,
      DarwinHvSetSpi,
      DarwinHvSetIrq,
@@ -87,6 +87,7 @@ diff --git a/crates/xsh-registry/src/runtime_op.rs b/crates/xsh-registry/src/run
 +    TensorLoadSafetensors,
 +    TensorSdpa,
 +    TensorRope,
++    TensorCenteredRmsNorm,
 +    TensorSdpaWindowed,
  }
 diff --git a/crates/xsh-registry/src/signature/docs.rs b/crates/xsh-registry/src/signature/docs.rs
@@ -100,7 +101,7 @@ diff --git a/crates/xsh-registry/src/signature/docs.rs b/crates/xsh-registry/src
          "sqlite" => (
              "Embedded SQLite databases and transactions.",
              "Connections are evaluator-owned resources: a handle belongs to its evaluator and cannot be used by another worker. Foreign keys are enabled for every connection. The module does not change the journal or synchronization mode and does not load extensions. busy_timeout bounds lock waiting only; cancellation and within deadlines govern computation. Closing a database rolls back unfinished work, and with releases its database on every exit; cleanup never commits. An adapter error does not undo earlier SQL effects, so use an explicit transaction when a group of statements must be atomic. Operations fail with SqliteError, which carries an operation and a message; engine errors carry SQLite's primary and extended numeric codes where available, and errors raised by the adapter have null codes. External commands may run while a database is open; a child created for a command does not use or close the inherited connection before exec or exit. SQLite may create journal or shared-memory files beside a file database. Typed paths and effects do not provide an operating-system sandbox.",
-@@ -735,6 +736,45 @@
+@@ -735,6 +736,46 @@
              "public_key is a DER-encoded PKCS#1 RSAPublicKey, not a certificate or SubjectPublicKeyInfo. A well-formed invalid signature returns Ok(false); a malformed key returns an error.",
              &["crypto", "rsa", "sha256", "verification", "signature"],
          )),
@@ -139,6 +140,7 @@ diff --git a/crates/xsh-registry/src/signature/docs.rs b/crates/xsh-registry/src
 +        ("tensor", "sdpa") => Some(("Scaled dot-product attention lazily.", "q, k and v are rank-4 FP32 or BF16 on one device with grouped-query head shapes; mask is an additive tensor matching the dtype with shape [rows, cols] or leading 1 dimensions.", &["tensor"])),
 +        ("tensor", "rope") => Some(("Apply rotary position embedding lazily.", "Runs MLX fast RoPE in the input dtype; rank is at least 3; dims is even and rotates the leading dims features of the last axis; base is finite and positive; offset non-negative.", &["tensor"])),
 +        ("tensor", "sdpa_windowed") => Some(("Scaled dot-product attention with a causal sliding window lazily.", "q, k and v are rank-4 FP32 or BF16 on one device with grouped-query head shapes; window >= 1 keeps only the last window keys per query, causal-aligned to the last query row, and window -1 is causal attention without a window limit; k rows must be at least q rows.", &["tensor"])),
++        ("tensor", "centered_rms_norm") => Some(("Compiled centered RMSNorm: input * rsqrt(mean(input^2) + eps) * (1 + weight) in FP32, cast back to the input dtype.", "Runs one MLX-compiled function over the elementwise tail; input is FP32 or BF16, weight and ones are rank-1 with the last dimension.", &["tensor"])),
 +        ("tensor", "eval") => Some(("Evaluate the tensor.", "CPU or GPU evaluation waits for the array to be ready.", &["tensor"])),
 +        ("tensor", "read_f32") => Some(("Copy FP32 values to a list.", "Requires explicit eval, f32 dtype and finite values.", &["tensor"])),
 +        ("tensor", "read_u32") => Some(("Copy u32 words to a list.", "Requires explicit eval and u32 dtype.", &["tensor"])),
@@ -149,7 +151,7 @@ diff --git a/crates/xsh-registry/src/signature/docs.rs b/crates/xsh-registry/src
 diff --git a/crates/xsh-registry/src/signature/modules.rs b/crates/xsh-registry/src/signature/modules.rs
 --- a/crates/xsh-registry/src/signature/modules.rs
 +++ b/crates/xsh-registry/src/signature/modules.rs
-@@ -197,6 +197,101 @@
+@@ -197,6 +197,105 @@
              },
              ModuleEntry { name: "yaml", sig: yaml_module() },
              ModuleEntry {
@@ -239,6 +241,10 @@ diff --git a/crates/xsh-registry/src/signature/modules.rs b/crates/xsh-registry/
 +                        param("queries", Type::Tensor), param("keys", Type::Tensor), param("values", Type::Tensor),
 +                        param("scale", Type::Float), param("window", Type::Int),
 +                    ], result(Type::Tensor), false, RuntimeOp::TensorSdpaWindowed)),
++                    ("centered_rms_norm", sig(vec![
++                        param("input", Type::Tensor), param("weight", Type::Tensor),
++                        param("ones", Type::Tensor), param("eps", Type::Float),
++                    ], result(Type::Tensor), false, RuntimeOp::TensorCenteredRmsNorm)),
 +                    ("eval", sig(vec![param("input", Type::Tensor)], result(Type::Unit), false, RuntimeOp::TensorEval)),
 +                    ("read_f32", sig(vec![param("input", Type::Tensor)],
 +                        result(Type::List(Box::new(Type::Float))), false, RuntimeOp::TensorRead)),
@@ -570,7 +576,7 @@ diff --git a/src/runtime/eval/lowered_run.rs b/src/runtime/eval/lowered_run.rs
                  | RuntimeOp::DarwinHvGicDestroy
                  | RuntimeOp::DarwinHvSetSpi
                  | RuntimeOp::DarwinHvSetIrq => return self.eval_lowered_darwin_hv(op, values, span),
-+            callable; RuntimeOp::TensorFromF32 | RuntimeOp::TensorFromU32 | RuntimeOp::TensorFromLeBytes | RuntimeOp::TensorLoadSafetensors | RuntimeOp::TensorAdd | RuntimeOp::TensorSub | RuntimeOp::TensorMul | RuntimeOp::TensorDiv | RuntimeOp::TensorMatmul | RuntimeOp::TensorScale | RuntimeOp::TensorAstype | RuntimeOp::TensorReshape | RuntimeOp::TensorTranspose | RuntimeOp::TensorBroadcastTo | RuntimeOp::TensorSlice | RuntimeOp::TensorConcatenate | RuntimeOp::TensorNegative | RuntimeOp::TensorExp | RuntimeOp::TensorLog | RuntimeOp::TensorSqrt | RuntimeOp::TensorRsqrt | RuntimeOp::TensorRepeat | RuntimeOp::TensorTanh | RuntimeOp::TensorSigmoid | RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax | RuntimeOp::TensorDequantize | RuntimeOp::TensorQuantizedMatmul | RuntimeOp::TensorSdpa | RuntimeOp::TensorSdpaWindowed | RuntimeOp::TensorRope | RuntimeOp::TensorEval | RuntimeOp::TensorShape | RuntimeOp::TensorDtype | RuntimeOp::TensorDevice | RuntimeOp::TensorRead | RuntimeOp::TensorReadU32 | RuntimeOp::TensorClose | RuntimeOp::TensorCloseIfOpen => {
++            callable; RuntimeOp::TensorFromF32 | RuntimeOp::TensorFromU32 | RuntimeOp::TensorFromLeBytes | RuntimeOp::TensorLoadSafetensors | RuntimeOp::TensorAdd | RuntimeOp::TensorSub | RuntimeOp::TensorMul | RuntimeOp::TensorDiv | RuntimeOp::TensorMatmul | RuntimeOp::TensorScale | RuntimeOp::TensorAstype | RuntimeOp::TensorReshape | RuntimeOp::TensorTranspose | RuntimeOp::TensorBroadcastTo | RuntimeOp::TensorSlice | RuntimeOp::TensorConcatenate | RuntimeOp::TensorNegative | RuntimeOp::TensorExp | RuntimeOp::TensorLog | RuntimeOp::TensorSqrt | RuntimeOp::TensorRsqrt | RuntimeOp::TensorRepeat | RuntimeOp::TensorTanh | RuntimeOp::TensorSigmoid | RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax | RuntimeOp::TensorDequantize | RuntimeOp::TensorQuantizedMatmul | RuntimeOp::TensorSdpa | RuntimeOp::TensorSdpaWindowed | RuntimeOp::TensorRope | RuntimeOp::TensorCenteredRmsNorm | RuntimeOp::TensorEval | RuntimeOp::TensorShape | RuntimeOp::TensorDtype | RuntimeOp::TensorDevice | RuntimeOp::TensorRead | RuntimeOp::TensorReadU32 | RuntimeOp::TensorClose | RuntimeOp::TensorCloseIfOpen => {
 +                self.service_pending_signal(span)?;
 +                let result = self.tensor_call(op, &values.0);
 +                return Ok(ControlFlow::Continue(match result {
