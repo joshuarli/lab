@@ -746,16 +746,19 @@ license-checked; keep oMLX 0.8.8 as rollback.
 delivered — real 128K context exact against same-host MLX BF16 (32/32 tokens, 0.000 diff), the
 three Metal equivalence identities green, XSH pin refreshed. Decode at 16K improved 10.5 -> 17.2
 tok/s (in-graph GPU argmax, compiled centered and q/k RMSNorm closures; exact 32/32) against
-plain MLX BF16 21.1 and oMLX 0.8.8 23.9 cold / 27.2 warm; 32K decode 14.1 against MLX 19.9.
-Prefill 16K 444-457 tok/s against MLX BF16 420 and oMLX cold 503 (shared-host noisy). Warm TTFT
-through the in-process prefix cache at 2K is 0.80-0.96 s (2048 of 2261 tokens restored, tokens
-equal cold) against oMLX 0.37 s; `tensor.to_le_bytes` cut block capture from 3-10 s to
-174-267 ms. A real-model decode token splits ~16-17 ms host XSH graph build + ~43 ms MLX GPU
-eval + ~1 ms read; plain MLX BF16 runs the same packed weights, so eval is at plain-MLX parity
-and oMLX's edge is its custom Metal kernels. Open fronts: 64K arm, 128K re-measure on the new
-build, concurrency 1/2/4, warm 8K/16K, oMLX reference at 32K+. Evidence and the per-front table
-are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); the ticket is
-LABS-15.
+plain MLX BF16 21.1 and oMLX 0.8.8 23.9 cold / 27.2 warm; 32K 14.1 vs MLX 19.9; 64K 14.1 vs
+23.8. Prefill 16K 444-457 tok/s against MLX BF16 420 and oMLX cold 503 (shared-host noisy); 32K
+376 vs 486; 64K 297 vs 380 (host load 21-26). Concurrency 1/2/4 (2K prompt, 8 tokens): batched
+decode (d576ad70) gives aggregate decode 12.6 / 17.3 / 31.0 tok/s (was flat ~11-18); oMLX
+~43.6 / 60.5 / 99.9 with warm cache. Warm TTFT through the in-process prefix cache: 2K 0.80-0.96
+s (2048 of 2261 restored) vs oMLX 0.37 s; 16K 8.27 s (15872 of 16361) vs oMLX 1.31 s — the
+block payload (164 MB f32 sliding tail per block at 16K) is the next lever;
+`tensor.to_le_bytes` cut capture from 3-10 s to 174-267 ms. A real-model decode token splits
+~16-17 ms host XSH graph build + ~43 ms MLX GPU eval + ~1 ms read; plain MLX BF16 runs the same
+packed weights, so eval is at plain-MLX parity and oMLX's edge is its custom Metal kernels. Open
+fronts: 128K re-measure on the new build, warm 8K, oMLX reference at 32K+, reliability re-run on
+the new build. Evidence and the per-front table are in the
+[XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); the ticket is LABS-15.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
