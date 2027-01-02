@@ -37,7 +37,7 @@ note "omlx start" "$OUTDIR/load.log"
 sh "$W/xinfer/native/rss_guard.sh" "${XINFER_GUARD_MB:-24576}" "$OUTDIR/server-peak.kb" \
   "$BIN" serve --base-path "$STATE" --model-dir "$STATE/models" \
   --host 127.0.0.1 --port "$PORT" --memory-guard-gb 64 \
-  --max-concurrent-requests 4 --hot-cache-max-size 4GB \
+  --max-concurrent-requests 4 --hot-cache-max-size "${OMLX_HOT_GB:-4}GB" \
   --paged-ssd-cache-dir "$STATE/cache" --paged-ssd-cache-max-size 32GB \
   --headless --no-hf-cache > "$OUTDIR/server.log" 2>&1 &
 gpid=$!

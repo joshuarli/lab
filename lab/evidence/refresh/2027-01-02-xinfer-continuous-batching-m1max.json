@@ -1,0 +1,250 @@
+{
+ "evidence": "2027-01-02-xinfer-continuous-batching-m1max.md",
+ "request": "84869c8e-f636-4c4c-b8b1-31dc1fd4262b",
+ "ticket": "LABS-20",
+ "commits": [
+  "b96577bf",
+  "44a76e88"
+ ],
+ "baseline": "LABS-19 conc2 32 GiB: xinfer 4/10 = 11.87/h, decode 6.74, TTFT 24.2 s, peak 29.0 GiB; oMLX 8/10 = 25.95/h, decode 10.97, TTFT 23.7 s, peak 26.0-27.0 GiB",
+ "probes": {
+  "mixed_probe_scaling_ms": {
+   "prefill_rows": {
+    "4": 161,
+    "8": 168,
+    "16": 269,
+    "24": 514,
+    "32": 480,
+    "33": 917,
+    "48": 925,
+    "64": 890,
+    "65": 1353
+   },
+   "decode_lanes": {
+    "1": 94,
+    "2": 129,
+    "4": 175,
+    "8": 213
+   },
+   "naive_mixed": {
+    "64plus3": 1372,
+    "64plus1": 1357,
+    "128plus2": 2236
+   },
+   "serial": {
+    "prefill64": 958,
+    "decode3_each": 79,
+    "prefill64_second": 904
+   },
+   "note": "quantized matmuls cost whole 32-row tiles (~445-480 ms per tile)"
+  },
+  "instrumented_4slot_150s_ticks_ms_median": {
+   "1prefill61_plus_3decode": 944,
+   "1prefill62_plus_2decode": 922,
+   "2prefill126_plus_2decode": 1786,
+   "4prefill_252_256": 3374,
+   "decode4": 174,
+   "decode3": 168,
+   "decode2": 130,
+   "decode1": 77,
+   "serial_equivalents": {
+    "1prefill_plus_3decode": 1063,
+    "4prefill": 3560
+   }
+  }
+ },
+ "conc3_32gib_cap": {
+  "window": "2027-01-02 13:49:12-14:28:17Z",
+  "load1": "4.13->7.26 (xinfer arm), 7.26->5.87 (omlx arm)",
+  "xinfer": {
+   "build": "b96577bf",
+   "accepted": 5,
+   "accepted_per_hour": 14.73,
+   "elapsed_s": 1221.961,
+   "accepted_ids": [
+    "heads-write",
+    "visible-repair",
+    "layers-write",
+    "heads-repair",
+    "unpack-repair"
+   ],
+   "requests": 62,
+   "completed": 58,
+   "failed": 0,
+   "aborted": 4,
+   "completion_tokens": 8196,
+   "fresh_prompt_tokens_est": 45607,
+   "prompt_tokens": 199207,
+   "decode_tps": 7.09,
+   "effective_tps": 6.84,
+   "wall_tps": 6.71,
+   "ttft_ms_median": 24518.3,
+   "ttft_ms_p90": 62274.9,
+   "ttft_ms_max": 127909.4,
+   "ttft_first_turn_median": 18024.0,
+   "ttft_continuation_median": 26154.0,
+   "per_turn_decode_tps_median": 2.2,
+   "tool_calls": 56,
+   "peak_rss_mb": 29696,
+   "events": {
+    "budget_abort": 4,
+    "request_aborted_budget": 4,
+    "max_turns_reached": 1
+   },
+   "useful_tokens_per_s": 44.0
+  },
+  "omlx": {
+   "accepted": 8,
+   "accepted_per_hour": 26.02,
+   "elapsed_s": 1106.916,
+   "accepted_ids": [
+    "heads-write",
+    "unpack-write",
+    "visible-repair",
+    "layers-write",
+    "heads-repair",
+    "unpack-repair",
+    "visible-write",
+    "layers-repair"
+   ],
+   "requests": 76,
+   "completed": 76,
+   "failed": 0,
+   "aborted": 0,
+   "completion_tokens": 11208,
+   "prompt_tokens": 296375,
+   "cached_tokens": 252780,
+   "fresh_prompt_tokens": 43595,
+   "decode_tps": 10.97,
+   "effective_tps": 10.13,
+   "wall_tps": 10.13,
+   "ttft_ms_median": 19413.8,
+   "ttft_ms_p90": 46454.5,
+   "ttft_ms_max": 95737.2,
+   "ttft_first_turn_median": 9215.0,
+   "ttft_continuation_median": 21731.3,
+   "per_turn_decode_tps_median": 4.37,
+   "tool_calls": 69,
+   "peak_rss_mb": 27648,
+   "events": {
+    "max_turns_reached": 2
+   },
+   "useful_tokens_per_s": 49.5
+  }
+ },
+ "conc4_24gib_cap": {
+  "window": "2027-01-02 14:28:17-14:48:00Z",
+  "xinfer": {
+   "build": "44a76e88",
+   "guard_killed": true,
+   "killed_at_s": 670.319,
+   "peak_rss_mb": 25600,
+   "accepted": 3,
+   "accepted_per_hour": 16.11,
+   "requests": 39,
+   "completed": 34,
+   "failed": 5,
+   "completion_tokens": 4295,
+   "decode_tps": 7.07,
+   "ttft_ms_median": 35541.1,
+   "events": {
+    "missing_done_marker": 4,
+    "request_error": 5
+   }
+  },
+  "omlx": {
+   "guard_killed": true,
+   "killed_at_s": 499.971,
+   "peak_rss_mb": 25600,
+   "accepted": 3,
+   "accepted_per_hour": 21.6,
+   "requests": 39,
+   "completed": 36,
+   "failed": 3,
+   "completion_tokens": 4413,
+   "decode_tps": 10.42,
+   "ttft_ms_median": 24452.0,
+   "events": {
+    "missing_done_marker": 4,
+    "request_error": 3
+   }
+  }
+ },
+ "conc5_28gib_cap": {
+  "window": "2027-01-02 14:48:02-15:28:11Z",
+  "load1": "4.25->16.68 (xinfer arm), 16.68->4.41 (omlx arm)",
+  "xinfer": {
+   "build": "44a76e88",
+   "guard_killed": false,
+   "accepted": 4,
+   "accepted_per_hour": 11.94,
+   "elapsed_s": 1205.57,
+   "accepted_ids": [
+    "heads-write",
+    "visible-repair",
+    "layers-write",
+    "heads-repair"
+   ],
+   "requests": 58,
+   "completed": 54,
+   "failed": 0,
+   "aborted": 4,
+   "completion_tokens": 7835,
+   "fresh_prompt_tokens_est": 41506,
+   "prompt_tokens": 200226,
+   "decode_tps": 7.14,
+   "effective_tps": 6.64,
+   "wall_tps": 6.5,
+   "ttft_ms_median": 23653.0,
+   "ttft_ms_p90": 61385.4,
+   "ttft_ms_max": 108230.1,
+   "ttft_first_turn_median": 17948.5,
+   "ttft_continuation_median": 24089.5,
+   "per_turn_decode_tps_median": 2.33,
+   "peak_rss_mb": 28672,
+   "events": {
+    "budget_abort": 4,
+    "request_aborted_budget": 4,
+    "max_turns_reached": 1
+   },
+   "useful_tokens_per_s": 41.0
+  },
+  "omlx": {
+   "guard_killed": false,
+   "accepted": 7,
+   "accepted_per_hour": 21.27,
+   "elapsed_s": 1184.721,
+   "accepted_ids": [
+    "heads-write",
+    "visible-repair",
+    "layers-write",
+    "heads-repair",
+    "unpack-repair",
+    "visible-write",
+    "layers-repair"
+   ],
+   "requests": 76,
+   "completed": 76,
+   "failed": 0,
+   "aborted": 0,
+   "completion_tokens": 11214,
+   "prompt_tokens": 299841,
+   "cached_tokens": 258153,
+   "fresh_prompt_tokens": 41688,
+   "decode_tps": 9.97,
+   "effective_tps": 9.47,
+   "ttft_ms_median": 20113.7,
+   "ttft_ms_p90": 57877.5,
+   "ttft_ms_max": 118053.3,
+   "ttft_first_turn_median": 9969.6,
+   "ttft_continuation_median": 21249.4,
+   "per_turn_decode_tps_median": 4.26,
+   "peak_rss_mb": 27648,
+   "events": {
+    "max_turns_reached": 2
+   },
+   "useful_tokens_per_s": 44.7
+  }
+ },
+ "raw_runs": "lab/evidence/refresh/2027-01-02-xinfer-continuous-batching-m1max-runs/"
+}

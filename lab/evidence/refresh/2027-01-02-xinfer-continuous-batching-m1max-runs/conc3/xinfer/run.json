@@ -1,0 +1,363 @@
+{
+ "schema": 1,
+ "kind": "labs17-workload-run",
+ "label": "xinfer-hot4096-b512-s4",
+ "base_url": "http://127.0.0.1:8077",
+ "model": "Muse-Glimmer-1.5-30B-oQ4e",
+ "tasks_file": "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-workload-tasks.json",
+ "n_sessions": 4,
+ "wall_seconds": 1200.0,
+ "max_turns": 10,
+ "max_tokens": 1024,
+ "request_timeout_s": 600.0,
+ "sampling": {
+  "temperature": 0.0,
+  "seed": 1,
+  "stream": true,
+  "stream_options": {
+   "include_usage": true
+  },
+  "chat_template_kwargs": {
+   "enable_thinking": true,
+   "preserve_thinking": true,
+   "reasoning_effort": "low"
+  }
+ },
+ "started_at": "2027-01-02T13:49:15.802Z",
+ "ended_at": "2027-01-02T14:09:37.783Z",
+ "elapsed_s": 1221.961,
+ "budget_exhausted": true,
+ "interrupted": false,
+ "interrupt_signal": null,
+ "tasks": {
+  "heads-write": {
+   "id": "heads-write",
+   "state": "done",
+   "turns": 9,
+   "prompt_tokens": 35130,
+   "completion_tokens": 872,
+   "tool_calls": 8,
+   "ttft_ms": [
+    62275.5,
+    33030.6,
+    43404.1,
+    34720.2,
+    71762.5,
+    23085.6,
+    6476.3,
+    31527.5,
+    3248.2
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layout-repair": {
+   "id": "layout-repair",
+   "state": "done",
+   "turns": 6,
+   "prompt_tokens": 13957,
+   "completion_tokens": 1089,
+   "tool_calls": 6,
+   "ttft_ms": [
+    62275.1,
+    7765.7,
+    58133.1,
+    23325.3,
+    32189.2,
+    10184.7
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "unpack-write": {
+   "id": "unpack-write",
+   "state": "max_turns",
+   "turns": 10,
+   "prompt_tokens": 56340,
+   "completion_tokens": 1288,
+   "tool_calls": 10,
+   "ttft_ms": [
+    62472.9,
+    45432.3,
+    16103.0,
+    38855.9,
+    44014.1,
+    127909.4,
+    39587.7,
+    14869.6,
+    35734.9,
+    33616.9
+   ],
+   "final_finish_reason": "tool_calls",
+   "error": null
+  },
+  "visible-repair": {
+   "id": "visible-repair",
+   "state": "done",
+   "turns": 6,
+   "prompt_tokens": 13415,
+   "completion_tokens": 849,
+   "tool_calls": 5,
+   "ttft_ms": [
+    62274.9,
+    6334.8,
+    25147.6,
+    23889.0,
+    3309.6,
+    15804.5
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layers-write": {
+   "id": "layers-write",
+   "state": "done",
+   "turns": 10,
+   "prompt_tokens": 43197,
+   "completion_tokens": 1068,
+   "tool_calls": 9,
+   "ttft_ms": [
+    11247.8,
+    18504.5,
+    54888.1,
+    34740.7,
+    4039.4,
+    83103.8,
+    39275.9,
+    7613.8,
+    31566.9,
+    4640.6
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "heads-repair": {
+   "id": "heads-repair",
+   "state": "done",
+   "turns": 5,
+   "prompt_tokens": 9992,
+   "completion_tokens": 533,
+   "tool_calls": 4,
+   "ttft_ms": [
+    11186.2,
+    4213.8,
+    31434.6,
+    20637.1,
+    13769.3
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layout-write": {
+   "id": "layout-write",
+   "state": "cancelled",
+   "turns": 5,
+   "prompt_tokens": 10630,
+   "completion_tokens": 1004,
+   "tool_calls": 5,
+   "ttft_ms": [
+    22705.7,
+    28369.9,
+    37320.5,
+    22006.4,
+    27160.5
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "unpack-repair": {
+   "id": "unpack-repair",
+   "state": "cancelled",
+   "turns": 4,
+   "prompt_tokens": 4566,
+   "completion_tokens": 826,
+   "tool_calls": 3,
+   "ttft_ms": [
+    13103.2,
+    7714.7,
+    5557.0
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "visible-write": {
+   "id": "visible-write",
+   "state": "cancelled",
+   "turns": 5,
+   "prompt_tokens": 10859,
+   "completion_tokens": 507,
+   "tool_calls": 4,
+   "ttft_ms": [
+    12283.9,
+    22900.7,
+    45638.6,
+    39256.0
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layers-repair": {
+   "id": "layers-repair",
+   "state": "cancelled",
+   "turns": 2,
+   "prompt_tokens": 1121,
+   "completion_tokens": 160,
+   "tool_calls": 2,
+   "ttft_ms": [
+    13342.3,
+    6367.2
+   ],
+   "final_finish_reason": null,
+   "error": null
+  }
+ },
+ "metrics": {
+  "requests": 62,
+  "completed_requests": 58,
+  "failed_requests": 0,
+  "aborted_requests": 4,
+  "interrupted_requests": 0,
+  "prompt_tokens_total": 199207,
+  "completion_tokens_total": 8196,
+  "reported_cached_tokens_total": null,
+  "tokens_source": {
+   "usage": 58,
+   "deltas_fallback": 4
+  },
+  "ttft_ms": {
+   "median": 24518.3,
+   "p90": 62274.9,
+   "min": 3248.2,
+   "max": 127909.4,
+   "n": 60
+  },
+  "ttft_ms_first_turn": {
+   "median": 18024.0,
+   "p90": 62275.5,
+   "min": 11186.2,
+   "max": 62472.9,
+   "n": 10
+  },
+  "ttft_ms_continuation": {
+   "median": 26154.0,
+   "p90": 45638.6,
+   "min": 3248.2,
+   "max": 127909.4,
+   "n": 50
+  },
+  "decode": {
+   "definition": "sum(max(completion_tokens-1,0)) / union of [first_delta, end] intervals across completed streaming requests",
+   "tokens": 8052,
+   "wall_s": 1136.104,
+   "agg_decode_tps": 7.09
+  },
+  "effective": {
+   "definition": "completion_tokens / union of [request start, request end] active intervals",
+   "wall_s": 1198.379,
+   "tps": 6.84
+  },
+  "wall_tps": 6.71,
+  "tool_calls": 56,
+  "tool_exec_ms_total": 3504.6,
+  "peak_rss_kb": 30408704,
+  "peak_rss_mb": 29696.0,
+  "rss_sampler": "footprint",
+  "reliability_events": {
+   "total": 9,
+   "by_kind": {
+    "budget_abort": 4,
+    "max_turns_reached": 1,
+    "request_aborted_budget": 4
+   }
+  }
+ },
+ "events": [
+  {
+   "kind": "max_turns_reached",
+   "session": 0,
+   "task": "unpack-write",
+   "detail": "10 turns",
+   "t_ms": 738246.7,
+   "at": "2027-01-02T14:01:34.061Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 0,
+   "task": "unpack-repair",
+   "detail": "aborted during turn 4",
+   "t_ms": 1200003.7,
+   "at": "2027-01-02T14:09:15.821Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 0,
+   "task": "unpack-repair",
+   "detail": "request 62",
+   "t_ms": 1200004.3,
+   "at": "2027-01-02T14:09:15.822Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 3,
+   "task": "visible-write",
+   "detail": "aborted during turn 5",
+   "t_ms": 1202222.1,
+   "at": "2027-01-02T14:09:18.040Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 3,
+   "task": "visible-write",
+   "detail": "request 59",
+   "t_ms": 1202222.5,
+   "at": "2027-01-02T14:09:18.040Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 2,
+   "task": "layout-write",
+   "detail": "aborted during turn 5",
+   "t_ms": 1213563.0,
+   "at": "2027-01-02T14:09:29.381Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 2,
+   "task": "layout-write",
+   "detail": "request 61",
+   "t_ms": 1213563.3,
+   "at": "2027-01-02T14:09:29.381Z"
+  },
+  {
+   "kind": "budget_abort",
+   "session": 1,
+   "task": "layers-repair",
+   "detail": "aborted during turn 2",
+   "t_ms": 1221960.0,
+   "at": "2027-01-02T14:09:37.778Z"
+  },
+  {
+   "kind": "request_aborted_budget",
+   "session": 1,
+   "task": "layers-repair",
+   "detail": "request 60",
+   "t_ms": 1221960.3,
+   "at": "2027-01-02T14:09:37.778Z"
+  }
+ ],
+ "reliability_events": {
+  "total": 9,
+  "by_kind": {
+   "budget_abort": 4,
+   "max_turns_reached": 1,
+   "request_aborted_budget": 4
+  }
+ },
+ "server": {
+  "pid": 89639,
+  "sampler": "footprint",
+  "sampler_samples": 1555,
+  "peak_rss_kb": 30408704,
+  "peak_rss_file_kb": null
+ }
+}

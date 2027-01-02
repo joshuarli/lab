@@ -1,0 +1,2 @@
+workload start label=xinfer-mix url=http://127.0.0.1:8077 model=Muse-Glimmer-1.5-30B-oQ4e sessions=4 tasks=10 wall=150.0s
+workload done elapsed=169.162s requests=9 tokens=733 decode_tps=9.93 events={'total': 8, 'by_kind': {'budget_abort': 4, 'request_aborted_budget': 4}}

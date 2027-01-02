@@ -905,6 +905,27 @@ Remaining gap: lockstep tick serializes prefill chunk and decode (oMLX continuou
 them: 253 vs 177 combined tok/s); prefill throughput is flat 71-74 tok/s for chunk 64-256. Next
 LABS-15 lever: mixed prefill+decode batched forward + trimming xinfer's ~3 GiB higher N=4 peak.
 
+**LABS-20 continuous batching ran** (2027-01-02 13:49–15:28Z, three matched pairs on m1-max;
+load1 4.1–16.7 with an unrelated VM + metadata sync on the host;
+[evidence](../lab/evidence/refresh/2027-01-02-xinfer-continuous-batching-m1max.md)):
+`b96577bf` runs one `forward_lanes` per tick over the prefilling lanes' chunk rows plus one
+decode token per running lane, with the prefilling lanes sharing `k*chunk - r` rows so the
+forward fills whole 32-row qmm tiles (probe: 32 rows 480 ms, 33 917, 64 890, 65 1353) and the
+decode rows ride free (mixed tick 1 prefill + 3 decode 944 ms vs 1063 serial; 4-lane prefill
+3374 vs 3560 ms); `session_accept` releases closed slots' KV caches; `44a76e88` keeps persisted
+block payloads on disk only (`Store.entries` metadata, ~2.3 GiB saved). Stage3 CPU+metal
+mixed-forward exactness gates. **32 GiB cap pair**: xinfer **5/10 = 14.73 accepted/hour** (62
+requests, 8196 tokens, decode 7.09 tok/s, TTFT median 24.5 s, peak 29.0 GiB on the pre-trim
+build) vs oMLX **8/10 = 26.02/hour** (76 requests, 11208 tokens, decode 10.97, TTFT 19.4 s,
+peak 27.0 GiB); vs LABS-19 xinfer 11.87/hour = +24%, fresh+completion tok/s 44.0 vs 49.5
+(gap 11%). **28 GiB cap pair** (trimmed build): xinfer 4/10 = 11.94/hour, peak 28.0 GiB at the
+cap (no kill) vs oMLX 7/10 = 21.27/hour, peak 27.0 GiB. **24 GiB cap pair**: both guard-killed at
+25.0 GiB (xinfer 16.11/h at 670 s, oMLX 21.60/h at 500 s) — 24 GiB is below xinfer's floor
+(weights 19.1 + hot 4 GiB + slots + allocator 2). Remaining gap: oMLX finishes all 10 tasks vs
+xinfer 6 because per slot-second its decode is 2x (4.37 vs 2.33 tok/s) and fresh prefill 1.28x
+(33.0 vs 25.7) while other lanes prefill; next lever is a faster large-batch prefill/attention
+path (or larger chunks at the same tile efficiency), not tick structure.
+
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 

@@ -1,0 +1,27 @@
+{
+ "capabilities": [],
+ "done_when": [
+  "One forward per tick carries prefilling lanes' chunk rows and decoding lanes' tokens (continuous batching) with exact per-lane results (stage gate CPU + metal).",
+  "Memory trimmed and a stated rss-guard cap chosen so xinfer stays under it at N=4 (try 24 GiB and 28 GiB).",
+  "Matched same-window pair vs oMLX 0.8.8 (N=4, 10 tasks, 1200 s): accepted/hour, accepted count, aggregate decode tok/s, TTFT, peak RSS, reliability reported."
+ ],
+ "kind": "ticket",
+ "priority": "P0",
+ "problem": "LABS-19 left xinfer at 11.87 accepted/hour vs oMLX 25.95 at N=4 (32 GiB cap): the lockstep tick ran each prefilling lane's 64-token chunk as its own forward and then a separate 4-lane decode batch, and finished requests kept their KV caches until exit (29.0 GiB peak vs oMLX 26.0).",
+ "recommendation": "Implemented b96577bf (generation.forward_lanes stacks every lane's rows \u2014 prefill chunks + decode tokens \u2014 in one [N,hidden] batch; attend_rows shared with forward_core/decode_batch; server.tick budgets k*chunk - r prefill rows so the forward fills whole 32-row tiles and decode rows ride free; session_accept releases closed slots' KV caches) and 44a76e88 (Store.entries metadata only, persisted payloads read from disk when a restore needs them, ~2.3 GiB saved; commit preloads evicted payloads for rollback). Stage3 CPU+metal mixed-forward exactness gates. Arm scripts accept XINFER_HOT_MB / OMLX_HOT_GB for labelled hot-cache studies. 32 GiB pair: xinfer 14.73/h vs oMLX 26.02/h (fresh+completion tok/s 44.0 vs 49.5; per-slot decode 2.33 vs 4.37 tok/s; fresh prefill 25.7 vs 33.0 tok/s). 28 GiB cap holds for xinfer (peak 28.0 GiB); 24 GiB kills both engines at 25.0 GiB. Remaining gap: per-slot concurrency during prefill \u2014 a faster large-batch prefill/attention path (or larger chunks at the same tile efficiency).",
+ "ref": {
+  "id": "LABS-20",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "closed",
+ "title": "P0: continuous batching \u2014 mixed prefill/decode forward per tick, tile-aligned chunk budget, memory trim",
+ "version": 2,
+ "resolution": "done",
+ "completion": {
+  "revision": "44a76e88",
+  "verified": "m1-max matched queue 3 pairs (same harness/tasks/N=4/1200 s, hot 4096 b512 4 slots, noisy host: unrelated VM + metadata sync): 32 GiB cap conc3 (13:49-14:28Z, load1 4.1-7.3, xinfer b96577bf): 5/10 accepted = 14.73/h vs oMLX 8/10 = 26.02/h; decode 7.09 vs 10.97; TTFT med 24.5 vs 19.4 s; requests 62 vs 76; fresh+completion tok/s 44.0 vs 49.5; peak 29.0 vs 27.0 GiB. vs LABS-19 conc2 (4/10 = 11.87/h, decode 6.74, requests 58): +24% accepted/hour, +5% decode, TTFT unchanged. 28 GiB cap conc5 (14:48-15:28Z, load1 4.3-16.7, xinfer 44a76e88): 4/10 = 11.94/h (peak 28.0 GiB at cap, no kill) vs oMLX 7/10 = 21.27/h (peak 27.0 GiB). 24 GiB cap conc4: both guard-killed at 25.0 GiB (xinfer 3/10 16.11/h at 670 s; oMLX 3/10 21.60/h at 500 s). Instrumented 150 s probe: mixed tick 1 prefill(61)+3 decode 944 ms median (serial 1063), 4 prefills 3374 (serial 3560), decode-only unchanged; footprint flat 18-19 GB with no closed-slot accumulation. Probe: qmm costs whole 32-row tiles (32 rows 480 ms, 33 917, 64 890, 65 1353). Gates: sentry CPU stage3/4/5 + http 23 green; m1-max Metal stage3 (incl. mixed-forward + greedy exactness) / 4 / 5 green. Evidence lab/evidence/refresh/2027-01-02-xinfer-continuous-batching-m1max.md (+json, raw runs)."
+ }
+}
