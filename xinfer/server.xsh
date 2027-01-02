@@ -1353,8 +1353,13 @@ proc close_slot(server: Server, id: Str, internal_reason: Str) -> Result[Server,
   }
 }
 
-## Advance the server by one tick: aborts, one prefill chunk per prefilling lane,
-## then one batched decode token per running lane.
+## Advance the server by one tick: aborts, then one forward carrying every prefilling lane's
+## next chunk rows and one decode token per running lane (continuous batching: the quantized
+## weight reads are shared across both kinds of work; attention and KV stay per lane).
+## The quantized matmuls cost whole 32-row tiles, so with r decode rows in a tick the prefilling
+## lanes share a budget of k * chunk - r rows (k prefilling lanes): the forward fills the same
+## k * 2 tiles a full chunk each would, and the decode rows ride along without a separate
+## decode-only forward.
 export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Server, Error] {
   var s = server
   let stepped = admission.step(s.admit, paused, over_limit)
@@ -1364,6 +1369,7 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   }
   let running_ids = s.admit.running
   let prefilling_ids = s.admit.prefilling
+  var pf_ids: List[Str] = []
   for id in prefilling_ids {
     let current = match s.requests.get(id) {
       Err(_) => {
@@ -1382,8 +1388,8 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       slot.role_sent = true
       s.requests = s.requests.set(id, slot)
     }
-    var gen = slot.gen
     if s.mode == "fake" {
+      var gen = slot.gen
       let script = match s.fake_logits.get(id) {
         Err(_) => {
           s = close_slot(s, id, "server-error")?
@@ -1398,35 +1404,23 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       gen.logits = script.get(slot.step)?
       slot.step += 1
       gen.pending_prompt = []
+      slot.gen = gen
+      s.requests = s.requests.set(id, slot)
+      if slot.gen.pending_prompt.len() == 0 {
+        let moved = match admission.prefilled(s.admit, id) {
+          Err(_) => s.admit,
+          Ok(value) => value
+        }
+        s.admit = moved
+      }
     } else {
-      let pending = gen.pending_prompt
-      var size = pending.len()
-      if s.chunk < size {
-        size = s.chunk
-      }
-      let piece = pending[0..size]
-      let out = generation.forward_cached(s.cfg, s.quant, s.weights, piece, gen.cache, s.device)?
-      gen.cache = out.cache
-      gen.logits = out.logits
-      gen.greedy = out.argmax
-      gen.pending_prompt = pending[size..pending.len()]
-      slot.prefill_tokens += size
-    }
-    slot.gen = gen
-    s.requests = s.requests.set(id, slot)
-    if slot.gen.pending_prompt.len() == 0 {
-      let moved = match admission.prefilled(s.admit, id) {
-        Err(_) => s.admit,
-        Ok(value) => value
-      }
-      s.admit = moved
+      pf_ids += [id]
     }
   }
   var tokens_by_id: Map[Str, Int] = map.empty()
   var reasons_by_id: Map[Str, Str] = map.empty()
   var decode_ids: List[Str] = []
   var decode_tokens: List[Int] = []
-  var lanes: List[generation.Lane] = []
   var need_logits = s.keep_logits
   for id in running_ids {
     let current = match s.requests.get(id) {
@@ -1481,16 +1475,62 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
     tokens_by_id = tokens_by_id.set(id, token)
     decode_ids += [id]
     decode_tokens += [token]
-    lanes += [generation.Lane(cache: slot.gen.cache, logits: slot.gen.logits)]
+  }
+  # Native tick: one forward for every prefilling lane's chunk rows plus the decode rows.
+  var work_ids: List[Str] = []
+  var work_rows: List[List[Int]] = []
+  var work_caches: List[generation.Cache] = []
+  var pf_rows: List[Int] = []
+  if s.mode == "native" {
+    let k = pf_ids.len()
+    let r = decode_tokens.len()
+    var budget = k * s.chunk
+    if k > 0 and r > 0 and budget > r {
+      budget -= r
+    }
+    var base = if k > 0 { budget / k } else { 0 }
+    var rem = if k > 0 { budget % k } else { 0 }
+    if k > 0 and base < 1 {
+      base = 1
+      rem = 0
+    }
+    var index = 0
+    for id in pf_ids {
+      let slot = s.requests.get(id)?
+      var quota = base
+      if index < rem {
+        quota += 1
+      }
+      index += 1
+      let pending = slot.gen.pending_prompt
+      var size = pending.len()
+      if quota < size {
+        size = quota
+      }
+      if size < 1 {
+        continue
+      }
+      if slot.request.temperature != 0.0 {
+        need_logits = true
+      }
+      work_ids += [id]
+      work_rows += [pending[0..size]]
+      work_caches += [slot.gen.cache]
+      pf_rows += [size]
+    }
+    for i in range(decode_ids.len()) {
+      let id = decode_ids.get(i)?
+      let slot = s.requests.get(id)?
+      work_ids += [id]
+      work_rows += [[decode_tokens.get(i)?]]
+      work_caches += [slot.gen.cache]
+    }
   }
   var next_lanes: List[generation.Lane] = []
-  if s.mode == "native" and lanes.len() > 0 {
-    if need_logits {
-      next_lanes = generation.decode_batch(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
-    } else {
-      next_lanes = generation.decode_batch_greedy(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
-    }
-  } else {
+  if s.mode == "native" and work_ids.len() > 0 {
+    next_lanes = generation.forward_lanes(s.cfg, s.quant, s.weights, work_caches, work_rows,
+                                          s.device, need_logits)?
+  } else if s.mode == "fake" {
     for id in decode_ids {
       let slot = s.requests.get(id)?
       let script = match s.fake_logits.get(id) {
@@ -1510,6 +1550,47 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       next_lanes += [generation.Lane(cache: slot.gen.cache, logits: logits)]
     }
   }
+  var lanes_by_id: Map[Str, generation.Lane] = map.empty()
+  if s.mode == "native" {
+    for i in range(work_ids.len()) {
+      lanes_by_id = lanes_by_id.set(work_ids.get(i)?, next_lanes.get(i)?)
+    }
+  } else {
+    for i in range(decode_ids.len()) {
+      lanes_by_id = lanes_by_id.set(decode_ids.get(i)?, next_lanes.get(i)?)
+    }
+  }
+  if s.mode == "native" {
+    var pi = 0
+    for id in pf_ids {
+      let current = s.requests.get(id)?
+      let lane = match lanes_by_id.get(id) {
+        Err(_) => {
+          continue
+        },
+        Ok(value) => value
+      }
+      var slot = current
+      var gen = slot.gen
+      let pending = gen.pending_prompt
+      let size = pf_rows.get(pi)?
+      pi += 1
+      gen.cache = lane.cache
+      gen.logits = lane.logits
+      gen.greedy = lane.argmax
+      gen.pending_prompt = pending[size..pending.len()]
+      slot.prefill_tokens += size
+      slot.gen = gen
+      s.requests = s.requests.set(id, slot)
+      if slot.gen.pending_prompt.len() == 0 {
+        let moved = match admission.prefilled(s.admit, id) {
+          Err(_) => s.admit,
+          Ok(value) => value
+        }
+        s.admit = moved
+      }
+    }
+  }
   for id in running_ids {
     match tokens_by_id.get(id) {
       Ok(token) => {
@@ -1524,16 +1605,12 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       }
       var slot = current
       let request = slot.request
-      var lane_index = -1
-      for i in range(decode_ids.len()) {
-        if decode_ids.get(i)? == id {
-          lane_index = i
-        }
+      let next = match lanes_by_id.get(id) {
+        Err(_) => {
+          continue
+        },
+        Ok(value) => value
       }
-      if lane_index < 0 {
-        continue
-      }
-      let next = next_lanes.get(lane_index)?
       var gen = slot.gen
       gen.cache = next.cache
       gen.logits = next.logits
@@ -1662,6 +1739,29 @@ export proc take_events(server: Server) -> Events {
   Events(server: s, events: events)
 }
 
+
+## Release a closed slot's KV cache tensors once its commit has read them: the slot keeps its
+## tokens, logits and finish reason for inspection, but the buffers (full-attention capacity +
+## sliding rings) are freed. Without this every finished request kept its caches resident.
+export proc release_closed_cache(server: Server, id: Str, cfg: glimmer.Config) -> Result[Server, Error] {
+  var s = server
+  let slot = match s.requests.get(id) {
+    Err(_) => {
+      return Ok(s)
+    },
+    Ok(value) => value
+  }
+  if !slot.closed or slot.gen.cache.offset == 0 {
+    return Ok(s)
+  }
+  generation.cache_close(slot.gen.cache)?
+  var freed = slot
+  var gen = freed.gen
+  gen.cache = generation.cache_empty(cfg)
+  freed.gen = gen
+  s.requests = s.requests.set(id, freed)
+  Ok(s)
+}
 
 ## Close the KV caches a tick replaced, once the ticked server is accepted. Tick itself never
 ## closes: a caller that rejects its ticked server (a failed prefix-cache commit) retries the

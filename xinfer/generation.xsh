@@ -877,6 +877,96 @@ proc check_cache_step(cfg: glimmer.Config, cache: Cache, n: Int) -> Result[Unit,
 # returned logits ([n, vocab]) are not evaluated here.
 type CoreOut = {cache: Cache, logits: Tensor}
 
+type Attended = {layer: LayerCache, joined: Tensor}
+
+# Append `n` new rows of one lane at `offset` of `old` and return the updated layer cache and
+# the attention output [n, heads * dim]: rope, KV-cache update and attention for one lane. The
+# full-attention and chunked sliding-window branches work for any n >= 1; sliding n == 1 reuses
+# sliding_step. Masks are passed in (built once per forward per lane) for the f32 paths.
+proc attend_rows(cfg: glimmer.Config, kind: Str, theta: Float, q_rows: Tensor, k_rows: Tensor,
+                 v_rows: Tensor, old: LayerCache, offset: Int, n: Int, device: Str,
+                 full_mask: Tensor?, slide_mask: Tensor?) -> Result[Attended, Error] {
+  let heads = cfg.num_attention_heads
+  let kv_heads = cfg.num_key_value_heads
+  let dim = cfg.head_dim
+  let window = cfg.sliding_window
+  let attn_scale = 1.0 / dim.float().sqrt()
+  let group = heads / kv_heads
+  if kind == "full_attention" {
+    # Full-attention KV lives head-first in a preallocated buffer [kv_heads, capacity, dim]:
+    # each step appends its rows in place (tensor.kv_append) and sdpa reads the filled prefix
+    # as [1, kv_heads, len_all, dim]; no per-step copy of the cache.
+    var q_hf = tensor.transpose(q_rows, [1, 0, 2])?
+    var k_hf = tensor.transpose(k_rows, [1, 0, 2])?
+    if theta > 0.0 {
+      q_hf = glimmer.rope(q_hf, theta, offset)?
+      k_hf = glimmer.rope(k_hf, theta, offset)?
+    }
+    let v_hf = tensor.transpose(v_rows, [1, 0, 2])?
+    let keys_buf = kv_append_buffer(old.keys, old.length, k_hf, n, kv_heads, dim, cfg.dtype, device)?
+    let values_buf = kv_append_buffer(old.values, old.length, v_hf, n, kv_heads, dim, cfg.dtype, device)?
+    let len_all = old.length + n
+    let k_view = tensor.slice(keys_buf, 1, 0, len_all)?
+    let v_view = tensor.slice(values_buf, 1, 0, len_all)?
+    let joined = if cfg.dtype == "bf16" {
+      full_attention_hf(q_hf, k_view, v_view, n, heads, kv_heads, dim, attn_scale)?
+    } else {
+      let mask = if let given = full_mask { given } else {
+        chunk_mask(n, len_all, offset, window, true, device)?
+      }
+      glimmer.attention_joined(q_hf, k_view, v_view, mask, attn_scale, heads, n, dim, group)?
+    }
+    return Ok(Attended(layer: LayerCache(keys: keys_buf, values: values_buf, length: offset + n),
+                       joined: joined))
+  }
+  if n == 1 {
+    let slide = sliding_step(cfg, q_rows, k_rows, v_rows, old, offset, theta, device)?
+    return Ok(Attended(layer: slide.layer, joined: slide.joined))
+  }
+  # Chunked prefill (n > 1): the temporal window is the ring's temporal order plus the new rows,
+  # and the masked/windowed attention runs over it as before; the new rows then land in the ring
+  # in place.
+  var q_ready = q_rows
+  var k_ready = k_rows
+  if theta > 0.0 {
+    let q_rot = glimmer.rope(tensor.transpose(q_rows, [1, 0, 2])?, theta, offset)?
+    q_ready = tensor.transpose(q_rot, [1, 0, 2])?
+    let k_rot = glimmer.rope(tensor.transpose(k_rows, [1, 0, 2])?, theta, offset)?
+    k_ready = tensor.transpose(k_rot, [1, 0, 2])?
+  }
+  var keys_all = k_ready
+  var values_all = v_rows
+  if let old_keys = old.keys {
+    let prior = tensor.transpose(ring_temporal(old_keys, offset, window)?, [1, 0, 2])?
+    keys_all = tensor.concatenate([prior, k_ready], 0)?
+  }
+  if let old_values = old.values {
+    let prior = tensor.transpose(ring_temporal(old_values, offset, window)?, [1, 0, 2])?
+    values_all = tensor.concatenate([prior, v_rows], 0)?
+  }
+  let len_all = old.length + n
+  let total = offset + n
+  let stored_len = if total > window { window } else { total }
+  let joined = if cfg.dtype == "bf16" {
+    donor_window_attention(q_ready, keys_all, values_all, old.length, n, heads, kv_heads, dim,
+      window, attn_scale)?
+  } else {
+    let q_h = tensor.transpose(q_ready, [1, 0, 2])?
+    let k_h = tensor.transpose(keys_all, [1, 0, 2])?
+    let v_h = tensor.transpose(values_all, [1, 0, 2])?
+    let mask = if let given = slide_mask { given } else {
+      chunk_mask(n, len_all, offset, window, false, device)?
+    }
+    glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, n, dim, group)?
+  }
+  let keys_ring = if let existing = old.keys { existing } else { tensor.zeros([kv_heads, window, dim], cfg.dtype, device)? }
+  let values_ring = if let existing = old.values { existing } else { tensor.zeros([kv_heads, window, dim], cfg.dtype, device)? }
+  ring_write(keys_ring, tensor.transpose(k_ready, [1, 0, 2])?, n, offset, window)?
+  ring_write(values_ring, tensor.transpose(v_rows, [1, 0, 2])?, n, offset, window)?
+  Ok(Attended(layer: LayerCache(keys: keys_ring, values: values_ring, length: stored_len),
+              joined: joined))
+}
+
 proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
                   embedded: Tensor, n: Int, cache: Cache, device: Str) -> Result[CoreOut, Error] {
   let hidden_size = cfg.hidden_size
@@ -884,13 +974,26 @@ proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, T
   let kv_heads = cfg.num_key_value_heads
   let dim = cfg.head_dim
   let window = cfg.sliding_window
-  let attn_scale = 1.0 / dim.float().sqrt()
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
   let ones = tensor.broadcast_to(tensor.from_f32([1], [1.0], device)?, [hidden_size])?
-  let group = heads / kv_heads
+  var full_mask: Tensor? = null
+  var slide_mask: Tensor? = null
+  if cfg.dtype != "bf16" {
+    for li in range(cfg.num_hidden_layers) {
+      let layer = cache.layers.get(li)?
+      let kind = cfg.layer_types.get(li)?
+      if kind == "full_attention" {
+        if full_mask == null {
+          full_mask = chunk_mask(n, layer.length + n, cache.offset, window, true, device)?
+        }
+      } else if n > 1 {
+        if slide_mask == null {
+          slide_mask = chunk_mask(n, layer.length + n, cache.offset, window, false, device)?
+        }
+      }
+    }
+  }
   var new_layers: List[LayerCache] = []
-  var full_masks: List[Tensor] = []
-  var slide_masks: List[Tensor] = []
   for li in range(cfg.num_hidden_layers) {
     let prefix = f"language_model.model.layers.{li}"
     let input_w = glimmer.must_get(weights, prefix + ".input_layernorm.weight")?
@@ -906,85 +1009,10 @@ proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, T
     let kind = cfg.layer_types.get(li)?
     let theta = glimmer.theta_float(cfg.layer_rope_theta.get(li)?)?
     let old = cache.layers.get(li)?
-    var joined: Tensor = v3
-    if kind == "full_attention" {
-      # Full-attention KV lives head-first in a preallocated buffer [kv_heads, capacity, dim]:
-      # each step appends its rows in place (tensor.kv_append) and sdpa reads the filled prefix
-      # as [1, kv_heads, len_all, dim]; no per-step copy of the cache.
-      var q_hf = tensor.transpose(q_scaled, [1, 0, 2])?
-      var k_hf = tensor.transpose(k3, [1, 0, 2])?
-      if theta > 0.0 {
-        q_hf = glimmer.rope(q_hf, theta, cache.offset)?
-        k_hf = glimmer.rope(k_hf, theta, cache.offset)?
-      }
-      let v_hf = tensor.transpose(v3, [1, 0, 2])?
-      let keys_buf = kv_append_buffer(old.keys, old.length, k_hf, n, kv_heads, dim, cfg.dtype, device)?
-      let values_buf = kv_append_buffer(old.values, old.length, v_hf, n, kv_heads, dim, cfg.dtype, device)?
-      let len_all = old.length + n
-      new_layers += [LayerCache(keys: keys_buf, values: values_buf, length: cache.offset + n)]
-      let k_view = tensor.slice(keys_buf, 1, 0, len_all)?
-      let v_view = tensor.slice(values_buf, 1, 0, len_all)?
-      joined = if cfg.dtype == "bf16" {
-        full_attention_hf(q_hf, k_view, v_view, n, heads, kv_heads, dim, attn_scale)?
-      } else {
-        let mask = if full_masks.len() == 0 {
-          full_masks += [chunk_mask(n, len_all, cache.offset, window, true, device)?]
-          full_masks.get(0)?
-        } else {
-          full_masks.get(0)?
-        }
-        glimmer.attention_joined(q_hf, k_view, v_view, mask, attn_scale, heads, n, dim, group)?
-      }
-    } else if n == 1 {
-      let slide = sliding_step(cfg, q_scaled, k3, v3, old, cache.offset, theta, device)?
-      new_layers += [slide.layer]
-      joined = slide.joined
-    } else {
-      # Chunked prefill (n > 1): the temporal window is the ring's temporal order plus the new
-      # rows, and the masked/windowed attention runs over it as before; the new rows then land
-      # in the ring in place.
-      var q_ready = q_scaled
-      var k_ready = k3
-      if theta > 0.0 {
-        let q_rot = glimmer.rope(tensor.transpose(q_scaled, [1, 0, 2])?, theta, cache.offset)?
-        q_ready = tensor.transpose(q_rot, [1, 0, 2])?
-        let k_rot = glimmer.rope(tensor.transpose(k3, [1, 0, 2])?, theta, cache.offset)?
-        k_ready = tensor.transpose(k_rot, [1, 0, 2])?
-      }
-      var keys_all = k_ready
-      var values_all = v3
-      if let old_keys = old.keys {
-        let prior = tensor.transpose(ring_temporal(old_keys, cache.offset, window)?, [1, 0, 2])?
-        keys_all = tensor.concatenate([prior, k_ready], 0)?
-      }
-      if let old_values = old.values {
-        let prior = tensor.transpose(ring_temporal(old_values, cache.offset, window)?, [1, 0, 2])?
-        values_all = tensor.concatenate([prior, v3], 0)?
-      }
-      let len_all = old.length + n
-      let total = cache.offset + n
-      let stored_len = if total > window { window } else { total }
-      joined = if cfg.dtype == "bf16" {
-        donor_window_attention(q_ready, keys_all, values_all, old.length, n, heads, kv_heads, dim,
-          window, attn_scale)?
-      } else {
-        let q_h = tensor.transpose(q_ready, [1, 0, 2])?
-        let k_h = tensor.transpose(keys_all, [1, 0, 2])?
-        let v_h = tensor.transpose(values_all, [1, 0, 2])?
-        let mask = if slide_masks.len() == 0 {
-          slide_masks += [chunk_mask(n, len_all, cache.offset, window, false, device)?]
-          slide_masks.get(0)?
-        } else {
-          slide_masks.get(0)?
-        }
-        glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, n, dim, group)?
-      }
-      let keys_ring = if let existing = old.keys { existing } else { tensor.zeros([kv_heads, window, dim], cfg.dtype, device)? }
-      let values_ring = if let existing = old.values { existing } else { tensor.zeros([kv_heads, window, dim], cfg.dtype, device)? }
-      ring_write(keys_ring, tensor.transpose(k_ready, [1, 0, 2])?, n, cache.offset, window)?
-      ring_write(values_ring, tensor.transpose(v3, [1, 0, 2])?, n, cache.offset, window)?
-      new_layers += [LayerCache(keys: keys_ring, values: values_ring, length: stored_len)]
-    }
+    let attended = attend_rows(cfg, kind, theta, q_scaled, k3, v3, old, cache.offset, n, device,
+                               full_mask, slide_mask)?
+    new_layers += [attended.layer]
+    let joined = attended.joined
     let sig = tensor.sigmoid(gate_proj)?
     let gated = tensor.mul(joined, sig)?
     let attn = glimmer.linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
@@ -1424,31 +1452,43 @@ export proc resume(tok: tokenizer.Tokenizer, cfg: glimmer.Config, quant: glimmer
   run_generation(tok, cfg, quant, weights, from, options, device)
 }
 
-# Decode one token for every lane in one batched forward: the shared layers (norm, projections,
-# MLP, lm_head) stack the lanes on axis 0 so each weight read serves the whole batch; RoPE, the
-# KV-cache update and attention stay per lane because each lane has its own cache and position.
-# With `need_logits` false only the batched argmax is read back (one device eval and nb ints),
-# which is all greedy sampling needs; true also materializes every lane's logits row on the host.
-proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
-                       lanes: List[Lane], tokens: List[Int], device: Str,
-                       need_logits: Bool) -> Result[List[Lane], Error] {
-  let nb = lanes.len()
-  if nb != tokens.len() {
+# One lane's rows in a mixed forward: its cache before the forward and the 1..chunk tokens
+# appended at its offset; row0 is its first row in the stacked [N, hidden] batch.
+type LanePlan = {cache: Cache, rows: List[Int], row0: Int, full_mask: Tensor?, slide_mask: Tensor?}
+
+## Run the rows of several lanes through one forward: every lane's rows are stacked into one
+## [N, hidden] batch so each quantized weight read (norm, projections, MLP, lm_head) serves all
+## lanes and both kinds of work (prefill chunks and decode tokens); RoPE, the KV-cache update
+## and attention stay per lane because each lane has its own cache and position. With
+## `need_logits` false only each lane's last-row argmax is read back (one device eval and nb
+## ints); true also materializes the last row's logits on the host.
+export proc forward_lanes(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
+                          caches: List[Cache], rows: List[List[Int]], device: Str,
+                          need_logits: Bool) -> Result[List[Lane], Error] {
+  let nb = caches.len()
+  if nb != rows.len() {
     return Err(error.failure("batch-length"))
   }
   if nb == 0 {
     return Ok([])
   }
   if nb == 1 {
-    let lane = lanes.get(0)?
-    let token = tokens.get(0)?
-    if need_logits {
-      let chunk = forward_cached(cfg, quant, weights, [token], lane.cache, device)?
+    let cache = caches.get(0)?
+    let row = rows.get(0)?
+    if row.len() == 0 {
+      return Err(error.failure("token-empty"))
+    }
+    if row.len() > 1 or need_logits {
+      let chunk = forward_cached(cfg, quant, weights, row, cache, device)?
       return Ok([Lane(cache: chunk.cache, logits: chunk.logits, argmax: chunk.argmax)])
     }
-    check_cache_step(cfg, lane.cache, 1)?
+    check_cache_step(cfg, cache, 1)?
+    let token = row.get(0)?
+    if token < 0 or token >= cfg.vocab_size {
+      return Err(error.failure("token-range"))
+    }
     let embedded = embed_rows(cfg, quant, weights, [token])?
-    let core = forward_core(cfg, quant, weights, embedded, 1, lane.cache, device)?
+    let core = forward_core(cfg, quant, weights, embedded, 1, cache, device)?
     let am = tensor.argmax(glimmer.act_f32(core.logits)?, -1)?
     tensor.eval(am)?
     let pick = tensor.read_u32(am)?.get(0)?
@@ -1459,15 +1499,50 @@ proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[S
   let kv_heads = cfg.num_key_value_heads
   let dim = cfg.head_dim
   let window = cfg.sliding_window
-  let attn_scale = 1.0 / dim.float().sqrt()
+  var plans: List[LanePlan] = []
+  var total = 0
   for bi in range(nb) {
-    let lane = lanes.get(bi)?
-    check_cache_step(cfg, lane.cache, 1)?
+    let cache = caches.get(bi)?
+    let row = rows.get(bi)?
+    let n_l = row.len()
+    if n_l < 1 {
+      return Err(error.failure("token-empty"))
+    }
+    check_cache_step(cfg, cache, n_l)?
+    for token in row {
+      if token < 0 or token >= cfg.vocab_size {
+        return Err(error.failure("token-range"))
+      }
+    }
+    var full_mask: Tensor? = null
+    var slide_mask: Tensor? = null
+    if cfg.dtype != "bf16" {
+      for li in range(cfg.num_hidden_layers) {
+        let layer = cache.layers.get(li)?
+        let kind = cfg.layer_types.get(li)?
+        if kind == "full_attention" {
+          if full_mask == null {
+            full_mask = chunk_mask(n_l, layer.length + n_l, cache.offset, window, true, device)?
+          }
+        } else if n_l > 1 {
+          if slide_mask == null {
+            slide_mask = chunk_mask(n_l, layer.length + n_l, cache.offset, window, false, device)?
+          }
+        }
+      }
+    }
+    plans += [LanePlan(cache: cache, rows: row, row0: total, full_mask: full_mask, slide_mask: slide_mask)]
+    total += n_l
   }
-  let embedded = embed_rows(cfg, quant, weights, tokens)?
+  var all_tokens: List[Int] = []
+  for plan in plans {
+    for token in plan.rows {
+      all_tokens += [token]
+    }
+  }
+  let embedded = embed_rows(cfg, quant, weights, all_tokens)?
   var hidden = glimmer.rms_core(embedded, cfg.rms_norm_eps, device)?
   let ones = tensor.broadcast_to(tensor.from_f32([1], [1.0], device)?, [hidden_size])?
-  let group = heads / kv_heads
   var lane_layers: List[List[LayerCache]] = []
   for bi in range(nb) {
     let none: List[LayerCache] = []
@@ -1481,47 +1556,27 @@ proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[S
     let k_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.k_proj")?
     let v_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.v_proj")?
     let gate_proj = glimmer.linear(normed, weights, quant, prefix + ".self_attn.gate_proj")?
-    let q3 = glimmer.rms_core(tensor.reshape(q_proj, [nb, heads, dim])?, cfg.rms_norm_eps, device)?
+    let q3 = glimmer.rms_core(tensor.reshape(q_proj, [total, heads, dim])?, cfg.rms_norm_eps, device)?
     let q_scaled = glimmer.qk_scale(q3, cfg.qk_scale_factor, cfg)?
-    let k3 = glimmer.rms_core(tensor.reshape(k_proj, [nb, kv_heads, dim])?, cfg.rms_norm_eps, device)?
-    let v3 = tensor.reshape(v_proj, [nb, kv_heads, dim])?
+    let k3 = glimmer.rms_core(tensor.reshape(k_proj, [total, kv_heads, dim])?, cfg.rms_norm_eps, device)?
+    let v3 = tensor.reshape(v_proj, [total, kv_heads, dim])?
     let kind = cfg.layer_types.get(li)?
     let theta = glimmer.theta_float(cfg.layer_rope_theta.get(li)?)?
     var joined_rows: List[Tensor] = []
-    for bi in range(nb) {
-      let lane = lanes.get(bi)?
-      let old = lane.cache.layers.get(li)?
-      let q_row = tensor.slice(q_scaled, 0, bi, bi + 1)?
-      let k_row = tensor.slice(k3, 0, bi, bi + 1)?
-      let v_row = tensor.slice(v3, 0, bi, bi + 1)?
-      let prior = lane_layers.get(bi)?
-      var joined: Tensor = v_row
-      if kind == "full_attention" {
-        var q_hf = tensor.transpose(q_row, [1, 0, 2])?
-        var k_hf = tensor.transpose(k_row, [1, 0, 2])?
-        if theta > 0.0 {
-          q_hf = glimmer.rope(q_hf, theta, lane.cache.offset)?
-          k_hf = glimmer.rope(k_hf, theta, lane.cache.offset)?
-        }
-        let v_hf = tensor.transpose(v_row, [1, 0, 2])?
-        let keys_buf = kv_append_buffer(old.keys, old.length, k_hf, 1, kv_heads, dim, cfg.dtype, device)?
-        let values_buf = kv_append_buffer(old.values, old.length, v_hf, 1, kv_heads, dim, cfg.dtype, device)?
-        let len_all = old.length + 1
-        lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: keys_buf, values: values_buf, length: lane.cache.offset + 1)]] + lane_layers[bi + 1..nb]
-        let k_view = tensor.slice(keys_buf, 1, 0, len_all)?
-        let v_view = tensor.slice(values_buf, 1, 0, len_all)?
-        joined = if cfg.dtype == "bf16" {
-          full_attention_hf(q_hf, k_view, v_view, 1, heads, kv_heads, dim, attn_scale)?
-        } else {
-          let mask = chunk_mask(1, len_all, lane.cache.offset, window, true, device)?
-          glimmer.attention_joined(q_hf, k_view, v_view, mask, attn_scale, heads, 1, dim, group)?
-        }
-      } else {
-        let slide = sliding_step(cfg, q_row, k_row, v_row, old, lane.cache.offset, theta, device)?
-        lane_layers = lane_layers[0..bi] + [prior + [slide.layer]] + lane_layers[bi + 1..nb]
-        joined = slide.joined
-      }
-      joined_rows += [tensor.reshape(joined, [1, heads * dim])?]
+    var lli = 0
+    for plan in plans {
+      let n_l = plan.rows.len()
+      let r0 = plan.row0
+      let q_l = tensor.slice(q_scaled, 0, r0, r0 + n_l)?
+      let k_l = tensor.slice(k3, 0, r0, r0 + n_l)?
+      let v_l = tensor.slice(v3, 0, r0, r0 + n_l)?
+      let old = plan.cache.layers.get(li)?
+      let attended = attend_rows(cfg, kind, theta, q_l, k_l, v_l, old, plan.cache.offset, n_l,
+                                 device, plan.full_mask, plan.slide_mask)?
+      let prior = lane_layers.get(lli)?
+      lane_layers = lane_layers[0..lli] + [prior + [attended.layer]] + lane_layers[lli + 1..nb]
+      joined_rows += [attended.joined]
+      lli += 1
     }
     let joined_all = tensor.concatenate(joined_rows, 0)?
     let sig = tensor.sigmoid(gate_proj)?
@@ -1554,8 +1609,9 @@ proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[S
   var out: List[Lane] = []
   if need_logits {
     for bi in range(nb) {
-      let lane = lanes.get(bi)?
-      let row = tensor.slice(logits, 0, bi, bi + 1)?
+      let plan = plans.get(bi)?
+      let last = plan.row0 + plan.rows.len() - 1
+      let row = tensor.slice(logits, 0, last, last + 1)?
       let row32 = glimmer.act_f32(row)?
       let am = tensor.argmax(row32, -1)?
       tensor.eval(am)?
@@ -1563,18 +1619,25 @@ proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[S
       tensor.eval(row32)?
       let values = tensor.read_f32(row32)?
       let layers = lane_layers.get(bi)?
-      out += [Lane(cache: Cache(layers: layers, offset: lane.cache.offset + 1), logits: values, argmax: argmax)]
+      out += [Lane(cache: Cache(layers: layers, offset: plan.cache.offset + plan.rows.len()),
+                   logits: values, argmax: argmax)]
     }
   } else {
     let logits32 = glimmer.act_f32(logits)?
-    let am = tensor.argmax(logits32, -1)?
+    var last_rows: List[Int] = []
+    for plan in plans {
+      last_rows += [plan.row0 + plan.rows.len() - 1]
+    }
+    let idx_t = tensor.from_u32([nb], last_rows, device)?
+    let picked = tensor.take(logits32, idx_t, 0)?
+    let am = tensor.argmax(picked, -1)?
     tensor.eval(am)?
     let picks = tensor.read_u32(am)?
     for bi in range(nb) {
-      let lane = lanes.get(bi)?
+      let plan = plans.get(bi)?
       let layers = lane_layers.get(bi)?
-      out += [Lane(cache: Cache(layers: layers, offset: lane.cache.offset + 1), logits: [],
-                   argmax: picks.get(bi)?)]
+      out += [Lane(cache: Cache(layers: layers, offset: plan.cache.offset + plan.rows.len()),
+                   logits: [], argmax: picks.get(bi)?)]
     }
   }
   Ok(out)
@@ -1583,14 +1646,34 @@ proc decode_batch_impl(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[S
 ## Decode one token in every lane cache, materializing each lane's logits row on the host.
 export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
                          lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
-  decode_batch_impl(cfg, quant, weights, lanes, tokens, device, true)
+  if lanes.len() != tokens.len() {
+    return Err(error.failure("batch-length"))
+  }
+  var caches: List[Cache] = []
+  var rows: List[List[Int]] = []
+  for bi in range(lanes.len()) {
+    let lane = lanes.get(bi)?
+    caches += [lane.cache]
+    rows += [[tokens.get(bi)?]]
+  }
+  forward_lanes(cfg, quant, weights, caches, rows, device, true)
 }
 
 ## Decode one token in every lane cache for greedy sampling: the same batched forward, but only
 ## the per-lane argmax is read back (no host logits rows).
 export proc decode_batch_greedy(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, Tensor],
                                 lanes: List[Lane], tokens: List[Int], device: Str) -> Result[List[Lane], Error] {
-  decode_batch_impl(cfg, quant, weights, lanes, tokens, device, false)
+  if lanes.len() != tokens.len() {
+    return Err(error.failure("batch-length"))
+  }
+  var caches: List[Cache] = []
+  var rows: List[List[Int]] = []
+  for bi in range(lanes.len()) {
+    let lane = lanes.get(bi)?
+    caches += [lane.cache]
+    rows += [[tokens.get(bi)?]]
+  }
+  forward_lanes(cfg, quant, weights, caches, rows, device, false)
 }
 
 ## Grammar state for the frozen compact JSON schema automaton.

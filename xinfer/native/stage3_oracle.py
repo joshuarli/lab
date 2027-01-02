@@ -1474,6 +1474,50 @@ def check_cpu(records: dict, directory: Path) -> int:
             rep.close(group, f"step.{i}.cache.{li}.values", records.get(f"chunking.step.{i}.cache.{li}.values"),
                       values_expected, 2e-5, 2e-5)
 
+    # ---- mixed continuous batching (chunk lane + decode lane in one forward)
+    group = "3/synthetic/mixed"
+    mixed_seq = GEN_FIXTURES["cached"]["seq"]
+    all_rows = ref_rows(model, mixed_seq)
+    rep.check(group, "lane.0.offset", records.get("mixed.lane.0.offset"), 6)
+    rep.check(group, "lane.1.offset", records.get("mixed.lane.1.offset"), 4)
+    rep.close(group, "lane.0.logits", records.get("mixed.lane.0.logits"), all_rows[5], 2e-5, 2e-5)
+    rep.close(group, "lane.1.logits", records.get("mixed.lane.1.logits"), all_rows[3], 2e-5, 2e-5)
+    rep.close(group, "lane.0.vs_serial", records.get("mixed.lane.0.logits"),
+              records.get("mixed.serial.0.logits"), 1e-3, 1e-3)
+    rep.close(group, "lane.1.vs_serial", records.get("mixed.lane.1.logits"),
+              records.get("mixed.serial.1.logits"), 1e-3, 1e-3)
+    rep.check(group, "lane.0.argmax", records.get("mixed.lane.0.argmax"),
+              argmax_index(records.get("mixed.serial.0.logits") or []))
+    rep.check(group, "lane.1.argmax", records.get("mixed.lane.1.argmax"),
+              argmax_index(records.get("mixed.serial.1.logits") or []))
+    rep.check(group, "serial.0.argmax", records.get("mixed.serial.0.argmax"),
+              argmax_index(all_rows[5]))
+    rep.check(group, "serial.1.argmax", records.get("mixed.serial.1.argmax"),
+              argmax_index(all_rows[3]))
+    for li, kind in enumerate(cfg.layers):
+        prefix_cache = model.cache()
+        for token in mixed_seq[:6]:
+            model.step(token, prefix_cache)
+        keys_expected, values_expected = cache_flat(prefix_cache, li, 6, window if kind == "sliding" else None)
+        rep.close(group, f"lane.0.cache.{li}.keys", records.get(f"mixed.lane.0.cache.{li}.keys"),
+                  keys_expected, 2e-5, 2e-5)
+        rep.close(group, f"lane.0.cache.{li}.values", records.get(f"mixed.lane.0.cache.{li}.values"),
+                  values_expected, 2e-5, 2e-5)
+        prefix_cache_b = model.cache()
+        for token in mixed_seq[:4]:
+            model.step(token, prefix_cache_b)
+        keys_b, values_b = cache_flat(prefix_cache_b, li, 4, window if kind == "sliding" else None)
+        rep.close(group, f"lane.1.cache.{li}.keys", records.get(f"mixed.lane.1.cache.{li}.keys"),
+                  keys_b, 2e-5, 2e-5)
+        rep.close(group, f"lane.1.cache.{li}.values", records.get(f"mixed.lane.1.cache.{li}.values"),
+                  values_b, 2e-5, 2e-5)
+    rep.check(group, "greedy.0.argmax", records.get("mixed.greedy.0.argmax"),
+              argmax_index(all_rows[5]))
+    rep.check(group, "greedy.1.argmax", records.get("mixed.greedy.1.argmax"),
+              argmax_index(all_rows[3]))
+    rep.check(group, "greedy.0.logits_len", records.get("mixed.greedy.0.logits_len"), 0)
+    rep.check(group, "greedy.1.logits_len", records.get("mixed.greedy.1.logits_len"), 0)
+
     # ---- decode
     group = "3/synthetic/decode"
     decode_cfg = GEN_FIXTURES["decode"]
@@ -1568,7 +1612,8 @@ def check_cpu(records: dict, directory: Path) -> int:
     return finish(rep, [
         "3/synthetic/tokenizer", "3/synthetic/template", "3/synthetic/thinking", "3/synthetic/greedy",
         "3/synthetic/sampling", "3/synthetic/stops", "3/synthetic/grammar", "3/synthetic/prefill",
-        "3/synthetic/chunking", "3/synthetic/decode", "3/synthetic/offsets", "3/synthetic/wraparound",
+        "3/synthetic/chunking", "3/synthetic/mixed", "3/synthetic/decode", "3/synthetic/offsets",
+        "3/synthetic/wraparound",
         "3/synthetic/cancel-restart",
     ])
 
@@ -1634,6 +1679,30 @@ def check_gpu(records: dict, directory: Path) -> int:
         rep.check(group, f"greedy.lane.{lane}.argmax", records.get(f"metal.greedy.lane.{lane}.argmax"),
                   argmax_index(logits_expected))
         rep.check(group, f"greedy.lane.{lane}.logits_empty", records.get(f"metal.greedy.lane.{lane}.logits_empty"), 0)
+    seq = GEN_FIXTURES["cached"]["seq"]
+    rows = ref_rows(model, seq)
+    rep.close(group, "mixed.lane.0.logits", records.get("metal.mixed.lane.0.logits"), rows[5], rel, absolute)
+    rep.close(group, "mixed.lane.1.logits", records.get("metal.mixed.lane.1.logits"), rows[3], rel, absolute)
+    rep.close(group, "mixed.lane.0.vs_serial", records.get("metal.mixed.lane.0.logits"),
+              records.get("metal.mixed.serial.0.logits"), rel, absolute)
+    rep.close(group, "mixed.lane.1.vs_serial", records.get("metal.mixed.lane.1.logits"),
+              records.get("metal.mixed.serial.1.logits"), rel, absolute)
+    rep.check(group, "mixed.lane.0.argmax", records.get("metal.mixed.lane.0.argmax"),
+              argmax_index(rows[5]))
+    rep.check(group, "mixed.lane.1.argmax", records.get("metal.mixed.lane.1.argmax"),
+              argmax_index(rows[3]))
+    rep.check(group, "mixed.serial.0.argmax", records.get("metal.mixed.serial.0.argmax"),
+              argmax_index(rows[5]))
+    rep.check(group, "mixed.serial.1.argmax", records.get("metal.mixed.serial.1.argmax"),
+              argmax_index(rows[3]))
+    rep.check(group, "mixed.lane.0.offset", records.get("metal.mixed.lane.0.offset"), 6)
+    rep.check(group, "mixed.lane.1.offset", records.get("metal.mixed.lane.1.offset"), 4)
+    rep.check(group, "mixed.greedy.0.argmax", records.get("metal.mixed.greedy.0.argmax"),
+              argmax_index(rows[5]))
+    rep.check(group, "mixed.greedy.1.argmax", records.get("metal.mixed.greedy.1.argmax"),
+              argmax_index(rows[3]))
+    rep.check(group, "mixed.greedy.0.logits_len", records.get("metal.mixed.greedy.0.logits_len"), 0)
+    rep.check(group, "mixed.greedy.1.logits_len", records.get("metal.mixed.greedy.1.logits_len"), 0)
     return finish(rep, [group for group in ("3/metal/cached-equivalence", "3/metal/batched-equivalence")])
 
 

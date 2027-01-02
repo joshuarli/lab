@@ -399,6 +399,38 @@ if dev == "cpu" {
     emit_cache(cfg, f"chunking.step.{i}.cache", chunk_cache)?
   }
 
+  ## Mixed continuous-batching identity: a chunk lane and a decode lane in one forward must
+  ## equal the serial forwards lane by lane.
+  let mixed_seq = fixtures.cached.seq
+  let mixed_a0 = generation.forward_cached(cfg, quant, weights, mixed_seq[0..3], generation.cache_empty(cfg), dev)?
+  let mixed_b0 = generation.forward_cached(cfg, quant, weights, mixed_seq[0..3], generation.cache_empty(cfg), dev)?
+  let mixed_rows_a = mixed_seq[3..6]
+  let mixed_rows_b = [mixed_seq.get(3)?]
+  let mixed_out = generation.forward_lanes(cfg, quant, weights, [mixed_a0.cache, mixed_b0.cache],
+                                           [mixed_rows_a, mixed_rows_b], dev, true)?
+  let mixed_a = mixed_out.get(0)?
+  let mixed_b = mixed_out.get(1)?
+  emit_logits("mixed.lane.0.logits", mixed_a.logits)?
+  emit_logits("mixed.lane.1.logits", mixed_b.logits)?
+  emit("mixed.lane.0.argmax", mixed_a.argmax)?
+  emit("mixed.lane.1.argmax", mixed_b.argmax)?
+  emit("mixed.lane.0.offset", mixed_a.cache.offset)?
+  emit("mixed.lane.1.offset", mixed_b.cache.offset)?
+  emit_cache(cfg, "mixed.lane.0.cache", mixed_a.cache)?
+  emit_cache(cfg, "mixed.lane.1.cache", mixed_b.cache)?
+  let mixed_sa = generation.forward_cached(cfg, quant, weights, mixed_rows_a, mixed_a0.cache, dev)?
+  let mixed_sb = generation.forward_cached(cfg, quant, weights, mixed_rows_b, mixed_b0.cache, dev)?
+  emit_logits("mixed.serial.0.logits", mixed_sa.logits)?
+  emit_logits("mixed.serial.1.logits", mixed_sb.logits)?
+  emit("mixed.serial.0.argmax", mixed_sa.argmax)?
+  emit("mixed.serial.1.argmax", mixed_sb.argmax)?
+  let mixed_g = generation.forward_lanes(cfg, quant, weights, [mixed_a0.cache, mixed_b0.cache],
+                                         [mixed_rows_a, mixed_rows_b], dev, false)?
+  emit("mixed.greedy.0.argmax", mixed_g.get(0)?.argmax)?
+  emit("mixed.greedy.1.argmax", mixed_g.get(1)?.argmax)?
+  emit("mixed.greedy.0.logits_len", mixed_g.get(0)?.logits.len())?
+  emit("mixed.greedy.1.logits_len", mixed_g.get(1)?.logits.len())?
+
   ## Decode identity.
   let decode_seq = fixtures.decode.seq
   let prefix = fixtures.decode.prefix
@@ -638,6 +670,33 @@ if dev == "cpu" {
   emit("metal.greedy.lane.1.argmax", gl_b.argmax)?
   emit("metal.greedy.lane.0.logits_empty", gl_a.logits.len())?
   emit("metal.greedy.lane.1.logits_empty", gl_b.logits.len())?
+  ## Metal mixed continuous batching: one forward with a 3-row chunk lane and a 1-row decode
+  ## lane equals the serial forwards; greedy path returns the same argmax without logits rows.
+  let mx_seq = fixtures.cached.seq
+  let mx_a0 = generation.forward_cached(cfg, quant, weights, mx_seq[0..3], empty, dev)?
+  let mx_b0 = generation.forward_cached(cfg, quant, weights, mx_seq[0..3], empty, dev)?
+  let mx_rows_a = mx_seq[3..6]
+  let mx_rows_b = [mx_seq.get(3)?]
+  let mx_out = generation.forward_lanes(cfg, quant, weights, [mx_a0.cache, mx_b0.cache],
+                                        [mx_rows_a, mx_rows_b], dev, true)?
+  let mx_sa = generation.forward_cached(cfg, quant, weights, mx_rows_a, mx_a0.cache, dev)?
+  let mx_sb = generation.forward_cached(cfg, quant, weights, mx_rows_b, mx_b0.cache, dev)?
+  emit("metal.mixed.lane.0.logits", mx_out.get(0)?.logits)?
+  emit("metal.mixed.lane.1.logits", mx_out.get(1)?.logits)?
+  emit("metal.mixed.serial.0.logits", mx_sa.logits)?
+  emit("metal.mixed.serial.1.logits", mx_sb.logits)?
+  emit("metal.mixed.lane.0.argmax", mx_out.get(0)?.argmax)?
+  emit("metal.mixed.lane.1.argmax", mx_out.get(1)?.argmax)?
+  emit("metal.mixed.serial.0.argmax", mx_sa.argmax)?
+  emit("metal.mixed.serial.1.argmax", mx_sb.argmax)?
+  emit("metal.mixed.lane.0.offset", mx_out.get(0)?.cache.offset)?
+  emit("metal.mixed.lane.1.offset", mx_out.get(1)?.cache.offset)?
+  let mx_g = generation.forward_lanes(cfg, quant, weights, [mx_a0.cache, mx_b0.cache],
+                                      [mx_rows_a, mx_rows_b], dev, false)?
+  emit("metal.mixed.greedy.0.argmax", mx_g.get(0)?.argmax)?
+  emit("metal.mixed.greedy.1.argmax", mx_g.get(1)?.argmax)?
+  emit("metal.mixed.greedy.0.logits_len", mx_g.get(0)?.logits.len())?
+  emit("metal.mixed.greedy.1.logits_len", mx_g.get(1)?.logits.len())?
   for lane_index in [0, 1] {
     let prompt = if lane_index == 0 { batch.lane_a } else { batch.lane_b }
     var lane_cache = generation.cache_empty(cfg)

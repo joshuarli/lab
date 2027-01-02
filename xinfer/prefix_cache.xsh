@@ -1980,6 +1980,15 @@ proc session_accept(session: Session, ticked: server.Server, cfg: glimmer.Config
     }
   }
   server.retire_replaced(prior_server, s.server)?
+  # Release the KV caches of finished requests: a closed slot keeps its tokens, logits and
+  # reason for inspection, but its buffers (full-attention capacity + sliding rings, tens to
+  # hundreds of MB depending on context) are no longer needed once the commit has read them.
+  for id in s.server.requests.keys() {
+    let slot = s.server.requests.get(id)?
+    if slot.closed and slot.gen.cache.offset > 0 {
+      s.server = server.release_closed_cache(s.server, id, cfg)?
+    }
+  }
   Ok(s)
 }
 
