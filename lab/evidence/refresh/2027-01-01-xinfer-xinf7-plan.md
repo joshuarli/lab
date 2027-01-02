@@ -839,3 +839,33 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   in-place buffer is the same handle across steps, `generation.cache_retire(prior, next)` closes
   only handles the fresh cache does not share (used by `server.retire_replaced`, `real_speed`,
   `real_short`, the real probes); `stage3` emits the filled prefix of full-attention buffers.
+
+
+### 2027-01-02 — prefix-cache v2 (native dtype, no duplicated sliding snapshots) and XSH native-lex lane
+
+- **Prefix-cache format v2 landed (`d28cdc89`, worker lane `xinfer prefix-cache v2`).**
+  `BLOCK_VERSION = 2`, descriptors carry key/value dtype (0 f32, 1 bf16), payload in `cfg.dtype`
+  (no f32 cast). Every block stores only its own positions for every layer: full layers
+  `[bs, kv_heads, dim]` sliced from the head-first buffer axis 1 + transposed; sliding layers the
+  block's own last `min(len, bs)` positions captured in `capture` (instead of a whole-window
+  snapshot each block). `restore` rebuilds sliding windows from the last matched blocks until
+  the window is covered, slicing the last `min(matched, window)` positions; full layers
+  `from_le_bytes(..., cfg.dtype)` + transpose (no `act_cast`). Identity version 3 -> 4 (v1 cache
+  dirs invalidate wholesale). New CPU identity `5/synthetic/window-rebuild` (f32 w=4, bf16 w=4,
+  bf16 w=3 at bs=2, overshoot slice, warm-vs-cold exact rows, native bf16 restored caches).
+  Size (13 full, 39 sliding, kv 2, dim 128, bs 512, window 2048, bf16): full 6,815,744 B/block +
+  sliding 20,447,232 B/block = 27,266,825 B/block (26.0 MiB) vs v1 177,213,193 B (169 MiB) —
+  6.5x per block; 16K = 32 blocks: 872,538,400 B (0.87 GB) vs 5,425,455,392 B (5.43 GB) — 6.2x
+  smaller. Gates: stage3/4/5 CPU + glimmer suite pass on sentry; stage5 GPU (server-restart,
+  hot-equivalence, ssd-equivalence) passes on m1-max with the v2 store.
+- **XSH native-lex lane (XSH captain b559b4e3, PR laputa-systems/xsh#1958).** With the vendor
+  patch on the pinned tree, `native-lex package --hybrid glimmer.xsh` compiled 4 of 36 procs
+  before and 18 of 36 after admitting opaque Tensor handles as compiled values (one translator
+  file, `experiments/native-lex/read.rs`, +39/-2). Remaining refusals in leverage order: Float
+  parameters/results (rms_core, centered_norm, qk_scale, rope, attention_*, graph), map.empty /
+  map.set inference, rest params, typed match patterns. Weight-free `decode_profile.xsh gpu 8
+  full` build_ms 5/3/4 baseline vs 5/4/4 hybrid (inside the 1 ms timer; `main`/`graph` still
+  interpreted). Next XSH lanes queued: Float params/results, map.empty/set, rest params, typed
+  matches — then `graph`/`forward_cached` compile. Advice to the lane: use LAYERS=52
+  (`decode_profile.xsh gpu 52 full`, build ~25-30 ms) for visible deltas; patch is against the
+  pinned tarball extraction, not xsh master.
