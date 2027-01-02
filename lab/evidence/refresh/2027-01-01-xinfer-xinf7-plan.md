@@ -490,3 +490,17 @@ gates forbid; the XSH gate `glimmer-bf16` runs on CPU).
   `2027-01-01-xinfer-speed-xinfer-16k-compiledcn-sentry.{jsonl,log}`,
   `2027-01-01-xinfer-compiledcn-probe.xsh`; `xsh.patch` regenerated from the built tree
   (verified apply on a pristine release-252324ac copy).
+
+### 2027-01-02 — lane B: fast bf16 qk norm re-attempted on top of the compiled centered norm (no gain, reverted)
+
+Question: with the compiled centered norm in place (prefill 456.9 / decode 10.0 at 16K), does
+replacing the two bf16 q/k `rms_core` chains (12 ops each) with one `tensor.rms_norm`
+(MLX fast RMSNorm, probed bit-exact on bf16) add anything? Two 16K chunk-64 runs:
+- 456.9 / 10.0 tok/s (baseline with the compiled centered norm alone, run at load ~8);
+- 344.7 / 8.0 then 383.3 / 9.7 tok/s with fast qk norm (load 21 then 6.8–11; tokenizer_ms
+  1376/1064 vs 953, first_forward_ms 4487/1910 vs 1969 — the second run is host-comparable).
+No gain at comparable load and a possible small regression; the op and the `rms_core` change
+were reverted (tensor layer back to `5fa2d339`). The qk norm is small ([1,32,128] per decode
+token; prefill chunks of 64 rows) — its 22 nodes/layer are not where the remaining decode gap
+is. Evidence: `2027-01-01-xinfer-speed-xinfer-16k-fastqk-rejected.jsonl`.
+
