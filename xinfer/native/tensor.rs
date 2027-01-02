@@ -135,6 +135,8 @@ unsafe extern "C" {
     unsafe fn mlx_broadcast_to(out: *mut Array, input: Array, shape: *const i32, count: usize, stream: Stream) -> i32;
     unsafe fn mlx_slice(out: *mut Array, input: Array, start: *const i32, start_count: usize, stop: *const i32, stop_count: usize,
                         strides: *const i32, stride_count: usize, stream: Stream) -> i32;
+    unsafe fn mlx_slice_update(out: *mut Array, src: Array, update: Array, start: *const i32, start_count: usize,
+                               stop: *const i32, stop_count: usize, strides: *const i32, stride_count: usize, stream: Stream) -> i32;
     unsafe fn mlx_vector_array_new_data(data: *const Array, size: usize) -> VectorArray;
     unsafe fn mlx_vector_array_free(vector: VectorArray) -> i32;
     unsafe fn mlx_concatenate_axis(out: *mut Array, arrays: VectorArray, axis: i32, stream: Stream) -> i32;
@@ -924,6 +926,40 @@ impl Tensor {
             unsafe {
                 mlx_slice(&raw mut array, self.array, starts.as_ptr(), starts.len(), stops.as_ptr(), stops.len(),
                           strides.as_ptr(), strides.len(), s)
+            }
+        })?;
+        self.adopt(code, array)
+    }
+
+    fn slice_update_axis(&self, update: &Self, axis: i64, start: i64) -> Checked<Self> {
+        self.check_pair(update)?;
+        let shape = self.shape();
+        let ushape = update.shape();
+        if shape.len() != ushape.len() {
+            return Err(Fault::Rank);
+        }
+        let axis = self.normalized_axis(axis)?;
+        let dim = shape[axis] as i64;
+        let extent = ushape[axis] as i64;
+        if start < 0 || start + extent > dim {
+            return Err(Fault::Slice);
+        }
+        for (i, (&a, &b)) in shape.iter().zip(ushape.iter()).enumerate() {
+            if i != axis && a != b {
+                return Err(Fault::Mismatch);
+            }
+        }
+        let starts: Vec<i32> = (0..shape.len()).map(|i| if i == axis { start as i32 } else { 0 }).collect();
+        let stops: Vec<i32> = (0..shape.len())
+            .map(|i| if i == axis { (start + extent) as i32 } else { shape[i] as i32 })
+            .collect();
+        let strides = vec![1i32; shape.len()];
+        let mut array = Array { ctx: null_mut() };
+        let code = with_stream(self.device, |s| {
+            // SAFETY: the three slices are live for the call and the output pointer is local.
+            unsafe {
+                mlx_slice_update(&raw mut array, self.array, update.array, starts.as_ptr(), starts.len(),
+                                 stops.as_ptr(), stops.len(), strides.as_ptr(), strides.len(), s)
             }
         })?;
         self.adopt(code, array)
@@ -2019,6 +2055,14 @@ impl Evaluator {
                     return Err(Fault::Axis);
                 };
                 self.tensor(self.tensor_index(arg(0))?)?.slice_axis(*axis, *start, *stop)?
+            }
+            RuntimeOp::TensorSliceUpdate => {
+                let (Some(V::Int(axis)), Some(V::Int(start))) = (arg(2), arg(3)) else {
+                    return Err(Fault::Axis);
+                };
+                let src = self.tensor(self.tensor_index(arg(0))?)?;
+                let update = self.tensor(self.tensor_index(arg(1))?)?;
+                src.slice_update_axis(update, *axis, *start)?
             }
             RuntimeOp::TensorConcatenate => {
                 let items = list(arg(0))?;

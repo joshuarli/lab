@@ -765,9 +765,22 @@ full-attention layers concat+transpose the whole KV cache every step), exact 32/
 is 14-16 ms spread thinly over ~35 ops/layer. **Host policy (2027-01-02 01:24Z): sentry is no
 longer an inference host** — all inference (xinfer arms, MLX BF16 reference, oMLX server) runs
 on m1-max; sentry keeps builds, CPU gates, weight-free probes and docs, and its oMLX install,
-model clone and MLX venv were removed (recipe snapshotted in the evidence dir). Open fronts:
-warm 8K, oMLX reference at 32K+ on m1-max, reliability re-run on the new build. Evidence and the
-per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
+model clone and MLX venv were removed (the oMLX 0.8.8 build was rebuilt on sentry, copied to
+m1-max as an artifact and smoke-tested there: `/v1/models` lists the model).
+**m1-max same-host baseline (2027-01-02, 16K c64):** xinfer 60.7 prefill / 2.78 decode vs plain
+MLX BF16 73.5 / 10.0 tok/s — 83% prefill, 28% decode (M1 Max emulates bf16, so GPU compute
+matters more than bandwidth there). **Principal review (2027-01-02) priorities:** (1) KV cache
+representation: head-first storage landed (0d745056, bitwise identical, gates green); the
+follow-up is an appendable preallocated buffer via `tensor.slice_update` (op added, synthetic
+probe running) instead of a per-step concat; (2) persistent prefix-cache redesign (native dtype,
+no duplicated sliding-window snapshots, hot vs persistent; format v2, delegated worker);
+(3) m1-max rebaseline incl. the oMLX reference and matched cache-state reruns; (4) XSH
+native-compilation input sent to the XSH captain (16 ms build breakdown + micro-benchmarks) —
+XSH captain opened a
+native-lex lane to compile `glimmer.xsh` procs and admit Tensor handles as values. Marrow stays
+bounded; Puli secondary; Glimmer default. Open fronts: warm 8K, oMLX reference at 32K+ on
+m1-max, reliability re-run on the new build, a matched wet/dry concurrency rerun. Evidence and
+the per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
