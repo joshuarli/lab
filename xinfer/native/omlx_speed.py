@@ -165,17 +165,29 @@ def conc_case(url: str, name: str, tokens: int, n: int) -> dict:
     ended = time.perf_counter()
     ttfts = [r["ttft_ms"] for r in results if r["ttft_ms"] is not None]
     total_tokens = sum(r["tokens"] for r in results)
-    decode_window = (ended - started) * 1000.0
+    wall_ms = (ended - started) * 1000.0
+    ttft_max = max(ttfts) if ttfts else None
+    decode_window = wall_ms - ttft_max if ttft_max is not None else wall_ms
     per = [{k: v for k, v in r.items() if k != "_started"} for r in results]
-    return {"n": n, "tokens_each": tokens, "first_max_ms": max(ttfts) if ttfts else None,
-            "wall_ms": round(decode_window),
-            "tokens_total": total_tokens,
-            "agg_decode_tps": round(total_tokens * 1000.0 / decode_window, 2) if decode_window > 0 else None,
+    return {"n": n, "tokens_each": tokens, "ttft_ms": [r["ttft_ms"] for r in results],
+            "ttft_max_ms": ttft_max, "wall_ms": round(wall_ms),
+            "tokens_total": total_tokens, "decode_window_ms": round(decode_window),
+            "agg_decode_tps": round((total_tokens - n) * 1000.0 / decode_window, 2) if decode_window > 0 else None,
             "per_request": per}
 
 
 def conc_main(url: str, name: str, tokens: int, out: Path | None) -> int:
     result = {"url": url, "prompt": name, "tokens": tokens, "cases": {}}
+    # Warm-up request so the server's prefix cache and kernels are hot (discarded).
+    warm = body(name, 1)
+    warm["stream"] = False
+    try:
+        req = urllib.request.Request(url + "/v1/chat/completions", data=json.dumps(warm).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=600):
+            pass
+    except Exception as exc:  # pragma: no cover - diagnostic path
+        print("warmup error", repr(exc), flush=True)
     for n in (1, 2, 4):
         try:
             case = conc_case(url, name, tokens, n)
