@@ -1,0 +1,320 @@
+{
+ "schema": 1,
+ "kind": "labs17-workload-run",
+ "label": "omlx-0.8.8-hot4g",
+ "base_url": "http://127.0.0.1:8010",
+ "model": "Muse-Glimmer-1.5-30B-oQ4e",
+ "tasks_file": "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-workload-tasks.json",
+ "n_sessions": 4,
+ "wall_seconds": 1200.0,
+ "max_turns": 10,
+ "max_tokens": 1024,
+ "request_timeout_s": 600.0,
+ "sampling": {
+  "temperature": 0.0,
+  "seed": 1,
+  "stream": true,
+  "stream_options": {
+   "include_usage": true
+  },
+  "chat_template_kwargs": {
+   "enable_thinking": true,
+   "preserve_thinking": true,
+   "reasoning_effort": "low"
+  }
+ },
+ "started_at": "2027-01-02T12:40:37.522Z",
+ "ended_at": "2027-01-02T12:49:26.113Z",
+ "elapsed_s": 528.587,
+ "budget_exhausted": false,
+ "interrupted": false,
+ "interrupt_signal": null,
+ "tasks": {
+  "heads-write": {
+   "id": "heads-write",
+   "state": "done",
+   "turns": 7,
+   "prompt_tokens": 22655,
+   "completion_tokens": 703,
+   "tool_calls": 6,
+   "ttft_ms": [
+    76851.8,
+    73195.7,
+    22742.1,
+    44176.2,
+    54811.5,
+    71033.8
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layout-repair": {
+   "id": "layout-repair",
+   "state": "done",
+   "turns": 5,
+   "prompt_tokens": 7089,
+   "completion_tokens": 1229,
+   "tool_calls": 5,
+   "ttft_ms": [
+    102204.0,
+    8823.5,
+    57397.9,
+    58466.7
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "unpack-write": {
+   "id": "unpack-write",
+   "state": "done",
+   "turns": 6,
+   "prompt_tokens": 22926,
+   "completion_tokens": 777,
+   "tool_calls": 5,
+   "ttft_ms": [
+    35043.5,
+    68459.4,
+    81082.0,
+    71429.2,
+    57877.8
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "visible-repair": {
+   "id": "visible-repair",
+   "state": "done",
+   "turns": 5,
+   "prompt_tokens": 8390,
+   "completion_tokens": 572,
+   "tool_calls": 4,
+   "ttft_ms": [
+    68961.0,
+    8463.7,
+    23147.4,
+    30005.9,
+    62384.1
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layers-write": {
+   "id": "layers-write",
+   "state": "done",
+   "turns": 4,
+   "prompt_tokens": 6095,
+   "completion_tokens": 332,
+   "tool_calls": 3,
+   "ttft_ms": [
+    8161.4,
+    21697.5,
+    52616.1,
+    41627.4
+   ],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "heads-repair": {
+   "id": "heads-repair",
+   "state": "failed",
+   "turns": 1,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layout-write": {
+   "id": "layout-write",
+   "state": "failed",
+   "turns": 1,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "unpack-repair": {
+   "id": "unpack-repair",
+   "state": "failed",
+   "turns": 1,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "visible-write": {
+   "id": "visible-write",
+   "state": "failed",
+   "turns": 1,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  },
+  "layers-repair": {
+   "id": "layers-repair",
+   "state": "failed",
+   "turns": 1,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "tool_calls": 0,
+   "ttft_ms": [],
+   "final_finish_reason": null,
+   "error": null
+  }
+ },
+ "metrics": {
+  "requests": 32,
+  "completed_requests": 27,
+  "failed_requests": 5,
+  "aborted_requests": 0,
+  "interrupted_requests": 0,
+  "prompt_tokens_total": 67155,
+  "completion_tokens_total": 3613,
+  "reported_cached_tokens_total": 44668,
+  "tokens_source": {
+   "usage": 23,
+   "deltas_fallback": 9
+  },
+  "ttft_ms": {
+   "median": 56104.7,
+   "p90": 76851.8,
+   "min": 8161.4,
+   "max": 102204.0,
+   "n": 24
+  },
+  "ttft_ms_first_turn": {
+   "median": 68961.0,
+   "p90": 102204.0,
+   "min": 8161.4,
+   "max": 102204.0,
+   "n": 5
+  },
+  "ttft_ms_continuation": {
+   "median": 54811.5,
+   "p90": 73195.7,
+   "min": 8463.7,
+   "max": 81082.0,
+   "n": 19
+  },
+  "decode": {
+   "definition": "sum(max(completion_tokens-1,0)) / union of [first_delta, end] intervals across completed streaming requests",
+   "tokens": 3589,
+   "wall_s": 455.377,
+   "agg_decode_tps": 7.88
+  },
+  "effective": {
+   "definition": "completion_tokens / union of [request start, request end] active intervals",
+   "wall_s": 528.583,
+   "tps": 6.84
+  },
+  "wall_tps": 6.84,
+  "tool_calls": 23,
+  "tool_exec_ms_total": 1726.8,
+  "peak_rss_kb": 26214400,
+  "peak_rss_mb": 25600.0,
+  "rss_sampler": "footprint",
+  "reliability_events": {
+   "total": 9,
+   "by_kind": {
+    "missing_done_marker": 4,
+    "request_error": 5
+   }
+  }
+ },
+ "events": [
+  {
+   "kind": "missing_done_marker",
+   "session": 3,
+   "task": "layers-write",
+   "detail": "request 24",
+   "t_ms": 528583.0,
+   "at": "2027-01-02T12:49:26.109Z"
+  },
+  {
+   "kind": "missing_done_marker",
+   "session": 0,
+   "task": "heads-write",
+   "detail": "request 25",
+   "t_ms": 528583.2,
+   "at": "2027-01-02T12:49:26.109Z"
+  },
+  {
+   "kind": "missing_done_marker",
+   "session": 2,
+   "task": "unpack-write",
+   "detail": "request 26",
+   "t_ms": 528583.3,
+   "at": "2027-01-02T12:49:26.109Z"
+  },
+  {
+   "kind": "missing_done_marker",
+   "session": 1,
+   "task": "layout-repair",
+   "detail": "request 27",
+   "t_ms": 528583.3,
+   "at": "2027-01-02T12:49:26.109Z"
+  },
+  {
+   "kind": "request_error",
+   "session": 3,
+   "task": "heads-repair",
+   "detail": "turn 1: ConnectionRefusedError: [Errno 61] Connection refused",
+   "t_ms": 528584.6,
+   "at": "2027-01-02T12:49:26.110Z"
+  },
+  {
+   "kind": "request_error",
+   "session": 0,
+   "task": "layout-write",
+   "detail": "turn 1: ConnectionRefusedError: [Errno 61] Connection refused",
+   "t_ms": 528585.1,
+   "at": "2027-01-02T12:49:26.111Z"
+  },
+  {
+   "kind": "request_error",
+   "session": 2,
+   "task": "unpack-repair",
+   "detail": "turn 1: ConnectionRefusedError: [Errno 61] Connection refused",
+   "t_ms": 528585.6,
+   "at": "2027-01-02T12:49:26.111Z"
+  },
+  {
+   "kind": "request_error",
+   "session": 1,
+   "task": "visible-write",
+   "detail": "turn 1: ConnectionRefusedError: [Errno 61] Connection refused",
+   "t_ms": 528586.2,
+   "at": "2027-01-02T12:49:26.112Z"
+  },
+  {
+   "kind": "request_error",
+   "session": 3,
+   "task": "layers-repair",
+   "detail": "turn 1: ConnectionRefusedError: [Errno 61] Connection refused",
+   "t_ms": 528586.3,
+   "at": "2027-01-02T12:49:26.112Z"
+  }
+ ],
+ "reliability_events": {
+  "total": 9,
+  "by_kind": {
+   "missing_done_marker": 4,
+   "request_error": 5
+  }
+ },
+ "server": {
+  "pid": 59780,
+  "sampler": "footprint",
+  "sampler_samples": 753,
+  "peak_rss_kb": 26214400,
+  "peak_rss_file_kb": 26214400
+ }
+}

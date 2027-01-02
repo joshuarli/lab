@@ -1,0 +1,212 @@
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2027-01-02 04:40:33,232 - omlx.settings - INFO - Saved settings to /Users/josh/.omlx/settings.json
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+2027-01-02 04:40:34,295 - omlx.scheduler - INFO - ChunkedKVCache patch: methods already present upstream, skipped: size
+2027-01-02 04:40:35,797 - omlx.server - INFO - Headless mode: serving the API without the web UI
+2027-01-02 04:40:35,822 - omlx.server - INFO - CORS origins: ['*']
+2027-01-02 04:40:35,824 - omlx.model_settings - INFO - Loaded settings for 1 models
+2027-01-02 04:40:35,847 - omlx.model_discovery - INFO - Discovered model: Muse-Glimmer-1.5-30B-oQ4e (type: vlm, engine: vlm, size: 20.10GB, text-only: 16.35GB)
+2027-01-02 04:40:35,847 - omlx.engine_pool - INFO - Discovered 1 models
+2027-01-02 04:40:35,848 - omlx.server_metrics - INFO - Loaded all-time stats from /Users/josh/.omlx/stats.json
+2027-01-02 04:40:35,854 - omlx.server - INFO - Server initialized with 1 models
+2027-01-02 04:40:35,854 - omlx.server - INFO - Default model: Muse-Glimmer-1.5-30B-oQ4e
+2027-01-02 04:40:35,854 - omlx.server - INFO - Memory guard tier: custom (guard on)
+2027-01-02 04:40:35,854 - omlx.server - INFO - Default max tokens: 32768
+2027-01-02 04:40:35,854 - omlx.server - INFO - HF Downloader initialized
+2027-01-02 04:40:35,855 - omlx.server - INFO - ModelScope SDK not installed, MS downloader disabled
+2027-01-02 04:40:35,864 - omlx.server - INFO - oQ Quantizer initialized
+2027-01-02 04:40:35,865 - omlx.server - INFO - HF Uploader initialized
+INFO:     Started server process [59780]
+INFO:     Waiting for application startup.
+2027-01-02 04:40:35,905 - omlx.process_memory_enforcer - WARNING - Metal cap (51.8GB, Apple max_recommended_working_set_size) is below the oMLX memory ceiling (62.0GB); leaving Apple's default Metal cap active because iogpu.wired_limit_mb is unset. Raise it with: sudo sysctl iogpu.wired_limit_mb=62259
+2027-01-02 04:40:35,905 - omlx.process_memory_enforcer - INFO - Process memory enforcer started (tier=custom, ceiling=52.0GB, interval=1.0s)
+INFO:     Application startup complete.
+2027-01-02 04:40:37,534 - omlx.engine_pool - INFO - Loading model: Muse-Glimmer-1.5-30B-oQ4e
+2027-01-02 04:40:37,550 - omlx.utils.model_loading - INFO - M5 sorted gather_qmm reroute installed (issue #2267)
+2027-01-02 04:40:37,585 - omlx.patches.mlx_vlm_muse_glimmer_compat - INFO - Muse Glimmer mlx-vlm compatibility patch applied
+2027-01-02 04:40:37,585 - omlx.utils.model_loading - INFO - Muse Glimmer mlx-vlm compatibility patch applied for /Users/josh/.omlx/models/Muse-Glimmer-1.5-30B-oQ4e
+2027-01-02 04:40:46,254 - omlx.engine.vlm - INFO - Vision feature cache enabled (SSD: /Users/josh/.omlx/cache/vision_features)
+2027-01-02 04:40:48,288 - omlx.scheduler - INFO - Loaded 1 additional EOS token(s) from generation_config.json: {200008}
+2027-01-02 04:40:48,289 - omlx.scheduler - INFO - Paged cache block_size=256 set to 2048 for the model's cache layers
+2027-01-02 04:40:48,292 - omlx.memory_monitor - INFO - MemoryMonitor initialized (estimator-only, eviction disabled)
+2027-01-02 04:40:48,311 - omlx.memory_monitor - INFO - Model info set: 52 layers (13 KVCache, rotating 39x@2048), 2 KV heads, 32 Q heads, 128 head_dim. Estimated memory per 64-token block: 832.00 KB
+2027-01-02 04:40:48,311 - omlx.scheduler - INFO - paged SSD-only mode: max_blocks=100000, block_size=2048 tokens
+2027-01-02 04:40:48,311 - omlx.cache.paged_cache - INFO - PagedCacheManager initialized: block_size=2048, initial_blocks=256, max_blocks=100000, max_tokens=204800000
+2027-01-02 04:40:48,312 - omlx.cache.paged_ssd_cache - INFO - Scanning SSD cache directory: /Users/josh/.omlx/cache
+2027-01-02 04:40:48,325 - omlx.cache.paged_ssd_cache - INFO - SSD cache scan complete: scanned=18, indexed=18, errors=0, total_size=1.78 GB, gdn_sidecars=0
+2027-01-02 04:40:48,326 - omlx.cache.paged_ssd_cache - INFO - PagedSSDCacheManager initialized: dir=/Users/josh/.omlx/cache, max_size=32.00 GB, hot_cache=4.00 GB, auto_size=False, existing_files=18, disk_free=228.82 GB, cache_used=1.78 GB, incompatible_files=0
+2027-01-02 04:40:48,326 - omlx.cache.paged_cache - INFO - paged SSD cache manager connected to PagedCacheManager
+2027-01-02 04:40:48,326 - omlx.cache.prefix_cache - INFO - Indexed 4 tail blocks from SSD cache
+2027-01-02 04:40:48,326 - omlx.cache.prefix_cache - INFO - PagedSSDCacheManager connected to BlockAwarePrefixCache
+2027-01-02 04:40:48,326 - omlx.scheduler - INFO - paged SSD cache enabled: cache_dir=/Users/josh/.omlx/cache, max_size=32.00 GB, block_size=2048 tokens
+2027-01-02 04:40:48,326 - omlx.scheduler - INFO - paged SSD cache enabled: /Users/josh/.omlx/cache, block_size=2048, max_blocks=100000
+2027-01-02 04:40:48,327 - omlx.scheduler - INFO - Output parser detected: muse_glimmer for Muse-Glimmer-1.5-30B-oQ4e, stop_tokens=[200001, 200008]
+2027-01-02 04:40:48,330 - omlx.engine_core - INFO - Engine started
+2027-01-02 04:40:48,331 - omlx.patches.sdpa256_attention - INFO - sdpa256 attention patch applied (head_dim=256 prefill, kv_len>=8192, always force bounded for qualifying calls (#2025))
+2027-01-02 04:40:48,525 - omlx.patches.qwen35_fa256_attention - INFO - Qwen FA-256 dispatch budget auto-calibrated: 3.72e+09 work/s -> 37235425 (target 10ms/dispatch)
+2027-01-02 04:40:48,525 - omlx.patches.qwen35_fa256_attention - INFO - M1 chunked SDPA work scale 0.73
+2027-01-02 04:40:48,528 - omlx.patches.qwen35_fa256_attention - INFO - Qwen3.5/3.6 FA-256 steel attention patch applied (min_kv_len=2048, q_block=32, k_block=16, dispatch_budget=37235425, M1 chunked MLX SDPA up to ~128k keys)
+2027-01-02 04:40:48,528 - omlx.patches.qwen35_gdn_prework - INFO - mlx-vlm Qwen3.5 GDN q/k normalization follows mlx-lm normalize_qk
+2027-01-02 04:40:48,528 - omlx.patches.qwen35_gdn_verify_fused - INFO - GDN verify replay commit patch applied
+2027-01-02 04:40:48,528 - omlx.patches.qwen35_gdn_prework - INFO - Qwen fused GDN prework patch applied
+2027-01-02 04:40:49,129 - omlx.patches.qwen35_verify_sdpa_split - INFO - Qwen3.5/3.6 verify-width causal vector attention patch applied
+2027-01-02 04:40:49,130 - omlx.patches.qwen35_gdn_chunked - INFO - Qwen3.5/3.6 GDN prefill kernel patch applied (Metal, impl=pipelined, min_t=64)
+2027-01-02 04:40:49,134 - omlx.patches.qwen35_q4_mlp - INFO - Qwen quantized MLP prefill patch applied (variant=8, min_tokens=2048, q8_min_tokens=16384)
+2027-01-02 04:40:49,137 - omlx.patches.qwen35_q4_mlp - INFO - Muse Glimmer quantized prefill patch applied (variant=8, min_tokens=2048, q8_min_tokens=16384)
+2027-01-02 04:40:49,141 - omlx.patches.qwen35_moe_router - INFO - Qwen MoE fused router top-k patch applied
+2027-01-02 04:40:49,142 - omlx.patches.qwen35_moe_routed_decode - INFO - Qwen MoE fused routed-expert decode patch applied
+2027-01-02 04:40:49,144 - omlx.patches.qwen35_moe_weighted_sum - INFO - Qwen3.5/3.6 MoE weighted-sum patch applied (min_tokens=1024)
+2027-01-02 04:40:49,144 - omlx.patches.qwen35_ragged_decode - INFO - qwen3_5 ragged decode threadgroup fallback patch applied
+2027-01-02 04:40:49,145 - omlx.patches.qwen35_padded_row_attention - INFO - qwen3_5 padded-row attention patch applied
+2027-01-02 04:40:49,145 - omlx.patches.qwen35_deferred_realign - INFO - qwen3_5 deferred ragged-rollback realignment patch applied
+2027-01-02 04:40:49,156 - omlx.cache.paged_ssd_cache - INFO - PagedSSDCacheManager updated layer cache signature (52 layers, 2 unique types, turboquant_kv_bits=None, cachelist_subtypes=no, numerics=glimmer-position-ij-1)
+2027-01-02 04:40:49,238 - omlx.engine.vlm - INFO - VLMBatchedEngine loaded: /Users/josh/.omlx/models/Muse-Glimmer-1.5-30B-oQ4e
+2027-01-02 04:40:49,273 - omlx.engine_pool - INFO - Loaded model: Muse-Glimmer-1.5-30B-oQ4e (actual: 19.61GB, local estimate: 20.10GB, full model: 20.10GB, total: 20.10GB)
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:40:49,495 - omlx.scheduler - INFO - Enabled boundary cache snapshots for stateful non-sliceable cache layers
+2027-01-02 04:41:15,306 - omlx.scheduler - INFO - Reserved prefill capacity for 1110 tokens across 13 caches (+0.01GB)
+2027-01-02 04:41:29,195 - omlx.scheduler - INFO - Using boundary cache snapshot for 1a7497fd-97f5-43d4-835e-9b8fd13af767: storing 1127/1253 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:41:29,196 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.0ms/1, prefix_cache_lookup=0.3ms/3, store_cache_main_boundary=5.1ms/1, store_cache_main_collect=0.0ms/1, store_cache_main_dispatch=0.2ms/1
+2027-01-02 04:41:29,200 - omlx.scheduler - INFO - prefix cache: request 11956eb4-22e4-4bfa-a3cb-a23b09365465 leaves a stored prompt at token 968 (reused 0); its prefill stops there to keep a shared tail
+2027-01-02 04:41:29,201 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 124 tokens in 39.71s (7.1 tok/s), prompt: 1129, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=22.28s, stream_visible_ttft=23.07s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:41:41,026 - omlx.scheduler - INFO - Reserved prefill capacity for 1130 tokens across 13 caches (+0.00GB)
+2027-01-02 04:41:43,090 - omlx.scheduler - INFO - Reserved prefill capacity for 1144 tokens across 13 caches (+0.01GB)
+2027-01-02 04:41:47,773 - omlx.scheduler - INFO - Prefix cache restore for bc5734ad-8bb6-4180-bc2d-a4402c71e2fa: source=paged cached=1127 suffix=1093 blocks=1 lookup=0.241ms reconstruct=9.918ms promote=True
+2027-01-02 04:41:47,783 - omlx.scheduler - INFO - Reserved prefill capacity for 2220 tokens across 13 caches (+0.01GB)
+2027-01-02 04:42:03,215 - omlx.scheduler - INFO - Using boundary cache snapshot for 11956eb4-22e4-4bfa-a3cb-a23b09365465: storing 1128/1209 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:42:03,220 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.1ms/2, prefix_cache_lookup=0.6ms/5, prefix_cache_reconstruct=9.9ms/1, store_cache_main_boundary=13.2ms/2, store_cache_main_collect=0.1ms/2, store_cache_main_dispatch=0.4ms/2, store_cache_worker_sync=0.4ms/1
+2027-01-02 04:42:03,226 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 79 tokens in 73.73s (4.7 tok/s), prompt: 1130, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=56.80s, stream_visible_ttft=56.99s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:42:08,662 - omlx.scheduler - INFO - Prefix cache restore for a0cf4211-45d4-4e13-ab9a-b37a965d17a1: source=paged cached=1128 suffix=177 blocks=1 lookup=0.100ms reconstruct=13.372ms promote=True
+2027-01-02 04:42:08,671 - omlx.scheduler - INFO - Reserved prefill capacity for 1305 tokens across 13 caches (+0.01GB)
+2027-01-02 04:42:33,301 - omlx.scheduler - INFO - Using boundary cache snapshot for 324c23f3-c42a-4c7a-8732-7093d05a7be8: storing 1108/1272 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:42:33,301 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.2ms/3, prefix_cache_lookup=0.7ms/6, prefix_cache_reconstruct=23.3ms/2, store_cache_main_boundary=16.8ms/3, store_cache_main_collect=0.1ms/3, store_cache_main_dispatch=0.7ms/3, store_cache_worker_sync=0.5ms/2
+2027-01-02 04:42:33,442 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 162 tokens in 103.95s (4.1 tok/s), prompt: 1110, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=64.57s, stream_visible_ttft=64.88s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:42:33,706 - omlx.scheduler - INFO - Prefix cache restore for bdcb5e75-f14c-4203-9571-43354bc1db67: source=paged cached=1108 suffix=1212 blocks=1 lookup=0.310ms reconstruct=7.071ms promote=True
+2027-01-02 04:42:33,734 - omlx.scheduler - INFO - Reserved prefill capacity for 2320 tokens across 13 caches (+0.02GB)
+2027-01-02 04:42:37,874 - omlx.scheduler - INFO - Using boundary cache snapshot for bc5734ad-8bb6-4180-bc2d-a4402c71e2fa: storing 2218/2282 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:42:37,879 - omlx.scheduler - INFO - Using boundary cache snapshot for c1b5e504-f821-4cd7-847b-bbd786c317bb: storing 1142/1221 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:42:37,883 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.3ms/4, prefix_cache_lookup=1.0ms/7, prefix_cache_reconstruct=30.3ms/3, store_cache_main_boundary=29.6ms/5, store_cache_main_collect=0.1ms/5, store_cache_main_dispatch=3.4ms/5, store_cache_worker_sync=3.6ms/4
+2027-01-02 04:42:37,888 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 62 tokens in 68.45s (5.2 tok/s), prompt: 2220, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=56.60s, stream_visible_ttft=68.45s
+2027-01-02 04:42:37,888 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 77 tokens in 108.39s (4.2 tok/s), prompt: 1144, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=89.85s, stream_visible_ttft=90.23s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:42:43,285 - omlx.scheduler - INFO - Prefix cache restore for b61ff4fa-7319-423c-97c6-43ce7a41a3ce: source=paged cached=1142 suffix=201 blocks=1 lookup=0.088ms reconstruct=14.071ms promote=True
+2027-01-02 04:42:43,294 - omlx.scheduler - INFO - Reserved prefill capacity for 1343 tokens across 13 caches (+0.00GB)
+2027-01-02 04:42:52,547 - omlx.scheduler - INFO - Prefix cache restore for 8383bf37-ec62-42f4-b41e-0dfb6c091781: source=paged cached=2218 suffix=2474 blocks=2 lookup=0.255ms reconstruct=30.983ms promote=True
+2027-01-02 04:42:52,567 - omlx.scheduler - INFO - Reserved prefill capacity for 4692 tokens across 13 caches (+0.03GB)
+2027-01-02 04:42:56,188 - omlx.scheduler - INFO - Using boundary cache snapshot for a0cf4211-45d4-4e13-ab9a-b37a965d17a1: storing 1303/1480 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:42:56,188 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.4ms/5, prefix_cache_lookup=1.3ms/9, prefix_cache_reconstruct=75.4ms/5, store_cache_main_boundary=34.5ms/6, store_cache_main_collect=0.2ms/6, store_cache_main_dispatch=3.5ms/6, store_cache_worker_sync=3.7ms/5
+2027-01-02 04:42:56,193 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 175 tokens in 52.96s (3.9 tok/s), prompt: 1305, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=8.15s, stream_visible_ttft=8.45s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:43:01,049 - omlx.scheduler - INFO - Prefix cache restore for d0cbed5f-bb16-494c-9fad-2220951388d7: source=paged cached=1303 suffix=268 blocks=1 lookup=0.102ms reconstruct=9.749ms promote=True
+2027-01-02 04:43:01,062 - omlx.scheduler - INFO - Reserved prefill capacity for 1571 tokens across 13 caches (+0.01GB)
+2027-01-02 04:43:46,683 - omlx.scheduler - INFO - Using boundary cache snapshot for bdcb5e75-f14c-4203-9571-43354bc1db67: storing 2318/2379 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:43:46,684 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.4ms/6, prefix_cache_lookup=1.4ms/10, prefix_cache_reconstruct=85.1ms/6, store_cache_main_boundary=42.5ms/7, store_cache_main_collect=0.2ms/7, store_cache_main_dispatch=3.8ms/7, store_cache_worker_sync=3.8ms/6
+2027-01-02 04:43:46,695 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 59 tokens in 73.19s (2.7 tok/s), prompt: 2320, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=51.02s, stream_visible_ttft=73.18s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:43:51,481 - omlx.scheduler - INFO - Using boundary cache snapshot for b61ff4fa-7319-423c-97c6-43ce7a41a3ce: storing 1341/1584 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:43:51,482 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.5ms/7, prefix_cache_lookup=1.4ms/10, prefix_cache_reconstruct=85.1ms/6, store_cache_main_boundary=46.5ms/8, store_cache_main_collect=0.2ms/8, store_cache_main_dispatch=3.9ms/8, store_cache_worker_sync=3.9ms/7
+2027-01-02 04:43:51,486 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 241 tokens in 73.58s (3.7 tok/s), prompt: 1343, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=8.51s, stream_visible_ttft=8.81s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:43:52,399 - omlx.scheduler - INFO - Prefix cache restore for 814024a2-6da4-44c9-9067-ce3ea035e79c: source=paged cached=2318 suffix=200 blocks=2 lookup=0.389ms reconstruct=25.351ms promote=True
+2027-01-02 04:43:52,414 - omlx.scheduler - INFO - Reserved prefill capacity for 2518 tokens across 13 caches (+0.00GB)
+2027-01-02 04:43:59,054 - omlx.scheduler - INFO - Prefix cache restore for 5e9f469e-d32c-4a35-a25e-8f071d7ef843: source=paged cached=1341 suffix=364 blocks=1 lookup=0.089ms reconstruct=15.641ms promote=True
+2027-01-02 04:43:59,074 - omlx.scheduler - INFO - Reserved prefill capacity for 1705 tokens across 13 caches (+0.01GB)
+2027-01-02 04:44:09,526 - omlx.scheduler - INFO - Using boundary cache snapshot for 814024a2-6da4-44c9-9067-ce3ea035e79c: storing 2516/2574 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:44:09,526 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.5ms/8, prefix_cache_lookup=1.9ms/12, prefix_cache_reconstruct=126.1ms/8, store_cache_main_boundary=50.9ms/9, store_cache_main_collect=0.2ms/9, store_cache_main_dispatch=4.1ms/9, store_cache_worker_sync=4.0ms/8
+2027-01-02 04:44:09,530 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 56 tokens in 22.73s (4.0 tok/s), prompt: 2518, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=8.82s, stream_visible_ttft=22.73s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:44:09,855 - omlx.scheduler - INFO - Prefix cache restore for fb1008fa-99b1-4467-8c4b-a22dabc48cf3: source=paged cached=2516 suffix=1874 blocks=2 lookup=0.248ms reconstruct=41.724ms promote=True
+2027-01-02 04:44:09,885 - omlx.scheduler - INFO - Reserved prefill capacity for 4390 tokens across 13 caches (+0.03GB)
+2027-01-02 04:44:18,311 - omlx.scheduler - INFO - Using boundary cache snapshot for d0cbed5f-bb16-494c-9fad-2220951388d7: storing 1569/1749 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:44:18,312 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.6ms/9, prefix_cache_lookup=2.1ms/13, prefix_cache_reconstruct=167.8ms/9, store_cache_main_boundary=55.7ms/10, store_cache_main_collect=0.3ms/10, store_cache_main_dispatch=4.4ms/10, store_cache_worker_sync=4.1ms/9
+2027-01-02 04:44:18,316 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 178 tokens in 81.98s (3.0 tok/s), prompt: 1571, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=22.83s, stream_visible_ttft=23.14s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:44:19,527 - omlx.scheduler - INFO - Prefix cache restore for 2096934a-7a56-4881-b8c5-680d79ecbfad: source=paged cached=1569 suffix=193 blocks=1 lookup=0.088ms reconstruct=12.488ms promote=True
+2027-01-02 04:44:19,543 - omlx.scheduler - INFO - Reserved prefill capacity for 1762 tokens across 13 caches (+0.00GB)
+2027-01-02 04:44:48,319 - omlx.scheduler - INFO - Using boundary cache snapshot for 2096934a-7a56-4881-b8c5-680d79ecbfad: storing 1760/1828 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:44:48,320 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.7ms/10, prefix_cache_lookup=2.2ms/14, prefix_cache_reconstruct=180.3ms/10, store_cache_main_boundary=60.6ms/11, store_cache_main_collect=0.3ms/11, store_cache_main_dispatch=4.6ms/11, store_cache_worker_sync=4.3ms/10
+2027-01-02 04:44:48,324 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 66 tokens in 30.00s (2.5 tok/s), prompt: 1762, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=4.08s, stream_visible_ttft=30.00s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:44:48,908 - omlx.scheduler - INFO - Using boundary cache snapshot for 5e9f469e-d32c-4a35-a25e-8f071d7ef843: storing 1703/1831 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:44:48,909 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.8ms/11, prefix_cache_lookup=2.2ms/14, prefix_cache_reconstruct=180.3ms/10, store_cache_main_boundary=65.5ms/12, store_cache_main_collect=0.3ms/12, store_cache_main_dispatch=4.8ms/12, store_cache_worker_sync=4.4ms/11
+2027-01-02 04:44:48,913 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 126 tokens in 57.39s (2.9 tok/s), prompt: 1705, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=14.42s, stream_visible_ttft=57.39s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:44:50,470 - omlx.scheduler - INFO - Prefix cache restore for afcd718b-30a6-48fa-822a-20e5fe57945e: source=paged cached=1760 suffix=862 blocks=1 lookup=0.203ms reconstruct=10.797ms promote=True
+2027-01-02 04:44:50,490 - omlx.scheduler - INFO - Reserved prefill capacity for 2622 tokens across 13 caches (+0.01GB)
+2027-01-02 04:44:55,291 - omlx.scheduler - INFO - Prefix cache restore for 5b73b76f-38f0-4549-a15c-0ba59384928e: source=paged cached=1703 suffix=1194 blocks=1 lookup=0.300ms reconstruct=9.814ms promote=True
+2027-01-02 04:44:55,308 - omlx.scheduler - INFO - Reserved prefill capacity for 2897 tokens across 13 caches (+0.02GB)
+2027-01-02 04:44:59,380 - omlx.scheduler - INFO - Using boundary cache snapshot for 8383bf37-ec62-42f4-b41e-0dfb6c091781: storing 4690/4863 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:44:59,380 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.8ms/12, prefix_cache_lookup=2.7ms/16, prefix_cache_reconstruct=200.9ms/12, store_cache_main_boundary=71.2ms/13, store_cache_main_collect=0.4ms/13, store_cache_main_dispatch=5.0ms/13, store_cache_worker_sync=4.5ms/12
+2027-01-02 04:44:59,389 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 171 tokens in 141.42s (2.8 tok/s), prompt: 4692, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=80.68s, stream_visible_ttft=81.07s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:45:00,878 - omlx.scheduler - INFO - Prefix cache restore for 503e573a-d7e7-48d4-b00b-2cff8f5a3660: source=paged cached=4690 suffix=2185 blocks=3 lookup=0.339ms reconstruct=38.225ms promote=True
+2027-01-02 04:45:00,897 - omlx.scheduler - INFO - Reserved prefill capacity for 6875 tokens across 13 caches (+0.03GB)
+2027-01-02 04:45:26,603 - omlx.scheduler - INFO - Using boundary cache snapshot for fb1008fa-99b1-4467-8c4b-a22dabc48cf3: storing 4388/4561 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:45:26,606 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.9ms/13, prefix_cache_lookup=3.0ms/17, prefix_cache_reconstruct=239.1ms/13, store_cache_main_boundary=78.2ms/14, store_cache_main_collect=0.4ms/14, store_cache_main_dispatch=8.2ms/14, store_cache_worker_sync=4.7ms/13
+2027-01-02 04:45:26,614 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 171 tokens in 77.03s (4.7 tok/s), prompt: 4390, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=40.67s, stream_visible_ttft=44.17s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:45:52,491 - omlx.scheduler - INFO - Prefix cache restore for 6ef8e33d-e117-4ba8-a48c-1018183a86c0: source=paged cached=4388 suffix=792 blocks=3 lookup=0.277ms reconstruct=37.967ms promote=True
+2027-01-02 04:45:52,509 - omlx.scheduler - INFO - Reserved prefill capacity for 5180 tokens across 13 caches (+0.01GB)
+2027-01-02 04:46:11,517 - omlx.scheduler - INFO - Using boundary cache snapshot for afcd718b-30a6-48fa-822a-20e5fe57945e: storing 2620/2696 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:46:11,518 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.9ms/14, prefix_cache_lookup=3.3ms/18, prefix_cache_reconstruct=277.1ms/14, store_cache_main_boundary=83.8ms/15, store_cache_main_collect=0.4ms/15, store_cache_main_dispatch=8.4ms/15, store_cache_worker_sync=4.8ms/14
+2027-01-02 04:46:11,527 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 74 tokens in 83.07s (3.1 tok/s), prompt: 2622, finish_reason=stop, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=58.84s, stream_visible_ttft=62.37s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:46:16,835 - omlx.scheduler - INFO - Prefix cache restore for d5c5df3d-9663-45bc-bef1-36d823fb60eb: source=paged cached=968 suffix=153 blocks=1 lookup=0.139ms reconstruct=12.537ms promote=True
+2027-01-02 04:46:16,848 - omlx.scheduler - INFO - Reserved prefill capacity for 1121 tokens across 13 caches (+0.00GB)
+2027-01-02 04:46:38,701 - omlx.scheduler - INFO - Using boundary cache snapshot for d5c5df3d-9663-45bc-bef1-36d823fb60eb: storing 1119/1252 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:46:38,701 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=0.9ms/15, prefix_cache_lookup=3.4ms/19, prefix_cache_reconstruct=289.6ms/15, store_cache_main_boundary=87.3ms/16, store_cache_main_collect=0.4ms/16, store_cache_main_dispatch=8.6ms/16, store_cache_worker_sync=4.9ms/15
+2027-01-02 04:46:38,706 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 131 tokens in 27.17s (6.7 tok/s), prompt: 1121, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=7.75s, stream_visible_ttft=8.15s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:46:39,031 - omlx.scheduler - INFO - Prefix cache restore for ba26b14a-23e7-452f-b441-05c674163850: source=paged cached=1119 suffix=1102 blocks=1 lookup=0.846ms reconstruct=6.247ms promote=True
+2027-01-02 04:46:39,047 - omlx.scheduler - INFO - Reserved prefill capacity for 2221 tokens across 13 caches (+0.01GB)
+2027-01-02 04:47:00,803 - omlx.scheduler - INFO - Using boundary cache snapshot for 6ef8e33d-e117-4ba8-a48c-1018183a86c0: storing 5178/5357 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:47:00,804 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=1.0ms/16, prefix_cache_lookup=4.3ms/20, prefix_cache_reconstruct=295.9ms/16, store_cache_main_boundary=92.3ms/17, store_cache_main_collect=0.5ms/17, store_cache_main_dispatch=8.9ms/17, store_cache_worker_sync=5.0ms/16
+2027-01-02 04:47:00,809 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 177 tokens in 94.11s (4.5 tok/s), prompt: 5180, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=54.39s, stream_visible_ttft=54.80s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:47:01,120 - omlx.scheduler - INFO - Prefix cache restore for 4f9cc694-5a66-4485-b01e-5cfcd339b21d: source=paged cached=5178 suffix=1959 blocks=3 lookup=0.408ms reconstruct=27.137ms promote=True
+2027-01-02 04:47:01,143 - omlx.scheduler - INFO - Reserved prefill capacity for 7137 tokens across 13 caches (+0.02GB)
+2027-01-02 04:47:09,855 - omlx.scheduler - INFO - Using boundary cache snapshot for 503e573a-d7e7-48d4-b00b-2cff8f5a3660: storing 6873/7105 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:47:09,855 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=1.1ms/17, prefix_cache_lookup=4.7ms/21, prefix_cache_reconstruct=323.0ms/17, store_cache_main_boundary=97.7ms/18, store_cache_main_collect=0.5ms/18, store_cache_main_dispatch=9.1ms/18, store_cache_worker_sync=5.1ms/17
+2027-01-02 04:47:09,865 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 230 tokens in 130.24s (3.9 tok/s), prompt: 6875, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=71.01s, stream_visible_ttft=71.41s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:47:15,944 - omlx.scheduler - INFO - Prefix cache restore for ebeda7ae-57cb-4a05-a57f-6aa809d5179e: source=paged cached=6873 suffix=1137 blocks=4 lookup=0.348ms reconstruct=56.231ms promote=True
+2027-01-02 04:47:15,966 - omlx.scheduler - INFO - Reserved prefill capacity for 8010 tokens across 13 caches (+0.02GB)
+2027-01-02 04:47:29,896 - omlx.scheduler - INFO - Using boundary cache snapshot for ba26b14a-23e7-452f-b441-05c674163850: storing 2219/2312 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:47:29,896 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=1.1ms/18, prefix_cache_lookup=5.0ms/22, prefix_cache_reconstruct=379.2ms/18, store_cache_main_boundary=104.0ms/19, store_cache_main_collect=0.5ms/19, store_cache_main_dispatch=9.3ms/19, store_cache_worker_sync=5.2ms/18
+2027-01-02 04:47:29,906 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 91 tokens in 51.09s (3.0 tok/s), prompt: 2221, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=21.23s, stream_visible_ttft=21.64s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:47:35,121 - omlx.scheduler - INFO - Prefix cache restore for e12fe957-84b8-408d-a7f2-122538b70152: source=paged cached=2219 suffix=534 blocks=2 lookup=0.125ms reconstruct=23.751ms promote=True
+2027-01-02 04:47:35,135 - omlx.scheduler - INFO - Reserved prefill capacity for 2753 tokens across 13 caches (+0.01GB)
+2027-01-02 04:48:22,538 - omlx.scheduler - INFO - Using boundary cache snapshot for e12fe957-84b8-408d-a7f2-122538b70152: storing 2751/2837 tokens (tail terminal, 0 intermediate snapshots)
+2027-01-02 04:48:22,539 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=1.2ms/19, prefix_cache_lookup=5.1ms/23, prefix_cache_reconstruct=403.0ms/19, store_cache_main_boundary=109.6ms/20, store_cache_main_collect=0.5ms/20, store_cache_main_dispatch=9.5ms/20, store_cache_worker_sync=5.3ms/19
+2027-01-02 04:48:22,704 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 84 tokens in 52.61s (4.8 tok/s), prompt: 2753, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=35.14s, stream_visible_ttft=52.60s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:48:22,894 - omlx.scheduler - INFO - Using boundary cache snapshot for 4f9cc694-5a66-4485-b01e-5cfcd339b21d: storing 7135/7215 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:48:22,895 - omlx.scheduler - INFO - Cache phase timings: cleanup_finished_sync=1.2ms/20, prefix_cache_lookup=5.1ms/23, prefix_cache_reconstruct=403.0ms/19, store_cache_main_boundary=114.9ms/21, store_cache_main_collect=0.6ms/21, store_cache_main_dispatch=9.7ms/21, store_cache_worker_sync=8.0ms/20
+2027-01-02 04:48:23,041 - omlx.scheduler - INFO - Prefix cache restore for b2ec7589-8b19-4328-97eb-682361c1c516: source=paged cached=2751 suffix=1983 blocks=2 lookup=0.272ms reconstruct=22.280ms promote=True
+2027-01-02 04:48:23,043 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 78 tokens in 82.17s (6.7 tok/s), prompt: 7137, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=70.60s, stream_visible_ttft=71.02s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:48:23,222 - omlx.scheduler - INFO - Reserved prefill capacity for 4734 tokens across 13 caches (+0.03GB)
+2027-01-02 04:48:33,105 - omlx.scheduler - INFO - Prefix cache restore for a5312d9f-0a83-437b-bc6d-4ee4c5441c0b: source=paged cached=7135 suffix=94 blocks=4 lookup=0.692ms reconstruct=59.320ms promote=True
+2027-01-02 04:48:33,135 - omlx.scheduler - INFO - Reserved prefill capacity for 7229 tokens across 13 caches (+0.00GB)
+2027-01-02 04:49:04,305 - omlx.scheduler - INFO - Using boundary cache snapshot for ebeda7ae-57cb-4a05-a57f-6aa809d5179e: storing 8192/8200 tokens (block aligned, 0 intermediate snapshots)
+2027-01-02 04:49:04,306 - omlx.scheduler - INFO - Cache phase timings: boundary_capture_extract=0.7ms/1, boundary_capture_sync=22.8ms/1, boundary_snapshot_save=9.8ms/1, cleanup_finished_sync=1.3ms/21, prefix_cache_lookup=6.1ms/25, prefix_cache_reconstruct=484.6ms/21, store_cache_main_boundary=119.3ms/22, store_cache_main_collect=0.6ms/22, store_cache_main_dispatch=9.9ms/22, store_cache_worker_sync=8.2ms/21
+2027-01-02 04:49:04,311 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 190 tokens in 114.34s (3.3 tok/s), prompt: 8010, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=57.46s, stream_visible_ttft=57.86s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+2027-01-02 04:49:04,638 - omlx.scheduler - INFO - Prefix cache restore for 6dab5562-711c-4cb7-a90e-ce3f183c3f4d: source=paged cached=6873 suffix=1332 blocks=4 lookup=0.421ms reconstruct=38.936ms promote=True
+2027-01-02 04:49:04,639 - omlx.scheduler - INFO - prefix cache: request 6dab5562-711c-4cb7-a90e-ce3f183c3f4d leaves a stored prompt at token 8127 (reused 6873); its prefill stops there to keep a shared tail
+2027-01-02 04:49:04,661 - omlx.scheduler - INFO - Reserved prefill capacity for 8205 tokens across 13 caches (+0.02GB)
+2027-01-02 04:49:23,340 - omlx.scheduler - INFO - Using boundary cache snapshot for 5b73b76f-38f0-4549-a15c-0ba59384928e: storing 2895/3682 tokens (tail terminal, 1 intermediate snapshots)
+2027-01-02 04:49:23,341 - omlx.scheduler - INFO - Cache phase timings: boundary_capture_extract=0.7ms/1, boundary_capture_sync=22.8ms/1, boundary_snapshot_save=9.8ms/1, cleanup_finished_sync=1.3ms/22, prefix_cache_lookup=6.5ms/26, prefix_cache_reconstruct=523.5ms/22, store_cache_main_boundary=123.9ms/23, store_cache_main_collect=0.6ms/23, store_cache_main_dispatch=10.1ms/23, store_cache_worker_sync=8.3ms/22
+2027-01-02 04:49:23,352 - omlx.server - INFO - Chat completion: model=Muse-Glimmer-1.5-30B-oQ4e, 785 tokens in 274.32s (3.6 tok/s), prompt: 2897, finish_reason=tool_calls, max_tokens=1024, request_max_tokens=1024, stream_model_ttft=58.14s, stream_visible_ttft=58.46s
+[transformers] Kwargs passed to `processor.__call__` have to be in `processor_kwargs` dict, not in `**kwargs`
+rss guard: pid 59780 footprint 26214400kB exceeded cap 24576MB; aborting
+INFO:     Shutting down
+INFO:     Waiting for connections to close. (CTRL+C to force quit)

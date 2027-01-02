@@ -1,0 +1,6 @@
+QUEUE_START 2027-01-02T12:49:30Z wall=1200 n=4 load { 4.74 5.39 4.60 }
+== xinfer start 2027-01-02T12:49:30Z load { 4.74 5.39 4.60 }
+== xinfer rc=0 end 2027-01-02T13:09:50Z load { 5.60 5.48 5.14 }
+== omlx start 2027-01-02T13:09:50Z load { 5.60 5.48 5.14 }
+== omlx rc=0 end 2027-01-02T13:28:28Z load { 5.68 5.27 5.09 }
+QUEUE_DONE 2027-01-02T13:28:28Z load { 5.68 5.27 5.09 }

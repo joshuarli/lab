@@ -1,0 +1,10 @@
+[
+ {
+  "role": "system",
+  "content": "You are a software engineer working in a coding workspace through the provided tools. Use the tools to inspect, write and check files. Keep changes focused. When the task is complete, reply with a short final answer and no tool call."
+ },
+ {
+  "role": "user",
+  "content": "Fix the defective module at `xinfer/fixtures/layers.xsh` in your workspace. It must export:\n\nexport pure layers(count: Int, period: Int, theta: Int) -> List[Int]\n\nReturn per-layer RoPE theta, zero every period-th layer (full attention), theta otherwise. Reject any nonpositive input with [-1].\n\nThe current file is a broken implementation. Find and fix the defect so the contract holds.\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- Run `xsht check xinfer/fixtures/layers.xsh` and test with the run tool as needed.\n- Only change `xinfer/fixtures/layers.xsh`.\n- When done, reply briefly with no tool call."
+ }
+]

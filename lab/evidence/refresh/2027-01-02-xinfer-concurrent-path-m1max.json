@@ -1,0 +1,163 @@
+{
+ "evidence": "2027-01-02-xinfer-concurrent-path-m1max.md",
+ "request": "1b59e30b-95fe-40f3-acaf-e61cbe164d6c",
+ "ticket": "LABS-19",
+ "fix_commits": [
+  "37189165",
+  "224dc6cc",
+  "2e7d13dc"
+ ],
+ "baseline": "lab/evidence/refresh/2027-01-02-xinfer-workload-m1max.md (xinfer 2.95/h vs oMLX 18.33/h, 24 GiB cap)",
+ "probes": {
+  "decode_ms_per_tick_offset1024": {
+   "serial_4_lanes": 314,
+   "batch_logits_nb4": 195,
+   "batch_greedy_nb4": 181,
+   "batch_logits_nb2": 145,
+   "batch_greedy_nb2": 135,
+   "batch_logits_nb1": 77,
+   "batch_greedy_nb1": 77
+  },
+  "prefill_tok_per_s_2048_tokens": {
+   "chunk64": 71,
+   "chunk128": 73,
+   "chunk256": 74,
+   "chunk512_labs16": 76
+  }
+ },
+ "window": "2027-01-02 12:29-13:28Z",
+ "load1_range": [
+  2.28,
+  6.31
+ ],
+ "host_noise": "unrelated Virtualization.framework VM (4 CPU, 20 GB) + swarmholler metadata_sync ran on m1-max during the window",
+ "pair_A_24gib_cap": {
+  "xinfer": {
+   "label": "xinfer-hot4096-b512-s4",
+   "build": "224dc6cc",
+   "accepted": 2,
+   "accepted_per_hour": 10.8,
+   "elapsed_s": 666.637,
+   "accepted_ids": [
+    "heads-write",
+    "visible-repair"
+   ],
+   "requests": 37,
+   "completed": 32,
+   "failed": 5,
+   "completion_tokens": 4105,
+   "decode_tps": 6.79,
+   "effective_tps": 6.16,
+   "ttft_ms_median": 25545.2,
+   "ttft_ms_p90": 66431.0,
+   "ttft_ms_max": 88102.2,
+   "ttft_first_turn_median": 66431.0,
+   "ttft_continuation_median": 22884.8,
+   "per_turn_decode_tps_median": 2.67,
+   "peak_rss_mb": 25600,
+   "guard_killed": true,
+   "events": {
+    "missing_done_marker": 3,
+    "request_error": 5
+   }
+  },
+  "omlx": {
+   "accepted": 1,
+   "accepted_per_hour": 6.81,
+   "elapsed_s": 528.587,
+   "accepted_ids": [
+    "visible-repair"
+   ],
+   "requests": 32,
+   "completed": 27,
+   "failed": 5,
+   "completion_tokens": 3613,
+   "decode_tps": 7.88,
+   "effective_tps": 6.84,
+   "ttft_ms_median": 56104.7,
+   "ttft_ms_p90": 76851.8,
+   "ttft_ms_max": 102204.0,
+   "ttft_first_turn_median": 68961.0,
+   "ttft_continuation_median": 54811.5,
+   "per_turn_decode_tps_median": 3.9,
+   "peak_rss_mb": 25600,
+   "guard_killed": true,
+   "cached_tokens": 44668,
+   "events": {
+    "missing_done_marker": 4,
+    "request_error": 5
+   }
+  }
+ },
+ "pair_B_32gib_cap": {
+  "xinfer": {
+   "accepted": 4,
+   "accepted_per_hour": 11.87,
+   "elapsed_s": 1213.297,
+   "budget_exhausted": true,
+   "accepted_ids": [
+    "heads-write",
+    "visible-repair",
+    "layers-write",
+    "heads-repair"
+   ],
+   "requests": 58,
+   "completed": 54,
+   "failed": 0,
+   "aborted": 4,
+   "completion_tokens": 8111,
+   "decode_tps": 6.74,
+   "effective_tps": 6.77,
+   "ttft_ms_median": 24180.0,
+   "ttft_ms_p90": 66185.0,
+   "ttft_ms_max": 112496.8,
+   "ttft_first_turn_median": 19681.7,
+   "ttft_continuation_median": 24228.1,
+   "per_turn_decode_tps_median": 2.19,
+   "peak_rss_mb": 29696,
+   "guard_killed": false,
+   "events": {
+    "budget_abort": 4,
+    "max_turns_reached": 1,
+    "request_aborted_budget": 4,
+    "tool_error": 1
+   }
+  },
+  "omlx": {
+   "accepted": 8,
+   "accepted_per_hour": 25.95,
+   "elapsed_s": 1109.672,
+   "budget_exhausted": false,
+   "accepted_ids": [
+    "heads-write",
+    "unpack-write",
+    "visible-repair",
+    "layers-write",
+    "heads-repair",
+    "unpack-repair",
+    "visible-write",
+    "layers-repair"
+   ],
+   "requests": 74,
+   "completed": 74,
+   "failed": 0,
+   "aborted": 0,
+   "completion_tokens": 10357,
+   "decode_tps": 10.97,
+   "effective_tps": 9.33,
+   "ttft_ms_median": 23707.5,
+   "ttft_ms_p90": 60287.7,
+   "ttft_ms_max": 104559.0,
+   "ttft_first_turn_median": 18314.2,
+   "ttft_continuation_median": 23707.5,
+   "per_turn_decode_tps_median": 3.98,
+   "peak_rss_mb": 26624,
+   "guard_killed": false,
+   "cached_tokens": 223474,
+   "events": {
+    "max_turns_reached": 1
+   }
+  }
+ },
+ "raw_runs": "lab/evidence/refresh/2027-01-02-xinfer-concurrent-m1max-runs/"
+}

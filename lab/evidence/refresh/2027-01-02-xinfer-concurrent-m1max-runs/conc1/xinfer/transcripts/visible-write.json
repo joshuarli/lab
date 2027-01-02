@@ -1,0 +1,10 @@
+[
+ {
+  "role": "system",
+  "content": "You are a software engineer working in a coding workspace through the provided tools. Use the tools to inspect, write and check files. Keep changes focused. When the task is complete, reply with a short final answer and no tool call."
+ },
+ {
+  "role": "user",
+  "content": "Create the file `xinfer/fixtures/visible.xsh` in your workspace. It must export:\n\nexport pure visible(position: Int, window: Int) -> List[Int]\n\nReturn [first, exclusive end] absolute visible keys for a zero-based causal query including itself. Window 0 means full. Reject negative inputs with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/visible.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/visible.xsh`.\n- When done, reply briefly with no tool call."
+ }
+]

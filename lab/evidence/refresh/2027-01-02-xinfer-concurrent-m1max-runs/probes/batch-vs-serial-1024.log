@@ -1,0 +1,7 @@
+batch.nb1.offset1024.ms_per_tick 78
+serial.nb1.offset1024.ms_per_tick 78
+batch.nb2.offset1024.ms_per_tick 138
+serial.nb2.offset1024.ms_per_tick 155
+batch.nb4.offset1024.ms_per_tick 187
+serial.nb4.offset1024.ms_per_tick 314
+rc=0

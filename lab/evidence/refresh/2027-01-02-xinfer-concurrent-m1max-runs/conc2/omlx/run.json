@@ -1,0 +1,309 @@
+{
+ "schema": 1,
+ "kind": "labs17-workload-run",
+ "label": "omlx-0.8.8-hot4g",
+ "base_url": "http://127.0.0.1:8010",
+ "model": "Muse-Glimmer-1.5-30B-oQ4e",
+ "tasks_file": "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-workload-tasks.json",
+ "n_sessions": 4,
+ "wall_seconds": 1200.0,
+ "max_turns": 10,
+ "max_tokens": 1024,
+ "request_timeout_s": 600.0,
+ "sampling": {
+  "temperature": 0.0,
+  "seed": 1,
+  "stream": true,
+  "stream_options": {
+   "include_usage": true
+  },
+  "chat_template_kwargs": {
+   "enable_thinking": true,
+   "preserve_thinking": true,
+   "reasoning_effort": "low"
+  }
+ },
+ "started_at": "2027-01-02T13:09:56.086Z",
+ "ended_at": "2027-01-02T13:28:25.767Z",
+ "elapsed_s": 1109.672,
+ "budget_exhausted": false,
+ "interrupted": false,
+ "interrupt_signal": null,
+ "tasks": {
+  "heads-write": {
+   "id": "heads-write",
+   "state": "max_turns",
+   "turns": 10,
+   "prompt_tokens": 43754,
+   "completion_tokens": 1043,
+   "tool_calls": 10,
+   "ttft_ms": [
+    72186.4,
+    58514.9,
+    17838.5,
+    104559.0,
+    39644.8,
+    2899.8,
+    46099.4,
+    23345.7,
+    11635.0,
+    18055.8
+   ],
+   "final_finish_reason": "tool_calls",
+   "error": null
+  },
+  "layout-repair": {
+   "id": "layout-repair",
+   "state": "done",
+   "turns": 6,
+   "prompt_tokens": 14002,
+   "completion_tokens": 1034,
+   "tool_calls": 6,
+   "ttft_ms": [
+    31523.7,
+    26787.4,
+    56638.6,
+    69356.6,
+    30643.6,
+    6845.1
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "unpack-write": {
+   "id": "unpack-write",
+   "state": "done",
+   "turns": 9,
+   "prompt_tokens": 53659,
+   "completion_tokens": 1360,
+   "tool_calls": 8,
+   "ttft_ms": [
+    88020.1,
+    63145.6,
+    78920.4,
+    31986.1,
+    22092.3,
+    14328.2,
+    53175.0,
+    10003.8,
+    4753.3
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "visible-repair": {
+   "id": "visible-repair",
+   "state": "done",
+   "turns": 5,
+   "prompt_tokens": 9600,
+   "completion_tokens": 623,
+   "tool_calls": 4,
+   "ttft_ms": [
+    59712.8,
+    8449.6,
+    38745.7,
+    35025.9,
+    21356.5
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layers-write": {
+   "id": "layers-write",
+   "state": "done",
+   "turns": 6,
+   "prompt_tokens": 21872,
+   "completion_tokens": 901,
+   "tool_calls": 5,
+   "ttft_ms": [
+    24117.4,
+    39130.3,
+    29486.5,
+    42110.8,
+    27278.5,
+    6548.9
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "heads-repair": {
+   "id": "heads-repair",
+   "state": "done",
+   "turns": 6,
+   "prompt_tokens": 15050,
+   "completion_tokens": 648,
+   "tool_calls": 5,
+   "ttft_ms": [
+    12510.9,
+    3789.9,
+    24204.8,
+    35070.8,
+    19782.1,
+    60287.7
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layout-write": {
+   "id": "layout-write",
+   "state": "done",
+   "turns": 9,
+   "prompt_tokens": 39424,
+   "completion_tokens": 1087,
+   "tool_calls": 8,
+   "ttft_ms": [
+    8067.2,
+    74022.7,
+    26670.5,
+    55196.4,
+    48306.4,
+    25345.4,
+    7473.5,
+    11258.8,
+    3108.5
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "unpack-repair": {
+   "id": "unpack-repair",
+   "state": "done",
+   "turns": 8,
+   "prompt_tokens": 22382,
+   "completion_tokens": 1755,
+   "tool_calls": 7,
+   "ttft_ms": [
+    10450.3,
+    26238.3,
+    8760.9,
+    18059.4,
+    8396.2,
+    19265.2,
+    12528.2,
+    1876.5
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "visible-write": {
+   "id": "visible-write",
+   "state": "done",
+   "turns": 10,
+   "prompt_tokens": 42031,
+   "completion_tokens": 1259,
+   "tool_calls": 9,
+   "ttft_ms": [
+    5693.6,
+    7097.8,
+    56632.3,
+    24069.2,
+    48037.3,
+    33981.5,
+    10169.2,
+    7369.9,
+    14897.7,
+    2991.8
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  },
+  "layers-repair": {
+   "id": "layers-repair",
+   "state": "done",
+   "turns": 5,
+   "prompt_tokens": 8687,
+   "completion_tokens": 647,
+   "tool_calls": 4,
+   "ttft_ms": [
+    3714.7,
+    8885.4,
+    6204.6,
+    30799.1,
+    16630.9
+   ],
+   "final_finish_reason": "stop",
+   "error": null
+  }
+ },
+ "metrics": {
+  "requests": 74,
+  "completed_requests": 74,
+  "failed_requests": 0,
+  "aborted_requests": 0,
+  "interrupted_requests": 0,
+  "prompt_tokens_total": 270461,
+  "completion_tokens_total": 10357,
+  "reported_cached_tokens_total": 223474,
+  "tokens_source": {
+   "usage": 74,
+   "deltas_fallback": 0
+  },
+  "ttft_ms": {
+   "median": 23707.5,
+   "p90": 60287.7,
+   "min": 1876.5,
+   "max": 104559.0,
+   "n": 74
+  },
+  "ttft_ms_first_turn": {
+   "median": 18314.2,
+   "p90": 72186.4,
+   "min": 3714.7,
+   "max": 88020.1,
+   "n": 10
+  },
+  "ttft_ms_continuation": {
+   "median": 23707.5,
+   "p90": 58514.9,
+   "min": 1876.5,
+   "max": 104559.0,
+   "n": 64
+  },
+  "decode": {
+   "definition": "sum(max(completion_tokens-1,0)) / union of [first_delta, end] intervals across completed streaming requests",
+   "tokens": 10283,
+   "wall_s": 937.151,
+   "agg_decode_tps": 10.97
+  },
+  "effective": {
+   "definition": "completion_tokens / union of [request start, request end] active intervals",
+   "wall_s": 1109.51,
+   "tps": 9.33
+  },
+  "wall_tps": 9.33,
+  "tool_calls": 66,
+  "tool_exec_ms_total": 4440.4,
+  "peak_rss_kb": 27262976,
+  "peak_rss_mb": 26624.0,
+  "rss_sampler": "footprint",
+  "reliability_events": {
+   "total": 1,
+   "by_kind": {
+    "max_turns_reached": 1
+   }
+  }
+ },
+ "events": [
+  {
+   "kind": "max_turns_reached",
+   "session": 3,
+   "task": "heads-write",
+   "detail": "10 turns",
+   "t_ms": 555054.0,
+   "at": "2027-01-02T13:19:11.144Z"
+  }
+ ],
+ "reliability_events": {
+  "total": 1,
+  "by_kind": {
+   "max_turns_reached": 1
+  }
+ },
+ "server": {
+  "pid": 74976,
+  "sampler": "footprint",
+  "sampler_samples": 1588,
+  "peak_rss_kb": 27262976,
+  "peak_rss_file_kb": null
+ }
+}

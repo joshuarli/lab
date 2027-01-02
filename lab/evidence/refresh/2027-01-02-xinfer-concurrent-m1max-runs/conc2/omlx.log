@@ -1,0 +1,4 @@
+omlx ready port=8010 server_pid=74976 load={ 5.47 5.45 5.14 }
+workload start label=omlx-0.8.8-hot4g url=http://127.0.0.1:8010 model=Muse-Glimmer-1.5-30B-oQ4e sessions=4 tasks=10 wall=1200.0s
+workload done elapsed=1109.672s requests=74 tokens=10357 decode_tps=10.97 events={'total': 1, 'by_kind': {'max_turns_reached': 1}}
+{"accepted": 8, "total": 10, "accepted_per_hour": 25.95, "out": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/grade.json"}

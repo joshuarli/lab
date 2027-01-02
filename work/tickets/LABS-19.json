@@ -1,0 +1,26 @@
+{
+ "capabilities": [],
+ "done_when": [
+  "Matched same-window LABS-17 queue (xinfer new build vs oMLX 0.8.8, N=4, 1200 s budget, load recorded): accepted tasks/hour, decode tok/s, TTFT, peak RSS, reliability events reported.",
+  "Gates green on the new build (sentry CPU stage3/4/5 + http 23; m1-max Metal stage3/4/5 incl. greedy-decode exactness)."
+ ],
+ "kind": "ticket",
+ "priority": "P0",
+ "problem": "LABS-17 exposed the server concurrent path as xinfer's gap at N=4: 1/10 accepted (2.95/hour) vs oMLX 18.33/hour; aggregate decode 2.65 vs 11.23 tok/s; TTFT median 97.9 vs 35.0 s. Instrumented probe: tool_calls-finished requests were never committed to the hot cache (session_accept only committed stop/length), so every continuation turn re-prefilled its full 1.3-7.6K prompt (matched=0 on all turn-2+ submits); prefill throughput is flat 71-74 tok/s across chunk sizes; 4-lane decode_batch reads 4x202K host logits rows per tick (195 ms/tick vs 181 greedy); boundary capture only ran when offset % block == 0, so tail-matched restores mid-block crashed commit with boundary-missing once commits were enabled.",
+ "recommendation": "Implemented 37189165 (commit hot blocks for tool_calls finishes; capture sliding-window ring rows at block ends so tail-matched restores do not miss boundaries) and 224dc6cc (decode_batch_impl need_logits + decode_batch_greedy: batched argmax, no host logits rows; Server.keep_logits default true, serve_glimmer false; stage3 metal greedy exactness). Probes: 4-lane decode 314 ms serial / 195 ms batch-logits / 181 ms greedy per tick at offset 1024; prefill 64/128/256 = 71/73/74 tok/s (flat; no chunk-size win, batched chunk stacking bounded to ~4%). Instrumented 150 s N=4: continuation submits matched 1131-1161 of 1296-2309 tokens (was 0), restore+submit ~20 ms, tokenize 45-80 ms, capture ~80 ms/block, commit 90-184 ms. Matched run: Pair A 24 GiB xinfer 2/10 = 10.80/h vs oMLX 6.81/h (both guard-killed at 25 GiB); Pair B 32 GiB xinfer 4/10 = 11.87/h vs oMLX 8/10 = 25.95/h. Next: mixed prefill+decode batched forward (share qmm weights between chunk rows and decode rows) and trim xinfer's ~3 GiB higher peak at N=4.",
+ "ref": {
+  "id": "LABS-19",
+  "repo": "joshuarli/lab"
+ },
+ "scope": [
+  "xinfer"
+ ],
+ "state": "closed",
+ "title": "P0: concurrent server path \u2014 prefix reuse across tool-call turns, block-end boundary capture, greedy batched decode",
+ "version": 2,
+ "resolution": "done",
+ "completion": {
+  "revision": "224dc6cc",
+  "verified": "m1-max matched LABS-17 queue with builds 37189165+224dc6cc (12:29-13:28Z, load1 2.3-6.3, noisy host: unrelated VM 4 CPU/20 GB + metadata_sync). Pair A 24 GiB cap: xinfer 2/10 accepted = 10.80/h (666.6 s, 37 req/32 completed/5 killed, 4105 tokens, decode 6.79 tok/s, TTFT median 25.5 s vs baseline 97.9 s, peak 25.0 GiB -> rss guard kill) vs oMLX 0.8.8 1/10 = 6.81/h (528.6 s, 32 req, 3613 tokens, decode 7.88, TTFT median 56.1 s, peak 25.0 GiB -> killed). Pair B 32 GiB cap (cap-free, labelled): xinfer 4/10 = 11.87/h (1213 s wall, 58 req/54 completed/4 budget aborted, 8111 tokens, decode 6.74, TTFT median 24.2 s, peak 29.0 GiB, no kill) vs oMLX 8/10 = 25.95/h (1109.7 s, 74 req all completed, 10357 tokens, decode 10.97, TTFT median 23.7 s, cached 223K tokens, peak 26.0 GiB). vs LABS-17 baseline xinfer 2.95/h: 4x accepted/hour, decode 2.65->6.74-6.79, TTFT 97.9->24.2-25.5 s, turns 24->37-58. Remaining gap: lockstep tick serializes prefill chunks and decode (oMLX continuous-batching mixes them: 253 vs 177 combined tok/s; next LABS-15 lever). Gates: sentry CPU stage3/4/5 + http 23 green; m1-max Metal stage3 (incl. greedy exactness) / stage4 / stage5 green. Evidence lab/evidence/refresh/2027-01-02-xinfer-concurrent-path-m1max.md (+json, raw runs 2027-01-02-xinfer-concurrent-m1max-runs/)."
+ }
+}

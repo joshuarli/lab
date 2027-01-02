@@ -887,6 +887,24 @@ xinfer's gap is the concurrent server path: serialized per-lane 64-token prefill
 14-15 tok/s single stream); next LABS-15 lever. LABS-17 closed (definition, independent grader
 with 25 self-test controls, matched run with accepted/hour reported).
 
+**LABS-19 concurrent-path fixes ran** (2027-01-02 12:29-13:28Z, m1-max matched queue; load1
+2.3-6.3 with an unrelated VM and metadata sync on the host; [evidence](../lab/evidence/refresh/2027-01-02-xinfer-concurrent-path-m1max.md)):
+`37189165` commits hot blocks for `tool_calls` finishes (continuation submits now restore
+1.1-1.2K matched tokens instead of re-prefilling the whole prompt: matched was 0 on every turn
+2+), generalizes boundary capture to block-end ring snapshots for any offset (fixes
+`boundary-missing` after tail-matched restores); `224dc6cc` adds greedy batched decode without
+host logits rows (stage3 metal exactness). **24 GiB cap pair**: both servers hit 25.0 GiB and the
+rss guard killed them — xinfer **2/10 accepted = 10.80/hour** (666.6 s, 37 turns, 4105 tokens,
+decode 6.79 tok/s, TTFT median 25.5 s, continuation 22.9 s vs 115.4 s baseline) vs oMLX **1/10 =
+6.81/hour** (528.6 s, 32 turns, 3613 tokens, decode 7.88, TTFT median 56.1 s). **32 GiB cap-free
+pair** (same window, labelled): xinfer **4/10 = 11.87/hour** (1213 s wall, 58 turns, 8111 tokens,
+decode 6.74, TTFT median 24.2 s, peak 29.0 GiB, 4 budget aborts) vs oMLX **8/10 = 25.95/hour**
+(1109.7 s, 74 turns, 10357 tokens, decode 10.97, TTFT median 23.7 s, cached 223K, peak 26.0 GiB).
+4x accepted/hour and 3x decode vs the LABS-17 xinfer baseline (2.95/h, 2.65 tok/s, 97.9 s TTFT).
+Remaining gap: lockstep tick serializes prefill chunk and decode (oMLX continuous-batching mixes
+them: 253 vs 177 combined tok/s); prefill throughput is flat 71-74 tok/s for chunk 64-256. Next
+LABS-15 lever: mixed prefill+decode batched forward + trimming xinfer's ~3 GiB higher N=4 peak.
+
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
 

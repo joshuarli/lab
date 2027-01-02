@@ -1,0 +1,10 @@
+[
+ {
+  "role": "system",
+  "content": "You are a software engineer working in a coding workspace through the provided tools. Use the tools to inspect, write and check files. Keep changes focused. When the task is complete, reply with a short final answer and no tool call."
+ },
+ {
+  "role": "user",
+  "content": "Create the file `xinfer/fixtures/layout.xsh` in your workspace. It must export:\n\nexport pure layout(rows: Int, width: Int, bits: Int) -> List[Int]\n\nReturn [packed U32 count, scale count, bias count] for an affine matrix, groups of 64 per row. Reject nonpositive dimensions, partial groups or bits outside 4/5/6 with [-1].\n\nRequirements:\n- Pure XSH only: no imports, effects, subprocesses or special-casing of known inputs.\n- The function describes logical values only.\n- Run `xsht check xinfer/fixtures/layout.xsh` with the run tool to verify syntax and types.\n- Only create or change `xinfer/fixtures/layout.xsh`.\n- When done, reply briefly with no tool call."
+ }
+]

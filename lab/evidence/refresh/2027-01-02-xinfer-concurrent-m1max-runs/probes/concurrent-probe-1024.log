@@ -1,0 +1,12 @@
+decode.logits.nb1.offset1024.ms_per_tick 77
+decode.logits.nb2.offset1024.ms_per_tick 145
+decode.logits.nb4.offset1024.ms_per_tick 195
+decode.greedy.nb1.offset1024.ms_per_tick 77
+decode.greedy.nb2.offset1024.ms_per_tick 135
+decode.greedy.nb4.offset1024.ms_per_tick 181
+prefill.chunk64.total2048_ms 28489
+prefill.chunk64.tok_per_s 71
+prefill.chunk128.total2048_ms 28030
+prefill.chunk128.tok_per_s 73
+prefill.chunk256.total2048_ms 27339
+prefill.chunk256.tok_per_s 74

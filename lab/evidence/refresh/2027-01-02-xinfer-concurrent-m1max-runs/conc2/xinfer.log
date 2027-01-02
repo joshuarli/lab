@@ -1,0 +1,5 @@
+xsht check: 1 file in 0.33s (thread time by stage: discover 0.00s, load 0.02s, check 0.19s, lower 0.12s)
+xinfer ready port=8077 server_pid=65035 load={ 4.60 5.35 4.59 }
+workload start label=xinfer-hot4096-b512-s4 url=http://127.0.0.1:8077 model=Muse-Glimmer-1.5-30B-oQ4e sessions=4 tasks=10 wall=1200.0s
+workload done elapsed=1213.297s requests=58 tokens=8111 decode_tps=6.74 events={'total': 10, 'by_kind': {'budget_abort': 4, 'max_turns_reached': 1, 'request_aborted_budget': 4, 'tool_error': 1}}
+{"accepted": 4, "total": 10, "accepted_per_hour": 11.87, "out": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/xinfer/grade.json"}

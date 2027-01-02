@@ -1,0 +1,288 @@
+{
+ "schema": 1,
+ "kind": "labs17-workload-grade",
+ "tasks_file": "/Users/josh/repos/lab/.work/wt/xinfer-levers/lab/evidence/refresh/2027-01-02-xinfer-workload-tasks.json",
+ "workspaces": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces",
+ "backend": "native",
+ "tools": {
+  "backend": "native",
+  "sandbox_exec": true,
+  "toolbin": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/xinfer-native/xsh/target/release",
+  "tools_sha256": {
+   "xsh": "94535a888543a48b4720daf5a80065cf0e12d27c18b5637a89d4579824193142",
+   "xsht": "48b9b41cc04923df5a4bd1dd9cbc338a393ab7050aad7c7a82b6efe5a4955771"
+  },
+  "tool_lib": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/xinfer-native/mlx/lib"
+ },
+ "oracle": {
+  "public_and_fresh_rows": {
+   "heads": 18,
+   "layout": 42,
+   "unpack": 22,
+   "visible": 18,
+   "layers": 14
+  },
+  "fresh_seed": "36a7fc1337e4e1f6a2579906a5c4af94dad40ebeff942c312044363003aced46"
+ },
+ "tasks": [
+  {
+   "id": "heads-write",
+   "unit": "heads",
+   "file": "xinfer/fixtures/heads.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/heads-write",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 346,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "layout-repair",
+   "unit": "layout",
+   "file": "xinfer/fixtures/layout.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/layout-repair",
+   "accepted": false,
+   "reason": "layout: incorrect result on 21/42 rows, first index 0",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 344,
+    "check": true,
+    "run": true,
+    "oracle": false,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "unpack-write",
+   "unit": "unpack",
+   "file": "xinfer/fixtures/unpack.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/unpack-write",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 782,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "visible-repair",
+   "unit": "visible",
+   "file": "xinfer/fixtures/visible.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/visible-repair",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 278,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "layers-write",
+   "unit": "layers",
+   "file": "xinfer/fixtures/layers.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/layers-write",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 331,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "heads-repair",
+   "unit": "heads",
+   "file": "xinfer/fixtures/heads.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/heads-repair",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 318,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "layout-write",
+   "unit": "layout",
+   "file": "xinfer/fixtures/layout.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/layout-write",
+   "accepted": false,
+   "reason": "layout: incorrect result on 21/42 rows, first index 0",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 389,
+    "check": true,
+    "run": true,
+    "oracle": false,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "unpack-repair",
+   "unit": "unpack",
+   "file": "xinfer/fixtures/unpack.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/unpack-repair",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 790,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "visible-write",
+   "unit": "visible",
+   "file": "xinfer/fixtures/visible.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/visible-write",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 382,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  },
+  {
+   "id": "layers-repair",
+   "unit": "layers",
+   "file": "xinfer/fixtures/layers.xsh",
+   "workspace": "/Users/josh/repos/lab/.work/wt/xinfer-levers/.work/tmp/workload/conc2/omlx/workspaces/layers-repair",
+   "accepted": true,
+   "reason": "",
+   "checks": {
+    "present": true,
+    "size": true,
+    "bytes": 430,
+    "check": true,
+    "run": true,
+    "oracle": true,
+    "sandbox": true
+   }
+  }
+ ],
+ "accepted": 8,
+ "total": 10,
+ "accepted_rate": 0.8,
+ "run": {
+  "label": "omlx-0.8.8-hot4g",
+  "base_url": "http://127.0.0.1:8010",
+  "model": "Muse-Glimmer-1.5-30B-oQ4e",
+  "elapsed_s": 1109.672,
+  "budget_exhausted": false,
+  "metrics": {
+   "requests": 74,
+   "completed_requests": 74,
+   "failed_requests": 0,
+   "aborted_requests": 0,
+   "interrupted_requests": 0,
+   "prompt_tokens_total": 270461,
+   "completion_tokens_total": 10357,
+   "reported_cached_tokens_total": 223474,
+   "tokens_source": {
+    "usage": 74,
+    "deltas_fallback": 0
+   },
+   "ttft_ms": {
+    "median": 23707.5,
+    "p90": 60287.7,
+    "min": 1876.5,
+    "max": 104559.0,
+    "n": 74
+   },
+   "ttft_ms_first_turn": {
+    "median": 18314.2,
+    "p90": 72186.4,
+    "min": 3714.7,
+    "max": 88020.1,
+    "n": 10
+   },
+   "ttft_ms_continuation": {
+    "median": 23707.5,
+    "p90": 58514.9,
+    "min": 1876.5,
+    "max": 104559.0,
+    "n": 64
+   },
+   "decode": {
+    "definition": "sum(max(completion_tokens-1,0)) / union of [first_delta, end] intervals across completed streaming requests",
+    "tokens": 10283,
+    "wall_s": 937.151,
+    "agg_decode_tps": 10.97
+   },
+   "effective": {
+    "definition": "completion_tokens / union of [request start, request end] active intervals",
+    "wall_s": 1109.51,
+    "tps": 9.33
+   },
+   "wall_tps": 9.33,
+   "tool_calls": 66,
+   "tool_exec_ms_total": 4440.4,
+   "peak_rss_kb": 27262976,
+   "peak_rss_mb": 26624.0,
+   "rss_sampler": "footprint",
+   "reliability_events": {
+    "total": 1,
+    "by_kind": {
+     "max_turns_reached": 1
+    }
+   }
+  },
+  "reliability_events": {
+   "total": 1,
+   "by_kind": {
+    "max_turns_reached": 1
+   }
+  },
+  "task_states": {
+   "heads-write": "max_turns",
+   "layout-repair": "done",
+   "unpack-write": "done",
+   "visible-repair": "done",
+   "layers-write": "done",
+   "heads-repair": "done",
+   "layout-write": "done",
+   "unpack-repair": "done",
+   "visible-write": "done",
+   "layers-repair": "done"
+  },
+  "peak_rss_kb": 27262976,
+  "peak_rss_mb": 26624.0
+ },
+ "accepted_per_hour": 25.95
+}
