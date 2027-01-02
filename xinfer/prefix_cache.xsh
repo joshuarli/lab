@@ -1061,23 +1061,40 @@ proc plan_bound(store: Store) -> Result[BoundPlan, Error] {
   Ok(BoundPlan(store: s, evicted: evicted))
 }
 
-proc restore_entry_file(root: FsRoot, cfg: glimmer.Config, store: Store, hash: Str) -> Bool {
-  match store.entries.get(hash) {
+# Entries kept in Store.entries hold block metadata only; a block's layer payload bytes live in
+# its file and are read back only when a restore needs them (keeping every persisted block's
+# payload in memory cost ~26 MiB per block: ~2.3 GiB for a 90-block session).
+proc entry_meta(entry: Entry) -> Entry {
+  let empty: List[LayerData] = []
+  Entry(hash: entry.hash, parent: entry.parent, tokens: entry.tokens, full: empty, tail: empty,
+        seq: entry.seq, bytes: entry.bytes)
+}
+
+proc entry_with_payload(store: Store, cfg: glimmer.Config, hash: Str) -> Result[Entry, Error] {
+  let meta = match store.entries.get(hash) {
+    Err(_) => {
+      return Err(error.failure("cache-entry"))
+    },
+    Ok(value) => value
+  }
+  let path = block_rel(store, hash)?
+  let payload = read_payload(store, path, hash, cfg)?
+  Ok(Entry(hash: meta.hash, parent: meta.parent, tokens: meta.tokens, full: payload.full,
+           tail: payload.tail, seq: meta.seq, bytes: meta.bytes))
+}
+
+proc restore_entry_file(root: FsRoot, cfg: glimmer.Config, store: Store, entry: Entry) -> Bool {
+  let payload = BlockPayload(version: BLOCK_VERSION, hash: entry.hash, parent: entry.parent,
+                             model_id: store.model_id, tokens: entry.tokens, full: entry.full,
+                             tail: entry.tail, seq: entry.seq)
+  match encode_payload(cfg, payload) {
     Err(_) => false,
-    Ok(entry) => {
-      let payload = BlockPayload(version: BLOCK_VERSION, hash: entry.hash, parent: entry.parent,
-                                 model_id: store.model_id, tokens: entry.tokens, full: entry.full,
-                                 tail: entry.tail, seq: entry.seq)
-      match encode_payload(cfg, payload) {
+    Ok(encoded) => {
+      match block_rel(store, entry.hash) {
         Err(_) => false,
-        Ok(encoded) => {
-          match block_rel(store, hash) {
-            Err(_) => false,
-            Ok(path) => match root.write_atomic(path, encoded) {
-              Err(_) => false,
-              Ok(_) => true
-            }
-          }
+        Ok(path) => match root.write_atomic(path, encoded) {
+          Err(_) => false,
+          Ok(_) => true
         }
       }
     }
@@ -1187,9 +1204,9 @@ proc recover(store: Store, cfg: glimmer.Config) -> Result[Store, Error] {
       continue
     }
     s.pool = published
+    let empty: List[LayerData] = []
     let entry = Entry(hash: payload.hash, parent: payload.parent, tokens: payload.tokens,
-                      full: payload.full, tail: payload.tail, seq: payload.seq,
-                      bytes: 0)
+                      full: empty, tail: empty, seq: payload.seq, bytes: 0)
     s.entries = s.entries.set(payload.hash, entry)
     s.block_ids = s.block_ids.set(payload.hash, new_id)
     if payload.seq > s.clock {
@@ -1384,6 +1401,16 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
   }
   let all_hot = use_hot and hot_count == hashes.len()
   let per_block = use_hot and !all_hot
+  var disk_entries: Map[Str, Entry] = map.empty()
+  if !all_hot {
+    for idx in range(hashes.len()) {
+      if !hot_flags.get(idx)? {
+        let hash = hashes.get(idx)?
+        let entry = entry_with_payload(store, cfg, hash)?
+        disk_entries = disk_entries.set(hash, entry)
+      }
+    }
+  }
   var promo_full: Map[Str, List[HotLayer]] = map.empty()
   var promo_tail: Map[Str, List[HotLayer]] = map.empty()
   var layers: List[generation.LayerCache] = []
@@ -1417,7 +1444,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
         var key_parts: List[Bytes] = []
         var value_parts: List[Bytes] = []
         for hash in hashes {
-          let entry = match store.entries.get(hash) {
+          let entry = match disk_entries.get(hash) {
             Err(_) => {
               return Err(error.failure("cache-entry"))
             },
@@ -1444,7 +1471,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
             key_parts += [item.keys]
             value_parts += [item.values]
           } else {
-            let entry = match store.entries.get(hash) {
+            let entry = match disk_entries.get(hash) {
               Err(_) => {
                 return Err(error.failure("cache-entry"))
               },
@@ -1487,7 +1514,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
         while cursor > 0 and collected < window {
           cursor -= 1
           let hash = hashes.get(cursor)?
-          let entry = match store.entries.get(hash) {
+          let entry = match disk_entries.get(hash) {
             Err(_) => {
               return Err(error.failure("cache-entry"))
             },
@@ -1533,7 +1560,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
               block_value_rows = [item.values] + block_value_rows
               collected += item.positions
             } else {
-              let entry = match store.entries.get(hash) {
+              let entry = match disk_entries.get(hash) {
                 Err(_) => {
                   return Err(error.failure("cache-entry"))
                 },
@@ -1613,7 +1640,7 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
             }
           }
           if !present {
-            let entry = match store.entries.get(hash) {
+            let entry = match disk_entries.get(hash) {
               Err(_) => {
                 return Err(error.failure("cache-entry"))
               },
@@ -1713,7 +1740,7 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
   for i in range(prepared.len()) {
     let entry = prepared.get(i)?.entry
     let id = ids.get(cached_blocks + i)?
-    entries = entries.set(entry.hash, entry)
+    entries = entries.set(entry.hash, entry_meta(entry))
     block_ids = block_ids.set(entry.hash, id)
     candidate.disk_bytes += entry.bytes
     candidate.stored += 1
@@ -1752,8 +1779,16 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
     return Err(error.failure("cache-write"), cause: cause)
   }
   var removed_old: List[Str] = []
+  var removed_payloads: Map[Str, Entry] = map.empty()
   for hash in planned.evicted {
     let path = block_rel(store, hash)?
+    # Read the evicted block's payload before removing it so a later removal failure can restore it.
+    match entry_with_payload(store, cfg, hash) {
+      Err(_) => (),
+      Ok(entry) => {
+        removed_payloads = removed_payloads.set(hash, entry)
+      }
+    }
     match store.root.remove(path) {
       Err(cause) => {
         for new_hash in written {
@@ -1764,7 +1799,13 @@ export proc commit(store: Store, cfg: glimmer.Config, tokens: List[Int], cache: 
           }
         }
         for old_hash in removed_old {
-          let _restored = restore_entry_file(store.root, cfg, store, old_hash)
+          let entry = match removed_payloads.get(old_hash) {
+            Err(_) => {
+              continue
+            },
+            Ok(value) => value
+          }
+          let _restored = restore_entry_file(store.root, cfg, store, entry)
         }
         return Err(error.failure("cache-remove"), cause: cause)
       },
