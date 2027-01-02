@@ -779,8 +779,9 @@ block size is the lever (block 512: 2K 3.64 s / 16K 8.28 s; block 64: 2K 1.03 s;
 0.98 s). XSH native-lex PR #1958 admits Tensor handles as compiled values: `glimmer.xsh` went
 4/36 -> 18/36 procs compiled; remaining gates (Float params/results, map.empty/set, rest params,
 typed matches) are the XSH side's next lane. Marrow stays bounded; Puli secondary; Glimmer
-default. Open fronts: block-size default in the server config, hot device-resident block cache,
-oMLX concurrency rerun on m1-max, 128K arm on m1-max, reliability re-run. Sentry numbers
+default. HTTP serve path wired to the prefix cache (0c5d20de) with block 64 default (`cache_block`,
+`cache_blocks` argv). Open fronts: hot device-resident block cache, oMLX concurrency rerun on
+m1-max, 128K arm on m1-max, reliability re-run. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.
