@@ -980,3 +980,20 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   batched path still scales n=1 -> n=2 under contention (1.3x). A clean m1-max concurrency
   table (n=1/2/4, xinfer vs oMLX 0.8.8 with matched cache state) needs a quiet window on
   m1-max. Evidence: `2027-01-02-xinfer-conc-m1max-load24.log`.
+
+
+### 2027-01-02 — HTTP serve path uses the prefix cache (block 64 default) — `0c5d20de`
+
+- Worker lane `xinfer HTTP prefix-cache wiring` landed `0c5d20de`: `prefix_cache.Session`
+  gained `session_tick_guarded` (shared `session_accept` owns boundary capture, commit and
+  `retire_replaced`), `http_transport.Hub` carries an optional session, `hub_cached(hub, store)`
+  attaches a store, `handle_head` submits through `session_submit`, `hub_step` ticks through the
+  session (guarded or not) and syncs `h.server`/`h.session` after `cancel`; `serve_glimmer`
+  opens a store under `cache-store/` with argv `cache_block` (default 64; 0 disables) and
+  `cache_blocks` (default 512; `max_persisted = max_blocks`), mapping `hub_step` events as
+  before. README updated. Gates (sentry CPU): `http_transport_test` 23 scenarios / 23 exact
+  checks + new cached-hub identity, stage3/4/5 CPU, glimmer suite — all pass (captain re-ran
+  http_transport_test and stage5 cpu on the merged tree).
+- With block 64 the warm 2K session probe matched 2240/2261 (first token 1.03 s on m1-max, vs
+  3.64 s at block 512, oMLX 0.54 s). An over-HTTP warm measurement on m1-max (serve_glimmer +
+  two identical requests) is the next check when the host is quiet.
