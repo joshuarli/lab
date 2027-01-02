@@ -869,3 +869,19 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   matches — then `graph`/`forward_cached` compile. Advice to the lane: use LAYERS=52
   (`decode_profile.xsh gpu 52 full`, build ~25-30 ms) for visible deltas; patch is against the
   pinned tarball extraction, not xsh master.
+
+
+### 2027-01-02 — m1-max 16K with in-place KV buffers: decode 2.78 -> 11.27 tok/s (beats plain MLX BF16 10.0)
+
+- m1-max, `real_speed.sh xinfer`, 16K chunk 64, 32 tokens, in-place buffers (75a99e6c):
+  **prefill 67.3 tok/s (242.95 s), decode 11.27 tok/s (2.839 s)**, peak RSS 18432 MB.
+  Before the in-place buffers on m1-max (head-first concat): 60.7 / 2.78. Plain MLX BF16 on
+  m1-max (same session, chunk 64): 73.5 / 10.0. So on m1-max xinfer goes from 83% prefill /
+  28% decode of MLX to **92% prefill / 113% decode** — the per-step O(context) KV concat was
+  the whole decode gap on M1 Max (where bf16 is emulated and the copy cost dominated), and it
+  also cost prefill (each chunk concatenated the growing full-attention cache). Probe logits
+  identical to the previous m1-max 16K run (106017 -9.625, 108048 -8.6875, 108746 -7.15625):
+  numerically identical.
+- A 32K arm on m1-max is running to check the long-context shape; the sentry numbers (17.2 tok/s
+  at 16K, 14.06 at 32K, 14.08 at 64K, 7.05 at 128K with concat) predate this change and are
+  expected to be substantially better now (they are not re-measured: sentry is non-inference).
