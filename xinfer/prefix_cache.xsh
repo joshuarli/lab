@@ -134,7 +134,6 @@ const BLOCK_VERSION = 1
 const FIXED_HEADER_BYTES = 125
 const LAYER_DESC_BYTES = 31
 const CHECKSUM_BYTES = 64
-const TENSOR_CHUNK_POSITIONS = 64
 
 ## Digest over the model name, config text and quantization text.
 export pure identity_of(model: Str, config_text: Str, quant_text: Str) -> Str {
@@ -167,10 +166,6 @@ pure raw_digest(text: Str) -> Result[Bytes, Error] {
     return Err(error.failure("header"))
   }
   bytes.from_ints([f"0x{text.byte_slice(i * 2, length: 2)}".parse_int()? for i in range(32)])
-}
-
-pure smaller(a: Int, b: Int) -> Int {
-  if a < b { a } else { b }
 }
 
 pure dir_rel(store: Store) -> Result[RelPath, Error] {
@@ -225,30 +220,14 @@ proc max_block_bytes(cfg: glimmer.Config, block_size: Int) -> Result[Int, Error]
   Ok(header + positions * width * 8 + CHECKSUM_BYTES)
 }
 
-proc pack_f32_list(values: List[Float]) -> Result[Bytes, Error] {
-  var parts: List[Bytes] = []
-  for value in values {
-    parts += [bytes.pack_float(value, "binary32", "little")?]
-  }
-  Ok(bytes.concat(parts))
-}
-
 proc tensor_le_bytes(source: Tensor, start: Int, count: Int) -> Result[Bytes, Error] {
   if start < 0 or count < 1 {
     return Err(error.failure("cache-shape"))
   }
-  var parts: List[Bytes] = []
-  var offset = 0
-  while offset < count {
-    let stop = smaller(offset + TENSOR_CHUNK_POSITIONS, count)
-    let piece = tensor.slice(source, 0, start + offset, start + stop)?
-    let piece32 = if tensor.dtype(piece)? == "f32" { piece } else { tensor.astype(piece, "f32")? }
-    tensor.eval(piece32)?
-    let values = tensor.read_f32(piece32)?
-    parts += [pack_f32_list(values)?]
-    offset = stop
-  }
-  Ok(bytes.concat(parts))
+  let piece = tensor.slice(source, 0, start, start + count)?
+  let piece32 = if tensor.dtype(piece)? == "f32" { piece } else { tensor.astype(piece, "f32")? }
+  tensor.eval(piece32)?
+  tensor.to_le_bytes(piece32)
 }
 
 proc descriptor_bytes(cfg: glimmer.Config, layer: LayerData, kind: Int) -> Result[Bytes, Error] {

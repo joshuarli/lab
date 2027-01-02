@@ -104,9 +104,9 @@ the gate).
 
 | Front | Measurement | xinfer (chunk 64/512) | plain MLX BF16 | oMLX 0.8.8 (reference) | Target |
 |---|---|---|---|---|---|
-| Prefill cold | tok/s at 2K/8K/16K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
-| TTFT warm (prefix cache hit) | seconds to first token | pending (in-process cache path exists) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
-| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
+| Prefill cold | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 456.9/444.0 (compiled centered norm; 286.6 before), 2K: 320.8 (c64) / 650.3 (c512), 32K: 376.1, 128K: 402.9 | 16K: 420.2, 2K: 624.2 (c64) / 630.2 (c512), 32K: 485.6, 128K: 449.3 | 16K: 502.96 (suffix, 2048 cached), 2K: 293 (first request incl. kernel warm-up) | ≥ oMLX |
+| TTFT warm (prefix cache hit) | seconds to first token | 2K: 0.80-0.90 s (in-process `prefix_cache` session, block 512: 2048 of 2261 restored, 213 prefilled; tokens equal to cold; capture cost dominated the cold run — see 2027-01-02 capture note) | — | 2K: 0.37 s (2259 cached), 8K: 0.32 s (8259 cached), 16K: 1.31 s (16359 cached) | ≥ oMLX |
+| Decode | tok/s at 2K/8K/16K/32K/64K/128K | 16K: 17.2 (in-graph GPU argmax + compiled q/k norm; 15.1 before), 2K: 9.6 (c64) / 8.9 (c512; not re-run since), 32K: 14.1, 128K: 6.39 (not re-run since) | 16K: 21.1, 2K: 17.5 (c64) / 24.2 (c512), 32K: 19.9, 128K: 19.7 | 16K: 23.9 cold / 27.2 warm, 2K: 28.8 warm, 8K: 15.2 cold / 28.1 warm (generation tok/s, 16 tokens) | ≥ oMLX |
 | Concurrency | decode/prefill at 1/2/4 slots | pending | pending | pending | ≥ oMLX |
 | Memory | total footprint, wired, swap | 16K: 18.4 GB, 128K: 22.5 GB | 16K: 19.5 GB, 128K: 21.5 GB | 17 GB idle after 16K (engine 15.93 GB loaded + 4 GB hot cache) | ≤ oMLX |
 | Reliability | multi-turn tools, cancellation, cache restore | deliverables 2026-12-28 + obligations 2027-01-01 | — | upstream Glimmer profile (pinned); not re-run here | equal or better |
@@ -581,3 +581,40 @@ number needs a prefix-disjoint prompt; not run (efficiency rule).
   all pass. Evidence:
   `2027-01-02-xinfer-speed-xinfer-16k-rmscompiled-sentry.{jsonl,log}`,
   `2027-01-02-xinfer-micro-ops.xsh`.
+
+
+### 2027-01-02 — lane B: 32K arm (exact) and the prefix-cache serving path's capture cost
+
+- **32K arm (sentry, chunk 64, 32 greedy tokens):** prompt 32861 tokens. xinfer prefill 376.1 tok/s
+  (87.37 s), decode 14.06 tok/s (2.276 s), peak RSS 19456 MB; 32/32 tokens exact, largest logit
+  difference 0.000 against same-host plain MLX BF16 (485.6 tok/s prefill / 19.9 tok/s decode,
+  peak 19456 MB). Decode is now 14.1 tok/s at 32K vs 17.2 at 16K: the sliding window is 2048 so
+  attention cost no longer grows, but the full-attention layers' KV concat/slice and sdpa over
+  32K keys grow; prefill is host-load noisy (376 vs 444-457 at 16K). Evidence:
+  `2027-01-02-xinfer-speed-{xinfer,mlx-bf16}-32k-sentry.*`; `glimmer_real_speed.py` gained 32k
+  (2180 filler repeats) and 64k (4365) cases with chunk 64.
+- **Warm 2K through `prefix_cache` session (`warm_probe.xsh`, in-process, real model, block 512,
+  chunk 64, 8 tokens):** cold request commits 4 blocks of 512; warm request matches 2048 of 2261
+  tokens, restores them, prefills the remaining 213 (4 chunks), first token at 0.90 s (0.37 s in
+  a second run's b-file: first prefill chunk 369 ms, then 158/157/124 ms, first decode tick 93 ms,
+  decode 92-100 ms/token), warm tokens equal cold tokens. `tokens_equal true`.
+- **Capture cost (found by per-tick timing):** in the cold run the ticks that land on a block
+  boundary take 3.7 s (offset 512), 6.6 s (1024), 10.0 s (1536) — the rest of a 64-token chunk
+  takes 130-180 ms. `prefix_cache.capture` reads the sliding layers' whole window through
+  `tensor_le_bytes`, which sliced 64 positions at a time, cast bf16 to f32, copied 32-bit floats
+  into XSH lists and re-packed them (`bytes.pack_float` per value). On the real model this costs
+  many seconds per block boundary and would dominate any long prompt with the cache enabled.
+  Fix: `tensor.to_le_bytes(input)` host op reads the evaluated array's raw element bytes in one
+  call (f32/u32/bf16, logical row-major order over the live strides), `prefix_cache.tensor_le_bytes`
+  slices once and calls it; block format unchanged (f32 payload), dead chunking helpers removed.
+  Probe `2027-01-02-xinfer-tole-probe.xsh`: f32 bytes equal the old per-float packing, bf16
+  round trip exact, transposed (strided) order equal.
+- **Warm 2K after the fix:** cold first token 5.78 s (was 42.4-44.7 s), cold total 6.96 s (was
+  47.8-50.4 s); boundary capture ticks 174/201/234/267 ms at offsets 512/1024/1536/2048 (was
+  3.1-3.7 s / 6.1-6.6 s / ~10 s), commit tick at close 651 ms (was ~5 s). Warm request (2048 of
+  2261 matched, 213 prefilled in 4 chunks of 64) first token 0.96 s: four prefill ticks
+  199/167/178/222 ms, first decode tick 184 ms; decode ticks 116-184 ms; tokens equal cold.
+  Gates: glimmer-bf16, tensor-sdpa, memory-guard, ceiling, template/protocol vectors, stage5
+  (server-restart, hot-equivalence, ssd-equivalence) all pass. Evidence:
+  `2027-01-02-xinfer-warm-probe.xsh`, `2027-01-02-xinfer-warm2k-sentry.log` (after),
+  `2027-01-02-xinfer-warm2k-before-sentry.log` (before).

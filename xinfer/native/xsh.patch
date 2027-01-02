@@ -26,10 +26,10 @@ index 1446d91..ff6b066 100644
 @@ -237,0 +245 @@ mod tests {
 +                ManagedResource::Tensor,
 diff --git a/crates/xsh-registry/src/runtime_op.rs b/crates/xsh-registry/src/runtime_op.rs
-index dcd5109..8544015 100644
+index dcd5109..d454e0e 100644
 --- a/crates/xsh-registry/src/runtime_op.rs
 +++ b/crates/xsh-registry/src/runtime_op.rs
-@@ -955,0 +956,42 @@ pub enum RuntimeOp {
+@@ -955,0 +956,43 @@ pub enum RuntimeOp {
 +    TensorFromF32,
 +    TensorAdd,
 +    TensorEval,
@@ -39,6 +39,7 @@ index dcd5109..8544015 100644
 +    TensorFromU32,
 +    TensorFromLeBytes,
 +    TensorReadU32,
++    TensorToLeBytes,
 +    TensorShape,
 +    TensorDtype,
 +    TensorDevice,
@@ -73,12 +74,12 @@ index dcd5109..8544015 100644
 +    TensorRmsNorm,
 +    TensorSdpaWindowed,
 diff --git a/crates/xsh-registry/src/signature/docs.rs b/crates/xsh-registry/src/signature/docs.rs
-index 92e0ca3..5276276 100644
+index 92e0ca3..3cc1996 100644
 --- a/crates/xsh-registry/src/signature/docs.rs
 +++ b/crates/xsh-registry/src/signature/docs.rs
 @@ -194,0 +195 @@ fn module_docs(module: &str) -> ApiDocs {
 +        "tensor" => ("Experimental MLX CPU tensors.", "Handles belong to one evaluator. Close invalidates aliases."),
-@@ -737,0 +739,41 @@ fn function_doc(module: &str, function: &str) -> Option<DocRow> {
+@@ -737,0 +739,42 @@ fn function_doc(module: &str, function: &str) -> Option<DocRow> {
 +        ("tensor", "from_f32") => Some(("Copy finite FP32 values.", "Supply positive dimensions, an explicit cpu or gpu device and exactly the dimension product in values.", &["tensor"])),
 +        ("tensor", "from_u32") => Some(("Copy unsigned 32-bit words.", "Supply positive dimensions, an explicit cpu or gpu device, values from 0 to 4294967295 and exactly the dimension product.", &["tensor"])),
 +        ("tensor", "from_le_bytes") => Some(("Copy little-endian tensor bytes.", "Accepts u32, f32, f16 and bf16 with exact count times element width; device is cpu or gpu.", &["tensor"])),
@@ -119,12 +120,13 @@ index 92e0ca3..5276276 100644
 +        ("tensor", "eval") => Some(("Evaluate the tensor.", "CPU or GPU evaluation waits for the array to be ready.", &["tensor"])),
 +        ("tensor", "read_f32") => Some(("Copy FP32 values to a list.", "Requires explicit eval, f32 dtype and finite values.", &["tensor"])),
 +        ("tensor", "read_u32") => Some(("Copy u32 words to a list.", "Requires explicit eval and u32 dtype.", &["tensor"])),
++        ("tensor", "to_le_bytes") => Some(("Raw little-endian element bytes.", "Requires explicit eval; f32, u32 or bf16 storage in row-major logical order.", &["tensor"])),
 +        ("tensor", "close") => Some(("Release the handle.", "Closing a second time fails.", &["tensor"])),
 diff --git a/crates/xsh-registry/src/signature/modules.rs b/crates/xsh-registry/src/signature/modules.rs
-index 12b104a..5b3c155 100644
+index 12b104a..c3a28eb 100644
 --- a/crates/xsh-registry/src/signature/modules.rs
 +++ b/crates/xsh-registry/src/signature/modules.rs
-@@ -198,0 +199,102 @@ pub(in crate::signature) fn build_api_spec() -> ApiSpec {
+@@ -198,0 +199,104 @@ pub(in crate::signature) fn build_api_spec() -> ApiSpec {
 +            ModuleEntry {
 +                name: "tensor",
 +                sig: module_sig(vec![
@@ -224,6 +226,8 @@ index 12b104a..5b3c155 100644
 +                        result(Type::List(Box::new(Type::Float))), false, RuntimeOp::TensorRead)),
 +                    ("read_u32", sig(vec![param("input", Type::Tensor)],
 +                        result(Type::List(Box::new(Type::Int))), false, RuntimeOp::TensorReadU32)),
++                    ("to_le_bytes", sig(vec![param("input", Type::Tensor)],
++                        result(Type::Bytes), false, RuntimeOp::TensorToLeBytes)),
 +                    ("close", sig(vec![param("input", Type::Tensor)], result(Type::Unit), false, RuntimeOp::TensorClose)),
 +                ]),
 +            },
@@ -364,14 +368,14 @@ index 5b220f6..bf688eb 100644
 @@ -1746,0 +1751 @@ pub(super) fn lowered_binding_for_kind(value: &LoweredValue, kind: LoweredType)
 +        | (LoweredType::Tensor, LoweredValue::Tensor(_))
 diff --git a/src/runtime/eval/lowered_run.rs b/src/runtime/eval/lowered_run.rs
-index 5e70e1e..fb680b6 100644
+index 5e70e1e..d05ed12 100644
 --- a/src/runtime/eval/lowered_run.rs
 +++ b/src/runtime/eval/lowered_run.rs
 @@ -4581 +4581 @@ fn lowered_fs_root_dir<'a>(
 -        super::HostCapability::File(_) | super::HostCapability::Map(_) | super::HostCapability::Lock(_) | super::HostCapability::Sqlite(_) | super::HostCapability::Socket(_) => {
 +        super::HostCapability::File(_) | super::HostCapability::Map(_) | super::HostCapability::Lock(_) | super::HostCapability::Tensor(_) | super::HostCapability::Sqlite(_) | super::HostCapability::Socket(_) => {
 @@ -8436,0 +8437,11 @@ impl Evaluator {
-+            callable; RuntimeOp::TensorFromF32 | RuntimeOp::TensorFromU32 | RuntimeOp::TensorFromLeBytes | RuntimeOp::TensorLoadSafetensors | RuntimeOp::TensorAdd | RuntimeOp::TensorSub | RuntimeOp::TensorMul | RuntimeOp::TensorDiv | RuntimeOp::TensorMatmul | RuntimeOp::TensorScale | RuntimeOp::TensorAstype | RuntimeOp::TensorReshape | RuntimeOp::TensorTranspose | RuntimeOp::TensorBroadcastTo | RuntimeOp::TensorSlice | RuntimeOp::TensorConcatenate | RuntimeOp::TensorNegative | RuntimeOp::TensorExp | RuntimeOp::TensorLog | RuntimeOp::TensorSqrt | RuntimeOp::TensorRsqrt | RuntimeOp::TensorRepeat | RuntimeOp::TensorTanh | RuntimeOp::TensorSigmoid | RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax | RuntimeOp::TensorDequantize | RuntimeOp::TensorQuantizedMatmul | RuntimeOp::TensorSdpa | RuntimeOp::TensorSdpaWindowed | RuntimeOp::TensorRope | RuntimeOp::TensorCenteredRmsNorm | RuntimeOp::TensorRmsNorm | RuntimeOp::TensorEval | RuntimeOp::TensorShape | RuntimeOp::TensorDtype | RuntimeOp::TensorDevice | RuntimeOp::TensorRead | RuntimeOp::TensorReadU32 | RuntimeOp::TensorClose | RuntimeOp::TensorCloseIfOpen => {
++            callable; RuntimeOp::TensorFromF32 | RuntimeOp::TensorFromU32 | RuntimeOp::TensorFromLeBytes | RuntimeOp::TensorLoadSafetensors | RuntimeOp::TensorAdd | RuntimeOp::TensorSub | RuntimeOp::TensorMul | RuntimeOp::TensorDiv | RuntimeOp::TensorMatmul | RuntimeOp::TensorScale | RuntimeOp::TensorAstype | RuntimeOp::TensorReshape | RuntimeOp::TensorTranspose | RuntimeOp::TensorBroadcastTo | RuntimeOp::TensorSlice | RuntimeOp::TensorConcatenate | RuntimeOp::TensorNegative | RuntimeOp::TensorExp | RuntimeOp::TensorLog | RuntimeOp::TensorSqrt | RuntimeOp::TensorRsqrt | RuntimeOp::TensorRepeat | RuntimeOp::TensorTanh | RuntimeOp::TensorSigmoid | RuntimeOp::TensorSum | RuntimeOp::TensorMax | RuntimeOp::TensorArgmax | RuntimeOp::TensorDequantize | RuntimeOp::TensorQuantizedMatmul | RuntimeOp::TensorSdpa | RuntimeOp::TensorSdpaWindowed | RuntimeOp::TensorRope | RuntimeOp::TensorCenteredRmsNorm | RuntimeOp::TensorRmsNorm | RuntimeOp::TensorToLeBytes | RuntimeOp::TensorEval | RuntimeOp::TensorShape | RuntimeOp::TensorDtype | RuntimeOp::TensorDevice | RuntimeOp::TensorRead | RuntimeOp::TensorReadU32 | RuntimeOp::TensorClose | RuntimeOp::TensorCloseIfOpen => {
 +                self.service_pending_signal(span)?;
 +                let result = self.tensor_call(op, &values.0);
 +                return Ok(ControlFlow::Continue(match result {

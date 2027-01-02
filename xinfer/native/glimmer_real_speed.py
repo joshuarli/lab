@@ -25,14 +25,14 @@ FILLER = " The quick brown fox jumps over the lazy dog 0123456789."
 
 def write_cases(out: Path, only: set[str] | None = None) -> None:
     cases = []
-    for name, repeats in (("2k", 140), ("8k", 540), ("16k", 1080), ("128k", 8600)):
+    for name, repeats in (("2k", 140), ("8k", 540), ("16k", 1080), ("32k", 2180), ("64k", 4365), ("128k", 8600)):
         if only is not None and name not in only:
             continue
         content = "Read this and reply with the last word:\n" + FILLER * repeats
         body = {"model": "Muse-Glimmer-1.5-30B-oQ4e", "messages": [{"role": "user", "content": content}],
                 "chat_template_kwargs": {"enable_thinking": True, "preserve_thinking": True, "reasoning_effort": "low"}}
         entry = {"name": name, "body": json.dumps(body, separators=(",", ":"))}
-        if name == "16k":
+        if name in ("16k", "32k", "64k"):
             entry["chunks"] = [64]
         if name == "128k":
             entry["chunks"] = [512]

@@ -105,6 +105,7 @@ unsafe extern "C" {
     unsafe fn mlx_array_dtype(array: Array) -> i32;
     unsafe fn mlx_array_data_float32(array: Array) -> *const f32;
     unsafe fn mlx_array_data_uint32(array: Array) -> *const u32;
+    unsafe fn mlx_array_data_bfloat16(array: Array) -> *const u16;
     unsafe fn mlx_default_cpu_stream_new() -> Stream;
     unsafe fn mlx_default_gpu_stream_new() -> Stream;
     unsafe fn mlx_stream_free(stream: Stream) -> i32;
@@ -1337,6 +1338,65 @@ impl Tensor {
         };
         Ok(V::List(values.iter().map(|&x| V::Int(i64::from(x))).collect()))
     }
+
+    fn to_le_bytes(&self) -> Checked<Vec<u8>> {
+        if !self.ready {
+            return Err(Fault::Pending);
+        }
+        let dtype = self.dtype();
+        if dtype != MLX_FLOAT32 && dtype != MLX_UINT32 && dtype != MLX_BFLOAT16 {
+            return Err(Fault::Dtype);
+        }
+        let shape = self.shape();
+        let count = Self::product(&shape)?;
+        let strides = self.strides(shape.len())?;
+        // SAFETY: the array is evaluated storage on its device; offsets use the live strides.
+        let bytes = unsafe {
+            if mlx_array_size(self.array) != count {
+                return Err(Fault::Read);
+            }
+            match dtype {
+                MLX_FLOAT32 => {
+                    let ptr = mlx_array_data_float32(self.array);
+                    if ptr.is_null() || !ptr.is_aligned() {
+                        return Err(Fault::Read);
+                    }
+                    let words = gather(ptr.cast::<u32>(), &shape, &strides)?;
+                    let mut out = Vec::with_capacity(words.len() * 4);
+                    for word in words {
+                        out.extend_from_slice(&word.to_le_bytes());
+                    }
+                    out
+                }
+                MLX_UINT32 => {
+                    let ptr = mlx_array_data_uint32(self.array);
+                    if ptr.is_null() || !ptr.is_aligned() {
+                        return Err(Fault::Read);
+                    }
+                    let words = gather(ptr, &shape, &strides)?;
+                    let mut out = Vec::with_capacity(words.len() * 4);
+                    for word in words {
+                        out.extend_from_slice(&word.to_le_bytes());
+                    }
+                    out
+                }
+                MLX_BFLOAT16 => {
+                    let ptr = mlx_array_data_bfloat16(self.array);
+                    if ptr.is_null() || !ptr.is_aligned() {
+                        return Err(Fault::Read);
+                    }
+                    let halfs = gather(ptr, &shape, &strides)?;
+                    let mut out = Vec::with_capacity(halfs.len() * 2);
+                    for half in halfs {
+                        out.extend_from_slice(&half.to_le_bytes());
+                    }
+                    out
+                }
+                _ => return Err(Fault::Dtype),
+            }
+        };
+        Ok(bytes)
+    }
 }
 
 enum Json {
@@ -1881,6 +1941,10 @@ impl Evaluator {
         }
         if op == RuntimeOp::TensorReadU32 {
             return self.tensor(self.tensor_index(arg(0))?)?.read_u32();
+        }
+        if op == RuntimeOp::TensorToLeBytes {
+            let bytes = self.tensor(self.tensor_index(arg(0))?)?.to_le_bytes()?;
+            return Ok(V::Bytes(bytes.into()));
         }
         if op == RuntimeOp::TensorShape {
             let shape = self.tensor(self.tensor_index(arg(0))?)?.shape();
