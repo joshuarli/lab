@@ -244,7 +244,9 @@ block-aligned sliding-window boundary snapshots, atomic checksummed
 `cache/block-<hash>.json` files, model identity digests and invalidation,
 restart recovery with corruption detection and removal, bounded persistence
 with least-recently-touched eviction, stats, and a session driver that
-restores a matched prefix into the server before chunked prefill.
+restores a matched prefix into the server before chunked prefill. The HTTP
+hub attaches a store with `hub_cached`, so served requests restore matched
+prefixes and completed prompts commit their blocks.
 
 ```sh
 make xinfer-native-stage5-cpu
@@ -307,7 +309,10 @@ sh xinfer/native/glimmer_tokenizer_test.sh fuzz 777 500   # random encode differ
   transport over `net.listen`/`net.parse_request_head`/`TcpConnection`:
   `/v1/chat/completions` (stream and completion JSON), `/v1/models`,
   `/health`, JSON errors with statuses, keep-alive, a cooperative hub for
-  concurrent lanes, and a live loopback smoke (`http_live_smoke.py`).
+  concurrent lanes, and a live loopback smoke (`http_live_smoke.py`). The
+  guarded serve loop opens the persistent prefix cache in `cache-store/` with
+  block 64 by default; `cache_block=0` disables it and `cache_blocks` bounds
+  the persisted blocks (default 512).
 - [glimmer.xsh](glimmer.xsh) drops the four vision prefixes in `sanitize`,
   accepts BF16 scales/biases/norms in `validate`, and casts them to FP32 with
   `to_f32` through the generic tensor substrate.

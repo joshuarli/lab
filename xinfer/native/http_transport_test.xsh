@@ -1,6 +1,8 @@
 use server
 use tokenizer
 use glimmer
+use memory
+use prefix_cache
 use http_transport as http
 
 let root = fs.open_root(p".")?
@@ -12,6 +14,10 @@ type Trace = {steps: List[List[EmitRow]], conns: Map[Str, Str], closed: Map[Str,
 type Drive = {hub: http.Hub, trace: Trace}
 type Scenario = {name: Str, steps: List[List[EmitRow]], conns: Map[Str, Str],
                  closed: Map[Str, Bool], completed: Int, aborted: Int, failed: Int}
+type CacheView = {name: Str, conns: Map[Str, Str], completed: Int, aborted: Int, failed: Int,
+                  guard_ticks: Int, matched_cold: Int, matched_warm: Int, hits: Int,
+                  misses: Int, stored: Int, restored: Int, blocks: Int,
+                  tokens_cold: List[Int], tokens_warm: List[Int]}
 
 let tok = tokenizer.parse_tokenizer(root.read_text(p"tok-full.json")?)?
 let cfg = glimmer.parse_config(root.read_text(p"mini-s.json")?)?
@@ -289,6 +295,58 @@ proc scenario_partial() -> Result[Unit, Error] {
   report("partial_bytes", d)
 }
 
+## One native CPU server behind a cached hub: a long prompt commits blocks, then the same
+## prompt over HTTP restores them under the host-memory guard.
+proc scenario_cache_hub() -> Result[Unit, Error] {
+  let cache_root = fs.open_root(p".")?
+  let cfg_text = cache_root.read_text(p"mini-s.json")?
+  let quant_text = cache_root.read_text(p"mini-s.quant.json")?
+  let model_id = prefix_cache.identity_of(fixtures.model, cfg_text, quant_text)
+  let store = prefix_cache.open_store(cache_root, fixtures.model, model_id, cfg,
+                                      fixtures.chunk, 64, 8, 32)?
+  let raw = tensor.load_safetensors(cache_root, p"mini-s.safetensors", "cpu")?
+  let sanitized = glimmer.sanitize(raw)?
+  glimmer.validate(cfg, quant, sanitized)?
+  let weights = glimmer.prepare_weights(cfg, sanitized)?
+  let empty_logits: Map[Str, List[List[Float]]] = map.empty()
+  let srv = server.start_server(fixtures.model, tok, "native", "cpu", cfg, quant, weights,
+                                empty_logits, fixtures.chunk, 1)?
+  let body = fixtures.bodies.get("cache-long")?
+  var d = Drive(hub: http.hub_cached(http.hub_new(srv), store), trace: trace_new())
+  d = feed(d, "c0", chat_request(body, "close"))
+  d = drive_done(d, 400)?
+  var matched_cold = -1
+  var tokens_cold: List[Int] = []
+  var stats = prefix_cache.stats(store)
+  if let session = d.hub.session {
+    matched_cold = session.matched_tokens.get("r0") ?? -1
+    let slot = session.server.requests.get("r0")?
+    tokens_cold = slot.gen.tokens
+  }
+  d = Drive(hub: http.hub_guard(d.hub, memory.start(0, 2)?), trace: d.trace)
+  d = feed(d, "c1", chat_request(body, "close"))
+  d = drive_done(d, 400)?
+  var matched_warm = -1
+  var tokens_warm: List[Int] = []
+  var guard_ticks = 0
+  if let session = d.hub.session {
+    matched_warm = session.matched_tokens.get("r1") ?? -1
+    let slot = session.server.requests.get("r1")?
+    tokens_warm = slot.gen.tokens
+    stats = prefix_cache.stats(session.store)
+  }
+  if let g = d.hub.guard {
+    guard_ticks = g.ticks
+  }
+  let view = CacheView(name: "cache_hub", conns: d.trace.conns,
+    completed: d.hub.server.completed, aborted: d.hub.server.aborted,
+    failed: d.hub.server.failed, guard_ticks: guard_ticks, matched_cold: matched_cold,
+    matched_warm: matched_warm, hits: stats.hits, misses: stats.misses, stored: stats.stored,
+    restored: stats.restored, blocks: stats.blocks, tokens_cold: tokens_cold,
+    tokens_warm: tokens_warm)
+  emit_event("http.cache_hub", view)
+}
+
 root.close()?
 scenario_models_health()?
 scenario_health_http10()?
@@ -302,3 +360,4 @@ scenario_doc_reasoning()?
 scenario_fx()?
 scenario_concurrent()?
 scenario_partial()?
+scenario_cache_hub()?

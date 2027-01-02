@@ -2,6 +2,7 @@
 
 use net
 use memory
+use prefix_cache
 use server
 
 const max_head = 65536
@@ -27,8 +28,9 @@ export type Conn = {
 ## Bytes produced for one connection in a hub step and whether it closed.
 export type Emit = {id: Str, data: Bytes, closed: Bool}
 
-## The cooperative server state: one server and its connections.
-export type Hub = {server: server.Server, conns: List[Conn], next_id: Int, guard: memory.State?}
+## The cooperative server state: one server, its connections and an optional prefix-cache session.
+export type Hub = {server: server.Server, conns: List[Conn], next_id: Int, guard: memory.State?,
+                   session: prefix_cache.Session?}
 
 ## One hub step: the next hub and each connection's new output.
 export type Step = {hub: Hub, emits: List[Emit]}
@@ -242,13 +244,25 @@ proc handle_head(hub: Hub, conn: Conn, head: RequestHead) -> Result[HeadOutcome,
       return Ok(reject_after(h, c, after, 404, "request-model", keep))
     }
     let id = f"r{h.next_id}"
-    let submitted = match server.submit(h.server, id, text) {
-      Err(e) => {
-        return Ok(reject_after(h, c, after, 400, e.message, keep))
-      },
-      Ok(value) => value
+    if let session = h.session {
+      let submitted = match prefix_cache.session_submit(session, id, text, h.server.cfg,
+                                                       h.server.device) {
+        Err(e) => {
+          return Ok(reject_after(h, c, after, 400, e.message, keep))
+        },
+        Ok(value) => value
+      }
+      h.session = submitted
+      h.server = submitted.server
+    } else {
+      let submitted = match server.submit(h.server, id, text) {
+        Err(e) => {
+          return Ok(reject_after(h, c, after, 400, e.message, keep))
+        },
+        Ok(value) => value
+      }
+      h.server = submitted
     }
-    h.server = submitted
     h.next_id += 1
     var next = c
     next.inbuf = after
@@ -350,7 +364,28 @@ proc conn_matches(conns: List[Conn], id: Str) -> Bool {
 
 ## Create a hub with no connections around a configured server.
 export proc hub_new(srv: server.Server) -> Hub {
-  Hub(server: srv, conns: [], next_id: 0, guard: null)
+  Hub(server: srv, conns: [], next_id: 0, guard: null, session: null)
+}
+
+## Attach a prefix-cache store: hub submissions restore matched prefixes and ticks commit
+## completed requests' blocks.
+export proc hub_cached(hub: Hub, store: prefix_cache.Store) -> Hub {
+  var h = hub
+  let session = prefix_cache.session_start(store, h.server)
+  h.session = session
+  h
+}
+
+# Keep the prefix-cache session's server equal to the hub's server after changes made
+# outside the session driver.
+proc hub_session_sync(hub: Hub) -> Hub {
+  var h = hub
+  if let session = h.session {
+    var synced = session
+    synced.server = h.server
+    h.session = synced
+  }
+  h
 }
 
 ## Attach the host-memory guard so hub steps drive the scheduler's over_limit input.
@@ -394,6 +429,7 @@ export proc hub_disconnect(hub: Hub, id: Str) -> Hub {
       c.peer_closed = true
       if let active = c.active {
         h.server = server.cancel(h.server, active)
+        h = hub_session_sync(h)
         c.active = null
         c.closed = true
       } else if c.inbuf.len() == 0 {
@@ -436,19 +472,35 @@ export proc hub_step(hub: Hub) -> Result[Step, Error] {
   }
   h.conns = conns
 
-  let prior_server = h.server
-  var ticked = h.server
-  if let g = h.guard {
-    let guarded = server.tick_guarded(h.server, g, false, null)?
-    ticked = guarded.server
-    h.guard = guarded.guard
+  if let session = h.session {
+    var next_session = session
+    if let g = h.guard {
+      let guarded = prefix_cache.session_tick_guarded(session, h.server.cfg, g, null,
+                                                      h.server.device)?
+      next_session = guarded.session
+      h.guard = guarded.guard
+    } else {
+      next_session = prefix_cache.session_tick(session, h.server.cfg, false, false,
+                                               h.server.device)?
+    }
+    h.session = next_session
+    h.server = next_session.server
   } else {
-    ticked = server.tick(h.server, false, false)?
+    let prior_server = h.server
+    var ticked = h.server
+    if let g = h.guard {
+      let guarded = server.tick_guarded(h.server, g, false, null)?
+      ticked = guarded.server
+      h.guard = guarded.guard
+    } else {
+      ticked = server.tick(h.server, false, false)?
+    }
+    h.server = ticked
+    server.retire_replaced(prior_server, h.server)?
   }
-  h.server = ticked
   let taken = server.take_events(h.server)
   h.server = taken.server
-  server.retire_replaced(prior_server, h.server)?
+  h = hub_session_sync(h)
   var delivered = h.conns
   for event in taken.events {
     delivered = deliver_event(delivered, event)
@@ -496,20 +548,30 @@ proc hub_busy(hub: Hub) -> Bool {
 ## Serve the hub over an owned listener until max_chats complete or max_steps run.
 export proc serve_listener(srv: server.Server, listener: TcpListener, max_chats: Int,
                            max_steps: Int) -> Result[ServeReport, Error] {
-  serve_loop(srv, listener, max_chats, max_steps, null)
+  serve_loop(srv, listener, max_chats, max_steps, null, null)
 }
 
 ## Serve with the host-memory guard attached: hub ticks sample host memory every
 ## sample_every ticks and pass over_limit to the admission scheduler.
 export proc serve_listener_guarded(srv: server.Server, listener: TcpListener, max_chats: Int,
                                    max_steps: Int, gate: memory.State) -> Result[ServeReport, Error] {
-  serve_loop(srv, listener, max_chats, max_steps, gate)
+  serve_loop(srv, listener, max_chats, max_steps, gate, null)
+}
+
+## Serve with the host-memory guard and the persistent prefix cache attached.
+export proc serve_listener_guarded_cached(srv: server.Server, store: prefix_cache.Store,
+                                          listener: TcpListener, max_chats: Int, max_steps: Int,
+                                          gate: memory.State) -> Result[ServeReport, Error] {
+  serve_loop(srv, listener, max_chats, max_steps, gate, store)
 }
 
 proc serve_loop(srv: server.Server, listener: TcpListener, max_chats: Int, max_steps: Int,
-                gate: memory.State?) -> Result[ServeReport, Error] {
+                gate: memory.State?, store: prefix_cache.Store?) -> Result[ServeReport, Error] {
   let bound = listener.port
   var hub = hub_new(srv)
+  if let s = store {
+    hub = hub_cached(hub, s)
+  }
   if let g = gate {
     hub = hub_guard(hub, g)
   }

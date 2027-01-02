@@ -65,6 +65,7 @@ def bodies() -> dict[str, str]:
     fx_accepted["reasoning_effort"] = "low"
     fx_accepted["enable_thinking"] = True
     fx_accepted["preserve_thinking"] = True
+    cache_long = [{"role": "user", "content": "alpha " * 120}]
     return {
         "stream-tools": base(stream=True, max_tokens=256, tools=[TOOL_BASH, TOOL_READ]),
         "doc-tools": base(stream=False, max_tokens=256, tools=[TOOL_BASH, TOOL_READ]),
@@ -77,6 +78,7 @@ def bodies() -> dict[str, str]:
         "fx-accepted": json.dumps(fx_accepted),
         "wrong-model": json.dumps({"model": "other",
                                    "messages": [{"role": "user", "content": "hi"}]}),
+        "cache-long": base(messages=cache_long, max_tokens=4, temperature=0.0),
     }
 
 

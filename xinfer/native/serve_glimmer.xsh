@@ -2,8 +2,32 @@ use server
 use memory
 use tokenizer
 use glimmer
+use prefix_cache
 use http_transport
 use wire_json
+
+const chunk = 64
+
+proc open_cache(root: FsRoot, model: Str, cfg_text: Str, cfg: glimmer.Config, block: Int,
+                max_blocks: Int) -> Result[prefix_cache.Store, Error] {
+  let dir = Path("cache-store").require(RelPath)?
+  match root.mkdir(dir) {
+    Err(_) => (),
+    Ok(_) => ()
+  }
+  let store_root = fs.open_root(dir)?
+  let model_id = prefix_cache.identity_of(model, cfg_text, cfg_text)
+  let initial = if max_blocks < 128 { max_blocks } else { 128 }
+  prefix_cache.open_store(store_root, model, model_id, cfg, block, max_blocks, initial, max_blocks)
+}
+
+proc serve_guarded(store: prefix_cache.Store?, today: server.Server, listener: TcpListener,
+                   max_chats: Int, max_steps: Int, gate: memory.State) -> Result[http_transport.ServeReport, Error] {
+  if let s = store {
+    return http_transport.serve_listener_guarded_cached(today, s, listener, max_chats, max_steps, gate)
+  }
+  http_transport.serve_listener_guarded(today, listener, max_chats, max_steps, gate)
+}
 
 proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let device = argv.get(0) ?? "gpu"
@@ -13,6 +37,14 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let max_steps = (argv.get(4) ?? "100000000").parse_int()?
   let guard_floor_mb = (argv.get(5) ?? "2048").parse_int()?
   let guard_sample_every = (argv.get(6) ?? "8").parse_int()?
+  let cache_block = (argv.get(7) ?? "64").parse_int()?
+  let cache_blocks = (argv.get(8) ?? "512").parse_int()?
+  if cache_block < 0 or cache_blocks < 1 {
+    return Err(error.failure("cache-config"))
+  }
+  if cache_block > 0 and (cache_block < 2 or cache_block % chunk != 0) {
+    return Err(error.failure("cache-block"))
+  }
   let root = fs.open_root(p".")?
   let cfg_text = root.read_text(p"config.json")?
   let cfg = glimmer.parse_config(cfg_text)?
@@ -35,14 +67,19 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   glimmer.validate(cfg, quant, sanitized)?
   let weights = glimmer.prepare_weights(cfg, sanitized)?
   let empty_logits: Map[Str, List[List[Float]]] = map.empty()
-  let srv = server.start_server(model, tok, "native", device, cfg, quant, weights, empty_logits, 64, 1)?
+  let srv = server.start_server(model, tok, "native", device, cfg, quant, weights, empty_logits,
+                                chunk, 1)?
   let today = server.set_today(srv, "2026-12-25")
+  var store: prefix_cache.Store? = null
+  if cache_block > 0 {
+    store = open_cache(root, model, cfg_text, cfg, cache_block, cache_blocks)?
+  }
   let listener = net.listen("127.0.0.1", port)?
   let port_path: Path = "port.txt"
   port_path.write(f"{listener.port}")?
   print --flush f"READY {listener.port}"
   let gate = memory.start(guard_floor_mb * 1048576, guard_sample_every)?
-  let report = http_transport.serve_listener_guarded(today, listener, max_chats, max_steps, gate)?
+  let report = serve_guarded(store, today, listener, max_chats, max_steps, gate)?
   print --flush f"DONE chats={report.chats} steps={report.steps} port={report.port} guard_samples={report.guard_samples} guard_limited={report.guard_limited}"
   Ok(())
 }

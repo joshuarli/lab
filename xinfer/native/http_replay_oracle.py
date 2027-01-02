@@ -828,6 +828,50 @@ def prepare(directory: Path) -> None:
     hf.prepare(directory)
 
 
+CACHE_BLOCK = 64
+
+
+def check_cache(fx: Fixture, views: dict[str, dict]) -> None:
+    assert set(views) == {"cache_hub"}, sorted(views)
+    view = views["cache_hub"]
+    cold = parse_json_responses(bytes.fromhex(view["conns"]["c0"]))
+    warm = parse_json_responses(bytes.fromhex(view["conns"]["c1"]))
+    assert len(cold) == 1 and len(warm) == 1, (cold, warm)
+    assert cold[0]["status"] == 200 and warm[0]["status"] == 200
+    cdoc = cold[0]["json"]
+    wdoc = warm[0]["json"]
+    assert cdoc["id"] == "chatcmpl-r0" and wdoc["id"] == "chatcmpl-r1"
+    assert cdoc["model"] == MODEL and wdoc["model"] == MODEL
+    cchoice = cdoc["choices"][0]
+    wchoice = wdoc["choices"][0]
+    assert cchoice["message"] == wchoice["message"], (cchoice["message"], wchoice["message"])
+    assert cchoice["finish_reason"] == wchoice["finish_reason"]
+    assert cdoc["usage"] == wdoc["usage"], (cdoc["usage"], wdoc["usage"])
+    usage = cdoc["usage"]
+    assert usage["completion_tokens"] > 0, usage
+    assert usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"], usage
+    status, request = s4.parse_chat_request(fx.bodies["cache-long"])
+    assert status == "ok", request
+    status, prompt = s4.request_prompt(fx.tok, request)
+    assert status == "ok", prompt
+    assert len(prompt) == usage["prompt_tokens"], (len(prompt), usage["prompt_tokens"])
+    matched = (len(prompt) // CACHE_BLOCK) * CACHE_BLOCK
+    if matched >= len(prompt):
+        matched -= CACHE_BLOCK
+    assert matched >= CACHE_BLOCK, (matched, len(prompt))
+    assert view["matched_cold"] == 0, view["matched_cold"]
+    assert view["matched_warm"] == matched, (view["matched_warm"], matched)
+    assert view["restored"] == matched // CACHE_BLOCK, view
+    assert view["hits"] == len(prompt) // CACHE_BLOCK, view
+    assert view["misses"] == 1, view
+    committed = (len(prompt) + usage["completion_tokens"]) // CACHE_BLOCK
+    assert view["stored"] == committed and view["blocks"] == committed, view
+    assert view["tokens_cold"] == view["tokens_warm"], (view["tokens_cold"], view["tokens_warm"])
+    assert len(view["tokens_cold"]) == usage["completion_tokens"], view
+    assert view["guard_ticks"] > 0, view
+    assert view["completed"] == 2 and view["aborted"] == 0 and view["failed"] == 0, view
+
+
 def check(actual_path: Path) -> int:
     directory = actual_path.parent
     actual = load_actual(actual_path)
@@ -837,17 +881,24 @@ def check(actual_path: Path) -> int:
     group = "6/http/transport"
     for name in sorted(expected):
         rep.check(group, name, actual.get(name), expected[name])
-    extra = sorted(set(actual) - set(expected))
+    cache = {name: actual[name] for name in actual if name.startswith("cache_")}
+    extra = sorted(set(actual) - set(expected) - set(cache))
     if extra:
         print(f"FAIL {group}: unexpected scenarios {extra}")
         rep.failures[group] = rep.failures.get(group, 0) + 1
     semantic_checks = 0
     try:
-        before = sum(rep.checked.values())
         check_semantics(actual)
-        semantic_checks = 1
+        semantic_checks += 1
     except Exception as exc:
         print(f"FAIL {group} semantics: {exc!r}")
+        traceback.print_exc()
+        rep.failures[group] = rep.failures.get(group, 0) + 1
+    try:
+        check_cache(fx, cache)
+        semantic_checks += 1
+    except Exception as exc:
+        print(f"FAIL {group} cache: {exc!r}")
         traceback.print_exc()
         rep.failures[group] = rep.failures.get(group, 0) + 1
     total = sum(rep.checked.values())

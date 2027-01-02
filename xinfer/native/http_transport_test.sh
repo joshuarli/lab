@@ -18,12 +18,13 @@ trap 'interrupt_check INT' INT
 trap 'interrupt_check TERM' TERM
 cp xinfer/native/http_transport_test.xsh "$run"
 cp xinfer/http_transport.xsh "$run"
+cp xinfer/prefix_cache.xsh "$run"
 cp xinfer/server.xsh "$run"
 cp xinfer/glimmer.xsh "$run"
 cp xinfer/tokenizer.xsh "$run"
 cp xinfer/glimmer_unicode.xsh "$run"
 cp xinfer/generation.xsh "$run"
-cp xinfer/policy/admission.xsh xinfer/policy/memory.xsh "$run"
+cp xinfer/policy/admission.xsh xinfer/policy/memory.xsh xinfer/policy/blocks.xsh "$run"
 cp xinfer/glimmer_template.xsh "$run"
 cp xinfer/wire_json.xsh "$run"
 python3 -B "$oracle" prepare "$run"
@@ -35,6 +36,7 @@ isolated() {
     (deny network*)
     (deny process-fork)
     (deny file-write*)
+    (allow file-write* (subpath (param "RUN")))
     (deny file-read-data (subpath (param "USER")))
     (allow file-read-data (subpath (param "KIT")) (subpath (param "RUN")))
     (deny process-exec)

@@ -30,6 +30,7 @@ LIB = KIT / "mlx" / "lib"
 COPY = [
     "xinfer/native/http_serve_smoke.xsh",
     "xinfer/http_transport.xsh",
+    "xinfer/prefix_cache.xsh",
     "xinfer/server.xsh",
     "xinfer/glimmer.xsh",
     "xinfer/tokenizer.xsh",
@@ -39,6 +40,7 @@ COPY = [
     "xinfer/wire_json.xsh",
     "xinfer/policy/admission.xsh",
     "xinfer/policy/memory.xsh",
+    "xinfer/policy/blocks.xsh",
 ]
 
 

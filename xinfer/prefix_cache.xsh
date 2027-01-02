@@ -30,6 +30,7 @@
 use blocks
 use generation
 use glimmer
+use memory
 use tokenizer
 use server
 
@@ -90,6 +91,9 @@ export type Match = {store: Store, matched: Int, hashes: List[Str], ids: List[In
 
 ## Restored prefix cache and its metadata.
 export type Restored = {store: Store, cache: generation.Cache, matched: Int, hashes: List[Str]}
+
+## The prefix-aware server after a guarded tick and the next guard state.
+export type GuardedSession = {session: Session, guard: memory.State}
 
 ## A request tracked by the prefix-aware server driver.
 export type Session = {
@@ -1144,15 +1148,12 @@ proc append_boundary(items: List[Boundary], boundary: Boundary) -> List[Boundary
   out
 }
 
-## Advance the server one tick, capturing boundaries and committing completed requests.
-## A failed block write or eviction removal returns Err("cache-write" or
-## "cache-remove") and leaves the Session unchanged; retrying after the fault
-## clears repeats the tick and commit.
-export proc session_tick(session: Session, cfg: glimmer.Config, paused: Bool, over_limit: Bool,
-                         device: Str) -> Result[Session, Error] {
+# Apply a ticked server: capture boundaries, commit completed requests, retire replaced caches.
+proc session_accept(session: Session, ticked: server.Server, cfg: glimmer.Config,
+                    device: Str) -> Result[Session, Error] {
   let prior_server = session.server
   var s = session
-  s.server = server.tick(s.server, paused, over_limit)?
+  s.server = ticked
   let bs = s.store.block_size
   for id in s.server.requests.keys() {
     let slot = s.server.requests.get(id)?
@@ -1183,6 +1184,25 @@ export proc session_tick(session: Session, cfg: glimmer.Config, paused: Bool, ov
   }
   server.retire_replaced(prior_server, s.server)?
   Ok(s)
+}
+
+## Advance the server one tick, capturing boundaries and committing completed requests.
+## A failed block write or eviction removal returns Err("cache-write" or
+## "cache-remove") and leaves the Session unchanged; retrying after the fault
+## clears repeats the tick and commit.
+export proc session_tick(session: Session, cfg: glimmer.Config, paused: Bool, over_limit: Bool,
+                         device: Str) -> Result[Session, Error] {
+  let ticked = server.tick(session.server, paused, over_limit)?
+  session_accept(session, ticked, cfg, device)
+}
+
+## Advance the server one tick while driving paused/over_limit from the host-memory guard,
+## committing completed requests like session_tick.
+export proc session_tick_guarded(session: Session, cfg: glimmer.Config, gate: memory.State,
+                                 available: Int?, device: Str) -> Result[GuardedSession, Error] {
+  let step = server.tick_guarded(session.server, gate, false, available)?
+  let next = session_accept(session, step.server, cfg, device)?
+  Ok(GuardedSession(session: next, guard: step.guard))
 }
 
 ## Start a prefix-cache session around a server.

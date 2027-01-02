@@ -32,11 +32,12 @@ interrupt_check() {
 trap 'interrupt_check HUP' HUP
 trap 'interrupt_check INT' INT
 trap 'interrupt_check TERM' TERM
-for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh http_transport.xsh; do
+for f in server.xsh tokenizer.xsh glimmer_unicode.xsh glimmer.xsh generation.xsh glimmer_template.xsh wire_json.xsh prefix_cache.xsh http_transport.xsh; do
   cp "xinfer/$f" "$run/$f"
 done
 cp xinfer/policy/admission.xsh "$run/admission.xsh"
 cp xinfer/policy/memory.xsh "$run/memory.xsh"
+cp xinfer/policy/blocks.xsh "$run/blocks.xsh"
 cp xinfer/native/serve_glimmer.xsh "$run/serve_glimmer.xsh"
 cp "$meta/config.json" "$meta/tokenizer.json" "$run/"
 cp -R fx/. "$fx_home/"

@@ -20,7 +20,8 @@ trap 'interrupt_check INT' INT
 trap 'interrupt_check TERM' TERM
 cp xinfer/server.xsh xinfer/http_transport.xsh xinfer/glimmer.xsh xinfer/tokenizer.xsh \
    xinfer/glimmer_unicode.xsh xinfer/generation.xsh xinfer/glimmer_template.xsh xinfer/wire_json.xsh "$run/"
-cp xinfer/policy/admission.xsh xinfer/policy/memory.xsh "$run/"
+cp xinfer/policy/admission.xsh xinfer/policy/memory.xsh xinfer/policy/blocks.xsh "$run/"
+cp xinfer/prefix_cache.xsh "$run/"
 cp xinfer/native/ceiling_test.xsh "$run/"
 "$check_python" -B "$orig/xinfer/native/stage4_oracle.py" prepare "$run"
 "$check_python" -B - "$run" <<'PY'
