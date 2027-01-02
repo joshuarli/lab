@@ -789,7 +789,9 @@ typed matches) are the XSH side's next lane. Marrow stays bounded; Glimmer defau
 serve path wired to the prefix cache (0c5d20de) with block 64 default (`cache_block`,
 `cache_blocks` argv). m1-max disk cleanup done (oMLX cache/src, kit build tree, scratch;
 oMLX model symlinked to the worktree model; ~1.3 GiB freed, only Glimmer weights remain).
-Open fronts: decode parity levers (async pipeline delivered, rotating sliding KV delivered, norms next), hot device-resident block cache, clean concurrency table on m1-max, 128K arm on m1-max, reliability re-run. **Decode lever 1 delivered**
+Open fronts: decode parity levers (async pipeline, rotating sliding KV and norm parity delivered),
+hot device-resident block cache, clean concurrency table on m1-max, 128K arm on m1-max,
+reliability re-run. **Decode lever 1 delivered**
 (2027-01-02 05:20-05:42Z, m1-max, load 9-12, 3 interleaved rounds): async-eval decode
 pipeline + device-side token gather (`decode_pipelined`/`forward_step_device`/`tensor.take`,
 `async_eval`, `wait`; [evidence](../lab/evidence/refresh/2027-01-02-xinfer-lever1-async-pipeline.md))
@@ -804,7 +806,15 @@ cut the pipelined decode **72.3 -> 70.0 ms/token at 2K (-3.2%) and 75.3 -> 74.1 
 (-1.6%)**; ring-window SDPA differs from the temporal-order window only in softmax reduction
 order after wraparound (in-process serial vs pipeline bit-identical, stage3/4/5 CPU + Metal
 green, real_short decode/server/warm equivalence pass; real_short's `logits.*` rows fail only on
-the documented sentry-receipt host drift). Sentry numbers
+the documented sentry-receipt host drift). **Decode lever 3 delivered** (2027-01-02
+06:15-06:20Z, m1-max, load 4.9-6.5, 3 interleaved rounds): `tensor.rms_norm_fast` /
+`rms_norm_fast_weighted` (`mlx_fast_rms_norm`) for the weightless q/k/embedding and final
+norms, compiled `tensor.prepare_mlp_input` / `tensor.finish_mlp` closures mirroring oMLX's
+`_prepare_mlp_input` / `_finish_mlp` ([evidence](../lab/evidence/refresh/2027-01-02-xinfer-lever3-norm-parity.md))
+cut the pipelined decode **70.0 -> 66.8 ms/token at 2K (-4.6%) and 73.9 -> 71.6 ms/token at
+16K (-3.2%)** against stock-MLX pipelined 60.6 / 64.2 ms; real-weight 16K decode logits
+bit-identical to lever 2, all stage CPU + Metal gates and real_short decode/server/warm
+equivalence green. Sentry numbers
 predate the in-place change and are not re-measured (sentry is non-inference). Evidence and the
 per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
 the ticket is LABS-15.

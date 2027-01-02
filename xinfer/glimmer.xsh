@@ -449,35 +449,11 @@ proc cast_act(x: Tensor, dtype: Str) -> Result[Tensor, Error] {
   }
 }
 
-proc rms_core_f32(x32: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
-  let shape = tensor.shape(x32)?
-  let rank = shape.len()
-  let last = shape.get(rank - 1)?
-  let sq = tensor.mul(x32, x32)?
-  let summed = tensor.sum(sq, -1)?
-  let mean = tensor.scale(summed, 1.0 / last.float())?
-  var prefix: List[Int] = []
-  for j in range(rank - 1) {
-    prefix += [shape.get(j)?]
-  }
-  let eps_t = tensor.from_f32([1], [eps], device)?
-  let eps_b = tensor.broadcast_to(eps_t, prefix)?
-  let var_eps = tensor.add(mean, eps_b)?
-  let inv = tensor.rsqrt(var_eps)?
-  var inv_shape: List[Int] = []
-  for j in range(rank - 1) {
-    inv_shape += [shape.get(j)?]
-  }
-  inv_shape += [1]
-  let inv_r = tensor.reshape(inv, inv_shape)?
-  let inv_b = tensor.broadcast_to(inv_r, shape)?
-  tensor.mul(x32, inv_b)
-}
 
 ## RMS-normalize the last axis with the given epsilon, keeping the activation dtype.
 export proc rms_core(x: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
-  # One compiled tensor op: the same f32 op sequence as rms_core_f32 wrapped in MLX's compiler.
-  tensor.rms_norm(x, eps)
+  # The donor's weightless q/k/embedding norm: MLX's fused fast RMSNorm kernel.
+  tensor.rms_norm_fast(x, eps)
 }
 
 ## Centered norm: scale by `1 + weight` after RMS normalization in FP32 then round to the input dtype.
@@ -487,28 +463,9 @@ export proc centered_norm(x: Tensor, weight: Tensor, eps: Float, ones: Tensor, d
   tensor.centered_rms_norm(x, weight, ones, eps)
 }
 
-## Weighted norm: RMS-normalize, round the normalized activation to the input dtype, then scale by `weight`.
+## Weighted norm: the donor final norm through MLX's fused fast RMSNorm kernel with `weight`.
 export proc weighted_norm(x: Tensor, weight: Tensor, eps: Float, device: Str) -> Result[Tensor, Error] {
-  let dtype = tensor.dtype(x)?
-  let x32 = to_f32_act(x)?
-  var base = rms_core_f32(x32, eps, device)?
-  if dtype == "bf16" {
-    let rounded = tensor.astype(base, "bf16")?
-    base = tensor.astype(rounded, "f32")?
-  }
-  let weight32 = to_f32_act(weight)?
-  let shape = tensor.shape(x32)?
-  let rank = shape.len()
-  let last = shape.get(rank - 1)?
-  var w_shape: List[Int] = []
-  for j in range(rank - 1) {
-    w_shape += [1]
-  }
-  w_shape += [last]
-  let w_r = tensor.reshape(weight32, w_shape)?
-  let w_b = tensor.broadcast_to(w_r, shape)?
-  let out = tensor.mul(base, w_b)?
-  cast_act(out, dtype)
+  tensor.rms_norm_fast_weighted(x, weight, eps)
 }
 
 ## Cast an activation tensor to FP32 for reduced-precision math.
@@ -700,13 +657,14 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
       tr = record_mode(tr, f"layer{li}.attn", attn, trace, 0)?
     }
     let post_attn_w = must_get(weights, prefix + ".post_attention_layernorm.weight")?
-    let post_attn_norm = centered_norm(attn, post_attn_w, cfg.post_norm_eps, ones, device)?
-    let residual = tensor.add(hidden, post_attn_norm)?
+    let pre_ff_w = must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
+    let prep = tensor.prepare_mlp_input(hidden, attn, post_attn_w, pre_ff_w, ones,
+                                        cfg.post_norm_eps, cfg.rms_norm_eps)?
+    let residual = prep.get(0)?
+    let mlp_in = prep.get(1)?
     if li < trace_layers {
       tr = record_mode(tr, f"layer{li}.post_attn", residual, trace, 0)?
     }
-    let pre_ff_w = must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
-    let mlp_in = centered_norm(residual, pre_ff_w, cfg.rms_norm_eps, ones, device)?
     let up = linear(mlp_in, weights, quant, prefix + ".mlp.up_proj")?
     let gate_mlp = linear(mlp_in, weights, quant, prefix + ".mlp.gate_proj")?
     let silu = tensor.mul(gate_mlp, tensor.sigmoid(gate_mlp)?)?
@@ -719,8 +677,7 @@ proc graph(cfg: Config, quant: Quant, weights: Map[Str, Tensor], tokens: List[In
       tr = record_mode(tr, f"layer{li}.mlp", down, trace, 0)?
     }
     let post_ff_w = must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
-    let post_ff_norm = centered_norm(down, post_ff_w, cfg.post_norm_eps, ones, device)?
-    hidden = tensor.add(residual, post_ff_norm)?
+    hidden = tensor.finish_mlp(residual, down, post_ff_w, ones, cfg.post_norm_eps)?
     if li < trace_layers {
       tr = record_mode(tr, f"layer{li}.out", hidden, trace, 0)?
     }

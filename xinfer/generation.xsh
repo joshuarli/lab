@@ -976,18 +976,18 @@ proc forward_core(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map[Str, T
     let gated = tensor.mul(joined, sig)?
     let attn = glimmer.linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
     let post_attn_w = glimmer.must_get(weights, prefix + ".post_attention_layernorm.weight")?
-    let post_attn_norm = glimmer.centered_norm(attn, post_attn_w, cfg.post_norm_eps, ones, device)?
-    let residual = tensor.add(hidden, post_attn_norm)?
     let pre_ff_w = glimmer.must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
-    let mlp_in = glimmer.centered_norm(residual, pre_ff_w, cfg.rms_norm_eps, ones, device)?
+    let prep = tensor.prepare_mlp_input(hidden, attn, post_attn_w, pre_ff_w, ones,
+                                        cfg.post_norm_eps, cfg.rms_norm_eps)?
+    let residual = prep.get(0)?
+    let mlp_in = prep.get(1)?
     let up = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.up_proj")?
     let gate_mlp = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.gate_proj")?
     let silu = tensor.mul(gate_mlp, tensor.sigmoid(gate_mlp)?)?
     let swiglu = tensor.mul(silu, up)?
     let down = glimmer.linear(swiglu, weights, quant, prefix + ".mlp.down_proj")?
     let post_ff_w = glimmer.must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
-    let post_ff_norm = glimmer.centered_norm(down, post_ff_w, cfg.post_norm_eps, ones, device)?
-    hidden = tensor.add(residual, post_ff_norm)?
+    hidden = tensor.finish_mlp(residual, down, post_ff_w, ones, cfg.post_norm_eps)?
   }
   let final_w = glimmer.must_get(weights, "language_model.model.norm.weight")?
   let final_norm = glimmer.weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
@@ -1515,18 +1515,18 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
     let gated = tensor.mul(joined_all, sig)?
     let attn = glimmer.linear(gated, weights, quant, prefix + ".self_attn.o_proj")?
     let post_attn_w = glimmer.must_get(weights, prefix + ".post_attention_layernorm.weight")?
-    let post_attn_norm = glimmer.centered_norm(attn, post_attn_w, cfg.post_norm_eps, ones, device)?
-    let residual = tensor.add(hidden, post_attn_norm)?
     let pre_ff_w = glimmer.must_get(weights, prefix + ".pre_feedforward_layernorm.weight")?
-    let mlp_in = glimmer.centered_norm(residual, pre_ff_w, cfg.rms_norm_eps, ones, device)?
+    let prep = tensor.prepare_mlp_input(hidden, attn, post_attn_w, pre_ff_w, ones,
+                                        cfg.post_norm_eps, cfg.rms_norm_eps)?
+    let residual = prep.get(0)?
+    let mlp_in = prep.get(1)?
     let up = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.up_proj")?
     let gate_mlp = glimmer.linear(mlp_in, weights, quant, prefix + ".mlp.gate_proj")?
     let silu = tensor.mul(gate_mlp, tensor.sigmoid(gate_mlp)?)?
     let swiglu = tensor.mul(silu, up)?
     let down = glimmer.linear(swiglu, weights, quant, prefix + ".mlp.down_proj")?
     let post_ff_w = glimmer.must_get(weights, prefix + ".post_feedforward_layernorm.weight")?
-    let post_ff_norm = glimmer.centered_norm(down, post_ff_w, cfg.post_norm_eps, ones, device)?
-    hidden = tensor.add(residual, post_ff_norm)?
+    hidden = tensor.finish_mlp(residual, down, post_ff_w, ones, cfg.post_norm_eps)?
   }
   let final_w = glimmer.must_get(weights, "language_model.model.norm.weight")?
   let final_norm = glimmer.weighted_norm(hidden, final_w, cfg.rms_norm_eps, device)?
