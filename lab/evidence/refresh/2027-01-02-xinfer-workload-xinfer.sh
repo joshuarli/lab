@@ -1,6 +1,7 @@
 #!/bin/sh
 # m1-max only (macOS): uses /opt/homebrew/bin/python3, /usr/sbin/sysctl, /usr/bin/sandbox-exec and ~/.omlx.
-# LABS-17 xinfer arm on m1-max (GPU): serve_glimmer + hot prefix cache, then the
+# LABS-17 xinfer arm on m1-max (GPU): serve_glimmer + hot prefix cache (block 512 default,
+# hot 4096 MB, 4 concurrent slots to match oMLX --max-concurrent-requests 4), then the
 # sustained workload harness and the independent grader.
 # usage: xinfer-workload-xinfer.sh OUTDIR [PORT]
 # env: XINFER_WORKLOAD_WALL (default 1200 s), XINFER_WORKLOAD_N (default 4),
@@ -44,7 +45,7 @@ export DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off
 note "xinfer start" "$OUTDIR/load.log"
 sh "$W/xinfer/native/rss_guard.sh" 24576 "$OUTDIR/server-peak.kb" \
   /usr/bin/env DYLD_LIBRARY_PATH="$K/mlx/lib" XSH_PREPARED_CACHE=off \
-  "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 64 100000000 2048 8 64 512 4096 \
+  "$K/xsh/target/release/xsh" serve_glimmer.xsh gpu "$X6/model" "$PORT" 100000000 100000000 2048 8 512 512 4096 4 \
   > "$OUTDIR/server.log" 2>&1 &
 gpid=$!
 i=0; ready=0
@@ -59,7 +60,7 @@ lv=$(load_now)
 printf 'xinfer ready port=%s server_pid=%s load=%s\n' "$PORT" "${server_pid:-?}" "$lv"
 /opt/homebrew/bin/python3 -B "$EV/2027-01-02-xinfer-workload-run.py" \
   --base-url "http://127.0.0.1:$PORT" --model "$MODEL" \
-  --tasks-file "$TASKS" --out "$OUTDIR" --label "xinfer-hot4096-b64" \
+  --tasks-file "$TASKS" --out "$OUTDIR" --label "xinfer-hot4096-b512-s4" \
   --n "$N" --wall-seconds "$WALL" \
   --server-pid "${server_pid:-0}" --peak-rss-file "$OUTDIR/server-peak.kb" \
   --toolbin "$K/xsh/target/release" --tool-lib "$K/mlx/lib"

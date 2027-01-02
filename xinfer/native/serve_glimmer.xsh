@@ -38,12 +38,14 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let guard_floor_mb = (argv.get(5) ?? "2048").parse_int()?
   let guard_sample_every = (argv.get(6) ?? "8").parse_int()?
   let cache_hot_mb = (argv.get(9) ?? "4096").parse_int()?
+  # Concurrent request slots the scheduler admits at once (oMLX --max-concurrent-requests).
+  let slots = (argv.get(10) ?? "1").parse_int()?
   # Block 512 trims the per-request restore build (31 blocks instead of 255 at 16K) when the
   # hot cache is on; smaller blocks stay selectable through argv 7 for finer prefix reuse.
   let default_block = if cache_hot_mb > 0 { "512" } else { "64" }
   let cache_block = (argv.get(7) ?? default_block).parse_int()?
   let cache_blocks = (argv.get(8) ?? "512").parse_int()?
-  if cache_block < 0 or cache_blocks < 1 or cache_hot_mb < 0 {
+  if cache_block < 0 or cache_blocks < 1 or cache_hot_mb < 0 or slots < 1 or slots > 64 {
     return Err(error.failure("cache-config"))
   }
   if cache_block > 0 and (cache_block < 2 or cache_block % chunk != 0) {
@@ -72,7 +74,7 @@ proc main(...argv: List[Str]) -> Result[Unit, Error] {
   let weights = glimmer.prepare_weights(cfg, sanitized)?
   let empty_logits: Map[Str, List[List[Float]]] = map.empty()
   let srv = server.start_server(model, tok, "native", device, cfg, quant, weights, empty_logits,
-                                chunk, 1)?
+                                chunk, slots)?
   let today = server.set_today(srv, "2026-12-25")
   var store: prefix_cache.Store? = null
   if cache_block > 0 {
