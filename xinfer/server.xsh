@@ -1364,7 +1364,6 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       }
       let piece = pending[0..size]
       let out = generation.forward_cached(s.cfg, s.quant, s.weights, piece, gen.cache, s.device)?
-      generation.cache_close(gen.cache)?
       gen.cache = out.cache
       gen.logits = out.logits
       gen.greedy = out.argmax
@@ -1485,7 +1484,6 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       }
       let next = next_lanes.get(lane_index)?
       var gen = slot.gen
-      generation.cache_close(gen.cache)?
       gen.cache = next.cache
       gen.logits = next.logits
       gen.greedy = next.argmax
@@ -1603,6 +1601,31 @@ export proc take_events(server: Server) -> Events {
   Events(server: s, events: events)
 }
 
+
+## Close the KV caches a tick replaced, once the ticked server is accepted. Tick itself never
+## closes: a caller that rejects its ticked server (a failed prefix-cache commit) retries the
+## tick from the previous server, whose caches must still be live. A replaced cache has moved
+## to a new offset, which identifies it without comparing tensor handles.
+export proc retire_replaced(prior: Server, next: Server) -> Result[Unit, Error] {
+  for id in prior.requests.keys() {
+    let old_slot = match prior.requests.get(id) {
+      Err(_) => {
+        continue
+      },
+      Ok(value) => value
+    }
+    let new_slot = match next.requests.get(id) {
+      Err(_) => {
+        continue
+      },
+      Ok(value) => value
+    }
+    if old_slot.gen.cache.offset != new_slot.gen.cache.offset {
+      generation.cache_close(old_slot.gen.cache)?
+    }
+  }
+  Ok(())
+}
 
 ## One guarded scheduler tick: the next guard state and the server after ticking.
 export type GuardStep = {server: Server, guard: memory.State}

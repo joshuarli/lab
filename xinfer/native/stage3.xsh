@@ -14,18 +14,30 @@ proc emit_logits(name: Str, values: List[Float]) -> Result[Unit, Error] {
   emit(name, values)
 }
 
-proc emit_cache(prefix: Str, cache: generation.Cache) -> Result[Unit, Error] {
+proc cache_position_major(cfg: glimmer.Config, li: Int, cache_tensor: Tensor) -> Result[Tensor, Error] {
+  # Full-attention caches are stored head-first [kv_heads, length, dim]; the oracle reads them
+  # position-major [length, kv_heads, dim] like the sliding-layer caches.
+  if cfg.layer_types.get(li)? == "full_attention" {
+    tensor.transpose(cache_tensor, [1, 0, 2])
+  } else {
+    Ok(cache_tensor)
+  }
+}
+
+proc emit_cache(cfg: glimmer.Config, prefix: Str, cache: generation.Cache) -> Result[Unit, Error] {
   var li = 0
   for layer in cache.layers {
     if let keys = layer.keys {
-      tensor.eval(keys)?
-      emit(f"{prefix}.{li}.keys", tensor.read_f32(keys)?)?
+      let k_t = cache_position_major(cfg, li, keys)?
+      tensor.eval(k_t)?
+      emit(f"{prefix}.{li}.keys", tensor.read_f32(k_t)?)?
     } else {
       emit(f"{prefix}.{li}.keys", [])?
     }
     if let values = layer.values {
-      tensor.eval(values)?
-      emit(f"{prefix}.{li}.values", tensor.read_f32(values)?)?
+      let v_t = cache_position_major(cfg, li, values)?
+      tensor.eval(v_t)?
+      emit(f"{prefix}.{li}.values", tensor.read_f32(v_t)?)?
     } else {
       emit(f"{prefix}.{li}.values", [])?
     }
@@ -336,7 +348,7 @@ if dev == "cpu" {
   let empty = generation.cache_empty(cfg)
   let one = generation.forward_cached(cfg, quant, weights, seq, empty, dev)?
   emit("prefill.one.logits", one.logits)?
-  emit_cache("prefill.one.cache", one.cache)?
+  emit_cache(cfg, "prefill.one.cache", one.cache)?
   let graph_logits = glimmer.forward(cfg, quant, weights, seq, dev)?
   tensor.eval(graph_logits)?
   let graph_all = tensor.read_f32(graph_logits)?
@@ -357,7 +369,7 @@ if dev == "cpu" {
   }
   emit("prefill.chunked.logits", last_logits)?
   emit("prefill.chunked.offset", cache.offset)?
-  emit_cache("prefill.chunked.cache", cache)?
+  emit_cache(cfg, "prefill.chunked.cache", cache)?
 
   ## Chunking identity.
   let chunk_sizes = [2, 2, 1, 1, 1]
@@ -370,7 +382,7 @@ if dev == "cpu" {
     chunk_pos += size
     emit(f"chunking.step.{i}.offset", chunk_cache.offset)?
     emit(f"chunking.step.{i}.lengths", layer_lengths(chunk_cache))?
-    emit_cache(f"chunking.step.{i}.cache", chunk_cache)?
+    emit_cache(cfg, f"chunking.step.{i}.cache", chunk_cache)?
   }
 
   ## Decode identity.
@@ -465,14 +477,16 @@ if dev == "cpu" {
   for li in range(wrap_cache.layers.len()) {
     let layer = wrap_cache.layers.get(li)?
     if let keys = layer.keys {
-      tensor.eval(keys)?
-      emit(f"wraparound.layer.{li}.keys", tensor.read_f32(keys)?)?
+      let k_t = cache_position_major(cfg, li, keys)?
+      tensor.eval(k_t)?
+      emit(f"wraparound.layer.{li}.keys", tensor.read_f32(k_t)?)?
     } else {
       emit(f"wraparound.layer.{li}.keys", [])?
     }
     if let values = layer.values {
-      tensor.eval(values)?
-      emit(f"wraparound.layer.{li}.values", tensor.read_f32(values)?)?
+      let v_t = cache_position_major(cfg, li, values)?
+      tensor.eval(v_t)?
+      emit(f"wraparound.layer.{li}.values", tensor.read_f32(v_t)?)?
     } else {
       emit(f"wraparound.layer.{li}.values", [])?
     }

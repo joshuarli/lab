@@ -436,6 +436,7 @@ export proc hub_step(hub: Hub) -> Result[Step, Error] {
   }
   h.conns = conns
 
+  let prior_server = h.server
   var ticked = h.server
   if let g = h.guard {
     let guarded = server.tick_guarded(h.server, g, false, null)?
@@ -447,6 +448,7 @@ export proc hub_step(hub: Hub) -> Result[Step, Error] {
   h.server = ticked
   let taken = server.take_events(h.server)
   h.server = taken.server
+  server.retire_replaced(prior_server, h.server)?
   var delivered = h.conns
   for event in taken.events {
     delivered = deliver_event(delivered, event)

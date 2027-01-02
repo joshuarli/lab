@@ -608,6 +608,21 @@ proc chunk_mask(n: Int, stored: Int, offset: Int, window: Int, full: Bool, devic
   tensor.from_f32([n, stored], values, device)
 }
 
+# Full-attention path over head-first KV ([kv_heads, length, dim]): sdpa reads the cache
+# directly, so a decode step only concatenates on axis 1 instead of copying it through a
+# per-step transpose.
+proc full_attention_hf(q_h: Tensor, keys_hf: Tensor, values_hf: Tensor, n: Int, heads: Int,
+                       kv_heads: Int, dim: Int, scale: Float) -> Result[Tensor, Error] {
+  let k_shape = tensor.shape(keys_hf)?
+  let len_all = k_shape.get(1)?
+  let q4 = tensor.reshape(q_h, [1, heads, n, dim])?
+  let k4 = tensor.reshape(keys_hf, [1, kv_heads, len_all, dim])?
+  let v4 = tensor.reshape(values_hf, [1, kv_heads, len_all, dim])?
+  let context4 = tensor.sdpa_windowed(q4, k4, v4, scale, -1)?
+  let context_t = tensor.transpose(context4, [0, 2, 1, 3])?
+  tensor.reshape(context_t, [n, heads * dim])
+}
+
 proc donor_window_attention(q_ready: Tensor, keys_all: Tensor, values_all: Tensor, old_len: Int, n: Int,
                            heads: Int, kv_heads: Int, dim: Int, window: Int, scale: Float) -> Result[Tensor, Error] {
   let keep_old = if window < 0 { old_len } else if old_len > window - 1 { window - 1 } else { old_len }
@@ -697,55 +712,83 @@ export proc forward_cached(cfg: glimmer.Config, quant: glimmer.Quant, weights: M
     let v3 = tensor.reshape(v_proj, [n, kv_heads, dim])?
     let kind = cfg.layer_types.get(li)?
     let theta = glimmer.theta_float(cfg.layer_rope_theta.get(li)?)?
-    var q_ready = q_scaled
-    var k_ready = k3
-    if theta > 0.0 {
-      let q_rot = glimmer.rope(tensor.transpose(q_scaled, [1, 0, 2])?, theta, cache.offset)?
-      q_ready = tensor.transpose(q_rot, [1, 0, 2])?
-      let k_rot = glimmer.rope(tensor.transpose(k3, [1, 0, 2])?, theta, cache.offset)?
-      k_ready = tensor.transpose(k_rot, [1, 0, 2])?
-    }
     let old = cache.layers.get(li)?
-    var keys_all = k_ready
-    var values_all = v3
-    if let old_keys = old.keys {
-      keys_all = tensor.concatenate([old_keys, k_ready], 0)?
-    }
-    if let old_values = old.values {
-      values_all = tensor.concatenate([old_values, v3], 0)?
-    }
-    let len_all = old.length + n
-    let total = cache.offset + n
-    var stored_k = keys_all
-    var stored_v = values_all
-    var stored_len = total
-    if kind != "full_attention" and total > window {
-      let start = len_all - window
-      stored_k = tensor.slice(keys_all, 0, start, len_all)?
-      stored_v = tensor.slice(values_all, 0, start, len_all)?
-      stored_len = window
-    }
-    new_layers += [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]
-    let joined = if cfg.dtype == "bf16" {
-      let window_arg = if kind == "full_attention" { -1 } else { window }
-      donor_window_attention(q_ready, keys_all, values_all, old.length, n, heads, kv_heads, dim,
-        window_arg, attn_scale)?
-    } else {
-      let q_h = tensor.transpose(q_ready, [1, 0, 2])?
-      let k_h = tensor.transpose(keys_all, [1, 0, 2])?
-      let v_h = tensor.transpose(values_all, [1, 0, 2])?
-      let mask = if kind == "full_attention" {
-        if full_masks.len() == 0 {
-          full_masks += [chunk_mask(n, len_all, cache.offset, window, true, device)?]
-        }
-        full_masks.get(0)?
-      } else {
-        if slide_masks.len() == 0 {
-          slide_masks += [chunk_mask(n, len_all, cache.offset, window, false, device)?]
-        }
-        slide_masks.get(0)?
+    var joined: Tensor = v3
+    if kind == "full_attention" {
+      # Full-attention KV lives head-first ([kv_heads, length, dim]): a step concatenates axis 1
+      # and sdpa reads it as [1, kv_heads, length, dim] without a per-step transpose of the cache.
+      var q_hf = tensor.transpose(q_scaled, [1, 0, 2])?
+      var k_hf = tensor.transpose(k3, [1, 0, 2])?
+      if theta > 0.0 {
+        q_hf = glimmer.rope(q_hf, theta, cache.offset)?
+        k_hf = glimmer.rope(k_hf, theta, cache.offset)?
       }
-      glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, n, dim, group)?
+      let v_hf = tensor.transpose(v3, [1, 0, 2])?
+      var keys_all = k_hf
+      var values_all = v_hf
+      if let old_keys = old.keys {
+        keys_all = tensor.concatenate([old_keys, k_hf], 1)?
+      }
+      if let old_values = old.values {
+        values_all = tensor.concatenate([old_values, v_hf], 1)?
+      }
+      let len_all = old.length + n
+      new_layers += [LayerCache(keys: keys_all, values: values_all, length: cache.offset + n)]
+      joined = if cfg.dtype == "bf16" {
+        full_attention_hf(q_hf, keys_all, values_all, n, heads, kv_heads, dim, attn_scale)?
+      } else {
+        let mask = if full_masks.len() == 0 {
+          full_masks += [chunk_mask(n, len_all, cache.offset, window, true, device)?]
+          full_masks.get(0)?
+        } else {
+          full_masks.get(0)?
+        }
+        glimmer.attention_joined(q_hf, keys_all, values_all, mask, attn_scale, heads, n, dim, group)?
+      }
+    } else {
+      var q_ready = q_scaled
+      var k_ready = k3
+      if theta > 0.0 {
+        let q_rot = glimmer.rope(tensor.transpose(q_scaled, [1, 0, 2])?, theta, cache.offset)?
+        q_ready = tensor.transpose(q_rot, [1, 0, 2])?
+        let k_rot = glimmer.rope(tensor.transpose(k3, [1, 0, 2])?, theta, cache.offset)?
+        k_ready = tensor.transpose(k_rot, [1, 0, 2])?
+      }
+      var keys_all = k_ready
+      var values_all = v3
+      if let old_keys = old.keys {
+        keys_all = tensor.concatenate([old_keys, k_ready], 0)?
+      }
+      if let old_values = old.values {
+        values_all = tensor.concatenate([old_values, v3], 0)?
+      }
+      let len_all = old.length + n
+      let total = cache.offset + n
+      var stored_k = keys_all
+      var stored_v = values_all
+      var stored_len = total
+      if total > window {
+        let start = len_all - window
+        stored_k = tensor.slice(keys_all, 0, start, len_all)?
+        stored_v = tensor.slice(values_all, 0, start, len_all)?
+        stored_len = window
+      }
+      new_layers += [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]
+      joined = if cfg.dtype == "bf16" {
+        donor_window_attention(q_ready, keys_all, values_all, old.length, n, heads, kv_heads, dim,
+          window, attn_scale)?
+      } else {
+        let q_h = tensor.transpose(q_ready, [1, 0, 2])?
+        let k_h = tensor.transpose(keys_all, [1, 0, 2])?
+        let v_h = tensor.transpose(values_all, [1, 0, 2])?
+        let mask = if slide_masks.len() == 0 {
+          slide_masks += [chunk_mask(n, len_all, cache.offset, window, false, device)?]
+          slide_masks.get(0)?
+        } else {
+          slide_masks.get(0)?
+        }
+        glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, n, dim, group)?
+      }
     }
     let sig = tensor.sigmoid(gate_proj)?
     let gated = tensor.mul(joined, sig)?
@@ -1108,45 +1151,71 @@ export proc decode_batch(cfg: glimmer.Config, quant: glimmer.Quant, weights: Map
       let q_row = tensor.slice(q_scaled, 0, bi, bi + 1)?
       let k_row = tensor.slice(k3, 0, bi, bi + 1)?
       let v_row = tensor.slice(v3, 0, bi, bi + 1)?
-      var q_ready = q_row
-      var k_ready = k_row
-      if theta > 0.0 {
-        let q_rot = glimmer.rope(tensor.transpose(q_row, [1, 0, 2])?, theta, lane.cache.offset)?
-        q_ready = tensor.transpose(q_rot, [1, 0, 2])?
-        let k_rot = glimmer.rope(tensor.transpose(k_row, [1, 0, 2])?, theta, lane.cache.offset)?
-        k_ready = tensor.transpose(k_rot, [1, 0, 2])?
-      }
-      var keys_all = k_ready
-      var values_all = v_row
-      if let old_keys = old.keys {
-        keys_all = tensor.concatenate([old_keys, k_ready], 0)?
-      }
-      if let old_values = old.values {
-        values_all = tensor.concatenate([old_values, v_row], 0)?
-      }
-      let len_all = old.length + 1
-      let total = lane.cache.offset + 1
-      var stored_k = keys_all
-      var stored_v = values_all
-      var stored_len = total
-      if kind != "full_attention" and total > window {
-        let start = len_all - window
-        stored_k = tensor.slice(keys_all, 0, start, len_all)?
-        stored_v = tensor.slice(values_all, 0, start, len_all)?
-        stored_len = window
-      }
       let prior = lane_layers.get(bi)?
-      lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]] + lane_layers[bi + 1..nb]
-      let joined = if cfg.dtype == "bf16" {
-        let window_arg = if kind == "full_attention" { -1 } else { window }
-        donor_window_attention(q_ready, keys_all, values_all, old.length, 1, heads, kv_heads, dim,
-          window_arg, attn_scale)?
+      var joined: Tensor = v_row
+      if kind == "full_attention" {
+        var q_hf = tensor.transpose(q_row, [1, 0, 2])?
+        var k_hf = tensor.transpose(k_row, [1, 0, 2])?
+        if theta > 0.0 {
+          q_hf = glimmer.rope(q_hf, theta, lane.cache.offset)?
+          k_hf = glimmer.rope(k_hf, theta, lane.cache.offset)?
+        }
+        let v_hf = tensor.transpose(v_row, [1, 0, 2])?
+        var keys_all = k_hf
+        var values_all = v_hf
+        if let old_keys = old.keys {
+          keys_all = tensor.concatenate([old_keys, k_hf], 1)?
+        }
+        if let old_values = old.values {
+          values_all = tensor.concatenate([old_values, v_hf], 1)?
+        }
+        let len_all = old.length + 1
+        lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: keys_all, values: values_all, length: lane.cache.offset + 1)]] + lane_layers[bi + 1..nb]
+        joined = if cfg.dtype == "bf16" {
+          full_attention_hf(q_hf, keys_all, values_all, 1, heads, kv_heads, dim, attn_scale)?
+        } else {
+          let mask = chunk_mask(1, len_all, lane.cache.offset, window, true, device)?
+          glimmer.attention_joined(q_hf, keys_all, values_all, mask, attn_scale, heads, 1, dim, group)?
+        }
       } else {
-        let q_h = tensor.transpose(q_ready, [1, 0, 2])?
-        let k_h = tensor.transpose(keys_all, [1, 0, 2])?
-        let v_h = tensor.transpose(values_all, [1, 0, 2])?
-        let mask = chunk_mask(1, len_all, lane.cache.offset, window, kind == "full_attention", device)?
-        glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, 1, dim, group)?
+        var q_ready = q_row
+        var k_ready = k_row
+        if theta > 0.0 {
+          let q_rot = glimmer.rope(tensor.transpose(q_row, [1, 0, 2])?, theta, lane.cache.offset)?
+          q_ready = tensor.transpose(q_rot, [1, 0, 2])?
+          let k_rot = glimmer.rope(tensor.transpose(k_row, [1, 0, 2])?, theta, lane.cache.offset)?
+          k_ready = tensor.transpose(k_rot, [1, 0, 2])?
+        }
+        var keys_all = k_ready
+        var values_all = v_row
+        if let old_keys = old.keys {
+          keys_all = tensor.concatenate([old_keys, k_ready], 0)?
+        }
+        if let old_values = old.values {
+          values_all = tensor.concatenate([old_values, v_row], 0)?
+        }
+        let len_all = old.length + 1
+        let total = lane.cache.offset + 1
+        var stored_k = keys_all
+        var stored_v = values_all
+        var stored_len = total
+        if total > window {
+          let start = len_all - window
+          stored_k = tensor.slice(keys_all, 0, start, len_all)?
+          stored_v = tensor.slice(values_all, 0, start, len_all)?
+          stored_len = window
+        }
+        lane_layers = lane_layers[0..bi] + [prior + [LayerCache(keys: stored_k, values: stored_v, length: stored_len)]] + lane_layers[bi + 1..nb]
+        joined = if cfg.dtype == "bf16" {
+          donor_window_attention(q_ready, keys_all, values_all, old.length, 1, heads, kv_heads, dim,
+            window, attn_scale)?
+        } else {
+          let q_h = tensor.transpose(q_ready, [1, 0, 2])?
+          let k_h = tensor.transpose(keys_all, [1, 0, 2])?
+          let v_h = tensor.transpose(values_all, [1, 0, 2])?
+          let mask = chunk_mask(1, len_all, lane.cache.offset, window, false, device)?
+          glimmer.attention_joined(q_h, k_h, v_h, mask, attn_scale, heads, 1, dim, group)?
+        }
       }
       joined_rows += [tensor.reshape(joined, [1, heads * dim])?]
     }

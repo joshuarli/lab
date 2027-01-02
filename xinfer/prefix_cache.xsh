@@ -230,6 +230,19 @@ proc tensor_le_bytes(source: Tensor, start: Int, count: Int) -> Result[Bytes, Er
   tensor.to_le_bytes(piece32)
 }
 
+# Head-first full-attention cache [kv_heads, length, dim]: slice positions on axis 1 and lay the
+# block payload out position-major ([count, kv_heads, dim]) like the sliding-layer payloads.
+proc tensor_le_bytes_hf(source: Tensor, start: Int, count: Int) -> Result[Bytes, Error] {
+  if start < 0 or count < 1 {
+    return Err(error.failure("cache-shape"))
+  }
+  let piece = tensor.slice(source, 1, start, start + count)?
+  let piece32 = if tensor.dtype(piece)? == "f32" { piece } else { tensor.astype(piece, "f32")? }
+  let ordered = tensor.transpose(piece32, [1, 0, 2])?
+  tensor.eval(ordered)?
+  tensor.to_le_bytes(ordered)
+}
+
 proc descriptor_bytes(cfg: glimmer.Config, layer: LayerData, kind: Int) -> Result[Bytes, Error] {
   let heads = cfg.num_key_value_heads
   let dim = cfg.head_dim
@@ -334,8 +347,8 @@ proc prepare_block_entry(s: Store, cfg: glimmer.Config, block: Int, ids: List[In
       }
       let keys = maybe_keys
       let values = maybe_values
-      let key_bytes = tensor_le_bytes(keys, start, bs)?
-      let value_bytes = tensor_le_bytes(values, start, bs)?
+      let key_bytes = tensor_le_bytes_hf(keys, start, bs)?
+      let value_bytes = tensor_le_bytes_hf(values, start, bs)?
       full_layers += [LayerData(index: li, positions: bs, keys: key_bytes, values: value_bytes)]
     } else {
       var found: Boundary? = null
@@ -850,8 +863,9 @@ export proc restore(store: Store, cfg: glimmer.Config, matched: Int, hashes: Lis
       }
       let kt_f32 = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(key_parts), device)?
       let vt_f32 = tensor.from_le_bytes([matched, kv_heads, head_dim], "f32", bytes.concat(value_parts), device)?
-      let kt = glimmer.act_cast(kt_f32, cfg.dtype)?
-      let vt = glimmer.act_cast(vt_f32, cfg.dtype)?
+      # Full-attention caches are head-first [kv_heads, length, dim].
+      let kt = glimmer.act_cast(tensor.transpose(kt_f32, [1, 0, 2])?, cfg.dtype)?
+      let vt = glimmer.act_cast(tensor.transpose(vt_f32, [1, 0, 2])?, cfg.dtype)?
       layers += [generation.LayerCache(keys: kt, values: vt, length: matched)]
     } else {
       let last_hash = hashes.get(hashes.len() - 1)?
@@ -1074,6 +1088,7 @@ proc append_boundary(items: List[Boundary], boundary: Boundary) -> List[Boundary
 ## clears repeats the tick and commit.
 export proc session_tick(session: Session, cfg: glimmer.Config, paused: Bool, over_limit: Bool,
                          device: Str) -> Result[Session, Error] {
+  let prior_server = session.server
   var s = session
   s.server = server.tick(s.server, paused, over_limit)?
   let bs = s.store.block_size
@@ -1104,6 +1119,7 @@ export proc session_tick(session: Session, cfg: glimmer.Config, paused: Bool, ov
       continue
     }
   }
+  server.retire_replaced(prior_server, s.server)?
   Ok(s)
 }
 
