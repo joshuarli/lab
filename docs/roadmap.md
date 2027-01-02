@@ -755,10 +755,16 @@ s (2048 of 2261 restored) vs oMLX 0.37 s; 16K 8.27 s (15872 of 16361) vs oMLX 1.
 block payload (164 MB f32 sliding tail per block at 16K) is the next lever;
 `tensor.to_le_bytes` cut capture from 3-10 s to 174-267 ms. A real-model decode token splits
 ~16-17 ms host XSH graph build + ~43 ms MLX GPU eval + ~1 ms read; plain MLX BF16 runs the same
-packed weights, so eval is at plain-MLX parity and oMLX's edge is its custom Metal kernels. Open
-fronts: 128K re-measure on the new build, warm 8K, oMLX reference at 32K+, reliability re-run on
-the new build. Evidence and the per-front table are in the
-[XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md); the ticket is LABS-15.
+packed weights, so eval is at plain-MLX parity and oMLX's edge is its custom Metal kernels.
+128K re-measured on the new build: prefill 438.0, decode 7.05 tok/s (128K token ~142 ms: the 13
+full-attention layers concat+transpose the whole KV cache every step), exact 32/32. Graph build
+is 14-16 ms spread thinly over ~35 ops/layer. **Host policy (2027-01-02 01:24Z): sentry is no
+longer an inference host** — all inference (xinfer arms, MLX BF16 reference, oMLX server) runs
+on m1-max; sentry keeps builds, CPU gates, weight-free probes and docs, and its oMLX install,
+model clone and MLX venv were removed (recipe snapshotted in the evidence dir). Open fronts:
+warm 8K, oMLX reference at 32K+ on m1-max, reliability re-run on the new build. Evidence and the
+per-front table are in the [XINF-7 plan](../lab/evidence/refresh/2027-01-01-xinfer-xinf7-plan.md);
+the ticket is LABS-15.
 
 [LAB-1: Agent Git fluency](research/LAB-1-agent-git-fluency.md)
 closed on 2026-12-24 with **defer**: too few model calls run only Git.
