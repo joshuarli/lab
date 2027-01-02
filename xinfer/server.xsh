@@ -150,7 +150,6 @@ export type Slot = {
   finish_reason: Str,
   completion_tokens: Int,
   prefill_tokens: Int = 0,
-  dev_step: generation.Step? = null,
 }
 
 ## The server state: admission queues, slots, outbox and counters.
@@ -176,7 +175,6 @@ export type Server = {
   today: Str = "",
   ctx_ceiling: Int = 131072,
   reply_ceiling: Int = 16384,
-  pending_retire: List[generation.Step] = [],
 }
 
 ## Parsed server events.
@@ -1129,24 +1127,6 @@ export proc submit_restored_parsed(server: Server, id: Str, request: ChatRequest
   enqueue_request(server, id, request, prompt, restored)
 }
 
-## The logits row a slot holds for its next token: the materialized host row when present, else
-## the device logits tensor of the slot's scheduled greedy step, materialized on demand.
-export proc slot_logits(server: Server, id: Str) -> Result[List[Float], Error] {
-  let slot = match server.requests.get(id) {
-    Err(_) => {
-      return Ok([])
-    },
-    Ok(value) => value
-  }
-  if slot.gen.logits.len() > 0 {
-    return Ok(slot.gen.logits)
-  }
-  if let step = slot.dev_step {
-    return generation.step_logits(step)
-  }
-  Ok([])
-}
-
 ## Validate one chat body, enqueue it and prepare its slot with a restored prefix cache.
 export proc submit_restored(server: Server, id: Str, body: Str, matched: Int,
                             restored: generation.Cache) -> Result[Server, Error] {
@@ -1281,14 +1261,6 @@ proc finalize_slot(server: Server, id: Str, internal_reason: Str,
   let finish = finish_reason_of(reason)
   slot.closed = true
   slot.finish_reason = finish
-  if let step = slot.dev_step {
-    # Keep the final step's logits row readable through slot_logits after closure.
-    var closed_gen = slot.gen
-    closed_gen.logits = generation.step_logits(step)?
-    slot.gen = closed_gen
-    s.pending_retire = s.pending_retire + [step]
-    slot.dev_step = null
-  }
   if slot.request.stream {
     if calls.len() > 0 {
       s = push_frame(s, id, true, frame_tools(id, s.model, calls), false)
@@ -1362,9 +1334,6 @@ proc close_slot(server: Server, id: Str, internal_reason: Str) -> Result[Server,
 ## then one batched decode token per running lane.
 export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Server, Error] {
   var s = server
-  # Steps retired by the previous accepted tick were already released by retire_replaced; a
-  # rejected tick leaves its retired list to the caller's retry from the previous server.
-  s.pending_retire = []
   let stepped = admission.step(s.admit, paused, over_limit)
   s.admit = stepped.state
   for id in stepped.aborted {
@@ -1435,23 +1404,6 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   var decode_ids: List[Str] = []
   var decode_tokens: List[Int] = []
   var lanes: List[generation.Lane] = []
-  var active_ids: List[Str] = []
-  for id in running_ids {
-    match s.requests.get(id) {
-      Err(_) => (),
-      Ok(slot) => {
-        if !slot.closed {
-          active_ids += [id]
-        }
-      }
-    }
-  }
-  # Pipelined greedy native decode applies while exactly one request is active: each tick
-  # builds the next step from the pending step's device argmax (overlapping the pending
-  # step's GPU work) before waiting for that argmax, and keeps the step's logits tensor in
-  # the slot instead of materializing host logits every tick. Multi-lane ticks fall back to
-  # decode_batch.
-  let single_native = s.mode == "native" and active_ids.len() == 1
   for id in running_ids {
     let current = match s.requests.get(id) {
       Err(_) => {
@@ -1468,95 +1420,14 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       reasons_by_id = reasons_by_id.set(id, "max-tokens")
       continue
     }
-    if single_native and request.temperature == 0.0 {
-      var token = -1
-      var installed = false
-      if let step = slot.dev_step {
-        # Schedule the successor from the device argmax first (its graph build overlaps the
-        # pending step's GPU work), then wait only for the pending step's argmax.
-        let next = generation.step_from_argmax(s.cfg, s.quant, s.weights, step, s.device)?
-        token = generation.step_argmax(step)?
-        var eos_step = false
-        for eos_id in s.eos {
-          if token == eos_id {
-            eos_step = true
-          }
-        }
-        if eos_step {
-          reasons_by_id = reasons_by_id.set(id, "stop-token")
-          continue
-        }
-        if token < 0 or token >= s.cfg.vocab_size {
-          reasons_by_id = reasons_by_id.set(id, "server-error")
-          continue
-        }
-        var gen = slot.gen
-        gen.cache = next.cache
-        gen.logits = []
-        gen.greedy = -1
-        slot.gen = gen
-        slot.dev_step = next
-        s.pending_retire = s.pending_retire + [step]
-        s.requests = s.requests.set(id, slot)
-        tokens_by_id = tokens_by_id.set(id, token)
-        installed = true
-      } else if slot.gen.greedy >= 0 or slot.gen.logits.len() > 0 {
-        if slot.gen.greedy >= 0 {
-          token = slot.gen.greedy
-        } else {
-          token = generation.argmax_index(slot.gen.logits)?
-        }
-        var eos_step = false
-        for eos_id in s.eos {
-          if token == eos_id {
-            eos_step = true
-          }
-        }
-        if eos_step {
-          reasons_by_id = reasons_by_id.set(id, "stop-token")
-          continue
-        }
-        if token < 0 or token >= s.cfg.vocab_size {
-          reasons_by_id = reasons_by_id.set(id, "server-error")
-          continue
-        }
-        let step = generation.step_from_token(s.cfg, s.quant, s.weights, token, slot.gen.cache, s.device)?
-        var gen = slot.gen
-        gen.cache = step.cache
-        gen.logits = []
-        gen.greedy = -1
-        slot.gen = gen
-        slot.dev_step = step
-        s.requests = s.requests.set(id, slot)
-        tokens_by_id = tokens_by_id.set(id, token)
-        installed = true
-      } else {
-        reasons_by_id = reasons_by_id.set(id, "server-error")
-      }
-      if installed {
-        continue
-      }
-    }
-    if let step = slot.dev_step {
-      # Multi-lane fallback: materialize the pending device step back to host logits.
-      let token0 = generation.step_argmax(step)?
-      let row = generation.step_logits(step)?
-      var gen = slot.gen
-      gen.cache = step.cache
-      gen.logits = row
-      gen.greedy = token0
-      slot.gen = gen
-      slot.dev_step = null
-      s.pending_retire = s.pending_retire + [step]
-      s.requests = s.requests.set(id, slot)
+    if slot.gen.logits.len() == 0 {
+      reasons_by_id = reasons_by_id.set(id, "server-error")
+      continue
     }
     let sampler = generation.Sampler(temperature: request.temperature, top_k: request.top_k,
                                      top_p: request.top_p)
     let picked = if sampler.temperature == 0.0 and slot.gen.greedy >= 0 {
       generation.sample_greedy(sampler, slot.gen.rng, slot.gen.greedy)?
-    } else if slot.gen.logits.len() == 0 {
-      reasons_by_id = reasons_by_id.set(id, "server-error")
-      continue
     } else {
       generation.sample(slot.gen.logits, sampler, slot.gen.rng)?
     }
@@ -1587,8 +1458,6 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   var next_lanes: List[generation.Lane] = []
   if s.mode == "native" and lanes.len() > 0 {
     next_lanes = generation.decode_batch(s.cfg, s.quant, s.weights, lanes, decode_tokens, s.device)?
-  } else if s.mode == "native" {
-    next_lanes = []
   } else {
     for id in decode_ids {
       let slot = s.requests.get(id)?
@@ -1623,19 +1492,20 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
       }
       var slot = current
       let request = slot.request
-      var gen = slot.gen
       var lane_index = -1
       for i in range(decode_ids.len()) {
         if decode_ids.get(i)? == id {
           lane_index = i
         }
       }
-      if lane_index >= 0 {
-        let next = next_lanes.get(lane_index)?
-        gen.cache = next.cache
-        gen.logits = next.logits
-        gen.greedy = next.argmax
+      if lane_index < 0 {
+        continue
       }
+      let next = next_lanes.get(lane_index)?
+      var gen = slot.gen
+      gen.cache = next.cache
+      gen.logits = next.logits
+      gen.greedy = next.argmax
       gen.tokens = gen.tokens + [token]
       slot.completion_tokens += 1
       s.generated += 1
@@ -1687,7 +1557,6 @@ export proc tick(server: Server, paused: Bool, over_limit: Bool) -> Result[Serve
   }
   Ok(s)
 }
-
 
 proc earliest_stop_index(text: Str, stops: List[Str]) -> Int {
   var best = -1
@@ -1757,9 +1626,6 @@ export proc take_events(server: Server) -> Events {
 ## tick from the previous server, whose caches must still be live. A replaced cache has moved
 ## to a new offset, which identifies it without comparing tensor handles.
 export proc retire_replaced(prior: Server, next: Server) -> Result[Unit, Error] {
-  for step in next.pending_retire {
-    generation.step_release(step)?
-  }
   for id in prior.requests.keys() {
     let old_slot = match prior.requests.get(id) {
       Err(_) => {

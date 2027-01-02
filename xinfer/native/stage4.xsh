@@ -497,9 +497,8 @@ if dev == "cpu" {
       let slot = ms.requests.get(key)?
       let tokens_now = slot.gen.tokens.len()
       let recorded = step_rows.get(key) ?? []
-      let row = server.slot_logits(ms, key)?
-      if row.len() > 0 and slot.gen.pending_prompt.len() == 0 and recorded.len() == tokens_now {
-        step_rows = step_rows.set(key, recorded + [row])
+      if slot.gen.logits.len() > 0 and slot.gen.pending_prompt.len() == 0 and recorded.len() == tokens_now {
+        step_rows = step_rows.set(key, recorded + [slot.gen.logits])
       }
     }
     steps += 1
@@ -509,7 +508,7 @@ if dev == "cpu" {
     emit(f"metal.{key}.tokens", slot.gen.tokens)?
     emit(f"metal.{key}.finish", slot.finish_reason)?
     emit(f"metal.{key}.events", event_split(all_events, key))?
-    emit(f"metal.{key}.logits", server.slot_logits(ms, key)?)?
+    emit(f"metal.{key}.logits", slot.gen.logits)?
     emit(f"metal.{key}.step_logits", step_rows.get(key) ?? [])?
   }
 
@@ -530,16 +529,14 @@ if dev == "cpu" {
     mt = taken.server
     mt1_events += taken.events
     let after = mt.requests.get("mt1")?
-    let row = server.slot_logits(mt, "mt1")?
-    if row.len() > 0 and after.gen.pending_prompt.len() == 0 and mt1_rows.len() == after.gen.tokens.len() {
-      mt1_rows += [row]
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and mt1_rows.len() == after.gen.tokens.len() {
+      mt1_rows += [after.gen.logits]
     }
     mt1_steps += 1
   }
   let mt1 = mt.requests.get("mt1")?
-  let row1 = server.slot_logits(mt, "mt1")?
-  if row1.len() > 0 and mt1.gen.pending_prompt.len() == 0 and mt1_rows.len() == mt1.gen.tokens.len() {
-    mt1_rows += [row1]
+  if mt1.gen.logits.len() > 0 and mt1.gen.pending_prompt.len() == 0 and mt1_rows.len() == mt1.gen.tokens.len() {
+    mt1_rows += [mt1.gen.logits]
   }
   emit("multi.turn1.tokens", mt1.gen.tokens)?
   emit("multi.turn1.finish", mt1.finish_reason)?
@@ -568,16 +565,14 @@ if dev == "cpu" {
     mt = taken.server
     mt2_events += taken.events
     let after = mt.requests.get("mt2")?
-    let row = server.slot_logits(mt, "mt2")?
-    if row.len() > 0 and after.gen.pending_prompt.len() == 0 and mt2_rows.len() == after.gen.tokens.len() {
-      mt2_rows += [row]
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and mt2_rows.len() == after.gen.tokens.len() {
+      mt2_rows += [after.gen.logits]
     }
     mt2_steps += 1
   }
   let mt2 = mt.requests.get("mt2")?
-  let row2 = server.slot_logits(mt, "mt2")?
-  if row2.len() > 0 and mt2.gen.pending_prompt.len() == 0 and mt2_rows.len() == mt2.gen.tokens.len() {
-    mt2_rows += [row2]
+  if mt2.gen.logits.len() > 0 and mt2.gen.pending_prompt.len() == 0 and mt2_rows.len() == mt2.gen.tokens.len() {
+    mt2_rows += [mt2.gen.logits]
   }
   emit("multi.turn2.tokens", mt2.gen.tokens)?
   emit("multi.turn2.finish", mt2.finish_reason)?

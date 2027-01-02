@@ -256,16 +256,14 @@ proc run_collected(session: prefix_cache.Session, use_cfg: glimmer.Config, id: S
     }
     s = prefix_cache.session_tick(s, use_cfg, false, false, device)?
     let after = s.server.requests.get(id)?
-    let row = server.slot_logits(s.server, id)?
-    if row.len() > 0 and after.gen.pending_prompt.len() == 0 and rows.len() == after.gen.tokens.len() {
-      rows += [row]
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and rows.len() == after.gen.tokens.len() {
+      rows += [after.gen.logits]
     }
     steps += 1
   }
   let slot = s.server.requests.get(id)?
-  let row = server.slot_logits(s.server, id)?
-  if row.len() > 0 and slot.gen.pending_prompt.len() == 0 and rows.len() == slot.gen.tokens.len() {
-    rows += [row]
+  if slot.gen.logits.len() > 0 and slot.gen.pending_prompt.len() == 0 and rows.len() == slot.gen.tokens.len() {
+    rows += [slot.gen.logits]
   }
   Ok(CollectedRun(session: s, rows: rows))
 }
@@ -287,7 +285,7 @@ proc slot_finish(session: prefix_cache.Session, id: Str) -> Result[Str, Error] {
 }
 
 proc slot_logits(session: prefix_cache.Session, id: Str) -> Result[List[Float], Error] {
-  server.slot_logits(session.server, id)
+  Ok(session.server.requests.get(id)?.gen.logits)
 }
 
 proc open_case(name: Str, block_size: Int, max_blocks: Int, initial: Int, max_persisted: Int,
@@ -1040,16 +1038,14 @@ if dev == "cpu" {
     }
     sm = prefix_cache.session_tick(sm, cfg, false, false, "gpu")?
     let after = sm.server.requests.get("m1")?
-    let row = server.slot_logits(sm.server, "m1")?
-    if row.len() > 0 and after.gen.pending_prompt.len() == 0 and before_rows.len() == after.gen.tokens.len() {
-      before_rows += [row]
+    if after.gen.logits.len() > 0 and after.gen.pending_prompt.len() == 0 and before_rows.len() == after.gen.tokens.len() {
+      before_rows += [after.gen.logits]
     }
     before_steps += 1
   }
   let slot_b = sm.server.requests.get("m1")?
-  let row_b = server.slot_logits(sm.server, "m1")?
-  if row_b.len() > 0 and slot_b.gen.pending_prompt.len() == 0 and before_rows.len() == slot_b.gen.tokens.len() {
-    before_rows += [row_b]
+  if slot_b.gen.logits.len() > 0 and slot_b.gen.pending_prompt.len() == 0 and before_rows.len() == slot_b.gen.tokens.len() {
+    before_rows += [slot_b.gen.logits]
   }
   emit("metal.before.tokens", slot_b.gen.tokens)?
   emit("metal.before.finish", slot_b.finish_reason)?
@@ -1072,16 +1068,14 @@ if dev == "cpu" {
     }
     sm2 = prefix_cache.session_tick(sm2, cfg, false, false, "gpu")?
     let after = sm2.server.requests.get("m1")?
-    let row_m = server.slot_logits(sm2.server, "m1")?
-    if row_m.len() > 0 and rows_m.len() == after.gen.tokens.len() {
-      rows_m += [row_m]
+    if after.gen.logits.len() > 0 and rows_m.len() == after.gen.tokens.len() {
+      rows_m += [after.gen.logits]
     }
     steps_m += 1
   }
   let slot_m = sm2.server.requests.get("m1")?
-  let row_m2 = server.slot_logits(sm2.server, "m1")?
-  if row_m2.len() > 0 and rows_m.len() == slot_m.gen.tokens.len() {
-    rows_m += [row_m2]
+  if slot_m.gen.logits.len() > 0 and rows_m.len() == slot_m.gen.tokens.len() {
+    rows_m += [slot_m.gen.logits]
   }
   emit("metal.after.tokens", slot_m.gen.tokens)?
   emit("metal.after.finish", slot_m.finish_reason)?
