@@ -1,0 +1,121 @@
+{
+  "campaign": "xts-algorithmic-performance",
+  "date_utc": "2026-12-30",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "kernel": "6.18.65",
+    "authoritative_status": "informational_x86_64_only",
+    "arm64_status": "unavailable_on_devbox"
+  },
+  "repositories": {
+    "xts_baseline": {
+      "repo": "laputa-systems/xts",
+      "rev": "30a7cf86b62256e371e764435032f1cf397af259",
+      "push_access_from_vm": "denied_http_403_read_only"
+    },
+    "xts_optimized_donor": {
+      "branch": "perf/xts-algorithmic-scaling",
+      "base_rev": "30a7cf86b62256e371e764435032f1cf397af259",
+      "head_rev": "733fe1381f42243b24f318403837ebb5ec896adb",
+      "tree_sha": "9b9b9ec3d9a8734f50ab6d9c5d0527124cab6e24",
+      "commit_count": 6,
+      "diff_stat": "11 files changed, 1252 insertions(+), 768 deletions(-)"
+    },
+    "xts_live_origin_main_at_handoff": {
+      "rev": "ca65e6cb88f213a00456235acb3d174c1d4e03c5",
+      "notes": [
+        "Patches 0001, 0002, 0004, 0005 apply cleanly to ca65e6cb88; 0006 applies cleanly atop 0002+0004.",
+        "Only 0003 overlaps src/project/program.xsh with upstream 4297ec8/d2e917d (root .d.ts caching); linked .ts single-pass parse_recorded_module and library.xsh script forwarding remain incremental.",
+        "Upstream advanced xsh pin to 72cf45b24 (ee4abe2) and merged Dot installed native kit consumer qualification (#106)."
+      ]
+    },
+    "xsh_repo": {
+      "repo": "laputa-systems/xsh",
+      "rev": "8683578ae302d75f7b4631708b4646dcb0ad7aa3",
+      "modified": false
+    },
+    "stuff_repo": {
+      "repo": "laputa-systems/stuff",
+      "rev": "cb1fbe765cdc752431bc6ddb38ac365ca6854d7b"
+    },
+    "voxl_repo": {
+      "repo": "laputa-systems/voxl",
+      "rev": "58215336325085092f826e8ab132e35c474731e0"
+    },
+    "lab_repo_base": {
+      "repo": "joshuarli/lab",
+      "rev": "71a519b7444b2180de3cb0d4f5eabbfa0519c5a5"
+    }
+  },
+  "pinned_tools": {
+    "xsh": {
+      "version": "xsh 0.0.1 (aeff83c035399a6307d40ce36be9f29fb9f8ff1a)",
+      "target": "x86_64-unknown-linux-musl",
+      "sha256": "15d58b7ee97ac6628f2261373a645ccdde83021975ecaed50fc9e2d26049acbc"
+    },
+    "xsht": {
+      "version": "xsht 0.0.1 (aeff83c035399a6307d40ce36be9f29fb9f8ff1a)",
+      "target": "x86_64-unknown-linux-musl",
+      "sha256": "860d94a3f5415c2215d5842c539e5b8b18f0e60197e8517a85f0f0dd667bd9a7"
+    },
+    "bun": {
+      "version": "1.5.0",
+      "target": "bun-linux-x64",
+      "sha256": "323303f7f3d43ff465f76d452a6a3a4a95c1493f76a4441b3f819f9a4e197f63"
+    },
+    "tsc": {
+      "version": "Version 7.1.2",
+      "sha256": "f76823e3c40a8aa7536129bb806afdc6d5c4ecde6d59cf5f275940ad5bc9176f",
+      "corpus_readme_linux_x64_sha256": "0adaee78a80a98212ef25e0d85ebcb73ab94e18384decb7a57a79608006d2502",
+      "digest_note": "Installed native-preview tsc 7.1.2 binary digest differs from dev/external/README.md pin; both digests recorded explicitly."
+    },
+    "declaration_closures": {
+      "dom_59_files_sha256": "e386a0cbffce5eba1f2c914635ebe65898a3f9061ca8dc01caf3cc5926019edc",
+      "webworker_58_files_sha256": "b3ec77a13c2f901519906339d20853f6890394c386830a74b92eb9dd54c6b605"
+    }
+  },
+  "patches": [
+    {
+      "file": "patches/0001-perf-checker-eliminate-O-M-L-binder-re-tokenization-.patch",
+      "commit": "c483d25",
+      "subject": "perf(checker): eliminate O(M*L) binder re-tokenization and clean-path suggest work",
+      "clean_on_ca65e6c": true
+    },
+    {
+      "file": "patches/0002-perf-checker-share-decoded-global-declaration-cache-.patch",
+      "commit": "6146440",
+      "subject": "perf(checker): share decoded global declaration cache and preserve BFS order with O(1) dedup",
+      "clean_on_ca65e6c": true
+    },
+    {
+      "file": "patches/0003-perf-project-parse-linked-modules-and-root-declarati.patch",
+      "commit": "3bf3e15",
+      "subject": "perf(project): parse linked modules and root declarations once per check",
+      "clean_on_ca65e6c": false,
+      "rebase_note": "src/project/program.xsh overlaps upstream 4297ec8/d2e917d (root .d.ts caching); keep linked .ts single-pass parse_recorded_module and library.xsh script forwarding."
+    },
+    {
+      "file": "patches/0004-perf-parser-scanner-gate-dead-CursorContext-COW-upda.patch",
+      "commit": "534fcb9",
+      "subject": "perf(parser,scanner): gate dead CursorContext COW updates, use O(1) keyword maps, and eliminate hot scan waste",
+      "clean_on_ca65e6c": true
+    },
+    {
+      "file": "patches/0005-perf-emit-locations-use-O-1-name-sets-skip-discarded.patch",
+      "commit": "bc845f5",
+      "subject": "perf(emit,locations): use O(1) name sets, skip discarded maps, and accelerate locate",
+      "clean_on_ca65e6c": true
+    },
+    {
+      "file": "patches/0006-perf-linking-checker-parser-accelerate-assigned-via-.patch",
+      "commit": "733fe13",
+      "subject": "perf(linking,checker,parser): accelerate assigned() via split jumps, cache BFS edges, and short-circuit settle_overload_decls",
+      "clean_on_ca65e6c": "clean_after_0002_and_0004"
+    }
+  ],
+  "shipping_qualification": {
+    "status": "held_pending_revision_bound_runtime_kit_and_arm64",
+    "details": "All measurements in this package run on pinned shipping musl xsh/xsht aeff83c0 (Linux x86-64 informational). Full shipping native default/hybrid qualification on musl/Crabc x86-64 + ARM64 remains held until Dot's revision-bound prebuilt runtime kit and ARM64 host are available and owner-authorized."
+  }
+}

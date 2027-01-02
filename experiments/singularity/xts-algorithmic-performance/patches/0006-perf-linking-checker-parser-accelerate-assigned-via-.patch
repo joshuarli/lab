@@ -1,0 +1,302 @@
+From 733fe1381f42243b24f318403837ebb5ec896adb Mon Sep 17 00:00:00 2001
+From: joshuarli <14209781+joshuarli@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 18:19:21 +0000
+Subject: [PATCH 6/6] perf(linking,checker,parser): accelerate assigned() via
+ split jumps, cache BFS edges, and short-circuit settle_overload_decls
+
+---
+ src/checker/checker.xsh | 78 +++++++++++++++++++++++++++++++++++------
+ src/parser/parser.xsh   |  7 +++-
+ src/project/linking.xsh | 71 ++++++++++++++++++++++++++-----------
+ src/scanner/scanner.xsh | 38 +-------------------
+ 4 files changed, 126 insertions(+), 68 deletions(-)
+
+diff --git a/src/checker/checker.xsh b/src/checker/checker.xsh
+index 7b40a41..89f544e 100644
+--- a/src/checker/checker.xsh
++++ b/src/checker/checker.xsh
+@@ -754,7 +754,7 @@ type DefaultSignature = {
+   result: model.SignatureType?,
+ }
+ 
+-type LibraryTypes = {interfaces: Map[model.InterfaceTemplate], aliases: Map[model.AliasDeclaration], closed: Bool = false}
++type LibraryTypes = {interfaces: Map[model.InterfaceTemplate], aliases: Map[model.AliasDeclaration], closed: Bool = false, edges: Map[List[Str]] = {}}
+ 
+ type TypeBinding = {name: Str, target: model.SignatureType}
+ 
+@@ -4361,11 +4361,12 @@ pure plain_template(template: model.InterfaceTemplate) -> model.InterfaceTemplat
+   model.InterfaceTemplate(exported: template.exported, parameters: template.parameters, bases: template.bases, members: [plain_member(member) for member in template.members])
+ }
+ 
+-# The declaration library reachable from these global names: their templates and aliases decoded once from the declarations index, reusing already-decoded entries from cache while preserving exact declaration BFS order.
++# The declaration library reachable from these global names: their templates and aliases decoded once from the declarations index, reusing already-decoded entries and precomputed outgoing head lists from cache while preserving exact declaration BFS order.
+ pure global_library_with_cache(decls: environment_cache.Declarations, roots: List[Str], cache: LibraryTypes, limit: Int) -> LibraryTypes {
+   return LibraryTypes(interfaces: {}, aliases: {}) when decls.files.is_empty()
+   var interfaces: Map[model.InterfaceTemplate] = {}
+   var aliases: Map[model.AliasDeclaration] = {}
++  var edges: Map[List[Str]] = {}
+   var seen: Set[Str] = set.empty()
+   var queue = HeadCollector(seen: set.empty(), list: [])
+   for root in roots {
+@@ -4388,8 +4389,22 @@ pure global_library_with_cache(decls: environment_cache.Declarations, roots: Lis
+     }
+     if let template = found_template {
+       interfaces[name] = template
+-      for base in template.bases { queue = heads_in_type(base, queue) }
+-      queue = heads_in_members(template.members, queue)
++      var next_heads: List[Str] = []
++      if let Ok(cached_edges) = cache.edges.get(name) {
++        next_heads = cached_edges
++      } else {
++        var direct = HeadCollector(seen: set.empty(), list: [])
++        for base in template.bases { direct = heads_in_type(base, direct) }
++        direct = heads_in_members(template.members, direct)
++        next_heads = direct.list
++      }
++      edges[name] = next_heads
++      for head in next_heads {
++        if head not in queue.seen {
++          queue.seen = queue.seen.add(head)
++          queue.list += [head]
++        }
++      }
+       continue
+     }
+     var found_alias: model.AliasDeclaration? = null
+@@ -4400,14 +4415,28 @@ pure global_library_with_cache(decls: environment_cache.Declarations, roots: Lis
+     }
+     if let alias = found_alias {
+       aliases[name] = alias
+-      for parameter in alias.type_parameters {
+-        if let constraint = parameter.constraint { queue = heads_in_type(constraint, queue) }
+-        if let fallback = parameter.fallback { queue = heads_in_type(fallback, queue) }
++      var next_heads: List[Str] = []
++      if let Ok(cached_edges) = cache.edges.get(name) {
++        next_heads = cached_edges
++      } else {
++        var direct = HeadCollector(seen: set.empty(), list: [])
++        for parameter in alias.type_parameters {
++          if let constraint = parameter.constraint { direct = heads_in_type(constraint, direct) }
++          if let fallback = parameter.fallback { direct = heads_in_type(fallback, direct) }
++        }
++        direct = heads_in_type(alias.target, direct)
++        next_heads = direct.list
++      }
++      edges[name] = next_heads
++      for head in next_heads {
++        if head not in queue.seen {
++          queue.seen = queue.seen.add(head)
++          queue.list += [head]
++        }
+       }
+-      queue = heads_in_type(alias.target, queue)
+     }
+   }
+-  LibraryTypes(interfaces:, aliases:, closed: idx >= queue.list.len())
++  LibraryTypes(interfaces:, aliases:, closed: idx >= queue.list.len(), edges:)
+ }
+ 
+ pure global_library(decls: environment_cache.Declarations, roots: List[Str]) -> LibraryTypes {
+@@ -10637,12 +10666,41 @@ pure evaluate(entry: model.Parsed, linked: LinkedModules, ambients: List[model.P
+       for param in handler.parameters { seed = heads_in_type(param.target, seed) }
+       if let result = handler.result { seed = heads_in_type(result, seed) }
+     }
++    let src_len = text.byte_len()
++    var wi = 0
++    var seen_words: Set[Str] = set.empty()
++    while wi < src_len {
++      let wb = text.byte_at(wi) ?? -1
++      if (wb >= 65 and wb <= 90) or (wb >= 97 and wb <= 122) or wb == 95 or wb == 36 {
++        let wstart = wi
++        wi += 1
++        while wi < src_len {
++          let nb = text.byte_at(wi) ?? -1
++          if (nb >= 65 and nb <= 90) or (nb >= 97 and nb <= 122) or (nb >= 48 and nb <= 57) or nb == 95 or nb == 36 { wi += 1 } else { break }
++        }
++        let word = text.byte_slice(wstart, wi - wstart)
++        if word not in seen_words {
++          seen_words = seen_words.add(word)
++          if word in global_env.types and word not in seed.seen {
++            seed.seen = seed.seen.add(word)
++            seed.list += [word]
++          }
++          if word in global_env.values {
++            if let vtype = environment_cache.value_named(declarations, word) {
++              seed = heads_in_type(vtype, seed)
++            }
++          }
++        }
++      } else {
++        wi += 1
++      }
++    }
+     let seed_roots: List[Str] = collect {
+       for cand in seed.list {
+         yield cand when cand in global_env.types
+       }
+     }
+-    shared_global_types = global_library_with_cache(declarations, seed_roots, LibraryTypes(interfaces: {}, aliases: {}), 512)
++    shared_global_types = global_library_with_cache(declarations, seed_roots, LibraryTypes(interfaces: {}, aliases: {}), 1024)
+   }
+   # Top-level variables are visible to functions declared before them: bind each declaration's annotated or inferred type before walking bodies.
+   for stmt in entry.statements {
+diff --git a/src/parser/parser.xsh b/src/parser/parser.xsh
+index e924eaa..7877e7b 100644
+--- a/src/parser/parser.xsh
++++ b/src/parser/parser.xsh
+@@ -8745,7 +8745,12 @@ pure note_overload_decl(state: scanner.Cursor, name: Str, span: model.Span, type
+ }
+ 
+ pure settle_overload_decls(state: scanner.Cursor, name: Str, type_parameters: List[model.TypeParameter], parameters: List[model.Parameter], result: model.SignatureType?) -> scanner.Cursor {
+-  return state when !state.context.record_sites or name == ""
++  return state when !state.context.record_sites or name == "" or state.context.overload_decls.is_empty()
++  var matched = false
++  for pending in state.context.overload_decls {
++    if pending.name == name { matched = true; break }
++  }
++  return state unless matched
+   var s = state
+   let implementation = scanner.OverloadDecl(name:, span: model.Span(start: 0, end: 0), type_parameters:, parameters:, result:)
+   var known: Map[Bool] = predefined_types
+diff --git a/src/project/linking.xsh b/src/project/linking.xsh
+index 475c7ac..b9d4e81 100644
+--- a/src/project/linking.xsh
++++ b/src/project/linking.xsh
+@@ -241,33 +241,64 @@ pure opening_of(text: Str, closing: Int) -> Int {
+ }
+ 
+ pure contains_word(text: Str, from: Int, to: Int, name: Str) -> Bool {
+-  for at in range(from, to + 1) {
+-    return true when whole_word_at(text, at, name)
++  return false when name == "" or from > to or to >= text.byte_len()
++  let slice = text.byte_slice(from, to - from + 1)
++  return false unless name in slice
++  let parts = slice.split(name)
++  let nlen = name.byte_len()
++  var rel = 0
++  for i in range(parts.len() - 1) {
++    rel += parts[i].byte_len()
++    let at = from + rel
++    return true when !word_byte(byte_of(text, at - 1)) and !word_byte(byte_of(text, at + nlen))
++    rel += nlen
+   }
+   false
+ }
+ 
++pure destructuring_assigns(text: Str, at: Int, name: Str) -> Bool {
++  let last = before_blanks(text, at)
++  return false unless byte_of(text, last) in [93, 125]
++  let open = opening_of(text, last)
++  open < 0 or contains_word(text, open, last, name)
++}
++
+ pure assigned(text: Str, name: Str) -> Bool {
+-  let size = text.byte_len()
+-  for at in range(size) {
+-    if byte_of(text, at) == 61 or whole_word_at(text, at, "of") or whole_word_at(text, at, "in") {
+-      let operator = byte_of(text, at) == 61
+-      if !operator or assignment_operator_at(text, at) {
+-        let last = before_blanks(text, at)
+-        if byte_of(text, last) in [93, 125] {
+-          let open = opening_of(text, last)
+-          return true when open < 0 or contains_word(text, open, last, name)
+-        }
++  let eq_parts = text.split("=")
++  var eq_at = 0
++  for i in range(eq_parts.len() - 1) {
++    eq_at += eq_parts[i].byte_len()
++    if assignment_operator_at(text, eq_at) and destructuring_assigns(text, eq_at, name) { return true }
++    eq_at += 1
++  }
++  for kw in ["of", "in"] {
++    let kw_parts = text.split(kw)
++    var kw_at = 0
++    for i in range(kw_parts.len() - 1) {
++      kw_at += kw_parts[i].byte_len()
++      if !word_byte(byte_of(text, kw_at - 1)) and !word_byte(byte_of(text, kw_at + 2)) {
++        if destructuring_assigns(text, kw_at, name) { return true }
++      }
++      kw_at += 2
++    }
++  }
++  return false when name == "" or !(name in text)
++  let nlen = name.byte_len()
++  let name_parts = text.split(name)
++  var at = 0
++  for i in range(name_parts.len() - 1) {
++    at += name_parts[i].byte_len()
++    if !word_byte(byte_of(text, at - 1)) and !word_byte(byte_of(text, at + nlen)) {
++      let before = before_blanks(text, at)
++      if !(byte_of(text, before) == 46 and byte_of(text, before - 1) != 46) {
++        return true when (byte_of(text, before) == 43 and byte_of(text, before - 1) == 43) or (byte_of(text, before) == 45 and byte_of(text, before - 1) == 45) or (byte_of(text, before) == 47 and byte_of(text, before - 1) == 42)
++        let next = after_blanks(text, at + nlen)
++        let byte = byte_of(text, next)
++        return true when assignment_operator_at(text, next) or whole_word_at(text, next, "of") or whole_word_at(text, next, "in") or byte == 47
++        return true when (byte == 43 and byte_of(text, next + 1) == 43) or (byte == 45 and byte_of(text, next + 1) == 45)
+       }
+     }
+-    continue unless whole_word_at(text, at, name)
+-    let before = before_blanks(text, at)
+-    continue when byte_of(text, before) == 46 and byte_of(text, before - 1) != 46
+-    return true when (byte_of(text, before) == 43 and byte_of(text, before - 1) == 43) or (byte_of(text, before) == 45 and byte_of(text, before - 1) == 45) or (byte_of(text, before) == 47 and byte_of(text, before - 1) == 42)
+-    let next = after_blanks(text, at + name.byte_len())
+-    let byte = byte_of(text, next)
+-    return true when assignment_operator_at(text, next) or whole_word_at(text, next, "of") or whole_word_at(text, next, "in") or byte == 47
+-    return true when (byte == 43 and byte_of(text, next + 1) == 43) or (byte == 45 and byte_of(text, next + 1) == 45)
++    at += nlen
+   }
+   false
+ }
+diff --git a/src/scanner/scanner.xsh b/src/scanner/scanner.xsh
+index fe71465..72b1fe6 100644
+--- a/src/scanner/scanner.xsh
++++ b/src/scanner/scanner.xsh
+@@ -938,44 +938,8 @@ pure word_at(state: Cursor, start: Int, end: Int, newline: Bool) -> Cursor {
+   Cursor(source: state.source, previous_end: state.end, start:, end:, kind: kind_word, text: state.source.text.byte_slice(start, end - start), newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context)
+ }
+ 
+-pure static_punct(b: Int) -> Str {
+-  match b {
+-    40 => "("
+-    41 => ")"
+-    123 => "{"
+-    125 => "}"
+-    91 => "["
+-    93 => "]"
+-    46 => "."
+-    44 => ","
+-    59 => ";"
+-    58 => ":"
+-    61 => "="
+-    43 => "+"
+-    45 => "-"
+-    42 => "*"
+-    60 => "<"
+-    62 => ">"
+-    33 => "!"
+-    63 => "?"
+-    38 => "&"
+-    124 => "|"
+-    94 => "^"
+-    126 => "~"
+-    37 => "%"
+-    64 => "@"
+-    else => ""
+-  }
+-}
+-
+ pure punct_at(state: Cursor, start: Int, end: Int, newline: Bool) -> Cursor {
+-  let text = if end - start == 1 {
+-    let fast = static_punct(state.source.text.byte_at(start) ?? -1)
+-    if fast != "" { fast } else { state.source.text.byte_slice(start, 1) }
+-  } else {
+-    state.source.text.byte_slice(start, end - start)
+-  }
+-  Cursor(source: state.source, previous_end: state.end, start:, end:, kind: kind_punct, text:, newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context)
++  Cursor(source: state.source, previous_end: state.end, start:, end:, kind: kind_punct, text: state.source.text.byte_slice(start, end - start), newline:, diagnostics: state.diagnostics, directives: state.directives, deferred: state.deferred, context: state.context)
+ }
+ 
+ pure end_at(state: Cursor, start: Int, newline: Bool) -> Cursor {
+-- 
+2.56.1
+
